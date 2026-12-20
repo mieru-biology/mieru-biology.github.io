@@ -25,7 +25,7 @@ module.exports=async(browser,atlas,prefix)=>{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(new URL('../index.html',atlas).href)
-  await page.locator('article').filter({hasText:'見える細胞の大きさ'}).getByRole('button').click()
+  await page.locator('article').filter({hasText:'見える細胞の大きさ'}).getByRole('link',{name:'細胞の大きさを比べる →',exact:true}).click()
   await page.waitForURL(matches('cell-size.html'))
   await page.locator('#title').waitFor()
   assert.equal(await page.locator('#title').innerText(),'ヒトの赤血球')
