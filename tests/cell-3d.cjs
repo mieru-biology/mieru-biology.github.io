@@ -90,6 +90,17 @@ const url=p=>new URL(p,base).href;
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile viewport has no horizontal overflow');
   await page.getByRole('link',{name:'構造の図解を見る',exact:true}).click();await page.waitForURL(/#plant\/vac/);await page.getByRole('heading',{name:'液胞',exact:true,level:1}).waitFor();
   for(const entry of ['simulations/cell-motion/','cell-3d/'])for(const type of ['animal','plant','bacteria']){await page.goto(url(entry+'#'+type));await page.waitForURL(new RegExp('/cell-3d/#'+type+'$'));await page.locator('#loading').waitFor({state:'hidden'});}
+  // Same-document links must honor the requested view when just the
+  // fragment changes. A deliberate tab switch returns to observation.
+  await page.goto(url('simulations/cell-3d/?view=detail#plant'));
+  await page.waitForFunction(()=>document.querySelector('#cellName').textContent==='葉緑体の内部');
+  await page.goto(url('simulations/cell-3d/?view=detail#bacteria'));
+  await page.waitForFunction(()=>document.querySelector('#cellName').textContent==='細菌の表層');
+  await page.getByRole('tab',{name:'植物細胞',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#stage').dataset.cell==='plant'&&document.querySelector('#explorer').dataset.tool==='observe');
+  assert.equal(new URL(page.url()).searchParams.has('view'),false);
+  await page.goBack();
+  await page.waitForFunction(()=>document.querySelector('#cellName').textContent==='細菌の表層');
   assert.deepEqual(errors,[]);await page.close();
   // A real 3D geometry fallback is required on devices lacking WebGL.
   const fallback=await browser.newContext();await fallback.addInitScript(()=>{const getContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){return /webgl/.test(type)?null:getContext.call(this,type,...rest);};});

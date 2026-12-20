@@ -258,6 +258,7 @@ function init(){
   for(const axis of ['x','y'])document.querySelector('[data-axis="'+axis+'"]').textContent=
    (axis==='x')===(type==='bacteria')?'横断':'縦断';
   $('loading').hidden=true;await changeTool(after);
+  return id===loadModelToken;
  }
  function setSpin(value){
   spin=value;pressed($('spin'),spin);$('spinControls').hidden=!spin;requestRender();
@@ -843,6 +844,16 @@ function init(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.0012),.55,8);requestRender();},{passive:false});
  canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();rotate(e.key==='ArrowLeft'?-14:e.key==='ArrowRight'?14:0,e.key==='ArrowUp'?-14:e.key==='ArrowDown'?14:0);}if(e.key==='+'||e.key==='=')$('zoomIn').click();if(e.key==='-')$('zoomOut').click();if(e.key.toLowerCase()==='r')$('resetView').click();});
  listen('cell',key=>{
+  // A deliberate tab selection starts free observation. Keep the previous
+  // lesson URL intact in history, so Back reopens its exact view.
+  if(new URLSearchParams(location.search).has('view')){
+   const next=new URL(location.href);
+   for(const name of ['view','part','step','process'])next.searchParams.delete(name);
+   next.hash=key;
+   history.pushState(null,'',next);
+   openLocation();
+   return;
+  }
   if(location.hash==='#'+key)loadCell(key);
   else location.hash=key;
  });
@@ -961,7 +972,17 @@ function init(){
  new ResizeObserver(resize).observe($('stage'));
  document.addEventListener('fullscreenchange',()=>{$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'全画面を終了':'全画面');resize();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('explorer').classList.contains('expanded'))expanded();});
- window.addEventListener('hashchange',()=>loadCell(location.hash.slice(1)));
+ // Cross-cell lesson links can differ only by fragment. History traversal
+ // may dispatch both events, or just popstate if only the query changed.
+ let currentAddress;
+ function openLocation(){
+  const address=location.search+'|'+location.hash;
+  if(currentAddress===address)return;
+  currentAddress=address;
+  start().catch(err=>{console.error(err);showError();});
+ }
+ window.addEventListener('hashchange',openLocation);
+ window.addEventListener('popstate',openLocation);
  document.addEventListener('visibilitychange',()=>{
   last=0;
   if(document.hidden){if(pending)cancelAnimationFrame(pending);pending=0;}
@@ -972,8 +993,7 @@ function init(){
  // Lesson links select an existing view from a fixed set. Ordinary hash
  // links and subsequent cell switches still open free observation.
  async function start(){
-  await loadCell(location.hash.slice(1)||'animal');
-  if(!model)return;
+  if(!await loadCell(location.hash.slice(1)||'animal'))return;
   const params=new URLSearchParams(location.search),view=params.get('view');
   if(view==='detail'){
    const key=params.get('part');
@@ -989,6 +1009,6 @@ function init(){
   }else if(view==='slice')await changeTool('slice');
   else if(['botany','microbes','cells'].includes(view))await changeTool('compare',view);
  }
- resize();start().catch(err=>{console.error(err);showError();});
+ resize();openLocation();
 }
 if(window.THREE)init();else window.addEventListener('load',init,{once:true});
