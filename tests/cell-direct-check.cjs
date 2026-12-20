@@ -24,6 +24,7 @@ for (const type of ['arch','yeast']){
  await p.goto(new URL('cell-lab.html?v=atlas4#'+type,primaryURL).href)
  await p.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
  assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)
+ assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://mieru-biology.github.io/simulations/cell.html')
 }
 await p.goto(url+'#yeast');await ready(p);await noOld();
 await p.locator('#legend-nuc').hover();assert.ok(await p.locator('[data-part="nuc"].atlas-pin').evaluate(e=>e.classList.contains('linked-preview')))

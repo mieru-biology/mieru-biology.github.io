@@ -119,7 +119,7 @@ function draw(){
  </svg>`
 }
 export const yeast={
- pins:[['yeastWall',237,118],['nuc',292,248],['yeastER',172,347],['mito',208,459],['mem',335,564],
+ pins:[['yeastWall',237,118],['nuc',263,215],['yeastER',172,347],['mito',208,459],['mem',335,564],
        ['bud',701,122],['rib',409,197],['yeastGol',451,262],['cyto',569,346],['vac',435,411]],
  colors:{yeastWall:'#e8ae5e',mem:'#56b8b4',cyto:'#b8e5df',nuc:'#b083ce',mito:'#ef9148',vac:'#7ccce7',yeastER:'#79b6e4',yeastGol:'#f4867d',rib:'#b38dce',bud:'#ddac63'},
  draw

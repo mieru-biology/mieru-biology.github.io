@@ -1,5 +1,5 @@
 import {plates} from './data.js?v=approved1'
-import {cells,forCell} from './five-cells.js?v=atlas5a'
+import {cells,forCell} from './five-cells.js?v=atlas5b'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
 import {illustration,illustrations} from './cell-illustrations.js?v=approved1'
@@ -252,6 +252,7 @@ function layout(){
   if(mobile){
    p.btn.removeAttribute('data-off')
    let [rx,ry]=id?(shifts[p.key]||[p.right?1:-1,p.y>300?.66:-.66]):[0,0]
+   if(id==='archMem'&&['ether','ester'].includes(p.key))ry=.19
    if(id==='wall'&&p.key==='matrix'){rx=.57;ry=1}
    let px=clamp(x+rx*31,15,w-15),py=clamp(y+ry*31,15,h-15)
    if(isPlate&&!id){
@@ -276,6 +277,8 @@ function layout(){
   let ratio=(p.index+.5)/p.count
   const t=p.count===1?.5:((p.index/(p.count-1))-.5)*(id?.57:p.count===6?.76:.714)+.5
   let ly=h*t
+  // Keep the callouts below both chemical formulas.
+  if(id==='archMem'&&['ether','ester'].includes(p.key)&&zoom===1)ly=y
   if(id==='nuc'&&p.key==='core')ly=h*.57
   if(id==='mem')ly=h*({head:.31,tail:.71,protein:.115,channel:.76,bilayer:.415}[p.key]||t)
   if(id==='mito')ly=h*({outer:.27,gap:.54,inner:.805,matrix:.21,fold:.48,dna:.76}[p.key]||t)

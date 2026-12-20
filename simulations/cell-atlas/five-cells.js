@@ -1,7 +1,7 @@
 // These diagrams and the original three cells use the same 800 × 600 canvas.
 // Each cell owns its labels and text, even when it shares a detail drawing.
 import {cells as base, organs as common} from './data.js?v=approved1'
-import {yeast} from './yeast.js?v=atlas5a'
+import {yeast} from './yeast.js?v=atlas5b'
 import {arch} from './arch.js?v=atlas5a'
 import {yeastDetails} from './yeast-detail.js?v=atlas5a'
 import {archDetails} from './arch-detail.js?v=atlas5a'

@@ -36,7 +36,7 @@ async function run(){
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{const u=new URL(r.url());if(u.origin===base.origin&&r.status()>=400)errors.push(r.status()+' '+u.pathname)})
   for(const path of pages){
-   const route=path.replace(/index\.html$/,'')+(path.endsWith('cell-lab.html')?'#yeast':'')
+   const route=path.replace(/index\.html$/,'')+(path.endsWith('cell-lab.html')?'?study=1#yeast':'')
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
    const target=redirects.get(path)
