@@ -20,7 +20,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),17);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
@@ -40,7 +40,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    }
   }
   await p.goto(new URL('simulations/animal-behavior/',root).href);
-  for(const [category,scenes] of [['0',6],['1',4],['2',2]]){
+  for(const [category,scenes] of [['0',6],['1',4],['2',4]]){
    await p.locator('[data-cat="'+category+'"]').click();
    const choices=p.locator('#animals button');
    assert.equal(await choices.count(),scenes);
@@ -50,6 +50,11 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.ok(await p.locator('#observation').textContent());
    }
   }
+  await p.locator('#animals button[data-scene="rank"]').click();
+  await p.locator('button[data-choice="species"][value="1"]').click();
+  assert.equal(new URL(p.url()).hash,'#macaque');
+  assert.equal(await p.locator('#rank-results td').count(),6);
+  assert.ok((await p.locator('#observation').textContent()).includes('ニホンザル'));
   await p.goto(root.href);
   await p.setViewportSize({width:320,height:850});
   await p.locator('#share summary').click();

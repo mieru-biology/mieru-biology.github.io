@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>見える動物の行動｜生得的行動・学習・社会行動のシミュレーション｜見える生物学</title>
-<meta name="description" content="高校生物の動物の行動を12のシミュレーションで観察。イトヨのかぎ刺激、ミツバチのダンス、アメフラシの慣れや鋭敏化、条件付け、血縁選択などを、条件を変えて比較できます。">
+<meta name="description" content="高校生物の動物の行動を14のシミュレーションで観察。生得的行動や学習に加え、アユのなわばり、ニワトリとニホンザルの順位制、ゴリラのリーダー制、シロアリの分業を比較できます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/animal-behavior/">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:title" content="見える動物の行動｜生得的行動・学習・社会行動のシミュレーション｜見える生物学">
-<meta property="og:description" content="高校生物の動物の行動を12のシミュレーションで観察。イトヨのかぎ刺激、ミツバチのダンス、アメフラシの慣れや鋭敏化、条件付け、血縁選択などを、条件を変えて比較できます。">
+<meta property="og:description" content="高校生物の動物の行動を14のシミュレーションで観察。生得的行動や学習に加え、アユのなわばり、ニワトリとニホンザルの順位制、ゴリラのリーダー制、シロアリの分業を比較できます。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/animal-behavior/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-animal-behavior.jpg">
 <meta property="og:image:alt" content="見える動物の行動　イトヨとミツバチ">
@@ -18,10 +18,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f9f5">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="portraits.js"></script>
-<script defer src="scenes.js"></script>
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="portraits.js?v=2"></script>
+<script defer src="scenes.js?v=2"></script>
+<script defer src="social/ayu.js"></script>
+<script defer src="social/rank.js"></script>
+<script defer src="social/gorilla.js"></script>
+<script defer src="social/termite.js"></script>
+<script defer src="app.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -84,6 +88,33 @@
     <p>形だけ、または色だけを変えた結果を比べよう。リセットや動物の切り替えで記録は消えます。</p>
    </div>
   </details>
+  <details class="deep" id="rank-log" hidden open>
+   <summary><span>観察記録</span><b id="rank-count"></b></summary>
+   <div class="inside">
+    <div class="rank-work">
+     <div>
+      <table id="rank-results">
+       <caption>どちらが優位だったか</caption>
+       <thead><tr><th scope="col">動物</th><th scope="col">A と B</th><th scope="col">B と C</th><th scope="col">A と C</th></tr></thead>
+       <tbody>
+        <tr><th scope="row">ニワトリ</th><td></td><td></td><td></td></tr>
+        <tr><th scope="row">ニホンザル</th><td></td><td></td><td></td></tr>
+       </tbody>
+      </table>
+      <p class="table-note">A ＞ B は、A が B に対して優位だったことを表す。</p>
+     </div>
+     <div class="rank-task">
+      <h3 id="rank-prompt"></h3>
+      <p id="rank-feedback" role="status" aria-live="polite"></p>
+      <div id="rank-choices" aria-label="上位から順に個体を選ぶ" role="group" hidden>
+       <button type="button" value="0">A</button><button type="button" value="1">B</button><button type="button" value="2">C</button>
+       <button type="button" value="clear">選び直す</button>
+      </div>
+     </div>
+    </div>
+    <p class="table-note">順位はこの教材で設定した例。実際は同じ個体を繰り返し観察し、状況が変わっても同じ関係が見られるか確かめる。</p>
+   </div>
+  </details>
   <div class="study">
    <article>
     <h3><span data-icon="book"></span>行動のしくみ</h3>
@@ -144,10 +175,12 @@
   <details class="row">
    <summary>社会行動<span>個体どうしの関わり</span></summary>
    <div class="inside">
-    <p>同種の個体が互いに影響を与える行動。餌や繁殖相手をめぐる種内競争を調整したり、協力して子を育てたりする。</p>
+    <p>同種の個体どうしが関わり合う行動。何を守るか、誰が優先されるか、誰が群れを導くか、どのように仕事を分けるかに注目しよう。</p>
     <dl>
-     <dt><a href="#group">縄張り・順位制・リーダー制</a></dt><dd>縄張りや順位が成立すると、同じ資源をめぐる争いが減ることがある。群れの移動を導く個体は、最も順位の高い個体と一致するとは限らない。</dd>
-     <dt><a href="#kin">利他行動と血縁選択</a></dt><dd>自分の直接適応度を下げて他個体の繁殖を助ける行動も、血縁個体を通じて共通の遺伝子が多く残れば進化しうる。単純なモデルでは、血縁度 r、相手の利益 B、自分の損失 C の間に rB &gt; C が成り立つときに有利になる。</dd>
+     <dt><a href="#ayu">なわばり（縄張り）</a></dt><dd>餌場や繁殖場所などの一定の空間を占有し、侵入した同種の他個体を追い払う。アユが川底の石のまわりで守っている餌は何だろう？</dd>
+     <dt><a href="#rank">順位制</a></dt><dd>群れの個体間に優劣の順序ができると、餌や配偶相手をめぐる争いを繰り返さずに済むことがある。<a href="#rank">ニワトリの「つつきの順位」</a>と<a href="#macaque">ニホンザルの餌場での行動</a>を比べよう。</dd>
+     <dt><a href="#gorilla">リーダー制</a></dt><dd>特定の個体が群れをまとめ、移動を先導したり、外敵などの危険から仲間を守ったりする。ゴリラの群れで、銀色の背をもつ成熟したオスの動きを追おう。</dd>
+     <dt><a href="#termite">分業（社会性昆虫）</a></dt><dd>巣の仲間が採食、育児、防衛、繁殖などを分担する。シロアリでは役割に応じて、口器などの形態や生殖機能にも違いがある。</dd>
     </dl>
    </div>
   </details>
@@ -164,7 +197,10 @@
      <li><a href="https://www.naro.go.jp/publicity_report/press/laboratory/niaes/130830.html">農研機構　ミツバチの尻振りダンス</a> ／ <a href="https://doi.org/10.1016/j.anbehav.2007.09.032">ダンスの連続性</a></li>
      <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK10941/">Neuroscience　アメフラシのシナプス可塑性</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6558373/">鳥の刷り込み</a></li>
      <li><a href="https://openstax.org/books/biology/pages/45-7-behavioral-biology-proximate-and-ultimate-causes-of-behavior">OpenStax Biology　条件付けと動物の行動</a></li>
-     <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7688327/">群れの順位とリーダーシップ</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6040692/">ミツバチの血縁度</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8741978/">ハミルトンの法則</a></li>
+     <li><a href="https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter1/ikimono/ayu.html">環境省　アユのなわばりと食性</a></li>
+     <li><a href="https://www.msdvetmanual.com/behavior/behavior-of-poultry/behavior-of-poultry">MSD Veterinary Manual　ニワトリの順位制</a> ／ <a href="https://doi.org/10.1006/anbe.1996.0100">ニホンザルの順位と採食場所の広さ</a></li>
+     <li><a href="https://animals.sandiegozoo.org/animals/gorilla">サンディエゴ動物園　ゴリラの群れと防衛</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11495957/">ニシゴリラの群れの出発と鳴き声</a></li>
+     <li><a href="https://www.hakutaikyo.or.jp/faq/1816.html">日本しろあり対策協会　各階級の仕事</a> ／ 京都大学　<a href="https://www.kyoto-u.ac.jp/ja/research-news/2023-07-13">シロアリの王と女王の特別食</a>・<a href="https://www.kyoto-u.ac.jp/ja/research-news/2018-03-09-0">兵アリの分業</a></li>
     </ul>
    </div>
   </details>
@@ -178,7 +214,7 @@
   <li>一度に一つの条件を変えて観察します。動きが速いときは、図の下の再生速度を下げたり、一時停止したりできます。</li>
   <li>学習の実験は、同じ操作を繰り返して反応を比べます。矢印のリセットボタンで初期状態に戻ります。</li>
  </ol>
- <p>実験ごとにアドレスが変わります。授業で特定の動物を見せたいときは、選択後のURLを共有してください。共有されるのは実験の種類だけです。</p>
+ <p>実験ごとにアドレスが変わります。授業で特定の動物を見せたいときは、選択後のURLを共有してください。順位制では選んだ動物も共有されます。観察記録や解答は共有されません。</p>
  <form method="dialog"><button class="main">閉じる</button></form>
 </dialog>
 </body>

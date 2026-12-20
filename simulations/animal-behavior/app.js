@@ -22,7 +22,7 @@
  const groups=[
   [['fish','イトヨ','かぎ刺激と固定的動作パターン'],['gull','セグロカモメ','かぎ刺激と餌ねだり'],['moth','カイコガ','定位と性フェロモン'],['planaria','プラナリア','定位と走性'],['light','ゲンゴロウ','定位と姿勢の調節'],['dance','ミツバチ','個体間のコミュニケーション']],
   [['aplysia','アメフラシ','慣れ・脱馴化・鋭敏化'],['imprint','アヒル','感受期の学習'],['pavlov','パブロフの犬','刺激と刺激の結びつき'],['operant','スキナー箱','行動と結果の結びつき']],
-  [['group','鳥の群れ','縄張り・順位制・リーダー制'],['kin','働きバチ','血縁度と適応度']]
+  [['ayu','なわばり','餌場を守る行動','アユ'],['rank','順位制','個体どうしの優劣','ニワトリ・ニホンザル'],['gorilla','リーダー制','群れの移動と防衛','ゴリラ'],['termite','分業','社会性昆虫の分業','シロアリ']]
  ];
  const cats=[...document.querySelectorAll('[data-cat]')], reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let current, category=-1, s, layer, previous=0, paused=false, observing=true, modalPause=false;
@@ -30,7 +30,11 @@
   if(idx===category)return;
   category=idx;
   cats.forEach((el,i)=>el.setAttribute('aria-pressed',i===idx));
-  $('animals').innerHTML=groups[idx].map(([id,name])=>'<button type="button" data-scene="'+id+'"><svg aria-hidden="true" viewBox="0 0 100 80">'+portraits[id]+'</svg><span>'+name+'</span></button>').join('');
+  $('animals').toggleAttribute('data-social',idx===2);
+  $('animals').innerHTML=groups[idx].map(([id,name,,species])=>{
+   const label=species?'<span class="social-label">'+name+'<small>'+species.replace('・','・<wbr>')+'</small></span>':'<span>'+name+'</span>';
+   return '<button type="button" data-scene="'+id+'"><svg aria-hidden="true" viewBox="0 0 100 80">'+portraits[id]+'</svg>'+label+'</button>';
+  }).join('');
   $('animals').dataset.count=groups[idx].length;
  }
  function buildControls(){
@@ -54,6 +58,12 @@
   sync();
  }
  function sync(){
+  if(category===2){
+   const portrait=document.querySelector('#animals [data-scene="rank"] svg');
+   portrait.innerHTML=portraits[current.id==='rank'&&s.species?'macaque':'rank'];
+  }
+  if(current.id==='rank')showRankLog();
+
   for(const b of $('controls').querySelectorAll('[data-choice]'))b.setAttribute('aria-pressed',s[b.dataset.choice]===+b.value);
   for(const el of $('controls').querySelectorAll('input')){
    const key=el.dataset.range, c=current.controls.find(entry=>entry.key===key);
@@ -80,10 +90,60 @@
    item.classList.toggle('recent',n===cell);
   }
  }
+ // Compare only completed encounters. A student can switch species without losing observations.
+ const letters='ABC';
+ function showRankLog(){
+  const record=s.comparisons[s.species], count=record.filter(Boolean).length;
+  const species=s.species?'ニホンザル':'ニワトリ';
+  const guess=s.guesses[s.species];
+  $('rank-count').textContent=species+'　'+count+' / 3 組';
+  for(const [i,row] of [...$('rank-results').tBodies[0].rows].entries()){
+   for(let j=0;j<3;j++){
+    const relation=s.comparisons[i][j], cell=row.cells[j+1];
+    cell.textContent=relation?relation.map(n=>letters[n]).join(' ＞ '):'未観察';
+    cell.classList.toggle('seen',!!relation);
+    cell.classList.toggle('recent',!!relation&&s.species===i&&s.pair===j);
+   }
+  }
+  $('rank-prompt').textContent=species+'の順位を推定しよう';
+  $('rank-choices').hidden=count!==3;
+  let feedback;
+  if(count<3){
+   feedback='組み合わせを変えて3組とも観察すると、順位を予想して答え合わせができる。';
+  }else{
+   const choices=[...$('rank-choices').children];
+   for(let i=0;i<3;i++)choices[i].disabled=guess.includes(i);
+   choices[3].disabled=!guess.length;
+   const order=[0,1,2].map(i=>letters[guess[i]]||'＿').join(' ＞ ');
+   if(guess.length<3)feedback=order+'　上位から順に選ぼう。';
+   else{
+    const exception=record.find(([hi,lo])=>guess.indexOf(hi)>guess.indexOf(lo));
+    feedback=order+'　'+(exception?letters[exception[0]]+' と '+letters[exception[1]]+' の観察結果を見直そう。':'正解。3組すべての観察結果と一致する。');
+   }
+  }
+  $('rank-feedback').textContent=feedback;
+ }
+ $('rank-choices').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b||current.id!=='rank'||b.disabled)return;
+  const guess=s.guesses[s.species];
+  if(b.value==='clear')guess.length=0;
+  else if(!guess.includes(+b.value))guess.push(+b.value);
+  showRankLog();
+ });
+ function recordRank(){
+  if(s.recorded)return;
+  const result=current.outcome(s);
+  if(!result)return;
+  s.comparisons[s.species][s.pair]=result;
+  s.recorded=true;
+  showRankLog();
+ }
  function render(dt=0){
   s.t+=dt;
   layer.innerHTML=current.frame(s,dt);
   if(current.id==='fish')recordFish();
+  if(current.id==='rank')recordRank();
   const summary=current.result(s);
   if($('observation').textContent!==summary)$('observation').textContent=summary;
   if(current.id==='operant'){
@@ -93,18 +153,29 @@
    if(b.textContent!==name)b.innerHTML=icon('play')+name;
   }
  }
- function restart(rebuild=false){
+ function restart(rebuild=false, species=0){
   s={t:0};
   $('records').hidden=true;
   if(current.id==='fish'){s.observed=new Set();$('records').open=true}
   for(const c of current.controls)s[c.key]=c.value;
+  $('rank-log').hidden=current.id!=='rank';
+  if(current.id==='rank'){
+   Object.assign(s,{species,comparisons:[Array(3),Array(3)],guesses:[[],[]]});
+   $('rank-log').open=true;
+  }
   current.init?.(s);
   if(rebuild)buildControls();
   else sync();
   setPause(reduced.matches);
   render();
  }
- function choose(id,push=true){
+ function choose(route,push=true){
+  // Older shared links still open the social behavior section.
+  if(route==='group'||route==='kin'){
+   route=route==='group'?'ayu':'termite';
+   history.replaceState(null,'','#'+route);
+  }
+  const id=route==='macaque'?'rank':route;
   const idx=groups.findIndex(arr=>arr.some(x=>x[0]===id));
   if(idx===-1)return choose('fish',false);
   buildMenu(idx);
@@ -119,12 +190,16 @@
   for(const key of ['note','question','ask','answer'])$(key).textContent=current[key];
   $('research').hidden=id!=='fish';
   $('solution').open=$('research').open=false;
-  restart(true);
-  if(push&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
+  restart(true,route==='macaque'?1:0);
+  if(push&&location.hash!=='#'+route)history.pushState(null,'','#'+route);
  }
  function change(key,value){
   if(s[key]===value)return;
   s[key]=value;
+  if(current.id==='rank'){
+   s.recorded=false;
+   if(key==='species')history.replaceState(null,'',value?'#macaque':'#rank');
+  }
   current.change?.(s,key); sync();
   if(paused&&current.id==='light')s.tilt=value;
   render();
@@ -137,7 +212,7 @@
   const b=e.target.closest('button');if(!b)return;
   current.act(s,+b.value);s.recorded=false;sync();setPause(false);render();
  });
- $('reset').onclick=()=>restart();
+ $('reset').onclick=()=>restart(false,current.id==='rank'?s.species:0);
  $('pause').onclick=()=>setPause(!paused);
  $('animals').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.scene!==current.id)choose(b.dataset.scene)};
  cats.forEach((b,i)=>b.onclick=()=>{if(i!==category)choose(groups[i][0][0])});
