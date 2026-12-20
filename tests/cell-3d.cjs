@@ -7,7 +7,7 @@ const url=p=>new URL(p,base).href;
  try{
   const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url('simulations/cell-3d/'));await page.locator('#loading').waitFor({state:'hidden'});await page.waitForFunction(()=>!!document.querySelector('#stage').dataset.orientation);
-  for(const [type,name,count] of [['animal','動物細胞',16],['plant','植物細胞',11],['bacteria','細菌細胞',8]]){
+  for(const [type,name,count] of [['animal','動物細胞',16],['plant','植物細胞',18],['bacteria','細菌細胞',11]]){
    await page.getByRole('tab',{name,exact:true}).click();await page.waitForFunction(type=>document.querySelector('#stage').dataset.cell===type,type);assert.equal(await page.locator('#parts button').count(),count);
    assert.match(await page.locator('#stage').getAttribute('data-engine'),/^(webgl|software)$/);
    const before=await page.locator('#stage').getAttribute('data-orientation');await page.locator('#scene').press('ArrowRight');await page.waitForFunction(before=>document.querySelector('#stage').dataset.orientation!==before,before);
@@ -22,6 +22,37 @@ const url=p=>new URL(p,base).href;
    await page.getByRole('button',{name:'向きを戻す',exact:true}).click();await page.getByRole('button',{name:'選択を解除',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'false');
    assert.ok((await page.locator('#scene').screenshot()).length>2000,'The cell is drawn');
   }
+  for(const [type,count,title] of [['plant',6,'チラコイド膜'],['bacteria',7,'ペプチドグリカン']]){
+   await page.locator('button[data-cell="'+type+'"]').click();
+   await page.waitForFunction(t=>document.querySelector('#stage').dataset.cell===t,type);
+   await page.locator('[data-tool="slice"]').click();
+   await page.locator('[data-axis="x"]').click();
+   await page.locator('#offset').press('ArrowRight');
+   if(type==='bacteria'){
+    await page.locator('[data-gram="positive"]').click();
+    assert.equal(await page.locator('#parts button').count(),9);
+    assert.equal(await page.locator('#offset').inputValue(),'1');
+    assert.equal(await page.locator('[data-axis="x"]').getAttribute('aria-pressed'),'true');
+    await page.locator('[data-gram="negative"]').click();
+   }
+   assert.ok((await page.locator('#section').screenshot()).length>2000);
+   await page.locator('[data-tool="detail"]').click();
+   await page.locator('#detail').waitFor({state:'visible'});
+   await page.locator('#steps button').last().click();
+   assert.equal(await page.locator('#cellName').textContent(),title);
+   await page.locator('[data-tool="motion"]').click();
+   await page.locator('#motion').waitFor({state:'visible'});
+   assert.equal(await page.locator('#processes button').count(),count);
+   if(type==='plant'){
+    await page.locator('#tonicity').press('Home');
+    assert.equal(await page.locator('#tonicText').textContent(),'低張');
+   }
+   await page.locator('#processes button').last().click();await page.locator('#next').click();
+   assert.ok(Number(await page.locator('#progress').inputValue())>0);
+   await page.locator('[data-tool="study"]').click();
+   await page.locator('#reveal').click();assert.ok(await page.locator('#feedback').textContent());
+   await page.locator('[data-task="quiz"]').click();assert.equal(await page.locator('#choices button').count(),4);
+  }
   await page.getByRole('tab',{name:'動物細胞'}).click();
   await page.locator('[data-part="rer"]').click();await page.locator('#linked').click();
   assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
@@ -29,12 +60,13 @@ const url=p=>new URL(p,base).href;
   await page.locator('[data-axis="free"]').click();await page.locator('#offset').press('ArrowRight');
   assert.ok((await page.locator('#section').screenshot()).length>2000);
   await page.locator('[data-tool="detail"]').click();
-  await page.locator('#steps button').last().click();
+  await page.locator('#detail').waitFor({state:'visible'});await page.locator('#steps button').last().click();
   assert.equal(await page.locator('#cellName').textContent(),'DNAの二重らせん');
   await page.locator('[data-tool="motion"]').click();
   await page.locator('#play').click();await page.waitForFunction(()=>Number(document.querySelector('#progress').value)>0);
   await page.locator('[data-tool="compare"]').click();await page.locator('#comparisons button').last().click();
   assert.equal(await page.locator('#labels .static').count(),3);
+  await page.locator('[data-ratio="real"]').click();await page.locator('#scale').waitFor({state:'visible'});
   await page.setViewportSize({width:390,height:844});await page.getByRole('tab',{name:'植物細胞',exact:true}).click();await page.locator('[data-part="vac"]').click();await page.getByRole('button',{name:'この部位だけを見る',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile viewport has no horizontal overflow');
   await page.getByRole('link',{name:'構造の図解を見る',exact:true}).click();await page.waitForURL(/#plant\/vac/);await page.getByRole('heading',{name:'液胞',exact:true,level:1}).waitFor();

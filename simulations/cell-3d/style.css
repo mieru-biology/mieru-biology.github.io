@@ -50,3 +50,23 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
 }
 #scale{white-space:nowrap}#stageTitle{max-width:calc(100% - 175px);flex-wrap:wrap;line-height:1.3}#partDescription{line-height:1.65}.part-button b{color:#153330;background:color-mix(in srgb, var(--part) 63%,white)}#network{margin-bottom:6px}#labels .static{background:#fffffff0;color:#164336}#scene:focus-visible{outline-offset:-3px}
 @media(max-width:640px){#stageTitle{max-width:calc(100% - 160px)}#stageBadge{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+.preferences{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+.preferences details{margin:0 0 0 auto;border:0}.preferences details[open]{width:100%}.preferences summary{font-size:13px;padding:6px}.preferences a{display:inline-block;margin:6px 10px}
+.preferences select{font-size:13px;min-height:34px;padding:5px}.preferences label{margin:0}
+#alert,#osmo{padding:8px 16px;background:#eff7f3;font-size:14px}
+#osmo p{margin:0;font-size:13px}#tonicText{font-weight:700;color:#13654d}
+#choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#study h2,#compare h2{margin-bottom:13px}#feedback{font-weight:600;color:#185440}
+#gram{border-bottom:1px solid var(--border);margin-bottom:13px}#gram p{font-size:13px}
+#routes button{flex:auto}#saveSection{font-size:13px}#playbar{gap:5px}
+#playbar button{white-space:nowrap}
+#playbar button:not(#play){padding:4px 8px}
+#processes button{flex-grow:1}#checks{margin-top:4px}
+@media(max-width:920px){#tools button{font-size:13px;padding:0 6px;gap:4px}#tools{padding:0 5px}}
+@media(max-width:640px){
+ #tools button{padding:0;gap:4px;font-size:11px}#tools button[data-tool=detail]{flex:1.65}
+ #playbar{padding:7px}#playbar button,#playbar select{padding:4px 6px;font-size:12px;min-height:35px}
+ #playbar input{margin:0;min-width:32px}#osmo{padding:5px 10px}#osmo label{font-size:13px}
+ .preferences{gap:6px}.preferences details{margin:0}.preferences span{font-size:11px}
+ #parts{margin-top:11px}#study .story{padding:12px}.model-column{scroll-margin-top:10px}
+}

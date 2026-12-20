@@ -10,7 +10,17 @@ const colors = {
   gol: ['#be770e', '#ffda7b'], lys: ['#b16c18', '#f9cc70'],
   mito: ['#d86c28', '#ffc27a'], cent: ['#674884', '#b6a4dc'],
   micro: ['#438f92', '#90cccc'], inter: ['#957584', '#d1acbd'],
-  actin: ['#ca727e', '#f8bfb7']
+  actin: ['#ca727e', '#f8bfb7'],
+  wall: ['#63833d', '#bad989'], vac: ['#468fab','#d4f2f8'],
+  chl: ['#38752b','#9ec866'], chlInner: ['#75a73c','#e1f3b8'],
+  grana: ['#337a40','#66aa48'], lamella: ['#599844','#b9d783'],
+  starch: ['#a49863','#fff9d7'], pd: ['#528448','#dcf2ce'], perox: ['#b6763f','#fedda2'],
+  capsule: ['#4e9983','#c9f1dc'], outer: ['#257878','#5ab5ac'],
+  peri: ['#b59758','#fff1c9'], pg: ['#bf8324','#f3c963'],
+  dna: ['#2b72b4','#74bcf2'], plasmid: ['#ca4723','#ff9668'],
+  pili: ['#628642','#b9d188'], flag: ['#146f70','#57bbb6'],
+  nucInner: ['#9e6ab7','#efe0f6'], mitoInner: ['#e79132','#fff0c2'],
+  matrix: ['#f0b559','#ffe9aa']
 };
 function projectModel(T, model, normal) {
   const saved = projections.get(model);
@@ -22,32 +32,43 @@ function projectModel(T, model, normal) {
   const basis = new T.Matrix4().makeBasis(right, up, normal).transpose();
   const point = new T.Vector3(), instance = new T.Matrix4();
   const surfaces = [];
-  let halfW = 0, halfH = 0;
+  const plant=model.parts.some(p=>p.id==='wall');
 
   function add(mesh, id, transform) {
-    if (id==="cyto") return;
+    // Cytosol is represented by the pale fill inside the cell membrane.
+    if (id==='cyto' || (id==='mem' && mesh.userData.skipPick)) return;
     const {position} = mesh.geometry.attributes;
     const xyz = new Float32Array(position.count*3);
     let lo = Infinity, hi = -Infinity;
+    let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
     for (let i=0;i<position.count;i++) {
       point.fromBufferAttribute(position,i).applyMatrix4(transform).toArray(xyz, i*3);
       lo = Math.min(lo, point.z); hi = Math.max(hi, point.z);
-      halfW = Math.max(halfW, Math.abs(point.x));
-      halfH = Math.max(halfH, Math.abs(point.y));
+      left=Math.min(left,point.x); right=Math.max(right,point.x);
+      bottom=Math.min(bottom,point.y); top=Math.max(top,point.y);
     }
-    const {shellCut,envelope,layer} = mesh.userData;
-    const inner = envelope && mesh.name.includes('inner');
-    const paint = inner ? ['#d6879e','#fdf4f5'] :
-      layer==='nucInner' ? ['#9e6ab7','#efe0f6'] :
-      layer==='mitoInner' ? ['#e79132','#fff0c2'] :
-      mesh.name==='matrix' ? ['#f0b559','#ffe9aa'] :
-      mesh.name==='mtDNA' ? colors.chrom :
-      colors[id] || ['#66918b','#c4e4dc'];
-    // Draw the background shells first, then the finest filaments last.
-    const order = envelope ? (inner ? 1 : 0) :
-      id==='nuc' && shellCut ? 2 : ['micro','actin','inter'].includes(id) ? 3 :
-      ['rib','pore','chrom'].includes(id) ? 5 : 4;
-    surfaces.push({xyz, tintInterior:layer==='nucInner', indices:mesh.geometry.index?.array, lo, hi, order, paint});
+    const {shellCut,envelope,layer,shellRadius} = mesh.userData;
+    const inner = id==='mem' && mesh.name.includes('inner');
+    const paint = id==='mem' && plant ? ['#57845f','#f5fae8'] :
+      inner ? ['#d6879e','#fdf4f5'] :
+      id==='pg' && model.gram==='positive' ? ['#834478','#cd90c5'] :
+      layer==='plastidDNA' || mesh.name==='mtDNA' ? colors.chrom :
+      mesh.name==='matrix' ? colors.matrix :
+      colors[layer] || colors[id] || ['#66918b','#c4e4dc'];
+    // Order shells by physical radius, independent of the order in which
+    // individual components were modelled. Thin structures come last.
+    const order = shellRadius ? -shellRadius :
+      id==='wall' || id==='pg' ? -1 :
+      envelope ? (inner ? 1 : 0) :
+      id==='vac' ? 1.5 :
+      id==='nuc' && shellCut ? (layer==='nucInner' ? 2.1 : 2) :
+      ['micro','actin','inter'].includes(id) ? 3 :
+      ['rib','pore','chrom','pd'].includes(id) ? 5 :
+      ['grana','lamella','starch','plastidDNA'].includes(layer) ? 4.5 : 4;
+    const lineWidth = shellRadius || layer==='grana' ? .018 :
+      order<3 ? .041 : order===3 ? .017 : .027;
+    surfaces.push({mesh,xyz, tintInterior:layer==='nucInner', indices:mesh.geometry.index?.array,
+      lo,hi,left,right,top,bottom,order,paint,lineWidth});
   }
   function visit(obj, parent, id) {
     if (obj.matrixAutoUpdate) obj.updateMatrix();
@@ -64,7 +85,7 @@ function projectModel(T, model, normal) {
   // Intentionally omit the root, which carries the viewer's pan and rotation.
   for(const child of model.group.children) visit(child,basis,null);
   surfaces.sort((a,b)=>a.order-b.order);
-  const data = {normal,surfaces,halfW,halfH};
+  const data = {normal,surfaces};
   projections.set(model,data);
   return data;
 }
@@ -94,17 +115,19 @@ function contours({xyz,indices,tintInterior}, offset, ctx) {
   if(!nodes.size) return;
   const loops = new Path2D(), lines = new Path2D();
   function trace(start) {
-    const path = new Path2D();
+    const points=[];
     let node=start;
-    path.moveTo(node.x,node.y);
     do {
       const next=node.edges.find(e=>!e.used);
-      if(!next) { lines.addPath(path); return; }
+      if(!next) break;
       next.used=true;
       node=next.left===node?next.right:next.left;
-      path.lineTo(node.x,node.y);
+      points.push(node);
     } while (node!==start);
-    path.closePath();loops.addPath(path);
+    const path=node===start?loops:lines;
+    path.moveTo(start.x,start.y);
+    for(const p of points) path.lineTo(p.x,p.y);
+    if(node===start) path.closePath();
   }
   for(const node of nodes.values()) if(node.edges.length===1 && !node.edges[0].used) trace(node);
   for(const node of nodes.values()) if(node.edges.some(e=>!e.used)) trace(node);
@@ -128,19 +151,33 @@ function contours({xyz,indices,tintInterior}, offset, ctx) {
 export function drawSection(T, canvas, model, plane) {
   const ctx=canvas.getContext('2d'), {width,height}=canvas;
   const {normal,constant}=plane.clone().normalize();
-  const {surfaces,halfW,halfH}=projectModel(T,model,normal);
-  const scale = .46*Math.min(width/halfW,height/halfH);
+  // Layer toggles need not invalidate the geometry cache. The extent of
+  // visible parts (including long asymmetric flagella) stays fixed when
+  // changing depth, so relative sizes are preserved between parallel cuts.
+  const {surfaces}=projectModel(T,model,normal);
+  const visible=surfaces.filter(({mesh})=>{
+    for(let p=mesh;p;p=p.parent) if(!p.visible) return false;
+    return true;
+  });
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const s of visible){
+    x0=Math.min(x0,s.left); x1=Math.max(x1,s.right);
+    y0=Math.min(y0,s.bottom); y1=Math.max(y1,s.top);
+  }
   ctx.save();
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#fcfcf8';ctx.fillRect(0,0,width,height);
-  ctx.translate(width/2,height/2);ctx.scale(scale,-scale);
+  if(!visible.length || !width || !height) { ctx.restore(); return 0; }
+  const scale=.92*Math.min(width/(x1-x0),height/(y1-y0));
+  ctx.translate((width-(x1+x0)*scale)/2,(height+(y1+y0)*scale)/2);
+  ctx.scale(scale,-scale);
   ctx.lineJoin=ctx.lineCap='round';
   // A negligible bias resolves triangles exactly coplanar with the slice.
   const offset = -constant+1e-6;
-  for(const s of surfaces) {
+  for(const s of visible) {
     if (offset<s.lo || offset>s.hi) continue;
     [ctx.strokeStyle,ctx.fillStyle]=s.paint;
-    ctx.lineWidth=Math.max(.95/scale, s.order<3 ? .041 : s.order===3 ? .017 : .027);
+    ctx.lineWidth=Math.max(.95/scale,s.lineWidth);
     contours(s,offset,ctx);
   }
   ctx.restore();

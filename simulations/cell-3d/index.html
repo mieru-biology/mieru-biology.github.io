@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#eff7f3">
- <meta name="description" content="動物細胞・植物細胞・細菌細胞を3Dで回して観察。外側を開く、透かす、小器官だけを見る操作で、細胞内部の立体的な配置を確かめる教材です。">
+ <meta name="description" content="動物細胞・植物細胞・細菌細胞を3Dで回して観察。自由断面、分子模型、原形質分離や二分裂のアニメーション、同一縮尺の比較で構造と働きを学べます。">
  <title>見える3D細胞｜見える生物学</title>
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:type" content="website">
@@ -13,9 +13,9 @@
  <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
  <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
- <link rel="stylesheet" href="style.css?v=atlas26b">
+ <link rel="stylesheet" href="style.css?v=atlas27a">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas26c"></script>
+ <script type="module" src="viewer.js?v=atlas27a"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -33,7 +33,9 @@
     <button data-tool="detail"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.3"/><path d="m16 16 6 6M7 10h6m-3-3v6"/></svg>分子まで拡大</button>
     <button data-tool="motion"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M10 7.5v9l6-4.5z"/></svg>動き</button>
     <button data-tool="compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="3"/><rect x="14" y="4" width="8" height="16" rx="3"/></svg>比較</button>
+    <button data-tool="study"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 8h8m-8 5 3 3 5-5"/></svg>課題</button>
   </div>
+  <div id="alert" role="status" hidden></div>
   <div class="workspace">
    <div class="model-column">
     <div id="stage">
@@ -49,23 +51,25 @@
       <div id="scale"></div>
       <div class="zoom"><button id="zoomOut" aria-label="縮小">−</button><button id="resetView" aria-label="向きを戻す" title="向きと倍率を戻す"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button><button id="zoomIn" aria-label="拡大">＋</button></div>
     </div>
-    <div id="playbar" hidden><button id="play">再生</button><input type="range" min="0" max="1000" id="progress" value="0" aria-label="過程の進み具合"><select id="rate" aria-label="再生速度"><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select></div>
+    <div id="playbar" hidden><button id="prev" title="少し戻す" aria-label="少し戻す">−</button><button id="play">再生</button><input type="range" min="0" max="1000" id="progress" value="0" aria-label="過程の進み具合"><button id="next" title="少し進める" aria-label="少し進める">＋</button><select id="rate" aria-label="再生速度"><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select></div>
+    <div id="osmo" hidden><label>最初の外液の濃度<input type="range" min="0" max="100" value="90" id="tonicity"><output id="tonicText">高張</output></label><p id="water"></p></div>
     <div class="control">
      <div class="row" id="modes"><button data-mode="cut" aria-label="内部を見る">内部</button><button data-mode="outer" aria-label="外形を見る">外形</button><button data-mode="clear" aria-label="透かして見る">透過</button></div>
      <div class="row angles"><button data-view="front">正面</button><button data-view="side">横</button><button data-view="back">裏側</button><button data-view="top">上</button></div>
      <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 17C-2 15 0 6 12 6s14 9 1 11m4-4-4 4 4 4"/></svg>自動回転</button>
     </div>
     <div id="spinControls" class="row" hidden><button id="reverse">逆回転</button><label>速さ <input type="range" id="speed" min="5" max="90" value="20"></label></div>
-    <div id="opacityRow" hidden><label>外側の膜の透明度 <input type="range" id="opacity" min="0" max="100" value="88"><output id="opval">88%</output></label></div>
+    <div id="opacityRow" hidden><label>表層の透明度 <input type="range" id="opacity" min="0" max="100" value="88"><output id="opval">88%</output></label></div>
     <div class="hints"><span>ドラッグで回転・ピンチで拡大</span><span>2本指または Shift＋ドラッグで移動</span></div>
    </div>
    <aside>
+    <div id="gram" hidden><div class="row"><button data-gram="negative">グラム陰性菌</button><button data-gram="positive">グラム陽性菌</button></div><p id="gramNote"></p></div>
     <div id="observe">
      <div id="info" aria-live="polite"><h2 id="partName"></h2><p id="partDescription"></p>
       <div class="actions"><button id="isolate"></button><button id="linked" hidden>核と小胞体のつながり</button><button id="more" hidden>分子まで拡大</button><button id="clearSelection" aria-label="選択を解除" hidden>解除</button><a id="detailLink" aria-label="構造の図解を見る" hidden>図解 ↗</a></div>
      </div>
      <div id="parts"></div>
-     <details id="layers"><summary>膜の表示を変える</summary><div class="checks"><label><input type="checkbox" checked id="shell">細胞膜</label><label><input type="checkbox" checked id="nucOuter">核の外膜</label><label><input type="checkbox" checked id="mitoOuter">ミトコンドリアの外膜</label></div></details>
+     <details id="layers"><summary>膜・細胞表層の表示</summary><div class="checks" id="checks"></div></details>
     </div>
     <div id="slice" hidden>
      <h2>切る位置を変える</h2>
@@ -74,14 +78,29 @@
      <label>位置 <input type="range" id="offset" min="-98" max="98" value="0"><output id="offsetVal">中央</output></label>
      <div class="row"><button id="middle">中央に戻す</button><button id="face">断面を正面に</button></div>
      <h3>同じ位置の切り口</h3><canvas id="section" width="740" height="520" aria-label="選んだ位置での断面図"></canvas>
-     <p>細胞や小器官と切断面が交わる線を示しています。核小体は、どの位置で見えなくなるでしょうか。</p>
+     <p id="sliceTask"></p><button id="saveSection">切り口をPNGで保存</button>
     </div>
     <div id="detail" hidden><h2>細胞から分子へ</h2><div id="routes" class="row"></div><div id="steps"></div><div class="story"><h3 id="detailName"></h3><p id="detailText"></p><a id="related" hidden>関連教材を開く ↗</a></div><button id="network" hidden>分岐した例を見る</button> <button id="backCell">細胞全体に戻る</button></div>
     <div id="motion" hidden><h2>生命現象を追う</h2><div id="processes" class="actions"></div><div class="story"><h3 id="stepName"></h3><p id="stepText"></p></div><div id="chapters"></div><p>時間・大きさを調整した模式アニメーションです。バーを動かすと、途中の形も観察できます。</p></div>
-    <div id="compare" hidden><h2>細胞を比べる</h2><p>同じ角度で回転します。各模型は形を比べるために表示サイズを調整しています。</p><div id="comparisons"></div><div class="story"><h3 id="question"></h3><p id="answer"></p></div><a href="../cell-size.html">実際の大きさを比べる ↗</a></div>
+    <div id="compare" hidden><h2>細胞を比べる</h2><div class="row"><button data-ratio="fit">形で比較</button><button data-ratio="real">同じ縮尺</button></div><p id="ratioNote"></p><div id="comparisons"></div><div class="story"><h3 id="question"></h3><p id="answer"></p></div><a href="../cell-size.html">実際の大きさを比べる ↗</a></div>
+    <div id="study" hidden>
+     <h2>構造から考える</h2><div class="row"><button data-task="inquiry">観察課題</button><button data-task="quiz">部位クイズ</button></div>
+     <div class="story"><h3 id="prompt"></h3><p id="hint"></p></div>
+     <div id="choices"></div><p id="feedback" role="status"></p>
+     <div class="actions"><button id="reveal">解説を見る</button><button id="another">次の問い →</button></div>
+    </div>
    </aside>
   </div>
  </section>
+ <div class="preferences">
+ <label>描画品質<select id="quality"><option value="auto">自動</option><option value="high">高画質</option><option value="low">軽量</option></select></label>
+ <span>動作が重いときは「軽量」を選択</span>
+ <details><summary>模型の参考資料</summary>
+ <a href="https://www.ncbi.nlm.nih.gov/books/NBK9861/">光合成とチラコイド膜</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1190192/">液胞膜と原形質分離</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2634205/">葉緑体の定位運動</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2857177/">細菌の細胞表層</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6096493/">鞭毛モーター</a></details></div>
  <footer><p id="modelNote"></p><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
 </main>
 </body></html>
