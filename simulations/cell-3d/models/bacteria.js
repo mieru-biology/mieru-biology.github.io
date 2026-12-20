@@ -1,8 +1,14 @@
 /** Educational cutaway of a rod. The Gram switch compares envelope archetypes,
  * not a change occurring in a single organism. Dimensions are schematic. */
-export function buildBacteria(T, gram='negative') {
+export function buildBacteria(T, gram='negative', options={}) {
+  const limit=(v,lo,hi,fallback=1)=>Number.isFinite(+v)?Math.min(hi,Math.max(lo,+v)):fallback;
+  const flagCount=Math.round(limit(options.flagCount,1,6,2));
+  const flagLength=limit(options.flagLength,.6,2),piliLength=limit(options.piliLength,.6,2);
+  const pattern=['polar','bipolar'].includes(options.flagPattern)?options.flagPattern:'distributed';
   const positive=gram==='positive', R=1.73, half=1.6, tau=2*Math.PI;
+  const conjugative=!positive&&!!options.conjugative;
   const palette={
+    ...(conjugative?{sexPilus:'#b45475'}:{}),
     pili:'#788542',pg:positive?'#a581c4':'#d8a44e',mem:'#d78c87',plasmid:'#f2753a',
     flag:'#178982',rib:'#9169b7',dna:'#3074b4',cyto:'#fce5d6',
     ...(!positive?{outer:'#50a99d',peri:'#edcf8e'}:{}),capsule:'#98daca'
@@ -48,35 +54,96 @@ export function buildBacteria(T, gram='negative') {
     const o=mesh(components[id],hull(r),mat(c,{opacity:alpha,transparent:alpha<1,depthWrite:alpha===1}),name);
     Object.assign(o.userData,{layer:id,envelope:true,shellCut:true,shellRadius:r});return o;
   }
-  layer('capsule',1.89,palette.capsule,'hydrated-capsule',.24).renderOrder=3;
+  // The cell wall is an actual annulus. On the projection, its inside
+  // boundary exposes the same intermembrane space as its outside boundary.
+  const periplasm=['#bfa673','#fff2cc'],wallOuter=positive?R:1.566,wallInner=positive?1.477:1.526;
+  layer('capsule',1.89,palette.capsule,'hydrated-capsule',.22).renderOrder=3;
   if(!positive){
     layer('outer',R,palette.outer,'outer-membrane');
-    // Periplasm surrounds the thin sacculus. A pale translucent wash hints at its extent.
-    layer('peri',1.658,palette.peri,'periplasm',.42);
-    layer('pg',1.548,palette.pg,'continuous-cell-wall');
-    layer('pg',1.508,'#f2da9d','peptidoglycan-inner-surface');
-  }else{
-    layer('pg',R,palette.pg,'continuous-cell-wall');
-    layer('pg',1.477,'#d6b8e5','peptidoglycan-inner-surface');
+    layer('outer',1.674,'#80c7b4','outer-membrane-inner-face').userData.sectionPaint=['#308779',periplasm[1]];
+    // A transparent volume reaching both membranes, not a third membrane.
+    const volume=layer('peri',1.67,palette.peri,'periplasm',.17);
+    volume.userData.sectionPaint=[periplasm[1],periplasm[1]];
+    layer('peri',1.409,palette.peri,'periplasm-interior',.13).userData.sectionPaint=[periplasm[1],'#fff5f1'];
   }
+  layer('pg',wallOuter,palette.pg,'continuous-cell-wall');
+  const wallInside=layer('pg',wallInner,positive?'#d6b8e5':'#f2da9d','peptidoglycan-inner-surface');
+  wallInside.userData.sectionPaint=positive?['#945c94','#f9f2db']:['#bd812b',periplasm[1]];
   layer('mem',1.406,palette.mem,'continuous-cell-membrane');
   layer('mem',1.354,'#f8e1d5','inner-face-of-cell-membrane');
+  // Cut surfaces for the default open model only. Real slices are calculated
+  // directly from the nested capsule surfaces, never from this illustration.
+  function cutBand(id,outer,inner,colour){
+    const xyz=[],indices=[],z=.249,steps=30;
+    // Short triangles along the straight edges also sort correctly in Canvas.
+    const straight=16;
+    for(let sign of [1,-1])for(let j=0;j<steps+straight;j++){
+      const a=Math.PI*(Math.min(1,j/steps)-.5);
+      const x=half*(1-2*Math.max(0,j-steps)/straight);
+      for(const r of [outer,inner]){
+        const radius=Math.sqrt(r*r-z*z);
+        xyz.push(sign*(x+radius*Math.cos(a)),sign*radius*Math.sin(a),z);
+      }
+    }
+    const count=xyz.length/3;
+    for(let k=0;k<count;k+=2){
+      const next=(k+2)%count;indices.push(k,next,k+1,k+1,next,next+1);
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+    geo.setIndex(indices);geo.computeVertexNormals();
+    const band=mesh(components[id],geo,mat(colour),id+'-cut-rim');
+    Object.assign(band.userData,{layer:id,envelope:true,shellCut:true,cutRim:true});
+  }
+  cutBand('mem',1.406,1.354,'#d67480');
+  cutBand('pg',wallOuter,wallInner,positive?'#ae80ca':'#d79b38');
+  if(!positive){
+    cutBand('outer',R,1.674,'#3e9f94');
+    cutBand('peri',1.674,wallOuter,periplasm[1]);cutBand('peri',wallInner,1.406,periplasm[1]);
+  }
   const cytoplasm=mesh(components.cyto,hull(1.32),
     mat(palette.cyto,{transparent:true,opacity:.105,depthWrite:false}),'cytoplasm-volume');
   cytoplasm.userData.shellCut=true;cytoplasm.renderOrder=1;
 
   // A single continuous chromosome, folding in a succession of irregular lobes.
   // This tube denotes the path of the entire double strand, not a single DNA strand.
-  const chromosomePoints=Array.from({length:280},(_,i)=>{
-    const a=tau*i/280,b=14*a+.65*Math.sin(4*a-.3)+.37*Math.cos(7*a+.7);
-    const r=.26+.08*Math.sin(5*a+.6)+.057*Math.cos(4*a);
-    return [(1.93+r*Math.sin(b))*Math.cos(a)+.19*Math.sin(4*a),
-      (.49+r*Math.sin(b))*Math.sin(a)+.13*Math.sin(3*a+.01)+.06*Math.cos(11*a),
-      .52*Math.sin(3*a+.98)+r*Math.cos(b)+.12*Math.sin(8*a+1.06)];
+  const chromosomePoints=Array.from({length:400},(_,i)=>{
+    const a=tau*i/400,b=17*a+.52*Math.sin(5*a-.3)+.35*Math.cos(7*a+.7);
+    const r=.247+.09*Math.sin(5*a+.6)+.052*Math.cos(4*a);
+    // The local tangent reverses direction within each projecting loop.
+    // A varying out-of-plane offset keeps the two arms distinguishable.
+    return [(1.86+r*Math.sin(b))*Math.cos(a)+.15*Math.sin(4*a)+.155*Math.sin(2*b)*Math.sin(a),
+      (.51+r*Math.sin(b))*Math.sin(a)+.112*Math.sin(3*a+.01)+.055*Math.cos(11*a)-.176*Math.sin(2*b)*Math.cos(a),
+      .48*Math.sin(3*a+.98)+r*Math.cos(b)+.12*Math.sin(8*a+1.06)];
   });
-  const chromosome=tube(components.dna,chromosomePoints,.047,mat(palette.dna),
-    'closed-folded-chromosome',470,7,true);
+  // Separate close approaches of this particular fold, retaining a
+  // smooth path around each bend. Pairs are fractional sample indices
+  // followed by opposing offsets; computed once for the 400-point loop.
+  const bends=[
+    [39.7,49.5,.0299,-.0287,-.0368],[40.8,50.5,.0357,.0338,.0058],
+    [377.8,391,.0441,.0186,.0123],[91,107.3,.0334,-.0325,-.0009],
+    [170.5,190.7,-.0141,-.0348,.0227],[18.2,396,.025,.0102,-.0244],
+    [234.5,247.2,.0227,-.0055,.0235],[8.3,27.5,.0236,-.0084,-.0169],
+    [126.2,131.8,-.0094,.0223,-.012],[171.7,192.3,.0098,-.0089,.0062],
+    [348.7,372.2,-.01,.0013,.008],[41.2,46.8,.0051,.0058,-.0085],
+    [377.7,390,.0031,.0036,.0095]
+  ];
+  for(const [a,b,...delta] of bends)for(const sign of [1,-1]){
+    const mid=sign>0?a:b;
+    for(let j=Math.round(mid)-10;j<=Math.round(mid)+10;j++){
+      const p=chromosomePoints[(j+400)%400],w=sign*Math.exp(-.08*(j-mid)**2);
+      for(let k=0;k<3;k++)p[k]+=w*delta[k];
+    }
+  }
+  const chromosome=tube(components.dna,chromosomePoints,.038,mat(palette.dna),
+    'closed-folded-chromosome',650,7,true);
   chromosome.userData.closedLoop=true;
+  const bindingGeo=new T.SphereGeometry(1,8,5),bindingMat=mat('#55448c');
+  for(const i of [14,65,86,140,188,221,265,318,369]){
+    const protein=mesh(components.dna,bindingGeo,bindingMat,'nucleoid-associated-protein');
+    protein.position.set(...chromosomePoints[i]);protein.scale.set(.083,.063,.064);
+    protein.rotation.z=i*.55;protein.userData.sectionPaint=['#483378','#7768a5'];
+  }
 
   const plasmids=[
     {center:[-1.93,.87,.10],rx:.344,ry:.223,tilt:.36},
@@ -135,36 +202,71 @@ export function buildBacteria(T, gram='negative') {
     piliBases.push({base:[half*sign,0,0],n:[x,l*Math.cos(a),l*Math.sin(a)]});
   }
   piliBases.forEach(({base,n},i)=>{
-    const len=.39+.195*((i*7%11)/10);
+    const len=.2+piliLength*(.215+.178*((i*7%11)/10));
     const path=[0,.43,1].map(u=>V(base).addScaledVector(V(n),R-.018+u*len)
       .addScaledVector(V([.081*Math.sin(i),.069*Math.cos(i*.58),.065*Math.sin(1.72*i)]),u*u).toArray());
     const hair=tube(components.pili,path,.019,piliMat,'pilus-'+(i+1),5,5);
     hair.userData.shellCut=true;piliTips.push(path[2]);
   });
 
-  // Two representative motors at different positions, not a polar pair.
-  // Each hook curves away from its stator and joins a helical filament.
-  const flagella=[],rodMat=mat('#275766'),hookMat=mat('#28776e'),filamentMat=mat(palette.flag);
-  for(const [index,sign] of [-1,1].entries()){
-    const base=V(index?[half,0,0]:[-1.18,0,0]),n=V(index?[.545,.825,-.19]:[0,-.989,-.148]).normalize();
-    const at=d=>base.clone().addScaledVector(n,d);
-    const g=new T.Group();g.name='flagellum-'+(index+1);components.flag.add(g);
-    const axis=mesh(g,new T.CylinderGeometry(.042,.042,.69,10),rodMat,'drive-shaft');
-    axis.position.copy(at(1.575));axis.quaternion.setFromUnitVectors(V([0,1,0]),n);
-    for(const r of positive?[1.335,1.417]:[1.335,1.417,1.536,1.73]){
-      const ring=mesh(g,new T.TorusGeometry(r<1.5?.111:.081,.031,6,14),hookMat,'basal-ring');
-      ring.position.copy(at(r));ring.quaternion.setFromUnitVectors(V([0,0,1]),n);
+  const sexPath=[[.56,1.693,-.17],[.63,2.06,-.21],[.36,2.57,-.31],[-.19,2.89,-.35],[-.96,3.17,-.31]];
+  if(conjugative){
+    const sex=tube(components.sexPilus,sexPath,.042,mat(palette.sexPilus),'conjugative-pilus',36,7);
+    sex.userData.sectionPaint=['#963857','#d5849d'];
+  }
+
+  // Each motor starts on a surface normal. The hook turns towards the
+  // filament axis. The helix is constructed in its own orthonormal frame.
+  const flagella=[],rodMat=mat('#2a5c89'),hookMat=mat('#e89c31'),filamentMat=mat(palette.flag);
+  const statorMat=mat('#d26749'),rotorMat=mat('#7953a7'),bearingMat=mat('#458879');
+  const ringGeo=new T.TorusGeometry(1,.275,5,12),rotorGeo=new T.CylinderGeometry(1,1,1,12);
+  const statorGeo=new T.CylinderGeometry(.033,.032,.16,6),shaftGeo=new T.CylinderGeometry(.036,.036,.587,9);
+  const sites=[
+    [-1.13,0,-.988,.14,-1,-.06],[half,.57,.802,.14,1,.08],
+    [-half,-.48,.82,-.31,-1,.35],[half,.65,-.739,-.19,1,-.32],
+    [-.64,0,.946,.31,-1,.48],[.57,0,-.952,.29,1,-.5]
+  ];
+  for(let index=0;index<flagCount;index++){
+    let [x,nx,ny,nz,sign,slope]=sites[index];
+    if(pattern!=='distributed'){
+      const both=pattern==='bipolar';
+      sign=both&&index%2?-1:1;
+      const count=both?(sign===1?Math.ceil(flagCount/2):Math.floor(flagCount/2)):flagCount;
+      const j=both?Math.floor(index/2):index, spread=count===1?0:(2*j/(count-1)-1);
+      x=sign*half;ny=spread*.5;nz=count===1?-.1:(j%2?.21:-.21);
+      nx=sign*Math.sqrt(1-ny*ny-nz*nz);slope=spread*.46;
     }
-    const junction=at(1.915).add(V([sign*.274,sign*.087,-.052]));
-    const hook=[at(1.82),at(1.946),junction.clone().add(V([-.134*sign,.014*sign,0])),junction];
-    tube(g,hook.map(p=>p.toArray()),.055,hookMat,'curved-hook',14);
-    const points=Array.from({length:121},(_,j)=>{
-      const u=j/120,theta=tau*(index?3.12:3.72)*u,rad=.286*Math.min(1,u*6);
-      return [junction.x*(1-u)+sign*6.21*u,
-        junction.y*(1-u)+sign*.84*u+rad*Math.sin(theta)+sign*.15*Math.sin(tau*u),
-        junction.z*(1-u)+rad*Math.cos(theta)-.09*u];
+    const base=V([x,0,0]),n=V([nx,ny,nz]).normalize(),at=d=>base.clone().addScaledVector(n,d);
+    const g=new T.Group();g.name='flagellum-'+(index+1);components.flag.add(g);
+    const rotation=new T.Quaternion().setFromUnitVectors(V([0,1,0]),n);
+    const oriented=(geo,material,name,pos)=>{
+      const item=mesh(g,geo,material,name);item.position.copy(pos);item.quaternion.copy(rotation);return item;
+    };
+    oriented(shaftGeo,rodMat,'drive-shaft',at(1.514));
+    const rotor=oriented(rotorGeo,rotorMat,'rotor',at(1.326));rotor.scale.set(.105,.137,.105);
+    const rings=positive?[[1.268,.118,'C'],[1.382,.091,'MS']]:
+      [[1.268,.118,'C'],[1.382,.091,'MS'],[1.546,.073,'P'],[1.7,.073,'L']];
+    for(const [r,size,name] of rings){
+      const ring=mesh(g,ringGeo,r<1.5?rotorMat:bearingMat,'basal-ring-'+name);
+      ring.position.copy(at(r));ring.quaternion.setFromUnitVectors(V([0,0,1]),n);ring.scale.setScalar(size);
+    }
+    for(let k=0;k<6;k++){
+      const a=tau*k/6,shift=V([.142*Math.cos(a),0,.142*Math.sin(a)]).applyQuaternion(rotation);
+      oriented(statorGeo,statorMat,'stator',at(1.395).add(shift));
+    }
+    const axis=V([sign,slope,pattern==='distributed'?(index>3?.24:-.036):nz*.65]).normalize();
+    const t1=V([0,0,1]).cross(axis).normalize(),t2=axis.clone().cross(t1).normalize();
+    const junction=at(2.046).addScaledVector(axis,.256);
+    const hook=new T.QuadraticBezierCurve3(at(1.79),at(2.046),junction);
+    mesh(g,new T.TubeGeometry(hook,12,.056,7),hookMat,'curved-hook');
+    const length=flagLength*(pattern==='distributed'&&index%2===0?4.74:3.86);
+    const turns=length/1.37,segments=Math.ceil(turns*36);
+    const points=Array.from({length:segments+1},(_,j)=>{
+      const u=j/segments,theta=tau*turns*u+index*.87,rad=.247*Math.min(1,u*length*1.55);
+      return junction.clone().addScaledVector(axis,length*u)
+        .addScaledVector(t1,rad*Math.sin(theta)).addScaledVector(t2,rad*Math.cos(theta)).toArray();
     });
-    const filament=tube(g,points,.047,filamentMat,'long-helical-flagellum-'+(index+1),164);
+    const filament=tube(g,points,.046,filamentMat,'long-helical-flagellum-'+(index+1),segments,6);
     filament.userData.attachment=at(R).toArray();flagella.push(points);
   }
 
@@ -172,21 +274,23 @@ export function buildBacteria(T, gram='negative') {
   function add(id,name,anchor,description,noDetail=false){
     parts.push({id,name,anchor,description,color:palette[id],detailKey:id,noDetail});
   }
-  add('pili','線毛',piliTips[0],'細胞の表面に伸びる短い繊維です。ここでは周囲の物に付着する線毛を示しました。長い鞭毛と比べてみましょう。');
-  add('pg','細胞壁',[-.34,positive?-1.614:-1.54,0],positive?
-    'この例では細胞膜の外に厚いペプチドグリカン層があり、細胞の形を保ちます。典型的なグラム陽性菌の表層です。':
+  add('pili','付着線毛',piliTips[0],'短い線毛が細胞表面から多数突き出し、周囲の物への付着に関わります。鞭毛や、接合に関わる線毛とは役割が違います。');
+  if(conjugative)add('sexPilus','接合線毛',sexPath[3],'接合に必要な遺伝子をもつ大腸菌の一例です。赤紫色の長い線毛が別の細菌との接触を助け、接合によってDNAが受け渡されます。',true);
+  add('pg','細胞壁',[-.34,-Math.sqrt(((wallOuter+wallInner)/2)**2-.25**2),.248],positive?
+    '紫色の厚いペプチドグリカン層が細胞の形を保ちます。この例では壁にタイコ酸が結合しています。外膜はありません。':
     'この例では細胞膜と外膜の間に薄いペプチドグリカン層があります。細胞の形を保ち、細胞が膨圧で破裂するのを防ぎます。');
   add('mem','細胞膜',[-.58,1.398,0],positive?
     '細胞質を囲むリン脂質二重層です。物質の出入りを調節します。':
     '内膜とも呼びます。物質の出入りを調節し、大腸菌では呼吸に関わる電子伝達系やATP合成酵素がここにあります。');
   add('plasmid','プラスミド',plasmidAnchors[0],'細胞の染色体とは別に複製されるDNAです。この例ではオレンジ色の小さな環で示しました。もたない細菌もあります。');
-  add('flag','鞭毛',flagella[1][85],'根元のモーターが回転すると、曲がったフックを介してらせん状の繊維が回ります。推進力が生まれ、細菌が泳ぎます。');
+  const example=flagella[1]||flagella[0];
+  add('flag','鞭毛',example[Math.floor(example.length*.7)],'根元では固定子が回転子に力を加えます。回転は軸と黄色いフックを通って緑のらせん状の繊維に伝わり、推進力を生みます。');
   add('rib','リボソーム',ribosomes[0],'タンパク質の合成を行います。細菌の70Sリボソームは、50Sの大サブユニットと30Sの小サブユニットからなります。Sは沈降係数の単位です。');
-  add('dna','核様体',chromosomePoints[66],'細菌の染色体DNAが折り畳まれている領域です。周囲に核膜がありません。この例では青い線全体が1本の環状二本鎖DNAです。');
+  add('dna','核様体',chromosomePoints[93],'核膜のない領域に染色体DNAが折り畳まれています。青い線が1分子の環状二本鎖DNA、濃い紫の粒はDNAに結合するタンパク質です。複数の染色体や線状の染色体をもつ細菌もいます。');
   add('cyto','細胞質基質',[.87,.88,.12],'細胞膜の内側で、核様体やリボソームの周囲を満たしています。解糖系をはじめ、多くの代謝反応が進みます。');
   if(!positive){
-    add('outer','外膜',[1.28,1.729,0],'ペプチドグリカン層の外側にある膜です。大腸菌では外膜の外側にリポ多糖が並びます。',true);
-    add('peri','ペリプラズム',[1.36,-1.64,0],'内膜と外膜の間の領域です。ここには酵素などのタンパク質や薄いペプチドグリカン層があります。',true);
+    add('outer','外膜',[1.28,1.683,.248],'大腸菌では外側に主にリポ多糖（LPS）、内側に主にリン脂質が並ぶ膜です。ポリンというタンパク質を通って小さな親水性の分子が移動できます。',true);
+    add('peri','ペリプラズム',[1.36,-1.60,.248],'内膜と外膜の間の空間です。薄いペプチドグリカン層と、その両側の淡黄色の領域を含みます。中には酵素などのタンパク質があります。',true);
   }
   add('capsule','莢膜（きょうまく）',[-3.48,.07,.01],'一部の細菌に見られる、水分を多く含む外被です。主に多糖からなる例を、細胞壁より外側に半透明で示しました。',true);
   group.updateMatrixWorld(true);
@@ -197,8 +301,8 @@ export function buildBacteria(T, gram='negative') {
   return {
     group,parts,gram:positive?'positive':'negative',center:center.toArray(),radius,
     note:(positive?'グラム陽性の桿菌の模式例です。':'大腸菌を参考にしたグラム陰性の桿菌です。')+
-      '線毛・鞭毛・莢膜・プラスミドの有無や数は菌によって異なります。表層の厚さやリボソームの大きさは誇張しています。',
-    metrics:{piliCount:piliBases.length,flagellaCount:flagella.length,chromosomeLoopCount:1,
+      '線毛・鞭毛・莢膜・プラスミドの有無や数は菌によって異なります。表層の厚さやリボソームの大きさを強調しています。鞭毛の設定は配置を比べるための模式例です。',
+    metrics:{piliCount:piliBases.length,conjugative,flagPattern:pattern,piliLength,flagLength,flagellaCount:flagella.length,chromosomeLoopCount:1,
       plasmidLoopCount:plasmids.length,ribosomeCount:ribosomes.length,ribosomeSubunits:2,meshCount,triangleCount,
       bounds:{min:box.min.toArray(),max:box.max.toArray()}}
   };

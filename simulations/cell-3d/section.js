@@ -49,12 +49,12 @@ function projectModel(T, model, normal) {
     }
     const {shellCut,envelope,layer,shellRadius} = mesh.userData;
     const inner = id==='mem' && mesh.name.includes('inner');
-    const paint = id==='mem' && plant ? ['#57845f','#f5fae8'] :
+    const paint = mesh.userData.sectionPaint || (id==='mem' && plant ? ['#bb6276','#f5fae8'] :
       inner ? ['#d6879e','#fdf4f5'] :
       id==='pg' && model.gram==='positive' ? ['#834478','#cd90c5'] :
       layer==='plastidDNA' || mesh.name==='mtDNA' ? colors.chrom :
       mesh.name==='matrix' ? colors.matrix :
-      colors[layer] || colors[id] || ['#66918b','#c4e4dc'];
+      colors[layer] || colors[id] || ['#66918b','#c4e4dc']);
     // Order shells by physical radius, independent of the order in which
     // individual components were modelled. Thin structures come last.
     const order = shellRadius ? -shellRadius :
@@ -168,8 +168,8 @@ export function drawSection(T, canvas, model, plane) {
   ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle='#fcfcf8';ctx.fillRect(0,0,width,height);
   if(!visible.length || !width || !height) { ctx.restore(); return 0; }
-  const scale=.92*Math.min(width/(x1-x0),height/(y1-y0));
-  ctx.translate((width-(x1+x0)*scale)/2,(height+(y1+y0)*scale)/2);
+  const scale=.92*Math.min(width/(x1-x0),height*.87/(y1-y0));
+  ctx.translate((width-(x1+x0)*scale)/2,(height*.87+(y1+y0)*scale)/2);
   ctx.scale(scale,-scale);
   ctx.lineJoin=ctx.lineCap='round';
   // A negligible bias resolves triangles exactly coplanar with the slice.
@@ -182,4 +182,35 @@ export function drawSection(T, canvas, model, plane) {
   }
   ctx.restore();
   return scale;
+}
+
+// The plane frame stays fixed in model coordinates as the viewer rotates.
+// For the bacterial model the frame spans the body, excluding appendages.
+export function guidePolygon(T,model,plane,type,camera,width,height){
+ const d={plant:[5.05,3.675,2.325],animal:[5,3.44,2.18],bacteria:[3.33,1.73,1.73]}[type];
+ const n=plane.normal;
+ const up=Math.abs(n.y)>.999?new T.Vector3(0,0,Math.sign(n.y)):new T.Vector3(0,1,0);
+ const right=new T.Vector3().crossVectors(n,up).normalize();up.crossVectors(right,n);
+ const extent=v=>Math.abs(v.x)*d[0]+Math.abs(v.y)*d[1]+Math.abs(v.z)*d[2];
+ right.multiplyScalar(extent(right)*1.04);up.multiplyScalar(extent(up)*1.04);
+ // Interpolate to a point in the sample for oblique cuts near its edges.
+ const center=new T.Vector3(...d.map((v,i)=>-Math.sign(n.getComponent(i))*v));
+ center.multiplyScalar(plane.constant/Math.max(1e-6,extent(n)));
+ return [[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>{
+  const p=center.clone().addScaledVector(right,a).addScaledVector(up,b).applyMatrix4(model.group.matrixWorld).project(camera);
+  return ((p.x+1)*width/2).toFixed(1)+','+((1-p.y)*height/2).toFixed(1);
+ }).join(' ');
+}
+export function scaledSection(T,canvas,model,plane,nmPerUnit,caption){
+ const scale=drawSection(T,canvas,model,plane);
+ if(!scale)return;
+ const ctx=canvas.getContext('2d'),{width:w,height:h}=canvas;
+ const nm=nmPerUnit/scale,target=nm*w*.24,pow=10**Math.floor(Math.log10(target));
+ const length=pow*(target/pow>=5?5:target/pow>=2?2:1);
+ const x=w*.035,y=h*.954;
+ ctx.save();ctx.strokeStyle=ctx.fillStyle='#174e41';ctx.lineWidth=3;
+ ctx.font='bold '+w*.035+'px sans-serif';ctx.textBaseline='middle';
+ ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x,y);ctx.lineTo(x+length/nm,y);ctx.lineTo(x+length/nm,y-10);ctx.stroke();
+ ctx.fillText('約'+(length>=1000?length/1000+' µm':+length.toPrecision(2)+' nm'),x+length/nm+14,y-5);
+ ctx.textAlign='right';ctx.fillText(caption,w-x,y-5,w*.50);ctx.restore();
 }

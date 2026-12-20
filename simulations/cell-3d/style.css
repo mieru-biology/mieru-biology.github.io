@@ -70,3 +70,45 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
  .preferences{gap:6px}.preferences details{margin:0}.preferences span{font-size:11px}
  #parts{margin-top:11px}#study .story{padding:12px}.model-column{scroll-margin-top:10px}
 }
+
+/* Section tools */
+#planeGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#1298a916;stroke:#067589;stroke-width:1.7;stroke-dasharray:7 4}
+.planeOption{font-size:13px;margin:12px 0;color:#086378}#slice h3{margin-top:12px}
+#serialCuts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+#serialCuts button{flex-direction:column;padding:3px;gap:2px;font-size:12px}
+#serialCuts canvas{width:100%;border-radius:7px}
+#pinNote,#scaleNote,#record p,#serial p,#ruler p,#appendages p{font-size:12px;line-height:1.6}
+#pinNote:empty{display:none}
+#quick{margin:9px 0 0}#quick button{flex:1;color:#16664f;background:#eef8f3;border-color:#cce7db;line-height:1.5}
+#quick button:hover{background:#e0f3e9}
+#appendages select{margin-left:auto}#appendages output{min-width:46px}#appendages button,#appendages label,#sapRow{font-size:13px}
+#collection button,#study [data-task]{white-space:nowrap;font-size:13px}
+#ruler{margin:15px 0}#specimens button{flex:auto}#ruler select{width:100%;min-width:0;font-size:12px;padding:6px}
+.sizeControls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+#sizeBars{font-size:12px}#sizeBars div{height:9px;background:#d48c34;border-radius:2px;margin:4px 0 10px}
+#sizeBars div:first-of-type{background:#14785d}#sizeBars p{display:flex;justify-content:space-between;margin:10px 0 0}
+#sizeResult{font-weight:bold;color:var(--green)}
+#lessonSteps{display:grid;gap:5px;margin-bottom:16px}#lessonSteps:empty{display:none}
+#lessonSteps button{justify-content:flex-start;font-size:13px}#lessonSteps button.visited{background:#e7f3ea}
+#record textarea{width:100%;resize:vertical;background:white;border-radius:10px;line-height:1.55;font:inherit;color:inherit;padding:9px;border:1px solid #bbd1c6}
+#record label{font-weight:600}#exportNotes{font-size:13px;margin-top:5px}
+#gradientControl{padding:6px 16px;background:#eff7f3}#gradientControl label{font-size:13px;flex-wrap:wrap}#gradientControl output{color:#16664f;font-weight:bold}
+#reroll{font-size:12px;min-height:32px}#osmo .graph{background:white;padding:9px 12px 6px;border-radius:12px;margin:7px 0 0}
+#osmo .legend{display:flex;justify-content:center;gap:22px;font-size:13px;color:#007399}
+.legend span:before{content:"";display:inline-block;border-top:2px solid currentColor;width:20px;vertical-align:middle;margin-right:6px}
+.legend span+span{color:#a7520c}.legend span+span:before{border-top-style:dashed}
+#osmGraph{display:block;width:100%;height:auto;max-width:460px;margin:0 auto;stroke:none}
+#osmGraph text{font-size:11px;fill:#49695d}#osmo .graph p{font-size:11px;text-align:center}
+#loading{padding:16px;text-align:center;background:#f5faf7;z-index:2}#fallback{margin-top:10px}
+@media(min-width:901px){#explorer[data-tool=motion]:has(#osmo:not([hidden])):not(:fullscreen):not(.expanded) #stage{height:clamp(345px,calc(100svh - 485px),620px)}}
+@media(max-width:640px){#appendages label,#sapRow,#gradientControl label{font-size:12px}#gradientControl{padding:6px 10px}#record textarea{font-size:16px}
+#collection,#study .row{gap:4px}#collection button,#study [data-task]{font-size:12px;padding:5px 3px}#quick button{padding:7px 3px}#labels .static{max-width:46%;white-space:normal;text-align:center}}
+@supports(overflow:clip){#explorer:not(:fullscreen):not(.expanded){overflow:clip}}
+@media(max-width:900px) and (min-height:720px){
+ #explorer:not(:fullscreen):not(.expanded) .model-column:has(#osmo[hidden]){
+  position:sticky;top:0;z-index:1;background:white;box-shadow:0 1px 0 var(--border);
+ }
+ #explorer:not(:fullscreen):not(.expanded) .model-column:has(#osmo[hidden]) #stage{height:clamp(280px,min(86vw,38svh),400px)}
+ #explorer aside :is(button,input,select,textarea,summary){scroll-margin-top:calc(40svh + 168px)}
+}
+@media(max-width:400px){#tools svg{height:16px}#stageTitle{max-width:calc(100% - 148px)}#stageBadge{display:none}.tag{font-size:10.5px;padding:3px 6px}.brand{font-size:15px}}

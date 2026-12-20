@@ -1,13 +1,15 @@
-// Cutaway models and idealised ball-and-stick structures. At each zoom level,
-// selected structures are exaggerated; these are not atomic coordinate data.
+// Independent educational models. The length scale is approximate at each
+// level. Spacing, numbers and thicknesses are adjusted for visibility.
 export const details={
-  chloroplast:{name:'葉緑体の内部',description:'2枚の包膜を手前で切り開きました。内膜の内側のストロマに、緑色のチラコイド、葉緑体のDNA（紫）、リボソーム、デンプン粒（乳白色）を示しています。'},
-  grana:{name:'グラナとチラコイド',description:'チラコイドは扁平な袋です。これが重なった部分をグラナといい、グラナどうしはストロマラメラでつながります。袋の重なりや連結を見やすく単純化しています。'},
-  thylakoid:{name:'チラコイド膜',description:'電子は光化学系Ⅱからシトクロムb₆f複合体を経て光化学系Ⅰへ運ばれます。H⁺が内腔からストロマへ戻るときにATPが合成されます。実際には光化学系Ⅱは膜の重なった部分に、光化学系ⅠとATP合成酵素は重なっていない部分に多く分布します。'},
-  wall:{name:'一次細胞壁',description:'隣り合う2つの細胞の一次細胞壁を示しています。緑のセルロース微繊維の間に、ヘミセルロースとペクチンが分布します。中央の中葉はペクチンを多く含み、両側の細胞壁を接着します。'},
-  plasmodesma:{name:'原形質連絡の断面',description:'細胞壁を貫く通路を縦に切った図です。両側の細胞膜が連続し、中心を小胞体由来の細い管が通ります。その周囲のすき間で細胞質がつながり、一部の物質が行き来します。'},
-  cellulose:{name:'セルロース',description:'β-1,4-グリコシド結合でつながる4残基を、両端を閉じた短い糖鎖で示しました。隣り合うグルコースの向きは交互に反転します。実際には長い鎖が多数集まり、微繊維をつくります。灰は炭素、赤は酸素、白は水素です。'},
-  glucose:{name:'β-グルコース',description:'β-D-グルコースのいす形の例です。1番炭素のヒドロキシ基（−OH）と、5番炭素につく−CH₂OHは環の同じ側にあります。灰は炭素、赤は酸素、白は水素です。'}
+  chloroplast:{name:'葉緑体の内部',nmPerUnit:550,description:'外膜と内膜の間が膜間腔です。内膜の内側にはストロマが広がり、チラコイドの重なりが点在します。紫の糸はタンパク質とともに核様体をつくるDNAです。包膜の間隔と粒子を拡大し、数を減らしています。'},
+  grana:{name:'グラナとチラコイド',nmPerUnit:120,description:'扁平な袋状のチラコイドが重なった部分がグラナです。黄色の内腔をたどると、ストロマラメラを通って隣のグラナまで続きます。つながりの一部を切り開き、袋の厚さを強調しました。'},
+  thylakoid:{name:'チラコイド膜',nmPerUnit:4,description:'電子は光化学系Ⅱからシトクロムb₆f複合体を経て光化学系Ⅰへ運ばれます。H⁺が内腔からストロマへ戻るときにATPが合成されます。膜の複数の領域を並べた模式図です。光化学系Ⅱは重なる部分に、光化学系ⅠとATP合成酵素は重ならない部分に多くあります。'},
+  psii:{name:'光化学系Ⅱ',nmPerUnit:1.8,description:'アンテナの色素が吸収した光のエネルギーは反応中心へ伝わり、電子の移動を引き起こします。内腔側では水から電子が取り出され、酸素とH⁺が生じます。タンパク質を一部省き、緑のクロロフィルを強調しました。'},
+  chla:{name:'クロロフィルa',nmPerUnit:.4,description:'光を吸収する環状の部分では、4個の窒素原子（青）がマグネシウムイオン（緑）を囲みます。長いフィチル鎖は疎水性です。灰色は炭素、赤は酸素です。原子のつながりを示す模型で、水素と結合次数の表示は省きました。'},
+  wall:{name:'一次細胞壁',nmPerUnit:50,description:'隣り合う細胞の細胞膜（桃色）の間を見てみましょう。両側の一次細胞壁ではセルロース微繊維の間にヘミセルロースとペクチンが分布します。中央の中葉はペクチンを多く含み、両側の壁を接着します。繊維や分子は拡大しています。'},
+  plasmodesma:{name:'原形質連絡の断面',nmPerUnit:35,description:'隣り合う細胞の細胞膜（桃色）は通路の内面で連続し、小胞体（青）は中央の細い管を介してつながります。両者の間は細胞質の通路です。紫の粒はここを通れる小さな分子の例です。'},
+  cellulose:{name:'セルロース',nmPerUnit:.235,description:'β-1,4-グリコシド結合でつながる4残基を、両端を閉じた短い糖鎖で示しました。隣り合うグルコースの向きは交互に反転します。実際には長い鎖が多数集まり、微繊維をつくります。灰は炭素、赤は酸素、白は水素です。'},
+  glucose:{name:'β-グルコース',nmPerUnit:.144,description:'β-D-グルコースのいす形の例です。1番炭素のヒドロキシ基（−OH）と、5番炭素につく−CH₂OHは環の同じ側にあります。灰は炭素、赤は酸素、白は水素です。'}
 };
 export function buildDetail(T,id){
   const group=new T.Group(),labels=[],batches=new Map(),tau=2*Math.PI;
@@ -47,51 +49,106 @@ export function buildDetail(T,id){
     for(const l of labels)l.anchor=V(l.anchor).applyEuler(e).toArray();
   }
   const mint='#4caa77',pine='#328e65',lime='#8bbf4f',butter='#f9cc65',violet='#995ab9',blue='#4799ca';
+  // Connect two rails, e.g. the margins of a membrane seen in section.
+  function ribbon(A,B,color){
+    const g=new T.BufferGeometry(),points=[],idx=[];
+    for(let i=0;i<A.length;i++){
+      points.push(...A[i],...B[i]);
+      if(i){const k=2*i;idx.push(k-2,k-1,k,k-1,k+1,k);}
+    }
+    g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    g.setIndex(idx);g.computeVertexNormals();put(g,color);
+  }
   if(id==='chloroplast'||id==='grana'){
     const whole=id==='chloroplast';
-    // Each flattened sac has its own continuous rounded edge.
-    const profile=[[0,-.93],[.88,-.93],[.957,-.79],[.993,-.42],[1,0],[.993,.42],[.957,.79],[.88,.93],[0,.93]];
-    const disc=new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),28);
+    const profile=[[0,-.93],[.34,-.93],[.65,-.93],[.88,-.93],[.957,-.79],[.993,-.42],[1,0],[.993,.42],[.957,.79],[.88,.93],[.65,.93],[.34,.93],[0,.93]];
+    const disc=new T.LatheGeometry(profile.filter((_,i)=>!whole||![1,2,10,11].includes(i)).map(p=>new T.Vector2(...p)),whole?21:36);
     const layout=whole?
-      [[-2.91,-.22,.02,5],[-1.47,.56,-.13,6],[.05,-.12,.35,7],[1.57,.67,-.32,5],[2.96,-.07,.07,6],[-1.6,-1,-.34,3],[1.55,-1,.02,4]]:
-      [[-2.86,-.24,.02,7],[-.02,.51,-.33,6],[2.86,-.12,.24,8]];
-    const dz=whole?.175:.448,r=whole?.613:1.135;
+      [[-2.93,-.2,.03,6],[-1.51,.56,-.13,8],[.03,-.12,.22,9],[1.57,.61,-.32,7],[2.96,-.07,.07,8],[-1.62,-.97,-.34,5],[1.55,-1,.02,6]]:
+      [[-2.23,-.18,0,8],[2.2,.22,0,11]];
+    const dz=whole?.141:.237,r=whole?.615:1.67;
     const discY=(i,j)=>layout[i][1]+(j-(layout[i][3]-1)*.5)*dz;
+    const cut=(i,j)=>!whole&&j-i>=1&&j-i<=6;
     layout.forEach(([x,y,z,count],i)=>{
       for(let j=0;j<count;j++){
-        const w=r*(.98+.04*Math.sin(i*4+j*2));
-        put(disc,[pine,mint,'#6eb958'][j%3],[x+.042*Math.sin(j+i),discY(i,j),z],[w,dz*.48,w*.86]);
+        if(cut(i,j))continue;
+        const w=r*(.97+.049*Math.sin(i*4+j*2));
+        put(disc,[pine,mint,'#6eb958'][j%3],[x+.042*Math.sin(j+i),discY(i,j),z],[w,dz*.46,w*.91]);
       }
     });
     function connect(a,b,j,k,offset=0){
       const [x,,z]=layout[a],[x2,,z2]=layout[b],y=discY(a,j),y2=discY(b,k);
-      const length=Math.hypot(x2-x,y2-y),w=(x2-x)/length*.54*r;
+      const length=Math.hypot(x2-x,y2-y),w=(x2-x)/length*.59*r;
       const pts=[[x+w,y,z+offset],[x+w*1.45,y,z+offset],
         [(x+x2)/2,(y+y2)/2,(z+z2)/2+offset+.07],[x2-w*1.45,y2,z2+offset],[x2-w,y2,z2+offset]];
-      pipe(pts,dz*.432,'#69af67',24,12,[1,1,3.1]);
+      pipe(pts,dz*.383,'#70b866',22,12,[1,1,3.35]);
     }
     if(whole){
       for(const a of [0,1,2,3]){
         connect(a,a+1,1,1,-.16);connect(a,a+1,layout[a][3]-2,layout[a+1][3]-2,.15);
       }
       connect(0,5,0,1);connect(5,2,1,0);connect(2,6,0,2);connect(6,4,1,0);
-      for(const [sx,sy,sz,color,rim] of [[4.51,2.42,1.98,'#79af45','#5d9a3e'],[4.25,2.16,1.73,'#dfedaa','#9cc455']]){
-        put(new T.SphereGeometry(1,48,24,Math.PI,Math.PI),color,[0,0,0],[sx,sy,sz]);
-        pipe(seq(63,t=>[sx*Math.cos(t*tau),sy*Math.sin(t*tau),0]).slice(0,-1),.068,rim,80,8,[1,1,1],true);
+      const rims=[];
+      for(const [sx,sy,sz,color,rim] of [[4.56,2.51,2.0,'#79af45','#347844'],[4.21,2.16,1.71,'#e9f0b4','#92b744']]){
+        put(new T.SphereGeometry(1,56,28,Math.PI,Math.PI),color,[0,0,0],[sx,sy,sz]);
+        const edge=seq(88,t=>[sx*Math.cos(t*tau),sy*Math.sin(t*tau),0]);
+        rims.push(edge);pipe(edge.slice(0,-1),.067,rim,88,10,[1,1,1],true);
       }
-      ball([-.26,1.26,-.39],[.73,.375,.48],'#fff0c0',24,[0,.1,-.23]);
-      const ring=seq(59,t=>[.17+.76*Math.cos(t*tau),-1.35+.29*Math.sin(t*tau)+.09*Math.cos(t*tau*3),-.19+.27*Math.sin(t*tau*2)]).slice(0,-1);
-      pipe(ring,.043,violet,80,8,[1,1,1],true);
-      for(const [x,y,z] of [[-2.73,.76,-.24],[-2.42,1,-.16],[-2.66,1.18,-.27],[2.46,1.05,0],[2.68,.83,0],[2.82,1.1,0],[-.98,1.69,0],[.7,1.6,-.11],[2.49,-.94,0]]){
-        ball([x,y,z],.094,'#aa7abb',10);ball([x,y-.087,z],[.076,.045,.07],violet,10);
+      // In the cut plane, the annulus is the *space* between the two membranes.
+      ribbon(...rims,'#b0ddd9');
+      ball([-.26,1.26,-.39],[.73,.375,.48],'#fff1c9',24,[0,.1,-.23]);
+      // DNA and associated proteins in compact nucleoids, not one huge ring.
+      for(const [x,y,z,s] of [[-.17,-1.32,.15,1],[2.78,1.06,.05,.63]]){
+        const pts=seq(104,t=>{
+          const a=t*tau;
+          return [x+s*(.49*Math.cos(a)+.21*Math.cos(4*a)),y+s*(.236*Math.sin(3*a)+.081*Math.sin(5*a)),z+s*.18*Math.sin(4*a)];
+        });
+        pipe(pts.slice(0,-1),.035,violet,112,7,[1,1,1],true);
+        for(const j of [5,20,36,50,63,72,85,92])ball(pts[j],.071*s,'#ce8bc8',9);
       }
-      mark('外膜',[-3.76,1.33,0]);mark('内膜',[3.44,-1.26,0]);mark('グラナ',[.04,.11,.84]);mark('ストロマ',[1.31,1.57,-.56]);
-      rotate(.16,-.11,.03);
+      for(const [x,y,z] of [[-2.73,.76,-.24],[-2.42,1,-.16],[-2.66,1.18,-.27],[-2.21,1.25,-.18],[2.16,1.32,-.29],[-.98,1.69,0],[.7,1.6,-.11],[2.49,-.94,0],[2.61,-1.11,.12]]){
+        ball([x,y,z],[.103,.084,.091],'#4e76ae',11);ball([x+.014,y-.086,z+.024],[.078,.049,.07],'#7ebcd3',11);
+      }
+      mark('外膜',[-3.40,1.67,0]);mark('内膜',[3.45,-1.24,0]);mark('膜間腔',[2.48,1.92,0]);
+      mark('グラナ',[.08,.11,.76]);mark('ストロマ',[1.16,1.47,-.6]);mark('デンプン粒',[-.26,1.26,.09]);
+      mark('核様体（DNA）',[-.31,-1.25,.15]);mark('70Sリボソーム',[-2.42,1,-.16]);
+      rotate(.18,-.13,.043);
     }else{
-      connect(0,1,1,0,-.28);connect(0,1,3,2,.24);connect(0,1,5,4,-.33);
-      connect(1,2,0,1,-.22);connect(1,2,2,4,.21);connect(1,2,5,6,-.31);
-      mark('グラナ',[-2.8,.68,.58]);mark('ストロマラメラ',[1.4,.14,.29]);
-      mark('チラコイド',[2.87,discY(2,1),.9]);rotate(.33,-.14,.04);
+      // The rear halves of connected thylakoids are retained. Each opening
+      // has a continuous lumen through the neck of the stroma lamella. This
+      // is one schematic section, not a full helical reconstruction.
+      for(let j=1;j<=6;j++){
+        const y0=discY(0,j),y1=discY(1,j+1);
+        const R=r*(.97+.024*Math.sin(3*j)),h=dz*.417,neck=.33+.068*Math.sin(j*6);
+        const linked=j%2===1;
+        const arcs=linked?[[-2.22-R,2.22+R]]:[[-2.22-R,-2.22+R],[2.22-R,2.22+R]];
+        for(const [start,end] of arcs){
+          const span=seq(linked?96:40,t=>{
+            const x=start+(end-start)*t;
+            const dist=Math.abs(Math.abs(x)-2.22),inner=linked&&Math.abs(x)<2.22;
+            const k=Math.max(0,Math.min(1,(x+.63)/1.26));
+            const y=y0+(y1-y0)*k*k*(3-2*k);
+            const d=Math.max(inner?neck:0,Math.sqrt(Math.max(0,R*R-dist*dist))*.91);
+            const b=inner?1:Math.min(1,d/.61);
+            return {x,y,d,b};
+          });
+          const edge=(factor,back=0)=>span.map(({x,y,d,b})=>[x,y+h*b*factor,-back*d]);
+          const color=linked?pine:'#57984b';
+          ribbon(edge(-.49),edge(.49),'#ffda80');
+          for(const s of [-1,1]){
+            ribbon(edge(s*.49),edge(s),color);
+            ribbon(edge(s),edge(s,.947),linked?mint:'#76bd62');
+            ribbon(edge(s,.947),edge(0,1),color);
+          }
+        }
+        if(j===3){
+          mark('チラコイド内腔',[-2.38,y0,0]);
+          mark('ストロマラメラ',[.15,(y0+y1)/2+h,-neck*.5]);
+        }
+      }
+      connect(0,1,0,0,-.38);connect(0,1,7,8,-.44);
+      mark('グラナ',[-2.53,discY(0,7)+.1,.16]);mark('チラコイド膜',[2.6,discY(1,4)-.08,0]);
+      mark('ストロマ',[.3,1.56,.3]);rotate(.26,-.17,.045);
     }
   }
   // The photosystems are separated laterally in vivo. Their order here
@@ -134,10 +191,113 @@ export function buildDetail(T,id){
     mark('光化学系Ⅱ',[-3.27,.41,.47]);mark('シトクロムb₆f',[-1.09,-.29,.5]);mark('光化学系Ⅰ',[1.04,.7,.4]);
     mark('ATP合成酵素',[3.43,1.64,.38]);mark('内腔のH⁺',[.75,-1.83,.3]);mark('ストロマ',[-2.18,1.65,0]);rotate(.135,-.074,0);
   }
+  if(id==='psii'){
+    // One PSII reaction centre flanked by antenna proteins. Pigments are
+    // shown as small rings with a central Mg and a tail, not as extra
+    // integral membrane proteins. Layout follows the functional domains
+    // (PMC12661325), with front helices removed for the cutaway.
+    function helix(x,z,length,col,phase,slant){
+      const centre=t=>[x+(t-.5)*slant,(t-.5)*length,z+.12*Math.sin(t*3+phase)];
+      pipe(seq(44,t=>{
+        const [a,b,c]=centre(t),p=t*tau*4.75+phase;
+        return [a+.192*Math.cos(p),b,c+.192*Math.sin(p)];
+      }),.106,col,54,6);
+      return [centre(.02),centre(.98)];
+    }
+    for(const side of [-1,1]){
+      for(const [base,count,col] of [[.31,4,side<0?'#548baa':'#527cb1'],[2.01,6,side<0?'#5babad':'#66bcb7']]){
+        let prev;
+        for(let i=0;i<count;i++){
+          const phase=i*2+side;
+          const ends=helix(side*(base+.404*i),i%2?-.97:-.38,2.58+.32*Math.cos(phase),col,phase,.39*Math.sin(phase));
+          if(prev){
+            const j=i%2;
+            const a=prev[j],b=ends[j];
+            pipe([a,[(a[0]+b[0])*.5,(2*j-1)*1.6,(a[2]+b[2])*.5],b],.108,col,14,7);
+          }
+          prev=ends;
+        }
+      }
+    }
+    const ring=new T.TorusGeometry(.239,.067,7,18),gold='#ffce53';
+    function pigment(x,y,z,angle,core=false){
+      const p=[x,y,z],color=core?'#217148':'#5ca437';
+      put(ring,color,p,[1,.95,1],[.36*Math.cos(angle),angle,.25]);
+      ball(p,.094,gold,10);
+      const d=y>0?-1:1,e=x>0?-1:1;
+      pipe([[x,y+.2*d,z],[x+.15*e,y+.4*d,z-.16],[x+.22*e,y+.59*d,z-.43],[x+.42*e,y+.7*d,z-.58]],.043,color,12,6);
+    }
+    for(const side of [-1,1]){
+      for(let k=0;k<5;k++){
+        const x=(1.46+k*.64)*side;
+        pigment(x,.71+.14*Math.cos(k),.43+.22*Math.sin(k*3),.63*Math.cos(k+side));
+        pigment(x-.24*side,-.58+.16*Math.cos(k*3),.48+.17*Math.cos(k),.74*Math.sin(k+side));
+      }
+      pigment(.3*side,-.68,.45,.65*side,true);
+      pigment(.73*side,-.06,.52,-.38*side,true);
+    }
+    // Water oxidation site on the lumen side, below the donor. A single
+    // acceptor branch is emphasised. Relative sizes are schematic.
+    for(const [x,y,z,w,h] of [[-.89,-1.65,-.33,1.01,.59],[-1.74,-1.53,-.15,.57,.49],[-1.25,-1.98,-.08,.68,.44],[-.36,-1.71,.16,.54,.52]]){
+      ball([x,y,z],[w,h,.72],'#6fa5c6',18,[0,.02,.23]);
+    }
+    for(const a of [[-.55,-1.38,.86],[-.8,-1.62,.83],[-.48,-1.76,.76],[-1.06,-1.45,.69]])ball(a,.191,'#dd773b',12);
+    ball([-.73,-1.42,.59],.21,gold);
+    put(ring,'#ab72b4',[-.53,.62,.66],[1,1,1],[.15,.31,.21]);
+    ball([-.37,1.19,.41],[.285,.165,.149],'#d78fb0');
+    mark('アンテナ',[-3.5,1.08,-.35]);mark('クロロフィルa',[2.74,.65,.53]);
+    mark('反応中心',[.28,-.68,.45]);mark('水を分解する部位',[-.72,-1.54,.85]);
+    mark('ストロマ側',[1.69,1.64,-.1]);mark('内腔側',[2.07,-2.07,.24]);
+    rotate(.11,-.12,.025);
+  }
+  if(id==='chla'){
+    // Element ordering and connectivity from the InChI of RCSB CCD CLA
+    // (https://www.rcsb.org/ligand/CLA). Mg at 0, then C 1–55, N 56–59,
+    // O 60–64. Original idealised coordinates in picometres, constrained
+    // by bond lengths, angles and the five carbon stereocenters. This is a
+    // diagram of connectivity, not an experimental conformer or bond order map.
+    const pm=[
+      [0,0,0],[-300,497,0],[-587,-203,141],[2802,-9,-102],[2696,-183,-247],[2172,-186,-70],
+      [1675,-188,-137],[1210,-258,-299],[144,549,0],[-527,153,0],[516,149,111],[-134,-553,0],
+      [361,-446,235],[-168,520,0],[-548,-161,0],[2430,-93,-155],[1934,-92,-222],[1442,-92,-309],
+      [2555,-8,-138],[2307,-7,-178],[2058,-7,-200],[1810,-6,-240],[1561,-8,-265],[1311,-17,-299],
+      [542,-118,-73],[659,-81,17],[1092,-69,-193],[983,-167,-154],[254,262,0],[-225,216,0],
+      [-256,-265,0],[2679,-94,-125],[2183,-93,-188],[1686,-92,-253],[1199,-112,-260],[67,419,0],
+      [-411,56,0],[435,88,-1],[-62,-420,0],[-70,405,0],[-420,-81,0],[427,-64,9],
+      [122,293,0],[-277,91,0],[289,130,0],[-124,-296,0],[-100,271,0],[-293,-134,0],
+      [787,-158,-8],[73,-401,1],[229,-225,6],[300,-356,-23],[279,-98,-5],[97,-264,1],
+      [195,-464,5],[440,-398,13],[20,201,0],[-206,-28,0],[207,21,-1],[-25,-200,0],
+      [811,-264,48],[215,-584,0],[532,-397,-68],[465,-442,138],[866,-104,-104]
+    ];
+    const edges=[
+      [1,13],[13,39],[39,35],[35,42],[42,28],[28,44],[44,37],[37,41],[41,24],[24,25],
+      [25,48],[48,64],[64,27],[27,26],[26,34],[34,23],[23,17],[17,22],[22,33],[33,21],
+      [21,16],[16,20],[20,32],[32,19],[19,15],[15,18],[18,31],[31,3],[35,8],[37,10],
+      [48,60],[34,7],[33,6],[32,5],[31,4],[41,52],[52,58],[58,44],[52,50],[50,51],
+      [51,55],[55,63],[63,12],[55,62],[51,54],[54,49],[49,38],[38,45],[45,59],[59,53],
+      [53,49],[54,61],[38,11],[53,50],[45,30],[30,47],[47,40],[40,14],[14,2],[40,36],
+      [36,43],[43,57],[57,47],[36,9],[43,29],[29,46],[46,39],[46,56],[56,42],[56,0],
+      [0,58],[57,0],[0,59]
+    ];
+    const p=pm.map(a=>V(a).multiplyScalar(.0025));
+    const bond=new T.CylinderGeometry(1,1,1,10,1,false);
+    p.forEach((a,i)=>ball(a.toArray(),!i?.218:i<56?.117:.13,
+      !i?'#30994f':i<56?'#485569':i<60?'#3b79d7':'#df4554',i?15:23));
+    for(const [a,b] of edges){
+      const v=p[b].clone().sub(p[a]),length=v.length(),coordinated=!a||!b;
+      const q=new T.Quaternion().setFromUnitVectors(V([0,1,0]),v.normalize());
+      put(bond,coordinated?'#36ae94':'#94a0ad',p[a].clone().lerp(p[b],.5).toArray(),[.041,length,.041],q);
+    }
+    group.userData.formula='C55H72MgN4O5';
+    group.userData.heavyAtoms=p.length;group.userData.connections=edges.length;
+    mark('Mgイオン',p[0].toArray());mark('窒素',p[56].toArray());mark('フィチル鎖',p[20].toArray());
+    mark('エステル結合',p[64].toArray());rotate(.32,-.22,-.24);
+  }
   if(id==='wall'){
     put(box,'#edb457',[0,0,-.15],[.596,4.22,2.48]);
     for(const side of [-1,1]){
       const map=(x,y,z)=>[x*side,y,z];
+      put(box,'#e4f2d0',map(4.48,0,-.37),[.52,4.22,2.04]);
       put(box,'#f7e8bc',map(2.18,0,-.33),[3.76,4.22,2.12]);
       put(box,'#ce7296',map(4.14,0,-.18),[.16,4.22,2.42]);
       // Bundles at different angles and depths. The matrix is opened on one side.
@@ -160,7 +320,7 @@ export function buildDetail(T,id){
       }
     }
     mark('中葉（細胞間層）',[0,1,1.09]);mark('セルロース微繊維',[-2.16,-.74,1.06]);
-    mark('ヘミセルロース',[2.34,.6,1.14]);mark('ペクチン',[-.69,.92,1]);mark('細胞膜',[4.14,-.34,.92]);rotate(.22,-.19,0);
+    mark('ヘミセルロース',[2.30,.51,1.06]);mark('ペクチン',[-.55,1.18,.99]);mark('細胞膜',[4.14,-.34,.92]);rotate(.22,-.19,0);
   }
   if(id==='plasmodesma'){
     // A true longitudinal opening in a pair of primary walls. The sleeve lies
@@ -197,6 +357,7 @@ export function buildDetail(T,id){
     for(const s of [-1,1])pipe([[-2.03,s*.68,0],[0,s*.68,0],[2.03,s*.68,0]],.065,'#d46a98');
     pipe([[-2.91,.02,0],[-2.14,0,0],[0,0,0],[2.14,0,0],[2.91,.02,0]],.146,blue,28,14);
     for(let i=0;i<8;i++)ball([-2.46+.7*i,.39+.09*Math.sin(i*2),-.1],.072,'#9670c2',10);
+    mark('中葉',[0,1.92,.02]);
     mark('細胞壁',[-1.12,1.79,.01]);mark('細胞膜',[2.03,-1.43,0]);mark('小胞体',[-3.23,-1.01,-.46]);
     mark('デスモチューブル',[.36,0,.145]);mark('細胞質の通路',[1.2,.4,-.08]);rotate(.16,-.31,.03);
   }

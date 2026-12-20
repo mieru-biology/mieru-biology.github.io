@@ -2,26 +2,26 @@
 // resetting, stepping and scrubbing always give the same configuration.
 export const processes = [
   {id:'fission',name:'二分裂',duration:16,steps:[
-    {at:0,title:'染色体DNAの複製',text:'青いひもは環状の染色体DNAです。核膜に包まれていないことを確認しましょう。複製の進行を重なる2本の輪で簡略化しています。'},
-    {at:.2,title:'細胞の伸長とDNAの分配',text:'細胞が伸び、複製された染色体DNAが分かれていきます。実際には複製と分配が重なって進みます。'},
+    {at:0,title:'染色体DNAの複製',text:'青いひもは環状の染色体DNA、黄色の印は複製起点です。起点から両方向に複製が進みます。ここでは複製を重なる２つの輪で簡略化しました。'},
+    {at:.2,title:'細胞の伸長とDNAの分配',text:'２つになった複製起点の位置を追いましょう。細胞が伸び、染色体DNAが分かれていきます。実際には複製と分配が重なって進みます。'},
     {at:.42,title:'分裂する位置にリングができる',text:'中央の赤い輪は、主にFtsZというタンパク質からなる構造です。細胞膜の内側に分裂に必要なタンパク質が集まります。'},
     {at:.57,title:'隔壁の形成',text:'中央で新しい細胞壁がつくられ、細胞の表層が内側へとくびれていきます。横に回して、くびれの形を確かめましょう。'},
     {at:.87,title:'2つの娘細胞',text:'細胞が2つに分かれました。どちらにも染色体DNAとリボソームが受け継がれています。'}
   ]},
   {id:'flagellar',name:'鞭毛の回転',duration:12,steps:[
-    {at:0,title:'鞭毛の根元を拡大',text:'正面から見て左側が細胞質、右側が細胞外です。緑の細胞膜にあるモーターから、軸が細胞壁と外膜を貫いて伸びています。'},
-    {at:.14,title:'固定子を通るH⁺',text:'赤い粒はH⁺です。大腸菌では、H⁺が電気化学的勾配に従って橙色の固定子を通り、細胞質側へ流れます。'},
-    {at:.32,title:'回転子が回る',text:'H⁺の流れを利用して回転子が回ります。回転子につけた白い印と、固定子の位置を比べましょう。'},
+    {at:0,title:'鞭毛の根元を拡大',text:'正面から見て左側が細胞質、右側が細胞外です。赤みがかった細胞膜にあるモーターから、軸が細胞壁と外膜を貫いて伸びています。'},
+    {at:.14,title:'固定子を通るH⁺',text:'赤い粒はH⁺です。大腸菌では、H⁺が電気化学的勾配に従って橙色の固定子を通り、ペリプラズムから細胞質へ流れます。'},
+    {at:.32,title:'回転子が回る',text:'負荷が一定なら、H⁺の電気化学的勾配が大きいほど回転が速くなる例です。勾配を変え、回転子の白い印と固定子を見比べましょう。'},
     {at:.65,title:'フックから繊維へ',text:'回転は黄色のフックを介して、らせん状の繊維に伝わります。横から見た波のような動きが、軸の方向から見るとどう見えるでしょうか。'}
   ]},
   {id:'taxis',name:'走化性',duration:17,steps:[
-    {at:0,title:'濃度の違い',text:'正面から見て右ほど誘引物質（緑の粒）の濃度が高い環境です。青い点は大腸菌の通った跡です。'},
-    {at:.14,title:'方向転換',text:'鞭毛の束がほどけ、一時的に向きが変わります。方向転換のたびに必ず濃い方を向くでしょうか。'},
+    {at:0,title:'濃度の違い',text:'最初は一例を示します。緑の粒は誘引物質です。濃度勾配を変えて、青い輪から泳ぎ始める大腸菌の軌跡（青い点）を比べましょう。'},
+    {at:.14,title:'方向転換',text:'直進の合間に鞭毛の束がほどけ、向きが変わります。毎回、濃い方を向くでしょうか。'},
     {at:.37,title:'進みながら変化を感じる',text:'大腸菌は少し前と今の濃度を比べます。濃度が上がると、方向転換の頻度が一時的に下がり、直進が長くなる傾向があります。'},
-    {at:.76,title:'動いた跡をたどる',text:'偶然の方向転換と、長さに偏りのある直進を繰り返します。青い点を追って、戻った区間と長く進んだ区間を探しましょう。軌跡は一例です。'}
+    {at:.76,title:'動いた跡をたどる',text:'同じ勾配で軌跡を何度か変え、どちら側に着く例が多いか比べましょう。１回だけでは濃い方へ進まないこともあります。軌跡は画面に合わせて縮めています。'}
   ]},
   {id:'coupled',name:'転写と翻訳',duration:17,steps:[
-    {at:0,title:'DNAからmRNAへ',text:'青いDNAに沿って緑のRNAポリメラーゼが進み、赤いmRNAが伸びます。mRNAの左端が5′末端です。'},
+    {at:0,title:'DNAからmRNAへ',text:'青いDNAに沿って緑のRNAポリメラーゼが進み、赤いmRNAが5′端から3′端の向きに合成されます。新しいヌクレオチドが加わるのはどちらの端でしょうか。'},
     {at:.21,title:'リボソームが結合',text:'mRNAの合成がまだ終わっていないうちに、細胞質にある紫のリボソームがmRNAに結合します。'},
     {at:.36,title:'転写と翻訳が並行して進む',text:'リボソームがmRNAを5′側から3′側へ読み進み、黄色のポリペプチド鎖が伸びます。RNAポリメラーゼとの距離を見てみましょう。'},
     {at:.72,title:'1本のmRNAを複数で読む',text:'後から結合したリボソームでも合成が進みます。核膜のない細菌で、転写と翻訳が同時進行する例を示しました。'}
@@ -34,7 +34,7 @@ export const processes = [
   ]},
   {id:'respiration',name:'呼吸とATP合成',duration:15,steps:[
     {at:0,title:'細胞膜を拡大',text:'酸素呼吸をする細菌の一例です。正面から見て下側が細胞質です。左の電子伝達系も右のATP合成酵素も細胞膜にあります。'},
-    {at:.13,title:'電子の受け渡し',text:'黄色の電子が膜タンパク質などを経て受け渡され、最終的に酸素に渡ります。放出されるエネルギーがH⁺の輸送に使われます。'},
+    {at:.13,title:'電子の受け渡し',text:'黄色の電子が膜タンパク質などを経て受け渡され、最終的に酸素に渡り、水ができます。電子伝達に伴って放出されるエネルギーがH⁺の輸送に使われます。粒の数は模式的です。'},
     {at:.36,title:'膜の両側に差ができる',text:'赤い粒はH⁺です。H⁺を細胞質の外側に運ぶと、膜の両側に濃度差と電位差が生まれます。'},
     {at:.55,title:'ATP合成酵素を通るH⁺',text:'電気化学的勾配に従ってH⁺が細胞質へ戻るときに、ATP合成酵素の回転部分が回ります。'},
     {at:.74,title:'ATPがつくられる',text:'細胞質側の頭部で、ADPとリン酸からATP（橙）が合成されます。ミトコンドリアのどの膜に対応するか考えましょう。'}
@@ -42,7 +42,7 @@ export const processes = [
   {id:'osmosis',name:'細胞壁と浸透',duration:14,steps:[
     {at:0,title:'細胞壁の有無を比べる',text:'正面から見て左は緑の細胞壁がある細菌、右は細胞壁を除いたと仮定した細胞です。水色の粒は水の移動を表します。'},
     {at:.16,title:'低張液に移す',text:'外液の方が細胞内よりも溶質の濃度が低いと、水は差し引きで細胞内へ移動します。ここでは浸透による正味の移動のみを示します。'},
-    {at:.43,title:'膨らみ方の違い',text:'左では細胞壁が膨張を抑えます。右では細胞膜が引き伸ばされ、細胞が大きく膨らみます。'},
+    {at:.43,title:'膨らみ方の違い',text:'左では細胞壁が膨張を抑えます。右では細胞膜に負担がかかります。膨らみ方の差を強調して示しています。'},
     {at:.76,title:'細胞膜への負担',text:'細胞壁がない場合は、低張液中で細胞膜が破れて内容物が流出することがあります。細胞壁の役割を考えましょう。'}
   ]}
 ];
@@ -92,7 +92,7 @@ export function createMotion(T,id){
     p.add(inst);xyzr.forEach(([x,y,z,r],i)=>{
       o.position.set(x,y,z);o.scale.setScalar(r);o.updateMatrix();inst.setMatrixAt(i,o.matrix);
     });
-    inst.instanceMatrix.needsUpdate=true;
+    inst.instanceMatrix.needsUpdate=true;return inst;
   }
   function dna(parent,d=0){
     const points=loop(i=>{
@@ -160,20 +160,26 @@ export function createMotion(T,id){
     const parts=[-1,1].map(sign=>{
       const branch=node(group);const shape=shell(branch,sign,'#cbe8d4',.062);
       const chromosome=dna(branch),rib=node(branch);ribosomes(rib);
-      return {branch,shape,chromosome,sign,rib};
+      const origin=ball(branch,0,0,0,.134,gold);
+      return {branch,shape,chromosome,sign,rib,origin};
     });
     const belt=ring(group,0,0,0,1,.065,red,'x');
+    const ringStart=new T.Color('#fcbbb3'),ringEnd=new T.Color(red);
     const marker=loop(i=>ball(belt,cos(i*PI/5),sin(i*PI/5),0,.098,'#fb7775'),10);
     return t=>{
       const grow=smooth(t,0,.48),divide=smooth(t,.56,.87),gap=smooth(t,.87,1);
       const half=2.44+1.78*grow;
-      for(const {branch,shape,sign,chromosome,rib} of parts){
+      for(const {branch,shape,sign,chromosome,rib,origin} of parts){
         shape(half,1.16,divide);
         branch.position.x=sign*.44*gap;
         chromosome.position.set(sign*2.09*smooth(t,.13,.49),sign*.24*sin(PI*smooth(t,.055,.49)),.09);
         chromosome.scale.set(1+.18*grow,1.05,1);
         chromosome.visible=sign===-1||t>.052;
         chromosome.rotation.x=sign*.77*smooth(t,.05,.32);
+        // One marker per copy, at control point 17 (a = π/2) on the loop.
+        origin.visible=chromosome.visible;
+        origin.position.set(.095,.27,-.24).multiply(chromosome.scale)
+         .applyQuaternion(chromosome.quaternion).add(chromosome.position);
         rib.position.x=sign*(half/2);
         rib.scale.set(half/3.98,1,1);
       }
@@ -181,7 +187,7 @@ export function createMotion(T,id){
       belt.visible=t>.415&&t<.855;
       belt.scale.setScalar(1.075*(1-divide));
       belt.rotation.x=t*3.5;
-      belt.material.color.set('#fcbbb3').lerp(new T.Color(red),formation);
+      belt.material.color.copy(ringStart).lerp(ringEnd,formation);
       marker.forEach((b,i)=>b.visible=i<formation*10);
     };
   }
@@ -197,13 +203,17 @@ export function createMotion(T,id){
     dotBatch(p,heads,c);
   }
   function flagellar(){
+    group.userData.labels=[{name:'細胞膜',anchor:[-2.24,1.98,.28]},
+      {name:'固定子',anchor:[-2.24,-.91,.73]},{name:'回転子',anchor:[-3.13,.49,.51]},
+      {name:'フック',anchor:[.46,.43,.13]},{name:'鞭毛繊維',anchor:[3.3,0,0]}];
     const env=node(group);env.rotation.z=-PI/2;
     for(const s of [-1,1]){
       const [a,b]=s===1?[.47,2.57]:[-2.57,-.47];
-      bilayer(env,a,b,-2.24,teal);
-      bilayer(env,a,b,-.62,'#769c5b');
-      const pg=mesh(env,new T.BoxGeometry(b-a,.13,.48),'#c8a3ba');pg.position.set((a+b)/2,-1.27,0);
+      bilayer(env,a,b,-2.24,'#d78c87');
+      bilayer(env,a,b,-.62,'#50a99d');
+      const pg=mesh(env,new T.BoxGeometry(b-a,.13,.48),'#d8a44e');pg.position.set((a+b)/2,-1.27,0);
       const fixed=ball(group,-2.24,s*.91,.40,[.54,.29,.33],gold);fixed.name='stator';
+      rod(group,[-1.89,s*.91,.23],[-1.27,s*.91,.12],.078,'#df9131');
     }
     const motor=node(group);
     rod(motor,[-3.24,0,0],[-.28,0,0],.174,teal);
@@ -220,48 +230,98 @@ export function createMotion(T,id){
     const helix=loop(i=>[.48+i*4.29/96,.47*cos(i*.17),-.47*sin(i*.17)],97);
     tube(motor,helix,.111,teal,false,118);
     const ions=loop(i=>ball(group,0,0,0,.106,red),10);
-    return t=>{
-      const u=Math.max(0,t-.137);
-      motor.rotation.x=2.8*tau*Math.max(0,t-.227);
+    return (t,c=1)=>{
+      const u=Math.max(0,t-.137)*unit(c);
+      motor.rotation.x=4.5*tau*u;
+      const hook=group.userData.labels[3].anchor;
+      hook[1]=.47*cos(motor.rotation.x);hook[2]=.47*sin(motor.rotation.x);
+      const helixTag=group.userData.labels[4].anchor,angle=motor.rotation.x-63*.17;
+      helixTag[1]=.47*cos(angle);helixTag[2]=.47*sin(angle);
       ions.forEach((o,i)=>{
         const v=(u*2.6+i*.2)%1;
         o.position.set(-1.02-3.36*v,(i%2?1:-1)*(.92+.72*Math.abs(v-.36)),.74);
-        o.visible=u>0||v<.31;
+        o.visible=u>0||v<.2;
       });
     };
   }
   function taxis(){
-    const seed=i=>{const v=sin(i*71.317+1.5)*2433.2;return v-Math.floor(v)};
-    dotBatch(group,loop(i=>[9.6*Math.sqrt(seed(i))-4.8,5.4*seed(i+256)-2.7,-.8+seed(i+733)*.4,.031+.032*seed(i+13)],180),'#8aba65');
-    const cell=node(group),body=mesh(cell,new T.CapsuleGeometry(.214,.57,5,14),teal);
+    // Use a common random sequence while the gradient slider is moved.
+    // Only a change in concentration along the path alters the next run
+    // duration. Directions after a tumble are drawn without a goal bearing.
+    let trial=138379,gradient,segments,distance,scale;
+    const random=i=>{const v=sin((i+trial)*71.317+1.5)*2433.2;return v-Math.floor(v)};
+    const samples=loop(i=>[(i+.5)/196,5.4*random(i+256)-2.7,-.83+random(i+733)*.4,.036+.034*random(i+13)],196);
+    const field=dotBatch(group,samples,'#84b466');
+    const cell=node(group),body=mesh(cell,new T.CapsuleGeometry(.183,.47,5,14),teal);
     body.rotation.z=PI/2;
-    ball(cell,.27,.04,.19,.076,pearl);
+    ball(cell,.235,.032,.16,.07,pearl);
     const tails=loop(i=>{
-      const p=node(cell,-.35,(i-1)*.085,0);
-      tube(p,loop(j=>[-j*.038,.074*sin(j*.49),.074*cos(j*.49)],29),.023,'#306b99');
+      const p=node(cell,-.29,(i-1)*.079,0);
+      tube(p,loop(j=>[-j*.031,.062*sin(j*.49),.062*cos(j*.49)],29),.023,'#306b99');
       return p;
     },3);
-    const path=[[-3.31,-1.33],[-2.08,-.33],[-2.50,.43],[-.68,1.34],[1.03,.05],[.66,-.71],[3.89,-1.35]];
-    const durations=[.133,.082,.158,.167,.074,.186],runs=[];
-    let cursor=0;
-    durations.forEach((d,i)=>{
-      const [x,y]=path[i],[u,v]=path[i+1],n=Math.round(Math.hypot(u-x,v-y)*9);
-      runs.push({start:cursor,end:cursor+d,x,y,u,v,angle:Math.atan2(v-y,u-x),
-        dots:loop(j=>ball(group,mix(x,u,j/n),mix(y,v,j/n),-.32,.036,blue),n)});
-      cursor+=d+.04;
-    });
-    return t=>{
-      const i=runs.findLastIndex(r=>r.start<=t),r=runs[i];
-      const a=unit((t-r.start)/(r.end-r.start)),b=smooth(t,r.end,r.end+.04);
-      const next=runs[i+1]||r,tumble=sin(PI*b);
-      cell.position.set(mix(r.x,r.u,a),mix(r.y,r.v,a),0);
-      const angle=next.angle-r.angle;
+    const origin=ring(group,0,0,-.28,.122,.034,blue);
+    const trail=dotBatch(group,loop(()=>[0,0,-.28,.044],160),blue);
+    const transform=new T.Object3D();
+    function setDot(mesh,i,x,y,z,r){
+      transform.position.set(x,y,z);transform.scale.setScalar(r);transform.updateMatrix();
+      mesh.setMatrixAt(i,transform.matrix);
+    }
+    function generate(g){
+      // Invert the CDF for a linear concentration profile, including g=0.
+      samples.forEach(([u,y,z,r],i)=>{
+        const x=2*u/(1-g+Math.sqrt((1-g)**2+4*g*u));
+        setDot(field,i,9.6*x-4.8,y,z,r);
+      });
+      field.instanceMatrix.needsUpdate=true;field.frustumCulled=false;
+      gradient=g;
+      let x=0,y=0,time=0,left=0,right=0,bottom=0,top=0;
+      segments=[];distance=0;
+      for(let i=0;time<1;i++){
+        const angle=tau*random(2*i+1),dx=cos(angle),dy=sin(angle);
+        const duration=(.042+.067*random(2*i+2))*(1+.81*Math.max(0,g*dx));
+        const end=Math.min(1,time+duration),len=(end-time)*14,stop=Math.min(1,end+.029);
+        segments.push({start:time,end,stop,x,y,dx,dy,len,angle,distance});
+        x+=dx*len;y+=dy*len;
+        left=Math.min(left,x);right=Math.max(right,x);bottom=Math.min(bottom,y);top=Math.max(top,y);
+        distance+=len;time=stop;
+      }
+      // Fit a whole random trajectory without reflecting at artificial walls.
+      scale=Math.min(1,7.14/(right-left),3.7/(top-bottom));
+      const cx=(left+right)/2,cy=(bottom+top)/2;
+      let n=0;
+      for(const run of segments){
+        run.x=(run.x-cx)*scale;run.y=(run.y-cy)*scale;
+        while(n<160&&(n*.09)<run.distance+run.len){
+          const s=(n*.09-run.distance)*scale;
+          setDot(trail,n,run.x+run.dx*s,run.y+run.dy*s,-.28,.041);
+          n++;
+        }
+      }
+      trail.instanceMatrix.needsUpdate=true;trail.frustumCulled=false;
+      origin.position.set(-cx*scale,-cy*scale,-.28);
+    }
+    function update(t,c=1){
+      const g=unit(c)*2-1;
+      if(gradient!==g)generate(g);
+      const i=segments.findLastIndex(r=>r.start<=t),r=segments[i],next=segments[i+1];
+      const a=unit((t-r.start)/(r.end-r.start)),b=next?smooth(t,r.end,r.stop):0;
+      const angle=next?next.angle-r.angle:0;
+      cell.position.set(r.x+r.dx*r.len*a*scale,r.y+r.dy*r.len*a*scale,0);
       cell.rotation.z=r.angle+b*Math.atan2(sin(angle),cos(angle));
-      tails.forEach((tail,k)=>{tail.rotation.z=(k-1)*(-.055+1.11*tumble);tail.rotation.x=t*117+1.1*k;});
-      runs.forEach((item,k)=>item.dots.forEach((o,j)=>o.visible=k<i||(i===k&&j/item.dots.length<a)));
-    };
+      tails.forEach((tail,k)=>{tail.rotation.z=(k-1)*(-.055+1.11*sin(PI*b));tail.rotation.x=t*117+1.1*k;});
+      trail.count=Math.min(160,Math.ceil((r.distance+a*r.len)/.09));
+    }
+    update.reroll=()=>{trial=Math.floor(Math.random()*1e6);gradient=undefined;};
+    return update;
   }
   function coupled(){
+    const threePrime=[-3.11,1.58,.32];
+    group.userData.labels=[
+      {name:'DNA',anchor:[-3.94,1.72,.2]},
+      {name:'mRNAの5′端',anchor:[-4.34,.19,0]},
+      {name:'伸長中の3′端',anchor:threePrime}
+    ];
     const polymerase=node(group,-3.2,1.58,0);
     for(const side of [-1,1]){
       tube(group,loop(i=>[-4.46+i*.0892,1.55+.21*side*sin(i*.32),.21*side*cos(i*.32)],101),.07,side===1?blue:'#749dd5',false,118);
@@ -276,6 +336,10 @@ export function createMotion(T,id){
     tube(polymerase,[[0,0,.37],[-.16,-.61,.23],[-.41,-1.1,.04],[-1.05,-1.39,0]],.065,red);
     const rna=rod(group,[0,-.5,0],[0,.5,0],.065,red);rna.rotation.z=-PI/2;
     const start=ball(group,-4.34,.19,0,.106,red);
+    const direction=node(group,0,.90,.51);
+    const pointer=mesh(direction,new T.ConeGeometry(.113,.25,9),'#cf4f4a');
+    pointer.rotation.z=-PI/2;pointer.position.x=.32;
+    rod(direction,[-.36,0,0],[.22,0,0],.033,'#cf4f4a');
     const ribos=loop(i=>{
       const g=node(group);
       ball(g,0,.23,.01,[.46,.24,.41],'#af8bd0');
@@ -286,16 +350,18 @@ export function createMotion(T,id){
         const k=j*.57;
         return ball(g,.19*sin(k),-.72-j*.105,.09+.119*cos(k),.097,j%2?'#f08329':gold);
       },17);
-      return {g,beads,at:.218+i*.24};
+      return {g,beads,at:.21+i*.24};
     },3);
     return t=>{
       const x=mix(-3.11,3.85,t);
-      polymerase.position.x=x;
+      polymerase.position.x=x;threePrime[0]=x;
       const len=x-1.05-start.position.x;
+      direction.visible=t>=.21;
+      direction.position.x=start.position.x+len*.5;
       rna.position.set(-4.34+len*.5,.19,0);rna.scale.y=len;
       for(const {g,beads,at} of ribos){
         const u=t-at;
-        g.visible=u>0;g.position.set(-3.95+u*6.36,.19,0);
+        g.visible=u>=0;g.position.set(-3.95+u*6.36,.19,0);
         g.scale.setScalar(.13+.87*smooth(t,at,at+.064));
         beads.forEach((b,i)=>b.visible=i<Math.floor((u-.066)*24));
       }
@@ -339,6 +405,8 @@ export function createMotion(T,id){
   }
   function respiration(){
     for(const [x0,x1] of [[-4.57,-3.52],[-2.45,-.91],[.12,2.21],[3.22,4.54]])bilayer(group,x0,x1,.11,teal);
+    group.userData.labels=[{name:'細胞質',anchor:[-3.84,-2.18,.25]},
+      {name:'電子伝達系',anchor:[-3.01,.21,.55]},{name:'ATP合成酵素',anchor:[2.72,-1.53,.61]}];
     const pumps=[-3.01,-.40];
     for(const x of pumps){
       ball(group,x,.09,0,[.68,.82,.55],ink);
@@ -355,15 +423,30 @@ export function createMotion(T,id){
       const a=tau*j/6;
       ball(group,2.72+.44*cos(a),-1.53,.44*sin(a),[.449,.596,.449],j%2===0?'#6aa3c8':'#4681ae');
     }
+    rod(group,[3.39,.24,0],[3.39,-1.48,0],.074,'#496a8e');
+    const oxygen=node(group),productWater=node(group);
+    for(const sign of [-1,1]){
+      ball(oxygen,sign*.124,0,0,.145,'#cf6d53');
+      const mol=node(productWater,sign*.25,0,0);
+      ball(mol,0,0,0,.128,'#cf6d53');
+      for(const d of [-1,1])ball(mol,d*.105,-.116,0,.09,'#a0cde3');
+    }
     const e=loop(()=>ball(group,0,0,.732,.116,'#ffdd46'),3);
     const ions=loop(()=>ball(group,0,0,.775,.11,red),12);
     const products=loop(()=>ball(group,0,0,.56,.153,'#ed8a24'),4);
     return t=>{
       const elapsed=Math.max(0,t-.104);
-      rotor.rotation.y=-Math.max(0,t-.47)*tau*4;
+      rotor.rotation.y=-Math.max(0,t-.639)*tau*5;
+      const arrival=smooth(t,.118,.48),conversion=smooth(t,.469,.543);
+      oxygen.visible=conversion<1;
+      oxygen.position.set(1.05-.82*arrival,-1.66+1.12*arrival,.88);
+      oxygen.scale.setScalar(1-.98*conversion);
+      productWater.visible=conversion>0;
+      productWater.scale.setScalar(.01+.99*conversion);
+      productWater.position.set(.23+.73*smooth(t,.543,.697),-.54-.90*smooth(t,.543,.697),.84);
       e.forEach((o,i)=>{
         const v=elapsed*2.46+i/3,u=v-Math.floor(v);
-        o.visible=elapsed>0;o.position.set(mix(-3.78,.10,u),.09+.191*sin(u*PI*3),.78);
+        o.visible=elapsed>0&&t<.54;o.position.set(mix(-3.78,.20,u),.09+.191*sin(u*PI*3)-.61*smooth(u,.83,1),.78);
       });
       ions.forEach((o,i)=>{
         const x=pumps[i%2],v=t-i*.027;
@@ -423,10 +506,10 @@ export function createMotion(T,id){
         const f=smooth(t,.146,.31);
         const r=mix(2.08+.12*cos(j),.49,u*f);
         o.position.set(cos(a)*r,sin(a)*r,.29*cos(j*3.51)+.37);
-        o.visible=!burst;
+        o.visible=!burst&&t>.146&&t<(i?.76:.518);
       });
     });
   }
   const update=({fission,flagellar,taxis,coupled,conjugation,respiration,osmosis})[id]();
-  update(0);return {group,update};
+  update(0);return {group,update,reroll:update.reroll};
 }
