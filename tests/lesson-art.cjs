@@ -25,7 +25,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.locator('#cards .art img').first().waitFor()
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
-  assert.deepEqual(images,['17-home',...cards].map(icon))
+  assert.deepEqual(images,['17-home',cards[0],'organelles',...cards.slice(1)].map(icon))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
    const good=await page.locator('#cards .art img').evaluateAll(imgs=>imgs.every(img=>{
@@ -40,7 +40,11 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['13-immune-cells','05-dna','06-membrane','11-enzyme'].map(icon))
+   ['organelles','13-immune-cells','05-dna','06-membrane','11-enzyme'].map(icon))
+  await page.fill('#search','ゴルジ体')
+  assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('organelles'))
+  assert.deepEqual(await page.locator('#cards button').allTextContents(),
+   ['ミトコンドリア','粗面小胞体・ゴルジ体','細胞骨格'])
   await page.fill('#search','食作用 好中球')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('13-immune-cells'))
   await page.fill('#search','')
@@ -66,6 +70,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'22 SVGs, 13 library cards, filters, 14 lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'23 SVGs, 14 library cards, filters, 14 lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }
