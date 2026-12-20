@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>見える細胞小器官 | 見える生物学</title>
+<meta name="description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、細胞骨格に沿う小胞の動きを回転・拡大できる3D教材。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
+<a href="../../#library">← 教材一覧へ</a></nav></header>
+<main>
+<div class="heading"><h1>見える細胞小器官</h1>
+<div id="tabs" role="group" aria-label="観察する対象">
+<button data-key="mitochondria" aria-pressed="true"><svg viewBox="0 0 38 30"><g transform="rotate(-27 19 15)" stroke="#ac5432" stroke-width="1.7"><rect x="2" y="6" width="34" height="18" rx="9" fill="#ffce94"/><path d="M10 7v9q2 6 4 0V7m5 16v-9q2-6 4 0v9m5-16v9" fill="none"/></g></svg>ミトコンドリア</button>
+<button data-key="secretion"><svg viewBox="0 0 38 30" stroke="#177e73" stroke-width="1.5" fill="#78cdbd"><path id="g" d="M6 5Q17 12 30 5C36 3 35 10 30 10Q18 15 6 10C1 9 2 3 6 5Z"/><use href="#g" y="7"/><use href="#g" y="14"/><circle cx="35" cy="15" r="2"/><circle cx="3" cy="24" r="2"/></svg>粗面小胞体・ゴルジ体</button>
+<button data-key="cytoskeleton"><svg viewBox="0 0 38 30" stroke-width="2" fill="none" stroke="#6d598c"><path d="M3 20L35 9M4 24L36 13M5 28L37 17M14 14L14 9L20 11L23 7"/><circle cx="11" cy="7" r="5" fill="#c7b1ea"/></svg>細胞骨格</button>
+</div></div>
+<section id="studio" aria-label="3D観察">
+<div class="viewer">
+<div class="bar"><div id="modes" role="group" aria-label="観察する現象"></div><button id="full" title="全画面" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div>
+<div id="stage">
+<canvas id="model" aria-label="細胞小器官の立体模型。ドラッグで回転、ピンチで拡大、矢印キーで回転します。" tabindex="0"></canvas>
+<canvas id="lines" aria-hidden="true"></canvas>
+<div id="error" hidden>3D表示を開始できませんでした。WebGLを利用できるブラウザで開いてください。<button onclick="location.reload()">再読み込み</button></div>
+<div class="zoom">
+<button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button>
+<button id="center" title="視点を戻す" aria-label="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+</div>
+<div id="hint">ドラッグで回転<span> ・ </span>ピンチで拡大</div>
+</div>
+<div class="caption"><strong id="phase">読み込み中…</strong><span id="explain"></span></div>
+<div class="player">
+<button id="play" aria-label="一時停止" title="一時停止"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none"/></svg></button>
+<button id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
+<input type="range" id="time" min="0" max="30" step=".01" value="0" aria-label="再生位置（秒）">
+<output id="stamp" for="time">00 / 30秒</output>
+<select id="speed" aria-label="再生速度"><option value=".1">0.1倍</option><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select>
+</div></div>
+<aside>
+<div class="settings">
+<h2>表示と追跡</h2>
+<label><input type="checkbox" id="labels" checked>名称を表示</label>
+<label><input type="checkbox" id="cut" checked><span id="cutText">断面を表示</span></label>
+<label><input type="checkbox" id="transparent">透過表示</label>
+<label><input type="checkbox" id="follow"><span id="target">自動追跡</span></label>
+<label id="intervention"><input type="checkbox" id="blocked"><span id="condition"></span></label>
+</div>
+<div class="legend"><h2>色の見方</h2><ul id="legend"></ul></div>
+<div class="question"><h2>考えてみよう</h2><p id="question"></p></div>
+</aside>
+</section>
+<div class="foot"><p>色・大きさ・時間は観察用に調整した模式図です。30秒で繰り返します。</p><a href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
+<details><summary>モデルの見方と参考文献</summary>
+<p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。</p>
+<h3>ミトコンドリア</h3>
+<p>分裂と融合は、実際には一定の周期で交互に起こるわけではありません。融合を阻害した場合は、すでに分かれた2つが接近するところを比較します。呼吸はNADHから酸素へ電子が渡る経路に注目し、反応に関わる分子数を簡略化しています。</p>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4380865/">Mitochondrial Division and Fusion in Metabolism ↗</a>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26904/">Electron-Transport Chains and Their Proton Pumps ↗</a></p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10296243/">Highly Specialized Mechanisms for Mitochondrial Transport in Neurons ↗</a></p>
+<h3>粗面小胞体・ゴルジ体</h3>
+<p>糖鎖が付く分泌タンパク質の一例を示します。ゴルジ体での輸送はゴルジ槽が成熟するモデルで表し、中間の輸送区画を簡略化しています。翻訳の拡大図では、伸長中のリボソームを画面中央に固定しています。すべてのタンパク質が細胞外に分泌されるわけではありません。</p>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK26941/">Transport from the ER through the Golgi Apparatus ↗</a>
+<h3>細胞骨格</h3>
+<p>動物細胞の中心体と、代表的なモータータンパク質の運動を示します。ATP供給を止める操作では、モーターへの影響だけを取り出して示します。</p>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK9833/">Microtubule Motors and Movements ↗</a>
+</details>
+<noscript>この教材の表示にはJavaScriptが必要です。</noscript>
+</main>
+<script src="../dna-atlas/three.min.js"></script>
+<script src="network.js"></script><script src="mito.js"></script><script src="secret.js"></script><script src="cyto.js"></script>
+<script src="viewer.js"></script>
+</body></html>

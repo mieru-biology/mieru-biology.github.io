@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
+<title>ミトコンドリアとゴルジ体</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
+<g transform="translate(48 36) rotate(-26)" stroke="#97563d">
+<path fill="#f5ae82" d="M-36 0Q-32-22 0-16C14-13 30-22 35-4Q39 15 19 16C8 17 0 11-11 14S-37 15-36 0Z"/>
+<path fill="#ffdb96" d="M-30 0Q-26-10-18-10L-17 0Q-14 7-12 0L-10-11L0-10L1 2Q3 5 5 0L8-9L16-10L16-1Q18 5 21 0L23-9C34-6 31 11 20 10L12 9L11 2Q9 0 8 4L7 8L-2 7L-3-2Q-6-6-7-1L-8 8Q-29 14-30 0"/>
+</g>
+<g fill="#94d6c1" stroke="#367567" transform="translate(75 66) rotate(-19)">
+<path id="cis" d="M-28-11C-21-6 13-6 23-12C31-17 34-7 24-6Q0 0-28-5C-36-6-35-16-28-11Z"/>
+<use href="#cis" y="10"/><use href="#cis" y="20"/>
+<circle cx="-40" cy="6" r="4"/><circle cx="32" cy="3" r="3"/><circle cx="21" cy="-22" r="4"/>
+</g>
+</g></svg>
