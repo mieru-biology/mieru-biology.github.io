@@ -8,8 +8,8 @@ const objects=[
  ['yolk','ニワトリの卵黄','3 cm']
 ]
 const observations=[
- ['phage','viruses.html',['capsid','genome','portal','sheath','longFiber','baseplate','spike']],
- ['para','protist-observe.html',['cilia','waterV','foodV','macro','micro','groove','mouth','pellicle']]
+ ['phage','virus-structure/#t4',['head','tail','under','all']],
+ ['para','protist-observe.html#para',['cilia','waterV','foodV','macro','micro','groove','mouth','pellicle']]
 ]
 const inNm=value=>{
  const [number,unit]=value.split(' ')
@@ -87,30 +87,40 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.goto(new URL('cell-size.html?check=atp#atp',atlas).href)
   await page.locator('#bond').waitFor()
   assert.equal(await page.locator('#title').innerText(),'ATP分子')
-  for(const [key,file,expectedKeys] of observations){
+  for(const [key,route,expectedKeys] of observations){
    const label=objects.find(o=>o[0]===key)[1]
    await page.selectOption('#target',{label})
    await page.locator('#observe').click()
-   await page.waitForURL(matches(file+'#'+key))
-   const subject=page.locator('body[data-plate="'+key+'"] .subject')
+   await page.waitForURL(matches(route))
+   const subject=page.locator(key==='phage'?'#species':'body[data-plate="'+key+'"] .subject')
    await subject.waitFor()
    assert.ok((await subject.innerText()).includes(label))
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
    await page.screenshot({path:'screenshots/'+prefix+key+'-free-'+width+'.png',fullPage:true})
-   const keys=await page.locator('#labels button').evaluateAll(bs=>bs.map(b=>b.dataset.key))
-   assert.deepEqual(keys,expectedKeys)
-   for(const k of keys){
-    const hit=page.locator((width<600?'#marks ':'#labels ')+'[data-key="'+k+'"]')
-    if(width<600)await hit.tap();else await hit.click()
-    await page.locator('#reading h3').waitFor()
-    assert.ok((await page.locator('#reading p').innerText()).length>10)
-    if(k==='capsid'){
-     await page.locator('#labels [data-key="genome"]').click()
-     assert.equal(await page.locator('#reading h3').innerText(),'二本鎖DNA')
-     await page.screenshot({path:'screenshots/'+prefix+'head-'+width+'.png',fullPage:true})
+   if(key==='phage'){
+    await page.locator('#stage canvas').first().waitFor()
+    const parts=await page.locator('#parts').innerText()
+    for(const name of ['カプシド','二本鎖DNA','頸部','尾鞘','尾管','長尾繊維','基盤','スパイク']){
+     assert.ok(parts.includes(name),'missing T4 structure: '+name)
     }
-    await page.locator('#back').click()
-    await subject.waitFor()
+    for(const focus of expectedKeys){
+     const hit=page.locator('#views button[data-focus="'+focus+'"]')
+     if(width<600)await hit.tap();else await hit.click()
+     assert.equal(await hit.getAttribute('aria-pressed'),'true')
+     assert.equal(await page.locator('#views button[aria-pressed=true]').count(),1)
+     if(focus==='head')await page.screenshot({path:'screenshots/'+prefix+'head-'+width+'.png',fullPage:true})
+    }
+   }else{
+    const keys=await page.locator('#labels button').evaluateAll(bs=>bs.map(b=>b.dataset.key))
+    assert.deepEqual(keys,expectedKeys)
+    for(const k of keys){
+     const hit=page.locator((width<600?'#marks ':'#labels ')+'[data-key="'+k+'"]')
+     if(width<600)await hit.tap();else await hit.click()
+     await page.locator('#reading h3').waitFor()
+     assert.ok((await page.locator('#reading p').innerText()).length>10)
+     await page.locator('#back').click()
+     await subject.waitFor()
+    }
    }
    await page.locator('#scaleLink').click()
    await page.waitForURL(matches('cell-size.html#'+key))

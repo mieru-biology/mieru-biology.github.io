@@ -81,7 +81,7 @@ module.exports = async function checkPhage3D(browser, base) {
   try {
     await page.goto(new URL('index.html', base).href, {waitUntil: 'load'})
     const card = page.locator('#cards article').filter({has: page.getByRole('heading', {name: '見えるウイルス', exact: true})})
-    const entry = card.getByRole('link', {name: 'T4ファージを3Dで観察', exact: true})
+    const entry = card.getByRole('link', {name: 'T4ファージの精密3D', exact: true})
     await entry.waitFor()
     const responses = ['surface.dat', 'dna.bin'].map(name => [name,
       page.waitForResponse(response => response.url() === new URL(name, lesson).href, {timeout: 60000})])
@@ -173,7 +173,8 @@ module.exports = async function checkPhage3D(browser, base) {
     assert.ok(Math.abs((await visibleScale(page)) / baseScale - 1) < .01)
 
     await page.goto(new URL('simulations/viruses.html', base).href, {waitUntil: 'load'})
-    const fromAtlas = page.getByRole('link', {name: '3Dで観察する', exact: true})
+    await page.waitForURL('**/virus-structure/#t4')
+    const fromAtlas = page.locator('#phageLinks a[href="../t4-3d/"]')
     assert.equal(new URL(await fromAtlas.getAttribute('href'), page.url()).href, lesson.href)
     await fromAtlas.click()
     await page.waitForURL(url => url.origin === lesson.origin && url.pathname === lesson.pathname)

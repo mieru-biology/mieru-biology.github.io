@@ -1,8 +1,8 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T4ファージ・インフルエンザ・アデノウイルスの3D構造｜見える生物学</title>
+<!doctype html><html lang="ja" data-lesson="virus"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T4ファージ・インフルエンザ・アデノウイルスの3D構造｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="T4ファージ・インフルエンザウイルス・アデノウイルスの3D模式図。回転、断面表示、透過で核酸やカプシド、エンベロープを比較する高校生物の無料教材。">
+<meta name="description" content="T4ファージ・インフルエンザウイルス・アデノウイルスの3D模式図と精密3D。公開構造データに基づくタンパク質の表面や、断面から見た核酸の配置を観察できる高校生物教材。">
 <meta property="og:title" content="T4ファージ・インフルエンザ・アデノウイルスの3D構造｜見える生物学">
-<meta property="og:description" content="T4ファージ・インフルエンザウイルス・アデノウイルスの3D模式図。回転、断面表示、透過で核酸やカプシド、エンベロープを比較する高校生物の無料教材。">
+<meta property="og:description" content="T4ファージ・インフルエンザウイルス・アデノウイルスの3D模式図と精密3D。公開構造データに基づくタンパク質の表面や、断面から見た核酸の配置を観察できる高校生物教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -12,14 +12,34 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ウイルスの3D比較 — T4ファージ・インフルエンザ・アデノウイルス">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="canonical" href="https://mieru-biology.github.io/simulations/virus-structure/"><link rel="stylesheet" href="style.css?v=t4a"></head><body>
-<header><nav><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" alt="">見える生物学</a><a href="../viruses.html">← 見えるウイルス</a></nav></header>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="canonical" href="https://mieru-biology.github.io/simulations/virus-structure/"><link rel="stylesheet" href="style.css?v=t4a"><link rel="stylesheet" href="../../illustrations/headings.css"><link rel="stylesheet" href="precise.css"></head><body>
+<header><nav><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" alt="">見える生物学</a><a href="../../#library">← 教材一覧へ</a></nav></header>
 <main><h1>見えるウイルス</h1><div class="navRow"><div class="tabs" role="group" aria-label="観察するウイルス"><button data-type="t4">T4ファージ</button><button data-type="flu">インフルエンザウイルス</button><button data-type="adeno">アデノウイルス</button></div>
-<div id="phageLinks" hidden>
- <span>バクテリオファージ</span>
- <div class="t4-links"><a href="../viruses.html">2D図鑑</a><strong aria-current="page">3D模式図</strong><a href="../t4-3d/">精密3D</a></div>
-</div></div>
-<div class="layout"><section class="viewer"><div class="ident"><strong id="species">インフルエンザウイルス（A型）</strong><span id="kind" class="tag">エンベロープあり・RNA</span></div>
+<div id="phageLinks" aria-label="モデルの種類"><div class="t4-links"><a id="schematic" href="#flu">3D模式図</a><a id="precision" href="#flu-precise">精密3D</a></div></div></div>
+<section id="precise" hidden aria-label="精密3D">
+ <div class="fine-pane" id="finePane">
+   <div class="fine-title"><strong id="fineTitle"></strong><span class="tag" id="fineTag"></span></div>
+   <div id="fineScene">
+    <canvas id="fineCanvas" tabindex="0" aria-label="精密3D。ドラッグまたは矢印キーで回転、ピンチやプラス・マイナスキーで拡大縮小"></canvas>
+    <canvas id="fineLabels" aria-hidden="true"></canvas>
+    <div id="fineWait" role="status">立体構造を読み込んでいます…</div>
+    <button id="expand" title="全画面表示" aria-label="全画面表示" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+    <span class="fine-guide">ドラッグで回転・ピンチで拡大</span>
+   </div>
+   <div class="fine-controls">
+    <label><input type="checkbox" id="nameTags" checked>名称</label>
+    <label><input type="checkbox" id="spin">自動回転</label>
+    <div class="fine-zoom"><button id="less" aria-label="縮小">−</button><button id="more" aria-label="拡大">＋</button><button id="homeView">視点を戻す</button></div>
+   </div>
+   <div id="focusRow" role="group" aria-label="精密3Dの観察部位"></div>
+ </div>
+ <aside class="fine-info">
+  <section class="fine-reading" aria-live="polite"><p id="origin"></p><h2 id="finePart"></h2><p id="fineNote"></p></section>
+  <section class="fine-key"><h2>色と構造</h2><div id="legend"></div></section>
+  <div class="fine-source" id="fineSource"></div>
+ </aside>
+</section>
+<div class="layout" id="diagram"><section class="viewer"><div class="ident"><strong id="species">インフルエンザウイルス（A型）</strong><span id="kind" class="tag">エンベロープあり・RNA</span></div>
 <div class="stage" id="stage"><span class="hint">ドラッグで回転・ピンチで拡大</span></div>
 <div id="views" role="group" aria-label="T4ファージの視点" hidden>
  <button data-focus="all" aria-pressed="true">全体</button><button data-focus="head">頭部</button><button data-focus="tail">尾部</button><button data-focus="under">下から</button>
@@ -27,11 +47,11 @@
 <div class="tools"><span id="dimension" class="muted"></span><div class="actions"><button id="out" aria-label="縮小">−</button><button id="in" aria-label="拡大">＋</button><button id="reset">視点を戻す</button></div></div></section>
 <aside><div class="box"><h2>表示</h2><label>断面を表示<input id="cut" type="checkbox" checked></label><label>透過表示<input id="transparent" type="checkbox"></label><label>名称を表示<input id="labels" type="checkbox" checked></label></div>
 <div class="box"><h2>各構造の働き</h2><ul class="parts" id="parts"></ul></div></aside></div>
-<div id="phageMore" class="status" hidden><strong>長尾繊維は何本ある？</strong><p>「下から」を選び、基盤の周りに伸びる長尾繊維を数えてみましょう。手前と奥で重なっていた繊維が見分けられます。</p><a href="../t4-cycle/">T4ファージの感染と増殖を見る（50秒） →</a></div>
+<div id="phageMore" class="status" hidden><a id="scaleLink" href="../cell-size.html#phage">← 見える細胞の大きさ</a><strong>長尾繊維は何本ある？</strong><p>「下から」を選び、基盤の周りに伸びる長尾繊維を数えてみましょう。手前と奥で重なっていた繊維が見分けられます。</p><a href="../t4-cycle/">T4ファージの感染と増殖を見る（50秒） →</a></div>
 <div class="status" id="otherViruses"><strong>エンベロープによる違いを観察する</strong><p>脂質二重層をもつウイルスと、カプシドが外側に露出するウイルスでは、消毒剤に対する性質も異なります。</p><a href="../virus-disinfection/">見えるウイルス消毒 →</a></div>
-<details><summary>モデルについて・参考資料</summary><p>T4ファージは、細菌に感染するウイルス（バクテリオファージ）の一種です。伸びた正二十面体の頭部と収縮前の尾鞘を示し、長尾繊維は6本を見分けやすい姿勢にしています。断面ではカプシドと尾鞘の手前の一部を外します。タンパク質の形や個数、DNAの巻き方は簡略化しており、精密な構造は<a href="../t4-3d/">精密3D</a>で観察できます。</p><p>代表的な球状のA型インフルエンザウイルスとヒトアデノウイルスを模式化しています。色、タンパク質の数や大きさ、核酸の折れ方などは観察用に調整しています。アデノウイルスは正二十面体の頂点12か所にファイバーを配置しています。</p><ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9958956/">T4ファージの頭部とDNA</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3940491/">尾管と尾鞘の構造</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4791028/">基盤と長尾繊維・短尾繊維</a></li><li><a href="https://wwwn.cdc.gov/PHIL/Details.aspx?pid=23228">CDC — Influenza virus cross section</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3139803/">Molecular evolution of human species D adenoviruses</a></li></ul></details><section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>インフルエンザA型ウイルスは脂質性のエンベロープをもち、ゲノムはRNAです。アデノウイルスにはエンベロープがなく、DNAがカプシドに包まれています。新しく加わったT4ファージも含めて、3種類を立体図で比較します。T4ファージは細菌に感染するDNAウイルスです。</p><p class="mieru-question"><strong>観察・考察：</strong>エンベロープの有無によって、外側の層の構造にはどのような違いがあるか。</p><h3>関連教材</h3><ul><li><a href="../viruses.html">ウイルス図鑑</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../t4-3d/">T4ファージの立体構造</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
+<details id="simpleNotes"><summary>3D模式図について・参考資料</summary><p>T4ファージは、細菌に感染するウイルス（バクテリオファージ）の一種です。伸びた正二十面体の頭部と収縮前の尾鞘を示し、長尾繊維は6本を見分けやすい姿勢にしています。断面ではカプシドと尾鞘の手前の一部を外します。タンパク質の形や個数、DNAの巻き方は簡略化しており、精密な構造は<a href="../t4-3d/">精密3D</a>で観察できます。</p><p>代表的な球状のA型インフルエンザウイルスとヒトアデノウイルスを模式化しています。色、タンパク質の数や大きさ、核酸の折れ方などは観察用に調整しています。アデノウイルスは正二十面体の頂点12か所にファイバーを配置しています。</p><ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9958956/">T4ファージの頭部とDNA</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3940491/">尾管と尾鞘の構造</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4791028/">基盤と長尾繊維・短尾繊維</a></li><li><a href="https://wwwn.cdc.gov/PHIL/Details.aspx?pid=23228">CDC — Influenza virus cross section</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3139803/">Molecular evolution of human species D adenoviruses</a></li></ul></details><section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>インフルエンザA型ウイルスは脂質性のエンベロープをもち、ゲノムはRNAです。アデノウイルスにはエンベロープがなく、DNAがカプシドに包まれています。T4ファージも含めて、3種類を立体図で比較します。T4ファージは細菌に感染するDNAウイルスです。</p><p class="mieru-question"><strong>観察・考察：</strong>エンベロープの有無によって、外側の層の構造にはどのような違いがあるか。</p><h3>関連教材</h3><ul><li><a href="#flu-precise">インフルエンザウイルスの精密3D</a></li><li><a href="#adeno-precise">アデノウイルスの精密3D</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../t4-3d/">T4ファージの立体構造</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
 </main>
-<script src="../dna-atlas/three.min.js"></script><script src="model.js"></script><script src="phage.js"></script><script src="viewer.js?v=t4a"></script><script>
+<script src="../dna-atlas/three.min.js"></script><script src="model.js"></script><script src="phage.js"></script><script src="viewer.js?v=t4a"></script><script src="flu-surface.js"></script><script src="capsid.js"></script><script src="capsid-close.js"></script><script src="surfaces.js"></script><script src="precise.js"></script><script>
 const $=id=>document.getElementById(id),data={
 t4:['T4ファージ','エンベロープなし・DNA','頭部の大きさ：約120 × 86 nm',[
  ['頭部の殻（カプシド）','タンパク質がつくる殻。中のDNAを保護する。'],
@@ -45,8 +65,11 @@ t4:['T4ファージ','エンベロープなし・DNA','頭部の大きさ：約1
 ]],
 flu:['インフルエンザウイルス（A型）','エンベロープあり・RNA','粒子径の目安：約80〜120 nm（形態には幅がある）',[['HA（ヘマグルチニン・赤）','宿主細胞への結合と膜融合に関わる。'],['NA（ノイラミニダーゼ・青）','新たなウイルス粒子の放出を助ける。'],['エンベロープ','宿主細胞由来の脂質二重層。'],['M1タンパク質','膜の内側を支える。'],['RNA（8分節）','マイナス鎖一本鎖RNAが8本あり、タンパク質と複合体をつくる。'],['M2タンパク質（紫）','イオンチャネルとして働く。']]],
 adeno:['アデノウイルス','エンベロープなし・DNA','カプシド直径の目安：約70〜100 nm（ファイバーを除く）',[['ヘキソン','カプシドの20枚の三角面の主成分。'],['ペントン','正二十面体の12頂点の土台となる。'],['ファイバー','先端が細胞表面の受容体への結合に関わる。'],['二本鎖DNA','直鎖状の遺伝情報。コアタンパク質とともに収納される。']]]};
-function current(){const key=location.hash.slice(1);return ['adeno','t4'].includes(key)?key:'flu'}
-let type,view,focus='all';
+function current(){
+ const [id,mode]=location.hash.slice(1).split('-');
+ return [['t4','adeno','flu'].includes(id)?id:'flu',mode==='precise'&&id!=='t4'];
+}
+let type,view,focus='all',lastModel,fine=false;
 function settings(){
  view.set({cut:$('cut').checked,transparent:$('transparent').checked,labels:$('labels').checked,focus});
 }
@@ -55,29 +78,41 @@ function preset(k){
  document.querySelectorAll('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.focus===k)));
  view.reset();settings();
 }
-function show(k){
- if(k===type)return;
- type=k;
+function show(){
+ const [k,detail]=current();
+ if(k===type&&detail===fine)return;
+ type=k;fine=detail;
  const phage=k==='t4',d=data[k];
  document.body.classList.toggle('t4',phage);
- for(const id of ['phageLinks','phageMore','views'])$(id).hidden=!phage;
+ $('diagram').hidden=$('simpleNotes').hidden=fine;
+ $('precise').hidden=!fine;
+ $('phageMore').hidden=$('views').hidden=!phage;
  $('otherViruses').hidden=phage;
+ $('schematic').href='#'+k;
+ $('precision').setAttribute('href',phage?'../t4-3d/':'#'+k+'-precise');
+ for(const [id,active] of [['schematic',!fine],['precision',fine]]){
+   if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
+ }
+ document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)));
+ document.title=(phage?'T4ファージ':k==='flu'?'インフルエンザウイルス':'アデノウイルス')+'の'+(fine?'精密3D':'3D模式図')+'｜見えるウイルス';
+ if(fine){window.preciseAtlas.show(k);return}
+ window.preciseAtlas.hide();
  $('species').textContent=d[0];$('kind').textContent=d[1];$('dimension').textContent=d[2];
  $('parts').replaceChildren(...d[3].map(([name,detail])=>{
   const li=document.createElement('li'),b=document.createElement('strong'),p=document.createElement('small');
   b.textContent=name;p.textContent=detail;li.append(b,p);return li;
  }));
- document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)));
- if(view)view.switchType(type);else view=makeVirusView($('stage'),type);
+ if(!view)view=makeVirusView($('stage'),type);else if(type!==lastModel)view.switchType(type);
+ lastModel=type;
  preset('all');
 }
 try{
- show(current());
+ show();
  document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{
-  history.replaceState(null,'','#'+b.dataset.type);show(b.dataset.type);
+  const t=b.dataset.type;history.replaceState(null,'','#'+t+(fine&&t!=='t4'?'-precise':''));show();
  });
  document.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>preset(b.dataset.focus));
- window.addEventListener('hashchange',()=>show(current()));
+ window.addEventListener('hashchange',show);
  ['cut','transparent','labels'].forEach(k=>$(k).onchange=settings);
  $('out').onclick=()=>view.scale(.8);$('in').onclick=()=>view.scale(1.25);$('reset').onclick=()=>preset('all');
 }catch(e){$('stage').textContent='3D画像を表示できませんでした。WebGLに対応したブラウザで開いてください。';console.error(e)}

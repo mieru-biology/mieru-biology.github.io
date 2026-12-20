@@ -5,7 +5,7 @@ const cards=['01-cell','02-size','03-protists','04-virus','13-immune-cells','05-
  '08-pcr','09-drift','10-fuel-cell','11-enzyme','12-leaf-print']
 const pages={
  'cell.html':cards[0],'cell-size.html':cards[1],'protists.html':cards[2],
- 'viruses.html':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
+ 'virus-structure/#t4':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
  'cell-lab.html?study=1#yeast':'13-yeast-archaea','protist-observe.html#para':'14-paramecium',
  't4-cycle/':'15-t4-cycle','membrane/3d.html':'16-membrane-3d',
  'cell-ai-notes.html':'18-art-review','cell-artwork/':'19-layers',

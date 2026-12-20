@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://mieru-biology.github.io/"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-REDIRECTS = {"cell-3d/index.html", "simulations/archaea-yeast-3d/index.html", "simulations/cell-motion/index.html"}
+REDIRECTS = {"simulations/viruses.html", "cell-3d/index.html", "simulations/archaea-yeast-3d/index.html", "simulations/cell-motion/index.html"}
 
 class Document(HTMLParser):
     def __init__(self, html):

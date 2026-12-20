@@ -1,0 +1,79 @@
+main{margin-top:14px}
+h1{font-size:clamp(24px,2.6vw,32px);margin:0}
+.navRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:13px 0}
+.navRow .tabs{margin:0}
+.navRow #phageLinks{margin:0}
+.t4-links a{display:block;min-width:100px;text-align:center}
+.t4-links [aria-current=page]{background:#14644e;color:#fff}
+#scaleLink{display:block;margin:0 0 8px}
+#precise{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:15px;align-items:start}
+.fine-pane,.fine-reading,.fine-key,.fine-source{border:1px solid var(--line);background:#fff;border-radius:14px;overflow:hidden}
+.fine-title,.fine-controls,.fine-zoom,#focusRow,.fine-controls label{display:flex;align-items:center}
+.fine-title,.fine-controls{justify-content:space-between;gap:6px;padding:11px 15px}
+.fine-title{font-size:17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#fineScene{position:relative;overflow:hidden;height:clamp(375px,55vh,620px);background:radial-gradient(ellipse at 45% 44%,#fff 15%,#edf6f5 72%,#e4efec)}
+#fineCanvas,#fineLabels{position:absolute;inset:0;width:100%;height:100%}
+#fineCanvas{touch-action:none;cursor:grab}
+#fineCanvas:active{cursor:grabbing}
+#fineLabels,.fine-guide{pointer-events:none}
+.fine-guide{position:absolute;right:15px;bottom:11px;font-size:11px;color:#405e54}
+#fineWait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#eff6f3}
+#expand{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:36px;height:36px;padding:0;min-height:36px}
+.fine-controls{justify-content:start;gap:16px;border-top:1px solid var(--line);padding:7px 14px}
+.fine-controls label{cursor:pointer;font-size:14px;gap:5px}
+.fine-controls input{accent-color:#206049;width:18px;height:18px;margin:0}
+.fine-zoom{margin-left:auto;gap:5px}
+.fine-zoom button{font-size:17px;min-width:36px;min-height:36px;padding:3px 7px}
+.fine-zoom #homeView{font-size:13px}
+#focusRow{gap:6px;flex-wrap:wrap;padding:10px 13px;border-top:1px solid var(--line)}
+#focusRow button{font-size:14px;font-weight:600;padding:7px 9px;flex:auto}
+.fine-info{display:grid;gap:11px}
+.fine-info>div,.fine-info>section{padding:14px 16px}
+.fine-reading{background:#edf6ef;border-color:#d6e9da}
+#origin{font-size:11px;font-weight:700;color:#297353;letter-spacing:.05em;margin:0 0 5px}
+.fine-info h2{font-size:16px;line-height:1.5}
+#fineNote{font-size:14px;line-height:1.72;margin:0}
+#legend button{display:grid;width:100%;grid-template-columns:10px auto 1fr;align-items:center;text-align:left;gap:7px;border:0;border-radius:0;border-top:1px solid var(--line);color:#23463a;font-size:13px;padding:6px 0}
+#legend button:hover{color:#10714c;text-decoration:underline}
+#legend i{height:10px;width:10px;border-radius:50%}
+#legend small{text-align:right;font-size:12px}
+.fine-source{font-size:12px;line-height:1.72;color:#465f56}
+.fine-source p{margin:5px 0 8px}
+.fine-source h2{font-size:14px}
+.fine-expanded{overflow:hidden}
+.fine-pane.expanded{position:fixed;inset:0;z-index:100;display:grid;border:0;border-radius:0;grid-template-rows:auto minmax(0,1fr) auto auto;padding-bottom:env(safe-area-inset-bottom)}
+.expanded #fineScene{height:100%}
+@media(max-width:940px){
+ #precise{grid-template-columns:1fr}
+ .fine-info{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fine-source{grid-column:1/-1}
+}
+@media(max-width:750px){
+ .navRow,.t4 .navRow{display:block}
+ .navRow .tabs,.t4 .navRow .tabs{width:100%;margin:9px 0 6px;gap:4px;flex-wrap:nowrap}
+ .navRow .tabs button,.t4 .navRow .tabs button{padding:5px 2px;white-space:nowrap;flex:auto;font-size:clamp(10.8px,3.13vw,14px)}
+ .t4-links,.t4-links a{flex:auto;width:100%}
+ .t4-links a{font-size:13px;padding:6px}
+ #fineScene{height:clamp(325px,94vw,465px)}
+ #precise{gap:10px}
+}
+@media(max-width:570px){
+ main{margin:9px auto 18px}
+ .fine-info{grid-template-columns:1fr;gap:9px}
+ .fine-info>div,.fine-info>section{padding:12px}
+ #fineScene .fine-guide{font-size:10px;bottom:9px;right:10px}
+ .fine-title{font-size:14px;padding:8px 9px 8px 11px}
+ .fine-title .tag{font-size:10px;padding:2px 6px}
+ .fine-controls{padding:7px 9px;gap:9px}
+ .fine-controls label{font-size:12px;gap:4px}
+ .fine-controls input{width:16px;height:16px}
+ .fine-zoom{gap:3px}.fine-zoom button{min-width:32px;min-height:34px;padding:3px}
+ .fine-zoom #homeView{font-size:11px;padding:3px 6px}
+ #focusRow{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px}
+ #focusRow button{font-size:12px;min-height:35px;padding:5px 3px}
+ #focusRow:has(:nth-child(5):last-child){grid-template-columns:repeat(6,1fr)}
+ #focusRow:has(:nth-child(5):last-child) button{grid-column:span 2}
+ #focusRow:has(:nth-child(5):last-child) button:nth-child(n+4){grid-column:span 3}
+}
+@media(max-width:350px){.fine-controls{gap:6px;padding-inline:5px}.fine-controls label{font-size:11px}}
+@media(max-height:480px){.expanded .fine-title{display:none}.fine-pane.expanded{grid-template-rows:minmax(0,1fr) auto auto}.expanded #focusRow{display:flex;padding:4px}.expanded .fine-controls{padding:4px 8px}}

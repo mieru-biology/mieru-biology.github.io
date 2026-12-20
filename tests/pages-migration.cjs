@@ -10,6 +10,7 @@ const pages=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n'
 // Redirect pages remain covered by HTTP and browser checks, but only their targets belong in the sitemap.
 const microbes='simulations/archaea-yeast-3d/index.html'
 const redirects=new Map([[microbes,'simulations/cell-3d/'],['cell-3d/index.html','simulations/cell-3d/'],['simulations/cell-motion/index.html','simulations/cell-3d/']])
+redirects.set('simulations/viruses.html','simulations/virus-structure/')
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 async function run(){
  const api=await request.newContext({timeout:20000})
@@ -40,7 +41,7 @@ async function run(){
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
    const target=redirects.get(path)
-   if(target)await page.waitForURL(new URL(target+(path===microbes?'#arch':'#animal'),base).href)
+   if(target)await page.waitForURL(new URL(target+(path===microbes?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'),base).href)
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
    assert.ok(await page.title())
@@ -53,8 +54,9 @@ async function run(){
    await page.setViewportSize({width:1280,height:850})
    if(path.endsWith('atp-synthesis/index.html'))await require('./atp-model.cjs')(page)
    if(path.endsWith('/viruses.html')){
-    assert.equal(await page.locator('#basicT4').getAttribute('href'),'./virus-structure/#t4')
-    assert.equal(await page.locator('.view-3d').getAttribute('href'),'./t4-3d/')
+    assert.equal(await page.locator('#species').innerText(),'T4ファージ')
+    assert.equal(await page.locator('#precision').getAttribute('href'),'../t4-3d/')
+    assert.equal(await page.locator('#scaleLink').getAttribute('href'),'../cell-size.html#phage')
    }
    if(path.endsWith('virus-structure/index.html')){
     assert.equal(await page.locator('#stage canvas').count(),2)
@@ -85,6 +87,25 @@ async function run(){
     await page.locator('#transparent').check()
     await page.getByRole('button',{name:'インフルエンザウイルス',exact:true}).click()
     assert.match(await page.locator('#kind').innerText(),/エンベロープあり・RNA/)
+    await page.locator('#precision').click()
+    await page.locator('#precise:visible').waitFor()
+    for(const [key,parts] of [['flu',['whole','section','core','ha','na']],['adeno',['whole','section','capsid','hexon','penton','core']]]){
+     await page.locator('[data-type="'+key+'"]').click()
+     assert.ok(page.url().endsWith('#'+key+'-precise'))
+     assert.ok(await page.locator('#fineWait').isHidden())
+     assert.ok(await page.locator('#fineCanvas').isVisible())
+     for(const id of parts){
+      const b=page.locator('#focusRow [data-part="'+id+'"]')
+      await b.click()
+      assert.equal(await b.getAttribute('aria-pressed'),'true')
+      assert.ok((await page.locator('#fineNote').innerText()).length>10)
+     }
+     await page.setViewportSize({width:320,height:760})
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'precise virus mobile overflow')
+     await page.setViewportSize({width:1280,height:850})
+    }
+    await page.locator('#schematic').click()
+    await page.locator('#diagram:visible').waitFor()
    }
    if(path.endsWith('virus-disinfection/index.html')){
     assert.equal(await page.locator('.stage canvas').count(),4)
