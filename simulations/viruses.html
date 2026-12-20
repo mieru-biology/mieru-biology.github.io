@@ -37,7 +37,18 @@
  .watch-cycle{padding:8px 14px;font-size:.89rem;gap:5px}
 }
 @media(max-width:370px){.watch-cycle small{display:none}.watch-cycle{padding-inline:10px}}
-.virus-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:15px 0 4px}.virus-tabs a{font-size:14px;color:#275441;border:1px solid #c6d9ce;border-radius:8px;padding:8px 12px;text-decoration:none;background:white}.virus-tabs [aria-current=page]{background:#14644e;color:white}.virus-tabs a:hover{text-decoration:underline}@media(max-width:480px){.virus-tabs{gap:4px}.virus-tabs a{font-size:12px;padding:7px 8px}}.plate.detail .virus-tabs{display:none}</style></head>
+.virus-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:15px 0 4px}.virus-tabs a{font-size:14px;color:#275441;border:1px solid #c6d9ce;border-radius:8px;padding:8px 12px;text-decoration:none;background:white}.virus-tabs [aria-current=page]{background:#14644e;color:white}.virus-tabs a:hover{text-decoration:underline}@media(max-width:480px){.virus-tabs{gap:4px}.virus-tabs a{font-size:12px;padding:7px 8px}}.plate.detail .virus-tabs{display:none}
+.t4-modes{display:flex;border:1px solid #bfd6ca;border-radius:10px;background:#fff;overflow:hidden;color:#19563e;white-space:nowrap}
+.t4-modes>*{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.25;font-weight:650;min-height:42px;padding:6px 14px;color:inherit;text-decoration:none}
+.t4-modes>*+*{border-left:1px solid #c6d9ce}
+.t4-modes strong{background:#14644e;color:#fff}
+.t4-modes a:hover,.t4-modes a:focus-visible{background:#e0f3ea;text-decoration:underline}
+.t4-modes a:focus-visible{outline-offset:-3px}
+@media(min-width:941px) and (max-width:1210px){.atlas-top{gap:10px}.t4-modes>*{padding-inline:9px}.atlas-actions .watch-cycle{padding-inline:12px}.plate:not(.detail) .title-line .en{display:none}}
+@media(max-width:700px){.t4-modes>*{min-height:39px;padding:5px 10px;font-size:13px}.watch-cycle{min-height:39px;font-size:13px;padding-inline:12px}}
+@media(max-width:470px){.plate:not(.detail) .atlas-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;width:100%}.t4-modes>*{flex:auto;font-size:clamp(11px,3.25vw,14px);padding:4px 3px}.atlas-actions .watch-cycle{font-size:clamp(11px,3.25vw,14px);padding-inline:8px}.atlas-actions .watch-cycle small{display:none}.atlas-actions .watch-cycle svg{width:15px}}
+@media(max-width:345px){.atlas-actions .watch-cycle svg{display:none}}
+</style></head>
 <body data-plate="phage">
 <header><div class="wrap top">
  <a class="brand" href="../index.html#library" title="教材一覧に戻る"><img width="43" height="43" alt="" src="./cell-atlas/mark.svg">見える生物学</a>
@@ -46,7 +57,7 @@
 <main class="wrap">
  <nav class="virus-tabs" aria-label="ウイルスの種類"><a href="./viruses.html" aria-current="page">T4ファージ</a><a href="./virus-structure/#flu">インフルエンザウイルス</a><a href="./virus-structure/#adeno">アデノウイルス</a><a href="./virus-disinfection/">ウイルス消毒 ↗</a></nav>
  <div class="atlas-top"><div id="heading"></div>
- <div class="atlas-actions" aria-label="T4ファージの関連教材"><a class="watch-cycle view-3d" href="./t4-3d/">3Dで観察する</a>
+ <div class="atlas-actions" aria-label="T4ファージの関連教材"><div class="t4-modes"><strong aria-current="page">2D図鑑</strong><a id="basicT4" href="./virus-structure/#t4">3D模式図</a><a class="view-3d" href="./t4-3d/" aria-label="3Dで観察する" aria-description="T4ファージの精密3Dモデル">精密3D</a></div>
  <a class="watch-cycle" href="./t4-cycle/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M9.5 7.4 17 12l-7.5 4.6z"/></svg>感染と増殖の動画<small>50秒</small></a></div></div>
  <section class="board" id="board" aria-label="観察画面">
   <div class="bar">
@@ -95,7 +106,8 @@
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="guideTitle">使い方</h2>
 <h3>T4ファージを観察する</h3><p>T4ファージの頭部と尾部を拡大して、カプシドや二本鎖DNA、長尾繊維などを観察します。 図中の番号や部位名を選ぶと、拡大図と解説が表示されます。「全体に戻る」で元の図に戻れます。</p>
- <h3>3Dで観察する</h3><p>図鑑の上の「3Dで観察する」から、T4ファージの立体モデルを開けます。ドラッグや指で回転し、ピンチで拡大できます。頭部や尾部を選ぶほか、頭部の手前半分を隠してDNAを観察したり、尾鞘を外して尾管を見たりできます。</p>
+ <h3>3D模式図</h3><p>「3D模式図」で、図鑑と同じ色分けのT4ファージを回転できます。断面や透過表示で内部を見たり、インフルエンザウイルス・アデノウイルスに切り替えたりできます。</p>
+ <h3>精密3D</h3><p>図鑑の上の「精密3D」から、T4ファージの精密モデルを開けます。ドラッグや指で回転し、ピンチで拡大できます。頭部や尾部を選ぶほか、頭部の手前半分を隠してDNAを観察したり、尾鞘を外して尾管を見たりできます。</p>
  <h3>感染と増殖の動画</h3><p>図鑑の上にある「感染と増殖の動画」から、溶菌サイクルを観察できます。「場面から再生」で見たい場面を選べます。</p>
  <h3>拡大して見る</h3><p>＋と−で倍率を変え、拡大中は図をドラッグして移動します。倍率の右端のボタンで位置と倍率を元に戻せます。全画面は同じボタンか Esc キーで終了します。</p>
  <h3>名前を思い出す</h3><p>「ラベル表示」をオフにし、構造の名前を思い出してからオンにして確かめてみましょう。キーボードでは Tab キーで名称を選び、Enter キーで開けます。</p>

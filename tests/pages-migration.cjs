@@ -52,9 +52,34 @@ async function run(){
    }
    await page.setViewportSize({width:1280,height:850})
    if(path.endsWith('atp-synthesis/index.html'))await require('./atp-model.cjs')(page)
+   if(path.endsWith('/viruses.html')){
+    assert.equal(await page.locator('#basicT4').getAttribute('href'),'./virus-structure/#t4')
+    assert.equal(await page.locator('.view-3d').getAttribute('href'),'./t4-3d/')
+   }
    if(path.endsWith('virus-structure/index.html')){
     assert.equal(await page.locator('#stage canvas').count(),2)
+    await page.getByRole('button',{name:'T4ファージ',exact:true}).click()
+    assert.match(page.url(),/#t4$/)
+    assert.match(await page.locator('#parts').innerText(),/長尾繊維/)
+    assert.equal(await page.locator('#phageLinks a').last().getAttribute('href'),'../t4-3d/')
+    for(const focus of ['head','tail','under','all']){
+     const button=page.locator('[data-focus="'+focus+'"]')
+     await button.click()
+     assert.equal(await button.getAttribute('aria-pressed'),'true')
+    }
+    await page.locator('#cut').uncheck()
+    await page.locator('#transparent').check()
+    await page.locator('#labels').uncheck()
+    await page.locator('#cut').check()
+    await page.locator('#transparent').uncheck()
+    await page.locator('#labels').check()
+    for(const width of [390,320]){
+     await page.setViewportSize({width,height:850})
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'T4 diagram mobile overflow')
+    }
+    await page.setViewportSize({width:1280,height:850})
     await page.getByRole('button',{name:'アデノウイルス',exact:true}).click()
+    assert.ok(await page.locator('#views').isHidden())
     assert.match(await page.locator('#kind').innerText(),/エンベロープなし・DNA/)
     await page.locator('#cut').uncheck()
     await page.locator('#transparent').check()
