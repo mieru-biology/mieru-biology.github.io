@@ -1,7 +1,7 @@
 /* Unit directory: matching the existing green-and-cream library. */
 .unit-main{max-width:1100px;margin:auto;padding:32px 24px 50px}
 .unit-breadcrumb{font-size:13px;color:#56715e;margin-bottom:20px;line-height:1.6}
-.unit-breadcrumb a,.unit-bottom a{color:#315e49;text-underline-offset:4px}
+.unit-guide a,.unit-breadcrumb a,.unit-bottom a{color:#315e49;text-underline-offset:4px}
 .unit-hero{display:flex;align-items:center;gap:24px;background:#e5ede2;border:1px solid #d6e2d5;border-radius:14px;padding:28px 32px;margin:0 0 25px}
 .unit-hero img{object-fit:contain;flex:none}
 .unit-hero h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:0 0 10px;letter-spacing:.02em}

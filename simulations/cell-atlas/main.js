@@ -3,6 +3,7 @@ import {cells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
 import {illustration,illustrations} from './cell-illustrations.js?v=yeastpaint1'
+const pageTitle=document.title
 const icons={
  yeast:'<ellipse cx="9" cy="14" rx="7" ry="8" transform="rotate(22 9 14)"/><circle cx="9" cy="13" r="2.4"/><path d="M13 7a4.8 4.8 0 1 1 3 4"/>',
  arch:'<path d="M3 8C6 2 18 2 21 9S18 21 10 20 0 13 3 8Z"/><path d="M6 11q3-5 6 1t6-1M7 15q3 3 5-2t5 2"/>',
@@ -153,7 +154,7 @@ function build(back=false){
  build()}
  }
 
- document.title=(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
+ document.title=!location.hash?pageTitle:(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
  $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?(item.draw?item.draw():drawing(type,id)):(cell.draw?cell.draw():illustration(type))

@@ -6,6 +6,7 @@ import {guidePolygon,scaledSection,drawSection} from './section.js?v=atlas30';
 
 const $=id=>document.getElementById(id), all=selector=>Array.from(document.querySelectorAll(selector));
 import {comparisonFor,defaultPair} from './comparison.js?v=atlas30';
+const atlasPageTitle=document.title;
 const names={animal:'動物細胞',yeast:'酵母',plant:'植物細胞',bacteria:'細菌細胞',arch:'アーキア（古細菌）'};
 const primary=['animal','plant','bacteria'];
 const supplement=t=>t==='arch'||t==='yeast';
@@ -261,7 +262,7 @@ function init(){
   }
   $('stage').dataset.cell=type;
   $('stage').dataset.triangles=String(meshes.reduce((n,{o})=>n+((o.geometry.index?.count||o.geometry.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1),0));
-  document.title=names[type]+'｜見える3D細胞｜見える生物学';
+  document.title=!location.hash?atlasPageTitle:names[type]+'｜見える3D細胞｜見える生物学';
   $('parts').innerHTML=model.parts.map((p,i)=>'<button class="part-button '+(p.name.length>=9?'long':'')+'" data-part="'+p.id+'" style="--part:'+p.color+'"><b>'+(i+1)+'</b><span>'+p.name+'</span></button>').join('');
   listen('part',select);$('atlasTop').href=atlasUrl(type);
   $('specimen').hidden=!supplement(type);$('specimen').textContent=supplement(type)?model.note:'';

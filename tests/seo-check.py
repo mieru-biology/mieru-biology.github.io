@@ -81,7 +81,7 @@ def main():
     expected={canonical_path(p) for p in public}
     assert set(locs)==expected, f"sitemap mismatch: missing {expected-set(locs)}, extra {set(locs)-expected}"
     assert f"Sitemap: {ORIGIN}sitemap.xml" in (ROOT/"robots.txt").read_text()
-    titles,images,docs={}, {}, {}
+    titles,descriptions,images,docs={}, {}, {}, {}
     broken = []
     for loc in locs:
         p=file_path(loc)
@@ -92,6 +92,10 @@ def main():
         titles[title]=p
         for key in ("description","og:title","og:description","og:site_name","og:url","og:image","og:image:width","og:image:height","og:image:alt","twitter:card"):
             assert len(doc.meta.get(key,[]))==1 and doc.meta[key][0], f"{p}: invalid {key}"
+        description=doc.meta["description"][0].strip()
+        assert description and description not in descriptions, f"{p}: missing or duplicate description"
+        descriptions[description]=p
+        assert doc.meta["og:description"]==[description], f"{p}: mismatched description"
         assert doc.meta["og:url"]==[loc]
         assert doc.meta["og:title"]==[title]
         assert doc.meta["og:site_name"]==["見える生物学"]
@@ -106,6 +110,7 @@ def main():
             target=urljoin(loc,href)
             if target.startswith(ORIGIN):
                 f=file_path(target)
+                if f in REDIRECTS: broken.append((p,href,"link to the canonical page directly"))
                 if f not in files: broken.append((p,href,f))
     assert not broken, f"broken local HTML links: {broken}"
     home=docs[ORIGIN]

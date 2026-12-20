@@ -20,6 +20,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),16);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp']]){
+   await p.locator('#search').fill(query);
+   assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
+  }
   await p.locator('#search').fill('ゴルジ体');
   assert.equal(await p.locator('#cards .item').count(),1);
   assert.equal(await p.locator('#cards .item').getAttribute('data-id'),'organelles');
@@ -35,6 +39,11 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' horizontal overflow at '+width);
    }
   }
+  await p.goto(root.href);
+  await p.setViewportSize({width:320,height:850});
+  await p.locator('#share summary').click();
+  assert.equal(await p.locator('#share details a').getAttribute('href'),'./');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   assert.deepEqual(errors,[]);
   await p.close();
   console.log('SEO browser checks passed: JS disabled, search/filter, responsive layout.');

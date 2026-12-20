@@ -78,8 +78,11 @@ function preset(k){
  document.querySelectorAll('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.focus===k)));
  view.reset();settings();
 }
+const atlasPageTitle=document.title;
 function show(){
  const [k,detail]=current();
+ const species=k==='t4'?'T4ファージ':k==='flu'?'インフルエンザウイルス':'アデノウイルス';
+ document.title=location.hash?species+'の'+(detail?'精密3D':'3D模式図')+'｜見えるウイルス':atlasPageTitle;
  if(k===type&&detail===fine)return;
  type=k;fine=detail;
  const phage=k==='t4',d=data[k];
@@ -94,7 +97,6 @@ function show(){
    if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
  }
  document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)));
- document.title=(phage?'T4ファージ':k==='flu'?'インフルエンザウイルス':'アデノウイルス')+'の'+(fine?'精密3D':'3D模式図')+'｜見えるウイルス';
  if(fine){window.preciseAtlas.show(k);return}
  window.preciseAtlas.hide();
  $('species').textContent=d[0];$('kind').textContent=d[1];$('dimension').textContent=d[2];

@@ -1,14 +1,27 @@
 'use strict';
 const $=id=>document.getElementById(id), work=$('work');
 const MODE_HASH={4:'photos'};
+const labTitle=document.title;
+// A bare URL opens the supplementary atlas. Explicit legacy fragments still
+// route to the main atlas, while a copied detail URL reopens that detail.
+const labEntry=!location.hash && !new URLSearchParams(location.search).has('study');
 let type='animal',mode=0,selected=null,part=null,zoom=1,labels=true,fromWhole=false;
 const label=id=>D[id][0]+($('english').checked?' / '+D[id][1]:'');
 const btn=(s,fn,p)=>{let b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=fn;if(p!==undefined)b.setAttribute('aria-pressed',String(p));return b};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const snapshot=()=>({atlas:true,type,mode,selected,part,zoom,labels,fromWhole,english:$('english').checked,level:$('level').value,scrollX:$('figure')?.scrollLeft||0,scrollY:$('figure')?.scrollTop||0,pageY:window.scrollY});
 const hash=()=> '#'+type+(mode===1?'/'+selected:MODE_HASH[mode]?'/'+MODE_HASH[mode]:'');
-function record(push=false){history[push?'pushState':'replaceState'](snapshot(),'',hash())}
-function parseRoute(){const [t,id]=location.hash.slice(1).split('/');type=Object.hasOwn(TYPES,t)?t:'animal';mode=0;selected=null;part=null;zoom=1;fromWhole=false;if(TYPES[type].ids.includes(id)){mode=1;selected=id}else{const m=Object.keys(MODE_HASH).find(k=>MODE_HASH[k]===id);if(m)mode=Number(m)}}
+function record(push=false){
+ const url=new URL(location.href);
+ url.hash=hash();
+ if(labEntry&&type==='arch'&&mode===0){
+   url.hash='';url.searchParams.delete('study');
+ }else if(labEntry&&mode===1&&['arch','yeast'].includes(type)){
+   url.searchParams.set('study','1');
+ }
+ history[push?'pushState':'replaceState'](snapshot(),'',url.href)
+}
+function parseRoute(){const [t,id]=location.hash.slice(1).split('/');type=Object.hasOwn(TYPES,t)?t:(!t?'arch':'animal');mode=0;selected=null;part=null;zoom=1;fromWhole=false;if(TYPES[type].ids.includes(id)){mode=1;selected=id}else{const m=Object.keys(MODE_HASH).find(k=>MODE_HASH[k]===id);if(m)mode=Number(m)}}
 function restore(s){if(!s?.atlas||![0,1,4].includes(s.mode)){parseRoute();render();record();return}({type,mode,selected,part,zoom,labels,fromWhole}=s);$('english').checked=!!s.english;$('level').value=s.level||'0';render();requestAnimationFrame(()=>{if($('figure')){$('figure').scrollLeft=s.scrollX||0;$('figure').scrollTop=s.scrollY||0}window.scrollTo(0,s.pageY||0)})}
 window.addEventListener('popstate',e=>restore(e.state));
 function newScreen(push=true){render();record(push);if(mode===1)$('detailTitle')?.focus({preventScroll:true});work.scrollIntoView({block:'start',behavior:'instant'})}
@@ -74,7 +87,7 @@ function controlBar(container,detail){
 }
 function render(){
  // Keep the supplemental artwork and detailed explanations available on demand.
- if(['arch','yeast'].includes(type)&&mode!==4&&new URLSearchParams(location.search).get('study')!=='1'){
+ if(['arch','yeast'].includes(type)&&mode!==4&&!labEntry&&new URLSearchParams(location.search).get('study')!=='1'){
    location.replace('cell.html?v=atlas6'+location.hash)
    return
  }
@@ -83,7 +96,7 @@ function render(){
    return
  }
  const title=type==='plant'?'原形質連絡':TYPES[type].label
- document.title=title+'｜細胞図鑑｜見える生物学'
+ document.title=labEntry&&type==='arch'&&mode===0?labTitle:title+'｜細胞図鑑｜見える生物学'
  $('specimen').textContent=title
  $('main-atlas').href='cell.html?v=atlas6#'+type
  $('level').closest('.row').hidden=mode===4

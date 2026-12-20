@@ -37,7 +37,7 @@ async function run(){
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{const u=new URL(r.url());if(u.origin===base.origin&&r.status()>=400)errors.push(r.status()+' '+u.pathname)})
   for(const path of pages){
-   const route=path.replace(/index\.html$/,'')+(path.endsWith('cell-lab.html')?'?study=1#yeast':'')
+   const route=path.replace(/index\.html$/,'')
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
    const target=redirects.get(path)
@@ -45,6 +45,13 @@ async function run(){
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
    assert.ok(await page.title())
+   if(!target){
+    assert.equal(new URL(page.url()).pathname,new URL(route,base).pathname,path+' should stay on its own canonical route')
+    if(path.endsWith('/cell-3d/index.html'))await page.locator('#stage[data-cell="animal"]').waitFor({state:'attached'})
+    if(['simulations/cell.html','simulations/cell-3d/index.html','simulations/protist-observe.html','simulations/cell-lab.html','simulations/virus-structure/index.html'].includes(path)){
+     assert.equal(await page.title(),await page.locator('meta[property="og:title"]').getAttribute('content'),path+' default title after rendering')
+    }
+   }
    const bad=await page.locator('img:visible').evaluateAll(async imgs=>{const bad=[];for(const i of imgs){if(i.currentSrc&&new URL(i.currentSrc,location.href).origin===location.origin){try{await i.decode()}catch{bad.push(i.currentSrc)}}}return bad})
    assert.deepEqual(bad,[],path+' broken images')
    for(const width of [390,320]){
@@ -52,6 +59,24 @@ async function run(){
     assert.ok(await page.locator('body').isVisible(),path+' body '+width)
    }
    await page.setViewportSize({width:1280,height:850})
+   if(path.endsWith('cell-lab.html')){
+    await page.locator('#legend-archDNA').waitFor()
+    assert.equal(page.url(),new URL(route,base).href)
+    await page.locator('#legend-archDNA').click()
+    await page.locator('#detailTitle').waitFor()
+    const saved=new URL(page.url())
+    assert.equal(saved.searchParams.get('study'),'1')
+    assert.equal(saved.hash,'#arch/archDNA')
+    await page.getByRole('button',{name:'← 細胞全体に戻る'}).click()
+    await page.locator('#legend-archDNA').waitFor()
+    assert.equal(page.url(),new URL(route,base).href)
+    await page.goto(saved.href)
+    await page.locator('#detailTitle').waitFor()
+    await page.getByRole('link',{name:'酵母の図解',exact:true}).click()
+    await page.locator('#legend-nuc').waitFor()
+    assert.equal(page.url(),new URL(route+'?study=1#yeast',base).href)
+    assert.equal(await page.locator('#legend button').count(),10)
+   }
    if(path.endsWith('atp-synthesis/index.html'))await require('./atp-model.cjs')(page)
    if(path.endsWith('/viruses.html')){
     assert.equal(await page.locator('#species').innerText(),'T4ファージ')
