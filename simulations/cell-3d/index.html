@@ -13,20 +13,20 @@
  <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
  <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
- <link rel="stylesheet" href="style.css?v=atlas26a">
+ <link rel="stylesheet" href="style.css?v=atlas26b">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas26a"></script>
+ <script type="module" src="viewer.js?v=atlas26b"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
 <main class="wrap">
  <div class="heading"><h1>見える<span>3D</span>細胞</h1>
- <nav aria-label="細胞の種類">
-  <button data-cell="animal" aria-pressed="true"><svg viewBox="0 0 32 28"><path d="M3 14C3 7 12 2 19 3C30 4 33 17 24 23C14 29 2 23 3 14Z"/><circle cx="13" cy="13" r="5"/><path d="m21 9 3 2m-5 8 3-2"/></svg>動物細胞</button>
-  <button data-cell="plant"><svg viewBox="0 0 32 28"><rect x="3" y="3" width="26" height="22" rx="5"/><rect x="12" y="7" width="13" height="13" rx="4"/><path d="M7 8v4m0 5v2"/></svg>植物細胞</button>
-  <button data-cell="bacteria"><svg viewBox="0 0 32 28"><rect x="2" y="8" width="21" height="12" rx="6" transform="rotate(-27 13 14)"/><path d="M21 7c9-4 3 10 10 4M8 15l2-3 4 3 2-4"/></svg>細菌細胞</button>
+ <nav role="tablist" aria-label="細胞の種類">
+  <button role="tab" aria-controls="explorer" data-cell="animal" aria-pressed="true"><svg viewBox="0 0 32 28"><path d="M3 14C3 7 12 2 19 3C30 4 33 17 24 23C14 29 2 23 3 14Z"/><circle cx="13" cy="13" r="5"/><path d="m21 9 3 2m-5 8 3-2"/></svg>動物細胞</button>
+  <button role="tab" aria-controls="explorer" data-cell="plant"><svg viewBox="0 0 32 28"><rect x="3" y="3" width="26" height="22" rx="5"/><rect x="12" y="7" width="13" height="13" rx="4"/><path d="M7 8v4m0 5v2"/></svg>植物細胞</button>
+  <button role="tab" aria-controls="explorer" data-cell="bacteria"><svg viewBox="0 0 32 28"><rect x="2" y="8" width="21" height="12" rx="6" transform="rotate(-27 13 14)"/><path d="M21 7c9-4 3 10 10 4M8 15l2-3 4 3 2-4"/></svg>細菌細胞</button>
  </nav></div>
- <section id="explorer" aria-label="立体模型を観察する">
+ <section id="explorer" role="tabpanel" aria-label="立体模型を観察する">
   <div id="tools" role="group" aria-label="観察方法">
     <button data-tool="observe" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg>観察</button>
     <button data-tool="slice"><svg viewBox="0 0 24 24"><path d="M2 12l10-5 10 5-10 5zM5 7a9 9 0 0 1 14 0M5 17a9 9 0 0 0 14 0"/></svg>断面</button>
@@ -47,11 +47,11 @@
        <button id="fullscreen" aria-label="全画面" title="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button>
       </div>
       <div id="scale"></div>
-      <div class="zoom"><button id="zoomOut" aria-label="縮小">−</button><button id="resetView" aria-label="向きと倍率を戻す" title="向きと倍率を戻す"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button><button id="zoomIn" aria-label="拡大">＋</button></div>
+      <div class="zoom"><button id="zoomOut" aria-label="縮小">−</button><button id="resetView" aria-label="向きを戻す" title="向きと倍率を戻す"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg></button><button id="zoomIn" aria-label="拡大">＋</button></div>
     </div>
     <div id="playbar" hidden><button id="play">再生</button><input type="range" min="0" max="1000" id="progress" value="0" aria-label="過程の進み具合"><select id="rate" aria-label="再生速度"><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select></div>
     <div class="control">
-     <div class="row" id="modes"><button data-mode="cut">内部</button><button data-mode="outer">外形</button><button data-mode="clear">透過</button></div>
+     <div class="row" id="modes"><button data-mode="cut" aria-label="内部を見る">内部</button><button data-mode="outer" aria-label="外形を見る">外形</button><button data-mode="clear" aria-label="透かして見る">透過</button></div>
      <div class="row angles"><button data-view="front">正面</button><button data-view="side">横</button><button data-view="back">裏側</button><button data-view="top">上</button></div>
      <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 17C-2 15 0 6 12 6s14 9 1 11m4-4-4 4 4 4"/></svg>自動回転</button>
     </div>
@@ -62,7 +62,7 @@
    <aside>
     <div id="observe">
      <div id="info" aria-live="polite"><h2 id="partName"></h2><p id="partDescription"></p>
-      <div class="actions"><button id="isolate"></button><button id="linked" hidden>核と小胞体のつながり</button><button id="more" hidden>分子まで拡大</button><button id="clearSelection" hidden>解除</button><a id="detailLink" hidden>図解 ↗</a></div>
+      <div class="actions"><button id="isolate"></button><button id="linked" hidden>核と小胞体のつながり</button><button id="more" hidden>分子まで拡大</button><button id="clearSelection" aria-label="選択を解除" hidden>解除</button><a id="detailLink" aria-label="構造の図解を見る" hidden>図解 ↗</a></div>
      </div>
      <div id="parts"></div>
      <details id="layers"><summary>膜の表示を変える</summary><div class="checks"><label><input type="checkbox" checked id="shell">細胞膜</label><label><input type="checkbox" checked id="nucOuter">核の外膜</label><label><input type="checkbox" checked id="mitoOuter">ミトコンドリアの外膜</label></div></details>

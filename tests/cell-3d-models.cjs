@@ -3,7 +3,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const T=require('../simulations/dna-atlas/three.min.js');
 (async()=>{
- for(const [type,factory,count] of [['animal','buildAnimal',10],['plant','buildPlant',11],['bacteria','buildBacteria',8]]){
+ for(const [type,factory,count] of [['animal','buildAnimal',16],['plant','buildPlant',11],['bacteria','buildBacteria',8]]){
   const module=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/models',type+'.js')));
   const model=module[factory](T),keys=model.parts.map(p=>p.id),ribosomes=[],centrioles=[];
   assert.equal(keys.length,count);assert.equal(new Set(keys).size,count);
@@ -17,6 +17,9 @@ const T=require('../simulations/dna-atlas/three.min.js');
   });
   assert.ok(ribosomes.length>=30,'Separate ribosomes are represented');for(const rib of ribosomes)assert.equal(rib.children.filter(c=>c.isMesh).length,2,'Each ribosome has a large and a small subunit');
   if(type==='animal'){
+   for(const id of ['pore','chrom','micro','actin','inter','cyto'])assert.ok(keys.includes(id));
+   assert.ok(model.metrics.nuclearPores>0 && model.metrics.smoothERConnections>0);
+   assert.ok(model.group.getObjectByName('mitochondrion-3').getObjectByName('mtDNA'));
    assert.equal(centrioles.length,54);const triplets=new Map();for(const m of centrioles){assert.equal(m.userData.hollow,true);const k=m.userData.centriole+'/'+m.userData.triplet;if(!triplets.has(k))triplets.set(k,new Set());triplets.get(k).add(m.userData.microtubule);}
    assert.equal(triplets.size,18);for(const members of triplets.values())assert.deepEqual([...members].sort(),['A','B','C']);assert.equal(model.metrics.cartwheels,0);
   }

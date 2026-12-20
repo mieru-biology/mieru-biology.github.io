@@ -103,7 +103,7 @@ function init(){
  };
  function belongs(item){
   const {o,id}=item;
-  if(linked)return ['nuc','pore','chrom','nucleolus','rer','ser'].includes(id)||o.userData.attached;
+  if(linked)return ['nuc','pore','chrom','nucleolus','rer','ser'].includes(id)||!!o.userData.attached;
   if(selected==='nuc'&&['pore','chrom','nucleolus'].includes(id))return true;
   if(selected==='rer'&&o.userData.attached)return true;
   return id===selected&&isRepresentative(o,id);
@@ -151,7 +151,12 @@ function init(){
   if(!Object.hasOwn(factories,key))key='animal';
   if(model){removeExtra();dispose(model.group);}
   type=key;model=factories[type](T);meshes=prepare(model.group);turntable.add(model.group);
-  choose('cell',type);$('stage').dataset.cell=type;
+  choose('cell',type);
+  for(const b of all('button[data-cell]')){
+   const active=b.dataset.cell===type;
+   b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
+  }
+  $('stage').dataset.cell=type;
   $('stage').dataset.triangles=String(meshes.reduce((n,{o})=>n+((o.geometry.index?.count||o.geometry.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1),0));
   document.title=names[type]+'｜見える3D細胞｜見える生物学';
   $('parts').innerHTML=model.parts.map((p,i)=>'<button class="part-button '+(p.name.length>=9?'long':'')+'" data-part="'+p.id+'" style="--part:'+p.color+'"><b>'+(i+1)+'</b><span>'+p.name+'</span></button>').join('');
@@ -185,6 +190,7 @@ function init(){
   $('partDescription').textContent=linked?'核膜の外膜が粗面小胞体に続き、さらに管状の滑面小胞体へとつながります。回転して、膜のつながりとリボソームの分布をたどりましょう。':p?.description||'模型や下の名前を選ぶと、その構造を強調して、形や働きを確認できます。';
   $('isolate').hidden=!p;$('isolate').textContent=isolated?'全体を見る':'取り出して観察';
   pressed($('isolate'),isolated);
+  $('isolate').setAttribute('aria-label',isolated?'細胞全体を見る':'この部位だけを見る');
   $('clearSelection').hidden=!p;$('more').hidden=!(type==='animal'&&routeFor(selected));
   $('detailLink').hidden=!p||!!p.noDetail;
   if(p)$('detailLink').href='../cell.html#'+type+'/'+(p.detailKey||p.id);
@@ -195,7 +201,7 @@ function init(){
   if(tool==='observe')info();
   const title={observe:names[type],slice:'動物細胞',detail:details[level===-1?'network':routes[route][level]]?.name||part(selected)?.name,motion:process?.name,compare:'3種類の細胞'}[tool];
   $('cellName').textContent=title;
-  $('stageBadge').textContent={observe:isolated?part(selected)?.name:{cut:'内部',outer:'外形',clear:'透過'}[mode],slice:'断面',compare:'比較'}[tool]||'';
+  $('stageBadge').textContent={observe:linked?'核と小胞体':isolated?part(selected)?.name:{cut:'内部',outer:'外形',clear:'透過'}[mode],slice:'断面',compare:'比較'}[tool]||'';
   $('stageBadge').hidden=!$('stageBadge').textContent;
   Object.assign($('stage').dataset,{mode,selected:selected||'',isolated:String(isolated)});
   canvas.setAttribute('aria-label',title+'の3D模型。ドラッグまたは矢印キーで回転できます。');
@@ -463,6 +469,12 @@ function init(){
   if(location.hash==='#'+key)loadCell(key);
   else location.hash=key;
  });
+ const tabs=all('button[data-cell]');
+ tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowLeft'?2:1))%3;
+  tabs[j].focus();tabs[j].click();
+ }));
  listen('tool',changeTool);
  listen('mode',value=>{
   mode=value;linked=false;isolated=false;selected=null;$('shell').checked=true;
