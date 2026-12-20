@@ -88,8 +88,6 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
 #sizeBars{font-size:12px}#sizeBars div{height:9px;background:#d48c34;border-radius:2px;margin:4px 0 10px}
 #sizeBars div:first-of-type{background:#14785d}#sizeBars p{display:flex;justify-content:space-between;margin:10px 0 0}
 #sizeResult{font-weight:bold;color:var(--green)}
-#lessonSteps{display:grid;gap:5px;margin-bottom:16px}#lessonSteps:empty{display:none}
-#lessonSteps button{justify-content:flex-start;font-size:13px}#lessonSteps button.visited{background:#e7f3ea}
 #record textarea{width:100%;resize:vertical;background:white;border-radius:10px;line-height:1.55;font:inherit;color:inherit;padding:9px;border:1px solid #bbd1c6}
 #record label{font-weight:600}#exportNotes{font-size:13px;margin-top:5px}
 #gradientControl{padding:6px 16px;background:#eff7f3}#gradientControl label{font-size:13px;flex-wrap:wrap}#gradientControl output{color:#16664f;font-weight:bold}

@@ -1,18 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id), work=$('work');
 const MODE_HASH={4:'photos'};
-let type='animal',mode=0,selected=null,part=null,zoom=1,labels=true,staged=false,stage=0,fromWhole=false;
-const STAGES={};
-STAGES.arch=[['cyto','archLayer','archMem'],['archDNA'],['rib']];STAGES.yeast=[['cyto','yeastWall','mem'],['nuc'],['mito','vac'],['yeastER','yeastGol','rib'],['bud']];
-const visibleIds=()=>staged?STAGES[type].slice(0,stage+1).flat():TYPES[type].ids;
+let type='animal',mode=0,selected=null,part=null,zoom=1,labels=true,fromWhole=false;
 const label=id=>D[id][0]+($('english').checked?' / '+D[id][1]:'');
 const btn=(s,fn,p)=>{let b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=fn;if(p!==undefined)b.setAttribute('aria-pressed',String(p));return b};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const snapshot=()=>({atlas:true,type,mode,selected,part,zoom,labels,staged,stage,fromWhole,english:$('english').checked,level:$('level').value,scrollX:$('figure')?.scrollLeft||0,scrollY:$('figure')?.scrollTop||0,pageY:window.scrollY});
+const snapshot=()=>({atlas:true,type,mode,selected,part,zoom,labels,fromWhole,english:$('english').checked,level:$('level').value,scrollX:$('figure')?.scrollLeft||0,scrollY:$('figure')?.scrollTop||0,pageY:window.scrollY});
 const hash=()=> '#'+type+(mode===1?'/'+selected:MODE_HASH[mode]?'/'+MODE_HASH[mode]:'');
 function record(push=false){history[push?'pushState':'replaceState'](snapshot(),'',hash())}
-function parseRoute(){const [t,id]=location.hash.slice(1).split('/');type=Object.hasOwn(TYPES,t)?t:'animal';mode=0;selected=null;part=null;zoom=1;staged=false;stage=0;fromWhole=false;if(TYPES[type].ids.includes(id)){mode=1;selected=id}else{const m=Object.keys(MODE_HASH).find(k=>MODE_HASH[k]===id);if(m)mode=Number(m)}}
-function restore(s){if(!s?.atlas||![0,1,4].includes(s.mode)){parseRoute();render();record();return}({type,mode,selected,part,zoom,labels,staged,stage,fromWhole}=s);$('english').checked=!!s.english;$('level').value=s.level||'0';render();requestAnimationFrame(()=>{if($('figure')){$('figure').scrollLeft=s.scrollX||0;$('figure').scrollTop=s.scrollY||0}window.scrollTo(0,s.pageY||0)})}
+function parseRoute(){const [t,id]=location.hash.slice(1).split('/');type=Object.hasOwn(TYPES,t)?t:'animal';mode=0;selected=null;part=null;zoom=1;fromWhole=false;if(TYPES[type].ids.includes(id)){mode=1;selected=id}else{const m=Object.keys(MODE_HASH).find(k=>MODE_HASH[k]===id);if(m)mode=Number(m)}}
+function restore(s){if(!s?.atlas||![0,1,4].includes(s.mode)){parseRoute();render();record();return}({type,mode,selected,part,zoom,labels,fromWhole}=s);$('english').checked=!!s.english;$('level').value=s.level||'0';render();requestAnimationFrame(()=>{if($('figure')){$('figure').scrollLeft=s.scrollX||0;$('figure').scrollTop=s.scrollY||0}window.scrollTo(0,s.pageY||0)})}
 window.addEventListener('popstate',e=>restore(e.state));
 function newScreen(push=true){render();record(push);if(mode===1)$('detailTitle')?.focus({preventScroll:true});work.scrollIntoView({block:'start',behavior:'instant'})}
 function select(id){if(!TYPES[type].ids.includes(id))return;record();mode=1;selected=id;part=null;zoom=1;fromWhole=true;newScreen()}
@@ -32,13 +29,10 @@ const narrow=matchMedia('(max-width:850px)');
 function placePartInfo(){const info=$('partInfo'),list=$('partList'),figure=$('figure');if(!info||!list||!figure)return;if(narrow.matches){figure.after(info)}else{list.before(info)}}
 narrow.addEventListener('change',placePartInfo);
 function atlasWhole(){
- const ids=visibleIds(),regions=AI_REGIONS[type],marks=WHOLE_MARKS[type];
+ const ids=TYPES[type].ids,regions=AI_REGIONS[type],marks=WHOLE_MARKS[type];
  const image='<image href="'+aiImage(type)+'" width="724" height="724" pointer-events="none"/>';
  let out='<svg class="diagram ai-diagram atlas-whole" viewBox="0 0 724 724" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+TYPES[type].label+'の観察図">';
- if(staged){
-  const shapes=ids.filter(id=>id!=='cyto'&&regions[id]).map(id=>'<g fill="white" stroke="white">'+regions[id].replaceAll('data-stroke="true"','data-stroke="true"')+'</g>').join('');
-  out+='<defs><mask id="stage-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="724" height="724"><rect width="724" height="724" fill="black"/>'+shapes+'</mask></defs><g opacity=".20">'+image+'</g><g mask="url(#stage-mask)">'+image+'</g>';
- }else out+=image;
+ out+=image;
  for(const [id,shape] of Object.entries(regions)){if(!ids.includes(id))continue;out+='<g class="ai-hit" data-part="'+id+'" role="button" tabindex="0" aria-label="'+esc(labels?label(id):'構造 '+(TYPES[type].ids.indexOf(id)+1))+'" fill="transparent" stroke="transparent"><title>'+esc(labels?label(id):'構造 '+(TYPES[type].ids.indexOf(id)+1))+'</title>'+shape+'</g>'}
  for(const id of ids){if(!marks[id])continue;const [x,y]=marks[id],n=TYPES[type].ids.indexOf(id)+1;out+=pin(x,y,n,labels?label(id):'構造 '+n,'data-part="'+id+'" aria-hidden="true"',13)}
  return out+'</svg>';
@@ -76,35 +70,34 @@ function controlBar(container,detail){
  container.append(btn('−',()=>setZoom(zoom-.25)),btn('＋',()=>setZoom(zoom+.25)),btn('全体表示',()=>setZoom(1)));
  const z=document.createElement('span');z.id='zoomValue';container.append(z);
  const b=btn(labels?'名称を隠す':'名称を表示',()=>{labels=!labels;keepRender('nameToggle')},!labels);b.id='nameToggle';container.append(b);
- if(!detail){container.append(btn(staged?'段階的提示を終了':'段階的提示',()=>{staged=!staged;stage=0;keepRender()},staged))}
  const a=document.createElement('a');a.className='raw-link';a.href=aiImage(detail?aiDetailId(selected,type):type);a.download=(detail?selected:type)+(NEW_CELL_ART.has(detail?aiDetailId(selected,type):type)?'.svg':'.webp');a.textContent='原画を保存';container.append(a);
 }
 function render(){
- // Preserve the separate teaching controls and original artwork on demand.
+ // Keep the supplemental artwork and detailed explanations available on demand.
  if(['arch','yeast'].includes(type)&&mode!==4&&new URLSearchParams(location.search).get('study')!=='1'){
-   location.replace('cell.html?v=atlas5a'+location.hash)
+   location.replace('cell.html?v=atlas6'+location.hash)
    return
  }
  if(!['arch','yeast'].includes(type)&&!(type==='plant'&&selected==='pd')){
-   location.replace('cell.html?v=atlas5a#'+type+(mode===1?'/'+selected:''))
+   location.replace('cell.html?v=atlas6#'+type+(mode===1?'/'+selected:''))
    return
  }
  const title=type==='plant'?'原形質連絡':TYPES[type].label
  document.title=title+'｜細胞図鑑｜見える生物学'
  $('specimen').textContent=title
- $('main-atlas').href='cell.html?v=atlas5a#'+type
+ $('main-atlas').href='cell.html?v=atlas6#'+type
  $('level').closest('.row').hidden=mode===4
  if(mode===4){
    extensionPhoto(EXT_MICROSCOPY[type])
    const link=document.createElement('a')
-   link.href='cell.html?v=atlas5a#'+type
+   link.href='cell.html?v=atlas6#'+type
    link.textContent='観察図に戻る'
    work.prepend(link)
    return
  }
  if(mode===1){renderDetail();return}
- const ids=visibleIds(),marks=WHOLE_MARKS[type];
- work.innerHTML='<div class="atlas-heading"><div><span class="eyebrow">CELL ATLAS / 自由観察</span><h2>'+TYPES[type].label+'</h2></div><p>図の番号または構造名を選ぶと、詳細を観察できます。</p></div><div class="layout atlas-layout"><div class="panel artpanel"><div class="row atlas-tools" id="tools"></div><div id="stageControls"></div><div id="figure" tabindex="0" aria-label="細胞全体の観察図。拡大時はスクロールで移動できます。">'+atlasWhole()+'</div><p class="muted figcaption">'+(NEW_CELL_ART.has(type)?'学習用模式図':'学習用AI模式図')+'・縮尺不同。'+TYPES[type].note+'</p></div><aside class="panel atlas-side"><div class="eyebrow">STRUCTURES</div><h2>構造を選択</h2><p class="muted">気になる部位を選んで、形と働きの関係を学びましょう。</p><div id="legend" class="atlas-list"></div></aside></div>';
+ const ids=TYPES[type].ids,marks=WHOLE_MARKS[type];
+ work.innerHTML='<div class="atlas-heading"><div><span class="eyebrow">CELL ATLAS / 自由観察</span><h2>'+TYPES[type].label+'</h2></div><p>図の番号または構造名を選ぶと、詳細を観察できます。</p></div><div class="layout atlas-layout"><div class="panel artpanel"><div class="row atlas-tools" id="tools"></div><div id="figure" tabindex="0" aria-label="細胞全体の観察図。拡大時はスクロールで移動できます。">'+atlasWhole()+'</div><p class="muted figcaption">'+(NEW_CELL_ART.has(type)?'学習用模式図':'学習用AI模式図')+'・縮尺不同。'+TYPES[type].note+'</p></div><aside class="panel atlas-side"><div class="eyebrow">STRUCTURES</div><h2>構造を選択</h2><p class="muted">気になる部位を選んで、形と働きの関係を学びましょう。</p><div id="legend" class="atlas-list"></div></aside></div>';
  controlBar($('tools'),false);
  const photo=document.createElement('a')
  photo.href='#'+type+'/photos'
@@ -122,7 +115,6 @@ function render(){
   card.append(a,p,terms);$('legend').after(card);
  }
 
- if(staged){const row=$('stageControls');row.className='row study-control';const prev=btn('前へ',()=>{stage--;keepRender()});prev.disabled=stage===0;const next=btn('次へ',()=>{stage++;keepRender()});next.disabled=stage>=STAGES[type].length-1;row.append(prev,next,btn('最初から',()=>{stage=0;keepRender()}));const status=document.createElement('span');status.className='stage-status';status.textContent=(stage+1)+' / '+STAGES[type].length+'　未提示部位は薄く表示';row.append(status)}
  for(const id of ids){const n=TYPES[type].ids.indexOf(id)+1;const b=btn('',()=>select(id));b.id='legend-'+id;b.innerHTML='<span class="atlas-num">'+n+'</span><span>'+esc(labels?label(id):'構造 '+n)+(marks[id]?'':'<small>全体図では不明瞭</small>')+'</span><span class="arrow">›</span>';b.setAttribute('aria-label',labels?label(id):'構造 '+n);$('legend').append(b)}
  work.querySelectorAll('[data-part]').forEach(g=>keyAction(g,()=>select(g.dataset.part)));for(const id of ids)linkPreview($('legend-'+id),'[data-part="'+id+'"]');setZoom(zoom,false)
 }

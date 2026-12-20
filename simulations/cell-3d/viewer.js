@@ -1,4 +1,4 @@
-import {sequence,sizeControls,journal,plot} from './learning.js?v=atlas30';
+import {sizeControls,journal,plot} from './learning.js?v=atlas32';
 import {partId} from './geometry.js';
 import {SoftwareRenderer} from './software.js';
 import {layers,paths,unitNM,lengths,guide,inquiry} from './study.js?v=atlas30';
@@ -77,7 +77,7 @@ function init(){
  const localPlane=new T.Plane(V(0,0,-1),.25),clipPlane=new T.Plane(),ray=new T.Raycaster(),pointer=new T.Vector2();
  let type='animal',model,meshes=[],selected=null,isolated=false,mode='cut',labelMode=1;
  let linked=false,gram='negative',ratio='fit',commonScale=1,task='inquiry',taskIndex=0;
- let collection='cells',variety=null,loadModelToken=0,planesPending=0,serialTimer=0,serialEpoch=0,lesson=[];
+ let collection='cells',variety=null,loadModelToken=0,planesPending=0,serialTimer=0,serialEpoch=0;
  let lowFrames=0,fastFrames=0,adaptive=false;
  let hairSettings={flagPattern:'distributed',flagCount:2,flagLength:1,piliLength:1,conjugative:false};
  const notes=journal($);sizeControls($);
@@ -96,7 +96,7 @@ function init(){
   figureObserver?.disconnect();figureObserver=new ResizeObserver(fitDiagram);
   figureObserver.observe(main);fitDiagram();
  });
- const atlasUrl=k=>'../cell.html?v=atlas5a#'+k;
+ const atlasUrl=k=>'../cell.html?v=atlas6#'+k;
  const compareKeys=category=>category==='pair'?pair:primary;
  const taskMemory={};
  let routes,details={},processes=[],buildDetail,createMotion,loadToken=0;
@@ -199,7 +199,6 @@ function init(){
   const highlight=pairTask?(comparison?'group':null):comparing?(peerType==='bacteria'&&question[4]||question[3]):selected;
   const grouped=pairTask?(pairTask.focus[pair.indexOf(peerType)]||[]):highlight==='nuc'?['nuc','nucleolus','chrom','pore']:[highlight];
   const focus=isolated||tool==='detail';
-  const shown=tool==='study'&&task==='lesson'?new Set(lesson.slice(0,taskIndex+1).map(item=>item[0])):null;
   for(const item of items){
    const {id,o,base}=item,u=o.userData,m=o.material;
    o.visible=!focus||belongs(item);
@@ -231,14 +230,6 @@ function init(){
     m.transparent=m.opacity<1;m.depthWrite=!m.transparent;
     if(m.opacity===0)o.visible=false;
     if(software&&m.transparent&&!focus&&!u.cutawayOnly&&mode==='cut')o.visible=false;
-   }
-   if(shown){
-    const key=['chrom','nucleolus','pore'].includes(id)?'nuc':id;
-    if(!shown.has(key))o.visible=false;
-    else if(key!==selected){
-     m.color.copy(base.color).lerp(new T.Color(0xd6dfdc),.17);
-     m.opacity=u.envelope?.50:Math.min(.76,base.opacity);m.transparent=true;m.depthWrite=false;
-    }
    }
    const clip=tool==='slice'||(u.shellCut&&mode==='cut'&&(!focus||selected==='nuc'||linked));
    if(u.cutRim&&(!clip||tool==='slice'))o.visible=false;
@@ -395,7 +386,7 @@ function init(){
   if(tool==='observe')info();
   const title={observe:names[type],slice:names[type],study:names[type],detail:level?details[level===-1?'network':routes[route][level]]?.name:part(selected)?.name,motion:process?.name,compare:variety?.name||(collection==='pair'?'2種類の細胞':'3種類の細胞')}[tool];
   $('cellName').textContent=title;
-  $('stageBadge').textContent={observe:linked?'核と小胞体':isolated?part(selected)?.name:{cut:'内部',outer:'外形',clear:'透過'}[mode],slice:'断面',compare:'比較',study:task==='lesson'?'段階提示':'課題'}[tool]||'';
+  $('stageBadge').textContent={observe:linked?'核と小胞体':isolated?part(selected)?.name:{cut:'内部',outer:'外形',clear:'透過'}[mode],slice:'断面',compare:'比較',study:'課題'}[tool]||'';
   $('stageBadge').hidden=!$('stageBadge').textContent;
   Object.assign($('stage').dataset,{mode,selected:selected||'',isolated:String(isolated)});
   canvas.setAttribute('aria-label',title+'の3D模型。ドラッグまたは矢印キーで回転できます。');
@@ -670,25 +661,8 @@ function init(){
  }
  function showTask(kind,index=0){
   task=kind;taskIndex=index;taskMemory[type]={kind,index};
-  const teaching=kind==='lesson';$('record').hidden=kind!=='inquiry';
-  $('lessonSteps').replaceChildren();$('lessonPrev').hidden=!teaching;
-  $('another').textContent='次の問い →';$('labelsToggle').hidden=!teaching;
-  if(teaching){
-   lesson=sequence(type,gram);taskIndex=index%lesson.length;
-   const [id,name,description]=lesson[taskIndex];
-   selected=id;isolated=linked=false;choose('task',kind);
-   $('prompt').textContent=(taskIndex+1)+' / '+lesson.length+'　'+name;
-   $('hint').textContent=description;$('choices').replaceChildren();
-   $('feedback').textContent='';$('reveal').hidden=true;
-   $('another').textContent=taskIndex===lesson.length-1?'初めから':'次の構造 →';
-   $('lessonPrev').disabled=taskIndex===0;
-   controls('lessonSteps',lesson.map((v,i)=>(i+1)+'　'+v[1]),i=>showTask(kind,i));
-   Array.from($('lessonSteps').children).forEach((b,i)=>b.classList.toggle('visited',i<taskIndex));
-   mark('lessonSteps',taskIndex);
-   if(!index){resetAngles();fit();}
-   refresh();return;
-  }
   const quiz=kind==='quiz',list=quiz?model.parts:inquiry[type],entry=list[index%list.length];
+  $('record').hidden=quiz;
   choose('task',kind);$('feedback').textContent='';$('choices').replaceChildren();
   $('reveal').hidden=false;
   selected=quiz?entry.id:null;isolated=false;linked=false;
@@ -725,9 +699,8 @@ function init(){
   $('compareLipids').hidden=!item||item.name!=='膜脂質';apply();
  }
  function labelList(){
-  if(tool==='study'&&task==='quiz'&&selected)return [{...part(selected),name:'？'}];
+  if(tool==='study')return task==='quiz'&&selected?[{...part(selected),name:'？'}]:[];
   if(!labelMode||tool==='slice'||!$('flatPanel').hidden)return [];
-  if(tool==='study')return task==='lesson'?lesson.slice(0,taskIndex+1).map(([id])=>part(id)).filter(Boolean):[];
   if(variety)return extra.userData.labels||[];
   if(tool==='compare')return peers.map(p=>({name:names[p.type]+(ratio==='real'?' '+lengths[p.type]+' µm':''),peer:p}));
   if(extra)return extra.userData.labels||[];
@@ -926,7 +899,7 @@ function init(){
  canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();rotate(e.key==='ArrowLeft'?-14:e.key==='ArrowRight'?14:0,e.key==='ArrowUp'?-14:e.key==='ArrowDown'?14:0);}if(e.key==='+'||e.key==='=')$('zoomIn').click();if(e.key==='-')$('zoomOut').click();if(e.key.toLowerCase()==='r')$('resetView').click();});
  listen('cell',key=>{
   // A deliberate tab selection starts free observation. Keep the previous
-  // lesson URL intact in history, so Back reopens its exact view.
+  // view URL intact in history, so Back reopens its exact view.
   if(new URLSearchParams(location.search).has('view')){
    const next=new URL(location.href);
    for(const name of ['view','part','step','process','left','right'])next.searchParams.delete(name);
@@ -954,7 +927,6 @@ function init(){
   if(type==='yeast')return changeTool('motion');
   route=type==='arch'?'mem':type==='plant'?'chl':'pg';return changeTool('detail','cells',1);
  };
- $('lessonPrev').onclick=()=>showTask('lesson',Math.max(0,taskIndex-1));
  $('sapAlpha').oninput=()=>{
   $('sapValue').textContent=$('sapAlpha').value+'%';
   if(+$('sapAlpha').value===100&&selected==='vac'&&!$('tonoplast').checked)$('tonoplast').checked=true;
@@ -1075,7 +1047,7 @@ function init(){
  new ResizeObserver(resize).observe($('stage'));
  document.addEventListener('fullscreenchange',()=>{$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'全画面を終了':'全画面');resize();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('explorer').classList.contains('expanded'))expanded();});
- // Cross-cell lesson links can differ only by fragment. History traversal
+ // Cross-cell links can differ only by fragment. History traversal
  // may dispatch both events, or just popstate if only the query changed.
  let currentAddress;
  function openLocation(){
@@ -1094,7 +1066,7 @@ function init(){
  });
  window.addEventListener('pagehide',()=>{dead=true;if(pending)cancelAnimationFrame(pending);pending=0;});
  window.addEventListener('pageshow',()=>{dead=false;last=0;requestRender();});
- // Lesson links select an existing view from a fixed set. Ordinary hash
+ // Deep links select an existing view from a fixed set. Ordinary hash
  // links and subsequent cell switches still open free observation.
  async function start(){
   if(!await loadCell(location.hash.slice(1)||'animal'))return;
@@ -1108,8 +1080,6 @@ function init(){
    await changeTool('motion');
    const i=processes.findIndex(p=>p.id===params.get('process'));
    if(tool==='motion'&&i>0)showProcess(i);
-  }else if(view==='lesson'){
-   await changeTool('study');showTask('lesson');
   }else if(view==='slice')await changeTool('slice');
   else if(['botany','microbes','cells','pair'].includes(view)){
    const a=params.get('left'),b=params.get('right');

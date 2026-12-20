@@ -21,6 +21,11 @@ for(const type of ['animal','plant','bacteria']){
  assert.equal(await p.locator('.atlas-whole').count(),0)
 }
 for (const type of ['arch','yeast']){
+ await go(type)
+ assert.deepEqual(await p.locator('#tools button').allTextContents(),['−','＋','全体表示','名称を隠す'])
+ assert.equal(await p.locator('#legend button').count(),type==='yeast'?10:5)
+ assert.equal(await p.locator('#figure .atlas-whole image').count(),1)
+ assert.equal(await p.locator('#figure .atlas-whole mask').count(),0)
  await p.goto(new URL('cell-lab.html?v=atlas4#'+type,primaryURL).href)
  await p.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
  assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)

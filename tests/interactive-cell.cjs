@@ -107,6 +107,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   let added=0
   for(const [type,count] of [['yeast',10],['arch',5]]){
     await page.locator('.tabs [data-cell="'+type+'"]').click()
+    assert.equal(await page.locator('#studyView').innerText(),'詳しい解説')
     assert.equal(new URL(page.url()).pathname,new URL(entry).pathname)
     assert.equal(await page.locator('#cellMotionLink').getAttribute('href'),'cell-3d/#'+type)
     assert.ok(await page.locator('#art svg.cell-illustration[data-cell="'+type+'"]').isVisible())

@@ -114,7 +114,7 @@ function build(back=false){
    $('feature').href=yeast?'yeast-budding/':'membrane-lipids/'+(id==='archMem'?'#bonds':'')
    $('feature').textContent=yeast?'酵母の出芽と核分裂を3Dで見る':'細菌とアーキアの膜脂質を構造式で比べる'
    $('microPhoto').href='cell-lab.html#'+type+'/photos'
-   $('studyView').href='cell-lab.html?study=1#'+type
+   $('studyView').href='cell-lab.html?study=1&v=atlas6#'+type
   }
  }
  const motionCallout=$('motionCallout'),motionLink=$('cellMotionLink'),motionLabel=$('cellMotionLabel'),motionRelated=$('cellMotionRelated')

@@ -60,8 +60,10 @@ const url=p=>new URL(p,base).href;
    assert.ok(Number(await page.locator('#progress').inputValue())>0);
    await page.locator('[data-tool="study"]').click();
    await page.locator('#reveal').click();assert.ok(await page.locator('#feedback').textContent());
-   await page.locator('[data-task="lesson"]').click();
-   await page.locator('#another').click();assert.equal(await page.locator('#labels .static').count(),2);
+   assert.deepEqual(await page.locator('#study [data-task]').allTextContents(),['観察課題','部位クイズ']);
+   const firstPrompt=await page.locator('#prompt').textContent();
+   await page.locator('#another').click();assert.notEqual(await page.locator('#prompt').textContent(),firstPrompt);
+   assert.equal(await page.locator('#feedback').textContent(),'');
    await page.locator('[data-task="quiz"]').click();assert.equal(await page.locator('#choices button').count(),4);
   }
   await page.locator('[data-tool="observe"]').click();
@@ -99,6 +101,10 @@ const url=p=>new URL(p,base).href;
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile viewport has no horizontal overflow');
   await page.getByRole('link',{name:'構造の図解を見る',exact:true}).click();await page.waitForURL(/#plant\/vac/);await page.getByRole('heading',{name:'液胞',exact:true,level:1}).waitFor();
   for(const entry of ['simulations/cell-motion/','cell-3d/'])for(const type of ['animal','plant','bacteria']){await page.goto(url(entry+'#'+type));await page.waitForURL(new RegExp('/cell-3d/#'+type+'$'));await page.locator('#loading').waitFor({state:'hidden'});}
+  // A retired view must open the requested cell in free observation.
+  await page.goto(url('simulations/cell-3d/?view=lesson#yeast'));
+  await page.waitForFunction(()=>document.querySelector('#stage').dataset.cell==='yeast'&&document.querySelector('#explorer').dataset.tool==='observe');
+  assert.equal(await page.locator('#parts button').count(),10);
   // Same-document links must honor the requested view when just the
   // fragment changes. A deliberate tab switch returns to observation.
   await page.goto(url('simulations/cell-3d/?view=detail#plant'));

@@ -13,9 +13,9 @@
  <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
  <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
- <link rel="stylesheet" href="style.css?v=atlas31">
+ <link rel="stylesheet" href="style.css?v=atlas32">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas31"></script>
+ <script type="module" src="viewer.js?v=atlas32"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -133,15 +133,14 @@
       <p>長さの代表例です。棒の幅だけを同じ縮尺で表し、細胞の形や厚みは省いています。</p>
      </details><a href="../cell-size.html">実際の大きさを比べる ↗</a></div>
     <div id="study" hidden>
-     <h2>構造から考える</h2><div class="row"><button data-task="inquiry">観察課題</button><button data-task="quiz">部位クイズ</button><button data-task="lesson">段階提示</button></div>
+     <h2>構造から考える</h2><div class="row"><button data-task="inquiry">観察課題</button><button data-task="quiz">部位クイズ</button></div>
      <div class="story"><h3 id="prompt"></h3><p id="hint"></p></div>
-     <div id="lessonSteps"></div>
      <div id="record"><label for="evidence">模型から読み取った事実</label><textarea id="evidence" rows="2" placeholder="どこに、何が、どのように見えた？"></textarea>
       <label for="reason">その事実から考えたこと</label><textarea id="reason" rows="2" placeholder="根拠と結論をつなげて書こう。"></textarea>
       <button id="exportNotes">観察記録を保存</button>
       <p>入力はこのページ内だけに残ります。閉じる前にテキストで保存できます。</p>
      </div><div id="choices"></div><p id="feedback" role="status"></p>
-     <div class="actions"><button id="reveal">解説を見る</button><button id="lessonPrev" hidden>← 前へ</button><button id="another">次の問い →</button></div>
+     <div class="actions"><button id="reveal">解説を見る</button><button id="another">次の問い →</button></div>
     </div>
    </aside>
   </div>
@@ -180,7 +179,7 @@
 </main>
 <script>
  const fallback=document.getElementById('fallback');
- document.getElementById('fallbackLink').href='../cell.html?v=atlas5a'+location.hash;
+ document.getElementById('fallbackLink').href='../cell.html?v=atlas6'+location.hash;
  setTimeout(()=>{if(!fallback.parentElement.hidden){
    fallback.hidden=false;
    fallback.previousElementSibling.previousElementSibling.textContent='読み込みに時間がかかっています。';
