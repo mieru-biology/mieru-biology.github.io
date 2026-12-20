@@ -41,9 +41,33 @@ const T=require('../simulations/dna-atlas/three.min.js');
      assert.ok(detail.buildDetail(T,id).group.children.length,id);
     }
    }
-   const motion=await load(type+'-motion');
-   assert.equal(motion.processes.length,type==='plant'?6:7);
-   for(const {id,steps} of motion.processes){
+   const catalogue=await load(type==='plant'?'botany':'microbes');
+   assert.equal(Object.keys(catalogue.details).length,type==='plant'?4:6);
+   for(const [id,data] of Object.entries(catalogue.details)){
+    const {group,labels}=catalogue.buildDetail(T,id);
+    assert.ok(data.nmPerUnit>0 && data.description && group.children.length);
+    assert.ok(labels.every(({anchor})=>anchor.length===3&&anchor.every(Number.isFinite)),id);
+   }
+   if(type==='plant'){
+    assert.ok(model.group.getObjectByName('sap'));
+    assert.ok(model.group.getObjectByName('transvacuolar-strand'));
+    const {osmoState}=await load('plant-motion');
+    assert.ok(osmoState(.5,1).volume<1);
+    assert.equal(osmoState(.5,.5).volume,1);
+    assert.ok(osmoState(1,1).pressure>0);
+   }else{
+    const custom=module[factory](T,'negative',{flagCount:4,flagPattern:'bipolar',conjugative:true});
+    assert.equal(custom.metrics.flagellaCount,4);assert.ok(custom.parts.some(p=>p.id==='sexPilus'));
+    const basal=specific.buildDetail(T,'basal').group;
+    for(const c of ['回転子','固定子','回転軸','フック','繊維'])assert.ok(basal.children.some(o=>o.userData.component===c));
+   }
+   const modules=[await load(type+'-motion')];
+   if(type==='bacteria')modules.push(await load('microbe-motion'));
+   const ids=modules.flatMap(m=>m.processes.map(p=>p.id));
+   assert.deepEqual(ids,type==='plant'?
+    ['plasmolysis','streaming','chloroplast','photosynthesis','plate','plasmodesmata','stomata','calvin']:
+    ['fission','flagellar','taxis','coupled','conjugation','respiration','osmosis','gramStain','growth','spore']);
+   for(const motion of modules)for(const {id,steps} of motion.processes){
     const {group,update}=motion.createMotion(T,id);
     assert.ok(group.children.length);
     for(const t of [0,...steps.map(s=>s.at),1,.35,0]){
