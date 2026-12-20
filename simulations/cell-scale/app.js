@@ -104,7 +104,7 @@ bind('unit',()=>{unitNm=!unitNm;sizeLabel()});
 slider.oninput=()=>{manual();setS(+slider.value/1000)};
 slider.onchange=()=>{if(Math.abs(s-Math.round(s))<.065)go(Math.round(s))};
 slider.onkeydown=e=>{if(['ArrowRight','ArrowUp','ArrowLeft','ArrowDown'].includes(e.key)){e.preventDefault();(['ArrowRight','ArrowUp'].includes(e.key)?forward:back)()}};
-$('gradient').oninput=()=>{manual();updateGradient()};
+$('gradient').oninput=()=>{if(auto)tour(false);updateGradient()};
 document.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{manual();setFormula(+e.dataset.mode===1);if(s<4)go(4)});
 function hint(text,ax,ay,bx,by,color='#31584c',size=W<560?12:14){
  c.save();c.font='650 '+size+'px system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
