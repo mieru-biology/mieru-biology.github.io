@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="突起をもつインフルエンザウイルスと、多面体のアデノウイルス">
+  <title>ウイルスの精密3D</title>
+  <g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g transform="translate(35 40) rotate(16) scale(.95)">
+      <g id="spike">
+        <path d="M0-20V-27"/>
+        <circle cy="-28" r="3.2" fill="#fa9886" stroke-width="1.8"/>
+      </g>
+      <use href="#spike" transform="rotate(36)"/>
+      <use href="#spike" transform="rotate(72)"/>
+      <use href="#spike" transform="rotate(108)"/>
+      <use href="#spike" transform="rotate(144)"/>
+      <use href="#spike" transform="rotate(180)"/>
+      <use href="#spike" transform="rotate(216)"/>
+      <use href="#spike" transform="rotate(252)"/>
+      <use href="#spike" transform="rotate(288)"/>
+      <use href="#spike" transform="rotate(324)"/>
+      <circle r="21" fill="#c3e6db"/>
+      <g fill="#fa9886" stroke-width="1.7">
+        <circle cx="-6" cy="-8" r="3.3"/><circle cx="8" cy="-3" r="3.3"/><circle cx="-4" cy="8" r="3.3"/>
+      </g>
+    </g>
+    <g transform="translate(87 62) rotate(-2) scale(.96)">
+      <path d="M0-22V-30M19-11L26-15M19 11L26 15M0 22V30M-19 11L-26 15M-19-11L-26-15"/>
+      <g fill="#c7b3e4" stroke-width="1.6">
+        <circle cy="-30" r="2.4"/><circle cx="26" cy="-15" r="2.4"/><circle cx="26" cy="15" r="2.4"/>
+        <circle cy="30" r="2.4"/><circle cx="-26" cy="15" r="2.4"/><circle cx="-26" cy="-15" r="2.4"/>
+      </g>
+      <path fill="#c7b3e4" d="M0-22L19-11V11L0 22L-19 11V-11Z"/>
+      <path fill="#e6d8f2" d="M0-22L-9-7L19-11ZM-19 11L7 10L-9-7Z"/>
+      <path d="M-19-11L-9-7M19-11L7 10L0 22M7 10L19 11"/>
+    </g>
+  </g>
+</svg>

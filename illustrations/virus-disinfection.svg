@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="消毒剤のしずくと、エンベロープの一部が崩れたウイルス">
+  <title>見えるウイルス消毒</title>
+  <g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g transform="translate(46 54)">
+      <g id="spike">
+        <path d="M0-25V-33"/>
+        <circle cy="-35" r="3.8" fill="#fa9886"/>
+      </g>
+      <use href="#spike" transform="rotate(30)"/>
+      <use href="#spike" transform="rotate(120)"/>
+      <use href="#spike" transform="rotate(150)"/>
+      <use href="#spike" transform="rotate(180)"/>
+      <use href="#spike" transform="rotate(210)"/>
+      <use href="#spike" transform="rotate(240)"/>
+      <use href="#spike" transform="rotate(270)"/>
+      <use href="#spike" transform="rotate(300)"/>
+      <use href="#spike" transform="rotate(330)"/>
+      <path fill="#c3e6db" d="M26 6A27 27 0 1 1 18-20L14-15A20 20 0 1 0 19 5Z"/>
+      <path d="M-11-3C-12-13 0-14 0-6S-1 4 5 3S11-8 6-9M-9 5Q-9 13-3 12T6 10" stroke="#9675b7" stroke-width="3"/>
+    </g>
+    <path fill="#c3e6db" d="M73 36Q78 40 78 45L72 47L68 40ZM89 49L97 54L94 60L86 56Z"/>
+    <path d="M74 40L77 33"/>
+    <circle cx="78" cy="31" r="3.6" fill="#fa9886"/>
+    <path fill="#a9dfe5" d="M99 9C96 17 87 25 87 33A12 12 0 0 0 111 33C111 25 102 17 99 9Z"/>
+    <path d="M93 32Q92 37 97 39" stroke="#fff9df" stroke-width="2.7"/>
+  </g>
+</svg>

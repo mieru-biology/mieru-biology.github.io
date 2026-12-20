@@ -1,13 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100">
-<title>ミトコンドリアとゴルジ体</title>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">
-<g transform="translate(48 36) rotate(-26)" stroke="#97563d">
-<path fill="#f5ae82" d="M-36 0Q-32-22 0-16C14-13 30-22 35-4Q39 15 19 16C8 17 0 11-11 14S-37 15-36 0Z"/>
-<path fill="#ffdb96" d="M-30 0Q-26-10-18-10L-17 0Q-14 7-12 0L-10-11L0-10L1 2Q3 5 5 0L8-9L16-10L16-1Q18 5 21 0L23-9C34-6 31 11 20 10L12 9L11 2Q9 0 8 4L7 8L-2 7L-3-2Q-6-6-7-1L-8 8Q-29 14-30 0"/>
-</g>
-<g fill="#94d6c1" stroke="#367567" transform="translate(75 66) rotate(-19)">
-<path id="cis" d="M-28-11C-21-6 13-6 23-12C31-17 34-7 24-6Q0 0-28-5C-36-6-35-16-28-11Z"/>
-<use href="#cis" y="10"/><use href="#cis" y="20"/>
-<circle cx="-40" cy="6" r="4"/><circle cx="32" cy="3" r="3"/><circle cx="21" cy="-22" r="4"/>
-</g>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="内膜がひだをつくるミトコンドリアと、小胞を伴うゴルジ体">
+  <title>見える細胞小器官</title>
+  <g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g transform="translate(46 36) rotate(-27)">
+      <path fill="#fbc7b3" d="M-36 1C-36-12-23-18-7-16C10-14 18-21 29-14C40-7 38 10 25 15C14 19 5 13-7 15C-24 19-36 14-36 1Z"/>
+      <path fill="#fff9df" stroke="#a75f4e" stroke-width="1.8" d="M-29 1Q-29-9-19-10V0C-19 5-13 5-13 0V-10L-4-9V-1C-4 4 2 4 2-1V-9L11-10V1C11 6 17 6 17 1V-11C33-13 35 10 20 10L7 9V6Q4 1 2 6V9L-7 9V6Q-10 2-12 6V10C-23 13-29 10-29 1Z"/>
+    </g>
+    <g transform="translate(76 65) rotate(-21)" fill="#ffd38a">
+      <path d="M-24-12Q-2-5 21-13C27-16 31-10 25-7Q0 3-25-6C-32-8-30-15-24-12Z"/>
+      <path d="M-29-2Q-2 7 28-3C34-5 37 2 30 4Q-2 15-31 4C-37 1-35-4-29-2Z"/>
+      <path d="M-25 10Q-3 17 22 10C29 8 31 14 25 16Q-2 25-27 16C-33 14-31 8-25 10Z"/>
+      <circle cx="-41" cy="-7" r="3.8" fill="#9ccbc2"/>
+      <circle cx="-38" cy="11" r="3.2"/>
+      <circle cx="36" cy="-14" r="3.6" fill="#9ccbc2"/>
+      <circle cx="36" cy="11" r="2.6"/>
+    </g>
+  </g>
+</svg>

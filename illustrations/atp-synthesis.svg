@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="脂質二重層を貫くATP合成酵素の膜内部分と、回転軸、球状の頭部">
+  <title>見えるATP合成</title>
+  <g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <defs>
+      <g id="lipid" stroke-width="1.6">
+        <path d="M-1.6 3V11M1.6 3V7L2.8 11"/>
+        <circle r="3.8" fill="#ffd38a"/>
+      </g>
+      <g id="bilayer">
+        <use href="#lipid" y="56"/>
+        <use href="#lipid" transform="translate(0 81) rotate(180)"/>
+      </g>
+    </defs>
+    <use href="#bilayer" x="12"/>
+    <use href="#bilayer" x="21"/>
+    <use href="#bilayer" x="30"/>
+    <use href="#bilayer" x="39"/>
+    <path d="M83 57Q86 53 86 30Q86 14 69 17" stroke-width="5"/>
+    <path d="M83 57Q86 53 86 30Q86 14 69 17" stroke="#c3e6db" stroke-width="1.8"/>
+    <rect x="75" y="51" width="14" height="34" rx="6" fill="#c3e6db"/>
+    <use href="#bilayer" x="95"/>
+    <use href="#bilayer" x="104"/>
+    <rect x="56" y="31" width="8" height="33" rx="3" fill="#fa9886"/>
+    <rect x="46" y="52" width="28" height="33" rx="7" fill="#9ccbc2"/>
+    <rect x="54" y="52" width="12" height="33" rx="5" fill="#c3e6db" stroke-width="1.8"/>
+    <path fill="#c3e6db" d="M55 16C45 9 37 23 38 31C38 41 46 44 55 38ZM65 16C75 9 83 23 82 31C82 41 74 44 65 38Z"/>
+    <path fill="#c7b3e4" d="M50 31C50 20 52 12 60 12S70 20 70 31C70 45 50 45 50 31Z"/>
+    <path d="M31 32C12 28 10 44 33 45H40M35 40L40 45L34 49"/>
+    <g fill="#fa9886" stroke-width="1.6">
+      <circle cx="94" cy="41" r="3.4"/>
+      <circle cx="106" cy="31" r="3.4"/>
+      <circle cx="99" cy="20" r="3.4"/>
+    </g>
+  </g>
+</svg>
