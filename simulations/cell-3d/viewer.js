@@ -1,4 +1,4 @@
-import {buildAnimal} from './models/animal.js?v=atlas26a';
+import {buildAnimal} from './models/animal.js?v=atlas26c';
 import {buildPlant} from './models/plant.js';
 import {buildBacteria} from './models/bacteria.js';
 import {partId} from './geometry.js';

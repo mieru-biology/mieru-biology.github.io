@@ -8,7 +8,7 @@ const canonicalRoot='https://mieru-biology.github.io/'
 // Google ownership files are served verbatim and are not sitemap pages.
 const pages=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>p.endsWith('.html')&&!p.startsWith('tests/')&&!/^google[0-9a-f]+\.html$/i.test(p))
 // Redirect pages remain covered by HTTP and browser checks, but only their targets belong in the sitemap.
-const redirects=new Map([['simulations/cell-motion/index.html','simulations/cell-3d/']])
+const redirects=new Map([['cell-3d/index.html','simulations/cell-3d/'],['simulations/cell-motion/index.html','simulations/cell-3d/']])
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 async function run(){
  const api=await request.newContext({timeout:20000})
