@@ -1,25 +1,97 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>見えるウイルス消毒｜見える生物学</title><meta name="description" content="エンベロープをもつウイルスともたないウイルスに対する界面活性剤・アルコールの作用を比較する模式的な3D教材。"><link rel="canonical" href="https://mieru-biology.github.io/simulations/virus-disinfection/"><link rel="stylesheet" href="../virus-structure/style.css"></head><body>
-<header><nav><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" alt="">見える生物学</a><a href="../../#library">← 教材一覧</a></nav></header>
-<main><h1>見えるウイルス消毒</h1><p class="muted">エンベロープの有無と不活化の仕組みを比較する。</p>
-<div class="controls" role="group" aria-label="処理方法"><div class="tabs" style="margin:0"><button data-method="none" aria-pressed="true">未処理</button><button data-method="soap" aria-pressed="false">界面活性剤</button><button data-method="alcohol" aria-pressed="false">アルコール</button></div><button id="reset">リセット</button></div>
-<div class="compare"><section class="viewer"><div class="ident"><strong>インフルエンザウイルス</strong><span class="tag">エンベロープあり</span></div><div class="stage" id="flu"><span class="hint">ドラッグで回転</span></div><div class="summary"><strong id="fluTitle">脂質二重層をもつ</strong><span id="fluDesc">宿主細胞への吸着や侵入を担う膜タンパク質が並ぶ。</span></div></section>
-<section class="viewer"><div class="ident"><strong>アデノウイルス</strong><span class="tag">エンベロープなし</span></div><div class="stage" id="adeno"><span class="hint">ドラッグで回転</span></div><div class="summary"><strong id="adenoTitle">カプシドが露出</strong><span id="adenoDesc">タンパク質の殻がDNAを包む。</span></div></section></div>
-<div class="controls"><button class="primary" id="play" disabled>再生</button><label for="time" class="muted">変化の進行</label><input type="range" id="time" min="0" max="100" step="1" value="0" aria-label="模式的な反応の進行"><output class="progress" id="progress">開始前</output><label><input type="checkbox" id="cut">内部を見る</label></div>
-<div class="status"><strong id="question">考えてみよう</strong><p id="answer">脂質二重層を乱す処理をすると、2種類のウイルスはどのように変化するだろうか。</p></div>
-<footer>感染性が失われることを「不活化」といいます。表示は膜への作用を説明する定性的な模式図で、消毒効果、濃度、必要時間を予測する実験データではありません。実際の薬剤やウイルスの型、接触条件で効果は変わり、アデノウイルスにも有効なアルコール製剤などがあります。石けんと流水による洗浄には物理的に洗い流す作用もあります。</footer>
-<p><a href="../virus-structure/">それぞれの構造を詳しく見る →</a></p>
-<details><summary>参考資料</summary><ul><li><a href="https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/chemical-disinfectants.html">CDC — Chemical Disinfectants</a></li><li><a href="https://cdc.gov/conjunctivitis/hcp/infection-control-ekc/index.html">CDC — Adenovirus infection control</a></li></ul></details>
-</main><script src="../dna-atlas/three.min.js"></script><script src="../virus-structure/model.js"></script><script src="../virus-structure/viewer.js"></script><script>
-const $=id=>document.getElementById(id);let method='none',p=0,run=false,prev=0,flu,adeno;
-function state(){
- const d=method==='none'?0:p,cut=$('cut').checked;
- flu.set({cut,labels:false,damage:d,t:p*8});adeno.set({cut,labels:false,damage:0,t:p*8});
- $('time').value=p*100;$('progress').textContent=p===0?'開始前':p>=1?'変化後':'変化中';$('play').textContent=run?'一時停止':p>=1?'もう一度':'再生';$('play').disabled=method==='none';$('time').disabled=method==='none';
- $('fluTitle').textContent=method==='none'||p===0?'脂質二重層をもつ':p<.32?'膜への作用':p<.83?'膜構造が乱れる':'感染性の低下・不活化';
- $('fluDesc').textContent=method==='none'||p===0?'宿主細胞への吸着や侵入を担う膜タンパク質が並ぶ。':method==='soap'?'界面活性剤が脂質の集まりを乱し、エンベロープが崩れる様子。':'アルコールが脂質膜の性質やタンパク質に影響する例を示す。';
- $('adenoTitle').textContent=method==='none'||p===0?'カプシドが露出':method==='soap'?'脂質膜が存在しない':'抵抗性を示す場合';
- $('adenoDesc').textContent=method==='none'||p===0?'タンパク質の殻がDNAを包む。':method==='soap'?'膜を壊す作用だけではカプシドに包まれた構造は残る。洗い流す作用は別に考える。':'膜を標的とする作用を比較した例。型や製剤によって不活化される場合もある。';
- $('answer').textContent=method==='none'?'脂質二重層を乱す処理をすると、2種類のウイルスはどのように変化するだろうか。':method==='soap'?'感染に必要な脂質膜が崩れると、宿主細胞への侵入に影響する。膜をもたないウイルスでは、同じ膜への作用を期待できない。':'アルコールへの感受性はエンベロープの有無だけで決まらない。タンパク質への作用や製剤の違いも考えよう。';
-}
-try{flu=makeVirusView($('flu'),'flu');adeno=makeVirusView($('adeno'),'adeno');document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{method=b.dataset.method;document.querySelectorAll('[data-method]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));p=0;run=method!=='none';state()});$('time').oninput=e=>{run=false;p=Number(e.target.value)/100;state()};$('play').onclick=()=>{if(p>=1)p=0;run=!run;state()};$('reset').onclick=()=>{p=0;run=false;flu.reset();adeno.reset();state()};$('cut').onchange=state;state();function loop(t){if(run&&!document.hidden&&t-prev>45){p=Math.min(1,p+Math.min(.1,(t-prev)/7000));if(p===1)run=false;state();prev=t}else if(!run||document.hidden)prev=t;requestAnimationFrame(loop)}requestAnimationFrame(loop)}catch(e){$('flu').textContent=$('adeno').textContent='WebGLで表示できませんでした。';console.error(e)}
-</script></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>見えるウイルス消毒｜見える生物学</title>
+<meta name="description" content="リン脂質二重層を分子レベルで拡大し、界面活性剤・エタノール・塩素系消毒剤の作用を3Dで観察。インフルエンザウイルスとアデノウイルスの変化を比較できます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/virus-disinfection/">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header><nav><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" width="48" height="40" alt=""><span>見える生物学<small>Visual Biology</small></span></a><a href="../../#library">← 教材一覧へ</a></nav></header>
+<main>
+<div class="title"><h1>見えるウイルス消毒</h1><a href="../virus-structure/">ウイルスの構造を見る ↗</a></div>
+<div id="lab">
+<div class="chooser">
+ <div id="methods" role="group" aria-label="処理方法">
+  <button data-method="none" aria-pressed="true">未処理</button>
+  <button data-method="soap" aria-pressed="false">界面活性剤</button>
+  <button data-method="alcohol" aria-pressed="false">アルコール</button>
+  <button data-method="chlorine" aria-pressed="false">塩素系</button>
+ </div>
+ <div class="switcher" role="group" aria-label="観察倍率">
+  <button id="detail" aria-pressed="true">分子を拡大</button><button id="wide" aria-pressed="false">全体を比較</button>
+ </div>
+</div>
+<div class="workbench">
+ <section id="lens" class="panel" aria-label="分子モデル">
+  <div class="lenshead">
+   <strong id="subject">エンベロープの断面</strong>
+   <div class="lensbuttons">
+    <button id="target" hidden>カプシドを見る</button>
+    <button id="full" aria-label="全画面で観察" title="全画面で観察"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+   </div>
+  </div>
+  <div id="molecular">
+   <canvas tabindex="0" aria-label="分子の3D断面図。ドラッグまたは矢印キーで回転し、ピンチまたはホイールで拡大できます。"></canvas>
+   <div class="tagline" hidden><i></i><span></span></div><div class="tagline" hidden><i></i><span></span></div>
+   <div class="tagline" hidden><i></i><span></span></div><div class="tagline" hidden><i></i><span></span></div>
+   <div id="noWebGL" hidden>立体図の表示にはWebGLが必要です。下の解説で各薬剤の作用を確認できます。</div>
+  </div>
+  <div class="options">
+    <div class="checks"><label><input type="checkbox" id="labels" checked>名称</label>
+    <label id="track"><input type="checkbox" id="follow" disabled><span id="trackText">分子を追う</span></label></div>
+    <div class="zoom"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button><button id="center" aria-label="視点を戻す" title="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button></div>
+  </div>
+  <div class="legend" id="legend"></div>
+ </section>
+ <div class="compare">
+  <section class="panel virus">
+   <div class="species"><strong>インフルエンザウイルス</strong><small>エンベロープあり</small></div>
+   <div id="flu" class="stage"></div>
+   <div class="result"><strong id="fluTitle"></strong><span id="fluDesc"></span></div>
+  </section>
+  <section class="panel virus">
+   <div class="species"><strong>アデノウイルス</strong><small>エンベロープなし</small></div>
+   <div id="adeno" class="stage"></div>
+   <div class="result"><strong id="adenoTitle"></strong><span id="adenoDesc"></span></div>
+  </section>
+  <label class="cut"><input id="cut" type="checkbox">ウイルスの内部を見る</label>
+ </div>
+ <div class="playback panel">
+  <div class="transport">
+   <button id="play" disabled>再生</button>
+   <button id="reset" aria-label="リセット" title="リセット"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button>
+   <input id="time" type="range" min="0" max="100" step="1" value="0" aria-label="模式的な変化の進行" disabled>
+   <output id="progress" for="time">開始前</output>
+   <select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select>
+  </div>
+  <div id="readout" aria-live="polite" aria-atomic="true"><strong id="phase"></strong><p id="explain"></p></div>
+ </div>
+</div>
+</div>
+<div class="note"><strong>観察のポイント</strong><p id="question"></p></div>
+<p class="caution"><strong>安全上の注意</strong>　塩素系の製品は、ほかの洗剤や消毒剤と混ぜないでください。画面では薬剤を切り替えるたびに、未処理の状態から再生します。</p>
+<details><summary>操作方法とモデルの見方</summary>
+<p>薬剤を選ぶと自動で再生します。バーを左右に動かすと、任意の位置で停止できます。分子やウイルスをドラッグして回転し、ピンチやマウスホイールで拡大してください。分子の画面では2本指の移動や右ドラッグで表示位置をずらせます。</p>
+<p>ウイルスが感染性を失うことを「不活化」といいます。膜の一部を取り出し、分子の大きさや運動、時間の経過を見やすく調整した模式図です。モデル膜などの研究に基づく作用の例で、特定のウイルスの分子動力学計算や消毒効果の測定結果ではありません。水分子や反応の中間体・副生成物などを省略しています。</p>
+<p>リン脂質は頭部と2本の尾部、界面活性剤は頭部と1本の尾部をもつ例を示しています。エタノールと次亜塩素酸は球棒モデルです。分子の数や再生位置は濃度・接触時間・不活化率を表しません。膜のすき間や色の変化は観察用に強調しています。アルコールの効果はウイルスの型や製剤によって異なります。石けんと流水で洗い流す作用はここでは扱いません。</p>
+<p>塩素系では、水中の有効塩素の一つである次亜塩素酸（HOCl）を表示します。酸化の例として、タンパク質に含まれるメチオニンの硫黄に酸素が結合する様子を簡略化しています。図の位置は各ウイルスで特定された反応部位を示すものではありません。ほかのアミノ酸なども反応し得ます。</p>
+</details>
+<details><summary>参考資料</summary><ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/23290685/">界面活性剤による脂質二重層の可溶化と混合ミセル（Lichtenberg ほか）</a></li>
+<li><a href="https://www.nist.gov/publications/partitioning-ethanol-lipid-membranes-and-its-effect-fluidity-and-permeability-seen-x">リン脂質膜でのエタノールの位置と膜の透過性（NIST）</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/9682467/">エタノールによるモデル膜の厚さの変化（Wachtel ほか）</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5975594/">次亜塩素酸とアミノ酸の酸化反応</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/20305026/">遊離塩素によるアデノウイルス2型の不活化（Page ほか）</a></li>
+<li><a href="https://www.cdc.gov/infection-control/hcp/disinfection-sterilization/chemical-disinfectants.html">消毒剤の作用と適用範囲（CDC）</a> ／ <a href="https://www.cdc.gov/hygiene/about/cleaning-and-disinfecting-with-bleach.html">漂白剤の安全な取り扱い（CDC）</a></li>
+</ul></details>
+<noscript>立体図の操作にはJavaScriptを有効にしてください。</noscript>
+</main>
+<script src="../dna-atlas/three.min.js"></script>
+<script src="../virus-structure/model.js?v=chem2"></script>
+<script src="../virus-structure/viewer.js"></script>
+<script src="molecular.js"></script>
+<script src="lab.js"></script>
+</body></html>
