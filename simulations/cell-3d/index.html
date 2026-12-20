@@ -4,18 +4,18 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#eff7f3">
- <meta name="description" content="動物細胞・植物細胞・細菌細胞を3Dで回して観察。自由断面、分子模型、原形質分離や二分裂のアニメーション、同一縮尺の比較で構造と働きを学べます。">
+ <meta name="description" content="動物細胞・植物細胞・細菌細胞・古細菌・酵母を3Dで回して観察。自由断面、分子模型、原形質分離や二分裂のアニメーション、同一縮尺の比較で構造と働きを学べます。">
  <title>見える3D細胞｜見える生物学</title>
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:type" content="website">
  <meta property="og:title" content="見える3D細胞｜見える生物学">
- <meta property="og:description" content="指で回して、細胞の中へ。動物・植物・細菌の立体構造を観察する。">
+ <meta property="og:description" content="指で回して、細胞の中へ。動物・植物・細菌・古細菌・酵母の立体構造を観察する。">
  <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
  <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
- <link rel="stylesheet" href="style.css?v=atlas28b">
+ <link rel="stylesheet" href="style.css?v=atlas29">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas28c"></script>
+ <script type="module" src="viewer.js?v=atlas29"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -25,7 +25,12 @@
   <button role="tab" aria-controls="explorer" data-cell="animal" aria-pressed="true"><svg viewBox="0 0 32 28"><path d="M3 14C3 7 12 2 19 3C30 4 33 17 24 23C14 29 2 23 3 14Z"/><circle cx="13" cy="13" r="5"/><path d="m21 9 3 2m-5 8 3-2"/></svg>動物細胞</button>
   <button role="tab" aria-controls="explorer" data-cell="plant"><svg viewBox="0 0 32 28"><rect x="3" y="3" width="26" height="22" rx="5"/><rect x="12" y="7" width="13" height="13" rx="4"/><path d="M7 8v4m0 5v2"/></svg>植物細胞</button>
   <button role="tab" aria-controls="explorer" data-cell="bacteria"><svg viewBox="0 0 32 28"><rect x="2" y="8" width="21" height="12" rx="6" transform="rotate(-27 13 14)"/><path d="M21 7c9-4 3 10 10 4M8 15l2-3 4 3 2-4"/></svg>細菌細胞</button>
+  <button role="tab" aria-controls="microbeExplorer" data-microbe="arch" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="16" cy="14" rx="13" ry="9"/><path d="m5 10 4 2m3-5 2 3m6-3 1 3m6 1-3 3M7 19l4-2m9 4 3-3m-10-4 5 2"/></svg>古細菌</button>
+  <button role="tab" aria-controls="microbeExplorer" data-microbe="yeast" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="12" cy="16" rx="9" ry="10"/><ellipse cx="24" cy="8" rx="5.5" ry="6"/><circle cx="12" cy="13" r="3"/></svg>酵母</button>
  </nav></div>
+ <section id="microbeExplorer" role="tabpanel" aria-label="古細菌・酵母の立体模型" hidden>
+  <iframe id="microbeFrame" title="古細菌・酵母の3D観察" allowfullscreen></iframe>
+ </section>
  <section id="explorer" role="tabpanel" aria-label="立体模型を観察する">
   <div id="tools" role="group" aria-label="観察方法">
     <button data-tool="observe" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg>観察</button>
@@ -135,7 +140,7 @@
    </aside>
   </div>
  </section>
- <div class="preferences">
+ <div class="preferences" id="standardPreferences">
  <label>描画品質<select id="quality"><option value="auto">自動</option><option value="high">高画質</option><option value="low">軽量</option></select></label>
  <span id="qualityText">動作が重いときは「軽量」を選択</span>
  <details><summary>模型の参考資料</summary>
@@ -156,10 +161,50 @@
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3405862/">細菌の染色体</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5462021/">気孔の開閉</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4078662/">芽胞形成</a></details></div>
- <div class="preferences"><a href="../archaea-yeast-3d/#arch">古細菌・酵母の3D細胞を観察 ↗</a>　<a href="../membrane-lipids/">膜脂質の比較 ↗</a>　<a href="../yeast-budding/">酵母の出芽と核分裂 ↗</a></div>
- <footer><p id="modelNote"></p><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
+ <div class="preferences"><a href="../membrane-lipids/">膜脂質の分子構造を比較 ↗</a>　<a href="../yeast-budding/">酵母の出芽と核分裂 ↗</a></div>
+ <footer id="standardFooter"><p id="modelNote"></p><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
 </main>
 <script>
+ const frame=document.getElementById('microbeFrame'), microbe=document.getElementById('microbeExplorer');
+ const microbeTabs=[...document.querySelectorAll('[data-microbe]')];
+ let currentMicrobe='', frameObserver;
+ function showCellPanel(){
+   const key=location.hash.slice(1), active=['arch','yeast'].includes(key);
+   microbe.hidden=!active;
+   document.getElementById('explorer').hidden=active;
+   document.getElementById('standardPreferences').hidden=active;
+   document.getElementById('standardFooter').hidden=active;
+   for(const tab of microbeTabs){
+     const selected=active&&tab.dataset.microbe===key;
+     tab.setAttribute('aria-selected',selected);tab.setAttribute('aria-pressed',selected);
+     tab.tabIndex=active?(selected?0:-1):-1;
+   }
+   if(active){
+     document.querySelectorAll('[data-cell]').forEach(tab=>{tab.setAttribute('aria-selected','false');tab.setAttribute('aria-pressed','false');tab.tabIndex=-1});
+     document.title=(key==='arch'?'古細菌':'酵母')+'｜見える3D細胞｜見える生物学';
+     document.getElementById('atlasTop').href='../cell-lab.html#'+key;
+     if(currentMicrobe!==key){frameObserver?.disconnect();currentMicrobe=key;frame.src='../archaea-yeast-3d/?embed=1&cell='+key+'#'+key;}
+   }else if(currentMicrobe){
+     frameObserver?.disconnect();currentMicrobe='';frame.removeAttribute('src');
+   }
+ }
+ frame.addEventListener('load',()=>{
+   if(!currentMicrobe)return;
+   frameObserver?.disconnect();
+   const main=frame.contentDocument?.querySelector('main');
+   if(!main)return;
+   const fit=()=>{frame.style.height=Math.ceil(main.getBoundingClientRect().height+8)+'px';};
+   frameObserver=new ResizeObserver(fit);frameObserver.observe(main);fit();
+ });
+ for(const tab of microbeTabs)tab.addEventListener('click',()=>{
+   const next=new URL(location.href);
+   for(const field of ['view','part','step','process'])next.searchParams.delete(field);
+   next.hash=tab.dataset.microbe;
+   if(next.href!==location.href){history.pushState(null,'',next);window.dispatchEvent(new Event('hashchange'));}
+   else showCellPanel();
+ });
+ window.addEventListener('hashchange',showCellPanel);window.addEventListener('popstate',showCellPanel);
+ showCellPanel();
  const fallback=document.getElementById('fallback');
  document.getElementById('fallbackLink').href='../cell.html'+location.hash;
  setTimeout(()=>{if(!fallback.parentElement.hidden){

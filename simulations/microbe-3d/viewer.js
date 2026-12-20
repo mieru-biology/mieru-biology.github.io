@@ -45,7 +45,7 @@ function select(id){
  $('detail').hidden=!(id==='wall'||id==='layer'||id==='mem');$('detail').textContent=id==='mem'&&type==='arch'?'膜脂質を比較する':'表層を拡大する';style()
 }
 function showDetail(){
- if(selected==='mem'&&type==='arch'){location.href='../membrane-lipids/';return}
+ if(selected==='mem'&&type==='arch'){if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1')window.top.location.href=new URL('../membrane-lipids/',location.href).href;else location.href='../membrane-lipids/';return}
  detail='wall';const g=buildWall(T,type);replace(g);$('backModel').hidden=false;$('isolate').hidden=true;$('clearPick').hidden=true;$('detail').hidden=true;$('tag').textContent=type==='arch'?'S層と膜の拡大':'細胞壁と膜の拡大';$('partInfo').textContent=type==='arch'?'紫の六量体配列がS層、その下側に膜脂質を配置した模式図です。':'紫の糖タンパク質、黄土色のβ-グルカン、淡黄色のキチン、青緑の膜の模式図です。';view='outer';style();
 }
 function isolate(){if(!selected||!model)return;let p=model.parts[selected];if(!p)return;for(const [id,g] of Object.entries(model.parts))g.visible=id===selected;detail='isolated';$('backModel').hidden=false;$('isolate').hidden=true;$('clearPick').hidden=true;$('detail').hidden=true;content.position.set(0,0,0);turn.updateMatrixWorld(true);const b=new T.Box3().setFromObject(p),size=b.getSize(new T.Vector3());content.position.copy(b.getCenter(new T.Vector3())).negate();span=Math.max(size.x,size.y,size.z)*1.4;reset();style()}

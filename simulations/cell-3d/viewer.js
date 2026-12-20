@@ -857,10 +857,10 @@ function init(){
   if(location.hash==='#'+key)loadCell(key);
   else location.hash=key;
  });
- const tabs=all('button[data-cell]');
+ const tabs=all('nav[role=tablist] button[role=tab]');
  tabs.forEach((b,i)=>b.addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-  e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowLeft'?2:1))%3;
+  e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowLeft'?tabs.length-1:1))%tabs.length;
   tabs[j].focus();tabs[j].click();
  }));
  listen('tool',changeTool);
@@ -979,6 +979,7 @@ function init(){
   const address=location.search+'|'+location.hash;
   if(currentAddress===address)return;
   currentAddress=address;
+  if(['#arch','#yeast'].includes(location.hash)){++loadModelToken;++loadToken;setPlay(false);setSpin(false);stopSection();return;}
   start().catch(err=>{console.error(err);showError();});
  }
  window.addEventListener('hashchange',openLocation);

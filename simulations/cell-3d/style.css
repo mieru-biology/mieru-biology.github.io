@@ -112,3 +112,8 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
  #explorer aside :is(button,input,select,textarea,summary){scroll-margin-top:calc(40svh + 168px)}
 }
 @media(max-width:400px){#tools svg{height:16px}#stageTitle{max-width:calc(100% - 148px)}#stageBadge{display:none}.tag{font-size:10.5px;padding:3px 6px}.brand{font-size:15px}}
+
+/* The five species share the same navigation. The supplementary renderer is embedded without duplicate chrome. */
+#microbeFrame{display:block;width:100%;height:880px;border:0;border-radius:18px;background:#f4f8f5}
+.heading nav{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:800px){.heading nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.heading nav button{padding:5px 2px;min-width:0;font-size:12px;white-space:normal;line-height:1.25;display:flex;flex-direction:column;gap:2px}.heading nav svg{width:21px;height:21px}}
