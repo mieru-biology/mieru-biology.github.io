@@ -3,12 +3,13 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const T=require('../simulations/dna-atlas/three.min.js');
 (async()=>{
- for(const [type,factory,count] of [['animal','buildAnimal',16],['plant','buildPlant',18],['bacteria','buildBacteria',11]]){
-  const module=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/models',type+'.js')));
+ for(const [type,factory,count] of [['animal','buildAnimal',17],['plant','buildPlant',18],['bacteria','buildBacteria',11],['arch','buildArch',5],['yeast','buildYeast',10]]){
+  const microbe=['arch','yeast'].includes(type);
+  const module=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/models',(microbe?'microbes':type)+'.js')));
   const model=module[factory](T),keys=model.parts.map(p=>p.id),ribosomes=[],centrioles=[];
   assert.equal(keys.length,count);assert.equal(new Set(keys).size,count);
   const size=new T.Box3().setFromObject(model.group).getSize(new T.Vector3());
-  assert.ok(size.x>5&&size.y>3&&size.z>3,'The model has real three-dimensional depth');
+  assert.ok(size.x>5&&size.y>3&&size.z>(type==='arch'?1:3),'The model has real three-dimensional depth');
   for(const p of model.parts){assert.ok(p.name&&p.description);assert.ok(p.anchor.length===3&&p.anchor.every(Number.isFinite));}
   model.group.traverse(object=>{
    if(object.userData.subunits===2||object.userData.subunitCount===2)ribosomes.push(object);
@@ -30,7 +31,18 @@ const T=require('../simulations/dna-atlas/three.min.js');
    for(const id of ['outer','peri']){assert.ok(keys.includes(id));assert.ok(!positive.parts.some(p=>p.id===id));}
    assert.equal(model.metrics.plasmidLoopCount,2);
   }
-  if(type!=='animal'){
+  if(microbe){
+   assert.ok(keys.includes('mem')&&keys.includes('rib'));
+   assert.equal(keys.includes('nuc'),type==='yeast');
+   assert.ok(type==='arch'?model.metrics.hexamers>100:model.metrics.scars===3);
+   const {processes,createMotion}=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/five-motion.js')));
+   const p=processes.find(item=>item.cell===type);
+   const {group,update}=createMotion(T,p.id);
+   for(const t of [0,...p.steps.map(s=>s.at),1,.2,0]){
+    update(t);group.updateMatrixWorld(true);
+    group.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite),p.id));
+   }
+  }else if(type!=='animal'){
    const load=name=>import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d',name+'.js')));
    const {paths}=await load('study'),common=await load('detail'),specific=await load(type+'-detail');
    for(const [first,...rest] of Object.values(paths[type])){

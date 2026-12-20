@@ -1,5 +1,5 @@
 import {kit} from '../geometry.js';
-import {buildAnimal} from './animal.js?v=atlas26c';
+import {buildAnimal} from './animal.js?v=atlas30';
 
 // A mature photosynthetic leaf cell. The cutaway accentuates the thin layer
 // of cytoplasm between the tonoplast and the plasma membrane.
@@ -90,8 +90,15 @@ export function buildPlant(T) {
     return strand;
   }
   const channels=[[1,13,.25],[1,15,-.25],[1,17,-.75],[-1,8,1.50],[-1,6,2.00]];
-  const wall=roundedBody('wall',[5.05,3.675,2.325],.49,palette.wall,{shininess:13,specular:0x161d0d});
+  // A thin layer of pectin-rich material continues around the shared
+  // interfaces of this cell in leaf tissue. The primary wall sits inside
+  // it. All apertures continue through both layers to the neighbouring cell.
+  const middle=roundedBody('wall',[5.05,3.675,2.325],.49,'#c2d68b',{shininess:11,specular:0x151e0c});
+  const wall=roundedBody('wall',[5.004,3.629,2.279],.444,palette.wall,{shininess:13,specular:0x161d0d});
   const mem=roundedBody('mem',[4.87,3.495,2.145],.39,palette.mem,{shininess:46});
+  perforate(middle,channels.map(c=>[...c,.13]),roundedBody('wall',[5.005,3.630,2.280],.445,palette.wall));
+  middle.name='pectin-rich-middle-lamella';
+  Object.assign(middle.userData,{envelope:true,shellCut:true,layer:'wall',sectionPaint:['#93a856','#d6e49f']});
   perforate(wall,channels.map(c=>[...c,.13]),roundedBody('wall',[4.883,3.508,2.158],.40,palette.wall));
   perforate(mem,channels.map(c=>[...c,.10]),roundedBody('mem',[4.838,3.463,2.113],.38,palette.mem));
   for(const m of [wall,mem])Object.assign(m.userData,{envelope:true,shellCut:true,layer:m.name});
@@ -157,7 +164,8 @@ export function buildPlant(T) {
     m.name=layer+'-cut';Object.assign(m.userData,{cutawayOnly:true,layer,skipPick:true});
     return m;
   }
-  cutBand('wall','wall','#9bbc63',outline(5.05,3.675,.49),outline(4.883,3.508,.40),-.132);
+  cutBand('wall','wall','#cddd90',outline(5.05,3.675,.49),outline(5.004,3.629,.444),-.132).name='middle-lamella-cut';
+  cutBand('wall','wall','#81a957',outline(5.004,3.629,.444),outline(4.883,3.508,.40),-.132);
   cutBand('mem','mem',palette.mem,outline(4.87,3.495,.39),outline(4.838,3.463,.38),-.132);
   cutBand('cyto','cyto','#eff4ce',outline(4.836,3.461,.38),boundary,-.18);
   cutBand('vac','sap','#b8e5ec',boundary,null,-.18);
@@ -246,14 +254,29 @@ export function buildPlant(T) {
       const p=stacks[j-1];
       for(const f of [.26,.73]){
         const a=level(p,Math.round((p.n-1)*f)),b=level(s,Math.round((s.n-1)*f));
-        tag(k.surface(g,(u,v)=>[
-          (p.x+.72*p.r)*(1-u)+(s.x-.72*s.r)*u,
-          a+(b-a)*u+.013*Math.sin(v*tau)+.008*Math.sin(u*Math.PI),
-          p.z*(1-u)+s.z*u+.053*Math.cos(v*tau)
-        ],6,8,'#68a54a'),'lamella');
+        // Flattened, gently twisting sheets meet both adjacent stacks
+        // at their individual thylakoid heights, without sealing the stroma.
+        tag(k.surface(g,(u,v)=>{
+          const arc=Math.sin(u*Math.PI),q=2*f-1;
+          const width=(.061+.014*arc)*Math.cos(v*tau);
+          const twist=.19*q*arc*Math.cos(j+variant);
+          return [
+            (p.x+.72*p.r)*(1-u)+(s.x-.72*s.r)*u,
+            a+(b-a)*u+.011*Math.sin(v*tau)+width*twist+.011*arc,
+            p.z*(1-u)+s.z*u+width+.041*q*arc
+          ];
+        },8,8,'#659d48'),'lamella');
       }
     }
-    tag(k.ellipsoid(g,[-.234,-.185,-.034],[.144,.072,.074],'#fff1bf',{segments:18}),'starch');
+    // Starch granules are inclusions in the stroma. Different plastids
+    // need not have identical volumes or numbers of such inclusions.
+    const starchScale=[1,.68,.92,.76,.83][variant];
+    const starch=tag(k.ellipsoid(g,[-.234,-.193,-.027],
+      [.145*starchScale,.070*starchScale,.078*starchScale],'#ffedb7',{segments:16,shininess:18}),'starch');
+    starch.rotation.z=.135*Math.sin(variant+.75);
+    if(variant===1||variant===3){
+      tag(k.ellipsoid(g,[.50,-.166,-.046],[.093,.052,.056],'#fff3c7',{segments:12,shininess:15}),'starch');
+    }
     // A folded DNA strand depicts each nucleoid, not a count of genomes.
     for(const [x,y,z,w] of [[.202,.192,-.02,.112],[-.416,.173,-.068,.062]]){
       const points=Array.from({length:40},(_,j)=>{
@@ -310,7 +333,7 @@ export function buildPlant(T) {
   }
 
   const desc={
-    wall:['細胞壁',[-5.0,.18,.03],'細胞膜の外側にあり、セルロースなどを含む丈夫な構造です。細胞が水を吸ったとき、内側からかかる力に抵抗して形を保ちます。'],
+    wall:['細胞壁',[-5.0,.18,.03],'細胞膜の外側にある緑色の一次細胞壁はセルロースなどを含み、膨圧に抵抗します。外側の薄い黄緑色の層は中葉です。ペクチンを多く含み、隣接する細胞の壁を接着します。'],
     mem:['細胞膜',[4.87,-1.41,.02],'細胞壁のすぐ内側で細胞を包み、物質の出入りを調節します。細胞壁を非表示にして位置を確かめましょう。'],
     nuc:['核',[-3.83,.71,.48],'核膜に囲まれ、細胞のDNAの大部分を収めます。大きな液胞が発達すると、核は細胞の周辺に位置することが多くなります。'],
     nucleolus:['核小体',[-3.51,.05,.30],'リボソームRNAの合成やリボソームの大小のサブユニットの組み立てに関わります。膜はありません。','nuc/core'],
@@ -338,7 +361,7 @@ export function buildPlant(T) {
   let meshes=0,triangles=0;
   group.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
   return {group,parts,radius:6.6,center:[0,0,0],
-    note:'光合成を行う成熟した葉の細胞の一例です。内部を観察できるように、膜の厚さや小器官の大きさ・数・色を調整し、葉緑体とミトコンドリアの一部を開いています。',
+    note:'成熟した葉の細胞の一例です。隣の細胞と接する部分の中葉を強調し、隣の細胞本体は省略しています。膜の厚さや小器官の大きさ・数・色を調整し、葉緑体とミトコンドリアの一部を開いています。',
     metrics:{roughERLayers:3,nuclearERContinuous:true,intercisternalConnections:4,nuclearPores:common.metrics.nuclearPores,chloroplastCount:5,granaPerChloroplast:4,mitochondrionCount:3,ribosomeCount:ribosomes.length,ribosomeSubunits:2,centrioles:0,meshes,triangles,instances:meshes}};
 }
 

@@ -7,7 +7,7 @@ export function buildAnimal(T) {
   const colour = {
     mem: '#d67a9d', nuc: '#9262c2', nucleolus: '#703395', pore: '#623585', chrom: '#ab70b9',
     rer: '#73b2d6', rib: '#c6a0dc', mito: '#f59143',
-    ser: '#439eb2', gol: '#ebb137', lys: '#9cb957', cent: '#9661b3',
+    ser: '#439eb2', gol: '#ebb137', lys: '#9cb957', perox:'#bb7a41', cent: '#9661b3',
     micro:'#2e8494', actin:'#de6885', inter:'#8180ba', cyto:'#e2c4be'
   };
   const makePart = (id) => {
@@ -104,10 +104,14 @@ export function buildAnimal(T) {
     const x=ep.getX(i),y=ep.getY(i),z=ep.getZ(i);
     const wobble=1+.026*Math.sin(3*Math.atan2(y,x))*Math.hypot(x,y)+.018*z*y
       +.019*Math.sin(7*y+4*x)*Math.sin(6*z-3*y)+.009*Math.sin(16*x+2*z)*Math.sin(12*y+3*z);
-    ep.setXYZ(i,5.03*x*wobble,3.47*y*wobble,2.22*z*(1+.035*x+.021*Math.sin(11*x-6*y)));
+    // Fine undulations stay attached to both sides of the membrane.
+    const relief=.008*Math.sin(23*x+11*y-6*z)*Math.cos(15*y-7*x+9*z)
+      +.004*Math.sin(20*z+16*y-3*x);
+    ep.setXYZ(i,5.03*x*(wobble+relief),3.47*y*(wobble+relief),
+      2.22*z*(1+.035*x+.021*Math.sin(11*x-6*y)+relief));
   }
   envelopeGeometry.computeVertexNormals();
-  const membrane=mesh(groups.mem,envelopeGeometry,colour.mem,{shininess:67});
+  const membrane=mesh(groups.mem,envelopeGeometry,colour.mem,{shininess:42,specular:0x533140});
   membrane.userData.envelope=true; membrane.userData.shellCut=true;
   membrane.name='cell-membrane';
   const inside=mesh(groups.mem,envelopeGeometry.clone(),'#f8dfe4',{specular:0x30212b,shininess:21});
@@ -126,6 +130,21 @@ export function buildAnimal(T) {
   // Each patch of a subdivided cubed sphere wraps around a physical opening.
   // The two membranes share a channel at every pore. No sphere blocks the lumen.
   const envelope = [[],[]], envelopeFaces=[], tau=2*Math.PI;
+  // Two octameric rims surround each channel. Reuse one low-poly mesh
+  // for each side, with the centre open for the entire passage.
+  const poreRings=[1,-1].map(side=>{
+    const rim=new T.TorusGeometry(.090,.029,5,24),v=rim.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const x=v.getX(i),y=v.getY(i),scale=1+.066*Math.cos(8*Math.atan2(y,x));
+      v.setXYZ(i,x*scale,y*scale,v.getZ(i)*.72);
+    }
+    rim.computeVertexNormals();
+    const band=new T.InstancedMesh(rim,mat(side>0?'#a679c9':'#8c60b0',{shininess:25}),24);
+    band.name=side>0?'cytoplasmic-pore-rings':'nuclear-pore-rings';
+    band.userData.shellCut=true;
+    groups.pore.add(band);
+    return band;
+  });
   let pores=0, poreAnchor;
   for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
     for(const u of [-.5,.5])for(const v of [-.5,.5]){
@@ -161,6 +180,11 @@ export function buildAnimal(T) {
       const channel=hollowTube(groups.pore,inner.clone().addScaledVector(passage,-.034).toArray(),
         outer.clone().addScaledVector(passage,.037).toArray(),.121,.053,colour.pore,8);
       channel.name='nuclear-pore-'+(++pores); channel.userData.nuclearPore=true;channel.userData.shellCut=true;
+      [outer,inner].forEach((point,i)=>{
+        const transform=new T.Matrix4().makeRotationFromQuaternion(channel.quaternion);
+        transform.setPosition(point.clone().addScaledVector(passage,i?-.036:.039));
+        poreRings[i].setMatrixAt(pores-1,transform);
+      });
       if(axis===0&&sign===-1&&u===.5&&v===-.5)poreAnchor=outer.toArray();
     }
   }
@@ -285,30 +309,38 @@ export function buildAnimal(T) {
     groups.mito.add(organelle);
     // A bent long axis is shared by the envelope, inner membrane, cristae and matrix.
     const bend=x=>cfg.bend*(x*x-.37)+.09*Math.sin(5*x+idx);
+    const breadth=x=>1+.092*Math.sin(4*x+1.33*idx)-.135*(idx%3===1?Math.exp(-8*x*x):0);
+    // The longitudinal cutaway is used only for observation. A free
+    // section needs both halves so neither membrane ends at the equator.
+    function completeSection(m){
+      const front=m.clone();front.scale.z=-1;front.name=m.name+'-front';
+      front.userData.sectionOnly=true;organelle.add(front);
+    }
     for(const outside of [true,false]){
       const a=outside?1:.925,b=outside?1:.816;
       const shell=surface(organelle,(u,v)=>{
-        const t=u*Math.PI,x=a*Math.cos(t),r=b*Math.sin(t);
+        const t=u*Math.PI,x=a*Math.cos(t),r=b*Math.sin(t)*breadth(x);
         return [x,bend(x)+r*Math.cos(Math.PI*v),-r*Math.sin(Math.PI*v)];
       },22,12,outside?'#d76b25':'#fbaf4b');
       const rim=[];
       for(let j=0;j<40;j++){
-        const t=tau*j/40,x=a*Math.cos(t);rim.push([x,b*Math.sin(t)+bend(x),.005]);
+        const t=tau*j/40,x=a*Math.cos(t);rim.push([x,b*Math.sin(t)*breadth(x)+bend(x),.005]);
       }
       const lip=tube(organelle,rim,outside?.048:.033,outside?'#ef8433':'#ffba53',
         {closed:true,segments:40,radialSegments:5});
       shell.name=outside?'outer-membrane':'inner-membrane';
       lip.name=shell.name+'-edge';
       shell.userData.layer=lip.userData.layer=outside?'mitoOuter':'mitoInner';
+      lip.userData.rimOnly=true;completeSection(shell);
     }
     const matrix=surface(organelle,(u,v)=>{
-      const x=.887*Math.cos(u*Math.PI),r=.746*Math.sin(u*Math.PI);
+      const x=.887*Math.cos(u*Math.PI),r=.746*Math.sin(u*Math.PI)*breadth(x);
       return [x,bend(x)+r*Math.cos(Math.PI*v),-.68*r*Math.sin(Math.PI*v)];
     },16,10,'#ffe19b',{shininess:12});
-    matrix.name='matrix';
+    matrix.name='matrix';matrix.userData.layer='matrix';completeSection(matrix);
     // Alternating lamellae fold in from the boundary. Each has two faces joined at the crest.
     for(let j=0;j<cfg.folds;j++){
-      const x=-.66+j*1.32/(cfg.folds-1),reach=Math.sqrt(1-(x/.925)**2)*.816;
+      const x=-.66+j*1.32/(cfg.folds-1),reach=Math.sqrt(1-(x/.925)**2)*.816*breadth(x);
       const sign=j%2?1:-1, length=1.46+.12*Math.sin(3*j+idx);
       const fold=surface(organelle,(u,v)=>{
         const w=(v-.5)*2,dx=.052*Math.cos(u*Math.PI)+.028*Math.sin(6*u+idx);
@@ -325,11 +357,28 @@ export function buildAnimal(T) {
     organelle.userData.variant=idx;
   });
 
-  // Small lysosomes with restrained contents, each slightly different.
+  // The two small single-membrane compartments have different contents.
+  // Open their front halves for the atlas, close them for arbitrary slices.
+  const halfSac=new T.SphereGeometry(1,16,10,Math.PI,Math.PI);
+  const vesicleRim=new T.TorusGeometry(1,.061,5,20);
+  function vesicle(id,index,pos,size,coat,lining,contents){
+    const g=new T.Group();g.name=id+'-vesicle-'+index;g.position.set(...pos);
+    g.scale.set(...size);groups[id].add(g);
+    const back=mesh(g,halfSac,coat,{shininess:23});
+    const front=back.clone();front.rotation.y=Math.PI;front.userData.sectionOnly=true;g.add(front);
+    const rim=mesh(g,vesicleRim,lining);rim.userData.rimOnly=true;
+    for(const [x,y,z,r] of contents)
+      ellipsoid(g,[x,y,z],[r,r*.84,r],lining,{shininess:16},true);
+  }
   const lysosomes=[[-3.96,.31,.10,.24],[3.94,1.06,-.04,.25],[1.41,-2.24,.22,.23],[-.67,-2.64,.29,.22]];
   lysosomes.forEach(([x,y,z,s],i)=>{
-    ellipsoid(groups.lys,[x,y,z],[s,s*(1+(i%2)*.10),s*.93],i%2?'#a1ba57':'#8eae42');
-    for(let j=0;j<3;j++)ellipsoid(groups.lys,[x+s*.36*Math.cos(j*2.1),y+s*.30*Math.sin(j*2.1),z+s*.78],[s*.13,s*.14,s*.10],'#527830',{},true);
+    vesicle('lys',i,[x,y,z],[s,s*(1+(i%2)*.10),s*.93],i%2?'#b5ce66':'#a6c75a','#587d30',
+      [[-.21,.25,-.1,.36],[.40,.08,-.25,.22],[.11,-.41,-.10,.29],[-.48,-.29,-.29,.15]]);
+  });
+  const peroxisomes=[[-3.47,.95,.31,.18],[1.04,-1.75,.39,.17],[3.96,-.83,.06,.19]];
+  peroxisomes.forEach(([x,y,z,s],i)=>{
+    vesicle('perox',i,[x,y,z],[s,s*.95,s*.91],'#ffdda0',colour.perox,
+      Array.from({length:5},(_,j)=>[.48*Math.cos(j*tau/5),.48*Math.sin(j*tau/5),-.09,.14]));
   });
 
   // Exactly two hollow centrioles. The approved compact barrel proportions are retained:
@@ -398,6 +447,13 @@ export function buildAnimal(T) {
       const scale=1-.055*Math.sin(Math.PI*j/7);return [x*scale,y*scale,z+.29*Math.sin(Math.PI*j/7)];
     });
     filament('actin',branch,.011,.68,13);
+    // A forward branch follows the cortex rather than ending freely
+    // in the deep cytoplasm.
+    const fork=points.slice(10,18).map(([x,y,z],j)=>{
+      const d=j/7;
+      return [x*(1-.012*d),y*(1-.012*d),z-.35*d];
+    });
+    filament('actin',fork,.011,.56,11);
   }
   for(let i=0;i<4;i++){
     const points=[];
@@ -423,11 +479,12 @@ export function buildAnimal(T) {
     {id:'lys',name:'リソソーム',anchor:[3.94,1.06,.20],description:'膜に包まれた小器官で、取り込んだ物質や不要になった成分を分解する酵素を含みます。'},
     {id:'cent',name:'中心体',anchor:[1.27,1.28,1.17],description:'ほぼ直交した2本の中心小体を示しています。各中心小体は9組の三連微小管からなり、筒の中央と各微小管の内側が開いています。'},
     {id:'cyto',name:'細胞質基質',anchor:[-3.8,-.46,.1],noDetail:true,description:'小器官の間を満たす、水とタンパク質などを含む部分です。解糖系などの反応が進みます。取り出した表示では、広がりを半透明の色で示しています。'},
-    {id:'pore',name:'核膜孔',anchor:poreAnchor,detailKey:'nuc/pore',description:'核膜の内膜と外膜がつながった部分にある孔です。核膜孔複合体を通り、mRNAやタンパク質などが核と細胞質の間を移動します。'},
+    {id:'pore',name:'核膜孔',anchor:poreAnchor,detailKey:'nuc/pore',description:'核膜の内膜と外膜がつながった部分にある孔です。通路の両端に核膜孔複合体の八回対称のリングを示しました。mRNAやタンパク質などがここを通ります。'},
     {id:'chrom',name:'染色質',anchor:[-2.12,-.45,.24],detailKey:'nuc/chromatin',description:'DNAとヒストンなどのタンパク質が結合したものです。分裂期には凝縮し、染色体の一つ一つを見分けやすくなります。'},
     {id:'micro',name:'微小管',anchor:[2.35,1.65,.34],detailKey:'cent/mt',description:'チューブリンが組み立てられた管です。中心体付近から細胞の周辺へ伸び、小胞などを運ぶモータータンパク質の通り道になります。'},
     {id:'actin',name:'アクチンフィラメント',anchor:[-3.62,1.96,.03],noDetail:true,description:'細胞膜のすぐ内側などに広がる細い繊維です。細胞の形を支え、形の変化や細胞の移動に関わります。'},
-    {id:'inter',name:'中間径フィラメント',anchor:[-3.62,-.44,-.50],noDetail:true,description:'引っ張る力に強い繊維です。ここでは核を囲み、細胞の周辺へ伸びる網目の一部を示しています。'}
+    {id:'inter',name:'中間径フィラメント',anchor:[-3.62,-.44,-.50],noDetail:true,description:'引っ張る力に強い繊維です。ここでは核を囲み、細胞の周辺へ伸びる網目の一部を示しています。'},
+    {id:'perox',name:'ペルオキシソーム',anchor:[3.96,-.83,.06],noDetail:true,description:'一重膜に囲まれた小器官です。脂肪酸の酸化などに関わり、生じた過酸化水素をカタラーゼで分解します。リソソームと役割を比べてみましょう。'}
   ].map(p=>({...p,color:colour[p.id],detailKey:p.noDetail?'':p.detailKey||p.id}));
   root.updateMatrixWorld(true);
   let triangles=0,meshes=0;
@@ -435,6 +492,6 @@ export function buildAnimal(T) {
   return {
     group:root,parts,radius:5.55,center:[0,0,0],
     note:'核をもつ動物細胞の模式模型です。色・大きさ・個数は学習用に調整しています。膜や小器官の一部を開いて内部を示します。',
-    metrics:{centrioles:2,tripletsPerCentriole:9,microtubulesPerTriplet:3,microtubules,cartwheels:0,centrioleAxisAngle:90,roughERCisternae:3,erIntercisternalBridges:erBridges.length,nuclearERConnections:1,smoothERConnections:3,nuclearPores:pores,ribosomes:ribosomeCount,ribosomeSubunits:ribosomeCount*2,mitochondria:mitochondria.length,meshes,triangles}
+    metrics:{centrioles:2,tripletsPerCentriole:9,microtubulesPerTriplet:3,microtubules,cartwheels:0,centrioleAxisAngle:90,roughERCisternae:3,erIntercisternalBridges:erBridges.length,nuclearERConnections:1,smoothERConnections:3,nuclearPores:pores,ribosomes:ribosomeCount,ribosomeSubunits:ribosomeCount*2,mitochondria:mitochondria.length,peroxisomes:peroxisomes.length,meshes,triangles}
   };
 }

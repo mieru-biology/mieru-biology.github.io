@@ -1,8 +1,16 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+if(new URLSearchParams(location.search).get('embed')!=='1'){
+ const destination=new URL('../cell-3d/',location.href);
+ destination.search=location.search;
+ destination.hash=location.hash==='#yeast'?'yeast':'arch';
+ location.replace(destination.href);
+}
+</script>
 <title>古細菌・酵母の3D細胞｜見える生物学</title>
 <meta name="description" content="古細菌（Haloferax volcanii）と出芽酵母（Saccharomyces cerevisiae）の細胞構造を立体的に観察します。"><meta property="og:title" content="古細菌・酵母の3D細胞｜見える生物学"><meta property="og:description" content="古細菌（Haloferax volcanii）と出芽酵母（Saccharomyces cerevisiae）の細胞構造を立体的に観察します。"><meta property="og:type" content="website">
-<link rel="canonical" href="https://mieru-biology.github.io/simulations/archaea-yeast-3d/"><meta property="og:url" content="https://mieru-biology.github.io/simulations/archaea-yeast-3d/">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/"><meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
 <link rel="stylesheet" href="../microbe-3d/style.css?v=2">
 <script defer src="../dna-atlas/three.min.js"></script><script type="module" src="../microbe-3d/viewer.js?v=2"></script>
 <base target="_top"><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embed');</script>

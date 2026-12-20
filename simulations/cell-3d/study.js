@@ -1,14 +1,33 @@
 export const layers={
+ arch:{layer:'S層',shell:'細胞膜',cyto:'細胞質基質',rib:'リボソーム',dna:'核様体'},
+ yeast:{wall:'細胞壁',shell:'細胞膜',vac:'液胞',cyto:'細胞質基質',er:'小胞体',rib:'リボソーム',bud:'芽・出芽痕'},
  animal:{shell:'細胞膜',nucOuter:'核の外膜',mitoOuter:'ミトコンドリアの外膜'},
  plant:{wall:'細胞壁',shell:'細胞膜',tonoplast:'液胞膜',sap:'細胞液',cyto:'細胞質基質',chlInner:'葉緑体の内膜',chlOuter:'葉緑体の外膜',nucOuter:'核の外膜',mitoOuter:'ミトコンドリアの外膜'},
  bacteria:{capsule:'莢膜',outer:'外膜',peri:'ペリプラズム',pg:'細胞壁',shell:'細胞膜',pili:'付着線毛',flag:'鞭毛',plasmid:'プラスミド'}
 };
 const common={nuc:['nuc','chromosome','chromatin','nucleosome','dna'],mito:['mito','crista','atp'],mem:['mem','bilayer','lipid']};
-export const paths={animal:common,plant:{chl:['chl','chloroplast','grana','thylakoid','psii','chla'],wall:['wall','wall','cellulose','glucose'],pd:['pd','plasmodesma'],...common},bacteria:{pg:['pg','envelope','glycan','surfaceChains'],flag:['flag','basal','motor'],dna:['dna','dnaLoop','supercoil','dna','nucleotide'],plasmid:['plasmid','plasmidLoop','dna','nucleotide'],rib:['rib','r70'],mem:['mem','bilayer','lipid','respiratory']}};
-export const lengths={animal:20,plant:40,bacteria:2};
-export const unitNM={animal:2000,plant:40000/10.1,bacteria:2000/6.66};
-export const guide={animal:'核小体が見えなくなる位置を探そう。',plant:'液胞と核を同時に見られる切り方を探そう。葉緑体の見える数はどう変わりますか。',bacteria:'菌体を横切る場合と長軸に沿う場合で輪郭はどう変わりますか。外側から細胞膜までの層をたどりましょう。'};
+export const paths={
+ arch:{mem:['mem','surface','bonds','backbone','chains','monolayer'],layer:['layer','archLayer','surface'],dna:['dna','archDNA','dna'],rib:['rib','r70arch']},
+ yeast:{wall:['wall','yeastWall'],gol:['gol','yeastGolgi'],rib:['rib','r80'],...common,nuc:['nuc','chromatin','nucleosome','dna']},
+ animal:common,plant:{chl:['chl','chloroplast','grana','thylakoid','psii','chla'],wall:['wall','wall','cellulose','glucose'],pd:['pd','plasmodesma'],...common},bacteria:{pg:['pg','envelope','glycan','surfaceChains'],flag:['flag','basal','motor'],dna:['dna','dnaLoop','supercoil','dna','nucleotide'],plasmid:['plasmid','plasmidLoop','dna','nucleotide'],rib:['rib','r70'],mem:['mem','bilayer','lipid','respiratory']}};
+export const lengths={arch:3,yeast:5,animal:20,plant:40,bacteria:2};
+export const unitNM={arch:500,yeast:1000,animal:2000,plant:40000/10.1,bacteria:2000/6.66};
+export const guide={
+ arch:'正面と横から切り、円盤状の細胞の厚みを確かめよう。S層と細胞膜の位置関係はどうなっていますか。',
+ yeast:'母細胞と芽の両方が見える断面を探そう。核は今、どちらに見えますか。',animal:'核小体が見えなくなる位置を探そう。',plant:'液胞と核を同時に見られる切り方を探そう。葉緑体の見える数はどう変わりますか。',bacteria:'菌体を横切る場合と長軸に沿う場合で輪郭はどう変わりますか。外側から細胞膜までの層をたどりましょう。'};
 export const inquiry={
+ arch:[
+ ['DNAの周りに膜がある？','核様体の周囲を、酵母の核の周囲と見比べよう。','この古細菌には核膜がなく、DNAは核様体に集まっています。','dna'],
+ ['細胞の最も外側には何がある？','外形を回して、規則的な粒の並びを探そう。','この好塩性古細菌では、糖タンパク質の格子でできたS層が膜の外側を覆います。','layer'],
+ ['膜脂質の結合はどこが違う？','分子図でグリセロールから疎水性鎖へ、酸素の隣の炭素をたどろう。','この古細菌ではエーテル結合が見られます。細菌に一般的なエステル結合にはカルボニル基があります。','mem'],
+ ['細胞の形は見る向きによってどう変わる？','正面、横、上の順に細胞を回して観察しよう。','この模型は扁平な円盤形です。古細菌にはさまざまな形態があります。','mem']
+ ],
+ yeast:[
+ ['小さな芽に核が見える？','母細胞と芽の境界を含む断面を調べよう。','この模型は核分裂前です。核は母細胞側にあり、分裂時にくびれを通って伸びます。','nuc'],
+ ['細胞壁があれば植物といえる？','植物と酵母の細胞壁の成分や葉緑体の有無を比べよう。','酵母は菌類です。細胞壁にβ-グルカンなどを含み、葉緑体はありません。','wall'],
+ ['ゴルジ体はどこにある？','細胞内で、扁平な袋がどのように並んでいるかを探そう。','この出芽酵母のゴルジ体は、個々のシス槽が分散しています。','gol'],
+ ['芽ができた時点で2細胞といえる？','「動き」で、核分裂と隔壁の形成の順序を観察しよう。','初期の芽と母細胞の細胞質はつながっています。核が分かれ、隔壁で仕切られてから娘細胞が離れます。','bud']
+ ],
  animal:[
  ['核膜はどこに続く？','青い膜と核の境界を横から見よう。','核膜の外膜は粗面小胞体につながります。表面の粒はリボソームです。','nuc'],
  ['分泌するタンパク質はどこを通る？','粗面小胞体から細胞膜まで、途中にある袋を探そう。','輸送小胞でゴルジ体に送られ、加工・仕分け後、分泌小胞に入って細胞膜へ移動します。','gol'],

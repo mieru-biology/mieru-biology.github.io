@@ -113,7 +113,28 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
 }
 @media(max-width:400px){#tools svg{height:16px}#stageTitle{max-width:calc(100% - 148px)}#stageBadge{display:none}.tag{font-size:10.5px;padding:3px 6px}.brand{font-size:15px}}
 
-/* The five species share the same navigation. The supplementary renderer is embedded without duplicate chrome. */
-#microbeFrame{display:block;width:100%;height:880px;border:0;border-radius:18px;background:#f4f8f5}
 .heading nav{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:800px){.heading nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.heading nav button{padding:5px 2px;min-width:0;font-size:12px;white-space:normal;line-height:1.25;display:flex;flex-direction:column;gap:2px}.heading nav svg{width:21px;height:21px}}
+
+#specimen{margin:0 0 14px;font-size:13px;border-left:3px solid #559c81;padding-left:10px}
+#collection{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#collection button{padding:6px;min-width:0}
+.pair-pick{display:grid;grid-template-columns:minmax(0,1fr) 37px minmax(0,1fr);gap:5px;align-items:center}
+.pair-pick label{gap:5px;min-width:0;font-size:12px;color:var(--muted)}
+.pair-pick select{flex:1;min-width:0;width:100%;padding:5px 2px;font-size:13px}
+#swapCells{padding:5px;color:var(--green);font-size:19px}
+#threeCells #comparisons{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#comparisons button{font-size:13px;padding:7px 6px;text-align:left;justify-content:center}
+#threeCells .row{margin:5px 0}#threeCells .row button{font-size:13px}
+#threeCells .pair-foot,#ratioNote{font-size:12px;margin:2px 0 10px}
+#answer{white-space:pre-line}#question{font-size:15px;line-height:1.6}
+#revealCompare{margin:9px 0 2px;padding:6px 12px;color:var(--green)}
+#compareLipids{display:block;margin-top:9px}
+#flatPanel{background:#fff;min-width:0}
+#flatFigure{display:block;width:100%;height:540px;border:0}
+.model-column:has(#flatPanel:not([hidden]))>*:not(#flatPanel){display:none!important}
+#explorer .model-column:has(#flatPanel:not([hidden])){position:relative!important;top:auto!important}
+#quick button{min-height:43px}
+#steps button{white-space:normal;text-align:left}
+@media(max-width:640px){.pair-pick select{font-size:14px}#threeCells .story{margin-top:10px}#collection button,#comparisons button{min-height:39px}}
+@media(min-width:641px) and (max-width:840px){.heading{display:block}.heading nav{margin-top:10px;justify-content:flex-start}}

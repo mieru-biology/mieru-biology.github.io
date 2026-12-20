@@ -1,6 +1,6 @@
 import {SoftwareRenderer} from '../cell-3d/software.js';
 import {partId} from '../cell-3d/geometry.js';
-import {buildCell,buildWall,buildLipids,buildBudding,descriptions,chapters} from './models.js?v=1';
+import {buildCell,buildWall,buildLipids,buildBudding,descriptions,chapters} from './models.js?v=five1';
 const $=id=>document.getElementById(id),T=window.THREE,kind=document.body.dataset.kind;
 if(!T){$('error').hidden=false;throw Error('Three unavailable')}
 let canvas=$('scene'),renderer,software=false;

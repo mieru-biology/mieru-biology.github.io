@@ -98,53 +98,177 @@ export function buildLipids(T,mode='membrane'){
  return group;
 }
 export const chapters=[
- ['母細胞',0,'G1期。母細胞の核と細胞小器官を確認します。'],
- ['出芽開始',.20,'細胞表面の一部に芽が生まれ、成長します。核にはDNA複製が始まる時期です。'],
- ['DNA複製と紡錘体形成',.40,'染色体が複製され、核膜に埋め込まれた紡錘極体から微小管が伸びます。'],
- ['閉鎖型核分裂',.65,'核膜を保ったまま核が伸長し、複製された染色体が母細胞側と芽側へ移動します。'],
- ['隔壁の形成',.83,'娘細胞側に核が分配され、くびれに隔壁が形成されます。'],
- ['娘細胞の分離',1,'隔壁が再構成され、母細胞と娘細胞が分離します。母細胞の表面には出芽痕が残ります。']
+ ['母細胞',0,'G1期の母細胞。紫色の核を包む核膜と、細胞の外側の細胞壁を区別しましょう。'],
+ ['出芽開始',.20,'母細胞の表面から芽が成長します。くびれの内側で母細胞と芽の細胞質はつながっています。'],
+ ['DNA複製と紡錘体形成',.40,'DNAの複製後、核がくびれに近づきます。核膜に埋め込まれた二つの紡錘極体の間で、核内の紡錘体が伸びます。'],
+ ['閉鎖型核分裂',.62,'核膜を保ったまま核がくびれを通って伸び、複製された染色体が両側へ分かれます。核膜の細い橋に注目しましょう。'],
+ ['隔壁の形成',.83,'核が二つに分かれます。くびれの細胞膜が内側へ入り込み、キチンを含む隔壁が周辺から中央へ発達します。'],
+ ['娘細胞の分離',1,'隔壁の一部が分解され、母細胞と娘細胞が分離します。母細胞側に残る環状の出芽痕を横から観察しましょう。']
 ];
-export function buildBudding(T){
- const K=kit(T),group=new T.Group(),mother=K.part(group,'mother',[-1.15,0,0]),baby=K.part(group,'baby',[.8,.45,0]),outer=K.part(mother,'wall'),bwall=K.part(baby,'wall');
- shell(K,outer,[0,0,0],[2,2.28,1.68],palette.wall);shell(K,outer,[0,0,0],[1.87,2.15,1.55],palette.mem);
- shell(K,bwall,[0,0,0],[1.6,1.75,1.28],palette.wall);shell(K,bwall,[0,0,0],[1.48,1.63,1.15],palette.mem);
- half(K,mother,[0,0,0],[1.76,2.03,1.43],palette.cyto,false,.27);half(K,baby,[0,0,0],[1.4,1.55,1.08],palette.cyto,false,.27);
- shell(K,mother,[-.48,-.93,.15],[.62,.72,.53],palette.vac);shell(K,baby,[.15,-.61,0],[.45,.50,.39],palette.vac);
- mitochondrion(K,mother,[-1.1,.63,.28],1.1);mitochondrion(K,mother,[.65,-1.10,.28],-.4);mitochondrion(K,baby,[.62,-.18,.12],.9);
- for(let [g,r] of [[mother,1.35],[baby,.98]])for(let i=0;i<27;i++){let a=i*2.399;K.ribosome(g,[r*Math.cos(a),r*Math.sin(a),.24*Math.sin(i)],.075,palette.rib,[i*.8,i*.4,0])}
- const neck=K.ellipsoid(group,[.7,.55,-.25],[.37,.40,.42],palette.wall,{segments:20});neck.userData.front=true;neck.userData.dynamic=true;
- const n1=K.part(group,'nucleus'),n2=K.part(group,'nucleus'),bridge=K.part(group,'nucleus');
- const envelopes=[];
- // Two lobes and connecting neck represent a continuous closed nuclear envelope.
- for(const g of [n1,n2]){const envelope=K.part(g,'envelope');shell(K,envelope,[0,0,0],[.66,.62,.54],palette.nuc);envelopes.push(envelope);for(let i=0;i<3;i++)chromatin(K,g,[0,0,.04],.43,i*1.9);K.ellipsoid(g,[0,-.13,.04],[.15,.15,.15],'#69508c',{segments:12})}
- // Connected membrane surface, deformed continuously around the DNA lobes.
- const surfaces=[false,true].map(front=>{const mesh=K.surface(bridge,(u,v)=>[u,v,0],40,24,palette.nuc);mesh.userData.front=front;mesh.frustumCulled=false;return mesh});
- function stretch(a,b,r1,r2,constrict){
-  const direction=b.clone().sub(a);const length=direction.length();direction.normalize();
-  const normal=new T.Vector3(-direction.y,direction.x,0).normalize(),bin=new T.Vector3(0,0,1),left=-r1,right=length+r2;
-  for(let k=0;k<2;k++){
-   const g=surfaces[k].geometry,positions=g.attributes.position;
-   for(let j=0;j<=24;j++)for(let i=0;i<=40;i++){
-    const x=mix(left,right,i/40),rA=r1*Math.sqrt(Math.max(0,1-(x/r1)**2)),rB=r2*Math.sqrt(Math.max(0,1-((x-length)/r2)**2));
-    let neck=x>0&&x<length?.23*(1-constrict):0;let r=Math.max(rA,rB,neck),theta=(k?0:pi)+pi*j/24;
-    const v=a.clone().addScaledVector(direction,x).addScaledVector(normal,r*Math.cos(theta)).addScaledVector(bin,r*.89*Math.sin(theta));positions.setXYZ(j*41+i,v.x,v.y,v.z)
-   }positions.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
+
+// The two sides of each envelope share a rim. At an open neck the rim
+// encloses a hole, never a disk. Front and back use the very same profile.
+function buddingSurface(K,parent,name,color,depth,columns=42,bands=20){
+ const node=K.part(parent,name);
+ const halves=[false,true].map(front=>{
+  const mesh=K.surface(node,()=>[0,0,0],columns,bands,color);
+  mesh.userData.front=front;mesh.frustumCulled=false;
+  const cs=[],sn=[];
+  for(let j=0;j<=bands;j++){
+   const angle=j*pi/bands;
+   cs.push(Math.cos(angle));sn.push((front?1:-1)*depth*Math.sin(angle));
   }
- }
- const poles=[K.ellipsoid(group,[0,0,0],[.11,.11,.11],'#e4a63c',{segments:12}),K.ellipsoid(group,[0,0,0],[.11,.11,.11],'#e4a63c',{segments:12})];
- const fibers=Array.from({length:4},(_,i)=>{let m=new T.Mesh(new T.CylinderGeometry(.023,.023,1,6),K.mat('#65a476'));group.add(m);return m});
- const septum=K.ellipsoid(group,[.86,.52,0],[.07,.48,.48],'#eed4a2',{segments:24}),scar=ring(K,group,.74,.54,0,.37,'#e9cc9b');scar.rotation.y=pi/2;scar.visible=false;
+  return {geo:mesh.geometry,cs,sn};
+ });
+ const X=new Float32Array(columns+1),R=new Float32Array(columns+1);
+ return {node,shape(profile){
+  for(let i=0;i<=columns;i++){
+   const [x,r]=profile(i/columns);X[i]=x;R[i]=r;
+  }
+  for(const {geo,cs,sn} of halves){
+   const pos=geo.attributes.position;
+   for(let j=0;j<=bands;j++)for(let i=0;i<=columns;i++){
+    pos.setXYZ(j*(columns+1)+i,X[i],cs[j]*R[i],sn[j]*R[i]);
+   }
+   pos.needsUpdate=true;geo.computeVertexNormals();
+  }
+ }};
+}
+export function buildBudding(T){
+ const K=kit(T),group=new T.Group(),axis=K.part(group,'mother-bud-axis');
+ axis.rotation.z=.20;
+ const seam=.80;
+ // Each profile runs from the distal pole to the bud neck, so mother and
+ // bud have one continuous wall and plasma membrane up to cytokinesis.
+ const surfaces=[-1,1].map(sign=>{
+  const side=K.part(axis,sign<0?'mother':'daughter');
+  const wall=buddingSurface(K,side,'wall',palette.wall,.84);
+  const mem=buddingSurface(K,side,'mem',palette.mem,.84);
+  const cyt=buddingSurface(K,side,'cytoplasm','#e3e9c8',.56);
+  const sept=buddingSurface(K,side,'septum','#d38b46',.84,6,14);
+  const contents=K.part(side,'organelles');
+  const ribCount=sign<0?30:15;
+  for(let i=0;i<ribCount;i++){
+   const a=i*2.39996,r=.65+.16*((i*13%19)/19);
+   if(Math.abs(Math.sin(a))<.33)continue;
+   const x=(sign<0?1.88:1.05)*Math.cos(a)*r;
+   const y=(sign<0?2.02:1.23)*Math.sin(a)*r;
+   K.ribosome(contents,[x,y,.13*Math.sin(i*3.6)],.072,palette.rib,[i*.8,i*.4,0]);
+  }
+  return {sign,side,wall,mem,cyt,sept,contents};
+ });
+ const mother=surfaces[0].contents;
+ K.ellipsoid(mother,[-.32,-1.04,-.12],[.62,.70,.59],palette.vac,{segments:18});
+ mitochondrion(K,mother,[-1.13,.63,0],1.20);
+ mitochondrion(K,mother,[.29,1.26,-.08],.32);
+ // A small vacuolar compartment and a mitochondrion pass through the neck
+ // before spindle elongation. Their motion is schematic and reversible.
+ const vac=K.ellipsoid(axis,[0,0,0],[1,1,1],palette.vac,{segments:14});
+ vac.name='vacuole-transfer';
+ const inherited=K.part(axis,'mitochondrial-transfer');
+ mitochondrion(K,inherited,[0,0,0],0);
+ const scar=K.part(axis,'bud-scar',[seam,0,0]);
+ const scarMesh=new T.Mesh(new T.TorusGeometry(.53,.055,8,36),K.mat('#efc074'));
+ scarMesh.rotation.y=pi/2;scarMesh.scale.y=1;scar.add(scarMesh);scar.scale.z=.84;
+ // Two nuclear lobes are closed at their outer poles, joined around a
+ // common aperture at the centre, then sealed at the end of anaphase.
+ const halves=[-1,1].map(sign=>{
+  const outer=buddingSurface(K,axis,'nuclear-envelope',palette.nuc,.90,29,11);
+  const inner=buddingSurface(K,axis,'inner-nuclear-envelope','#c7b8e8',.90,29,11);
+  const dna=K.part(axis,'chromatin');
+  for(let i=0;i<2;i++)chromatin(K,dna,[0,0,0],.34,sign*(.6+i*1.72));
+  const pole=K.ellipsoid(axis,[0,0,0],[.085,.095,.088],'#e4a63c',{segments:12});
+  return {sign,outer,inner,dna,pole};
+ });
+ const fibers=Array.from({length:3},(_,i)=>{
+  const fiber=new T.Mesh(new T.CylinderGeometry(.016,.016,1,7),K.mat('#388151'));
+  fiber.rotation.z=pi/2;axis.add(fiber);return fiber;
+ });
  function update(t){
-  const grow=smooth(.08,.79,t),sep=smooth(.88,1,t),move=smooth(.43,.78,t),split=smooth(.74,.85,t),b=mix(.06,.82,grow);
-  baby.scale.setScalar(b);baby.position.set( .72+b*1.28+sep*.85,.47+grow*.20+sep*.1,0);baby.visible=t>.08;
-  neck.userData.active=t>.12&&t<.93;neck.visible=neck.userData.active;neck.scale.setScalar(mix(.35,1,grow)*(1-sep));septum.visible=t>.76&&t<.985;septum.scale.y=.48*smooth(.76,.87,t);septum.scale.z=.48*smooth(.76,.87,t);scar.visible=t>.94;
-  n1.position.set(-.96-move*.42,.32,.21);n2.position.set(mix(-.86,baby.position.x,move),mix(.32,baby.position.y+.13,move),.21);n2.scale.setScalar(mix(.60, .85,grow));n2.visible=t>.32;
-  n1.scale.set(mix(1, .80,move),mix(1,.86,move),mix(1,.87,move));
-  bridge.visible=t>.32&&t<.84;envelopes.forEach(g=>g.visible=!bridge.visible);const a=n1.position,c=n2.position;if(bridge.visible)stretch(a,c,.66*n1.scale.x,.66*n2.scale.x,split*.88);
-  poles[0].position.copy(a).add(new T.Vector3(-.42,.1,0));poles[1].position.copy(n2.visible?c:a).add(new T.Vector3(.42,.1,0));
-  for(let p of poles)p.visible=t>.28&&t<.88;
-  for(let i=0;i<fibers.length;i++){let f=fibers[i],a=poles[0].position.clone(),b=poles[1].position.clone();a.z+=(i-1.5)*.08;b.z+=(i-1.5)*.08;let v=b.clone().sub(a);f.position.copy(a).lerp(b,.5);f.scale.y=v.length();f.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());f.visible=t>.30&&t<.855}
+  t=clamp(t);
+  const b=smooth(.055,.74,t)**.78,neckOpen=smooth(.012,.055,t);
+  const close=smooth(.77,.895,t),gap=.68*smooth(.91,1,t);
+  const mouth=Math.min(.55,1.16*b);
+  const lumen=Math.min(.405,.81*b)*(1-close);
+  const width=2.59*b;
+  for(const {sign,side,wall,mem,cyt,sept,contents} of surfaces){
+   const left=sign<0;
+   side.position.x=left?0:gap;
+   side.visible=left||b>.0005;
+   if(!side.visible)continue;
+   const d=left?4.0:width,rad=left?2.22:1.43*b;
+   const fraction=left?1:Math.min(1,b*4);
+   // Cosine sampling puts more vertices near the poles and the narrow neck.
+   const contour=(edge,tip,radius,mouthRadius,ingress=0)=>u=>{
+    const angle=pi*u,q=(1-Math.cos(angle))*.5;
+    const x=mix(tip,edge,q);
+    const rounded=radius*Math.sin(angle);
+    const rim=mouthRadius*q**4;
+    const rr=Math.sqrt(rounded*rounded+rim*rim);
+    // At cytokinesis the membrane turns towards the septum from both sides.
+    const collar=ingress*smooth(.82,1,u);
+    return [x,mix(rr,mouthRadius+(rr-mouthRadius)*.18,collar)];
+   };
+   const tip=seam+sign*d;
+   const lip=seam+sign*((left?.12:0)*(1-neckOpen)+.128*close);
+   wall.shape(contour(seam,tip,rad,mouth));
+   mem.shape(contour(lip,tip-sign*.12*fraction,rad-.12*fraction,lumen,close));
+   cyt.shape(contour(lip+sign*(.055*(1-neckOpen)+.022*close)*fraction,
+     tip-sign*.20*fraction,rad-.20*fraction,lumen*.91,close));
+   sept.node.visible=close>.0001;
+   if(sept.node.visible)sept.shape(q=>[
+    seam+sign*(.128*close)*(1-q*q*q),mix(lumen,mouth,q)
+   ]);
+   contents.position.x=left?-1.20:seam+width*.5;
+   contents.scale.setScalar(left?1:b);
+  }
+  scar.position.x=seam;scar.visible=t>.89;
+  const v=smooth(.29,.465,t),m=smooth(.36,.532,t);
+  vac.position.set(mix(-.20,seam+width*.50+gap,v),mix(-.78,-.575-.26*smooth(.45,.73,t),v)*(1-.87*Math.sin(v*pi)),-.03);
+  const vr=.20+.117*smooth(.44,.75,t)-.117*Math.sin(pi*v);
+  vac.scale.set(vr*1.04,vr,vr*.84);
+  inherited.position.set(mix(-.12,seam+width*.60+gap,m),mix(.86,.60+.15*smooth(.48,.72,t),m)*(1-.88*Math.sin(m*pi)),.02);
+  inherited.rotation.z=mix(-.63,.32,m);
+  inherited.scale.setScalar(.54+.06*m-.20*Math.sin(pi*m));
+  const align=smooth(.25,.48,t),elongate=smooth(.47,.715,t);
+  const split=smooth(.70,.772,t),retract=smooth(.772,.815,t);
+  const shared=mix(-1.12,-.04,align);
+  const centerL=mix(shared,-.92,elongate),centerR=mix(shared,1.96,elongate)+gap;
+  const junction=mix(shared,seam,elongate);
+  const r=mix(.64,.53,elongate);
+  const tunnel=mix(r,.205,smooth(.48,.625,t))*(1-split);
+  const dup=smooth(.17,.39,t);
+  for(const {sign,outer,inner,dna,pole} of halves){
+   const left=sign<0,base=left?centerL:centerR;
+   const end=mix(junction,base-sign*r,retract);
+   const makeShell=thin=>u=>{
+    const radius=r-thin;
+    const tip=base+sign*radius;
+    const x=mix(tip,end+sign*thin*retract,.5-.5*Math.cos(pi*u));
+    const dx=(x-base)/radius;
+    const ellipse=radius*Math.sqrt(Math.max(0,1-dx*dx));
+    const join=tunnel*(1-thin/r);
+    // The lobe passing through the neck narrows inside the plasma membrane.
+    const constriction=.287+1.23*Math.abs(x-seam);
+    const union=mix(Math.max(ellipse,sign*dx<0?join:0),join,
+      smooth(.86,1,u)*(1-retract));
+    const R=Math.min(constriction*(1-thin/r),union);
+    return [x,R];
+   };
+   outer.shape(makeShell(0));inner.shape(makeShell(.05));
+   const crossing=1-.47*Math.exp(-((base-seam)**2)/.16);
+   dna.position.set(base+sign*.115*dup*(1-elongate),sign*.105*(1-elongate),.015);
+   dna.scale.setScalar(crossing*(left?1:dup)*mix(1,.92,elongate));
+   dna.visible=left||dup>.01;
+   pole.position.set(base+sign*(r-.024),0,0);
+   pole.visible=t>.27&&t<.79;
+  }
+  const a=halves[0].pole.position.x,c=halves[1].pole.position.x;
+  for(let i=0;i<fibers.length;i++){
+   const f=fibers[i];
+   f.visible=t>.29&&t<.739;
+   f.scale.y=c-a;f.position.set((a+c)/2,(i-1)*.042,.042);
+  }
  }
  update(0);return {group,update};
 }

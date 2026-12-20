@@ -3,6 +3,7 @@
 // requires no matrix work and skips meshes wholly on either side of the cut.
 const projections = new WeakMap();
 const colors = {
+  layer:['#724d9a','#ccafed'], bud:['#b07638','#f3da9d'], er:['#237ea4','#a4d4e0'],
   mem: ['#bc587e', '#f1abbf'], nuc: ['#8951ab', '#d7a9eb'],
   nucleolus: ['#70328e', '#9752b8'], chrom: ['#8651ad', '#ba87da'],
   pore: ['#7045a2', '#efe2fd'], rib: ['#653982', '#9769b4'],
@@ -32,7 +33,7 @@ function projectModel(T, model, normal) {
   const basis = new T.Matrix4().makeBasis(right, up, normal).transpose();
   const point = new T.Vector3(), instance = new T.Matrix4();
   const surfaces = [];
-  const plant=model.parts.some(p=>p.id==='wall');
+  const plant=model.parts.some(p=>p.id==='chl');
 
   function add(mesh, id, transform) {
     // Cytosol is represented by the pale fill inside the cell membrane.
@@ -187,7 +188,7 @@ export function drawSection(T, canvas, model, plane) {
 // The plane frame stays fixed in model coordinates as the viewer rotates.
 // For the bacterial model the frame spans the body, excluding appendages.
 export function guidePolygon(T,model,plane,type,camera,width,height){
- const d={plant:[5.05,3.675,2.325],animal:[5,3.44,2.18],bacteria:[3.33,1.73,1.73]}[type];
+ const d={arch:[3,2.32,1],yeast:[3.18,2.65,2.04],plant:[5.05,3.675,2.325],animal:[5,3.44,2.18],bacteria:[3.33,1.73,1.73]}[type];
  const n=plane.normal;
  const up=Math.abs(n.y)>.999?new T.Vector3(0,0,Math.sign(n.y)):new T.Vector3(0,1,0);
  const right=new T.Vector3().crossVectors(n,up).normalize();up.crossVectors(right,n);
