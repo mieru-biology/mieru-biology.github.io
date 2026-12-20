@@ -1,8 +1,11 @@
-import {cells,organs,plates} from './data.js?v=approved1'
+import {plates} from './data.js?v=approved1'
+import {cells,forCell} from './five-cells.js?v=atlas5a'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
 import {illustration,illustrations} from './cell-illustrations.js?v=approved1'
 const icons={
+ yeast:'<ellipse cx="9" cy="14" rx="7" ry="8" transform="rotate(22 9 14)"/><circle cx="9" cy="13" r="2.4"/><path d="M13 7a4.8 4.8 0 1 1 3 4"/>',
+ arch:'<path d="M3 8C6 2 18 2 21 9S18 21 10 20 0 13 3 8Z"/><path d="M6 11q3-5 6 1t6-1M7 15q3 3 5-2t5 2"/>',
  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2M12 17h.01"/>',
  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/>',
  click:'<path d="m8 8 12 5-5 2 4 4-2 2-4-4-2 5zM4 4l1.8 1.8M10 2v2M2 10h2M14 6l2-2M4 16l2-2"/>',
@@ -26,8 +29,12 @@ const all=(q,p=document)=>Array.from(p.querySelectorAll(q))
 const small=matchMedia('(max-width:780px)')
 all('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
 all('[data-pop]').forEach(b=>b.onclick=()=>$(b.dataset.pop).showModal())
+all('#more a[data-species]').forEach(a=>a.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ e.preventDefault();$('more').close();route(a.dataset.species)
+})
 all('dialog').forEach(d=>d.onclick=e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
-let type,id,pins,current,zoom=1,dx=0,dy=0,labels=true,drag=null,suppressClick=false,focus='',scale0=1
+let type,id,pins,current,organs,zoom=1,dx=0,dy=0,labels=true,drag=null,suppressClick=false,focus='',scale0=1
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n))
 const zoomSteps=[.75,1,1.25,1.5,1.75,2,2.5,3]
 const canvas=$('canvas'),body=document.body
@@ -71,14 +78,16 @@ function build(back=false){
  }
  const title=a==='para'?'見える原生生物':'見えるウイルス'
  // Keep bookmarks for additional species and specialist views.
- if(['arch','yeast'].includes(a) ||
-    (a==='plant' && b==='pd')){
+ if((['arch','yeast'].includes(a)&&b==='photos') || (a==='plant'&&b==='pd')){
   location.replace('cell-lab.html'+location.hash)
   return
  }
  const isPlate=Object.hasOwn(plates,a)
  const catalog=isPlate?{[a]:plates[a]}:cells
  type=Object.hasOwn(catalog,a)?a:'animal'
+ organs=forCell(type)
+ if(type==='arch')b=({mem:'archMem',dna:'archDNA',layer:'archLayer'})[b]||b
+ if(type==='yeast')b=({wall:'yeastWall',er:'yeastER',gol:'yeastGol'})[b]||b
  body.classList.toggle('plate',isPlate)
  $('scaleLink').hidden=!isPlate
  $('scaleLink').href='cell-size.html?v=rib3#'+type
@@ -88,19 +97,30 @@ function build(back=false){
   if(['om','peri','bactEnvelope'].includes(b)){c=b;b='pg'}
   if(b==='plasmid'){b='dna';c='extra'}
  }
- if(b==='nucleolus'){
+ if(b==='nucleolus'&&catalog[type].pins.some(([k])=>k==='nuc')){
   b='nuc'
   c='core'
   history.replaceState(history.state,'','#'+type+'/nuc/core')
  }
  const cell=catalog[type]
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null
- const motionNames={animal:'動物細胞',plant:'植物細胞',bacteria:'細菌細胞'}
- const motionName=motionNames[type]
+ const motionName=cells[type]?.name
+ const extras=$('cellExtras')
+ if(extras){
+  const additional=type==='yeast'||type==='arch'
+  extras.hidden=!additional
+  if(additional){
+   const yeast=type==='yeast'
+   $('feature').href=yeast?'yeast-budding/':'membrane-lipids/'+(id==='archMem'?'#bonds':'')
+   $('feature').textContent=yeast?'酵母の出芽と核分裂を3Dで見る':'細菌とアーキアの膜脂質を構造式で比べる'
+   $('microPhoto').href='cell-lab.html#'+type+'/photos'
+   $('studyView').href='cell-lab.html?study=1#'+type
+  }
+ }
  const motionCallout=$('motionCallout'),motionLink=$('cellMotionLink'),motionLabel=$('cellMotionLabel'),motionRelated=$('cellMotionRelated')
  if(motionCallout)motionCallout.hidden=!!id||isPlate||!motionName
  if(motionLink&&motionName)motionLink.href='cell-3d/#'+type
- if(motionLabel&&motionName)motionLabel.textContent=motionName+'を3Dで観察する'
+ if(motionLabel&&motionName)motionLabel.textContent=(type==='arch'?'アーキア':motionName)+'を3Dで観察する'
  if(motionRelated)motionRelated.href='cell-3d/#'+(motionName?type:'animal')
  let item=organs[id]
  if(isPlate&&id){
@@ -120,9 +140,9 @@ function build(back=false){
   const en=type==='para'?'Protist Atlas':'Virus Atlas'
   $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>'+title+'</h1><span class="en" lang="en">'+en+'</span></div><div class="subject">'+home+icon(type)+cell.name+'</div></div>'
  }else{
- $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-pressed="'+(type===key)+'">'+icon(key)+el.name+'</button>').join('')+'</div></div>'
+ $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-label="'+el.tab+'" aria-pressed="'+(type===key)+'">'+icon(key)+'<span>'+el.tab.replace(/（.*）/,'<span class="qualifier">$&</span>')+'</span></button>').join('')+'</div></div>'
  }
- all('[data-cell]').forEach(b=>b.onclick=()=>{if(type!==b.dataset.cell){const next=b.dataset.cell,byKey=b.matches(':focus-visible');route(next);if(byKey)document.querySelector('[data-cell="'+next+'"]').focus()}})
+ all('.tabs [data-cell]').forEach(b=>b.onclick=()=>{if(type!==b.dataset.cell){const next=b.dataset.cell,byKey=b.matches(':focus-visible');route(next);if(byKey)document.querySelector('[data-cell="'+next+'"]').focus()}})
  }else{
  $('heading').innerHTML='<div class="hero"><div class="way"><button id="back">'+icon('grid')+'細胞全体に戻る</button><span> /　'+cell.name+'</span></div><div class="title-line"><h1>'+item.name+'</h1><span class="en" lang="en">'+item.en+'</span></div><label class="drawer"><select aria-label="観察する構造を切り替える"><option value="">他の構造を見る</option>'+cell.pins.filter(([k])=>k!==id).map(([k])=>'<option value="'+k+'">'+organs[k].name+'</option>').join('')+'</select>'+icon('down')+'</label><p class="intro">'+item.intro+'</p></div>'
  if(isPlate)$('back').lastChild.textContent='全体に戻る'
@@ -136,13 +156,14 @@ function build(back=false){
  document.title=(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
- $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?drawing(type,id):illustration(type)
+ $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?(item.draw?item.draw():drawing(type,id)):(cell.draw?cell.draw():illustration(type))
  $('canvas').setAttribute('aria-label',(item||cell).name+'の模式図')
  $('reading').hidden=!id
  $('note').innerHTML=icon('info')+(id?'学習用の模式図です。色や大きさの比率は実際とは異なります。':cell.note+' 図は模式図で、各構造の縮尺は統一していません。')
+ const shortName={archLayer:'S層',archMem:'細胞膜',archDNA:'核様体',bud:'芽・出芽痕'}
  const data=item?item.parts.map(([k,label,x,y,desc])=>[k,x,y,label,desc]):cell.pins
  pins=data.map(([key,x,y,label,desc],i)=>{
-  let [px,py]=isPlate?position(id||type,x,y):point(id,x,y)
+  let [px,py]=isPlate?position(id||type,x,y):item?.draw?[x,y]:point(id,x,y)
   let right=i>=Math.ceil(data.length/2)
   if(isPlate)right=px>400
   if(!id&&type==='phage')right=['genome','portal','longFiber','spike'].includes(key)
@@ -152,8 +173,8 @@ function build(back=false){
   if(id==='cent')right=i===2
   if(id==='mem')right=i>=2
   if(id==='lys')right=i===2
-  const color=!isPlate&&!id?illustrations[type].colors?.[key]||organs[key].color:(item||organs[key]).color
-  return {key,x:px,y:py,label:label||organs[key].name,desc,right,color}
+  const color=!isPlate&&!id?(cell.colors||illustrations[type].colors)?.[key]||organs[key].color:(item||organs[key]).color
+  return {key,x:px,y:py,label:label||shortName[key]||organs[key].name,desc,right,color}
  })
  if(id){
   let order={cent:['mt','centriole','material']}
@@ -171,7 +192,7 @@ function build(back=false){
  })
  for(let right of [false,true]){
   let list=pins.filter(p=>p.right===right)
-  if(isPlate||!id)list.sort((a,b)=>a.y-b.y)
+  if(isPlate||!id||organs[id]?.draw)list.sort((a,b)=>a.y-b.y)
   list.forEach((p,i)=>{p.index=i;p.count=list.length})
  }
  toggleLabels()

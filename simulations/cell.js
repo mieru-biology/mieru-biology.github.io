@@ -80,19 +80,24 @@ function controlBar(container,detail){
  const a=document.createElement('a');a.className='raw-link';a.href=aiImage(detail?aiDetailId(selected,type):type);a.download=(detail?selected:type)+(NEW_CELL_ART.has(detail?aiDetailId(selected,type):type)?'.svg':'.webp');a.textContent='原画を保存';container.append(a);
 }
 function render(){
+ // Preserve the separate teaching controls and original artwork on demand.
+ if(['arch','yeast'].includes(type)&&mode!==4&&new URLSearchParams(location.search).get('study')!=='1'){
+   location.replace('cell.html?v=atlas5a'+location.hash)
+   return
+ }
  if(!['arch','yeast'].includes(type)&&!(type==='plant'&&selected==='pd')){
-   location.replace('cell.html?v=atlas4#'+type+(mode===1?'/'+selected:''))
+   location.replace('cell.html?v=atlas5a#'+type+(mode===1?'/'+selected:''))
    return
  }
  const title=type==='plant'?'原形質連絡':TYPES[type].label
  document.title=title+'｜細胞図鑑｜見える生物学'
  $('specimen').textContent=title
- $('main-atlas').href='cell.html?v=atlas4'+(type==='plant'?'#plant':'')
+ $('main-atlas').href='cell.html?v=atlas5a#'+type
  $('level').closest('.row').hidden=mode===4
  if(mode===4){
    extensionPhoto(EXT_MICROSCOPY[type])
    const link=document.createElement('a')
-   link.href='#'+type
+   link.href='cell.html?v=atlas5a#'+type
    link.textContent='観察図に戻る'
    work.prepend(link)
    return

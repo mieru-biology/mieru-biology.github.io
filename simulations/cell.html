@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f8f6">
-<meta name="description" content="高校生物の細胞図鑑。動物細胞・植物細胞・原核細胞（細菌）を切り替え、核・ミトコンドリア・葉緑体などを拡大して、内部のつくりとはたらきを観察できます。">
+<meta name="description" content="高校生物の細胞図鑑。動物・酵母・植物・細菌・アーキア（古細菌）を切り替え、核・ミトコンドリア・葉緑体などを拡大して、内部のつくりとはたらきを観察できます。">
 <title>細胞図鑑｜見える生物学</title>
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell.html">
 <meta property="og:site_name" content="見える生物学">
@@ -12,13 +12,13 @@
 <meta property="og:title" content="細胞図鑑｜見える生物学">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell.html">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="動物細胞・植物細胞・細菌の内部構造を拡大して観察できる細胞図鑑。">
+<meta property="og:description" content="動物・酵母・植物・細菌・アーキア（古細菌）の内部構造を拡大して観察できる細胞図鑑。">
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="../illustrations/headings.css">
 <link rel="icon" type="image/svg+xml" href="./cell-atlas/mark.svg">
-<link rel="stylesheet" href="./cell-atlas/style.css?v=approved1">
-<script type="module" src="./cell-atlas/main.js?v=cell3d1"></script>
+<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas5a">
+<script type="module" src="./cell-atlas/main.js?v=atlas5a"></script>
 <style>.plate:not(.nolabel) #leaders{display:block}</style></head>
 <body>
 <header><div class="wrap top">
@@ -29,7 +29,7 @@
  <div id="heading"></div>
  <aside id="motionCallout" class="cell-motion-callout" hidden>
   <p class="cell-motion-callout__copy"><strong>立体で細胞を観察してみよう</strong><span>指で回したり、外側を開いたりして、内部のつながりを確かめられます。</span></p>
-  <a id="cellMotionLink" class="cell-motion-callout__link" href="cell-3d/#animal"><span class="cell-motion-callout__play" aria-hidden="true">3D</span><span id="cellMotionLabel">動物細胞を3Dで観察する</span></a>
+  <a id="cellMotionLink" class="cell-motion-callout__link" href="cell-3d/#animal"><span class="cell-motion-callout__play" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7ZM3 7l9 5 9-5M12 12v10"/></svg></span><span id="cellMotionLabel">動物細胞を3Dで観察する</span></a>
  </aside>
  <section class="board" id="board" aria-label="観察画面">
   <div class="bar">
@@ -59,7 +59,17 @@
   </div>
   <div id="reading" aria-live="polite" aria-atomic="true" hidden></div>
  </section>
- <a id="scaleLink" hidden>← 大きさの比較に戻る</a><p id="note"></p><div id="other" style="display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 4px 24px;font-size:.9rem;color:#14644e"><strong>ほかの生物の観察</strong><a href="cell-lab.html?v=atlas4#arch">古細菌</a><a href="cell-lab.html?v=atlas4#yeast">酵母</a><a href="cell-3d/#arch">古細菌・酵母の3D細胞</a><a href="membrane-lipids/">膜脂質の比較</a><a href="yeast-budding/">酵母の出芽・核分裂</a><a href="protists.html?v=split1">原生生物7種類</a></div>
+ <a id="scaleLink" hidden>← 大きさの比較に戻る</a><p id="note"></p><div id="cellExtras" hidden>
+   <a id="feature" href="membrane-lipids/">膜脂質の分子構造</a>
+   <a id="microPhoto" href="cell-lab.html#arch/photos">顕微鏡写真</a>
+   <a id="studyView" href="cell-lab.html?study=1#arch">段階的提示・詳しい解説</a>
+ </div>
+ <div id="other"><strong>関連教材</strong>
+   <a href="cell-3d/?view=pair#arch">2種類の細胞を比べる</a>
+   <a href="membrane-lipids/">膜脂質の比較</a>
+   <a href="yeast-budding/">酵母の出芽と核分裂</a>
+   <a href="protists.html?v=split1">原生生物7種類</a>
+ </div>
  <div id="external" hidden>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/ja-JP/lab/plant-cell-3d">3Dで観察する ― Astra AI（外部サイト）</a>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/terms-conditions">外部サービスの利用規約</a>
@@ -70,9 +80,11 @@
  <h2 id="moreTitle">関連教材</h2>
  <h3>ほかの教材を開く</h3>
  <div class="choices">
-  <a id="cellMotionRelated" href="cell-3d/#animal">見える3D細胞（動物・植物・細菌・古細菌・酵母）</a>
-  <a href="cell-lab.html#arch">古細菌（アーキア）</a>
-  <a href="cell-lab.html#yeast">酵母</a>
+  <a id="cellMotionRelated" href="cell-3d/#animal">見える3D細胞（動物・酵母・植物・細菌・アーキア）</a>
+  <a data-species="yeast" href="#yeast">酵母</a>
+  <a data-species="arch" href="#arch">アーキア（古細菌）</a>
+  <a href="yeast-budding/">酵母の出芽と核分裂</a>
+  <a href="membrane-lipids/">膜脂質の分子構造</a>
   <a href="protists.html?v=split1">見える原生生物</a>
   <a href="viruses.html">見えるウイルス</a>
  </div>
@@ -81,7 +93,7 @@
 <dialog id="guide" aria-labelledby="guideTitle">
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="guideTitle">使い方</h2>
- <h3>細胞を選ぶ</h3><p>「動物細胞」「植物細胞」「原核細胞（細菌）」を切り替えて、形や共通する構造を見比べてみましょう。</p>
+ <h3>細胞を選ぶ</h3><p>「動物」「酵母」「植物」「細菌」「アーキア（古細菌）」を切り替えて、形や共通する構造を見比べてみましょう。</p>
  <h3>図から内部を観察する</h3><p>調べたい構造の絵や名称を選びます。スマートフォンでは図の番号もタップできます。拡大図では内部の部位を選ぶと、下の解説が変わります。「細胞全体に戻る」で元の細胞に戻れます。</p>
  <h3>拡大して見る</h3><p>＋と−で倍率を変え、拡大中は図をドラッグして移動します。倍率の右端のボタンで位置と倍率を元に戻せます。全画面は同じボタンか Esc キーで終了します。</p>
  <h3>名前を思い出す</h3><p>「ラベル表示」をオフにし、構造の名前を思い出してからオンにして確かめてみましょう。キーボードでは Tab キーで名称を選び、Enter キーで開けます。</p>
@@ -92,6 +104,14 @@
  <p>高校「生物基礎」「生物」で扱う内容を中心に、形とはたらきの関係がわかるよう、細胞の断面や膜の構造を模式化しました。色は識別のために付けています。構造の数・大きさ・配置は、実際の細胞や各図の間で異なります。</p>
  <h3>高校生物の学習範囲</h3>
  <a href="https://service.zkai.co.jp/ad/mihonK122019/QBT5A1Z1J1.pdf" target="_blank" rel="noopener noreferrer">Ｚ会　高校コース「生物」要点学習（PDF）</a>
+ <h3>酵母とアーキア</h3>
+ <div class="refs">
+  <a href="https://www.ncbi.nlm.nih.gov/books/NBK1941/" target="_blank" rel="noopener noreferrer">酵母の構造と細胞壁</a>
+  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2788027/" target="_blank" rel="noopener noreferrer">酵母のゴルジ体</a>
+  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3512134/" target="_blank" rel="noopener noreferrer">出芽酵母の細胞分裂</a>
+  <a href="https://doi.org/10.1016/j.celrep.2021.110052" target="_blank" rel="noopener noreferrer">アーキアのS層</a>
+  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12186497/" target="_blank" rel="noopener noreferrer">好塩性アーキアのゲノムと分裂</a>
+ </div>
  <h3>原核細胞の構造</h3><a href="https://www.ncbi.nlm.nih.gov/books/NBK8477/" target="_blank" rel="noopener noreferrer">Medical Microbiology, Ch. 2 — Structure</a>
  <h3>Cooper, The Cell, 2nd ed.</h3>
  <div class="refs"><a href="https://www.ncbi.nlm.nih.gov/books/NBK9841/" target="_blank" rel="noopener noreferrer">真核細胞と細胞小器官</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9915/" target="_blank" rel="noopener noreferrer">核の内部構造</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9896/" target="_blank" rel="noopener noreferrer">ミトコンドリア</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/" target="_blank" rel="noopener noreferrer">小胞体</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9838/" target="_blank" rel="noopener noreferrer">ゴルジ体</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9898/" target="_blank" rel="noopener noreferrer">細胞膜</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9932/" target="_blank" rel="noopener noreferrer">微小管と中心体</a></div>

@@ -253,3 +253,28 @@ dialog form{position:absolute;right:19px;top:20px}
  .cell-motion-callout{gap:11px;margin-bottom:15px;padding:13px 14px}
  .cell-motion-callout__link{width:100%;padding-inline:10px}
 }
+
+/* The two names of Archaea stay in one tab even on narrow phones. */
+[data-lesson="cell"] .tabs{flex:0 1 auto;max-width:100%;margin:0;align-items:stretch}
+[data-lesson="cell"] .tabs button{min-width:0;padding-inline:clamp(10px,1.28vw,21px);gap:7px;letter-spacing:0}
+[data-lesson="cell"] .tabs .qualifier{font-size:.9em}
+#cellExtras:not([hidden]),#other{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 22px;margin:0 4px 20px;font-size:.9rem;color:#14644e}
+#cellExtras:not([hidden]){padding:12px 16px;margin:0 0 18px;border:1px solid #d5e5db;border-radius:14px;background:#eaf4ed}
+#cellExtras a:first-child{font-weight:650}
+#cellExtras a,#other a{text-underline-offset:3px}
+@media(max-width:1120px){
+ [data-lesson="cell"] .hero{flex-wrap:wrap}
+ [data-lesson="cell"] .tabs{flex:1 1 100%;max-width:none}
+ [data-lesson="cell"] .tabs button{flex:1 1 0;padding-inline:0}
+ [data-lesson="cell"] .tabs button:last-child{flex-grow:2.1}
+}
+@media(max-width:680px){
+ [data-lesson="cell"] .tabs .icon{display:none}
+ [data-lesson="cell"] .tabs button{font-size:clamp(14px,3.8vw,16px);min-height:44px}
+ [data-lesson="cell"] .tabs button:last-child{flex-grow:2.42}
+}
+@media(max-width:510px){
+ [data-lesson="cell"] .tabs button:last-child{flex-grow:1.58;line-height:1.22}
+ [data-lesson="cell"] .tabs .qualifier{display:block;font-size:.82em;margin-top:1px}
+ #cellExtras:not([hidden]){font-size:.84rem;gap:10px 15px}
+}

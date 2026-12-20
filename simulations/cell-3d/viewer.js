@@ -6,7 +6,7 @@ import {guidePolygon,scaledSection,drawSection} from './section.js?v=atlas30';
 
 const $=id=>document.getElementById(id), all=selector=>Array.from(document.querySelectorAll(selector));
 import {comparisonFor,defaultPair} from './comparison.js?v=atlas30';
-const names={animal:'動物細胞',plant:'植物細胞',bacteria:'細菌細胞',arch:'古細菌',yeast:'酵母'};
+const names={animal:'動物細胞',yeast:'酵母',plant:'植物細胞',bacteria:'細菌細胞',arch:'アーキア（古細菌）'};
 const primary=['animal','plant','bacteria'];
 const supplement=t=>t==='arch'||t==='yeast';
 const flatDetails={
@@ -96,7 +96,7 @@ function init(){
   figureObserver?.disconnect();figureObserver=new ResizeObserver(fitDiagram);
   figureObserver.observe(main);fitDiagram();
  });
- const atlasUrl=k=>supplement(k)?'../cell-lab.html#'+k:'../cell.html#'+k;
+ const atlasUrl=k=>'../cell.html?v=atlas5a#'+k;
  const compareKeys=category=>category==='pair'?pair:primary;
  const taskMemory={};
  let routes,details={},processes=[],buildDetail,createMotion,loadToken=0;

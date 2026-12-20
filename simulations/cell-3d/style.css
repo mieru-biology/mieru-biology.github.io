@@ -138,3 +138,14 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
 #steps button{white-space:normal;text-align:left}
 @media(max-width:640px){.pair-pick select{font-size:14px}#threeCells .story{margin-top:10px}#collection button,#comparisons button{min-height:39px}}
 @media(min-width:641px) and (max-width:840px){.heading{display:block}.heading nav{margin-top:10px;justify-content:flex-start}}
+
+.heading nav button[data-cell=arch]{gap:0}
+.heading nav button[data-cell=arch] svg{margin-right:6px}
+.heading nav button[data-cell=arch] span{font-size:.88em}
+@media(max-width:1090px){.heading{display:block}.heading nav{justify-content:flex-start;margin-top:10px}}
+@media(max-width:900px){
+ .heading nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:4px;align-items:stretch}
+ .heading nav button{font-size:clamp(11px,3vw,14px);min-width:0;padding:5px 0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+ .heading nav button[data-cell=arch] svg{display:none}
+}
+@media(max-width:360px){.heading nav button svg{display:none}.heading nav button{min-height:44px}}

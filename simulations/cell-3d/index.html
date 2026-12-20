@@ -13,9 +13,9 @@
  <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
  <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
  <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
- <link rel="stylesheet" href="style.css?v=atlas30">
+ <link rel="stylesheet" href="style.css?v=atlas31">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas30"></script>
+ <script type="module" src="viewer.js?v=atlas31"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -23,10 +23,10 @@
  <div class="heading"><h1>見える<span>3D</span>細胞</h1>
  <nav role="tablist" aria-label="細胞の種類">
   <button role="tab" aria-controls="explorer" data-cell="animal" aria-pressed="true"><svg viewBox="0 0 32 28"><path d="M3 14C3 7 12 2 19 3C30 4 33 17 24 23C14 29 2 23 3 14Z"/><circle cx="13" cy="13" r="5"/><path d="m21 9 3 2m-5 8 3-2"/></svg>動物細胞</button>
+  <button role="tab" aria-controls="explorer" data-cell="yeast" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="12" cy="16" rx="9" ry="10"/><ellipse cx="24" cy="8" rx="5.5" ry="6"/><circle cx="12" cy="13" r="3"/></svg>酵母</button>
   <button role="tab" aria-controls="explorer" data-cell="plant"><svg viewBox="0 0 32 28"><rect x="3" y="3" width="26" height="22" rx="5"/><rect x="12" y="7" width="13" height="13" rx="4"/><path d="M7 8v4m0 5v2"/></svg>植物細胞</button>
   <button role="tab" aria-controls="explorer" data-cell="bacteria"><svg viewBox="0 0 32 28"><rect x="2" y="8" width="21" height="12" rx="6" transform="rotate(-27 13 14)"/><path d="M21 7c9-4 3 10 10 4M8 15l2-3 4 3 2-4"/></svg>細菌細胞</button>
-  <button role="tab" aria-controls="explorer" data-cell="arch" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="16" cy="14" rx="13" ry="9"/><path d="m5 10 4 2m3-5 2 3m6-3 1 3m6 1-3 3M7 19l4-2m9 4 3-3m-10-4 5 2"/></svg>古細菌</button>
-  <button role="tab" aria-controls="explorer" data-cell="yeast" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="12" cy="16" rx="9" ry="10"/><ellipse cx="24" cy="8" rx="5.5" ry="6"/><circle cx="12" cy="13" r="3"/></svg>酵母</button>
+  <button role="tab" aria-controls="explorer" data-cell="arch" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="16" cy="14" rx="13" ry="9"/><path d="m5 10 4 2m3-5 2 3m6-3 1 3m6 1-3 3M7 19l4-2m9 4 3-3m-10-4 5 2"/></svg>アーキア<span>（古細菌）</span></button>
  </nav></div>
  <section id="explorer" role="tabpanel" aria-label="立体模型を観察する">
   <div id="tools" role="group" aria-label="観察方法">
@@ -180,7 +180,7 @@
 </main>
 <script>
  const fallback=document.getElementById('fallback');
- document.getElementById('fallbackLink').href=(['#arch','#yeast'].includes(location.hash)?'../cell-lab.html':'../cell.html')+location.hash;
+ document.getElementById('fallbackLink').href='../cell.html?v=atlas5a'+location.hash;
  setTimeout(()=>{if(!fallback.parentElement.hidden){
    fallback.hidden=false;
    fallback.previousElementSibling.previousElementSibling.textContent='読み込みに時間がかかっています。';

@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const primaryURL=process.env.ATLAS_URL||'http://127.0.0.1:8765/after/simulations/cell.html';
-const url=new URL('cell-lab.html',primaryURL).href;
+const url=new URL('cell-lab.html?study=1',primaryURL).href;
 const prefix=process.env.ATLAS_URL?'public-':'review-';
 (async()=>{
 fs.mkdirSync('screenshots',{recursive:true});const browser=await chromium.launch({headless:true}),p=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[];
@@ -19,6 +19,11 @@ for(const type of ['animal','plant','bacteria']){
  await p.locator('[data-cell="'+type+'"][aria-pressed=true]').waitFor()
  assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)
  assert.equal(await p.locator('.atlas-whole').count(),0)
+}
+for (const type of ['arch','yeast']){
+ await p.goto(new URL('cell-lab.html?v=atlas4#'+type,primaryURL).href)
+ await p.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
+ assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)
 }
 await p.goto(url+'#yeast');await ready(p);await noOld();
 await p.locator('#legend-nuc').hover();assert.ok(await p.locator('[data-part="nuc"].atlas-pin').evaluate(e=>e.classList.contains('linked-preview')))
