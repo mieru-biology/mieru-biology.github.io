@@ -87,6 +87,7 @@ async function run(){
     assert.equal(await page.locator('#stage canvas').count(),2)
     await page.getByRole('button',{name:'T4ファージ',exact:true}).click()
     assert.match(page.url(),/#t4$/)
+    assert.equal(await page.locator('#cycleLink').getAttribute('href'),'../t4-cycle/')
     assert.match(await page.locator('#parts').innerText(),/長尾繊維/)
     assert.equal(await page.locator('#phageLinks a').last().getAttribute('href'),'../t4-3d/')
     for(const focus of ['head','tail','under','all']){
@@ -117,6 +118,7 @@ async function run(){
     for(const [key,parts] of [['flu',['whole','section','core','ha','na']],['adeno',['whole','section','capsid','hexon','penton','core']]]){
      await page.locator('[data-type="'+key+'"]').click()
      assert.ok(page.url().endsWith('#'+key+'-precise'))
+     assert.equal(await page.locator('#cycleLink').getAttribute('href'),'../t4-cycle/#'+key)
      assert.ok(await page.locator('#fineWait').isHidden())
      assert.ok(await page.locator('#fineCanvas').isVisible())
      for(const id of parts){
@@ -199,6 +201,24 @@ async function run(){
    }
    if(path.endsWith('t4-cycle/index.html')){
     await page.locator('#chapters button').first().waitFor()
+    assert.equal(await page.locator('#chapters button').count(),7)
+    for(const [key,scene] of [['flu','膜融合'],['adeno','小胞からの脱出']]){
+     await page.locator('.films a[href="#'+key+'"]').click()
+     await page.locator('h1[data-film="'+key+'"]').waitFor()
+     assert.equal(await page.locator('#film').getAttribute('src'),key+'.mp4')
+     assert.equal(await page.locator('#film').getAttribute('poster'),key+'.jpg')
+     assert.equal(await page.locator('#file').getAttribute('href'),key+'.mp4')
+     assert.equal(await page.locator('#back').getAttribute('href'),'../virus-structure/#'+key)
+     assert.deepEqual(await page.locator('#chapters button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.at))),[0,4,10,17,24,31,40,49,56])
+     assert.ok((await page.locator('#chapters [data-at="17"]').innerText()).includes(scene))
+     assert.equal(await page.locator('[data-notes]:visible').getAttribute('data-notes'),key)
+     await page.setViewportSize({width:320,height:760})
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),key+' movie mobile overflow')
+     await page.setViewportSize({width:1280,height:850})
+    }
+    await page.locator('.films a[href="#t4"]').click()
+    await page.locator('h1[data-film="t4"]').waitFor()
+    assert.equal(await page.locator('#film').getAttribute('src'),'cycle.mp4')
     assert.equal(await page.locator('#chapters button').count(),7)
    }
   }

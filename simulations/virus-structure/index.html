@@ -12,9 +12,25 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ウイルスの3D比較 — T4ファージ・インフルエンザ・アデノウイルス">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="canonical" href="https://mieru-biology.github.io/simulations/virus-structure/"><link rel="stylesheet" href="style.css?v=t4a"><link rel="stylesheet" href="../../illustrations/headings.css"><link rel="stylesheet" href="precise.css"></head><body>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="canonical" href="https://mieru-biology.github.io/simulations/virus-structure/"><link rel="stylesheet" href="style.css?v=t4a"><link rel="stylesheet" href="../../illustrations/headings.css"><link rel="stylesheet" href="precise.css">
+<style>
+.atlas-title{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#cycleLink{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 13px;border:1px solid #bfd6ca;border-radius:10px;background:var(--soft);font-size:14px;font-weight:650;text-decoration:none}
+#cycleLink:hover{background:#daecdf;text-decoration:underline}
+#cycleLink small{font-size:12px;font-variant-numeric:tabular-nums}
+@media(max-width:490px){
+ #cycleLink{gap:4px;padding:6px 9px;font-size:12px}
+ #cycleLink small{display:none}
+}
+@media(max-width:388px){
+ .atlas-title h1{font-size:clamp(20px,6vw,23px)}
+ #cycleLink .cycle-subject{display:none}
+}
+</style></head><body>
 <header><nav><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" alt="">見える生物学</a><a href="../../#library">← 教材一覧へ</a></nav></header>
-<main><h1>見えるウイルス</h1><div class="navRow"><div class="tabs" role="group" aria-label="観察するウイルス"><button data-type="t4">T4ファージ</button><button data-type="flu">インフルエンザウイルス</button><button data-type="adeno">アデノウイルス</button></div>
+<main><div class="atlas-title"><h1>見えるウイルス</h1>
+<a id="cycleLink" href="../t4-cycle/#flu"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2 18 10 4 18Z"/></svg><span>感染<span class="cycle-subject">・増殖の</span>動画</span><small id="cycleLength">60秒</small></a></div>
+<div class="navRow"><div class="tabs" role="group" aria-label="観察するウイルス"><button data-type="t4">T4ファージ</button><button data-type="flu">インフルエンザウイルス</button><button data-type="adeno">アデノウイルス</button></div>
 <div id="phageLinks" aria-label="モデルの種類"><div class="t4-links"><a id="schematic" href="#flu">3D模式図</a><a id="precision" href="#flu-precise">精密3D</a></div></div></div>
 <section id="precise" hidden aria-label="精密3D">
  <div class="fine-pane" id="finePane">
@@ -47,7 +63,7 @@
 <div class="tools"><span id="dimension" class="muted"></span><div class="actions"><button id="out" aria-label="縮小">−</button><button id="in" aria-label="拡大">＋</button><button id="reset">視点を戻す</button></div></div></section>
 <aside><div class="box"><h2>表示</h2><label>断面を表示<input id="cut" type="checkbox" checked></label><label>透過表示<input id="transparent" type="checkbox"></label><label>名称を表示<input id="labels" type="checkbox" checked></label></div>
 <div class="box"><h2>各構造の働き</h2><ul class="parts" id="parts"></ul></div></aside></div>
-<div id="phageMore" class="status" hidden><a id="scaleLink" href="../cell-size.html#phage">← 見える細胞の大きさ</a><strong>長尾繊維は何本ある？</strong><p>「下から」を選び、基盤の周りに伸びる長尾繊維を数えてみましょう。手前と奥で重なっていた繊維が見分けられます。</p><a href="../t4-cycle/">T4ファージの感染と増殖を見る（50秒） →</a></div>
+<div id="phageMore" class="status" hidden><a id="scaleLink" href="../cell-size.html#phage">← 見える細胞の大きさ</a><strong>長尾繊維は何本ある？</strong><p>「下から」を選び、基盤の周りに伸びる長尾繊維を数えてみましょう。手前と奥で重なっていた繊維が見分けられます。</p></div>
 <div class="status" id="otherViruses"><strong>エンベロープによる違いを観察する</strong><p>脂質二重層をもつウイルスと、カプシドが外側に露出するウイルスでは、消毒剤に対する性質も異なります。</p><a href="../virus-disinfection/">見えるウイルス消毒 →</a></div>
 <details id="simpleNotes"><summary>3D模式図について・参考資料</summary><p>T4ファージは、細菌に感染するウイルス（バクテリオファージ）の一種です。伸びた正二十面体の頭部と収縮前の尾鞘を示し、長尾繊維は6本を見分けやすい姿勢にしています。断面ではカプシドと尾鞘の手前の一部を外します。タンパク質の形や個数、DNAの巻き方は簡略化しており、精密な構造は<a href="../t4-3d/">精密3D</a>で観察できます。</p><p>代表的な球状のA型インフルエンザウイルスとヒトアデノウイルスを模式化しています。色、タンパク質の数や大きさ、核酸の折れ方などは観察用に調整しています。アデノウイルスは正二十面体の頂点12か所にファイバーを配置しています。</p><ul><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9958956/">T4ファージの頭部とDNA</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3940491/">尾管と尾鞘の構造</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4791028/">基盤と長尾繊維・短尾繊維</a></li><li><a href="https://wwwn.cdc.gov/PHIL/Details.aspx?pid=23228">CDC — Influenza virus cross section</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3139803/">Molecular evolution of human species D adenoviruses</a></li></ul></details><section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>インフルエンザA型ウイルスは脂質性のエンベロープをもち、ゲノムはRNAです。アデノウイルスにはエンベロープがなく、DNAがカプシドに包まれています。T4ファージも含めて、3種類を立体図で比較します。T4ファージは細菌に感染するDNAウイルスです。</p><p class="mieru-question"><strong>観察・考察：</strong>エンベロープの有無によって、外側の層の構造にはどのような違いがあるか。</p><h3>関連教材</h3><ul><li><a href="#flu-precise">インフルエンザウイルスの精密3D</a></li><li><a href="#adeno-precise">アデノウイルスの精密3D</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../t4-3d/">T4ファージの立体構造</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
 </main>
@@ -86,6 +102,9 @@ function show(){
  if(k===type&&detail===fine)return;
  type=k;fine=detail;
  const phage=k==='t4',d=data[k];
+ $('cycleLink').setAttribute('href','../t4-cycle/'+(phage?'':'#'+k));
+ $('cycleLength').textContent=phage?'50秒':'60秒';
+ $('cycleLink').setAttribute('aria-label',species+'の感染・増殖の動画（'+$('cycleLength').textContent+'）');
  document.body.classList.toggle('t4',phage);
  $('diagram').hidden=$('simpleNotes').hidden=fine;
  $('precise').hidden=!fine;

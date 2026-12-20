@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f8f5">
-<title>T4ファージの感染・増殖・溶菌サイクル｜動画教材｜見える生物学</title>
+<title>ウイルスの感染と増殖｜T4ファージ・インフルエンザウイルス・アデノウイルス｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="T4ファージが大腸菌に吸着し、DNAを注入してから、菌体が破れて新しいファージが放出されるまでを50秒の動画で観察します。">
-<meta property="og:title" content="T4ファージの感染・増殖・溶菌サイクル｜動画教材｜見える生物学">
-<meta property="og:description" content="T4ファージが大腸菌に吸着し、DNAを注入してから、菌体が破れて新しいファージが放出されるまでを50秒の動画で観察します。">
+<meta name="description" content="T4ファージ、インフルエンザウイルス、アデノウイルスの感染と増殖を、場面ごとに再生できる3本の動画で観察します。細胞への入り方と新しい粒子の放出の違いを見比べましょう。">
+<meta property="og:title" content="ウイルスの感染と増殖｜T4ファージ・インフルエンザウイルス・アデノウイルス｜見える生物学">
+<meta property="og:description" content="T4ファージ、インフルエンザウイルス、アデノウイルスの感染と増殖を、場面ごとに再生できる3本の動画で観察します。細胞への入り方と新しい粒子の放出の違いを見比べましょう。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -29,20 +29,30 @@
 .wrap{width:min(1340px,93%)}.top>a:last-child{display:flex;align-items:center;gap:8px;font-size:.93rem;color:var(--green);font-weight:650;text-decoration:none}
 .top>a:last-child:hover{text-decoration:underline}
 main{padding:clamp(24px,4vh,46px) 0 30px}
+[hidden]{display:none!important}
+.film-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.films{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;padding:4px;background:white;border:1px solid var(--line);border-radius:14px;width:min(100%,30rem);flex:none}
+.films a{display:grid;place-items:center;padding:0 1em;min-height:44px;color:var(--green);text-decoration:none;font-size:.95rem;font-weight:650;border-radius:10px;white-space:nowrap;transition:none}
+.films a:hover{background:#edf5f1}
+.films a[aria-current]{background:var(--green);color:white}
+.films a:focus-visible{outline-offset:1px}
 h1{font-size:clamp(1.7rem,2.4vw,2.35rem);letter-spacing:.035em;text-wrap:balance}
+h1 span{word-break:keep-all}
+h1[data-film=flu]{--lesson-art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'><g stroke='%23527b63' stroke-width='2.5' stroke-linecap='round' fill='%23f4a19a'><circle cx='60' cy='50' r='32' fill='%23c3e6db'/><circle cx='60' cy='50' r='26' fill='%23eff9f2'/><g id='pair'><path d='M60 18V6M60 82V94'/><circle cx='60' cy='7' r='5'/><circle cx='60' cy='93' r='5'/></g><use href='%23pair' transform='rotate(30 60 50)' fill='%238fbee8'/><use href='%23pair' transform='rotate(60 60 50)'/><use href='%23pair' transform='rotate(90 60 50)'/><use href='%23pair' transform='rotate(120 60 50)' fill='%238fbee8'/><use href='%23pair' transform='rotate(150 60 50)'/><path stroke='%2377579b' stroke-width='5' d='M44 51l11 -15M47 62l19 -26M58 65l17 -23M71 64l7 -10'/></g></svg>")}
+h1[data-film=adeno]{--lesson-art:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'><g stroke='%234a7393' stroke-width='2.5' stroke-linejoin='round'><path fill='%23d7ebfb' d='M60 16 90 33V67L60 84 30 67V33Z'/><path fill='%23acd4f1' d='M60 16 76 41 60 66 44 41ZM30 67 44 41 60 66ZM90 67 76 41 60 66Z'/><path fill='%237eb9e6' d='M44 41H76L60 66ZM30 67 60 66 90 67 60 84Z'/><path fill='none' d='M30 33 44 41M76 41 90 33'/><g id='fiber' fill='%23ffbe73'><path d='M60 16V6M60 84V94'/><circle cx='60' cy='6' r='4'/><circle cx='60' cy='94' r='4'/></g><use href='%23fiber' transform='rotate(60 60 50)'/><use href='%23fiber' transform='rotate(120 60 50)'/></g></svg>")}
 .kicker{display:flex;align-items:center;gap:11px;color:var(--green);font-weight:650;margin-bottom:8px;font-size:.91rem}
 .kicker span{width:1px;height:1em;background:#9db6ab}
-.lesson{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,310px);margin-top:24px;gap:20px;align-items:start}
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,22vw,310px);margin-top:24px;gap:20px;align-items:start}
 .stage{position:relative;isolation:isolate;background:#071c2a;border-radius:18px;overflow:hidden;box-shadow:0 3px 10px #0e413114}
 video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#071c2a}
 video:fullscreen{object-fit:contain}
 #start{position:absolute;inset:0;z-index:1;width:100%;height:100%;background:#00152413}
 #start span{display:grid;place-items:center;width:72px;height:72px;background:#fffffff0;color:#10664f;border-radius:50%;box-shadow:0 2px 25px #021b2780;transition:transform .15s}
+#film[src="flu.mp4"]+#start span,#film[src="adeno.mp4"]+#start span{position:absolute;left:38%;top:68%;translate:-50% -50%}
 #start:hover span{transform:scale(1.06)}#start:focus-visible{outline-offset:-5px}
-#start[hidden],#error[hidden]{display:none}
 #chapters{background:white;border:1px solid var(--line);border-radius:18px;padding:15px}
 #chapters h2{font-size:1.05rem;letter-spacing:.04em;margin:1px 10px 12px}
-#chapters button{width:100%;padding:9px 10px;min-height:48px;line-height:1.5;color:#204539;display:grid;grid-template-columns:3.3rem 1fr 14px;text-align:left;gap:5px;align-items:center;border-radius:9px;font-size:.96rem;letter-spacing:0}
+#chapters button{width:100%;padding:9px;min-height:48px;line-height:1.5;color:#204539;display:grid;grid-template-columns:2.7rem 1fr 10px;text-align:left;gap:5px;align-items:center;border-radius:9px;font-size:.96rem;letter-spacing:0}
 #chapters button+button{margin-top:2px}
 #chapters button span{font-size:.86rem;color:#55766a;font-weight:500;font-variant-numeric:tabular-nums}
 #chapters button:hover{background:#f0f7f4}
@@ -53,6 +63,12 @@ video:fullscreen{object-fit:contain}
 #file{display:inline-flex;gap:7px;align-items:center;text-underline-offset:4px;color:var(--green);font-size:.92rem;font-weight:600;margin-top:14px}
 #file svg,.top svg{height:1.2em;width:1.2em}
 #error{margin-top:10px;color:#8e2b16}
+.mieru-study details{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:.93rem}
+.mieru-study summary{cursor:pointer;font-weight:650;color:var(--green)}
+.mieru-study details p{margin:10px 0 0;font-size:inherit}
+@media(max-width:1130px){
+.film-head{flex-direction:column-reverse;align-items:start;gap:16px}
+}
 @media(max-width:980px){
 .wrap{width:min(820px,94%)}.lesson{grid-template-columns:1fr;gap:16px;margin-top:18px}
 #chapters{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
@@ -63,14 +79,17 @@ video:fullscreen{object-fit:contain}
 .wrap{width:calc(100% - 28px)}.top>a:last-child{font-size:.86rem;gap:4px}
 a.brand{font-size:1.02rem;letter-spacing:0;gap:6px}
 a.brand img{width:30px;height:30px}.top{height:60px}
+.film-head{gap:12px}
+.films{width:100%;gap:2px;padding:3px;border-radius:12px}
+.films a{padding:0 .5em;font-size:clamp(.74rem,3.47vw,.93rem);border-radius:9px}
 h1{font-size:clamp(1.18rem,5.45vw,1.64rem);letter-spacing:.01em}
-.kicker{font-size:.85rem;margin-bottom:5px}main{padding:19px 0 28px}
+.kicker{font-size:clamp(.75rem,3.75vw,.85rem);gap:7px;margin-bottom:5px}main{padding:19px 0 28px}
 .lesson{margin-top:14px;gap:13px}
 .stage{border-radius:12px}#start span{width:51px;height:51px}#start svg{width:26px}
 #chapters{padding:11px;display:block;border-radius:14px}
 #chapters h2{margin:3px 9px 8px;font-size:1rem}
 #chapters button{min-height:44px;font-size:.95rem}
-.caption{font-size:.86rem;margin-top:10px}#file{margin-top:10px}
+.caption{font-size:.93rem;margin-top:10px;min-height:3.5em}#file{margin-top:10px}
 }
 @media(max-width:360px){.top>a:last-child{font-size:.78rem}.top>a:last-child svg{display:none}}
 </style>
@@ -78,11 +97,21 @@ h1{font-size:clamp(1.18rem,5.45vw,1.64rem);letter-spacing:.01em}
 <body>
 <header><div class="wrap top">
 <a class="brand" href="../../#library"><img src="../cell-atlas/mark.svg" alt="" width="43" height="43">見える生物学</a>
-<a href="../virus-structure/#t4"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>見えるウイルスに戻る</a>
+<a id="back" href="../virus-structure/#t4"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>見えるウイルスに戻る</a>
 </div></header>
 <main class="wrap">
-<p class="kicker">見えるウイルス<span></span>動画　50秒</p>
-<h1>T4ファージの溶菌サイクル</h1>
+<div class="film-head">
+<div>
+<p class="kicker">見えるウイルス<span></span><b id="duration">50秒</b>日本語字幕・音声なし</p>
+<h1 aria-live="polite"><span id="title">T4ファージ<wbr>の溶菌サイクル</span></h1>
+</div>
+<nav class="films" aria-label="感染動画を選ぶ" hidden>
+<a href="#t4" aria-current="page">T4ファージ</a>
+<a href="#flu">インフルエンザ</a>
+<a href="#adeno">アデノウイルス</a>
+</nav>
+</div>
+<noscript><p class="caption">ほかの動画を開く（MP4）　<a href="flu.mp4">インフルエンザウイルス</a>　<a href="adeno.mp4">アデノウイルス</a></p></noscript>
 <div class="lesson">
 <div>
 <div class="stage">
@@ -91,7 +120,7 @@ h1{font-size:clamp(1.18rem,5.45vw,1.64rem);letter-spacing:.01em}
 </div>
 <p id="error" hidden role="status">再生できない場合は、下の「動画ファイルを開く」をお試しください。</p>
 <p class="caption">ピンク色のDNAが大腸菌の中に入るとき、ファージの殻はどこに残るでしょうか。</p>
-<a id="file" href="cycle.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v7M20 4 9 15M10 5H4v15h15v-6"/></svg>動画ファイルを開く（MP4・約10 MB）</a>
+<a id="file" href="cycle.mp4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h7v7M20 4 9 15M10 5H4v15h15v-6"/></svg>動画ファイルを開く（MP4）</a>
 </div>
 <section id="chapters" aria-labelledby="chapterTitle" hidden>
 <h2 id="chapterTitle">場面から再生</h2>
@@ -104,39 +133,204 @@ h1{font-size:clamp(1.18rem,5.45vw,1.64rem);letter-spacing:.01em}
 <button data-at="43.5"><span>0:43</span>放出</button>
 </section>
 </div>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>T4ファージは大腸菌に吸着し、DNAを注入します。宿主細胞内でウイルスの構成要素が作られて組み立てられ、溶菌によって新しいファージが放出されます。</p><p class="mieru-question"><strong>観察・考察：</strong>感染のどの段階に、ファージの頭部・尾部・尾繊維が関係するか。</p><h3>関連教材</h3><ul><li><a href="../t4-3d/">T4ファージの立体構造</a></li><li><a href="../virus-structure/#t4">T4ファージの3D模式図</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
+<section class="mieru-study" aria-label="学習のポイント">
+<h2>学習のポイント</h2>
+<div data-notes="t4">
+<p>T4ファージは大腸菌に吸着し、DNAを注入します。宿主細胞内でウイルスの構成要素が作られて組み立てられ、溶菌によって新しいファージが放出されます。</p><p class="mieru-question"><strong>観察・考察：</strong>感染のどの段階に、ファージの頭部・尾部・尾繊維が関係するか。</p><h3>関連教材</h3><ul><li><a href="../t4-3d/">T4ファージの立体構造</a></li><li><a href="../virus-structure/#t4">T4ファージの3D模式図</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul>
+</div>
+<div data-notes="flu" hidden>
+<p>インフルエンザウイルスが細胞に取り込まれると、ウイルスを包む膜（エンベロープ）と細胞内の小胞の膜が融合します。タンパク質と結びついたウイルスのRNAは、細胞質に出てから核に入ります。</p>
+<p>核で増えたRNAと、細胞質で作られたウイルスのタンパク質が細胞膜の近くに集まります。新しい粒子は細胞膜の一部をまといながら、外側へふくらんで離れます。これを出芽といいます。</p>
+<p class="mieru-question"><strong>観察・考察</strong>　17秒の膜融合と40秒の出芽を見比べてみましょう。最初の粒子と新しい粒子を包む膜は、それぞれどこから来て、どこへ行くでしょうか。</p>
+<h3>関連教材</h3>
+<ul>
+<li><a href="../virus-structure/#flu-precise">インフルエンザウイルスの精密3D</a></li>
+<li><a href="../virus-structure/#flu">3D模式図</a></li>
+<li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li>
+</ul>
+<details>
+<summary>モデルの見方・参考資料</summary>
+<p>冒頭の粒子では、表面のヘマグルチニン（HA）に<a href="https://www.rcsb.org/structure/2HMG">PDB 2HMG</a>、ノイラミニダーゼ（NA）の頭部に<a href="https://www.rcsb.org/structure/9MQW">PDB 9MQW</a>の構造データを使いました。異なるインフルエンザA型（H3N2）の株に由来するモデルを組み合わせ、突起の数や配置を簡略化しています。</p>
+<p>感染の過程は2Dの模式図です。粒子や細胞の大きさの比と、各段階にかかる時間は実際とは異なります。</p>
+<p>参考文献　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5619696/">インフルエンザA型ウイルスのRNAとタンパク質の複合体について（英語）</a></p>
+</details>
+</div>
+<div data-notes="adeno" hidden>
+<p>アデノウイルスは、DNAをタンパク質の殻（カプシド）で包んでいます。細胞に取り込まれた粒子は、小胞の膜を破って細胞質に出ます。粒子が核の表面に着くと、殻がほどけ、DNAが核の中に入ります。</p>
+<p>核の中で増えたDNAと、細胞質で作られて核に運ばれたタンパク質から、新しい粒子が組み立てられます。この動画では、最後に細胞が壊れて粒子が外に出る様子を示します。</p>
+<p class="mieru-question"><strong>観察・考察</strong>　インフルエンザウイルスと見比べてみましょう。新しい粒子が組み立てられる場所と、細胞の外に出るときの細胞膜の変化には、どんな違いがあるでしょうか。</p>
+<h3>関連教材</h3>
+<ul>
+<li><a href="../virus-structure/#adeno-precise">アデノウイルスの精密3D</a></li>
+<li><a href="../virus-structure/#adeno">3D模式図</a></li>
+<li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li>
+</ul>
+<details>
+<summary>モデルの見方・参考資料</summary>
+<p>冒頭の粒子では、殻の面を作るヘキソンと頂点のペントン基部に、ヒトアデノウイルス5型の構造データ（<a href="https://www.rcsb.org/structure/6B1T">PDB 6B1T</a>）を使いました。頂点から伸びるファイバーの形や表面の細部は簡略化しています。</p>
+<p>感染の過程は代表的な例を示す2Dの模式図です。粒子や細胞の大きさの比と、各段階にかかる時間は実際とは異なります。ウイルスの型や細胞によって、細胞への入り方には違いがあります。</p>
+<p>参考文献　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8540258/">アデノウイルスが細胞に入る経路（英語）</a>、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6928427/">アデノウイルスと宿主細胞の応答（英語）</a></p>
+</details>
+</div>
+</section>
 </main>
 <script>
 (()=>{
- const film=document.getElementById('film'), start=document.getElementById('start'), chapters=document.getElementById('chapters'), error=document.getElementById('error');
- const entries=Array.from(chapters.querySelectorAll('button'));
- function sync(){
-  const current=entries.filter(el=>Number(el.dataset.at)<=film.currentTime+.03).pop();
-  entries.forEach(el=>el===current?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current'));
+ const byId=id=>document.getElementById(id);
+ const film=byId('film'), start=byId('start'), chapters=byId('chapters'), error=byId('error');
+ const tabs=document.querySelector('.films'), caption=document.querySelector('.caption');
+ function scenes(escape,assembly,release){
+  return [[0,'粒子の構造'],[4,'吸着'],[10,'取り込み'],[17,escape],[24,'核内への移動'],
+          [31,'核酸とタンパク質の合成'],[40,assembly],[49,release],[56,'まとめ']].map(([at,label])=>{
+   const button=document.createElement('button'), time=document.createElement('span');
+   button.dataset.at=at;
+   time.textContent='0:'+String(at).padStart(2,'0');
+   button.append(time,label);
+   return button;
+  });
  }
- function ready(){start.hidden=true;film.controls=true;}
+ const films={
+  t4:{
+   subject:'T4ファージ',topic:'の溶菌サイクル',duration:'50秒',src:'cycle.mp4',poster:'poster.jpg',
+   caption:caption.textContent,label:film.getAttribute('aria-label'),
+   buttons:Array.from(chapters.querySelectorAll('button'))
+  },
+  flu:{
+   cues:[
+    [0.0, "脂質の膜をもつインフルエンザウイルスが、細胞に入る様子を見よう。"],
+    [4.0, "表面のHAが、細胞表面の糖鎖の先にあるシアル酸に結合する。"],
+    [10.0, "細胞膜がくぼみ、ウイルスを包み込む。"],
+    [13.583, "小胞ができる。この取り込みをエンドサイトーシスという。"],
+    [17.0, "小胞の内部が酸性になると、HAの立体構造が変わる。"],
+    [19.708, "エンベロープと小胞の膜が融合し、RNAとタンパク質の複合体が出る。"],
+    [24.0, "RNAはタンパク質と結びついたまま、核膜孔を通って核の中に入る。"],
+    [31.0, "核内でウイルスのRNAが複製され、mRNAもつくられる。"],
+    [35.458, "細胞質のリボソームがmRNAを読み、ウイルスのタンパク質をつくる。"],
+    [40.0, "細胞膜にHAやNAが並び、核から出たRNAの複合体が集まる。"],
+    [44.25, "細胞膜が外へふくらみ、RNAの複合体を包み込む。"],
+    [49.0, "くびれが切れ、細胞膜の一部が粒子のエンベロープになる。"],
+    [52.5, "NAがシアル酸を切り離し、新しい粒子が細胞表面から離れやすくなる。"],
+    [56.0, "新しい粒子のエンベロープは、どこから来たのだろう？"]
+   ],
+   subject:'インフルエンザウイルス',topic:'の感染と増殖',duration:'60秒',src:'flu.mp4',poster:'flu.jpg',
+   caption:'新しいウイルスのエンベロープは、どの膜からできるでしょうか。',
+   label:'インフルエンザウイルスが膜融合を経て細胞内で増殖し、出芽して放出される様子。日本語字幕付き、音声なし。',
+   buttons:scenes('膜融合','出芽','放出')
+  },
+  adeno:{
+   cues:[
+    [0.0, "タンパク質の殻に包まれたアデノウイルスが、細胞に入る様子を見よう。"],
+    [4.0, "殻の頂点から伸びるファイバーが、細胞表面の受容体に結合する。"],
+    [10.0, "細胞膜がくぼみ、ウイルスを包み込む。"],
+    [13.583, "小胞ができる。この取り込みをエンドサイトーシスという。"],
+    [17.0, "カプシドの一部が外れ、ウイルスのタンパク質が小胞の膜を傷つける。"],
+    [20.417, "小胞の膜が破れ、殻の一部を残した粒子が細胞質へ出る。"],
+    [24.0, "小胞を出た粒子が、核の表面にある核膜孔まで運ばれる。"],
+    [27.667, "カプシドがほどけ、中のDNAが核膜孔を通って核に入る。"],
+    [31.0, "核内でウイルスのDNAが複製され、mRNAもつくられる。"],
+    [35.458, "細胞質のリボソームがmRNAを読み、ウイルスのタンパク質をつくる。"],
+    [40.0, "細胞質でつくられたウイルスのタンパク質が、核内に運び込まれる。"],
+    [44.708, "核の中でDNAがカプシドに収まり、新しい粒子ができる。"],
+    [49.0, "核に新しい粒子がたまり、やがて核膜が壊れる。"],
+    [51.792, "細胞が壊れ、たくさんのウイルス粒子が外へ放出される。"],
+    [56.0, "細胞から出ていくとき、インフルエンザウイルスと何が違うだろう？"]
+   ],
+   subject:'アデノウイルス',topic:'の感染と増殖',duration:'60秒',src:'adeno.mp4',poster:'adeno.jpg',
+   caption:'核に入るのは、ウイルスの粒子全体でしょうか。それとも、中のDNAでしょうか。',
+   label:'アデノウイルスが小胞から脱出し、核内で新しい粒子が組み立てられ、細胞が壊れて放出される様子。日本語字幕付き、音声なし。',
+   buttons:scenes('小胞からの脱出','核内での組み立て','細胞の崩壊と放出')
+  }
+ };
+ const narrow=window.matchMedia('(max-width:980px)');
+ let current, pendingTime=null, requestId=0;
+ function sync(){
+  const time=pendingTime??film.currentTime;
+  const {buttons,cues}=films[current];
+  // On small screens repeat the on-screen caption below the movie, even when controls obscure it.
+  if(cues){
+   const cue=narrow.matches&&!film.ended&&start.hidden&&cues.filter(([at])=>at<=time+.02).pop();
+   const line=cue?cue[1]:films[current].caption;
+   if(caption.textContent!==line)caption.textContent=line;
+  }
+  const active=buttons.filter(el=>Number(el.dataset.at)<=time+.03).pop();
+  buttons.forEach(el=>el===active?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current'));
+ }
+ function ready(){start.hidden=true;film.controls=true}
  function failed(){ready();error.hidden=false}
+ function showStart(){
+  film.controls=false;
+  start.setAttribute('aria-label',film.ended?'最初から再生':'動画を再生');
+  start.hidden=false;
+  sync();
+ }
+ function selectFilm(){
+  const hash=location.hash.slice(1);
+  const key=hash==='flu'||hash==='adeno'?hash:'t4';
+  if(key===current)return;
+  const data=films[key];
+  current=key;
+  requestId++;
+  pendingTime=null;
+  error.hidden=true;
+  if(film.getAttribute('src')!==data.src){
+   film.pause();
+   film.poster=data.poster;
+   film.src=data.src;
+   film.load();
+  }
+  film.setAttribute('aria-label',data.label);
+  byId('title').replaceChildren(data.subject,document.createElement('wbr'),data.topic);
+  document.querySelector('h1').dataset.film=key;
+  byId('duration').textContent=data.duration;
+  byId('file').href=data.src;
+  byId('back').href='../virus-structure/#'+key;
+  caption.textContent=data.caption;
+  chapters.replaceChildren(byId('chapterTitle'),...data.buttons);
+  tabs.querySelectorAll('a').forEach(a=>{
+   if(a.hash==='#'+key)a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('[data-notes]').forEach(el=>el.hidden=el.dataset.notes!==key);
+  if(film.error)failed();
+  else if(film.paused&&(!film.currentTime||film.ended))showStart();
+  else ready();
+  sync();
+ }
  function jump(time){
-  ready();
+  const id=++requestId;
   if(film.error){failed();return}
-  film.currentTime=time;
+  ready();
+  // Keep the user's play gesture even when Safari defers loading the metadata.
+  pendingTime=film.readyState<1?time:null;
+  if(pendingTime===null)film.currentTime=time;
   sync();
   const playing=film.play();
-  if(playing)playing.catch(e=>{if(e.name!=='AbortError')failed()});
+  if(playing)playing.catch(e=>{if(id===requestId&&e.name!=='AbortError')failed()});
  }
  start.addEventListener('click',()=>{jump(0);film.focus({preventScroll:true})});
- entries.forEach(el=>el.addEventListener('click',()=>{
-  jump(Number(el.dataset.at));
+ chapters.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-at]');
+  if(!button)return;
+  jump(Number(button.dataset.at));
   const box=film.getBoundingClientRect();
   if(box.top<0||box.bottom>window.innerHeight)film.scrollIntoView({block:'start'});
- }));
- ['timeupdate','seeked','loadedmetadata'].forEach(name=>film.addEventListener(name,sync));
- film.addEventListener('play',ready);
- film.addEventListener('playing',()=>error.hidden=true);
- film.addEventListener('error',failed);
- chapters.hidden=false;
- if(film.error)failed();else if(film.paused&&!film.currentTime){film.controls=false;start.hidden=false}
- sync();
+ });
+ film.addEventListener('loadedmetadata',()=>{
+  if(pendingTime!==null&&film.readyState>=1){
+   film.currentTime=pendingTime;
+   pendingTime=null;
+  }
+  sync();
+ });
+ ['timeupdate','seeking','seeked'].forEach(name=>film.addEventListener(name,sync));
+ film.addEventListener('play',()=>{if(!film.paused)ready()});
+ film.addEventListener('playing',()=>{if(!film.paused)error.hidden=true});
+ film.addEventListener('error',()=>{if(film.error)failed()});
+ film.addEventListener('ended',()=>{if(film.ended)showStart()});
+ window.addEventListener('hashchange',selectFilm);
+ if(narrow.addEventListener)narrow.addEventListener('change',sync);
+ selectFilm();
+ tabs.hidden=chapters.hidden=false;
 })();
 </script>
 </body>
