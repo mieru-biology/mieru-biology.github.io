@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f8f6">
-<meta name="description" content="バクテリオファージ（T4）の立体構造を3Dで回して観察。頭部や尾部を拡大する図鑑と、感染・増殖の過程を示す50秒の動画も利用できます。">
+<meta name="description" content="T4ファージ、インフルエンザウイルス、アデノウイルスの構造を観察できる図鑑と3D教材。">
 <title>見えるウイルス｜見える生物学</title>
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/viruses.html">
 <meta property="og:site_name" content="見える生物学">
@@ -12,7 +12,7 @@
 <meta property="og:title" content="見えるウイルス｜見える生物学">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/viruses.html">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="T4ファージの立体構造を3Dで回して観察。頭部、尾部、DNAの図鑑と感染・増殖の動画。">
+<meta property="og:description" content="T4ファージ、インフルエンザウイルス、アデノウイルスの構造を比較できる教材。">
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="../illustrations/headings.css">
@@ -37,13 +37,14 @@
  .watch-cycle{padding:8px 14px;font-size:.89rem;gap:5px}
 }
 @media(max-width:370px){.watch-cycle small{display:none}.watch-cycle{padding-inline:10px}}
-</style></head>
+.virus-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:15px 0 4px}.virus-tabs a{font-size:14px;color:#275441;border:1px solid #c6d9ce;border-radius:8px;padding:8px 12px;text-decoration:none;background:white}.virus-tabs [aria-current=page]{background:#14644e;color:white}.virus-tabs a:hover{text-decoration:underline}@media(max-width:480px){.virus-tabs{gap:4px}.virus-tabs a{font-size:12px;padding:7px 8px}}.plate.detail .virus-tabs{display:none}</style></head>
 <body data-plate="phage">
 <header><div class="wrap top">
  <a class="brand" href="../index.html#library" title="教材一覧に戻る"><img width="43" height="43" alt="" src="./cell-atlas/mark.svg">見える生物学</a>
  <nav aria-label="教材メニュー"><button data-pop="more"><i data-icon="grid"></i>関連教材</button><span class="divider"></span><button data-pop="guide"><i data-icon="help"></i>使い方</button><span class="divider"></span><button data-pop="about"><i data-icon="book"></i>参考資料</button></nav>
 </div></header>
 <main class="wrap">
+ <nav class="virus-tabs" aria-label="ウイルスの種類"><a href="./viruses.html" aria-current="page">T4ファージ</a><a href="./virus-structure/#flu">インフルエンザウイルス</a><a href="./virus-structure/#adeno">アデノウイルス</a><a href="./virus-disinfection/">ウイルス消毒 ↗</a></nav>
  <div class="atlas-top"><div id="heading"></div>
  <div class="atlas-actions" aria-label="T4ファージの関連教材"><a class="watch-cycle view-3d" href="./t4-3d/">3Dで観察する</a>
  <a class="watch-cycle" href="./t4-cycle/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M9.5 7.4 17 12l-7.5 4.6z"/></svg>感染と増殖の動画<small>50秒</small></a></div></div>

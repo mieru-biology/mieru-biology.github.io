@@ -51,6 +51,24 @@ async function run(){
     assert.ok(await page.locator('body').isVisible(),path+' body '+width)
    }
    await page.setViewportSize({width:1280,height:850})
+   if(path.endsWith('virus-structure/index.html')){
+    assert.equal(await page.locator('#stage canvas').count(),2)
+    await page.getByRole('button',{name:'アデノウイルス',exact:true}).click()
+    assert.match(await page.locator('#kind').innerText(),/エンベロープなし・DNA/)
+    await page.locator('#cut').uncheck()
+    await page.locator('#transparent').check()
+    await page.getByRole('button',{name:'インフルエンザウイルス',exact:true}).click()
+    assert.match(await page.locator('#kind').innerText(),/エンベロープあり・RNA/)
+   }
+   if(path.endsWith('virus-disinfection/index.html')){
+    assert.equal(await page.locator('.stage canvas').count(),4)
+    await page.getByRole('button',{name:'界面活性剤',exact:true}).click()
+    await page.locator('#time').fill('100')
+    assert.match(await page.locator('#fluTitle').innerText(),/不活化/)
+    assert.match(await page.locator('#adenoTitle').innerText(),/脂質膜が存在しない/)
+    await page.getByRole('button',{name:'リセット',exact:true}).click()
+    assert.equal(await page.locator('#progress').innerText(),'開始前')
+   }
    if(path.endsWith('immune-cells/index.html')){
     await page.locator('#injure:enabled').waitFor()
     assert.equal(await page.locator('#total').innerText(),'20')
