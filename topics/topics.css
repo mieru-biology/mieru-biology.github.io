@@ -1,0 +1,24 @@
+/* Unit directory: matching the existing green-and-cream library. */
+.unit-main{max-width:1100px;margin:auto;padding:32px 24px 50px}
+.unit-breadcrumb{font-size:13px;color:#56715e;margin-bottom:20px;line-height:1.6}
+.unit-breadcrumb a,.unit-bottom a{color:#315e49;text-underline-offset:4px}
+.unit-hero{display:flex;align-items:center;gap:24px;background:#e5ede2;border:1px solid #d6e2d5;border-radius:14px;padding:28px 32px;margin:0 0 25px}
+.unit-hero img{object-fit:contain;flex:none}
+.unit-hero h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:0 0 10px;letter-spacing:.02em}
+.unit-hero p,.unit-guide p{margin:0;line-height:1.8}
+.unit-guide{background:white;border:1px solid #dce4dc;border-radius:12px;padding:19px 24px;margin:0 0 24px}
+.unit-guide h2,.other-units h2{font-size:20px;margin:0 0 8px}
+.unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:stretch}
+.unit-card{min-width:0;border:1px solid #d7e3d9;border-radius:10px;overflow:hidden;background:white}
+.unit-card a{display:flex;flex-direction:column;height:100%;text-decoration:none;color:#203c32}
+.unit-card a:hover,.unit-card a:focus-visible{background:#f4f8f4}
+.unit-card a:hover h2{text-decoration:underline;text-underline-offset:4px}
+.unit-art{height:132px;background:#eaf0e6;display:grid;place-items:center}
+.unit-art img{object-fit:contain;display:block;width:126px;height:105px}
+.unit-copy{padding:20px;flex:1;display:flex;flex-direction:column}
+.unit-copy h2{font-size:20px;line-height:1.4;margin:0 0 10px}
+.unit-copy p{color:#4d6559;font-size:15px;line-height:1.65;margin:0 0 16px;overflow-wrap:anywhere}
+.unit-open{color:#315e49;font-weight:650;font-size:14px;margin-top:auto;text-decoration:underline;text-underline-offset:4px}
+.other-units,.unit-bottom{margin-top:36px}
+.unit-footer{background:#233e33;color:#e5ede2;padding:26px 24px;text-align:center;display:flex;justify-content:center;gap:12px 30px;flex-wrap:wrap;font-size:13px}
+@media(max-width:600px){.unit-main{padding:22px 16px 36px}.unit-hero{padding:20px 16px;gap:14px;align-items:flex-start}.unit-hero img{width:74px;height:auto}.unit-copy{padding:17px}.unit-guide{padding:16px}.unit-hero h1{font-size:25px}}

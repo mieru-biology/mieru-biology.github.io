@@ -9,7 +9,7 @@ const fs = require('node:fs');
  const base=process.env.ATLAS_URL||'http://127.0.0.1:8765';
  const old=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
  await old.goto(base+'/before/simulations/cell.html');await old.locator('#figure svg').waitFor();await old.screenshot({path:out+'/01-before.png',fullPage:true});await old.close();
- await page.goto(base+'/after/index.html');await page.getByRole('button',{name:'図鑑を開く'}).click();await page.locator('#figure svg').waitFor();
+ await page.goto(base+'/after/index.html');await page.getByRole('link',{name:'細胞図鑑を開く →',exact:true}).click();await page.locator('#figure svg').waitFor();
  assert.equal(await page.locator('#modes button').count(),6);await page.getByRole('button',{name:'SVGで観察',exact:true}).click();
  await page.screenshot({path:out+'/02-after-animal.png',fullPage:true});
  for(const [type,part,file] of [['動物細胞','nuc','nucleus'],['動物細胞','mito','mitochondrion'],['動物細胞','rer','endoplasmic-reticulum'],['動物細胞','gol','golgi'],['植物細胞','chl','chloroplast'],['原核細胞（細菌）','dna','bacteria']]){

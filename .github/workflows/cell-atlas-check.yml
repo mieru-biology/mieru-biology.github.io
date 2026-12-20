@@ -29,6 +29,7 @@ jobs:
           node tests/organism-extension.cjs
           python -m http.server 8766 --directory /tmp/atlas/after >/tmp/pages-root.log 2>&1 &
           sleep 1
+          node tests/seo-browser.cjs http://127.0.0.1:8766/
           node tests/pages-migration.cjs http://127.0.0.1:8766/
           node tests/protein-atlas.cjs http://127.0.0.1:8766/
           node tests/paramecium-motion.cjs http://127.0.0.1:8766/
@@ -55,6 +56,7 @@ jobs:
           ATLAS_URL="${SITE_URL}simulations/cell.html" node tests/cell-direct-check.cjs
           node tests/organism-extension.cjs
           if [ "$SITE_URL" = 'https://mieru-biology.github.io/' ]; then
+            node tests/seo-browser.cjs "$SITE_URL"
             node tests/pages-migration.cjs "$SITE_URL"
             node tests/protein-atlas.cjs "$SITE_URL"
             node tests/paramecium-motion.cjs "$SITE_URL"

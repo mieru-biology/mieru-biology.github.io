@@ -43,7 +43,7 @@ module.exports=async(browser,atlas,prefix)=>{
    ['organelles','virus-disinfection','13-immune-cells','05-dna','06-membrane','atp-synthesis','11-enzyme'].map(icon))
   await page.fill('#search','ゴルジ体')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('organelles'))
-  assert.deepEqual(await page.locator('#cards button').allTextContents(),
+  assert.deepEqual(await page.locator('#cards .actions a').allTextContents(),
    ['ミトコンドリア','粗面小胞体・ゴルジ体','細胞骨格','ATP合成'])
   await page.fill('#search','ウイルス消毒')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('virus-disinfection'))

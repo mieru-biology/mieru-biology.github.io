@@ -25,7 +25,7 @@ const ready=async(page)=>{
  const image=page.locator('#figure svg image');await image.waitFor();const href=await image.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);assert.ok(res.ok(),href);if(href.startsWith('new-art/')){const name=href.split('?')[0];const path=require('node:path').join(__dirname,'../simulations',name);assert.equal((await res.text()).trim(),fs.readFileSync(path,'utf8').trim(),href+' actual SVG mismatch');}const loaded=await image.evaluate(async e=>{let im=new Image;im.src=e.href.baseVal;await im.decode();return im.naturalWidth});assert.ok(loaded>0)
 };
 const shot=async(page,name)=>{await ready(page);await page.screenshot({path:'screenshots/'+prefix+name+'.png',fullPage:true})};
-await p.goto(root+'index.html');await p.getByRole('heading',{name:'見える原生生物',exact:true}).waitFor();assert.equal(await p.getByRole('heading',{name:'見える生物・構造描画問題集',exact:true}).count(),0);await p.locator('article').filter({has:p.getByRole('heading',{name:'見える原生生物',exact:true})}).getByRole('button').click();await p.waitForURL('**/protists.html*');
+await p.goto(root+'index.html');await p.getByRole('heading',{name:'見える原生生物',exact:true}).waitFor();assert.equal(await p.getByRole('heading',{name:'見える生物・構造描画問題集',exact:true}).count(),0);await p.locator('article').filter({has:p.getByRole('heading',{name:'見える原生生物',exact:true})}).getByRole('link',{name:'原生生物図鑑を開く →',exact:true}).click();await p.waitForURL('**/protists.html*');
 let stageCount=0,partCount=0;
 for(const page of [p,m]){
  await page.goto(root+'simulations/protists.html');await ready(page);assert.equal(await page.locator('#species button').count(),7);

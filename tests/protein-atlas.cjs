@@ -30,7 +30,7 @@ async function run(){
     await page.goto(base.href,{waitUntil:'load'})
     const card=page.locator('#cards .item').filter({has:page.getByRole('heading',{name:'見えるタンパク質',exact:true})})
     assert.match(await card.innerText(),/公開教材/)
-    await card.getByRole('button',{name:'構造を観察する →',exact:true}).click()
+    await card.getByRole('link',{name:'タンパク質の構造を観察 →',exact:true}).click()
     await page.waitForURL(lesson)
     assert.match(await page.title(),/見えるタンパク質/)
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://mieru-biology.github.io/simulations/protein-atlas/')

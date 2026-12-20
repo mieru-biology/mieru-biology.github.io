@@ -1,12 +1,20 @@
-<!doctype html><html lang="ja" data-lesson="dna"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>染色体からDNAへ｜見える生物学</title>
-<link rel="canonical" href="https://mieru-biology.github.io/simulations/dna-atlas/">
-<meta property="og:site_name" content="見える生物学">
-<meta property="og:type" content="website">
-<meta property="og:title" content="染色体からDNAへ｜見える生物学">
-<meta property="og:url" content="https://mieru-biology.github.io/simulations/dna-atlas/">
-<meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="染色体からDNAの二重らせんと塩基対まで階層的に観察する高校生物教材。">
+<!doctype html><html lang="ja" data-lesson="dna"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DNAの二重らせんと染色体の構造｜3D・拡大観察｜見える生物学</title>
+<link rel="stylesheet" href="../../lesson-notes.css">
 <meta name="description" content="染色体からDNAの二重らせんと塩基対まで階層的に観察する高校生物教材。">
+<meta property="og:title" content="DNAの二重らせんと染色体の構造｜3D・拡大観察｜見える生物学">
+<meta property="og:description" content="染色体からDNAの二重らせんと塩基対まで階層的に観察する高校生物教材。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/dna-atlas/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-dna-atlas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="染色体からDNAへ — ヌクレオソーム・塩基対">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/dna-atlas/">
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="../../illustrations/headings.css">
@@ -47,6 +55,7 @@
 <small><a href="https://www.rcsb.org/structure/1BNA" target="_blank" rel="noopener">PDB 1BNA</a>　X線結晶構造解析（1.90 Å）<br>⑥は配列の異なる4塩基対の模式図です。</small></section><div id="scale"><div id="ruler"></div><span id="note"></span></div><div class="pager"><button id="prev">← 前へ</button><button id="next">次へ →</button></div></aside></div>
 <div class="legend">図をドラッグして移動できます。全体図ではピンクがDNAの骨格、青緑がコアヒストン、黄緑がヒストンH1です。塩基対の図では糖とリン酸を個別に描いています。構造ごとに倍率を変えています。④は <a href="https://www.rcsb.org/structure/5NL0" target="_blank" rel="noopener">PDB 5NL0</a> を参考にした模式図です。</div>
 <details><summary>大きさの読み方と参考資料</summary><p>1 µm ＝ 1,000 nm。染色体の幅は分裂中期の模式的な例です。塩基対の図は短いDNA断片の例を平面に展開したもので、塩基記号を環の中に示し、炭素に結合する水素の一部と立体配置を省略しています。糖の1′炭素は、A・GではN9、T・CではN1につながります。各目盛りは選択した構造の中央付近での概算で、隣の構造には使えません。巻き付きの説明ではヌクレオソーム全体の直径を基準にしています。</p><a href="https://www.genome.gov/Pages/Research/ENCODE/Tutorials/2016-03-17_SoT_Epigenome_overview_McCullough.pdf#page=10">NHGRI｜階層と寸法</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1436021/">Robinson ほか｜DNAの巻き付き</a>　<a href="https://pubmed.ncbi.nlm.nih.gov/22825571/">Maeshima ほか｜30 nm繊維の再検討</a>　<a href="https://www.genome.gov/genetics-glossary/Base-Pair">NHGRI｜塩基対</a></details>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>染色体からクロマチン、ヌクレオソーム、DNAへと拡大し、DNAの二重らせんや相補的な塩基対を観察します。</p><p class="mieru-question"><strong>観察・考察：</strong>長いDNAは、どのような構造によって真核細胞の核の中に収納されるだろうか。</p><h3>関連教材</h3><ul><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a></li></ul></section>
 <script src="three.min.js"></script><script src="atomic.js"></script><script src="model3d.js"></script><script>
 const $=q=>document.querySelector(q),f=$('#field'),pic=$('#map'),slider=$('#zoom');
 const data=[

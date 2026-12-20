@@ -142,3 +142,6 @@ a,button.detail{text-underline-offset:4px}
  header nav div{flex-wrap:wrap;column-gap:12px}
  header{position:static}
 }
+
+/* Canonical, crawlable unit links and static resource cards. */
+.unit-links{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.unit-links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid #c6d4c9;border-radius:24px;background:#fff;color:#315e49;text-decoration:none;font-size:14px;line-height:1.4}.unit-links .unit-index{font-weight:700;background:#e5ede2}.unit-links a:hover{text-decoration:underline}.item .actions a.detail{display:inline-flex;align-items:center;min-height:44px;text-align:left;line-height:1.5}.item .actions a.detail:hover{text-decoration-thickness:2px}

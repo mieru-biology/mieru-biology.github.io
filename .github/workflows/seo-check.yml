@@ -1,0 +1,22 @@
+name: SEO and public links
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check static discoverability, canonical URLs, and share cards
+        run: python tests/seo-check.py
+      - name: Verify the live Pages deployment
+        if: github.ref == 'refs/heads/main'
+        run: python tests/seo-live.py

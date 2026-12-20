@@ -4,21 +4,29 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#eff7f3">
- <meta name="description" content="動物細胞・植物細胞・細菌細胞・古細菌・酵母を3Dで回して観察。自由断面、分子模型、原形質分離や二分裂のアニメーション、同一縮尺の比較で構造と働きを学べます。">
- <title>見える3D細胞｜見える生物学</title>
+ <title>細胞の構造を3Dで観察｜動物・植物・細菌・古細菌・酵母｜見える生物学</title>
+<link rel="stylesheet" href="../../lesson-notes.css">
+<meta name="description" content="動物・植物・細菌・古細菌・酵母の5種類を3Dで回転・拡大。断面や同一縮尺で構造を比較し、原形質分離や二分裂を観察できる高校生物の無料教材。">
+<meta property="og:title" content="細胞の構造を3Dで観察｜動物・植物・細菌・古細菌・酵母｜見える生物学">
+<meta property="og:description" content="動物・植物・細菌・古細菌・酵母の5種類を3Dで回転・拡大。断面や同一縮尺で構造を比較し、原形質分離や二分裂を観察できる高校生物の無料教材。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-cell-3d.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="細胞の構造を3Dで観察 — 動物・植物・細菌・古細菌・酵母">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
- <meta property="og:type" content="website">
- <meta property="og:title" content="見える3D細胞｜見える生物学">
- <meta property="og:description" content="指で回して、細胞の中へ。動物・植物・細菌・古細菌・酵母の立体構造を観察する。">
- <meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-3d/">
- <meta property="og:image" content="https://mieru-biology.github.io/simulations/cell-motion/assets/animal-original.webp">
- <link rel="icon" type="image/svg+xml" href="../cell-atlas/mark.svg">
  <link rel="stylesheet" href="style.css?v=atlas32">
  <script defer src="../dna-atlas/three.min.js"></script>
  <script type="module" src="viewer.js?v=atlas32"></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
+<header><div class="wrap"><a class="brand" href="../../#library"><img src="../cell-atlas/mark.svg" width="34" height="34" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
 <main class="wrap">
  <div class="heading"><h1>見える<span>3D</span>細胞</h1>
  <nav role="tablist" aria-label="細胞の種類">
@@ -176,6 +184,7 @@
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3608112/">リボソーム</a></details></div>
  <div class="preferences"><a href="../membrane-lipids/">膜脂質の分子構造を比較 ↗</a>　<a href="../yeast-budding/">酵母の出芽と核分裂 ↗</a></div>
  <footer id="standardFooter"><p id="modelNote"></p><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>動物・植物・細菌・古細菌・酵母の5種類を回転して、核の有無と細胞膜、細胞壁、小器官の配置を比較します。模型の断面と同じ縮尺での比較を切り替え、形の違いと大きさの違いを分けて考えてみましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>細菌と古細菌はどちらも核膜で囲まれた核を持たないが、膜脂質にはどのような違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../cell.html">細胞図鑑</a></li><li><a href="../cell-size.html">細胞の大きさを比較</a></li><li><a href="../membrane-lipids/">古細菌と細菌の膜脂質</a></li><li><a href="../yeast-budding/">酵母の出芽と核分裂</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script>
  const fallback=document.getElementById('fallback');
