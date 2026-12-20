@@ -8,7 +8,8 @@ const canonicalRoot='https://mieru-biology.github.io/'
 // Google ownership files are served verbatim and are not sitemap pages.
 const pages=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>p.endsWith('.html')&&!p.startsWith('tests/')&&!/^google[0-9a-f]+\.html$/i.test(p))
 // Redirect pages remain covered by HTTP and browser checks, but only their targets belong in the sitemap.
-const redirects=new Map([['cell-3d/index.html','simulations/cell-3d/'],['simulations/cell-motion/index.html','simulations/cell-3d/']])
+const microbes='simulations/archaea-yeast-3d/index.html'
+const redirects=new Map([[microbes,'simulations/cell-3d/'],['cell-3d/index.html','simulations/cell-3d/'],['simulations/cell-motion/index.html','simulations/cell-3d/']])
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 async function run(){
  const api=await request.newContext({timeout:20000})
@@ -39,7 +40,7 @@ async function run(){
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
    const target=redirects.get(path)
-   if(target)await page.waitForURL(new URL(target+'#animal',base).href)
+   if(target)await page.waitForURL(new URL(target+(path===microbes?'#arch':'#animal'),base).href)
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
    assert.ok(await page.title())
