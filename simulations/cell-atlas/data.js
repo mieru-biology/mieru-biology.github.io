@@ -1,4 +1,4 @@
-import {illustrations} from './cell-illustrations.js?v=approved1'
+import {illustrations} from './cell-illustrations.js?v=yeastpaint1'
 // Whole-cell pins use the approved source images; detail pins retain organelle-local coordinates.
 export const cells={
  animal:{name:'動物細胞',en:'Animal cell',note:'分裂していない、核をもつ動物細胞の例です。',pins:illustrations.animal.pins},

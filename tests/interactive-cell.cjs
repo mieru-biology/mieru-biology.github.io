@@ -33,13 +33,14 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     const model=page.locator('#art svg.cell-illustration[data-cell="'+type+'"]')
     assert.equal(await model.count(),1,'The atlas uses the approved '+type+' whole-cell illustration')
     const source=await model.locator('image[data-cell-image="'+type+'"]').getAttribute('href')
-    const expected=type==='bacteria'?'cell-atlas/assets/bacteria-approved.png':'cell-motion/assets/'+type+'-original.webp'
+    const expected=type==='yeast'?'cell-atlas/assets/yeast-painted.webp':
+      type==='bacteria'?'cell-atlas/assets/bacteria-approved.png':'cell-motion/assets/'+type+'-original.webp'
     assert.ok(new URL(source).pathname.endsWith(expected),'Approved source image for '+type)
     const dimensions=await page.evaluate(async href=>{
       const image=new Image();image.src=href;await image.decode()
       return [image.naturalWidth,image.naturalHeight]
     },source)
-    assert.deepEqual(dimensions,[type==='bacteria'?2000:1536,1024],'The complete source image loads')
+    assert.deepEqual(dimensions,type==='yeast'?[1448,1086]:[type==='bacteria'?2000:1536,1024],'The complete source image loads')
   }
   await page.goto(entry)
   await page.getByRole('heading',{name:'細胞図鑑',exact:true}).waitFor()
@@ -109,6 +110,20 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     assert.equal(new URL(page.url()).pathname,new URL(entry).pathname)
     assert.equal(await page.locator('#cellMotionLink').getAttribute('href'),'cell-3d/#'+type)
     assert.ok(await page.locator('#art svg.cell-illustration[data-cell="'+type+'"]').isVisible())
+    if(type==='yeast'){
+      await approvedWhole(type)
+      // Each callout must point to its own painted region, even with the
+      // clickable label markers and leader lines above the art.
+      await page.locator('#canvas').scrollIntoViewIfNeeded()
+      const targets=await page.locator('#leaders .anchor').evaluateAll(anchors=>anchors.map(circle=>{
+        const {x,y,width,height}=circle.getBoundingClientRect()
+        const region=document.elementsFromPoint(x+width/2,y+height/2)
+          .find(el=>el.closest('#art [data-spot]'))?.closest('[data-spot]')
+        return [circle.parentNode.dataset.key,region?.dataset.spot]
+      }))
+      assert.equal(targets.length,10)
+      for(const [key,actual] of targets)assert.equal(actual,key,'Yeast hotspot '+key)
+    }
     const keys=await page.locator('#labels button').evaluateAll(els=>els.map(el=>el.dataset.key))
     assert.equal(keys.length,count)
     await take(page,type)

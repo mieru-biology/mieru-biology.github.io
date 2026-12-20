@@ -1,8 +1,8 @@
-import {plates} from './data.js?v=approved1'
-import {cells,forCell} from './five-cells.js?v=atlas5b'
+import {plates} from './data.js?v=yeastpaint1'
+import {cells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
-import {illustration,illustrations} from './cell-illustrations.js?v=approved1'
+import {illustration,illustrations} from './cell-illustrations.js?v=yeastpaint1'
 const icons={
  yeast:'<ellipse cx="9" cy="14" rx="7" ry="8" transform="rotate(22 9 14)"/><circle cx="9" cy="13" r="2.4"/><path d="M13 7a4.8 4.8 0 1 1 3 4"/>',
  arch:'<path d="M3 8C6 2 18 2 21 9S18 21 10 20 0 13 3 8Z"/><path d="M6 11q3-5 6 1t6-1M7 15q3 3 5-2t5 2"/>',

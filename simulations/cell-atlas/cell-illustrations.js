@@ -234,11 +234,17 @@ function shapeMarkup(shape) {
 export function illustration(type) {
   const item = illustrations[type];
   if (!item) return '';
+  return renderCell(type, titles[type], item, hotspots[type]);
+}
+
+// Additional atlas plates share the source-coordinate transform and hit styling.
+export {entry, area, line, ellipse, ribosomes};
+export function renderCell(type, title, item, spots) {
   const {crop, model} = item;
-  const regions = hotspots[type].map(([key, shapes]) =>
+  const regions = spots.map(([key, shapes]) =>
     `<g class="cell-hit" data-spot="${key}">${shapes.map(shapeMarkup).join('')}</g>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="model cell-illustration" data-cell="${type}" viewBox="0 0 800 600" role="img" aria-label="${titles[type]}の全体図">
-    <title>${titles[type]}の全体図</title>${style}
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="model cell-illustration" data-cell="${type}" viewBox="0 0 800 600" role="img" aria-label="${title}の全体図">
+    <title>${title}の全体図</title>${style}
     <svg x="${model.x}" y="${model.y}" width="${model.width}" height="${model.height}" viewBox="${crop.x} ${crop.y} ${crop.w} ${crop.h}" preserveAspectRatio="xMidYMid meet" overflow="hidden">
       <image data-cell-image="${type}" href="${item.src}" x="0" y="0" width="${item.width}" height="${item.height}" preserveAspectRatio="none" pointer-events="none"/>
       ${regions}
