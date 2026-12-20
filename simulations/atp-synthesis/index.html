@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>見えるATP合成｜見える生物学</title>
+<meta name="description" content="ATP合成酵素の回転子、プロトンの移動、βサブユニットの構造変化を立体模型で観察。濃度勾配を変更し、ミトコンドリアと葉緑体を比較できます。">
+<meta property="og:title" content="見えるATP合成｜見える生物学"><meta property="og:description" content="H⁺の移動からATP生成まで、回転模型で観察する。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/atp-synthesis/"><meta property="og:url" content="https://mieru-biology.github.io/simulations/atp-synthesis/">
+<link rel="icon" href="../cell-atlas/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=1"><script defer src="app.js?v=1"></script></head>
+<body>
+<header><nav><a class="brand" href="../../index.html#library"><img src="../cell-atlas/mark.svg" alt="" width="35" height="35">見える生物学</a><a href="../cell-3d/#animal">3D細胞</a><a href="../../index.html#library">教材一覧</a></nav></header>
+<main>
+<section class="intro"><p class="eyebrow">ENERGY / エネルギー代謝</p><h1>見えるATP合成</h1><p>膜を横切る H⁺ の移動が、ATP合成酵素の回転とATPの生成につながる様子を観察しよう。</p></section>
+<div class="switcher" aria-label="観察する細胞小器官"><button data-kind="mito" aria-pressed="true">ミトコンドリア</button><button data-kind="chl" aria-pressed="false">葉緑体</button></div>
+<div class="layout">
+<section class="panel observation">
+<div class="panelhead"><h2>ATP合成酵素の3D模型</h2><button id="full" title="全画面表示">全画面</button></div>
+<div class="scene" id="scene"><canvas id="model" tabindex="0" role="img" aria-label="ATP合成酵素の3D模式模型。ドラッグまたは矢印キーで回転、ピンチまたはプラスマイナスで拡大。"></canvas><div class="scene-top" id="lowSide"></div><div class="scene-bottom" id="highSide"></div><div class="tools"><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="拡大">＋</button><button id="resetView">正面</button><button id="topView">上から</button></div></div>
+<div class="legend"><span><i class="sw rotor"></i>回転子（cリング・中心軸）</span><span><i class="sw beta"></i>β</span><span><i class="sw alpha"></i>α</span><span><i class="sw stator"></i>固定子（a・周辺軸）</span><span><i class="sw proton"></i>H⁺</span></div>
+<div class="toolbar"><button id="play" class="primary">一時停止</button><button id="reset">初期化</button><label>速度 <select id="speed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select></label><label><input type="checkbox" id="labels" checked>名称</label><label><input type="checkbox" id="membrane" checked>膜</label><label><input type="checkbox" id="cut">F₁を透過</label></div>
+<p class="hint">ドラッグで回転、ピンチで拡大。上から見るとαとβの交互の配置、透過表示では中心軸を確認できます。</p>
+</section>
+<aside class="panel controls">
+<h2>条件を変える</h2>
+<div class="slider-label"><label for="gradient">H⁺ の濃度勾配（ΔpH）</label><output id="delta">2.0</output></div>
+<input type="range" id="gradient" min="0" max="3" step=".1" value="2">
+<div class="range-ends"><span>濃度差なし</span><span>大きい</span></div>
+<div class="ph"><div><small id="highName"></small><b id="highPH"></b></div><div><small id="lowName"></small><b id="lowPH"></b></div></div>
+<p class="ratio">H⁺ 濃度比 <b id="ratio">100 倍</b></p>
+<label class="block"><input id="substrate" type="checkbox" checked>ADP・無機リン酸（Pi）を供給する</label>
+<div class="metrics"><div><small>ATP 生成数</small><output id="atp">0</output><span>個</span></div><div><small>ATP 生成速度</small><output id="rate">0.00</output><span>個 / 模型秒</span></div><div><small>通過した H⁺</small><output id="protons">0</output><span>個</span></div><div><small>回転数</small><output id="turns">0.00</output><span>回</span></div></div>
+<p id="status" class="status" aria-live="polite"></p>
+<div class="stoich"><h3>1回転あたり</h3><div><b id="ringN">8 H⁺</b><span>→</span><b>360°</b><span>→</span><b>3 ATP</b></div><p>H⁺ / ATP ≈ <strong id="cost">2.67</strong>（ATP合成酵素単体）</p></div>
+<p class="hint">速度と粒子数は学習用のモデル値です。ΔpHのみを操作し、電位差や実際の反応速度は計算していません。</p>
+</aside></div>
+<section class="panel reaction"><div class="panelhead"><h2>F₁の3つのβサブユニット</h2><div class="eq">ADP ＋ Pi → ATP</div></div><p>中心軸の回転に伴い、3つの触媒部位が異なる状態をとります。120°ごとに1個のATPが放出される模式モデルです。</p><div id="sites" class="sites"></div><p class="hint">分子の記号：A＝アデノシン、P＝リン酸。</p><div class="timeline"><div id="progress"></div></div><p id="angle" class="hint"></p></section>
+<section class="explain"><article class="panel"><h2>F₀の回転とH⁺の経路</h2><p>固定されたaサブユニットには入口側と出口側の2つの半チャネルがあります。H⁺がcサブユニットの酸性残基に結合し、cリングの回転に伴って移動して、もう一方の半チャネルから放出されます。</p><p>模型の赤い点は結合したH⁺、緑色の通路は別々の半チャネルです。中心軸とcリングが一緒に回り、周辺軸はα₃β₃の頭部を固定します。</p></article><article class="panel"><h2>2種類のATP合成酵素</h2><p id="contextText"></p><table><thead><tr><th>代表例</th><th>cリング</th><th>H⁺ / ATP</th></tr></thead><tbody><tr><td>ウシのミトコンドリア</td><td>8</td><td>8/3 ≈ 2.7</td></tr><tr><td>ホウレンソウの葉緑体</td><td>14</td><td>14/3 ≈ 4.7</td></tr></tbody></table><p class="hint">物質輸送のコストを含めない理論的な比です。他の生物種ではcリングの個数が異なります。</p></article></section>
+<section class="panel sources"><h2>科学的な注記・参考資料</h2><p>立体構造を参考に制作した独自の模式模型です。原子の座標、形、大きさ、膜の厚さ、細かな回転の揺らぎは簡略化しています。頭部はα₃β₃、cリングは代表種の個数に合わせています。実際の駆動力は濃度差と膜電位差からなるプロトン駆動力です。この教材では濃度勾配を保つ供給源を仮定し、逆回転によるATP加水分解やADP・Piの枯渇時の詳細な挙動は扱いません。基質供給を切ると、モデルを停止します。</p><ul><li><a href="https://www.rcsb.org/structure/2XND" target="_blank" rel="noopener">Watt et al. (2010) ウシF₁–c₈複合体（PDB 2XND）</a></li><li><a href="https://www.rcsb.org/structure/5FIJ" target="_blank" rel="noopener">Zhou et al. (2015) ミトコンドリアATP合成酵素（PDB 5FIJ）</a></li><li><a href="https://doi.org/10.1126/science.aat4318" target="_blank" rel="noopener">Hahn et al. (2018) Science. 葉緑体ATP合成酵素の構造と機構（PDB 6FKF）</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8762653/" target="_blank" rel="noopener">F₀モーターの回転方向と半チャネルの研究</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6349107/" target="_blank" rel="noopener">γサブユニットと触媒部位の親和性に関する研究</a></li></ul></section>
+<nav class="related"><a href="../cell-3d/#animal">細胞の3D観察</a><a href="../organelle-motion/">見える細胞小器官</a><a href="../membrane/3d.html">リン脂質二重層</a></nav>
+</main><footer>見える生物学 | Visual Biology</footer></body></html>

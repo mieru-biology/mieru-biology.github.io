@@ -15,7 +15,7 @@ const pages={
 module.exports=async(browser,atlas,prefix)=>{
  const page=await browser.newPage({reducedMotion:'reduce'})
  const home=new URL('../index.html',atlas)
- const icon=stem=>new URL('illustrations/'+stem+(stem==='virus-disinfection'?'.webp':'.svg'),home).href
+ const icon=stem=>new URL('illustrations/'+stem+(stem==='virus-disinfection'?'.webp':stem==='atp-synthesis'?'.png':'.svg'),home).href
  const open=async url=>{
   if(process.env.ATLAS_URL)url.searchParams.set('check',Date.now())
   await page.goto(url.href,{waitUntil:'domcontentloaded'})
@@ -25,7 +25,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.locator('#cards .art img').first().waitFor()
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
-  assert.deepEqual(images,['17-home',cards[0],'organelles',...cards.slice(1,4),'virus-disinfection',...cards.slice(4)].map(icon))
+  assert.deepEqual(images,['17-home',cards[0],'organelles',...cards.slice(1,4),'virus-disinfection',...cards.slice(4,7),'atp-synthesis',...cards.slice(7)].map(icon))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
    const good=await page.locator('#cards .art img').evaluateAll(imgs=>imgs.every(img=>{
@@ -40,11 +40,11 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['organelles','virus-disinfection','13-immune-cells','05-dna','06-membrane','11-enzyme'].map(icon))
+   ['organelles','virus-disinfection','13-immune-cells','05-dna','06-membrane','atp-synthesis','11-enzyme'].map(icon))
   await page.fill('#search','ゴルジ体')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('organelles'))
   assert.deepEqual(await page.locator('#cards button').allTextContents(),
-   ['ミトコンドリア','粗面小胞体・ゴルジ体','細胞骨格'])
+   ['ミトコンドリア','粗面小胞体・ゴルジ体','細胞骨格','ATP合成'])
   await page.fill('#search','ウイルス消毒')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('virus-disinfection'))
   await page.fill('#search','食作用 好中球')
@@ -72,6 +72,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'23 SVGs and one WebP, 15 library cards, filters, 14 lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'23 SVGs, one WebP and one PNG, 16 library cards, filters, 14 lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }

@@ -51,6 +51,29 @@ async function run(){
     assert.ok(await page.locator('body').isVisible(),path+' body '+width)
    }
    await page.setViewportSize({width:1280,height:850})
+   if(path.endsWith('atp-synthesis/index.html')){
+    assert.equal(await page.locator('#model').count(),1)
+    assert.equal(await page.locator('#ringN').innerText(),'8 H⁺')
+    assert.equal(await page.locator('#sites .site').count(),3)
+    await page.getByRole('button',{name:'葉緑体',exact:true}).click()
+    assert.equal(await page.locator('#ringN').innerText(),'14 H⁺')
+    assert.equal(await page.locator('#lowName').innerText(),'ストロマ')
+    await page.locator('#gradient').fill('0')
+    await page.locator('#play').click()
+    assert.equal(await page.locator('#rate').innerText(),'0.00')
+    await page.locator('#gradient').fill('3')
+    await page.waitForFunction(()=>Number(document.querySelector('#atp').textContent)>0,{},{timeout:15000})
+    await page.locator('#play').click()
+    await page.locator('#topView').click()
+    await page.locator('#cut').check()
+    await page.locator('#reset').click()
+    assert.equal(await page.locator('#atp').innerText(),'0')
+    for(const width of [390,320]){
+     await page.setViewportSize({width,height:850})
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'ATP mobile overflow')
+    }
+    await page.setViewportSize({width:1280,height:850})
+   }
    if(path.endsWith('virus-structure/index.html')){
     assert.equal(await page.locator('#stage canvas').count(),2)
     await page.getByRole('button',{name:'アデノウイルス',exact:true}).click()
