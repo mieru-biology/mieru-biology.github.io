@@ -10,16 +10,16 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:title" content="見える細胞内共生説｜ミトコンドリアと葉緑体の起源｜見える生物学">
-<meta property="og:description" content="ミトコンドリアと葉緑体はどこから来たのか。細菌の取り込みから細胞小器官への進化をたどり、食作用との違いと、共生を支持する証拠を調べます。">
+<meta property="og:description" content="ミトコンドリアと葉緑体はどこから来たのか。細菌との共生と、細胞膜の陥入から核膜や小胞体が生じたという仮説をアニメーションでたどり、食作用との違いや共生を支持する証拠を調べます。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/endosymbiosis/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-endosymbiosis.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="見える細胞内共生説　ミトコンドリアと葉緑体の起源">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="ミトコンドリアと葉緑体はどこから来たのか。細菌の取り込みから細胞小器官への進化をたどり、食作用との違いと、共生を支持する証拠を調べます。">
+<meta name="description" content="ミトコンドリアと葉緑体はどこから来たのか。細菌との共生と、細胞膜の陥入から核膜や小胞体が生じたという仮説をアニメーションでたどり、食作用との違いや共生を支持する証拠を調べます。">
 <meta name="theme-color" content="#f7fbfa">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=fold1">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -77,9 +77,9 @@
 <button id="reset" class="icon" aria-label="最初に戻る" title="最初に戻る"><svg class="i"><use href="#restart"/></svg></button>
 <div class="track">
 <div class="markers"></div>
-<input id="seek" aria-label="再生位置" type="range" min="0" max="36" value="0" step="0.01">
+<input id="seek" aria-label="再生位置" type="range" min="0" max="48" value="0" step="0.01">
 </div>
-<div class="time"><span id="elapsed">0:00</span><span class="slash"> / </span><span id="duration">0:36</span></div>
+<div class="time"><span id="elapsed">0:00</span><span class="slash"> / </span><span id="duration">0:48</span></div>
 <div class="speed"><select id="speed" aria-label="再生速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><svg class="i"><use href="#chev"/></svg></div>
 </div>
 <div class="chapters" aria-label="場面を選択"></div>
@@ -111,6 +111,7 @@
 </main>
 <dialog id="how"><div><h2>使い方</h2><button class="icon" aria-label="閉じる"><svg class="i"><use href="#close"/></svg></button></div>
 <h3>共生の過程</h3><p>ミトコンドリアか葉緑体を選び、再生ボタンを押します。時間のつまみを動かすと、膜が閉じる瞬間もゆっくり観察できます。場面名を押すとその場面に移ります。</p>
+<h3>核膜と小胞体</h3><p>「ミトコンドリア」の「核膜と小胞体」を選ぶと、細胞膜が折れ込む場面に移ります。細胞膜の陥入で核膜と小胞体の起源を説明する仮説を描いています。</p>
 <h3>食作用と比較</h3><p>マクロファージの食作用と、細胞内共生のモデルが同時に動きます。細胞の中に入った細菌のその後を比べてください。</p>
 <h3>共生の証拠</h3><p>細菌と二つの細胞小器官のつくりや増え方、遺伝子からわかる類縁関係を確認できます。</p>
 <p class="minor">スペースキーで再生と一時停止、左右キーで1秒移動、Escキーで拡大表示を解除できます。</p></dialog>
@@ -118,6 +119,9 @@
 <h3>宿主と取り込みの仕組み</h3>
 <a href="https://www.jamstec.go.jp/j/about/press_release/20261029/" target="_blank" rel="noopener">JAMSTEC ほか「真核生物に最も近縁なアーキア、細胞の中は単純・外は複雑」</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4292153/" target="_blank" rel="noopener" lang="en">Poole &amp; Gribaldo, Eukaryotic Origins: How and When Was the Mitochondrion Acquired?</a>
+<h3>核膜と小胞体の起源と構造</h3>
+<a href="https://link.springer.com/article/10.1186/s12915-020-00806-3" target="_blank" rel="noopener">Baum &amp; Baum（2020）核膜と小胞体の起源をめぐる仮説の比較</a>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK26932/" target="_blank" rel="noopener">Alberts ほか『細胞の分子生物学』核膜の構造と核膜孔を通る輸送</a>
 <h3>細胞小器官の進化と遺伝子</h3>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK9841/" target="_blank" rel="noopener" lang="en">Cooper, The Origin and Evolution of Cells</a>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK26924/" target="_blank" rel="noopener" lang="en">Alberts et al., The Genetic Systems of Mitochondria and Plastids</a>
@@ -125,6 +129,6 @@
 <h3>関連教材</h3>
 <a href="../immune-cells/" target="_blank" rel="noopener">見える生物学「見える免疫細胞」</a>
 <p class="minor">食作用の描画にはこの教材の膜の変形処理とマクロファージの画像を使用しています。</p></dialog>
-<script src="membrane.js"></script><script src="organelles.js"></script><script src="art.js"></script><script src="app.js"></script>
+<script src="membrane.js?v=fold1"></script><script src="organelles.js"></script><script src="art.js?v=fold1"></script><script src="nucleus.js?v=fold1"></script><script src="app.js?v=fold1"></script>
 </body>
 </html>

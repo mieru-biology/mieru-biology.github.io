@@ -20,7 +20,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),20);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['地質時代 カンブリア紀','life-history'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['地質時代 カンブリア紀','life-history'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
@@ -48,8 +48,30 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    }
   }
   await p.goto(new URL('simulations/endosymbiosis/',root).href);
-  assert.equal(await p.locator('#seek').getAttribute('max'),'36');
+  const seek=p.locator('#seek');
+  assert.equal(await seek.getAttribute('max'),'48');
+  await p.getByRole('button',{name:'核膜と小胞体',exact:true}).click();
+  assert.equal(await seek.inputValue(),'18.7');
+  assert.match(await p.locator('#heading').textContent(),/陥入/);
+  assert.match(await p.locator('#description').textContent(),/仮説/);
+  const labelTexts=()=>p.locator('.captions .tag:visible').allTextContents();
+  for(const [time,part] of [[21,'細胞膜'],[25,'折れ込んだ膜'],[28,'小胞体'],[32,'核膜孔'],[21,'細胞膜']]){
+   await seek.fill(String(time));
+   assert.ok((await labelTexts()).includes(part),'expected '+part+' at '+time+' s');
+  }
+  await p.locator('#labels').click();
+  assert.deepEqual(await labelTexts(),[]);
+  await p.locator('#labels').click();
+  await p.locator('#run').click();
+  await p.waitForFunction(()=>Number(document.querySelector('#seek').value)>21.1);
+  await p.locator('#run').click();
+  await p.goto(new URL('simulations/endosymbiosis/#nucleus',root).href);
+  await p.waitForFunction(()=>document.querySelector('#seek').value==='18.7');
+  await p.getByRole('button',{name:'遺伝子の移行',exact:true}).click();
+  assert.equal(await seek.inputValue(),'33');
   await p.locator('[data-kind="1"]').click();
+  assert.equal(await seek.getAttribute('max'),'36');
+  assert.equal(await p.getByRole('button',{name:'核膜と小胞体',exact:true}).count(),0);
   await p.getByRole('button',{name:'細胞小器官へ'}).click();
   assert.equal(await p.locator('#heading').textContent(),'葉緑体への進化');
   await p.locator('[data-page="1"]').click();

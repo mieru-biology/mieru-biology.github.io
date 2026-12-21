@@ -235,12 +235,14 @@ function depthField(c){
    f[i]=min(f[i],low,side);
  }
 }
-function membrane(c,a,sz,rotation,clock){
+function membrane(c,a,sz,rotation,clock,fold){
  const px=sz>515?4:sz>295?3:sz>150?2:1;
  let layer=c.layers[px]||(c.layers[px]=makeLayer(c,px));
- if(clock===layer.lastTime&&a===layer.lastA)return layer.buffer;
- layer.lastTime=clock;layer.lastA=a;
+ if(clock===layer.lastTime&&a===layer.lastA&&layer.lastFold===fold?.time)return layer.buffer;
+ layer.lastTime=clock;layer.lastA=a;layer.lastFold=fold?.time;
  surface(c,a,clock);
+ // The open invagination belongs to the surface, including its lit rim.
+ if(fold)fold.carve(c,rotation);
  depthField(c);
  const {N,f,gsize}=c;
  const {image,nuc,out,size}=layer;
@@ -334,7 +336,7 @@ function contents(g,c,a){
 }
 
 const models = new Map();
-function body(g,type,x,y,size,a,t,rotation,photo) {
+function body(g,type,x,y,size,a,t,rotation,photo,fold) {
  const host = type!=='mac';
  let c=models.get(type);
  if(!c) {
@@ -342,7 +344,7 @@ function body(g,type,x,y,size,a,t,rotation,photo) {
    prepare(c,photo);models.set(type,c);
  }
  c.cycle=t;c.axis=0;c.force=0;
- const tex=membrane(c,a,size,rotation,t);
+ const tex=membrane(c,a,size,rotation,t,fold);
  const ext=size*c.mid/c.gsize;
  g.save();g.translate(x,y);g.rotate(rotation);
  g.drawImage(tex,-ext,-ext,ext*2,ext*2);

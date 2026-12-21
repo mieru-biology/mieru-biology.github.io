@@ -111,40 +111,6 @@ function hostTexture(g,x,y,size,t) {
  });
  g.save();g.translate(x,y);g.rotate(.026*sin(t*.34));g.drawImage(img,-size/2,-size/2,size,size);g.restore()
 }
-function genetic(g,x,y,size,elapsed,nuclear,green) {
- const nuc=cache('nucleus',500,500,c=>{
-   const r=noise(942);
-   c.translate(250,250);
-   soft(c,6,9,245,240,'#354476bd');
-   disk(c,0,0,213,shade(c.createRadialGradient(-65,-85,3,0,0,213),'#f6e7ff','#dfcdf6',[.72,'#b4a3e0'],[.88,'#8673c6'],[.916,'#cfb6ee'],[.959,'#7d62b2'],[.974,'#e6ccff'],'#6c549d'));
-   for(let i=0;i<450;i++){
-     const a=r()*TAU,d=sqrt(r())*185,u=d*cos(a),v=d*sin(a);
-     soft(c,u,v,r()*14+4,r()*11+3,i%3?'#61397c70':'#ffffffbb')
-   }
-   for(let i=0;i<23;i++){
-     let a=TAU*i/23;
-     bead(c,cos(a)*202,sin(a)*202,7,'#fff8ff','#9378bd','#604a9f')
-   }
-   c.save();c.globalAlpha=.48;dna(c,0,0,202,177,672,5);c.restore();
-   bead(c,-46,26,70,'#d4b2ee','#8060b7','#594186');
-   oval(c,-82,-130,65,17,'#ffffff63',-.53)
- });
- const strand=cache('threads',650,470,c=>{
-    soft(c,335,248,280,198,'#5394ac64');
-    dna(c,345,234,275,199,1843,4);
- });
- g.save();g.translate(x,y);g.rotate(-.47+.065*sin(elapsed*.44));
- if(nuclear<1){
-  g.save();g.globalAlpha*=1-nuclear;const w=size*(.49-.15*nuclear);
-  g.drawImage(strand,-w*.5,-w*.36,w,w*.72);g.restore()
- }
- if(nuclear>0){
-  g.globalAlpha*=nuclear;
-  const w=size*.319;
-  g.drawImage(nuc,-w/2,-w/2,w,w);
- }
- g.restore()
-}
 function cellRod(g,green,x,y,w,rot,t,flag=1){
  const pic=cache(green?'cyano':'aerobe',820,480,c=>{
   const r=noise(152);
@@ -207,6 +173,8 @@ function cellRod(g,green,x,y,w,rot,t,flag=1){
 // Reversible scene clock. Geometry and labels use the very same coordinates.
 function drawScene(g,w,h,t,green,compare,labels) {
  background(g,w,h,t);
+ const state=membraneStage(t,green,compare);
+ t=state.t;
  const mobile=w<640, tight=h<310&&w>640;
  const upper=mobile?53:tight?41:64;
  const H=h-upper;
@@ -236,7 +204,7 @@ function drawScene(g,w,h,t,green,compare,labels) {
  function host(left,top,W,H,small=false){
    const centered=sm(3,14.5,t);
    const zoom=sm(14.2,20.9,t);
-   const nuclear=green?1:sm(18.7,21,t);
+   const nuclear=state.compact;
    const division=sm(14.7,18.55,t);
    const modern=sm(26.8,30,t);
    const base=small?min(H*.887,W*.59):min(H*(tight?.90:.985),W*(mobile?.598:.466));
@@ -246,14 +214,17 @@ function drawScene(g,w,h,t,green,compare,labels) {
    const old=1-nuclear;
    g.save();
    soft(g,x+size*.008,y+size*.11,size*.51,size*.405,'#26748e44');
-   const model=painter.body(g,small?'compareHost':'host',x,y,size,a,t*.39+.518,rot);
+   const model=painter.body(g,small?'compareHost':'host',x,y,size,a,t*.39+.518,rot,null,state.fold);
+   g.save();
+   if(state.fold)state.fold.mask(g,x,y,size);
    hostTexture(g,x,y,size,t);
-   const nx=x+size*(-.125*nuclear-.052*old-.042*entry*old),ny=y+.008*size;
-   genetic(g,nx,ny,size,t,nuclear,green);
+   g.restore();
+   const nx=x+size*(nucleusX*nuclear-.052*old-.042*entry*old),ny=y+nucleusY*size;
+   genetic(g,nx,ny,size,t,state);
    if(green){
-     paintOrganelle(g,'mito',x-.105*size,y-.222*size,.155*size,-.44);
-     paintOrganelle(g,'mito',x-.142*size,y+.218*size,.149*size,.62);
-     paintOrganelle(g,'mito',x-.297*size,y-.054*size,.112*size,1.22);
+     paintOrganelle(g,'mito',x+.042*size,y-.245*size,.155*size,-.44);
+     paintOrganelle(g,'mito',x+.012*size,y+.251*size,.149*size,.62);
+     paintOrganelle(g,'mito',x-.308*size,y-.037*size,.112*size,1.22);
    }
    // At contact the pole and long axis exactly match the original cup geometry.
    const xt=size*mix(model.contact,-model.inside[1],entry);
@@ -271,7 +242,7 @@ function drawScene(g,w,h,t,green,compare,labels) {
     cellRod(g,green,bx,by,width,alpha,t,1-sm(.5,4.95,t))
    } else{
      const offset=division*.127*size;
-     const sx=bx-.023*size*division,sy=by-.008*size*division;
+     const sx=bx-(.023-.026*nuclear)*size*division,sy=by-.008*size*division;
      const dx=offset*.24,dy=offset*.98;
      const bw=width*(.5+.29*division);
      const tilt=mix(alpha,-.56,division);
@@ -291,7 +262,7 @@ function drawScene(g,w,h,t,green,compare,labels) {
       const name=green?'chloro':'mito';
       paintOrganelle(g,name,sx-dx,sy-dy,size*.231,tilt+.04*cos(t*1.5));
       paintOrganelle(g,name,sx+dx,sy+dy,size*.218,tilt+.81+.06*sin(t));
-      if(!green)paintOrganelle(g,'mito',x-.1*size,y+.235*size,size*.182,.32);
+      if(!green)paintOrganelle(g,'mito',x+.036*size,y+.253*size,size*.182,.32);
       g.restore()
      }
      if(!small&&t>21&&t<25.1){
@@ -336,11 +307,32 @@ function drawScene(g,w,h,t,green,compare,labels) {
         const X=min(w-(green?183:150),bx+gap);
         label(entry>.86?'共生細菌':rad,bx+.018*size,by-.034*size,X,max(upper+22,by-size*.254),1)
       }
-      if(green&&!mobile&&!tight)label('ミトコンドリア',x-.12*size,y+.22*size,max(142,x-.411*size),y+.324*size,-1)
+      if(green&&!mobile&&!tight)label('ミトコンドリア',x+.012*size,y+.251*size,max(142,x-.411*size),y+.354*size,-1)
     }else{
-      const ix=bx-.055*size*division,iy=by-.133*size*division;
+      const ix=bx-(.055-.026*nuclear)*size*division,iy=by-.133*size*division;
       const lx=t<29?'共生細菌':org;
-      if(mobile) {
+      if(state.active){
+       const {clock,fold,cover}=state;
+       const L=mobile?max(99,x-.312*size):max(113,x-.52*size);
+       const above=max(upper+17,y-size*(mobile?.417:.312));
+       const below=y+size*(mobile?.408:.303);
+       const side=mobile?1:-1;
+       const end=mobile?max(8,x-.55*size):L;
+       label(lx,ix,iy,mobile?min(w-86,x+.21*size):min(w-97,x+.51*size),above,1);
+       if(clock<formation.wrap){
+        const [u,v]=fold.edge(model,rot);
+        label('細胞膜',x+u*size,y+v*size,end,below,side);
+        label('宿主のDNA',nx,ny,L,above,-1);
+       }else if(clock<formation.er){
+        const sweep=min(PI*cover,2.08);
+        label('折れ込んだ膜',nx-ringRadius*size*cos(sweep),ny+ringRadius*size*sin(sweep),mobile?max(8,x-.54*size):max(127,L),below,side);
+        label('宿主のDNA',nx,ny,L,above,-1);
+       }else{
+        label('核膜',nx-.129*size,ny+.013*size,end,below,side);
+        label('小胞体',nx-.088*size,ny-size*(.098+.062*sm(27,27.92,clock)),L,above,-1);
+        if(clock>=formation.closed)label('核膜孔',nx+.130*size,ny,mobile?min(w-64,x+.28*size):min(w-90,x+.51*size),mobile?below:ny,1);
+       }
+      }else if(mobile) {
        label(lx,ix,iy,min(w-(lx.length*14+22),ix+.12*size),max(upper+10,y-.389*size),1);
        if(t>=21||green)label('核',nx,ny,nx-.212*size,y+.299*size,-1);
        if(t>=21.1&&t<25.1)label('DNAの断片',mix(ix,nx,sm(21,25.1,t)),mix(iy,ny,sm(21,25.1,t))-.043*size*sin(PI*sm(21,25.1,t)),max(83,x-.186*size),y-.34*size,-1);
@@ -349,7 +341,7 @@ function drawScene(g,w,h,t,green,compare,labels) {
       }else{
        label(lx,ix,iy,min(w-lx.length*18-16,x+size*.505),y-size*.27,1);
        if(t>=21||green)label('核',nx,ny,x-.51*size,y-.159*size,-1);
-       if(green&&t>=21)label('ミトコンドリア',x-.13*size,y+.218*size,max(142,x-.39*size),y+.338*size,-1);
+       if(green&&t>=21)label('ミトコンドリア',x+.012*size,y+.251*size,max(142,x-.39*size),y+.354*size,-1);
        if(t>=21.1&&t<25.1)label('DNAの断片',mix(ix,nx,sm(21,25.1,t)),mix(iy,ny,sm(21,25.1,t))-.043*size*sin(PI*sm(21,25.1,t)),x+.042*size,y-.453*size,1);
        if(t>=25.1&&t<29)label('タンパク質',mix(nx+.049*size,bx+.007*size,sm(25.1,28.6,t)),mix(ny+.157*size,by+.119*size,sm(25.1,28.6,t))+.044*size*sin(sm(25.1,28.6,t)*PI),min(w-121,x+.46*size),y+.29*size,1);
        if(t>=29.5)label(green?'光合成産物':'ATP',bx+.008*size,by+.02*size,min(w-100,x+.472*size),y+.153*size,1)

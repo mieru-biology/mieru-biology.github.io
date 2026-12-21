@@ -185,6 +185,12 @@ dialog a{display:block;margin-top:13px;color:#235c65}
  .large .right{transform:scale(.82);transform-origin:top right}
 }
 .shortName{display:none}
+@media(max-width:700px){
+ .chapters.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+ .chapters.six button{font-size:clamp(.79rem,3.1vw,.93rem);padding:7px 1px}
+ .chapters.six .wideName{display:inline}
+ .chapters.six .shortName{display:none}
+}
 @media(max-width:520px){
  .wideName{display:none}
  .shortName{display:inline}

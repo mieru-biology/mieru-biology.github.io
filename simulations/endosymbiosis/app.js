@@ -5,7 +5,8 @@ let page=0,green=false,labels=true,large=false,playing=false,t=0,last=0,lastPain
 let w=0,h=0,dpr=1,chapter=-1,story=[],sequence=[],duration=36;
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function setStory(){
- duration=page===1?20:36;
+ const extra=green||page===1?0:formation.extra;
+ duration=page===1?20:36+extra;
  seek.max=duration;$('#duration').textContent=fmt(duration);
  const name=green?'葉緑体':'ミトコンドリア';
  const guest=green?'シアノバクテリア':'好気性細菌';
@@ -17,12 +18,23 @@ function setStory(){
  [25.1,null,'細胞質でつくられたタンパク質が運び込まれる','核に移った遺伝子の一部は、細胞質でのタンパク質合成に使われるようになった。つくられたタンパク質が共生相手の内部で働くと、両者の結びつきがさらに強まる。'],
  [29,'細胞小器官へ',name+'への進化',green?'長い進化の結果、シアノバクテリアは葉緑体になった。葉緑体は光エネルギーを使って二酸化炭素から有機物をつくる。光合成をする細胞にもミトコンドリアがある。':'長い進化の結果、共生していた細菌はミトコンドリアになった。ミトコンドリアは呼吸によってATPを合成し、細胞のさまざまな活動を支えている。']
  ];
+ if(extra){
+   // The time spent on the membrane model only extends the mitochondrial story.
+   for(const part of story)if(part[0]>=21)part[0]+=extra;
+   story.splice(3,0,
+    [formation.start,'核膜と小胞体','細胞膜が内側に折れ込む（陥入）','核膜と小胞体の起源を説明する仮説の一つを見てみよう。宿主の細胞膜の一部が、細胞の内側へ深く折れ込んでいく。'],
+    [formation.wrap,null,'折れ込んだ膜がDNAを囲む','この仮説では、折れ込んだ膜が平たい袋のように広がる。袋の両面が宿主のDNAを取り囲み、核膜の内膜と外膜になる。'],
+    [formation.er,null,'核膜の外側に小胞体が広がる','このモデルでは、膜の一部が枝分かれして小胞体になり、細胞表面の膜とのつながりが閉じていく。'],
+    [formation.closed,null,'核膜の外膜と小胞体の膜はつながっている','現在の真核細胞では、核膜の内膜と外膜の間の空間は、小胞体の内部に続いている。核と細胞質の間では、核膜孔を通って物質が出入りする。']
+   );
+ }
  if(page===1)story=[
   [0,'出会い','取り込まれた細菌はどうなる？','マクロファージの食作用と、'+name+'の起源を示すモデルを見比べよう。どちらも、初めは細菌が細胞の外にいる。'],
   [5.6,'取り込み','膜が細菌を包み込む','マクロファージは仮足を伸ばし、細菌を食胞に取り込む。共生のモデルでは、細菌が宿主の中に入る様子を似た動きで表している。'],
   [14,'その後','分解される細菌と、生き続ける細菌','食作用では、リソソームの酵素などが細菌を分解する。細胞内共生のモデルでは、細菌は宿主の中で分裂し、宿主の子孫にも受け継がれる。']
  ];
  sequence=story.filter(a=>a[1]);chapter=-1;
+ $('.chapters').classList.toggle('six',sequence.length===6);
  $('.chapters').replaceChildren(...sequence.map(([start,name])=>{
     const b=document.createElement('button');const compact={'細胞内共生':'共生','遺伝子の移行':'核へ移行','細胞小器官へ':'小器官化'}[name];
     if(compact){b.innerHTML='<span class="wideName">'+name+'</span><span class="shortName">'+compact+'</span>';b.setAttribute('aria-label',name)}else b.textContent=name;
@@ -31,7 +43,7 @@ function setStory(){
  $('.markers').replaceChildren(...sequence.slice(1).map(([start])=>{
     const z=document.createElement('span');z.style.left=start/duration*100+'%';return z;
  }));
- $('#note span').textContent=page===1?'二つの現象は比較のために時間と大きさをそろえています。共生に至った経路が、現在の食作用と同じだったかはわかっていません。':green?'多くの世代にわたる進化を縮めた模式図です。細胞や構造の大きさの比、色、時間の長さは実際と異なります。':'取り込み方は仮説の一例です。核の成立時期は未解明です。多くの世代にわたる進化を縮めた模式図で、大きさや時間の比は実際と異なります。';
+ $('#note span').textContent=page===1?'二つの現象は比較のために時間と大きさをそろえています。共生に至った経路が、現在の食作用と同じだったかはわかっていません。':green?'多くの世代にわたる進化を縮めた模式図です。細胞や構造の大きさの比、色、時間の長さは実際と異なります。':'細菌の取り込み方や、細胞膜の陥入から核膜と小胞体が生じる過程は、仮説の一例です。核の成立とミトコンドリアの祖先との共生のどちらが先かは、まだわかっていません。大きさや時間の比は実際と異なります。';
 }
 function layout(){
  if(page===2)return;
@@ -154,3 +166,12 @@ mac.onload=()=>{if(page===1)paint()};
 new ResizeObserver(layout).observe(art);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play(false)});
 load();
+// A link for opening the lesson at the very beginning of the fold.
+function openFormation(){
+ if(location.hash!=='#nucleus')return;
+ changePage(0);
+ if(green)$('[data-kind="0"]').click();
+ play(false);jump(formation.start);
+}
+window.addEventListener('hashchange',openFormation);
+openFormation();
