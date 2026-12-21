@@ -28,12 +28,15 @@
 #liveCell img{width:100%;height:auto;display:block}#liveCell video{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
 #liveCell video.playing{opacity:1}
 @media(prefers-reduced-motion:reduce){#liveCell video{display:none}}
+#teaching-practice .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}
+@media(max-width:720px){#teaching-practice{scroll-margin-top:150px}}
 </style><link rel="stylesheet" href="library.css?v=videos1"></head><body><header>
  <nav aria-label="メインメニュー">
   <a class="wordmark" href="#top"><img src="illustrations/17-home.svg" width="54" height="45" alt=""><span><strong>見える生物学</strong><small>Visual Biology</small></span></a>
   <div>
    <a href="#library">教材一覧</a>
    <a href="topics/">単元別教材</a>
+   <a href="#teaching-practice">授業実践</a>
    <a href="links.html">おすすめ外部サイト</a>
    <a href="videos.html">おすすめ動画</a>
    <a href="#about">理念・運営者</a>
@@ -103,9 +106,7 @@
 <article class="item" data-id="behavior" data-category="生物" data-keywords="シミュレーション 動物の反応と行動 生得的行動 習得的行動 学習 社会行動 かぎ刺激 鍵刺激 信号刺激 固定的動作パターン イトヨ セグロカモメ カイコガ 定位 性フェロモン プラナリア 光走性 ゲンゴロウ 背光反射 ミツバチ 円形ダンス 8の字ダンス 尻振りダンス アメフラシ 慣れ 馴化 脱馴化 鋭敏化 えら引っ込め反射 刷り込み アヒル 感受期 パブロフの犬 古典的条件付け オペラント条件付け ネズミ スキナー箱 なわばり 縄張り アユ 鮎 餌場 順位制 つつきの順位 ニワトリ ニホンザル リーダー制 ゴリラ シルバーバック 分業 社会性昆虫 シロアリ ヤマトシロアリ 働きアリ 兵アリ 女王アリ 王アリ"><div class="art"><img src="illustrations/animal-behavior.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える動物の行動</h3><p class="muted">模型の色や光の向き、餌の与え方を変えて、生得的行動・学習・社会行動を14の場面で比べる</p><div class="actions"><a class="detail" href="simulations/animal-behavior/">動物の行動を観察する →</a></div></div></article>
 <article class="item" data-id="dna" data-category="生物" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/08-pcr.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 掲載予定</span><h3>PCR法の仕組み</h3><p class="muted">DNAの増幅過程</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
 <article class="item" data-id="drift" data-category="実験・探究" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/09-drift.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">実験・探究 · 掲載予定</span><h3>ビーズで学ぶ遺伝的浮動</h3><p class="muted">遺伝子頻度の世代変化</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
-<article class="item" data-id="battery" data-category="実験・探究" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/10-fuel-cell.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">実験・探究 · 掲載予定</span><h3>発電菌と微生物燃料電池</h3><p class="muted">微生物による発電</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
 <article class="item" data-id="enzyme" data-category="シミュレーション" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/11-enzyme.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 掲載予定</span><h3>酵素反応速度</h3><p class="muted">基質濃度と反応速度</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
-<article class="item" data-id="leaf" data-category="国際交流" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/12-leaf-print.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">国際交流 · 掲載予定</span><h3>Leaf Printing — 葉拓</h3><p class="muted">英語による植物の授業</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
 </div>
  <aside class="video-promo" aria-labelledby="request-title">
   <span class="video-promo-icon" aria-hidden="true">✉</span>
@@ -196,6 +197,20 @@
   </div>
  </section>
 </section>
+<section id="teaching-practice" aria-labelledby="teaching-practice-title">
+ <h2 id="teaching-practice-title">授業実践</h2>
+ <p class="muted">シミュレーションを使った授業や、観察・実験、国際交流での活動を紹介します。</p>
+ <div class="grid">
+  <article class="item">
+   <div class="art"><img src="illustrations/12-leaf-print.svg" width="126" height="105" decoding="async" loading="lazy" alt=""></div>
+   <div class="content">
+    <span class="tag">国際交流・植物の観察</span>
+    <h3><span lang="en">Leaf Printing</span> — 葉拓</h3>
+    <p class="muted">英語で手順を伝え、葉を紙に写し取る活動です。できあがった葉拓を見比べながら、葉の形や葉脈の違いを観察します。</p>
+   </div>
+  </article>
+ </div>
+</section>
 <section id="about"><div class="eyebrow">ABOUT</div><h2>このサイトについて</h2><div class="panel"><h3>生命現象を、目に見える形で。</h3><p>生物学は、生命の仕組みをさまざまな階層から理解する学問です。分子、細胞、個体、生態系のつながりを捉え、知識を結びつけることを大切にしています。</p><p>本サイトでは、高校生物の図解教材、実験教材、シミュレーションなどを共有し、学びと授業づくりを支援することを目指します。</p><h3>運営者　伊藤 輝 / Hikaru Ito</h3><p>高校生物教員。生物教育、教材開発、教育工学に関心を持ち、授業実践と教育研究に取り組んでいます。</p><p class="muted">個人運営のサイトであり、所属機関の公式サイトではありません。</p></div></section>
 <section id="terms" aria-labelledby="guide-title">
  <div class="eyebrow" lang="en">USER GUIDE</div>
@@ -283,7 +298,7 @@ function selectCategory(name){
  render()
  rememberFilters()
 }
-for(const name of ['すべて','生物基礎','生物','実験・探究','シミュレーション','国際交流','外部教材']){
+for(const name of ['すべて','生物基礎','生物','実験・探究','シミュレーション','外部教材']){
  const b=document.createElement('button')
  b.textContent=name
  b.onclick=()=>selectCategory(name)
