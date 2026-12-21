@@ -71,12 +71,71 @@ function motes(c,w,h,t,mode,front){
   c.fillStyle=land?'#fffbd266':front?'#daf7ff60':'#b6f5ff59';
   c.beginPath();c.arc(x,y,(front?2.6:1.48)*z*min(1.2,w/760+.29),0,TAU);c.fill();
  }
- if(mode==='oxygen'&&front){
-  for(let i=0;i<36;i++){
-   const f=(i*.3317+t*.13)%1, y=(.6-f*.65)*h, x=w*([.36,.74,.21][i%3]+.016*sin(t+i)+.10*((i*.32)%1));
-   c.beginPath();c.arc(x,y,1+(i%6)*.68,0,TAU);c.strokeStyle='rgba(215,255,255,'+(1-f)*.9+')';c.stroke();
+}
+// A different focal depth for microscopic models, mineral plumes and the
+// Ediacaran mat. The particles here belong to the water, not to the cells.
+function earlyWater(c,w,h,view,t){
+ const vent=view.bg==='extra0',shallow=view.mode==='oxygen',bed=view.mode==='sea';
+ const cells=view.mode==='cell',scale=min(w,h*1.85);
+ c.save();
+ if(vent){
+  const dw=max(w*1.035,h*1.64),dx=(w-dw)*(.5+.23*sin(.089*t));
+  for(let i=0;i<21;i++){
+   const v=(i*.617+t*.082)%1,y=h*(.26-.38*v),r=scale*(.012+.056*v);
+   const x=dx+dw*(.074+.054*v+.014*sin(4*v+t*.71+i));
+   const g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,'#ecc897');g.addColorStop(1,'#daa26d00');
+   c.globalAlpha=.15*sin(v*PI);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+ }else if(!shallow){
+  const fog=c.createLinearGradient(0,0,0,h);
+  if(bed){
+   fog.addColorStop(0,'#04697124');fog.addColorStop(.43,'#2a868b39');
+   fog.addColorStop(.66,'#64713d63');fog.addColorStop(1,'#38321c82');
+  }else{
+   fog.addColorStop(0,cells?'#154a7696':'#08766f6b');
+   fog.addColorStop(.56,cells?'#036173ba':'#19897859');
+   fog.addColorStop(1,cells?'#042e50eb':'#21432564');
+  }
+  c.fillStyle=fog;c.fillRect(0,0,w,h);
+  if(bed){
+   // Low relief of the mat. Grain size increases toward the foreground.
+   for(let i=0;i<136;i++){
+    const a=(i*.783143)%1,x=w*((i*.37421)%1),y=h*(.51+.48*a),p=sin(3.86*i);
+    c.beginPath();c.ellipse(x,y,scale*(.0008+.0023*a)*(1+.68*p),.45+.9*a,.08*p,0,TAU);
+    c.fillStyle=i%2?'#e2d69940':'#2029243d';c.fill();
+   }
   }
  }
+ if(!bed&&!shallow){
+  c.globalCompositeOperation='screen';
+  const tone=vent?'#ffb250':cells?'#73edf2':'#9dffca';
+  for(let j=0;j<24;j++){
+   const a=(j*.739+2+t*.016)%1, r=scale*(.006+.028*(j*.1637%1));
+   const x=w*(.06+.88*(j*.41197%1)+.04*sin(j+t*.15)),y=h*(1-a);
+   const g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,tone+'46');g.addColorStop(.61,tone+'22');g.addColorStop(1,tone+'00');
+   c.globalAlpha=(.37+.49*cos(j)**2)*sin(a*PI);
+   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+ }
+ c.restore();
+}
+// Gas bubbles originate over the illuminated, living surfaces. Positions are
+// in the same coordinates as the stromatolite cross sections, even on mobile.
+function oxygenBubbles(c,o,t){
+ const {size,seed}=o;
+ c.save();c.translate(o.x,o.y);c.scale(size/200,size/200);
+ for(let j=0;j<9;j++){
+  const u=(j*.6123+t*(.125+.008*(j%4))+seed)%1;
+  const start=41*cos(seed+3.74*j);
+  const x=start+u*12+3*sin(11*u+seed+j),y=-53+start*start*.006-142*u;
+  const r=(.8+.45*(j%5))*(1+.24*u);
+  c.globalAlpha=.78*sin(PI*u)**.57;
+  c.beginPath();c.arc(x,y,r,0,TAU);c.strokeStyle='#e1ffff';c.lineWidth=.65;c.stroke();
+  c.beginPath();c.arc(x-.32*r,y-.36*r,r*.28,0,TAU);c.fillStyle='#ecffff';c.fill();
+ }
+ c.restore();
 }
 function shadow(c,x,y,w,h,dark) {
  c.save();c.translate(x,y);c.scale(w,h);
@@ -88,9 +147,13 @@ function specimen(c,id,x,y,width,t,dir,rot=0,view,pose){
  const variant=id==='trilobite'?view?.bg==='water1':id==='jawless'&&view?.bg==='extra2';
  specs[id].fn(c,id,t,variant,pose);c.restore();
 }
+function portraitWidth(id,w,h){
+ return min(w*.89,h*.83*200/specs[id].height);
+}
 function portrait(c,id,w,h,t,view,frame){
- const s=specs[id],sz=min(w*.89,h*.83*200/s.height);
+ const s=specs[id],sz=portraitWidth(id,w,h);
  const pose=motionFor(view).closeup(id,t);
+ pose.detail=frame?.part??0;
  c.clearRect(0,0,w,h);
  if(frame){
   if(frame.track){
@@ -144,6 +207,7 @@ function foreground(c,w,h,t,view){
   c.restore();
  }
 }
+const earlyViews=new Set(LIFE_SCENES.slice(0,5).flatMap(scene=>scene.views));
 const paleoViews=new Set(LIFE_SCENES.slice(5,11).flatMap(scene=>scene.views));
 const mesoViews=new Set(LIFE_SCENES.slice(11,14).flatMap(scene=>scene.views));
 // The stage and the animals sample the same moving field of refracted light.
@@ -220,10 +284,10 @@ function shade(c,o,t,unit,view,stageWidth,stageHeight){
  // Stage coordinates have already been converted to pixels. Sample the
  // light field at the same scale as the bottom, so glints travel over the
  // body instead of flashing across it as it advances a few pixels.
- const aligned=paleoViews.has(view)||mesoViews.has(view);
+ const aligned=paleoViews.has(view)||mesoViews.has(view)||earlyViews.has(view);
  const x=aligned?o.x/stageWidth:o.x,y=aligned?o.y/stageHeight:o.y;
  const shaft=.5+.32*cos(31*(x-.18*y)+sin(t*.74))+.18*cos(51*x+1.3*t);
- if(water&&w>98){
+ if(water&&w>98&&(!earlyViews.has(view)||bed)){
   c.save();c.translate(w/2,h/2);c.scale(dir,1);
   const X=x*unit,Y=y*unit*(aligned?stageHeight/stageWidth:.52);
   c.translate(-X,-Y);
@@ -423,6 +487,7 @@ function animatedStage(c,w,h,view,t,motion){
   const {id,x,y,size,ht,ground,angle,i}=o;
   // Back-to-front compositing also defines the hit order for the labels.
   drawAnimal(c,o,t,w,h,view,max(16,Math.ceil(min(1100,scale*o.width*dpr*1.12))));
+  if(id==='stromatolite')oxygenBubbles(c,o,t);
   feeding(c,o,t);
   if(paleoViews.has(view))disturbedGround(c,o,t,view);
   if(mesoViews.has(view)&&ground)footprints(c,o);
@@ -434,6 +499,7 @@ function render(c,w,h,view,t){
  if(w<=0||h<=0)return [];
  const {mode}=view,motion=motionFor(view);
  bg(c,w,h,view.bg,t,mode);
+ if(earlyViews.has(view))earlyWater(c,w,h,view,t);
  if(paleoViews.has(view))paleoAir(c,w,h,view,t);
  if(mode==='track'){tracks(c,w,h,t);return []}
  if(mode==='sea'||mode==='shore'||mode==='oxygen')lightFloor(c,w,h,t,mode);
@@ -455,5 +521,5 @@ function tracks(c,w,h,t){
   c.restore();
  }
 }
-window.LifeWorld={render,portrait,images,specs};
+window.LifeWorld={render,portrait,portraitWidth,images,specs};
 })();

@@ -60,11 +60,15 @@ function move(view,i,t,z,spec,rank){
  if(bed){
   o.yaw=drift*.59;o.depth=clamp((py-40)*.017+width);o.order=o.y+width*.2;
   if(crawlers.has(id)){
-   o.x+=dir*.045*sin(t*.144);o.angle=.09*sin(.31*t+seed);
+   // Short excursions over a mat. The speculative Spriggina movement is
+   // intentionally slight. Kimberella pauses while reaching for the mat.
+   const travel=id==='spriggina'?.009:id==='kimberella'?.023:.052;
+   o.x+=dir*travel*sin(t*.144);o.angle=(id==='spriggina'?.018:.05)*sin(.31*t+seed);
    o.action=pulse(wrap(t+seed,8),1.3,2.5,4.4,5.8);o.local=t*.63+seed;
   }
  }else if(view.mode==='micro'||view.mode==='oxygen'||view.mode==='cell'){
   o.noShadow=true;o.order=.75+width;
+  if(id==='symbiosis'){o.local=t;o.depth=.65}
   if(f){
    o.x+=dir*.033*sin(t*.52)+.014*cos(wave);
    o.y+=.036*sin(t*.72+seed)+.013*sin(wave);

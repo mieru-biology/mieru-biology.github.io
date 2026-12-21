@@ -125,23 +125,39 @@ function follow(id,i,x,y){
  ];
  return null;
 }
-function setup(canvas,bar,redraw){
+// Early-life subjects range from long, thin filaments to tall fronds.
+// Express their field of view in the same local units as the illustrations.
+function earlyAreas(canvas,id){
+ const list=window.LIFE_EARLY_DETAILS?.[id];
+ if(!list)return null;
+ const {width:w,height:h}=canvas,unit=LifeWorld.portraitWidth(id,w,h)/200;
+ return list.map(([label,x,y,span,note],index)=>{
+  const track=(t,p,sx,sy)=>{
+   const [u,v]=paintEarly.inspectPoint(id,index+1,x,y,t,p);
+   return [.5+u*sx,.5+v*sy];
+  };
+  return [label,.5+x*unit/w,.5+y*unit/h,w/(unit*span),note,track];
+ });
+}
+function setup(canvas,bar,redraw,describe){
  let frame=null,grab=null,buttons=[],current;
  const fit=(n,z)=>Math.max(.5/z,Math.min(1-.5/z,n));
  function choose(i){
-  const [,x,y,zoom]=buttons[i].area;
+  const [label,x,y,zoom,note,track]=buttons[i].area;
   grab=null;
-  frame=i?{x:fit(x,zoom),y:fit(y,zoom),zoom,track:follow(current,i,x,y)}:null;
+  frame=i?{x:fit(x,zoom),y:fit(y,zoom),zoom,part:i,track:track||follow(current,i,x,y)}:null;
   canvas.classList.toggle('inspect',!!frame);
   buttons.forEach(({el},j)=>el.setAttribute('aria-pressed',String(i===j)));
+  describe?.(note,label);
   redraw();
  }
  function select(id){
   current=id;frame=null;grab=null;buttons=[];
   canvas.classList.remove('inspect');
-  bar.replaceChildren();bar.hidden=!areas[id];
+  const options=earlyAreas(canvas,id)||areas[id];
+  bar.replaceChildren();bar.hidden=!options;
   if(bar.hidden)return;
-  for(const area of [['全体',.5,.5,1],...areas[id]]){
+  for(const area of [['全体',.5,.5,1],...options]){
    const el=document.createElement('button'),i=buttons.length;
    el.type='button';el.textContent=area[0];el.setAttribute('aria-pressed',String(!i));
    el.onclick=()=>choose(i);
@@ -158,7 +174,7 @@ function setup(canvas,bar,redraw){
   if(!frame||!grab||grab.id!==e.pointerId)return;
   const z=frame.zoom;
   frame.track=false;
-  const up=current==='lepidodendron'||current==='sigillaria'||current==='crinoid';
+  const up=current==='lepidodendron'||current==='sigillaria'||current==='crinoid'||current==='charnia';
   const dx=fit(grab.cx-(e.clientX-grab.x)/grab.w/z,z)-.5;
   const span=(up?.44:.84)/z+(up?0:.28);
   frame.x=.5+Math.max(-span,Math.min(span,dx));

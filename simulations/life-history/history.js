@@ -78,7 +78,11 @@ function tick(now){
  if(last&&now-last<31)return;
  const dt=last?Math.min(.14,(now-last)/1000):0;last=now;
  if(dialog.open){
-  if(detailRunning){focusT+=dt;showLarge()}
+  if(detailRunning){
+   focusT+=dt;
+   if(sequence&&focusT>=duration){focusT=duration;detailRunning=false;syncDetailPlay()}
+   showLarge();
+  }
   return;
  }
  if(!visible&&!project)return;
@@ -104,13 +108,42 @@ function setLabels(){
  }
  dirty=true;
 }
-const inspection=PaleoDetail.setup($('large'),$('anatomy'),showLarge);
-function showLarge(){LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view,inspection.frame)}
+// Two finite processes can be scrubbed in either direction. The ordinary
+// looping portraits keep their own animation clock and have no time slider.
+const timelines={
+ stromatolite:[[0,'粒が沈む'],[1.1,'表面に積もる'],[3.6,'層が重なる'],[12,'形成後の断面']],
+ symbiosis:[[0,'共生の前'],[1.16,'膜が包む'],[4.72,'細胞内で共生'],[6.1,'世代を重ねる'],[9.7,'ミトコンドリア']]
+};
+const scrub=$('scrub'),duration=Number(scrub.max);
+let sequence,description;
+function describe(note,label='全体'){
+ $('sInfo').textContent=note||description;
+ $('large').setAttribute('aria-label',info[focusID][0]+'の'+label);
+}
+const inspection=PaleoDetail.setup($('large'),$('anatomy'),showLarge,describe);
+function showLarge(){
+ LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view,inspection.frame);
+ if(!sequence)return;
+ scrub.value=String(focusT);
+ let phase=sequence[0][1];
+ for(const [start,name] of sequence)if(focusT>=start)phase=name;
+ if($('phase').textContent!==phase){
+  $('phase').textContent=phase;
+  scrub.setAttribute('aria-valuetext',phase);
+ }
+}
+function syncDetailPlay(){
+ $('detailPlay').textContent=detailRunning?'一時停止':sequence&&focusT>=duration?'もう一度':'再生';
+}
 function showDetail(id){
+ if(sequence&&focusT>=duration)detailRunning=playing;
  focusID=id;focusT=0;inspection.select(id);
  const [name,group,size,desc]=info[id];
- $('sName').textContent=name;$('group').textContent=group;$('size').textContent=size;$('sInfo').textContent=window.LIFE_EXAMPLES?.[scene.key]?.[id]||desc;
- $('detailPlay').textContent=detailRunning?'一時停止':'再生';
+ description=window.LIFE_EXAMPLES?.[scene.key]?.[id]||desc;
+ dialog.classList.toggle('early',!!window.LIFE_EARLY_DETAILS?.[id]);
+ sequence=timelines[id];$('sequence').hidden=!sequence;
+ $('sName').textContent=name;$('group').textContent=group;$('size').textContent=size;
+ describe();syncDetailPlay();
  $('back').disabled=$('forth').disabled=cast.length<=1;
  showLarge();
 }
@@ -118,7 +151,13 @@ function openDetail(id){
  clearTimeout(quietTimer);detailRunning=playing;showDetail(id);
  if(!dialog.open)dialog.showModal();
 }
-$('detailPlay').onclick=()=>{detailRunning=!detailRunning;$('detailPlay').textContent=detailRunning?'一時停止':'再生'};
+scrub.oninput=()=>{
+ focusT=Number(scrub.value);detailRunning=false;syncDetailPlay();showLarge();
+};
+$('detailPlay').onclick=()=>{
+ if(sequence&&focusT>=duration){focusT=0;showLarge()}
+ detailRunning=!detailRunning;syncDetailPlay();
+};
 $('back').onclick=()=>showDetail(cast[(cast.indexOf(focusID)+cast.length-1)%cast.length]);
 $('forth').onclick=()=>showDetail(cast[(cast.indexOf(focusID)+1)%cast.length]);
 dialog.querySelector('.close').onclick=()=>dialog.close();
@@ -185,7 +224,8 @@ function select(i,variant=0,update=true){
   const cv=document.createElement('canvas');cv.width=112;cv.height=84;cv.setAttribute('aria-hidden','true');b.prepend(cv);
   LifeWorld.portrait(cv.getContext('2d'),id,112,84,1.1,view);
  }
- $('caution').textContent=(view.desc?view.desc+'　':'')+(era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動き、採餌や回避の様子は復元例です。生物どうしの大きさの比率は実物と異なります。':'');
+ $('hint').textContent=era===0?'タップして細部を観察':'生物をタップして観察';
+ $('caution').textContent=(view.desc?view.desc+'　':'')+(era===0?'色や動きは推定を含み、対象ごとに倍率が異なります。':era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動き、採餌や回避の様子は復元例です。生物どうしの大きさの比率は実物と異なります。':'');
  $('theme').textContent=scene.theme;$('summary').textContent=scene.summary;
  $('question').textContent=({'10-1':'ゴルゴノプス類とディキノドン類の口先を見比べよう。どの部分が食べ物の違いを推測する手がかりになるだろう。','8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'地面を歩く大型の鳥とウマの仲間で、体を支える脚を比べよう。','15-0':'草原で暮らす動物の脚や口のつくりには、どんな特徴があるだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
  $('geog').textContent=GLOBE_NOTES[index];$('earth').hidden=index<4;$('rotate').value=0;globe();
