@@ -1,4 +1,4 @@
-// Early Permian synapsids, lateral reconstructions. Colours, membrane outline,
+// Early Permian synapsids, articulated reconstructions. Colours, membrane outline,
 // integument and gait are hypotheses. The two skulls, sails and trunks differ.
 (() => {
 'use strict';
@@ -9,10 +9,19 @@ function shape(d){
  if(!paths.has(d))paths.set(d,new Path2D(d));
  return paths.get(d);
 }
-window.paintPermian=function(ctx,id,t){
+window.paintPermian=function(ctx,id,t=0,variant,pose={}){
  if(id!=='dimetrodon'&&id!=='edaphosaurus')return;
  const D=id==='dimetrodon',v=D?15:14,stride=D?25:24,phase=t*v/stride;
- const pulse=TAU*phase, bob=.51*sin(2*pulse-.8),inhale=.35*sin(t*1.76+.5);
+ // Project an oblique skeleton. Local x points toward the muzzle, z toward
+ // the near flank. The central spine and the two limb pairs sit at different depths.
+ const effort=pose.effort||0,action=pose.action||0,offset=(pose.seed||0)*1.647;
+ const a=(pose.yaw||0)*.698, C=cos(a), S=sin(a);
+ const pulse=TAU*phase+offset, bob=(.52+.32*effort)*sin(2*pulse-.8);
+ const breath=sin(t*(D?1.81:1.54)+.5+offset);
+ const sway=sin(pulse-.62), heave=bob+.25*breath;
+ const X=(x,z=0)=>C*x-S*z;
+ const Y=(x,y,z=0)=>y+.049*((x-20)*S+z*C);
+ const sizeAt=(x,z=0)=>1+((x-16)*S+z*C)/550;
  const dark=D?'#34221c':'#272c1d',low=D?'#694131':'#474b2e',mid=D?'#9f6846':'#787a4a',top=D?'#c48a56':'#a3a362',light=D?'#e8bc7a':'#d7cb87',cream='#e2cc9e';
  let c=ctx,seed=13553;
  const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -57,6 +66,11 @@ window.paintPermian=function(ctx,id,t){
     c.globalCompositeOperation='destination-in';
     c.fillStyle=grad(start,0,start+(key==='head'?8:14),0,'#0000','#000b','#000');
     c.fillRect(x,y,w,h);
+    if(key==='body'){
+     const shoulder=D?51:56;
+     c.fillStyle=grad(shoulder-3,0,shoulder+7,0,'#000','#0006','#0000');
+     c.fillRect(x,y,w,h);
+    }
    }
    c=ctx;
    if(canvas)cache.set(label,canvas);
@@ -217,29 +231,35 @@ window.paintPermian=function(ctx,id,t){
   for(let k=0;k<6;k++)oval((D?23:12)+.92*k,(D?-.82:.22)+.13*sin(k),.15,.13,dark+'b7');
  }
  function tail(){
-  // Curved taper, with pigment bands following the centreline.
-  const x0=D?-14:-23,len=100+x0;
-  function y(u){return -18.85+13.2*(u*u*(3-2*u))+2.36*sin(2.3*t-6*u)*u*u-1.9*u*u}
-  const r=u=>5.97*pow(1-u,1.35)+.24;
-  const p=new Path2D();
-  p.moveTo(x0,y(0)-r(0));
-  for(let i=1;i<=30;i++){const u=i/30;p.lineTo(x0-u*len,y(u)-r(u))}
-  for(let i=30;i>=0;i--){const u=i/30;p.lineTo(x0-u*len,y(u)+r(u))}
-  p.closePath();path(p,grad(-30,-23,-27,-11,light,mid,low,dark));clip(p);
-  const under=new Path2D();under.moveTo(x0,y(0));
-  for(let i=1;i<=30;i++){let u=i/30;under.lineTo(x0-u*len,y(u)+.16*r(u))}
-  under.lineTo(-102,0);under.lineTo(x0,0);under.closePath();path(under,dark+'59');
+  // A wave propagates away from the hip. Roll it out in world space so
+  // a turn exposes more of one side of the tail, even with the tip level.
+  const x0=D?-13:-22,len=99+x0;
+  const centre=u=>{
+   const x=x0-u*len;
+   const z=1.5*sway+(7+3*effort)*u*sin(pulse-3.9*u)+6*u*u*sin(t*.84+offset);
+   const y=-18.85+11.4*u*u*(3-2*u)+(1.3+.7*effort)*sin(pulse-5.4*u)*u*u;
+   return [X(x,z),Y(x,y,z)+heave*(1-u*u)];
+  };
+  const r=u=>(6.15*pow(1-u,1.35)+.24)*sizeAt(x0-len*u);
+  const knots=Array.from({length:33},(_,i)=>centre(i/32));
+  const p=new Path2D(),under=new Path2D(),gl=new Path2D();
+  knots.forEach(([x,y],i)=>{
+   const h=r(i/32);
+   p.lineTo(x,y-h);under.lineTo(x,y+.14*h);gl.lineTo(x,y-.68*h)
+  });
+  for(let i=32;i>=0;i--){
+   const [x,y]=knots[i];p.lineTo(x,y+r(i/32));under.lineTo(x,y+r(i/32))
+  }
+  p.closePath();path(p,grad(-28,-23,-27,-10,light,mid,low,dark));clip(p);
+  path(under,dark+'59');
   for(let j=1;j<=13;j++){
-   const u=1-pow(1-j/14,1.51),z=y(u),h=r(u),x=x0-len*u;
-   save(x,z,.16);c.scale(h,h);
+   const u=1-pow(1-j/14,1.51),[x,y]=centre(u),h=r(u),[vx,vy]=centre(u-.012);
+   save(x,y,atan2(vy-y,vx-x));c.scale(h*C,h);
    path('M-.78 -1.6 L.51 -1.8 Q.24 -.41 -.05 .44 L-.26 -.07 L-.32 .76Z',dark+'b0');
    line('M.48 -.86 Q.2 -.15 .14 .03',light+'94',.13);
    pop();
   }
-  pop();
-  const gl=new Path2D();gl.moveTo(x0,y(0)-r(0)*.65);
-  for(let i=1;i<28;i++){let u=i/30;gl.lineTo(x0-u*len,y(u)-r(u)*.64)}
-  line(gl,light+'6d',.34);
+  line(gl,light+'6d',.34);pop();
  }
  function foot(far,front){
   const tip=front?7.4:9.3;
@@ -255,11 +275,11 @@ window.paintPermian=function(ctx,id,t){
    pop();
   }
  }
- function muscle(x,y,X,Y,a,b,far,upper){
+ function muscle(x,y,X,Y,a,b,far,upper,thickness){
   const dist=hypot(X-x,Y-y),theta=atan2(Y-y,X-x);
   const len=upper?12:14,side=cos(theta)<0?-1:1;
   save(x,y,theta);
-  c.scale(dist/len,1);
+  c.scale(dist/len,thickness);
   plate('muscle'+a+far+side,-11,-9,36,18,()=>{
   const p=new Path2D();
   p.moveTo(0,-a);
@@ -286,21 +306,41 @@ window.paintPermian=function(ctx,id,t){
   pop();
   });pop();
  }
+ // Two-link inverse kinematics. Each elbow points outward and back,
+ // each knee outward and forward. The joints fold on the recovery stroke.
+ function joint(A,B,front,side){
+  const d=B.map((v,i)=>v-A[i]),l=hypot(...d),u=d.map(v=>v/l);
+  const upper=front?13.1:14.9,lower=front?14.2:15.1;
+  const along=(l*l+upper*upper-lower*lower)/(2*l);
+  const reach=Math.sqrt(max(.06,upper*upper-along*along));
+  const pole=[front?-.77:.76,-.26,.86*side];
+  const dot=pole.reduce((s,v,i)=>s+v*u[i],0),out=pole.map((v,i)=>v-dot*u[i]);
+  const scale=reach/hypot(...out);
+  return A.map((v,i)=>v+along*u[i]+scale*out[i]);
+ }
  function leg(front,far){
-  const p=(phase+(far?.5:0)+(front?.72:0))%1, stance=.66, u=max(0,(p-stance)/(1-stance));
-  const lift=(front?3.06:2.82)*sin(PI*u)**2;
+  const side=far?-1:1,stance=.665;
+  const p=((pulse/TAU+(far?.5:0)+(front?.72:0))%1+1)%1;
+  const u=max(0,(p-stance)/(1-stance));
+  const lift=((front?3.06:2.82)+1.1*effort)*sin(PI*u)**2;
   const shift=stride*(stance*.5-p+u*u*(3-2*u));
-  const x=(front?(D?54:60):(D?-3:-14))+(far?2:0);
-  const y=(front?-18:-17.55)+bob+inhale;
-  const ax=x+shift+(front?2.5:-6.5),ay=-lift-2.85-(far?.94:0);
-  const kx=x+(front?-1:1)*(10.2+lift*.56)+shift*.39;
-  const ky=y+(front?5.8:4.65)-lift*.68+shift*(front?.13:-.1);
-  const rad=front?5.25:7.24;
+  const x0=front?(D?54:60):(D?-3:-14),hipRoll=(front?-1:1)*sway;
+  const root=[x0+side*1.05*cos(pulse+(front?.3:PI)),(front?-18:-17.55)+heave+.65*side*hipRoll,side*(front?7.3:8.7)+hipRoll*1.4];
+  // Subtract the full, unprojected step length from the planted foot so
+  // its screen speed cancels the scene's forward travel throughout stance.
+  const stanceZ=side*((front?16.2:18)+lift*.42);
+  const target=[x0+shift/C+(front?1.25:-4),-lift-2.83,stanceZ];
+  const knee=joint(root,target,front,side);
+  const x=X(root[0],root[2]),y=Y(...root),ax=X(target[0],target[2]);
+  const floorY=-.08-(far?1.44:0)+.033*((x0-21)*S-44*Math.abs(S));
+  const ay=floorY+target[1],kx=X(knee[0],knee[2]),ky=Y(...knee)-.62;
+  const thickness=sizeAt(x0,side*14),rad=(front?5.25:7.24)*thickness;
   if(!far)glow(x-1.6,y+1.8,rad*1.52,rad*1.48,'#160e0bb8');
-  save(ax,ay+2.8,-.18*sin(u*TAU));
+  save(ax,ay+2.83,-.18*sin(u*TAU)*sin(PI*u));
+  c.scale((.34+.66*C)*thickness,thickness);
   plate('foot'+far+front,-5,-6,18,8,()=>foot(far,front));pop();
-  muscle(kx,ky,ax,ay,front?3.81:4.49,2.38,far,false);
-  muscle(x,y,kx,ky,rad,front?3.56:4.21,far,true);
+  muscle(kx,ky,ax,ay,front?3.81:4.49,2.38,far,false,thickness);
+  muscle(x,y,kx,ky,front?5.25:7.24,front?3.56:4.21,far,true,thickness);
   if(!far){
    glow(x,y-1,rad*1.29,rad*1.17,top+'85',front?-.67:.52);
    for(let i=0;i<4;i++){
@@ -309,14 +349,91 @@ window.paintPermian=function(ctx,id,t){
    }
   }
  }
+ function trunk(){
+  // The sail sits on the midline. Its tip follows a small pelvic roll,
+  // while the flank below expands outwards with each breath.
+  save(X(20),Y(20,-26)+heave);
+  c.transform(C,.049*S,-.051*C*sway,.996,0,0);
+  c.translate(-20,26);plate('sail',-37,-71,111,54,sail);pop();
+  const width=Math.sqrt(C*C+.107*S*S),near=-S*(6.1+breath*.44);
+  save(X(20)+near,Y(20,-27)+heave);
+  c.transform(width,.042*S,0,1+.025*breath,0,0);
+  c.translate(-20,27);plate('body',-40,-38,129,39,body);
+  if(Math.abs(S)>.001){
+   const rear=S<0;c.globalAlpha*=Math.abs(S);
+   glow(rear?-10:54,-18,16,9,light+'82',rear?-.28:.28);
+   glow(rear?47:2,-17,18,10,dark+'99',rear?.32:-.32);
+  }
+  pop();
+ }
+ function muzzle(foreshorten){
+  // Right and left nasal margins converge at the snout. The second nostril
+  // and the front of the jaw emerge as the animal looks toward the observer.
+  const w=foreshorten*(D?8.7:5.3);
+  save(D?26.3:15,D?0:.38,.01);
+  c.scale((w+3)/10,D?1:.67);
+  path('M-5 -3 Q7 -5 9 -1 Q11 3 8 4.6 Q6 6.4 -5 7.1Z',grad(0,-4,0,7,mid,low,dark,light,low));
+  if(D){
+   path('M-3 0 L9.5 .65 L9 3.23 Q5 4 -2 4.6Z','#372018');
+   for(let j=0;j<4;j++){
+    save(j*1.85+2.2,.6);path('M-.53 0 H.7 Q.76 1 -.04 2.1 Q-.54 1 -.53 0',cream);pop()
+   }
+  }
+  path('M-3 -7 C2 -7.4 7.8 -6.4 9 -4 Q10 -2 9.54 .42 Q6 1.7 -4 .55Z',grad(0,-7,0,1,top,mid,low));
+  glow(4,-2.85,3.94,2.1,top+'b9');
+  oval(8.17,-3.46,.71,.52,dark,.16);
+  line('M-.74 .55 Q6 1.45 9.52 .48',cream+'8b',.32);
+  pop()
+ }
+ function look(neckOnly){
+  const yaw=a+.09*sin(pulse+.8)+action*(D?.19:.05);
+  const cs=cos(yaw),sn=sin(yaw);
+  const base=D?70:79, by=D?-21.5:-16.3;
+  const reachX=X(base,-1.12*sway)-S*3;
+  const raise=D?-3.35*action:(3.37-S*1.29)*action;
+  const reachY=Math.min(Y(base,by)+heave*.68+raise,D?-16:-12.34);
+  const nod=.026*sin(2*pulse+.21)+.029*sin(.88*t+.25+offset);
+  const tilt=nod+.048*S+action*(D?-.202:.47+.044*sin(t*4.9));
+  if(neckOnly){
+   // Join the moving occiput to the shoulder with a tapered neck.
+   const nx=X((D?46:51),6.2),ny=Y((D?46:51),D?-20:-18.3)+heave;
+   const dx=reachX-nx,dy=reachY-ny;
+   const neck=new Path2D();
+   neck.moveTo(nx,ny-9.5);
+   neck.bezierCurveTo(nx+dx*.48,ny-9,nx+dx*.73,reachY-5.1,reachX+3,reachY-5.35);
+   neck.quadraticCurveTo(reachX+6,reachY-1,reachX+1,reachY+7.4);
+   neck.bezierCurveTo(nx+dx*.74,reachY+9.1,nx+dx*.44,ny+12.12,nx,ny+11);
+   neck.closePath();
+   path(neck,grad(nx+dx*.6,ny+dy*.6-8,nx+dx*.6-.76*dy,ny+dy*.6+11,top,mid,low,low,cream,dark));
+   clip(neck);
+   for(let i=0;i<7;i++){
+    const f=.42+i*.073;
+    save(nx+dx*f,ny+dy*f-.8,-.22+tilt*.52);
+    fold('M-1 -5 Q3 1 -.63 11',.37,.65);pop()
+   }
+   pop();return
+  }
+  save(reachX,reachY,tilt);
+  const scale=sizeAt(base);
+  c.scale(scale,scale);
+  // Perspective exposes the opposite margin on approach and the folded
+  // nape on departure. The side of the skull pivots separately from the sail.
+  c.translate(-sn*(D?5.1:3.7),0);
+  c.scale(cs,1);
+  if(sn>.001){save();c.globalAlpha*=min(1,sn*6);muzzle(sn/cs);pop()}
+  plate('head',-11,-15,43,27,head);
+  if(sn<-.001){
+   c.globalAlpha*=min(1,-sn*1.6);
+   oval(-3,.11,7.25,D?7.18:5.42,grad(0,-7,0,7,top,mid,low,dark));
+   for(let j=0;j<4;j++){save(-5+j*1.55,0,-.21);fold('M-.25 -4 Q2 -1 -1 4',.31,.75);pop()}
+  }
+  pop();
+ }
  save();c.lineCap='round';c.lineJoin='round';
  leg(false,true);leg(true,true);
- save(0,bob+inhale);
- tail();plate('sail',-37,-71,111,54,sail);
- plate('body',-40,-38,129,39,body);
- save(D?70:80,D?-21.5:-16.3,.035*sin(2*pulse+.21)+.046*sin(.88*t+.25));
- plate('head',-11,-15,43,27,head);pop();pop();
- leg(false,false);leg(true,false);
+ tail();look(true);trunk();
+ look();leg(false,false);leg(true,false);
  pop();
+
 };
 })();

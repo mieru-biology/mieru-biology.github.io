@@ -10,7 +10,12 @@
   function rng(seed){
     return ()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   }
-  function paintCarbon(ctx,id,t){
+  function paintCarbon(ctx,id,t,variant,pose={}){
+    // Body axis in the horizontal plane. A positive turn brings the head
+    // towards us. The far-side appendages then project ahead of the near ones.
+    const {yaw=0,effort=0,action=0,seed=0}=pose;
+    const theta=.69*yaw,ax=cos(theta),az=sin(theta),turn=abs(az);
+    const phase=seed*2.391;
     let c=ctx;
     function stops(g,col){col.forEach((v,i)=>g.addColorStop(i/(col.length-1),v));return g}
     function lin(x,y,X,Y,...col){return stops(c.createLinearGradient(x,y,X,Y),col)}
@@ -104,22 +109,32 @@
       line('M.35 0 Q5 19 6 43','#fffbd79d',.6);
     }
     function meganeura(){
-      const cycle=t*5.2*tau, yaw=sin(2.5*t), roll=cos(t*1.9);
+      const cycle=t*5.2*tau+phase,roll=.083*cos(t*1.9+phase)+.21*action;
+      const bank=roll+.16*az, pitch=.018*sin(t*2.5+phase)-.077*action;
+      const axis=cos(theta-.1),side=sin(theta-.1);
       function wing(front,far){
-        // Elevation is projected above and below the flight axis. The two
-        // pairs do not beat in lockstep. Near wings cross in front of the body.
-        const a=cycle+(front?0:1.02), k=sin(a), view=far?-1:1;
-        const scaleY=.58*view-.41*k+.028*yaw,scaleX=(front?.065:-.37)+view*.19+.052*cos(a);
-        c.save();c.translate(front?47:34,-8+(far?-2:1.7));
-        c.transform(.95,.072*cos(a)+.14*view,scaleX,scaleY,0,0);
+        // The stroke rotates about a longitudinal hinge. Opposed wing pairs
+        // share the bank, with a phase delay between fore and hind wings.
+        const a=cycle+(front?0:1.08),v=far?-1:1;
+        const phi=(.55+.09*effort)*sin(a)-v*bank;
+        const span=cos(phi)*v,back=(front?.06:-.34)+.063*cos(a);
+        const z=span*axis+back*side;
+        const scaleY=.56*z-.8*sin(phi);
+        const scaleX=(back*axis-span*side)*.8;
+        c.save();c.translate((front?47:34)*ax-v*4*side,-8+v*1.85);
+        c.transform(axis,.17*side+.076*cos(a)+.11*v,scaleX,scaleY,0,0);
         c.globalAlpha*=far?.84:1;
         stamp(front?'front-wing':'hind-wing',-18,-1,29,102,()=>membrane(front));
+        // A specular streak crosses the leading edge near the top of a stroke.
+        c.globalAlpha*=.72*max(0,sin(a+.18));
+        line('M2 10 Q8 42 6 80','#f6ffe0',.96);
         c.restore();
       }
       function leg(i,far){
-        const x=46+7*i+(far?2:0),y=9;
-        const k=x+(i-1)*5+(far?2:0),b=20-i*2+sin(5*t+i)*.6;
-        const z=k+15-i*.65+(far?4:0),end=b+5-i*4+sin(4*t+i)*1.2;
+        const v=far?-1:1, flex=action*.8+effort*.2;
+        const x=(46+7*i)*ax-v*6*az,y=9+v*1.1;
+        const k=x+((i-1)*5+(far?2:0))*ax-v*4*az,b=20-i*2+sin(5*t+i)*.6+v*1.8-flex*2;
+        const z=k+(15-i*.65+(far?4:0))*ax-v*3*az+flex*2,end=b+5-i*4+sin(4*t+i)*1.2-flex*4;
         const base=far?'#2e2a1f':'#402f1d';
         seg(x,y,k,b,base,2.7-i*.28);seg(k,b,z,end,base,1.6-i*.1);
         seg(z,end,z+4,end-4,base,.97);seg(z+4,end-4,z+4.7,end-6.6,base,.6);
@@ -134,12 +149,17 @@
       }
       wing(false,true);wing(true,true);
       for(let i=0;i<3;i++)leg(i,true);
-      xy(34,2,.025*yaw,()=>stamp('abdomen',-136,-11,143,22,()=>{
-        let x=0;
+      // The abdomen trails the thorax in a turn. Integrate its short,
+      // articulated sections backwards from the thoracic joint.
+      xy(34*ax,2,0,()=>{
+        let bx=0,by=0;
         const spans=[8,14,19,19,18,17,15,12,7,4];
         spans.forEach((len,i)=>{
           const r=[7.2,7.3,5.7,5,4.5,4.35,4,3.9,3.45,2.7][i];
-          xy(x,-i*.28,0,()=>{
+          const bend=theta*(1-.032*i)+.1*sin(2.4*t+phase-.33*i);
+          const angle=pitch+.034*sin(t*3-i*.27+phase)+.037*az;
+          const span=len*cos(bend);
+          xy(bx,by,angle,()=>stamp('abdomen'+i,-18,-8,22,16,()=>{
             const p=path('M2 -5 C-3 -7 -11 -4.5 -15 -5 Q-17 -1 -15 4 Q-9 4 -4 6L1 4Z',
               lin(0,-5.8,0,5,'#619283','#8eba9c','#366861','#183b39','#19322f','#503928'));
             path('M0 -4 Q-2 -2 -8 -2L-14 -1L-14 -3Q-6 -5 0 -4','#d59736');
@@ -147,13 +167,12 @@
             line('M-14 -4 Q-16 0 -14 4','#1c241a',1.3);
             line('M-11 -4 Q-15 0 -13 4','#e6b6607b',.77);
             grains(p,-15,-5,15,10,85,54+i,.48);
-          },len/15,r/5.4);
-          x-=len;
-        })
-      }));
-      // Rear cerci.
-      xy(34,2,.025*yaw,()=>path('M-130 -4Q-137 -6 -134 -7L-127 -5M-130 -2L-136 0L-129 0','#382717'));
-      stamp('thorax',24,-20,68,40,()=>{
+          }),span/15,r/5.4);
+          bx-=span*cos(angle);by-=span*sin(angle)+.18;
+        });
+        xy(bx,by,pitch,()=>path('M2 -1Q-5 -3 -2.5 -4L3 -2M2 0L-4 3L3 2','#382717'));
+      });
+      xy(0,0,0,()=>stamp('thorax',24,-20,48,40,()=>{
         const p=path('M28 -2 C26 -11 37 -13 47 -12 Q55 -13 62 -5 L68 -4 68 4 Q61 6 59 10 Q50 17 39 11 Q31 7 28 -2',
           light(44,-10,26,'#c8db9c','#668770','#29544f','#112e2e','#614429'),'#44291e',.47);
         c.save();c.clip(p);
@@ -167,26 +186,59 @@
         c.restore();grains(p,26,-13,38,27,800,92,.55);
         oval(54,-7,6.8,2.7,'#e8f7c444',.37);
         oval(61,0,5,7.4,light(58,-4,11,'#9d9c58','#113835','#66522a'),.34);
-        oval(75,-3,11.6,13.6,light(70,-12,20,'#b6e0c9','#527c62','#433722','#241f18'),.15);
-        path('M79 -8 Q87 -6 88 1 L85 8 L79 11 L72 8L71 1',lin(80,-6,84,11,'#f0b448','#bc7834','#4e321f','#4c381d'));
-        path('M80 1Q83 -1 87 0L88 2L82 6L73 6Q71 5 71 1',lin(74,1,80,8,'#977845','#58381a','#d59b4d','#644529'));
-        line('M74 3Q78 4 82 2L85 1M81 5L86 2','#3e2916',.68);
-        path('M78 7Q85 5 88 8 Q84 12 79 11 L81 9 Q73 12 70 6Z','#35271a');
-        path('M74 6C74 12 84 13 86 9Q80 10 79 6',lin(75,7,77,12,'#693818','#211b15','#754521'));
-        line('M75 7q1 3 6 4M83 7q2 1 4 1','#dcaf71ad',.52);
-        line('M79 -3 Q83 -13 87 -14 M81 -3Q89 -7 91 -10','#675033',.53);
-        const eyeP='M65 -5C65 -10 68 -17 76 -16 C86 -16 83 -7 80 -2 Q76 4 70 3 Q65 1 65 -5';
-        path(eyeP,light(72,-13,17,'#d3f4d7','#79b4a5','#216461','#193f40','#362416'),'#45382b',.43);
-        c.save();c.clip(new Path2D(eyeP));
-        for(let i=0;i<24;i++)for(let j=0;j<22;j++)
-          oval(65+j*.83+(i%2)*.4,i*.81-17,.27,.26,'#0528256d');
-        oval(70,-12,3.4,1.6,'#d9ffff76',-.67);oval(73,-14,1.3,.65,'#ecfffca4',-.4);
-        c.restore();line('M80 .5Q82 -1 83 -5','#ffe18bb3',.57);
-        oval(85,-3,1.45,1,'#c1d3a4',.9);
-      });
+      }),ax,1);
+      // Turning changes how much of the far compound eye and frons is exposed.
+      const nod=.047*cos(3.7*t+phase)-.095*action;
+      const spread=14*max(0,az);
+      xy(64*ax,0,nod,()=>{
+        if(spread>0){
+          xy(9+spread*1.49,-6.4,.06,()=>{
+            stamp('far-eye',-11,-11,22,24,()=>{
+              const p=path('M-9 -3C-8 -12 8 -13 8 -2C9 7 1 10 -4 8C-7 6 -10 4 -9 -3',
+                light(-1,-6,15,'#aacdb5','#568e82','#1a5553','#142d2a','#49321c'),'#372718',.35);
+              c.save();c.clip(p);
+              for(let i=0;i<24;i++)for(let j=0;j<22;j++)
+                oval(-9+j*.83+(i%2)*.4,i*.81-10,.27,.26,'#061c1c7d');
+              oval(-2,-6,2.56,1.15,'#e2fffda1',-.65);
+              c.restore()
+            });
+          },.87,1);
+          xy(spread*.7,0,0,()=>{
+            path('M10 -9Q20 -9 22 0Q23 7 16 10H7Z',light(16,-3,16,'#bcb179','#a26b35','#45331d'));
+            line('M13 -3Q16 -5 21 -4 M14 6Q20 4 21 .5','#322316b9',.63);
+            line('M16 -1Q20 -1 21 -3','#f0c579b6',.54);
+            oval(18.6,-2.6,1.1,.77,'#ccb078')
+          })
+        }
+        c.translate(-64-spread*.28,0);
+        stamp('meganeura-head',61,-20,34,36,()=>{
+          oval(75,-3,11.6,13.6,light(70,-12,20,'#b6e0c9','#527c62','#433722','#241f18'),.15);
+          path('M79 -8 Q87 -6 88 1 L85 8 L79 11 L72 8L71 1',lin(80,-6,84,11,'#f0b448','#bc7834','#4e321f','#4c381d'));
+          path('M80 1Q83 -1 87 0L88 2L82 6L73 6Q71 5 71 1',lin(74,1,80,8,'#977845','#58381a','#d59b4d','#644529'));
+          line('M74 3Q78 4 82 2L85 1M81 5L86 2','#3e2916',.68);
+          path('M78 7Q85 5 88 8 Q84 12 79 11 L81 9 Q73 12 70 6Z','#35271a');
+          path('M74 6C74 12 84 13 86 9Q80 10 79 6',lin(75,7,77,12,'#693818','#211b15','#754521'));
+          line('M75 7q1 3 6 4M83 7q2 1 4 1','#dcaf71ad',.52);
+          line('M79 -3 Q83 -13 87 -14 M81 -3Q89 -7 91 -10','#675033',.53);
+          const eyeP='M65 -5C65 -10 68 -17 76 -16 C86 -16 83 -7 80 -2 Q76 4 70 3 Q65 1 65 -5';
+          path(eyeP,light(72,-13,17,'#d3f4d7','#79b4a5','#216461','#193f40','#362416'),'#45382b',.43);
+          c.save();c.clip(new Path2D(eyeP));
+          for(let i=0;i<24;i++)for(let j=0;j<22;j++)
+            oval(65+j*.83+(i%2)*.4,i*.81-17,.27,.26,'#0528256d');
+          oval(70,-12,3.4,1.6,'#d9ffff76',-.67);oval(73,-14,1.3,.65,'#ecfffca4',-.4);
+          c.restore();line('M80 .5Q82 -1 83 -5','#ffe18bb3',.57);
+          oval(85,-3,1.45,1,'#c1d3a4',.9);
+        });
+      },1-.11*turn,1);
+      if(az<0){
+        c.save();c.globalAlpha*=-az*1.55;
+        // Seen from behind, the near side of the neck partly occludes the eye.
+        oval(64*ax,-1,4.6,7.2,light(64*ax-2,-6,11,'#a5a461','#304832','#142f2a'),-.16);
+        c.restore()
+      }
       for(let i=0;i<3;i++)leg(i,false);
       wing(false,false);wing(true,false);
-      for(const x of [34,47])oval(x,-6,3.5,2.2,light(x-1,-8,4.2,'#dcb668','#6a673b','#153735'),.25*roll);
+      for(const x of [34,47])oval(x*ax-4*side,-6,3.5,2.2,light(x*ax-1-4*side,-8,4.2,'#dcb668','#6a673b','#153735'),.25*roll);
     }
     // Three lobes of each tergite are seen obliquely from above. Lateral
     // flanges overlap the next segment. Ornament is relief, not line work.
@@ -222,16 +274,19 @@
       }
     }
     function arthropleura(){
-      const n=29,cycle=t*1.25,position=i=>-89+i*5.45;
-      const wave=i=>sin(i*.345-t*1.5),lift=i=>-18-.78*wave(i)+2.8*(1-i/28)**4;
+      const n=29,cycle=t*1.25+phase/tau,position=i=>(-89+i*5.45)*ax;
+      const wave=i=>sin(i*.345-t*1.5+phase);
+      const lift=i=>-18-.78*wave(i)+2.8*(1-i/28)**4+(i-14)*.18*az;
       const thick=i=>.49+.53*min(1,Math.sqrt((i+.35)/5.7),Math.sqrt((29.6-i)/5.2));
+      const bend=i=>az+.065*wave(i-4)+.12*action*(i/28)**3;
       function legs(far){
         const stems=new Path2D(), knees=new Path2D(), heels=new Path2D(), claws=new Path2D();
         // The first two tergites behind the head each cover just one pair.
         for(let i=0;i<n;i++)for(let j=0;j<(i>=n-2?1:2);j++){
-          const k=i+j*.5, x=position(k)+(far?1.9:-.8),y=lift(i)+thick(i)*6.5;
+          const k=i+j*.5, v=far?-1:1, s=thick(i);
+          const x=position(k)-v*bend(i)*6*s,y=lift(i)+s*6.5;
           const [a,b]=pad(cycle-k*.105+(far?.52:0),5.95,2.35);
-          const X=x-2+a,Y=b-(far?2.6:.45),knee=x-1.8+a*.36;
+          const X=position(k)-v*az*s*11-2+a,Y=b-(far?2.6:.45),knee=x-1.8+a*.36-v*3*bend(i);
           const joint=y+.55*(Y-y);
           stems.moveTo(x,y-2);stems.lineTo(knee,joint);
           stems.lineTo(X-.45,Y-2.3);stems.lineTo(X,Y-.7);stems.lineTo(X+1.4,Y);
@@ -249,21 +304,26 @@
         }
       }
       legs(true);
-      for(let i=0;i<n;i++)oval(position(i),lift(i)+2.2,6.5,thick(i)*11.3,'#291b16');
+      for(let i=1;i<n;i++)oval(position(i),lift(i)+2.2,5.8,thick(i)*10.7,'#291b16');
       legs(false);
       function probe(far){
-        let x=far?77:79,y=far?-21:-13;
+        const v=far?-1:1;
+        let x=(far?77:79)-az*v*5,y=far?-21:-13;
         for(let i=0;i<7;i++){
-          const a=(far?-.91:-.59)+.182*i+.26*sin(t*3.1-i*.34+(far?2:0));
-          const len=i?3.1:3.9,X=x+cos(a)*len,Y=y+sin(a)*len;
+          const a=(far?-.91:-.59)+.182*i+.26*sin(t*3.1-i*.34+(far?2:0)+phase);
+          // The antenna flexes from its base and the tip follows with a delay.
+          const flex=a+action*(v*.18-.08)+az*.16;
+          const len=i?3.1:3.9,X=x+cos(flex)*len*(ax-v*az*.18),Y=y+sin(flex)*len;
           seg(x,y,X,Y,far?'#39201a':'#653c29',i?1.32+i*.08:2.4);
           seg(x+.5,y-.43,X-.59,Y-.48,far?'#a27748':'#daa365',.61);
-          oval(X,Y,.49,.7,'#39251d',a);x=X;y=Y;
+          oval(X,Y,.49,.7,'#39251d',flex);x=X;y=Y;
         }
       }
-      xy(0,.57*sin(t*2.5),0,()=>{
+      function head(){
+       xy(68*ax,lift(28)+.57*sin(t*2.5),-.075*action+.036*wave(34),()=>{
+        c.translate(-68,18);
         probe(true);
-        seg(76,-20,81,-25,'#563621',2.4);eye(81.6,-25,1.62);
+        seg(76,-20,81+5*az,-25,'#563621',2.4);eye(81.6+5*az,-25,1.62);
         path('M68 -19Q76 -17 81 -11L84 -8 L77 -9L73 -7L66 -13Z','#432a1d');
         line('M75 -10l6 4 4 -1M78 -10l5 2 3 -2','#c18b56',.84);
         stamp('head',60,-29,24,22,()=>{
@@ -273,10 +333,15 @@
           line('M69 -24Q77 -20 74 -12 M67 -24Q75 -17 72 -12','#421d174a',.49);
           grains(d,62,-27,20,19,315,89,.69)
         });
-        seg(74,-14,78.1,-16,'#58301e',2.35);eye(78.6,-16.1,1.75);probe(false)
-      });
+        seg(74,-14,78.1-5*az,-16,'#58301e',2.35);eye(78.6-5*az,-16.1,1.75);probe(false)
+       })
+      }
+      head();
       for(let i=0;i<n;i++){
         xy(position(i),lift(i),.025*wave(i-4),()=>{
+          // Slant the transverse plates about the raised midline. Their
+          // overlapping flanges foreshorten separately from the axial spacing.
+          c.transform(.95*ax+.07,-.025*az,-bend(i)*.73,1-.13*turn,0,0);
           stamp('plate'+i%5,-11,-17,19,33,()=>shell(i%5))
         },.97,thick(i))
       }
@@ -284,7 +349,9 @@
     // A low, broad-headed early temnospondyl. The feet slide backwards through
     // stance to cancel scene travel. Shoulder and hip move in opposition.
     function amphibian(){
-      const cycle=t*.86,q=tau*cycle,breath=sin(t*3.6),bob=.63*sin(q*2-.5);
+      const cycle=t*.86+phase/tau,q=tau*cycle,breath=sin(t*3.6+phase),bob=.63*sin(q*2-.5);
+      // The pelvis and shoulder girdle counter-rotate during each stride.
+      const sway=sin(q+.34),chest=az+.126*sway,hip=az-.14*sway;
       function mottle(p,x,y,w,h,n,seed){
         c.save();c.clip(p);
         const rnd=rng(seed);
@@ -299,10 +366,11 @@
         c.restore();grains(p,x,y,w,h,n*33,seed+75,.76)
       }
       function leg(front,far){
-        const [a,b]=pad(cycle+(.5*(+front + +far)),14.4,3.2);
-        const x=(front?43:-19)+(front?-1:1)*sin(q)*.61,y=(front?-21:-19)+bob;
-        const X=(front?55:-27)+a+(far?5:0),Y=(far?-4.6:-2.55)+b;
-        const k=x+(front?-10:11)+a*.48+(far?-3:0),v=(front?-9:-11)+.52*b;
+        const [a,b]=pad(cycle+(.5*(+front + +far)),14.4,3.2+.72*effort);
+        const vSide=far?-1:1, tilt=front?chest:hip;
+        const x=(front?43:-19)*ax-vSide*tilt*9, y=(front?-21:-19)+bob;
+        const X=(front?55:-27)*ax+a+(far?5:0)-vSide*az*18,Y=(far?-4.6:-2.55)+b;
+        const k=x+(front?-10:11)*ax+a*.48+(far?-3:0)-vSide*tilt*8,v=(front?-9:-11)+.52*b;
         const shade=far?'#2e2c22':'#6a5b39';
         xy(X,Y,0,()=>{
           oval(1,-.7,4.5,1.81,shade,.15);
@@ -314,7 +382,7 @@
             line(d,far?'#28271c':'#423623',1.14);
             if(!far)line(d,'#bb9160',.49)
           }
-        });
+        },ax,1);
         function limb(upper,x1,y1,x2,y2){
           const len=hypot(y2-y1,x2-x1);
           xy(x1,y1,atan2(y2-y1,x2-x1),()=>{
@@ -339,8 +407,8 @@
         limb(false,k,v,X,Y);limb(true,x,y,k,v);
       }
       leg(false,true);leg(true,true);
-      xy(-21,-20+bob,.062*sin(q+.64),()=>{
-        const u=5.1*sin(q-.31)+3.6, e=7*sin(q-1.3)+4;
+      xy(-21*ax,-20+bob,.062*sin(q+.64),()=>{
+        const u=5.1*sin(q-.31)+3.6-2*az, e=7*sin(q-1.3)+4-3*az;
         const d='M6 -13C-24 -13 -43 '+(u-7)+' -55 '+(u-3)+' Q-69 '+e+' -81 '+e+' Q-80 '+(e+1.8)+' -73 '+(e+2.1)+' C-58 '+(u+5)+' -33 '+(u+.7)+' -16 9 Q-3 10 6 9Z';
         const p=path(d,lin(-18,-10,-15,9,'#b5b66e','#6e713e','#3d502e','#303a27','#746443','#d7b077'));
         c.save();c.clip(p);
@@ -357,8 +425,8 @@
         }
         path(pigment,'#271e135a');path(glints,'#ede58e79');
         c.restore();
-      });
-      xy(0,bob,0,()=>{
+      },ax+.09*turn*sin(q-.52),1);
+      xy(-.66*sin(q)*az,bob,0,()=>{
         xy(0,-31,0,()=>stamp('body',-40,-11,103,40,()=>{
           const torso=path('M-39 2C-18 -5 1 -6 19 -4 Q34 -3 43 -5L57 -3Q65 3 52 16C33 26 8 24 -10 21Q-18 18 -39 18Q-27 8 -39 2',
             lin(0,-5,0,24,'#bac68c','#7e864d','#555f38','#3a492d','#3e4327','#756139','#b19159','#d4b57d','#57472a'));
@@ -379,11 +447,36 @@
           oval(42,13,12,10,light(42,14,10,'#1b190fce','#24180d00'));
           c.save();c.globalCompositeOperation='destination-in';c.fillStyle=lin(-40,0,-19,0,'#0000','#0003','#000');
           c.fillRect(-40,-11,103,40);c.restore();
-        }),1,1+breath*.025)
+        }),ax,1+breath*.025)
       });
       leg(true,false);leg(false,false);
-      xy(50,-21+bob,-.023*sin(q+.43),()=>{
+      // The skull lifts to orient to movement nearby. The far brow emerges
+      // behind the muzzle, while the near cheek shifts across the torso.
+      const facing=max(0,az),headWidth=.33+.67*ax;
+      xy(50*ax,-21+bob+.6*turn,-.023*sin(q+.43)-.136*action,()=>{
+        const gap=24*facing;
         oval(18,7,18.7,6.4+.51*breath,lin(10,5,10,14,'#705331','#cfb478','#806441','#3b3620'));
+        if(gap>0){
+          xy(27+gap,-9.4-3.6*facing,0,()=>{
+            oval(-3.8,3.8,11.2,9.3,light(-4,-4,13,'#acb370','#797943','#415022','#392e1c'));
+            oval(0,0,5.6,5.25,light(-.8,-4,9.5,'#f8dd8f','#767947','#433722','#342b23'));
+            oval(.1,-.2,3.55,3.95,light(-.6,-1,5.6,'#f4e4a2','#bd873b','#5d461e','#2d281b'));
+            eye(.28,-.3,2.29);
+            line('M-4 -.6Q-2 -6 4 -2','#f8e3a882',.6)
+          },.76+.27*facing,.9)
+        }
+        c.translate(-.31*gap,0);
+        if(gap>0){
+          xy(.41*gap,0,0,()=>{
+            stamp('muzzle',20,-16,35,26,()=>{
+              const p=path('M23 -13 Q48 -12 50 -5C54 4 41 8 23 8Z',
+                lin(0,-13,0,9,'#8d944e','#596238','#867942','#e9c886','#544326'));
+              mottle(p,22,-13,29,20,18,345);
+              line('M34 2Q47 1 50 -1','#362b1b',1.07);
+              oval(46,-5,1.35,.97,'#342d1f',-.15)
+            })
+          })
+        }
         stamp('skull',-10,-22,63,37,()=>{
           const p=path('M-9 -13 Q-3 -16 7 -15Q15 -16 20 -14Q28 -19 33 -13 C41 -11 49 -8 50 -3Q51 0 48 3 C42 9 29 9 19 9Q11 10 4 6Q-3 7 -7 3 Q-2 -5 -9 -13',
             lin(26,-16,24,10,'#c1c579','#7b8447','#485832','#595833','#837044','#ccb176','#eacb83','#564329'));
@@ -405,7 +498,13 @@
           c.save();c.globalCompositeOperation='destination-in';c.fillStyle=lin(-9,0,6,0,'#0000','#0009','#000');
           c.fillRect(-10,-22,63,37);c.restore()
         })
-      });
+        if(gap>0){
+          c.save();c.globalAlpha*=min(1,facing*2.5);
+          c.beginPath();c.moveTo(46,.67);c.quadraticCurveTo(49,-.9,50+.41*gap,-1.1);
+          c.strokeStyle='#392b1b';c.lineWidth=.96;c.stroke();
+          c.restore()
+        }
+      },headWidth,1);
     }
     c.save();c.lineCap=c.lineJoin='round';
     if(id==='meganeura')meganeura();

@@ -188,7 +188,7 @@ function select(i,variant=0,update=true){
   const cv=document.createElement('canvas');cv.width=112;cv.height=84;cv.setAttribute('aria-hidden','true');b.prepend(cv);
   LifeWorld.portrait(cv.getContext('2d'),id,112,84,1.1,view);
  }
- $('caution').textContent=(view.desc?view.desc+'　':'')+(era===1?'体色、模様、軟らかい部分の形や動きには推定を含みます。生物同士の大きさの比率は実物と異なります。':cast.length?'体色や動きは推定を含み、大きさの比率は実物と異なります。':'');
+ $('caution').textContent=(view.desc?view.desc+'　':'')+(era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動きは推定を含み、大きさの比率は実物と異なります。':'');
  $('theme').textContent=scene.theme;$('summary').textContent=scene.summary;
  $('question').textContent=({'8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'地面を歩く大型の鳥とウマの仲間で、体を支える脚を比べよう。','15-0':'草原で暮らす動物の脚や口のつくりには、どんな特徴があるだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
  $('geog').textContent=GLOBE_NOTES[index];$('earth').hidden=index<4;$('rotate').value=0;globe();

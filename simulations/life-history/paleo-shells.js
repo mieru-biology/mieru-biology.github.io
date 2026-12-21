@@ -4,7 +4,20 @@
 'use strict';
 const {PI,sin,cos,abs,max}=Math,TAU=2*PI,cache=new Map();
 const dark='#172525',glint='#faffddab';
-function paintShell(ctx,id,t=0,cambrian=false){
+function paintShell(ctx,id,t=0,cambrian=false,pose={}){
+ const {yaw=0,action=0,effort=0,seed=0}=pose||{};
+ const beat=seed*.739,stroke=3.8*t+beat;
+ // Dorsal view pitched toward the front (+yaw) or rear (-yaw).
+ // X along the animal, Y across its body, Z up from its walking surface.
+ const az=yaw*.666,cr=cos(az),sr=sin(az),trilo=id==='trilobite';
+ const pitch=(trilo?.736:.83)-(trilo?.19:.132)*yaw*yaw+.019*sin(beat+1.46*t);
+ const rise=Math.sqrt(1-pitch*pitch);
+ const offset=trilo?9.5:2.4;
+ const plane=(z,dy=0,y=0)=>{
+  c.save();
+  c.transform(cr,sr*pitch,-sr,cr*pitch-dy*rise,0,offset-(z-y*dy)*rise);
+ };
+ const point=(x,y,z)=>[x*cr-y*sr,(x*sr+y*cr)*pitch+offset-z*rise];
  let c=ctx;
  const m=c.getTransform(),detail=m.a*m.a+m.b*m.b>1.45;
  const stop=(g,colors)=>{colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g};
@@ -58,7 +71,7 @@ function paintShell(ctx,id,t=0,cambrian=false){
   return new ctx.canvas.constructor(dx,dy)
  }
  // Paint each fixed structure into a transparent surface at the resolution needed for the scene or portrait.
- function plate(key,x,y,w,h,job){
+ function plate(key,x,y,w,h,job,returnTexture=false){
   key+=(detail?'H':'L');
   let layer=cache.get(key);
   if(!layer){
@@ -67,6 +80,7 @@ function paintShell(ctx,id,t=0,cambrian=false){
    const prev=c;c=layer.getContext('2d');c.scale(dx/w,dy/h);c.translate(-x,-y);c.lineCap=c.lineJoin='round';
    job();c=prev;cache.set(key,layer);
   }
+  if(returnTexture)return layer;
   c.drawImage(layer,x,y,w,h);
  }
  function compound(x,y,angle,a,b,side){
@@ -180,37 +194,77 @@ function paintShell(ctx,id,t=0,cambrian=false){
   }
   end();
  }
- function foot(){
-  joint(4,-8,0,0,1.65,1);joint(0,0,-4,4,.94,.37);
-  joint(-4,4,-7,4.8,.36,.13);joint(-4,4,-6,5.9,.37,.08);
+ // Map a shell's pigment to the facets of its arched carapace. The
+ // two slopes project separately. Crest, rim, joints and feet have different
+ // world-space heights, including when the specimen turns away.
+ function vault(layer,x,y,w,h,profile){
+  for(let j=1;j<profile.length;j++){
+   const [y0,z0]=profile[j-1],[y1,z1]=profile[j];
+   const seam=j===1?0:.48,dh=y1-y0+seam;
+   plane(z0,(z1-z0)/(y1-y0),y0);
+   c.drawImage(layer,0,(y0-y-seam)*layer.height/h,layer.width,dh*layer.height/h,x,y0-seam,w,dh);
+   end();
+  }
+ }
+ function tarsus(){
+  joint(0,0,7,0,1.55,.67);
+  joint(7,0,10,-.84,.65,.18);joint(7,0,9.51,1.05,.48,.11);
  }
  function trilobite(){
+  const feet=new Path2D(),n=old?15:19;
+  const walk=t*5.8+beat;
   for(let s of [-1,1]){
-   save(0,0,0,1,s);
-   const feet=new Path2D();
-   for(let i=0;i<(old?15:19);i++){
-    const x=51-i*(old?7.26:5.82),b=t*5.8+i*.68+s*.93,h=(old?49:45)-16*((x-2)/62)**2;
-    const u=x-6+3.7*sin(b),v=h+1.7*cos(b);
-    if(!detail){feet.moveTo(x,h-12);feet.lineTo(u+2,v-4);feet.lineTo(u-2,v);feet.lineTo(u-5,v+.9);continue}
-    save(u+2,v-4,-.23*sin(b));plate('tarsus',-8,-11,15,19,foot);end()
+   for(let i=0;i<n;i++){
+    if(s<0&&i>n-5)continue;
+    const x=51-i*(old?7.26:5.82),b=walk+i*.89+s*1.34,h=(old?51:47)-16*((x-2)/62)**2;
+    // A metachronal wave lifts only the recovering feet. When probing
+    // the bottom, anterior appendages rake inward under the head shield.
+    const sweep=action*max(0,1-i*.26);
+    const reach=sin(b)*(4.2+2.2*effort)+3*sweep;
+    const lift=max(0,cos(b))*(4.8+2.1*effort);
+    const [u,v]=point(x-5+reach,(h-6-sweep*5)*s,3+lift);
+    const [a,b0]=point(x+2+reach*.5,(h-16)*s,6.5+lift*.63);
+    const [X,Y]=point(x-11+reach+2*sin(b+.64),(h+1-4*sweep)*s,.18+lift);
+    feet.moveTo(a,b0);feet.lineTo(u,v);
+    if(!detail){feet.lineTo(X,Y);continue}
+    save(u,v,Math.atan2(Y-v,X-u),Math.hypot(X-u,Y-v)/10,1);
+    plate('tarsusS',-2,-3,14,6,tarsus);end();
    }
-   if(!detail){paint(feet,null,'#271d1c',1.52);paint(feet,null,'#d29159',.57)}
-   feeler(56,7,49,.17+.14*sin(2.32*t+s*.58),.74,s,25);
-   if(old)feeler(-60,6,39,PI-.29-.13*sin(1.94*t+s),-.39,2*s,19);
-   end()
+   plane(6.2+1.3*sin(beat+t*2.32+s));save(0,0,0,1,s);
+   feeler(55,7,49,.2+.15*sin(2.32*t+s*.58+beat)+.19*action*sin(5*t+s),.71-.12*effort,s+beat,25);
+   if(old)feeler(-60,6,39,PI-.29-.13*sin(1.94*t+s+beat),-.39,2*s,19);
+   end();end();
   }
-  plate(old?'olen':'caly',-92,-55,172,110,carapace)
+  paint(feet,null,'#211c1b',2.57);paint(feet,null,old?'#b37a48':'#7d927d',1.32);
+  // Underside, free pleural margins, and a raised axial lobe.
+  plane(6.7);
+  P('M-63 0C-61 -27 -25 -36 21 -36C82 -37 85 36 23 36C-20 36 -60 31 -63 0Z',V(-40,39,'#372419','#211918','#3c271c','#100e10'),'#171714',.81);
+  P('M39 -31C78 -27 77 27 39 31Q52 0 39 -31Z',V(-32,32,old?'#b87e49':'#88907c','#261d19',old?'#924c2b':'#3a524e','#24171a'),'#201414',.43);
+  L('M47 -27Q85 0 47 27','#edbb806d',.81);
+  end();
+  for(let s of [-1,1]){
+   const q=sin(walk+s*.8);
+   plane(6.5);save(60,6*s,-.2*s+.1*q,1,s);
+   plate('cephleg',-4,-4,16,16,()=>{
+    joint(0,0,5,5,1.7,1.2);joint(5,5,7,8,1.2,.6);joint(7,8,10,7,.65,.16);
+   });end();end();
+  }
+  const rocking=.36*sin(walk*2);
+  const layer=plate(old?'olen':'caly',-92,-55,172,110,carapace,true);
+  vault(layer,-92,-55,172,110,[[-55,3],[-42,7],[-30,11],[-13,16],[-7,19],[0,20+rocking],[7,19],[13,16],[30,11],[42,7],[55,3]]);
  }
  // Eurypterus-like swimmer, four pairs of walking appendages and a broad
  // swimming paddle on appendage VI. The telson is separate from the 12 tergites.
- function paddle(){
-  const q=3.8*t;
-  save(46,13,.04+.35*sin(q),1,.88+.13*cos(q-.45));
+ function paddle(side){
+  // Paddle twists edge-on in recovery, turning broadside for the power stroke.
+  const q=stroke+.16*side*yaw,drive=.35*effort;
+  const recovery=(1-cos(q-.33))*.5;
+  save(46,13,.04+(.36+drive*.33)*sin(q),1,.88+.13*cos(q-.45));
   plate('paddle-base',-18,-6,26,36,()=>{
    joint(0,0,2,13,4.4,3.8);joint(2,13,-5,20,3.9,3.4);
    joint(-5,20,-13,25,3.6,3.8);
   });
-  save(-12,25,-.21+.31*sin(q-.63),1,.94-.24*cos(q+.32));
+  save(-12,25,-.21+(.32+drive*.46)*sin(q-.63),1,.99-.62*recovery);
   plate('paddle-fin',-40,-12,44,26,fin);end();end()
  }
  function fin(){
@@ -261,19 +315,23 @@ function paintShell(ctx,id,t=0,cambrian=false){
   mineral(-65,-28,149,56,detail?1650:460);
  }
  function eurypterid(){
-  save(-61,0,.115*sin(t*3));
+  save(0,0,0,.965,.96);
+  const curl=.06*sin(stroke-.42)+.049*yaw;
+  plane(2);save(-61,0,curl+.083*sin(stroke-1.43));
   P('M3 -4Q-9 -4 -14 -2L-40 0L-14 2Q-9 4 3 4Z',V(-5,5,'#372123','#d59552','#793519','#242129'),dark,.51);
-  L('M-2 -.65L-36 -.12','#ffd693b1',.68);end();
+  L('M-2 -.65L-36 -.12','#ffd693b1',.68);end();end();
   for(const side of [-1,1]){
-   save(0,0,0,1,side);
-   paddle();
+   const lift=sin(stroke-.15)*3*side;
+   plane(0,lift/42,side*13);save(0,0,0,1,side);paddle(side);end();end();
+   plane(-2+action*sin(4*t+beat));save(0,0,0,1,side);
    for(let i=0;i<4;i++){
-    const q=t*4.26-i*.83+side*.7;
-    save(71-5*i,10,-1.12+i*.388+.092*sin(q),1,(i===0?.86:1+i*.08));
+    const q=stroke-i*.77+side*.7;
+    const gather=action*(.5+.5*sin(q))*(1-i*.16);
+    save(71-5*i,10,-1.12+i*.388+.115*sin(q)-.27*gather,1,(i===0?.86:1+i*.08)*(1-.19*gather));
     plate('leg-base',-4,-4,11,25,()=>{
      joint(0,0,0,10,2.5,1.92);joint(0,10,3,18,1.95,1.52);
     });
-    save(3,18,-.23*sin(q-.48),1,1+.078*cos(q));
+    save(3,18,-.23*sin(q-.48)-.39*gather,1,1+.078*cos(q));
     plate(i<3?'spined-leg':'leg',-4,-3,18,24,()=>{
      joint(0,0,2,5,1.58,1.22,i<3);joint(2,5,6,11,1.27,.98,i<3);
      joint(6,11,8,15,.94,.56,i<3);joint(8,15,8.3,18,.62,.07);
@@ -282,9 +340,11 @@ function paintShell(ctx,id,t=0,cambrian=false){
    }
    save(79,3,.075*sin(3*t));
    P('M0 -1Q4 -3 5 0L7 2L4 1Q2 3 0 2Z',V(-2,2,'#e4b56b','#48302c'),dark);
-   end();end()
+   end();end();end();
   }
-  plate('eury',-69,-30,155,60,euryBody);
+  plane(0);P('M-62 -6Q-10 -21 9 -24L42 -22Q72 -24 78 -12Q87 7 72 19Q65 25 42 24Q13 28 -9 20L-62 5Z',V(-25,28,'#3b2020','#2a1510','#231918'));end();
+  const layer=plate('eury',-69,-30,155,60,euryBody,true);
+  vault(layer,-69,-30,155,60,[[-30,2],[-17,5.2],[-9,7.2],[0,8.9],[9,7.2],[17,5.2],[30,2]]);end();
  }
  // An orthid-like attached form viewed from the anterior side. Opposed
  // valves, transverse hinge and a mantle fringe visible in the small gape.
@@ -314,18 +374,24 @@ function paintShell(ctx,id,t=0,cambrian=false){
   end()
  }
  function brachiopod(){
-  save(0,2,0,1,-1);
+  // The hinge stays stationary. Only the upper valve raises, while the
+  // short setae follow the current in the narrow gap.
+  const gap=.37+.23*sin(t*1.24+beat)+.36*action;
+  const twist=.13*sr,open=7.4*gap;
+  save(0,0,0,.99,1);
+  c.transform(cr,twist,0,1,0,0);
+  save(0,3,0,1,-.933);c.transform(1,0,-.41*sr,1,0,0);
   plate('ventral',-99,-57,198,70,()=>valve(true));end();
-  E(0,0,82,8,V(-8,8,'#371d25','#1a1518','#a46647'));
+  E(0,-open*.29,82,8.4+open*.39,V(-10,8,'#371d25','#1a1518','#a46647'));
   const fringe=new Path2D();
   for(let j=-36;j<=36;j++){
-   const x=j*2.18,y=-1+1.6*cos(x*.105),wave=.81*sin(x*.5+t*2);
-   fringe.moveTo(x,y-2);fringe.quadraticCurveTo(x+2+.5*wave,y+3,x+.8+wave,y+5);
+   const x=j*2.06,y=-open*.37+1.5*cos(x*.105),wave=(.49+.64*gap)*sin(x*.43+t*2.3+beat);
+   fringe.moveTo(x,y-2);fringe.quadraticCurveTo(x+2+.5*wave,y+2,x+.63+wave,y+3.6+gap);
   }
-  paint(fringe,null,'#fbd49b78',.71);
-  const gap=sin(t*1.78+.62);
-  save(0,-2-gap*2.6,0,1,.976-.044*gap);
-  plate('dorsal',-99,-57,198,70,()=>valve(false));end()
+  paint(fringe,null,'#fbd49b9e',.71);
+  save(.34*sr*open,-4-open,0,1,.985-.091*gap);
+  c.transform(1,0,.41*sr,1,0,0);
+  plate('dorsal',-99,-57,198,70,()=>valve(false));end();end();
  }
  // Longiconic shell, fine growth lines crossing dorsal pigment bands.
  // The number and form of circumoral appendages are illustrative.
@@ -360,21 +426,72 @@ function paintShell(ctx,id,t=0,cambrian=false){
   E(39,0,3.55,16.3,V(-17,17,'#492b20','#130f19','#5c3127'));
  }
  function orthocone(){
-  plate('conch',-102,-20,147,40,conch);
-  save(0,0,0,1,1+.039*sin(t*3.4));
-  P('M36 7Q42 16 48 17Q57 18 67 15L66 11Q51 14 45 5Z',V(7,18,'#663021','#cb8e5a','#976045','#44282a'),dark,.49);
-  E(66.5,13,.8,2.43,'#3e2021','#e2b17c',.43,-.19);end();
-  for(let i=0;i<17;i++){
-   const f=i%2?1:-1,k=f*(i+1)/17,l=(33+8*sin(i*2.9))*(1-.19*abs(k)),a=t*1.87+i*.88;
-   save(58,8.3*k,k*.28+.077*cos(2.1*t+i));
-   const p=new Path2D(),mid=k*5+sin(a)*4,start=-1.75,tip=5.3*sin(a+2.85)+k*6;
-   p.moveTo(0,start);p.bezierCurveTo(l*.43,mid-4,l*.69,tip-2,l,tip);
-   p.bezierCurveTo(l*.69,tip-.8,l*.43,mid-.36,0,2.1);
-   paint(p,H(0,l,i%2?'#7c3825':'#b64e2c','#d8854b','#f1d7a0'),'#531d1b',.35);
-   if(detail){p.moveTo(1,-.6);p.bezierCurveTo(l*.43,mid-3.15,l*.69,tip-2,l-.5,tip);paint(p,null,'#ffdda248',.4)}
+  const inhale=sin(t*3.4+beat),flare=.5+.5*sin(beat+t*2.76);
+  const aperture=38*cr,reach=cr*(1-.12*effort-.18*action*flare);
+  const radius=3.68+9*max(0,sr);
+  const junction=aperture+1.36*sr;
+  const lip=()=>{
+   E(aperture,0,radius+1.1,17.5,H(aperture-radius,aperture+radius,'#704326','#fff4c0','#c78853','#f3d092'));
+   E(aperture+.61,0,radius,16.3,V(-17,17,'#492b20','#130f19','#5c3127'));
+  };
+  save(0,0,0,cr,1);
+  plate('conch',-102,-20,147,40,conch);end();lip();
+  if(sr>0){
+   save();c.globalAlpha*=Math.min(1,sr*6);
+   // The folded mantle fills the foreshortened opening behind the head.
+   E(junction,-.5,radius*.93,14.3,V(-14,15,'#4b2522','#b96939','#924427','#391e18','#6f3b29'));
+   for(let j=0;j<7;j++){
+    const v=j*3.2-10;
+    const p=new Path2D();p.moveTo(junction-radius*.73,v);p.quadraticCurveTo(junction-radius*.4,v+1.5,junction,v+1.25);
+    paint(p,null,'#f3b57361',.66);
+   }
    end();
   }
-  plate('mantle',34,-18,38,35,head);
+  save(junction,0,0,cr,1+.064*inhale);c.translate(-38,0);
+  P('M36 7Q42 16 48 17Q57 18 67 15L66 11Q51 14 45 5Z',V(7,18,'#663021','#cb8e5a','#976045','#44282a'),dark,.49);
+  E(66.5,13,.82+.18*inhale,2.43,'#3e2021','#e2b17c',.43,-.19);end();
+  // Two half-rings of articulated appendages. Project the roots and tips
+  // at separate depths so that near arms can cross in front of the mouth.
+  function crown(near){
+   for(let i=0;i<17;i++){
+    const angle=i*TAU/17,depth=cos(angle),k=sin(angle);
+    if((depth>0)!==near)continue;
+    const a=t*1.87+i*.88+beat,len=32+6.2*sin(i*2.9);
+    const gather=action*(.5+.5*sin(a*.78-i*.58));
+    const l=len*reach*(1-.18*abs(k))-(near?7:3)*sr*depth;
+    const x=junction+(near?26:21)*cr-4.85*depth*sr;
+    save(x,8.2*k,k*(.25-.15*gather-.11*effort)+.077*cos(2.1*t+i));
+    const p=new Path2D(),mid=k*(5+5*gather)+sin(a)*4,start=-1.57,tip=4.7*sin(a+2.85)+k*(5-13*gather-3*effort);
+    p.moveTo(0,start);p.bezierCurveTo(l*.43,mid-4,l*.69,tip-2,l,tip);
+    p.bezierCurveTo(l*.69,tip-.8,l*.43,mid-.36,0,2.02);
+    paint(p,H(0,l,near?'#b64e2c':'#602d22',near?'#d8854b':'#a45e31',near?'#f1d7a0':'#d7ac78'),'#531d1b',.35);
+    if(detail){const line=new Path2D();line.moveTo(1,-.6);line.bezierCurveTo(l*.43,mid-3.15,l*.69,tip-2,l-.5,tip);paint(line,null,'#ffdda248',.4)}
+    end();
+   }
+  }
+  crown(false);
+  save(junction,0,0,cr,1+.028*inhale);c.translate(-38,0);
+  plate('mantle',34,-18,38,35,head);end();
+  if(sr>0){
+   const x=junction+28*cr;
+   E(x,0,7.8*sr,8.9,H(x-4,x+4,'#964025','#492429','#e0a569'),'#682914',.42);
+   E(x+sr,0,3.7*sr,5.7,'#291816');
+  }
+  crown(true);
+  if(sr<0){
+   save();c.globalAlpha*=Math.min(1,-sr*6);
+   // The camera sees the back of the lip as the head points away.
+   const x=aperture,u=x-14*sr;
+   const band=new Path2D();band.moveTo(x,-17.5);band.bezierCurveTo(u,-15,u,15,x,17.5);
+   band.lineTo(x-3.9,16.8);band.quadraticCurveTo(x-7,0,x-3.9,-16.8);band.closePath();
+   paint(band,V(-18,18,'#67482e','#fff2c4','#c69962','#7e5735','#492f20'),'#66462c',.47);
+   for(let j=0;j<4;j++){
+    const z=x-4+j*.22*(u-x+4);
+    const p=new Path2D();p.moveTo(z,-16.8);p.bezierCurveTo(x-4+j*.34*(u-x+4),-12,x-4+j*.34*(u-x+4),12,z,16.8);
+    paint(p,null,'#67382187',.47);
+   }
+   end();
+  }
  }
  function head(){
   const mantle='M39 -14Q54 -17 63 -9Q69 -7 68 -2L66 8Q53 16 39 13Q35 2 39 -14Z';

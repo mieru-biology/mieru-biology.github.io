@@ -331,10 +331,64 @@
      }
      ridge('M-.5 9Q2 10 6 9',.38);
    }
-   return {tailDunk,torsoDunk,jawDunk,finDunk,torsoLobe,tailLobe,finLobe,tailTetra,torsoTetra,limb,paddle,
+   // Resurface the opposite half of each snout as it comes into view.
+   // These plates are anchored behind the near cheek. The lower arcade
+   // of the placoderm has its own hinge, shared with the lateral jaw.
+   function brow(){
+     const d='M-23 -16C-8 -16 12 -14 16 -4L19 1Q19 4 16 8L2 8L-12 3Z';
+     P(d,G(-5,-13,11,6,'#557777','#74948e','#4f726f','#2e494c','#587171'),'#1b3541',.34);
+     clip(d,()=>{
+       glaze(2,-9,13,6,'#bac8a491');
+       ridge('M-8 -12Q4 -12 12 -9M-4 -2L5 -9L14 -2M-3 0Q3 -3 6 -2L15 2',.53);
+       freckles(-13,-15,34,21,71,.68,'#1b2c306e');dust(-8,-13,31,17,257,.37);
+       E(14,.1,1.02,.82,'#203738',.22);
+       line('M11 .2Q14 2 16 1','#d5e9c88a',.43);
+       line('M-10 -13Q4 -15 12 -8','#bde4db76',.85);
+     });
+     P('M-2 1Q4 1 7 3L17 2L17 9L14 7L10 10L7 7L3 9L1 6L-2 8Z',
+       V(2,10,'#6f5238','#d4b77a','#ffedc6'),'#463126',.39);
+     line('M2 7L4 2M7 7L7 3M14 7L12 3','#6c442790',.48);
+   }
+   function chin(){
+     const d='M-6 -2L2 -4L15 -4L19 -4Q19 1 12 3Q-1 7 -11 6L-13 2Z';
+     P(d,V(-3,12,'#334347','#55645f','#9a9f87','#e7d6b5','#c7c1a2'),'#253838',.38);
+     clip(d,()=>{
+       ridge('M-6 3Q10 3 19 -1',.64);
+       dust(-8,-2,28,17,103);
+     });
+     P('M-5 -6Q0 -8 9 -4L16 -8L17 -3Q13 .8 0 -.2L-5 -1Z',V(-6,2,'#fff4d6','#d4b779','#744f3a'),'#604327',.44);
+   }
+   function muzzle(key){
+     const tetra=key==='tetra',lobe=key==='lobe',sil=key==='sil',warm=tetra||!lobe&&!sil;
+     const d=tetra?'M-19 -9C-5 -11 12 -9 17 -4Q23 2 15 6Q2 12 -20 10Z':
+       lobe?'M-19 -11C-5 -11 11 -7 14 -2Q18 3 12 6Q5 11 -21 12Z':
+       'M-21 -13Q5 -11 14 -5Q20 1 15 6Q7 13 -20 12Z';
+     const tone=tetra?['#3e4124','#836831','#ae6d32','#784122','#e4b169','#b3925e']:
+        sil?['#304546','#577967','#92a165','#997345','#e1ce9d','#97835a']:
+        lobe?['#4a5027','#917b34','#cca658','#987742','#f2d798','#a28551']:
+        ['#49372e','#885332','#b48047','#8a5d30','#dbbd87','#ab885a'];
+     P(d,V(-11,12,...tone),'#342f1e99',.35);
+     clip(d,()=>{
+       glaze(0,-5,16,5,'#f2db9168');
+       if(sil)for(let i=-9;i<11;i++) {
+         c.save();c.translate(0,i);ridge('M-12 -1Q8 2 18 -1.9',.38,'#e9df927b','#17211e86');c.restore()
+       }
+       else freckles(-14,-10,37,18,tetra?63:80,tetra?1.02:.66,'#38281583');
+       dust(-16,-12,35,21,290,.32);
+       E(9,-2.7,1,.54,'#261e13',.33);
+       ridge(tetra?'M-1 1Q11 3 19 -.7':lobe?'M-1 -.2Q8 1.6 16 .4':'M-3 4Q9 5 17 3',
+         .94,'#ffdd9a','#211a0f');
+       line('M-14 -8Q1 -10 11 -6','#f9efb756',.77);
+       glaze(6,7,16,3,warm?'#ffd1856b':'#fff6c169');
+     })
+   }
+   return {brow,chin,astraBridge:()=>muzzle('astra'),silBridge:()=>muzzle('sil'),lobeBridge:()=>muzzle('lobe'),tetraBridge:()=>muzzle('tetra'),
+       tailDunk,torsoDunk,jawDunk,finDunk,torsoLobe,tailLobe,finLobe,tailTetra,torsoTetra,limb,paddle,
        astraspis:()=>torsoJaw(false),cyathaspid:()=>torsoJaw(true),tailA:()=>tailJaw(false),tailC:()=>tailJaw(true)};
  }
  const bounds={
+   brow:[-25,-19,48,33],chin:[-19,-10,41,27],astraBridge:[-24,-15,48,31],silBridge:[-24,-15,48,31],
+   lobeBridge:[-24,-15,48,31],tetraBridge:[-24,-15,48,31],
    tailDunk:[-103,-40,57,75],torsoDunk:[-70,-48,175,85],jawDunk:[-16,-11,54,28],finDunk:[-51,-13,61,36],
    astraspis:[-65,-23,169,45],cyathaspid:[-65,-23,169,45],tailA:[-104,-27,57,55],tailC:[-104,-27,57,55],
    torsoLobe:[-67,-31,170,59],tailLobe:[-104,-20,56,44],finLobe:[-42,-10,49,27],
@@ -361,59 +415,143 @@
    }
    c.drawImage(cv,x,y,w,h);
  }
- window.paintPaleoFish=function(c,id,t,silurian=false){
+ window.paintPaleoFish=function(c,id,t,silurian=false,pose={}){
+   const {seed=0,action=0,effort=0,yaw=0}=pose||{};
+   const hunter=id==='dunkleosteus', swimmer=id==='tetrapod', lobe=id==='lobe';
+   const rhythm=hunter?3.25:swimmer?4.31:lobe?4.2:6.87;
+   const beat=t*rhythm+.38*sin(seed*7.3);
    const draw=key=>layer(c,key);
-   function pivot(x,y,r,sx,sy,fn){
-     c.save();c.translate(x,y);c.rotate(r);c.scale(sx,sy);fn();c.restore();
+   // Orthographic projection, angled slightly down from the water column.
+   // z increases towards us. Each joint and each side has a separate depth.
+   const angle=.7*yaw+.04*sin(beat-1.4)*(1+effort);
+   const sy=sin(angle),sx=cos(angle);
+   const width=hunter?15:swimmer?13:lobe?10:12;
+   const emergence=max(0,min(1,sy/.17));
+   const exposure=emergence*emergence*(3-2*emergence);
+   const neck=swimmer?-33:hunter?-60:-55;
+   const plane=sx-width*sy/(89-neck);
+   const px=(x,z)=>x*sx-z*sy;
+   const slope=.078*sy;
+   const py=(x,z)=>x*slope+.14*z*sx;
+   const side=x=>neck*sx+(x-neck)*plane;
+   function pivot(x,y,r,h,v,fn){
+     c.save();c.translate(x,y);c.rotate(r);c.scale(h,v);fn();c.restore();
    }
-   function tail(key,x,phase,arc,squash){
-     pivot(x,0,arc*sin(phase),1-squash*cos(phase)**2,1,()=>{
-       c.translate(-x,0);draw(key);
-     });
+   function profile(fn){
+     c.save();c.transform(plane,slope,0,1,side(0),0);fn();c.restore();
+   }
+   // Yaw at the tail joint lags behind the head, with a stronger beat
+   // during a burst. The fin projects edge-on and broadside alternately.
+   function caudal(key,amplitude){
+     const whip=angle+amplitude*(1+.35*effort)*sin(beat+.84);
+     const elev=.078*sin(whip)+(.025+effort*.02)*cos(beat);
+     c.save();c.translate(neck*sx,neck*slope);
+     c.transform(max(.42,cos(whip)),elev,-.042*sin(beat),1,0,0);
+     c.translate(-neck,0);draw(key);c.restore();
    }
    function leg(x,phase,far,hind){
-     const scale=(hind?1.19:1)*(far?.85:1);
-     pivot(x,8,(far?-.06:.1)+.22*sin(phase),scale,scale,()=>{
-       draw('limb');
-       pivot(-12.5,7.5,(far?-.55:.5)+(hind?.41:-.18)+.29*cos(phase),1,.9+.1*sin(phase),()=>draw('paddle'));
+     const k=far?-1:1;
+     const stroke=sin(phase),fold=cos(phase);
+     const scale=(hind?1.09:1)*(far?.9:1);
+     const sweep=.28*stroke*(1+.42*effort);
+     const spread=.46+.36*fold,hand=k*(.57+.17*fold)+(hind?.35:-.11);
+     const z=k*(hind?8:10);
+     const X=px(x,z),Y=8+py(x,z);
+     c.save(); c.translate(X,Y);
+     // Elbow and wrist follow distinct arcs. The approaching paddle
+     // sweeps aft, while the receding paddle folds for the return stroke.
+     c.transform(sx+.22*k*sy,slope,-k*sy*spread,1,0,0);
+     c.rotate(.04*k+sweep);
+     c.scale(scale,scale);draw('limb');
+     pivot(-12.5,7.5,hand+.31*fold,.94+.1*stroke,.85+.14*stroke,()=>draw('paddle'));
+     c.restore()
+   }
+   function paired(x,y,depth,phase,far,pelvic=false){
+     const k=far?-1:1, z=k*depth;
+     const stroke=sin(phase),fan=cos(phase),pitch=hunter?.08:.21;
+     const extent=hunter?.5:.66;
+     const size=(pelvic?.76:1)*(far?.92:1);
+     const X=px(x,z),Y=py(x,z)+y;
+     c.save();c.translate(X,Y);
+     // Paired fin blades angle away from their respective sides. On a
+     // turn the far blade can pass in front of the snout in projection.
+     const depthSlope=k*extent*(1+.16*fan);
+     c.transform(max(.48,sx+sy*depthSlope),slope-.118*depthSlope,-.14*sy*k,1,0,0);
+     c.rotate((hunter?.083:-.15)+pitch*stroke*(1+.4*effort)-(far?.21:0));
+     c.scale(size,size*((hunter?.8:.82)+.13*fan));
+     draw(hunter?'finDunk':'finLobe');
+     c.restore()
+   }
+   function snout(key){
+     if(sy<=.001)return;
+     const amount=sy*width/9.5;
+     // The far muzzle recedes behind the near cheek at a lateral view.
+     const reveal=min(1,sy/.65);
+     pivot(side(98)-17*(1-reveal),98*slope,0,.89+.12*amount,.91,()=>{
+       c.globalAlpha*=exposure;draw(key);
      });
    }
    c.save();c.lineCap='round';c.lineJoin='round';
-   if(id==='dunkleosteus'){
+   if(hunter){
      c.translate(0,3);
-     const beat=3.25*t,gape=.05+.95*((1+sin(1.26*t))*.5)**5;
-     tail('tailDunk',-60,beat,.073,.17);
-     c.save();c.translate(64,10);
-     c.beginPath();c.moveTo(-8,-3);c.lineTo(34,-18);
-     c.quadraticCurveTo(29,-9,31,-5+gape*7);c.quadraticCurveTo(22,14,0,14);c.lineTo(-14,10);c.closePath();
-     const throat=c.createRadialGradient(16,-4,1,22,-4,14);
-     throat.addColorStop(0,'#100f13');throat.addColorStop(.66,'#542723');throat.addColorStop(1,'#a35f48');
-     c.fillStyle=throat;c.fill();c.rotate(-.126+.37*gape);
-     draw('jawDunk');c.restore();
-     draw('torsoDunk');
-     const beak=path('M70 7Q77 .2 83 -2L98 -8Q99 -4 97 2L94 -1L91 3L88 1Q77 6 70 7Z');
-     const bone=c.createLinearGradient(0,-5,0,5);bone.addColorStop(0,'#745a40');bone.addColorStop(.58,'#e8d29e');bone.addColorStop(1,'#fbf2d7');
-     c.fillStyle=bone;c.fill(beak);c.strokeStyle='#533e2e';c.lineWidth=.4;c.stroke(beak);
-     c.strokeStyle='#fff4d3bc';c.lineWidth=.61;c.stroke(path('M74 5.3Q83 3 88 .5L91 2.3L94 -1.4M96.4 .1L97.2 -3'));
-     c.strokeStyle='#4b231e77';c.lineWidth=.52;c.stroke(path('M94 -1L94 -5M88 1L89 -3M92 0L92 -5'));
-     pivot(59,17,.052+.094*sin(beat*.68),1,.82+.14*cos(beat*.68),()=>draw('finDunk'));
+     const gape=min(1,.073+.063*sin(t*2.8)+.92*action+.11*((1+sin(1.26*t))*.5)**6);
+     const jawAngle=-.126+.39*gape;
+     caudal('tailDunk',.47);
+     paired(54,16,15,beat*.62+PI,true);
+     const tip=side(98),spread=max(0,sy)*1.42;
+     if(spread>0){
+       c.save();c.globalAlpha*=exposure;c.translate(tip-13*(1-spread),-8+98*slope);
+       c.scale(.7+.3*spread,1);
+       const shade=c.createLinearGradient(0,0,19,0);
+       shade.addColorStop(0,'#411919');shade.addColorStop(.55,'#140f13');shade.addColorStop(1,'#8c4840');
+       c.fillStyle=shade;c.beginPath();c.moveTo(-14,2);c.lineTo(17,4);
+       c.quadraticCurveTo(17,14,13,15+9*gape);c.lineTo(-13,18+6*gape);c.closePath();c.fill();
+       c.restore()
+     }
+     profile(()=>{
+       c.save();c.translate(64,10);
+       c.beginPath();c.moveTo(-8,-3);c.lineTo(34,-18);
+       c.quadraticCurveTo(31,-8,32,-5+gape*10);c.quadraticCurveTo(22,14,0,14);c.lineTo(-14,10);c.closePath();
+       const throat=c.createRadialGradient(16,-4,1,22,-4,14);
+       throat.addColorStop(0,'#100f13');throat.addColorStop(.66,'#542723');throat.addColorStop(1,'#a35f48');
+       c.fillStyle=throat;c.fill();c.restore();
+     });
+     if(spread>0){
+       c.save();c.globalAlpha*=exposure;
+       const X=64+32*cos(jawAngle),Y=10+32*sin(jawAngle);
+       pivot(side(X)-12*(1-spread),X*slope+Y,0,.76+.24*spread,1,()=>draw('chin'));
+       pivot(tip-19*(1-spread),98*slope-8,0,1,1,()=>draw('brow'));
+       c.restore();
+     }
+     profile(()=>{
+       c.save();c.translate(64,10);c.rotate(jawAngle);draw('jawDunk');c.restore();
+       draw('torsoDunk');
+       const beak=path('M70 7Q77 .2 83 -2L98 -8Q99 -4 97 2L94 -1L91 3L88 1Q77 6 70 7Z');
+       const bone=c.createLinearGradient(0,-5,0,5);bone.addColorStop(0,'#745a40');bone.addColorStop(.58,'#e8d29e');bone.addColorStop(1,'#fbf2d7');
+       c.fillStyle=bone;c.fill(beak);c.strokeStyle='#533e2e';c.lineWidth=.4;c.stroke(beak);
+       c.strokeStyle='#fff4d3bc';c.lineWidth=.61;c.stroke(path('M74 5.3Q83 3 88 .5L91 2.3L94 -1.4M96.4 .1L97.2 -3'));
+       c.strokeStyle='#4b231e77';c.lineWidth=.52;c.stroke(path('M94 -1L94 -5M88 1L89 -3M92 0L92 -5'));
+     });
+     paired(57,15,15,beat*.62,false);
    }else if(id==='jawless'){
-     tail(silurian?'tailC':'tailA',-55,t*6.87,.13,.23);
-     draw(silurian?'cyathaspid':'astraspis');
-   }else if(id==='lobe'){
-     const beat=4.2*t;
-     tail('tailLobe',-56,beat,.119,.19);
-     draw('torsoLobe');
-     pivot(-6,13,-.18+.175*sin(beat),.79,.72,()=>draw('finLobe'));
-     pivot(49,8,-.19+.21*sin(beat*.69),1,.91+.17*cos(beat*.69),()=>draw('finLobe'));
-   }else if(id==='tetrapod'){
-     const beat=t*2.54;
+     caudal(silurian?'tailC':'tailA',.64);
+     snout(silurian?'silBridge':'astraBridge');
+     profile(()=>draw(silurian?'cyathaspid':'astraspis'));
+   }else if(lobe){
+     const paddle=beat*.69;
+     caudal('tailLobe',.57);
+     paired(-6,13,9,paddle,true,true);
+     paired(49,8,11,paddle+PI,true);
+     snout('lobeBridge');profile(()=>draw('torsoLobe'));
+     paired(-6,13,9,paddle+PI,false,true);
+     paired(49,8,11,paddle,false);
+   }else if(swimmer){
+     const cycle=t*2.54+.24*sin(seed);
      c.translate(0,-10);
-     c.save();c.globalAlpha*=.72;
-     leg(49,beat+PI,true,false);leg(-14,beat,true,true);c.restore();
-     tail('tailTetra',-33,beat*1.7,.119,.15);
-     draw('torsoTetra');
-     leg(-19,beat+PI,false,true);leg(42,beat,false,false);
+     leg(47,cycle+PI,true,false);leg(-15,cycle,true,true);
+     caudal('tailTetra',.51);
+     snout('tetraBridge');profile(()=>draw('torsoTetra'));
+     leg(-19,cycle+PI,false,true);leg(42,cycle,false,false);
    }
    c.restore();
  };

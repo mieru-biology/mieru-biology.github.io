@@ -6,7 +6,17 @@
 'use strict';
 const {PI,sin,cos,sqrt,max,min}=Math, tau=2*PI;
 const textures=new Map(), shapes=new Map();
-let c, op, t, fine;
+let c, op, t, fine, alpha, advance, depth, slope, thrust, feeding, phase, feed;
+// Body-space x is forward, z is lateral (near side positive). The view
+// looks slightly down on the dorsal surface. Keep the eye, limb and stalk
+// cross-sections round, even as the distance along the spine shortens.
+function pivot(x,y,z,angle=0,sx=1,sy=sx){
+ const lateral=-depth*z/advance,scale=1+.0014*(depth*x+advance*z);
+ at(x+lateral,y-slope*lateral+z*.10*(advance-1),angle,sx*scale,sy*scale)
+}
+function lens(x,y,r,a){
+ at(x,y,-slope*.7,1/advance,1);eye(0,0,r,a);end()
+}
 const shell='#48262787', gold='#ffe3afc5', deep='#12393b96', cool='#daffefd0';
 const mark=(i)=>{let u=sin(i*781.174+4.19)*43758.5453;return u-Math.floor(u)};
 function at(x,y,a=0,sx=1,sy=sx){
@@ -97,10 +107,15 @@ function lobe(far,variant){
  },4);
 }
 function fan(){
- at(op?-68:-62,op?4:1,.09*sin(2.35*t+.2),op?.86:1,op?.82:1);
+ const sweep=sin(t*2.35+.2+phase);
+ const steer=-alpha*.013+(.08+.046*thrust)*sweep;
+ at(op?-68:-62,op?4:1,steer,op?.86:1,op?.82:1);
  for(let side=-1;side<=1;side+=2){
   for(let j=0;j<3;j++){
-   at(-3+5*j,side*2,.037+.29*j+.08*side+.075*sin(t*2.7+.51*j),1-j*.042,1-j*.064);
+   const opening=.073*sin(t*2.7+.51*j+phase)+.054*thrust;
+   // Six vanes steer and open independently about the tail peduncle.
+   pivot(-3+5*j,side*2,side*3,.037+.29*j+.08*side+opening,1-j*.042,1-j*.064);
+   c.transform(1+depth*side*(.42-.079*j),side*depth*.05,0,1,0,0);
    stamp('fan'+side,-40,-21,49,28,()=>{
     const shape='M6 3Q-13 4 -25 -3Q-32 -7 -37 -18C-26 -15 -10 -17 5 -4Z';
     P(shape,op?grad(-23,-18,-26,-3,'#afe4cc','#64aaa4','#13606a','#7bae8e'):grad(-22,-17,-24,0,'#ffc771','#bf4528','#722523','#c66634'),op?deep:shell);
@@ -126,10 +141,14 @@ function flaps(far){
   const u=i/(n-1), x=op?-60+i*6.1:i<13?-56+i*6.83:31.3+(i-13)*4.4;
   const k=op?.38+.48*sin(.21+u*2.36):i<13?.29+.81*sin(.18+i*.178):.725-.16*(i-12);
   // Front to back phase delay, with independent pitch and blade elevation.
-  const q=4.75*t+.58*i, f=sin(q), a=op?1.9:0;
-  const y=a+(far?-1:1)*k*(6.5+f*.86);
-  const height=(far?.47-.30*f:.68+.27*f)*k;
-  at(x,y,(far?-1:1)*(-.1-.155*cos(q)),op?.71:.64+.32*k,far?-height:height);
+  const side=far?-1:1, q=4.75*t+.58*i+phase+side*.22*alpha;
+  const f=sin(q), a=op?1.9:0, pitch=.14+.067*thrust;
+  const y=a+side*k*(6.5+f*.86);
+  const height=((far?.47:.68)*(.3+.7*advance)+side*(.245+thrust*.075)*f)*k;
+  // The near and far flaps sweep in opposite screen directions as the
+  // animal banks. Each blade hinges on the corresponding flank.
+  pivot(x,y,side*7*k,side*(-.1-pitch*cos(q)),op?.71:.64+.32*k,1);
+  c.transform(1,0,-depth*side*k*(.86+.12*cos(q))/advance,side*max(.11,height),0,0);
   lobe(far,i%3);end()
  }
 }
@@ -173,8 +192,8 @@ function branchiae(){
  // is uncertain, in particular in Opabinia.
  const n=op?15:13;
  for(let j=0;j<n;j++){
-  const k=.35+.64*sin(.15+j*(op?.17:.18)),q=sin(4.75*t+.58*j);
-  at(op?-61+6.1*j:-56+6.83*j,op?1+2*k:1.15*k,.05*q,.95*k,k*(.96+q*.12));
+  const k=.35+.64*sin(.15+j*(op?.17:.18)),q=sin(4.75*t+.58*j+phase+.22*alpha);
+  pivot(op?-61+6.1*j:-56+6.83*j,op?1+2*k:1.15*k,5*k,.05*q+.29*depth,.95*k,k*(.96+q*.12));
   stamp('blades',-10,-5,18,19,()=>{
    for(let l=0;l<10;l++){
     const k=l/10;
@@ -189,11 +208,15 @@ function branchiae(){
 function claw(far){
  // 14 articulated podomeres with paired ventral endites. A receding row
  // of denticles can be seen through the front row from this direction.
- const q=t*1.4+(far?.56:0),base=far?-.23:.245;
- at(far?57:53,far?-6:2,base+.04*sin(q));
+ const side=far?-1:1,q=t*1.4+phase+(far?.56:0),base=far?-.23:.245;
+ const closing=feeding*feeding,reach=thrust*(1-closing);
+ const fold=feed<0?0:step(.42,.79,feed)*(1-step(.80,.99,feed));
+ // Open during acceleration, then flex towards the ventral oral cone.
+ pivot(far?57:53,far?-6:2,side*8.2,base+.04*sin(q)-reach*.14+closing*(far?.245:-.10)+fold*.46);
  const rot=.4+.6*(.5+.5*cos(q));
+ c.scale(1-side*.135*depth,1);
  for(let j=0;j<14;j++){
-  c.rotate(.01+j*(.015+.006*rot));
+  c.rotate(.01+j*(.015+.006*rot-.0055*reach)+closing*(.044+.057*sin(j*.32))+fold*.039);
   const k=1-.043*j,len=(4.6-.163*j)*(far?1.06:1);
   at(0,0,0,len/4,k);
   const variant=j===13?4:j===12?3:j===0?0:1+j%2;
@@ -219,8 +242,28 @@ function claw(far){
  }
  P('M-1 -1L3 -1.8L.7 0L2 1L-1 1Z','#dfae74',shell,.3);end()
 }
+function step(a,b,x){
+ const u=max(0,min(1,(x-a)/(b-a)));return u*u*(3-2*u)
+}
+// A hypothetical soft morsel, not an identified fossil or dietary claim.
+// Follow the cupped appendages, then pass beneath the head to the oral cone.
+function morsel(){
+ if(!(feed>0&&feed<.86))return;
+ const catchUp=step(0,.36,feed),carry=step(.34,.79,feed),ingest=step(.69,.86,feed);
+ const x=119-33*catchUp-35*carry,y=6+8*catchUp+8.2*sin(carry*PI)+.6*carry-6.1*ingest;
+ const k=1-.89*ingest;
+ pivot(x,y,(1-catchUp)*5, .31*sin(t*4)*(1-catchUp)+.74*carry, k,k);
+ c.globalAlpha*=step(0,.09,feed)*(1-ingest);
+ const a=sin(3.7*t+phase);
+ at(-2,0,.28*a);
+ P('M3 0 C-2 -4 -5 -1 -11 -3 Q-10 0 -7 .4 Q-10 1 -12 4 Q-7 4 1 1Z',grad(0,-3,0,3,'#e8fae5','#6fb5a6','#e5efd8'),deep,.23);end();
+ P('M-7 0Q-3 -4 4 -3.3Q10 -3 9 .7 Q7 4 1 3 Q-4 2 -7 0Z',rad(3,-2,6,'#fffeda','#ffd985','#d99b4e','#95704a'),shell,.26);
+ for(let n=0;n<5;n++)Q(-5+n*2.1,-1.7, -6+n*2.1,0,-5+n*2.1,1.7,'#ffedbaac',.39);
+ Q(-2,-2.4,1,-3.6,5,-2.4,'#fffef0',.55);
+ end()
+}
 function mouth(){
- at(50.5,8.4,.065,1,.45);
+ at(50.5,8.4,.065,1+.06*feeding,.45+.17*feeding);
  stamp('mouth',-11,-11,22,22,()=>{
   E(0,0,9.35,9.35,rad(0,0,9,'#100d17','#441e29','#762520','#eabd75'));
   for(let j=0;j<24;j++){
@@ -231,7 +274,7 @@ function mouth(){
  });end()
 }
 function headA(){
- at(48,-3);
+ pivot(48,-3,0,0,1+.21*alpha*alpha,1);
  stamp('cap',-18,-15,36,29,()=>{
   const h='M-13 -7C-10 -11 8 -13 13 -6Q19 -.5 9 8 Q5 12 -10 12Q-4 5 -13 -7Z';
   P(h,rad(3,-6,17,'#ffd88d','#f0934b','#ca5327','#8b3623','#561623'),shell);
@@ -242,21 +285,31 @@ function headA(){
   stipple(-16,-12,30,24,377,.86,24);end()
  });
  end();
- const a=.3*sin(t*1.4);
- at(44.5,-4,-.04+a*.1);
+ if(depth>0){
+  // Rounded front sclerite revealed between the paired appendages.
+  c.save();c.globalAlpha*=depth/.65;
+  at(55,-3,-.17,depth*1.44,1);
+  P('M-3 -9 Q8 -9 10 -5Q13 4 6 9 L-3 11 Q3 2 -3 -9Z',grad(3,-9,5,10,'#ffdd8e','#dd6731','#853326','#552329'),shell);
+  Q(2,-7,7,-6,9,-3,gold,.55);end();end()
+ }
+ const a=.3*sin(t*1.4+phase);
+ pivot(44.5,-4,6.6,-.04+a*.1,.99,1);
+ c.transform(1-.55*depth,0,0,1,0,0);
  P('M-4 5Q3 -.5 10 -3.8 L12 -.5 Q5 2 0 7Z',grad(1,0,3,4,'#692e27','#da7d37','#823428','#472327'),shell);
  Q(1,2,5,-1,9,-2.4,gold,.36);
- eye(10.9,-2.65,4.28,-.31);end();
+ c.transform(1/(1-.55*depth),0,0,1,0,0);
+ lens(10.9*(1-.55*depth),-2.65,4.28,-.31);end();
 }
 function headO(){
  const shift=.06*cos(t*1.87);
  // Two bilateral pairs, staggered in depth, plus the central fifth eye.
- function stalk(x,y,dx,dy,r){
-  at(x,y,shift);
+ function stalk(x,y,dx,dy,r,z=0){
+  pivot(x,y,z*.45,shift);
+  dx-=depth*z*.55/advance;dy+=slope*depth*z*.55/advance;
   Q(0,0,dx*.48,dy*.77,dx,dy,'#255356',2.9);
-  Q(-.64,0,dx*.48-.67,dy*.77,dx-.45,dy,'#a8d6a3',.72);eye(dx,dy,r,-.14);end()
+  Q(-.64,0,dx*.48-.67,dy*.77,dx-.45,dy,'#a8d6a3',.72);lens(dx,dy,r,-.14);end()
  }
- stalk(34,-7,-5,-10.4,2.53);stalk(40,-6,3,-10.3,2.58);
+ stalk(34,-7,-5,-12.6,2.53,-6);stalk(40,-6,3,-12.4,2.58,-6);
  stamp('head',22,-14,29,29,()=>{
   const h='M26 -9 Q44 -13 46 -3Q49 7 40 10Q36 13 27 12Q33 3 26 -9Z';
   P(h,rad(39,-8,19,'#98d9c7','#55aa98','#276567','#164f52','#113337'),deep);
@@ -265,12 +318,14 @@ function headO(){
   end();
   E(32,11.7,3.9,1.12,'#c09263',-.09);
  });
- stalk(36,-8,-.25,-5.3,3.19);
- stalk(33,-4,-6,-5,2.83);stalk(41,-3,5,-5.8,2.86);
+ stalk(36,-8,-.25,-5.1,3.02);
+ stalk(33,-4,-6,-3.5,2.83,6);stalk(41,-3,5,-4.7,2.86,6);
  // A soft ringed proboscis with a flexible centreline, capped by opposing jaws.
  at(41,5);
  for(let j=0;j<29;j++){
-  const u=j/28,a=.33*cos(3.6*u+t*.79)+.18+.23*sin(2.6*u-1.1*t)+.29*u;
+  const u=j/28;
+  const search=.30*cos(3.6*u+t*.79+phase)+.16+.18*sin(2.6*u-1.1*t)+.28*u;
+  const a=(1-feeding)*search+feeding*(.09+.75*u+.22*sin(PI*u+1.9*t+phase))-.041*max(0,alpha);
   at(0,0,a,1,1-.51*u);
   stamp('annulus',-2,-4,6,8,()=>{
    P('M-1.12 -2.93Q1 -3.4 2.7 -2.88 Q1.7 .4 2.65 2.9Q.6 3.46 -.91 2.76Z',grad(0,-3,0,3,'#8bddbd','#6caa85','#457960','#436957','#c99b59','#744c33'),deep,.26);
@@ -280,7 +335,7 @@ function headO(){
   if(j===28)c.rotate(a)
  }
  for(const n of [-1,1]){
-  at(-.4,n*.7,n*(.15+.14*sin(3.9*t)),1,n);
+  at(-.4,n*.7,n*((.15+.14*sin(3.9*t+phase))*(1-feeding)+feeding*(.14+.13*sin(5.7*t))),1,n);
   P('M-2 -1Q5 -.2 11 0Q10 2.8 6 2.2Q1 2.37 -2 1Z',grad(0,-1,0,2,'#984d23','#f5b566','#915331'),shell,.25);
   for(let j=0;j<5;j++){
    at(2+j*2,.2,0,1,.7+.38*mark(j));
@@ -294,37 +349,39 @@ function radiodont(){
  fan();flaps(true);
  if(!op){
   claw(true);
-  at(46,-7,-.08+.023*sin(t*2));
+  pivot(46,-7,-8.2,-.08+.023*sin(t*2+phase));
   P('M-6 1Q-5 -7 4 -13L7 -10 Q2 -7 -1 0Z',grad(-4,-9,3,-7,'#e38b41','#8f3622','#512021'),shell);
-  Q(-3,-3,-2,-9,3,-11.2,gold,.58);eye(5.38,-11.88,3.73,-.35);end();
+  Q(-3,-3,-2,-9,3,-11.2,gold,.58);lens(5.38,-11.88,3.73,-.35);end();
  }
  torso();flaps(false);branchiae();
  if(op)headO();
- else{mouth();claw(false);headA()}
+ else{mouth();morsel();claw(false);headA()}
 }
 function pikaia(){
  // Mussini et al. 2024 orient the paired filaments dorsally. Myomeres
  // and the dorsal cord follow the animal's travelling lateral undulation.
- const wave=x=>sin(4.6*t+.042*x)*(.74+(85-x)*.082);
+ const wave=x=>sin(4.6*t+.042*x)*(.74+(85-x)*(.076+.018*thrust));
  const ht=x=>(1.19+9.55*sqrt(max(0,1-((x-10)/109)**2))*(.84+.16*sin(.027*x+1.04)))*min(1,(x+99)/12);
  const ys=[],hs=[];
+ const px=x=>x-depth*wave(x)*.85;
+ const cross=(x,u)=>px(x)-depth*sqrt(max(0,1-u*u))*ht(x)*.64;
  for(let x=-100;x<=90;x+=2){ys.push(wave(x));hs.push(ht(x))}
  const arc=(x,u)=>{const i=x*.5+50,k=i|0,w=i-k;return (ys[k]+hs[k]*u)*(1-w)+(ys[k+1]+hs[k+1]*u)*w};
  function band(a,b,top,bot,paint){
   const p=new Path2D();
-  for(let x=a;x<=b;x+=2)p.lineTo(x,arc(x,top));
-  for(let x=b;x>=a;x-=2)p.lineTo(x,arc(x,bot));
+  for(let x=a;x<=b;x+=2)p.lineTo(cross(x,top),arc(x,top));
+  for(let x=b;x>=a;x-=2)p.lineTo(cross(x,bot),arc(x,bot));
   p.closePath();draw(p,paint);
  }
  for(let j=0;j<9;j++){
   const xx=84-j*2.86;
-  at(xx,arc(xx,-.72),-.23+.123*sin((fine?4:4.6)*t+.6*j),.88,.64+.31*sin(.41*j+.12));
+  at(cross(xx,-.72),arc(xx,-.72),-.23+.123*sin((fine?4:4.6)*t+.6*j),.88,.64+.31*sin(.41*j+.12));
   P('M-1 1 C-.6 -4 -1 -8 -3 -13 Q2 -12 1 1Z',grad(0,-12,0,-2,'#edbe90a6','#ca7646de','#7a5243'),deep,.27);
   if(fine)Q(-1,-2,-.2,-6,-2.2,-11,'#fff8d5bb',.33);end()
  }
  const b=new Path2D();
- for(let x=-98;x<=88;x+=2)b.lineTo(x,arc(x,-1));
- for(let x=88;x>=-98;x-=2)b.lineTo(x,arc(x,1));
+ for(let x=-98;x<=88;x+=2)b.lineTo(px(x),arc(x,-1));
+ for(let x=88;x>=-98;x-=2)b.lineTo(px(x),arc(x,1));
  b.closePath();
  draw(b,grad(0,-20,0,21,'#506d7499','#7baaafc2','#dfd8aecf','#e1ce96c7','#87bcc4aa'),'#253c427a',.45);
  c.save();c.clip(b);
@@ -335,9 +392,9 @@ function pikaia(){
  const shaded=new Path2D(),lit=new Path2D();
  for(let i=0;i<93;i+=fine?1:2){
   const x=-97+i*1.91,a=ht(x)*.35;
-  const p=i%2?lit:shaded;p.moveTo(x,arc(x,-.85));
-  p.bezierCurveTo(x+.33*a,arc(x,-.43),x+a,arc(x,-.22),x+a,arc(x,.06));
-  p.lineTo(x-.6*a,arc(x-.6*a,.83));
+  const p=i%2?lit:shaded;p.moveTo(cross(x,-.85),arc(x,-.85));
+  p.bezierCurveTo(cross(x,-.43)+.33*a,arc(x,-.43),cross(x,-.22)+a,arc(x,-.22),cross(x,.06)+a,arc(x,.06));
+  p.lineTo(cross(x,.83)-.6*a,arc(x-.6*a,.83));
  }
  draw(shaded,null,'#41545294',fine?.62:.87);
  if(fine)draw(lit,null,'#fff9cc94',.62);
@@ -351,30 +408,35 @@ function pikaia(){
   draw(specks,'#ffffe08a')
  }
  end();
- at(84,wave(84),.08*sin(t*4.6+3.3));
+ at(px(84),wave(84),.08*sin(t*4.6+3.3));
  P('M-1 -7C5 -9 12 -5 14 -1Q11 3 13 5Q10 9 0 7Q3 1 -1 -7Z',grad(6,-7,6,7,'#366172','#a6bbad','#fff1c2','#ddac67','#a48563'),'#5d68586c');
  P('M10 0 Q14 -1 15 2Q12 1 10 2','#512f28');
  for(let n=0;n<2;n++){
-  at(10-n*2,3,.12*sin(t*(fine?2.8:4.6)+n)+n*.21);
+  pivot(10-n*2,3,(n-.5)*5,.12*sin(t*(fine?2.8:4.6)+n)+n*.21);
   P('M0 0Q12 6 0 17Q9 7 -2 1Z',n?'#e3c894':'#bc9869','#60453585',.31);end()
  }
  end()
 }
-window.paintCambrian=function(ctx,id,seconds=0){
+window.paintCambrian=function(ctx,id,seconds=0,variant,pose={}){
  c=ctx;t=seconds;op=id==='opabinia';
+ alpha=max(-1,min(1,pose.yaw||0));advance=cos(.70*alpha);depth=sin(.70*alpha);
+ slope=depth*(id==='pikaia'?.076:.15);
+ feed=pose.feed??-1;thrust=pose.effort||0;feeding=pose.action||0;phase=(pose.seed||0)*.37;
  const tr=c.getTransform();fine=tr.a*tr.a+tr.b*tr.b>1.1;
  c.save();c.lineJoin=c.lineCap='round';
  if(id==='pikaia'){
-  c.translate(-2,0);c.scale(.98,.98);
-  if(fine)pikaia();
+  c.translate(-2,0);c.transform(.97*advance,.97*slope,0,.97,0,0);
+  if(fine||thrust>.01||Math.abs(alpha)>.18)pikaia();
   else{
-   // Small distant shoals share a cycle. Close-ups retain continuous motion.
-   const phase=Math.round(4.6*t*64/tau)%64;
-   t=phase*tau/(64*4.6);
-   stamp('pikaia'+phase,-101,-25,208,52,pikaia,1.25)
+   // Small distant shoals share a cycle while swimming straight.
+   const frame=Math.round(4.6*t*64/tau)%64;
+   t=frame*tau/(64*4.6);depth=0;
+   stamp('pikaia'+frame,-101,-25,208,52,pikaia,1.25)
   }
+ }else if(op||id==='anomalocaris'){
+  c.translate(0,op?-7:-3);c.transform(.931*advance,.931*slope,0,.931,0,0);
+  radiodont()
  }
- else if(op||id==='anomalocaris'){c.translate(0,op?-7:-3);c.scale(.945,.945);radiodont()}
  c.restore()
 };
 })();

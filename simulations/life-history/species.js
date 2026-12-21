@@ -75,6 +75,7 @@ window.LIFE_REFS = [
   ['米国国立公園局「化石でたどる地質時代」','https://www.nps.gov/subjects/fossils/fossils-through-geologic-time.htm'],
   ['ロイヤルオンタリオ博物館「バージェス頁岩の化石図鑑」','https://burgess-shale.rom.on.ca/main-gallery/'],
   ['ロイヤルオンタリオ博物館「オレノイデス」','https://burgess-shale.rom.on.ca/fossils/olenoides-serratus/'],
+  ['Bicknell ほか（2023）アノマロカリスの付属肢と捕食行動の推定','https://doi.org/10.1098/rspb.2023.0638'],
   ['Mussini ほか（2024）ピカイアの体の向きと構造','https://doi.org/10.1016/j.cub.2024.05.026'],
   ['英国地質調査所「三葉虫の体のつくり」','https://www.bgs.ac.uk/discovering-geology/fossils-and-geological-time/trilobites/'],
   ['アストラスピスの頭部と組織の構造','https://palass.org/publications/palaeontology-journal/archive/40/3/article_pp625-643'],

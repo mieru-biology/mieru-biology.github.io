@@ -9,7 +9,7 @@
     return cache.get(d);
   }
   function noise(i){const x=sin(i*16.768+7.82)*7933;return x-Math.floor(x)}
-  window.paintExtra=function(c,id,t) {
+  window.paintExtra=function(c,id,t,variant,pose={}) {
     c.save();c.lineCap=c.lineJoin='round';
     function place(x,y,r,draw,sx=1,sy=sx) {
       c.save(); c.translate(x,y);c.rotate(r);c.scale(sx,sy);draw();c.restore();
@@ -223,9 +223,12 @@
         [-18,-1,-22,-53, -40,-92,-9,-96, -53,-122,-31,-136,-18,-129,6,-124,.8],
         [9,-2,5,-80, -17,-139,31,-134, -32,-184,-4,-198,19,-190,55,-174,1.04]
       ];
+      const turn=.42*(pose.yaw||0),gust=.018*sin(.77*t)+.01*cos(t*1.47);
       for(let j=0;j<plants.length;j++){
         const [x,y,a,b,l,m,r,n,u,v,o,p,h,k,f,g,z]=plants[j],s=j*11+9;
-        place(x,y,.017*sin(.96*t+j*.59)+.008*sin(2.2*t+j),()=>{
+        const zDepth=(j-2.5)*6;
+        place(x*cos(turn)+zDepth*sin(turn),y,gust+.013*sin(.96*t+j*.49)+.008*sin(2.2*t+j),()=>{
+          c.scale(cos(turn+.074*sin(j)),1+.035*zDepth/15);
           // Reuse the shaded axes. The base of each plant stays fixed as it sways.
           const key=j+(fine?6:0),d=fine?3:1;
           const left=Math.min(u,o,h,f,x)-12,top=Math.min(v,p,k,g)-23;
