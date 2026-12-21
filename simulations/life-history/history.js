@@ -25,7 +25,7 @@ let elapsed=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,wi
 let focusID,focusT=0,detailRunning=true,visible=true,dirty=true,last=0,quietTimer;
 const detailCtx=$('large').getContext('2d');
 function resize(){
- const {width:w,height:h}=stage.getBoundingClientRect(); if(!w||!h)return;
+ const {width:w,height:h}=field.getBoundingClientRect(); if(!w||!h)return;
  width=w;height=h;const d=Math.min(2,devicePixelRatio,2200/w);
  field.width=Math.round(w*d);field.height=Math.round(h*d);ctx.setTransform(field.width/w,0,0,field.height/h,0,0);
  dirty=true;
@@ -158,17 +158,13 @@ function select(i,variant=0,update=true){
  const oldEra=scene?getEra(index):-1;
  index=clamp(i,0,16);scene=scenes[index];sub=scene.views[variant]?variant:0;view=scene.views[sub];elapsed=0;
  const era=getEra(index);
- if(era!==oldEra){
-  dialog.classList.toggle('paleo',era===1);
-  detailCtx.canvas.width=era===1?1240:810;
-  detailCtx.canvas.height=era===1?638:416;
- }
  for(const id of ['eras','miniEras'])[...$(id).children].forEach((b,k)=>press(b,k===era));
  if(oldEra!==era){
   $('periods').classList.toggle('early',era===0);$('periods').replaceChildren();
   for(let k=starts[era];k<starts[era+1];k++)button($('periods'),scenes[k].name,()=>select(k));
  }
  [...$('periods').children].forEach((b,k)=>press(b,k+starts[era]===index));
+ stage.classList.toggle('multi',scene.views.length>1);
  $('views').replaceChildren();$('views').hidden=scene.views.length<2;
  if(scene.views.length>1)scene.views.forEach((v,k)=>press(button($('views'),v.name,()=>select(index,k)),k===sub));
  $('when').textContent=eras[era]+'　'+scene.date;
@@ -188,12 +184,12 @@ function select(i,variant=0,update=true){
   const cv=document.createElement('canvas');cv.width=112;cv.height=84;cv.setAttribute('aria-hidden','true');b.prepend(cv);
   LifeWorld.portrait(cv.getContext('2d'),id,112,84,1.1,view);
  }
- $('caution').textContent=(view.desc?view.desc+'　':'')+(era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動きは推定を含み、大きさの比率は実物と異なります。':'');
+ $('caution').textContent=(view.desc?view.desc+'　':'')+(era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動き、採餌や回避の様子は復元例です。生物どうしの大きさの比率は実物と異なります。':'');
  $('theme').textContent=scene.theme;$('summary').textContent=scene.summary;
- $('question').textContent=({'8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'地面を歩く大型の鳥とウマの仲間で、体を支える脚を比べよう。','15-0':'草原で暮らす動物の脚や口のつくりには、どんな特徴があるだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
+ $('question').textContent=({'10-1':'ゴルゴノプス類とディキノドン類の口先を見比べよう。どの部分が食べ物の違いを推測する手がかりになるだろう。','8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'地面を歩く大型の鳥とウマの仲間で、体を支える脚を比べよう。','15-0':'草原で暮らす動物の脚や口のつくりには、どんな特徴があるだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
  $('geog').textContent=GLOBE_NOTES[index];$('earth').hidden=index<4;$('rotate').value=0;globe();
  $('paleo').textContent=index<4?'大陸の復元について':'大陸の配置（模式図）';
- const ma=index===16&&sub?0:index===15&&sub?3.66:scene.ma;
+ const ma=index===16&&sub?0:index===15&&sub?3.66:index===10&&sub?255:scene.ma;
  $('needle').style.left=(1-ma/4600)*100+'%';
  $('markerNote').textContent='帯の長さは各区分の長さに比例します。'+(index<4?'最初の4場面の印はおおよその位置で、出現年代を確定するものではありません。':'印はこの時代の中の一時点を示します。');
  if(update)history.replaceState(null,'','#'+scene.key+(sub?'-'+(sub+1):''));
@@ -252,8 +248,9 @@ function compare(k){
  [...$('eventsList').children].forEach((b,j)=>press(b,k===j));$('eventText').textContent=desc;
  [...$('pair').children].forEach((b,j)=>{
   const s=scenes[i+j];b.querySelector('span').textContent=s.name+'を見る →';
-  LifeWorld.render(b.querySelector('canvas').getContext('2d'),720,390,s.views[0],0);
-  b.onclick=()=>{select(i+j);theater.scrollIntoView({block:'start'})};
+  const v=i===10&&j===0?1:0;
+  LifeWorld.render(b.querySelector('canvas').getContext('2d'),720,390,s.views[v],0);
+  b.onclick=()=>{select(i+j,v);theater.scrollIntoView({block:'start'})};
  });
 }
 events.forEach((a,k)=>button($('eventsList'),a[1],()=>compare(k)));

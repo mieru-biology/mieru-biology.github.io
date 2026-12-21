@@ -98,6 +98,12 @@ body.projecting{overflow:hidden}
  h1{font-size:25px}.choices{padding:3px;gap:2px}.choices button{min-height:40px;font-size:13px;padding:0 6px;letter-spacing:0}
  #periods{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 2px}#periods button{font-size:13px;min-height:34px;padding:2px;letter-spacing:0}
  #periods.early{display:flex;justify-content:center;gap:4px 10px}#periods.early button{font-size:12px}
+ /* Keep the lower shoreline available for observing and tapping animals. */
+ #theater:not(.project) #stage.multi{aspect-ratio:auto;max-height:none}
+ #theater:not(.project) #stage.multi #world{height:auto;aspect-ratio:1.29}
+ #theater:not(.project) #stage.multi #views{position:relative;inset:auto;width:100%;border-radius:0;padding:4px;background:#244940}
+ #theater:not(.project) #stage.multi #views button{min-height:34px;font-size:13px}
+ #theater:not(.project) #stage.multi:after{bottom:42px}
  #stage{aspect-ratio:1.29;min-height:0;border-radius:10px 10px 0 0}
  #world{width:100%}#when,#habitat{font-size:11px;letter-spacing:0}#period{font-size:21px;letter-spacing:.025em;margin:1px 0}#views{top:auto;bottom:5px;right:5px;padding:2px}#views button{font-size:11px;padding:0 8px}
  #player{padding:6px;min-height:54px;gap:1px}#play,#play:hover{width:36px;min-height:36px;height:36px}#player button{padding:0 6px;font-size:12px;gap:4px}

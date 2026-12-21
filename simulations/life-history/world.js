@@ -5,7 +5,7 @@ const specs={};
 function register(fn,data,ground=''){
  for(const [k,[height,speed=0]] of Object.entries(data))specs[k]={height,speed,fn,ground:ground.split(' ').includes(k)};
 }
-register(paintEarly,{microbe:[86,4],vesicle:[200,3],cyano:[46,3],stromatolite:[122],eukaryote:[116,3],symbiosis:[146],alga:[230],colony:[196,4],dickinsonia:[85,3],charnia:[458],kimberella:[72,4]});
+register(paintEarly,{microbe:[86,4],vesicle:[200,3],cyano:[46,3],stromatolite:[122],eukaryote:[116,3],symbiosis:[146],alga:[230],colony:[196,4],dickinsonia:[85,3],charnia:[458],kimberella:[72,4],bangio:[238],spriggina:[78,3],tribrachidium:[160]});
 register(paintMarine,{anomalocaris:[80,24],opabinia:[70,17],trilobite:[70,8],pikaia:[40,55],orthocone:[60,13],brachiopod:[110],eurypterid:[110,16],jawless:[45,40],dunkleosteus:[115,17],lobe:[65,25],tetrapod:[65,17],ammonite:[140,9],ichthyosaur:[90,34]});
 register(paintReptile,{dimetrodon:[68,15],edaphosaurus:[63,14],coelophysis:[78,49],pterosaur:[130,58],sauropod:[128,12],stegosaurus:[87,14],allosaurus:[75,30],trex:[74,24],triceratops:[84,16],hadrosaur:[70,18]},'dimetrodon edaphosaurus coelophysis sauropod stegosaurus allosaurus trex triceratops hadrosaur');
 register(paintMammal,{mammoth:[111,24],rhino:[90,28],horse:[135,60],gomphothere:[97,24],earlyhorse:[119,54],gastornis:[177,41],human:[184,86],meganeura:[160,65],arthropleura:[28,12],amphibian:[34,20],morganucodon:[43,67],basilosaurus:[53,37]},'mammoth rhino horse gomphothere earlyhorse gastornis human arthropleura amphibian morganucodon');
@@ -16,6 +16,14 @@ if(window.paintShell)register(paintShell,{trilobite:[108,8],eurypterid:[132,16],
 if(window.paintPaleoFish)register(paintPaleoFish,{jawless:[64,40],dunkleosteus:[96,17],lobe:[72,25],tetrapod:[68,17]});
 if(window.paintCarbon)register(paintCarbon,{meganeura:[226,65],arthropleura:[44,12],amphibian:[44,20]},'arthropleura amphibian');
 if(window.paintPermian)register(paintPermian,{dimetrodon:[68,15],edaphosaurus:[63,14]},'dimetrodon edaphosaurus');
+register(paintMeso,{plateosaurus:[90,19],archaeopteryx:[184,55],ankylosaurus:[56,13]},'plateosaurus ankylosaurus');
+register(paintCeno,{notharctus:[64,39],machairodus:[88,29],reindeer:[193,38],heron:[177,21]},'notharctus machairodus reindeer heron');
+register(paintLaterSea,{ammonite:[146,9],ichthyosaur:[96,34],basilosaurus:[62,37],dorudon:[78,44],ganoid:[104,48]});
+register(paintSeafloor,{hallucigenia:[118,6],wiwaxia:[124,4],crinoid:[336]});
+register(paintColonies,{graptolite:[112,4],coral:[144]});
+register(paintDevonian,{tiktaalik:[62,11],earlyAmmonoid:[164,9]});
+register(paintCoalForest,{lepidodendron:[350],sigillaria:[340]},'lepidodendron sigillaria');
+register(paintTherapsid,{gorgonopsian:[87,36],dicynodont:[80,22]},'gorgonopsian dicynodont');
 const images={};
 for(const key of ['water','extra','land','late']){
  const im=new Image(); im.src='art/'+key+'.webp'; images[key]=im;
@@ -84,9 +92,9 @@ function portrait(c,id,w,h,t,view){
  const s=specs[id],sz=min(w*.89,h*.83*200/s.height);
  c.clearRect(0,0,w,h);
  if(s.ground)shadow(c,w/2,h/2+s.height*sz/400,sz*.5,sz*.037,true);
- specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1,0,view,paleoViews.has(view)?window.PaleoMotion?.closeup(id,t):undefined);
+ specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1,0,view,motionFor(view).closeup(id,t));
 }
-const bottom=new Set(['trilobite','brachiopod','kimberella','dickinsonia','stromatolite','alga','charnia']);
+const motionFor=view=>paleoViews.has(view)?window.PaleoMotion:window.EraMotion;
 // Close foreground, moving with the camera. These silhouettes are part of the scenery.
 function foreground(c,w,h,t,view){
  const seafloor=view.mode==='sea',land=view.mode==='land';
@@ -188,13 +196,13 @@ function shade(c,o,t,unit,view){
  const {width:w,height:h}=c.canvas;
  c.save();c.globalCompositeOperation='source-atop';
  const water=view.mode!=='land'&&!ground;
- const green=view.bg==='extra3',gold=view.bg==='land1';
+ const green=view.bg==='extra3',gold=view.bg==='land1'||view.bg==='land2'||view.bg==='late2',snow=view.bg==='late3';
  const tint=c.createLinearGradient(0,.06*h,0,.94*h);
  if(water){
   tint.addColorStop(0,'#bcfafa56');tint.addColorStop(.36,'#ccffff00');
   tint.addColorStop(.72,'#01384316');tint.addColorStop(1,green?'#102c20a1':'#012b459e');
  }else{
-  tint.addColorStop(0,gold?'#ffe2a962':'#f8ffcb46');tint.addColorStop(.5,'#fffcc600');tint.addColorStop(1,'#1f160a45');
+  tint.addColorStop(0,gold?'#ffe2a962':snow?'#deedff67':'#f8ffcb46');tint.addColorStop(.5,'#fffcc600');tint.addColorStop(1,'#1f160a45');
  }
  c.fillStyle=tint;c.fillRect(0,0,w,h);
  // Match the direction of the shafts cast through the sea surface or canopy.
@@ -206,7 +214,7 @@ function shade(c,o,t,unit,view){
   refract(c,X-w/2,Y-h/2,w,h,unit,t,(bed?.11:.125)+.155*shaft);
   c.restore();
  }
- c.fillStyle=water?(green?'#446b53':view.bg==='water3'?'#12659a':'#1e889c'):gold?'#dec099':'#a3b8a1';
+ c.fillStyle=water?(green?'#446b53':view.bg==='water3'?'#12659a':'#1e889c'):gold?'#dec099':snow?'#c7d4df':'#a3b8a1';
  c.globalAlpha=water?.012+(o.width>.18?.128:.27)*(1-depth)**2:.19*(1-depth)**2;
  c.fillRect(0,0,w,h);
  if(id!=='cooksonia'){
@@ -220,7 +228,8 @@ function shade(c,o,t,unit,view){
 function projectShadow(c,o,layer,w,h,view){
  const {ground,bed,id,size,x,y,ht}=o;
  const land=ground||view.mode==='land';
- const base=ground?y:bed?y+ht*.372:y+(id==='opabinia'?.075:.155)*h;
+ if(o.noShadow)return;
+ const base=ground?y:bed?y+ht*(o.base??.372):y+(id==='opabinia'?.075:.155)*h;
  // Project a reduced silhouette along the direction of sunlight. Overhead
  // swimmers are too far from the substrate to cast distinct contact shadows.
  if(!ground&&!bed&&y<h*.57)return;
@@ -235,7 +244,7 @@ function projectShadow(c,o,layer,w,h,view){
  q.globalCompositeOperation='source-in';q.fillStyle=land?'#211b13':'#001d29';q.fillRect(0,0,m.width,m.height);q.globalCompositeOperation='source-over';
  const k=size/layer.px;
  c.save();c.translate(x+(ground?0:size*.035),base);
- c.transform(o.dir,0,ground?-.37:-.15,ground?.32:bed?.42:.28,0,0);
+ c.transform(o.dir*(o.turn??1),0,ground?-.37:-.15,ground?.32:bed?.42:.28,0,0);
  c.globalAlpha=ground?.23:bed?.205:.09;
  c.drawImage(m,-layer.ctx.canvas.width*k/2,-layer.origin*k,layer.ctx.canvas.width*k,layer.ctx.canvas.height*k);c.restore();
 }
@@ -251,7 +260,7 @@ function drawAnimal(c,o,t,w,h,view,px){
  specimen(l.ctx,id,canvas.width/2,l.origin,px,o.local,1,0,view,o);
  shade(l.ctx,o,t,w*px/size,view);
  projectShadow(c,o,l,w,h,view);
- c.save();c.translate(x,y);c.rotate(angle);c.scale(dir*size/px,size/px);
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(dir*size/px*(o.turn??1),size/px);
  c.drawImage(canvas,-canvas.width/2,-l.origin);c.restore();
 }
 // Drifting food particles become entrained in the feeding current. A small
@@ -283,13 +292,14 @@ function feeding(c,o,t){
 function forage(c,w,h,view,t,scale){
  const cycle=Math.floor(t/11);
  for(const [i,[id]] of view.cast.entries()){
-  if(id!=='edaphosaurus')continue;
+  const beak=id==='dicynodont';
+  if(!beak&&id!=='edaphosaurus')continue;
   for(let n=cycle-1;n<=cycle+1;n++){
    const at=n*11+4,age=t-at;
    if(Math.abs(age)>10)continue;
    const o=PaleoMotion.move(view,i,at,scale/w,specs[id],0);
    const span=scale*o.width*(1+.109*(o.depth-.5));
-   const x=o.x*w-.462*span*cos(o.yaw*.698),y=o.y*h;
+   const x=o.x*w+(beak?.41*o.dir:-.462)*span*cos(o.yaw*.698),y=o.y*h;
    c.save();c.globalAlpha=min(1,(10-Math.abs(age))/3.5);
    shadow(c,x,y,span*.1,span*.012,true);
    c.translate(x,y);c.scale(span/200,span/200);
@@ -307,18 +317,19 @@ function forage(c,w,h,view,t,scale){
   }
  }
 }
-function paleoStage(c,w,h,view,t){
+function animatedStage(c,w,h,view,t,motion){
  const scale=min(w,h*1.85),dpr=Math.abs(c.getTransform().a)||1;
  const actors=[],hits=[],counts={};
  if(view.bg==='land1')forage(c,w,h,view,t,scale);
+ motion.habitat?.(c,w,h,view,t,scale,specs);
  for(const [i,[id]] of view.cast.entries()){
-  const spec=specs[id],rank=counts[id]||0,o=PaleoMotion.move(view,i,t,scale/w,spec,rank);
+  const spec=specs[id],rank=counts[id]||0,o=motion.move(view,i,t,scale/w,spec,rank);
   counts[id]=rank+1;
   o.x*=w;o.y*=h;
   o.size=scale*o.width*(1+(o.ground||o.bed?.109:.24)*(o.depth-.5));
   o.ht=o.size*spec.height/200;
   if(o.x+o.size*.69<0||o.x-o.size*.69>w)continue;
-  o.order=o.ground||o.bed?o.y/h:(o.width+.12*o.depth);
+  o.order??=o.ground||o.bed?o.y/h:(o.width+.12*o.depth);
   actors.push(o);
  }
  actors.sort((a,b)=>a.order-b.order);
@@ -327,53 +338,20 @@ function paleoStage(c,w,h,view,t){
   // Back-to-front compositing also defines the hit order for the labels.
   drawAnimal(c,o,t,w,h,view,max(16,Math.ceil(min(1100,scale*o.width*dpr*1.12))));
   feeding(c,o,t);
-  hits.push({id,x,y:ground?y-ht*.5:y,w:size*(1-.16*o.yaw**2),h:ht,angle,ground,i});
+  hits.push({id,x,y:ground?y-ht*.5:y,w:size*(o.turn??1)*(1-.16*o.yaw**2)*(id==='human'?.48:1),h:ht,angle,ground,i});
  }
  return hits;
 }
 function render(c,w,h,view,t){
  if(w<=0||h<=0)return [];
- const {mode,cast}=view,paleo=paleoViews.has(view)&&window.PaleoMotion;
+ const {mode}=view,motion=motionFor(view);
  bg(c,w,h,view.bg,t,mode);
  if(mode==='track'){tracks(c,w,h,t);return []}
- if(paleo)lightFloor(c,w,h,t,mode);
+ if(mode==='sea'||mode==='shore'||mode==='oxygen')lightFloor(c,w,h,t,mode);
  motes(c,w,h,t,mode,false);
- if(paleo){
-  const visible=paleoStage(c,w,h,view,t);
-  foreground(c,w,h,t,view);motes(c,w,h,t,mode,true);
-  return visible;
- }
- const hits=[],scale=min(w,h*1.85);
- for(let i=0;i<cast.length;i++){
-  const [id,px,py,pc,f]=cast[i],s=specs[id],dir=f<0?-1:1;
-  const ground=s.ground, bed=bottom.has(id);
-  const size=scale*pc/100, ht=size*s.height/200;
-  const phase=i*2.183, flying=mode==='land'&&!ground;
-  const progress=ground ? t*.65+.62*Math.sin(.58*t+phase)-.62*Math.sin(phase) : t*(flying?.78:1);
-  const local=progress*(Math.abs(f)||1);
-  const travel=dir*s.speed*size*local/200,drift=(w*.005)*sin(.16*t+phase)*(pc<20?1:.55);
-  let x=px*w/100+drift, y=py*h/100, angle=0;
-  if(f&&(ground||(!['micro','cell','oxygen'].includes(mode)&&!bed))){
-   const span=w+size*1.06;
-   x=((x+travel+size*.53)%span+span)%span-size*.53;
-  }else if(f)x+=sin(.24*t+phase)*w*(bed?.032:.021);
-  if(id==='anomalocaris'&&pc>30)y-=h*.052*(1-cos(t*.52))*.5;
-  if(!ground&&!bed&&f){
-   const freq=flying?1.3:.73;
-   y+=h*(flying?.045:.029)*sin(t*freq+phase);
-   angle=.056*cos(t*freq+phase)*dir;
-  }
-  if(x+size*.51<0||x-size*.51>w)continue;
-  const cy=ground?y-ht*.5:y;
-  const far=ground&&py<73||mode==='sea'&&pc<=11&&py<61;
-  if(ground||bed)shadow(c,x,y+(bed?ht*.435:0),size*.47,size*.042,ground);
-  if(far)c.globalAlpha=.84;
-  specimen(c,id,x,y,size,local+phase,dir,angle,view);c.globalAlpha=1;
-  hits.push({id,x,y:cy,w:size*(id==='human'?.48:1),h:ht,angle,ground,i});
- }
- foreground(c,w,h,t,view);
- motes(c,w,h,t,mode,true);
- return hits;
+ const visible=animatedStage(c,w,h,view,t,motion);
+ foreground(c,w,h,t,view);motes(c,w,h,t,mode,true);
+ return visible;
 }
 function tracks(c,w,h,t){
  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#805642ee');g.addColorStop(.5,'#dac4a8fb');g.addColorStop(1,'#ad8466fa');

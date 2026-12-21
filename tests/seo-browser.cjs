@@ -106,8 +106,15 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    }
    if(i<16)await p.locator('#next').click();
   }
-  assert.equal(views,22);
-  assert.equal(observed.size,50);
+  assert.equal(views,23);
+  assert.equal(observed.size,73);
+  for(const name of [
+    '糸状の紅藻（バンギオモルファ）','スプリッギナ','トリブラキディウム',
+    'ハルキゲニア','ウィワクシア','フデイシ','ウミユリ','サンゴ','ティクターリク','初期のアンモノイド',
+    'リンボク','フウインボク','ゴルゴノプス類','ディキノドン類',
+    'プラテオサウルス','始祖鳥','アンキロサウルス','ガノイン鱗をもつ魚',
+    'ノタルクタス','ドルドン','マカイロドゥス','トナカイ','アオサギ'
+  ])assert.ok(observed.has(name),name);
   assert.equal(await p.locator('#period').textContent(),'第四紀');
   await p.goto(new URL('simulations/animal-behavior/',root).href);
   for(const [category,scenes] of [['0',6],['1',4],['2',4]]){

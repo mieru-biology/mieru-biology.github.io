@@ -60,7 +60,8 @@ function pursuit(o,t,isCambrian,rank){
 }
 function move(view,i,t,ratio,spec,rank){
  const [id,px,py,pc,f]=view.cast[i],seed=2.183*i+.374,dir=f<0?-1:1;
- const ground=spec.ground,bed=id==='trilobite'||id==='brachiopod';
+ const fixed=id==='crinoid'||id==='coral';
+ const ground=spec.ground,bed=fixed||id==='trilobite'||id==='brachiopod'||id==='hallucigenia'||id==='wiwaxia'||id==='tiktaalik';
  const shore=view.mode==='shore';
  const o={id,i,seed,dir,ground,bed,x:px/100,y:py/100,angle:0,yaw:0,depth:.5,
   local:t+seed,effort:0,action:0,feed:-1,width:pc/100};
@@ -86,6 +87,19 @@ function move(view,i,t,ratio,spec,rank){
   o.y=(pc>23?.606:.785)+.066*o.action+.017*sin(a);
   o.angle=dir*(.058*cos(a)+.23*o.action);
   o.depth=.59+.26*sin(a);o.local=time+.32*t+seed;
+ }else if(fixed){
+  o.x=px/100;o.y=py/100;o.angle=0;o.yaw=.34*cos(a*.61);
+  o.base=id==='crinoid'?.482:.465;o.depth=clamp((py-48)/45);
+  o.order=py/100+.12;o.action=pulse(wrap(t+seed,8),2.3,3.2,4.7,6.5);
+ }else if(id==='graptolite'){
+  o.x=px/100+.054*sin(.24*t+seed);
+  o.angle=.18*sin(.83*a)+.09*sin(.17*t);o.depth=.42+.21*sin(a);
+  o.action=pulse(wrap(t+seed,7),1.6,2,3.6,4.7);
+ }else if(id==='earlyAmmonoid'){
+  const n=t+rank*1.6;
+  o.action=pulse(wrap(n,5),.9,1.3,1.52,2.2);
+  o.x=across(px/100+dir*speed*rate*(t+rest(n,5,1.35,1.88)),o.width*.68);
+  o.angle=dir*(.12*cos(.88*a)-.055*o.action);
  }else if(bed){
   const u=wrap(t+seed,7.4);
   o.action=pulse(u,1,2,3.7,4.8);
@@ -97,6 +111,9 @@ function move(view,i,t,ratio,spec,rank){
    o.local=gait+seed;
    o.x=across(o.x+dir*speed*gait,.135);
    o.y+=.018*(sin(a*.56)-sin(seed*.56));
+  }
+  if(id==='tiktaalik'){
+   o.angle=.018*dir*cos(a);o.yaw*=.63;o.base=.39;
   }
  }else if(id==='orthocone'){
   o.y+=.052*sin(.51*a);o.yaw=.76*cos(.7*a);
@@ -141,6 +158,18 @@ function move(view,i,t,ratio,spec,rank){
   o.action=bank;o.effort=pulse(u,1.65,2.9,4,5);
   o.local=t+seed+.48*(n+dash);
   o.yaw=.62*cos(a)+(near?.29:-.29)*bank;o.angle=dir*(.1*cos(u*tau/6+seed)-.19*bank);
+ }else if(id==='lepidodendron'||id==='sigillaria'){
+  o.x=px/100;o.y=py/100;o.angle=0;o.local=t+seed;
+  o.yaw=.24*sin(seed);o.depth=.35;o.order=.08;
+ }else if(id==='gorgonopsian'||id==='dicynodont'){
+  const grazing=id==='dicynodont',u=wrap(t,11),a=grazing?2.74:5.25,b=grazing?5.25:6.6;
+  const gait=(t-rest(t,11,a,b))*rate;
+  o.x=across(px/100+dir*speed*gait,o.width*.64);
+  o.action=pulse(u,a-.17,a+.67,b-.51,b+.35);
+  o.yaw=.74*cos(.49*gait+seed)*(1-(grazing?.91:.38)*o.action);
+  o.angle=0;o.depth=clamp((py-55)/41+.08*sin(.49*gait+seed));
+  o.y=py/100+.012*sin(.49*gait+seed);o.local=gait+seed;
+  o.time=t;o.effort=.43*(1-o.action);
  }else if(ground){
   const syn=id==='dimetrodon'||id==='edaphosaurus';
   const forager=id==='edaphosaurus';
