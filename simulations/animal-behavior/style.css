@@ -267,15 +267,30 @@ dialog form{text-align:right}
 #animals .social-label small{font-size:13px;font-weight:500;color:#4c675a;word-break:keep-all}
 #animals[data-social] button{gap:15px}
 #animals[data-social] svg{width:clamp(53px,5.5vw,70px)}
-#rank-log .rank-work{display:grid;grid-template-columns:1.25fr 1fr;align-items:start;gap:24px;margin-bottom:14px}
-#rank-log table{margin:6px 0 8px}
+#sim[data-scene=rank] #actions{grid-template-columns:1fr}
+#sim[data-scene=rank] #actions .icon{width:16px;height:16px}
+#sim[data-scene=rank] #actions button:not(.main){color:var(--green)}
+#rank-log .rank-work{display:grid;grid-template-columns:1.4fr 1fr;align-items:start;gap:24px;margin-bottom:14px}
+#rank-log table{margin:0 0 8px;table-layout:fixed}
+#rank-results th:first-child{width:5em;text-align:center;white-space:nowrap}
+#rank-results td{line-height:1.65}
+#rank-results td span{display:block}
+#rank-results small{display:block;font-size:.94em;color:#39594c;font-weight:600;margin-top:5px;border-top:1px solid #ceded1;padding-top:4px}
+#mount-notes,#rank-study{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+#mount-notes{font-size:14px}
+#mount-notes span{display:block}
+#rank-study h4{margin:0 0 5px;font-size:16px}
+#rank-study p+p{margin-top:8px}
 #rank-log caption{font-size:16px;font-weight:650}
 #rank-log td{text-align:center;font-variant-numeric:tabular-nums}
 #rank-log .table-note{font-size:13px;color:#526b5e}
 #rank-log td:not(.recent):not(.seen){color:#77867d}
 .rank-task{padding:18px 22px;background:#f1f6ef;border-radius:12px}
 .rank-task h3{font-size:16px;margin-bottom:5px}
-#rank-feedback{line-height:1.75}
+#rank-order{font-size:17px;font-weight:650;letter-spacing:.04em}
+#rank-feedback{line-height:1.75;margin-top:12px}
+#rank-choices #rank-check{flex-basis:100%;background:var(--green);color:white;border-color:var(--green)}
+#rank-choices #rank-check:hover:enabled{background:#164f39}
 #rank-choices{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px}
 #rank-choices button{height:44px;min-width:45px;padding:0 12px;border-radius:8px;background:#fff;border:1px solid #b4ccbb;font-size:15px;font-weight:650;color:var(--green)}
 #rank-choices button:disabled{background:#dedfdc;color:#43564b;opacity:.75}
@@ -303,7 +318,12 @@ dialog form{text-align:right}
  #animals .social-label small{font-size:clamp(10px,2.93vw,12px);letter-spacing:-.015em}
  #rank-count{font-size:13px}
  #rank-results th,#rank-results td{padding:7px 3px;font-size:12px}
- #rank-results th:first-child{padding-left:6px}
+ #rank-results th:first-child{width:4.15em}
+ #sim[data-scene=rank] #actions button{font-size:14px}
+ #rank-log td{font-size:clamp(12px,3.4vw,14px)}
+ #rank-results small{font-size:12px}
+ #rank-study h4,#rank-order{font-size:15px}
+ #mount-notes{font-size:13px}
  #rank-log caption{font-size:14px}
  #rank-log .table-note{font-size:12px}
  .rank-task{padding:13px 12px}

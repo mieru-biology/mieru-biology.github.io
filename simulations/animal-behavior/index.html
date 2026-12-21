@@ -18,14 +18,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f7f9f5">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script defer src="portraits.js?v=2"></script>
 <script defer src="scenes.js?v=2"></script>
 <script defer src="social/ayu.js"></script>
-<script defer src="social/rank.js"></script>
+<script defer src="social/rank.js?v=3"></script>
 <script defer src="social/gorilla.js"></script>
 <script defer src="social/termite.js"></script>
-<script defer src="app.js?v=2"></script>
+<script defer src="app.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -93,32 +93,41 @@
    <div class="inside">
     <div class="rank-work">
      <div>
-      <table id="rank-results">
-       <caption>どちらが優位だったか</caption>
-       <thead><tr><th scope="col">動物</th><th scope="col">A と B</th><th scope="col">B と C</th><th scope="col">A と C</th></tr></thead>
+      <table id="rank-results" aria-describedby="rank-method">
+       <caption>餌場の行動と別の3日間の記録</caption>
+       <thead><tr><th scope="col">組</th><th scope="col">ニワトリ</th><th scope="col">ニホンザル</th></tr></thead>
        <tbody>
-        <tr><th scope="row">ニワトリ</th><td></td><td></td><td></td></tr>
-        <tr><th scope="row">ニホンザル</th><td></td><td></td><td></td></tr>
+        <tr><th scope="row">A と B</th><td></td><td></td></tr>
+        <tr><th scope="row">B と C</th><td></td><td></td></tr>
+        <tr><th scope="row">A と C</th><td></td><td></td></tr>
        </tbody>
       </table>
-      <p class="table-note">A ＞ B は、A が B に対して優位だったことを表す。</p>
+      <p class="table-note" id="rank-method">各欄の下段は、別の3日間に相手が近づくと退いた回数（1日1回観察）。動画も記録も教材用の架空の例で、再生し直しても回数は増えない。</p>
+      <p id="mount-notes" hidden><strong>ニホンザルのマウンティング</strong><span id="mount-events"></span>この行動だけでは順位を判断できないので、餌場の集計には含めない。</p>
      </div>
      <div class="rank-task">
       <h3 id="rank-prompt"></h3>
-      <p id="rank-feedback" role="status" aria-live="polite"></p>
-      <div id="rank-choices" aria-label="上位から順に個体を選ぶ" role="group" hidden>
-       <button type="button" value="0">A</button><button type="button" value="1">B</button><button type="button" value="2">C</button>
+      <p id="rank-order" aria-live="polite"></p>
+      <div id="rank-choices" aria-label="上位から順に個体を選ぶ" role="group">
+       <button type="button" data-animal value="0">A</button><button type="button" data-animal value="1">B</button><button type="button" data-animal value="2">C</button>
        <button type="button" value="clear">選び直す</button>
+       <button type="button" value="check" id="rank-check">答え合わせ</button>
       </div>
+      <p id="rank-feedback" role="status" aria-live="polite"></p>
      </div>
     </div>
-    <p class="table-note">順位はこの教材で設定した例。実際は同じ個体を繰り返し観察し、状況が変わっても同じ関係が見られるか確かめる。</p>
    </div>
   </details>
   <div class="study">
    <article>
     <h3><span data-icon="book"></span>行動のしくみ</h3>
     <p id="note"></p>
+    <div id="rank-study" hidden>
+     <h4>マウンティングで順位がわかる？</h4>
+     <p>ニホンザルが相手の背に乗る行動をマウンティングという。教材のように、<a href="https://doi.org/10.1007/s10508-005-9007-1">メス同士でも観察される</a>。</p>
+     <p><a href="https://doi.org/10.1016/0003-3472(74)90006-2">Hanby（1974）</a>が飼育下の群れを2年間観察したところ、オス同士のマウンティングと順位との関係は弱く、一定ではなかった。乗った個体が上位とは限らない。</p>
+     <p><a href="https://doi.org/10.1038/srep21289">Lemassonら（2016）</a>は、メス29頭の間で、相手の接近を避ける、場所を譲る、追いかけるなどの行動を計825件記録し、順位を推定した。</p>
+    </div>
    </article>
    <article class="discuss">
     <h3><span data-icon="bulb"></span>考えてみよう</h3>
@@ -178,7 +187,7 @@
     <p>同種の個体どうしが関わり合う行動。何を守るか、誰が優先されるか、誰が群れを導くか、どのように仕事を分けるかに注目しよう。</p>
     <dl>
      <dt><a href="#ayu">なわばり（縄張り）</a></dt><dd>餌場や繁殖場所などの一定の空間を占有し、侵入した同種の他個体を追い払う。アユが川底の石のまわりで守っている餌は何だろう？</dd>
-     <dt><a href="#rank">順位制</a></dt><dd>群れの個体間に優劣の順序ができると、餌や配偶相手をめぐる争いを繰り返さずに済むことがある。<a href="#rank">ニワトリの「つつきの順位」</a>と<a href="#macaque">ニホンザルの餌場での行動</a>を比べよう。</dd>
+     <dt><a href="#rank">順位制</a></dt><dd>群れの個体間に優劣の順序ができると、餌や配偶相手をめぐる争いを繰り返さずに済むことがある。<a href="#rank">ニワトリの「つつきの順位」</a>と<a href="#macaque">ニホンザルの餌場での行動</a>を比べよう。ニホンザルではマウンティングも観察できる。</dd>
      <dt><a href="#gorilla">リーダー制</a></dt><dd>特定の個体が群れをまとめ、移動を先導したり、外敵などの危険から仲間を守ったりする。ゴリラの群れで、銀色の背をもつ成熟したオスの動きを追おう。</dd>
      <dt><a href="#termite">分業（社会性昆虫）</a></dt><dd>巣の仲間が採食、育児、防衛、繁殖などを分担する。シロアリでは役割に応じて、口器などの形態や生殖機能にも違いがある。</dd>
     </dl>
@@ -199,6 +208,7 @@
      <li><a href="https://openstax.org/books/biology/pages/45-7-behavioral-biology-proximate-and-ultimate-causes-of-behavior">OpenStax Biology　条件付けと動物の行動</a></li>
      <li><a href="https://www.env.go.jp/water/heisa/heisa_net/setouchiNet/seto/g1/g1chapter1/ikimono/ayu.html">環境省　アユのなわばりと食性</a></li>
      <li><a href="https://www.msdvetmanual.com/behavior/behavior-of-poultry/behavior-of-poultry">MSD Veterinary Manual　ニワトリの順位制</a> ／ <a href="https://doi.org/10.1006/anbe.1996.0100">ニホンザルの順位と採食場所の広さ</a></li>
+     <li>ニホンザルのマウンティングと順位　<a href="https://doi.org/10.1016/0003-3472(74)90006-2">Hanby（1974）オス同士の行動と順位</a> ／ <a href="https://doi.org/10.1007/s10508-005-9007-1">Vaseyら（2006）メス同士の姿勢の多様性</a> ／ <a href="https://doi.org/10.1038/srep21289">Lemassonら（2016）メスの順位推定の方法</a></li>
      <li><a href="https://animals.sandiegozoo.org/animals/gorilla">サンディエゴ動物園　ゴリラの群れと防衛</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11495957/">ニシゴリラの群れの出発と鳴き声</a></li>
      <li><a href="https://www.hakutaikyo.or.jp/faq/1816.html">日本しろあり対策協会　各階級の仕事</a> ／ 京都大学　<a href="https://www.kyoto-u.ac.jp/ja/research-news/2023-07-13">シロアリの王と女王の特別食</a>・<a href="https://www.kyoto-u.ac.jp/ja/research-news/2018-03-09-0">兵アリの分業</a></li>
     </ul>

@@ -45,7 +45,7 @@
    }).join('')+'</div></fieldset>':
    '<label class="slider">'+c.label+'<output id="val-'+c.key+'"></output><input type="range" data-range="'+c.key+'" aria-label="'+c.label+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+s[c.key]+'"></label>'
   ).join('');
-  $('actions').innerHTML=current.actions.map((text,i)=>'<button type="button" value="'+i+'" class="'+(i===0?'main':'')+'">'+((i===0&&current.actions.length===1)?icon('play'):'')+text+'</button>').join('');
+  $('actions').innerHTML=current.actions.map((text,i)=>'<button type="button" value="'+i+'" class="'+(i===0?'main':'')+'">'+((current.id==='rank'||(i===0&&current.actions.length===1))?icon('play'):'')+text+'</button>').join('');
   $('actions').parentElement.classList.toggle('only-reset',!current.actions.length);
   $('reset').innerHTML=icon('reset')+(current.actions.length?'':'リセット');
   $('settings-hint')?.remove();
@@ -90,44 +90,57 @@
    item.classList.toggle('recent',n===cell);
   }
  }
- // Compare only completed encounters. A student can switch species without losing observations.
+ // Keep the two species' observations and predictions separate. Replaying a
+ // scene replaces the same observation, it does not add a new sampling day.
  const letters='ABC';
  function showRankLog(){
-  const record=s.comparisons[s.species], count=record.filter(Boolean).length;
-  const species=s.species?'ニホンザル':'ニワトリ';
-  const guess=s.guesses[s.species];
-  $('rank-count').textContent=species+'　'+count+' / 3 組';
-  for(const [i,row] of [...$('rank-results').tBodies[0].rows].entries()){
-   for(let j=0;j<3;j++){
-    const relation=s.comparisons[i][j], cell=row.cells[j+1];
-    cell.textContent=relation?relation.map(n=>letters[n]).join(' ＞ '):'未観察';
-    cell.classList.toggle('seen',!!relation);
-    cell.classList.toggle('recent',!!relation&&s.species===i&&s.pair===j);
-   }
+  const {species,pair,comparisons,mounts,guesses,checked}=s;
+  const records=comparisons[species],count=records.filter(Boolean).length;
+  const name=species?'ニホンザル':'ニワトリ',guess=guesses[species];
+  const [foodButton,mountButton]=$('actions').children;
+  mountButton.hidden=!species;
+  foodButton.classList.toggle('main',!s.mount);
+  mountButton.classList.toggle('main',s.mount);
+  $('scene').setAttribute('aria-label',name+'の'+(s.mount?'マウンティング':'餌場での行動')+'の模式アニメーション');
+  $('rank-count').textContent=name+'　餌場 '+count+' / 3 組';
+  for(const [j,row] of [...$('rank-results').tBodies[0].rows].entries()){
+   comparisons.forEach((list,i)=>{
+    const record=list[j],cell=row.cells[i+1];
+    cell.classList.toggle('recent',!!record&&species===i&&pair===j&&!s.mount);
+    cell.classList.toggle('seen',!!record);
+    if(!record){cell.textContent='未観察';return}
+    const counts=document.createElement('small');
+    counts.textContent=record.counts.map(({id,n})=>letters[id]+' '+n+'回').join(' / ');
+    counts.setAttribute('aria-label','別の3日間に退いた回数　'+counts.textContent);
+    cell.replaceChildren(...record.events.map(event=>{
+     const line=document.createElement('span');
+     line.textContent=event;
+     return line;
+    }),counts);
+   });
   }
-  $('rank-prompt').textContent=species+'の順位を推定しよう';
-  $('rank-choices').hidden=count!==3;
-  let feedback;
-  if(count<3){
-   feedback='組み合わせを変えて3組とも観察すると、順位を予想して答え合わせができる。';
-  }else{
-   const choices=[...$('rank-choices').children];
-   for(let i=0;i<3;i++)choices[i].disabled=guess.includes(i);
-   choices[3].disabled=!guess.length;
-   const order=[0,1,2].map(i=>letters[guess[i]]||'＿').join(' ＞ ');
-   if(guess.length<3)feedback=order+'　上位から順に選ぼう。';
-   else{
-    const exception=record.find(([hi,lo])=>guess.indexOf(hi)>guess.indexOf(lo));
-    feedback=order+'　'+(exception?letters[exception[0]]+' と '+letters[exception[1]]+' の観察結果を見直そう。':'正解。3組すべての観察結果と一致する。');
-   }
+  $('mount-notes').hidden=!mounts.some(Boolean);
+  $('mount-events').textContent=mounts.filter(Boolean).join(' ');
+  $('rank-prompt').textContent=name+'の順位を推定しよう';
+  const ready=count===3;
+  for(const button of $('rank-choices').querySelectorAll('[data-animal]')){
+   button.disabled=!ready||guess.includes(+button.value);
   }
-  $('rank-feedback').textContent=feedback;
+  $('rank-choices').querySelector('[value="clear"]').disabled=!guess.length;
+  $('rank-check').disabled=!ready||guess.length!==3||checked[species];
+  $('rank-order').textContent='予想　'+[0,1,2].map(i=>letters[guess[i]]||'＿').join(' ＞ ');
+  $('rank-feedback').textContent=!ready?'3組の餌場を観察し、別の日の記録と比べよう。':
+   checked[species]?current.check(records,guess):
+   guess.length===3?'予想が決まったら答え合わせをしよう。':'退いた回数と、餌を得た個体に注目して、上位から順に選ぼう。';
  }
  $('rank-choices').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b||current.id!=='rank'||b.disabled)return;
   const guess=s.guesses[s.species];
-  if(b.value==='clear')guess.length=0;
+  if(b.value==='clear'){
+   guess.length=0;
+   s.checked[s.species]=false;
+  }else if(b.value==='check')s.checked[s.species]=true;
   else if(!guess.includes(+b.value))guess.push(+b.value);
   showRankLog();
  });
@@ -135,7 +148,8 @@
   if(s.recorded)return;
   const result=current.outcome(s);
   if(!result)return;
-  s.comparisons[s.species][s.pair]=result;
+  if(s.mount)s.mounts[s.pair]=result;
+  else s.comparisons[s.species][s.pair]=result;
   s.recorded=true;
   showRankLog();
  }
@@ -160,7 +174,7 @@
   for(const c of current.controls)s[c.key]=c.value;
   $('rank-log').hidden=current.id!=='rank';
   if(current.id==='rank'){
-   Object.assign(s,{species,comparisons:[Array(3),Array(3)],guesses:[[],[]]});
+   Object.assign(s,{species,comparisons:[Array(3),Array(3)],mounts:Array(3),guesses:[[],[]],checked:[false,false]});
    $('rank-log').open=true;
   }
   current.init?.(s);
@@ -189,6 +203,7 @@
   layer=$('moving');
   for(const key of ['note','question','ask','answer'])$(key).textContent=current[key];
   $('research').hidden=id!=='fish';
+  $('rank-study').hidden=id!=='rank';
   $('solution').open=$('research').open=false;
   restart(true,route==='macaque'?1:0);
   if(push&&location.hash!=='#'+route)history.pushState(null,'','#'+route);
@@ -211,6 +226,8 @@
  $('actions').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   current.act(s,+b.value);s.recorded=false;sync();setPause(false);render();
+  // On short screens the play button may be visible while the viewer is offscreen.
+  if(current.id==='rank')$('viewer').scrollIntoView({block:'nearest'});
  });
  $('reset').onclick=()=>restart(false,current.id==='rank'?s.species:0);
  $('pause').onclick=()=>setPause(!paused);

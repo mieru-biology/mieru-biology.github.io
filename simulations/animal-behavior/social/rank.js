@@ -158,24 +158,130 @@ function macaque(id,time,walk,stride,step,lean,shy,reach,lift,nibble){
   arm(id,3+tip,-111+dy,elbowX,elbowY,handX,handY,true)+
   (lift>.02&&nibble<.5?g(handX+8,handY-7,use('nut'),-14,.81):'');
 }
+// Side view. The two macaques share the feeding scene's faces, fur, hands and forest.
+// Limbs are drawn around their contact points, including while one animal bears weight.
+const blend=(a,b,w)=>a+(b-a)*w;
+function body(id,x,y,angle,bob,look){
+ const coat=paint('coat'+id),ruff=paint('ruff'+id);
+ const trunk=g(-33,-15,p('M0 0Q-33 1 -36 27Q-35 39 -25 33Q-18 20 1 23Z',coat),-look*1.65)+
+  p('M-41 14Q-56 -30 -16 -43L-22 -46Q8 -54 35 -50L31 -54Q57 -52 85 -55L81 -59Q144 -63 146 -9Q148 37 103 43Q49 55 0 34L-8 41Q-34 32 -41 14Z',coat)+
+  p('M34 29Q94 35 103 -34Q137 -42 145 -9Q150 27 114 43L119 39Q100 54 70 43L75 48Q41 44 34 29',ruff)+
+  many(18,i=>g(-27+i*6,-29+6*sin(i*7)-i*.61,l('M0 0q-9 2 -12 9','#fff1ce',1.6,'opacity=".32"')))+
+  l('M-53 -3q-7 3 -11 12M11 -41q-19 -2 -32 12M29 -37l-14 5','#fff0cd',2,'opacity=".32"');
+ const sx=x+110*cos(angle),sy=y+110*sin(angle);
+ return {x,y,sx,sy,draw:g(x,y,trunk,angle*180/PI)+g(sx+41,sy-37+bob,use('face'+id),look,.88)};
+}
+function limb(id,base,front,near,tx,ty,grip=0){
+ const x=(front?base.sx:base.x)+(near?-5:9),y=(front?base.sy:base.y)+(near?0:-4);
+ // Elbow bends back, knee bends forward. Keep hands and feet planted during a weight shift.
+ const dx=tx-x,dy=ty-y,length=Math.max(1,Math.hypot(dx,dy));
+ const bend=(front?-1:1)*Math.sqrt(Math.max(25,62*62-length*length/4))/length;
+ const kx=(x+tx)/2+dy*bend,ky=(y+ty)/2-dx*bend;
+ const fur=near?paint('coat'+id):'#54483b',edge='#493b32';
+ const upper='M'+x+' '+y+' Q'+(x*.68+kx*.32+(front?-6:5))+' '+(y*.62+ky*.38-3)+' '+kx+' '+ky;
+ const lower='M'+kx+' '+ky+' Q'+(kx*.53+tx*.47-6)+' '+(ky*.35+ty*.65)+' '+tx+' '+ty;
+ const width=front?34:47;
+ const lines=l(upper,edge,width+2)+l(lower,edge,27)+l(upper,fur,width)+l(lower,fur,25);
+ const shine=near?g(-7,-5,l(upper,'#ffedc2',2,'opacity=".32"')+l(lower,'#ffedc2',1.7,'opacity=".25"')):'';
+ return lines+shine+g(tx+5,ty+3,use('fingers'),(front?37:-21)*grip);
+}
+// Walk with staggered footfalls. The weight-bearing part of each stride stays still.
+function stepAt(distance,phase,stride=76){
+ const u=distance/stride+phase,cycle=u-Math.floor(u);
+ const swing=ramp(cycle,.5,1);
+ return [stride*(Math.floor(u)+swing-phase+.23),16*sin(PI*swing)];
+}
+function mounting(s,t){
+ const [rider,other]=mountPair(s);
+ const w=sin(3.1*t),walk=ramp(t,.12,2.15),stepBack=ramp(t,6.49,7.65);
+ const move=104*walk-52*stepBack;
+ const ready=pulse(t,1.96,2.82,5.53,6.56),up=pulse(t,2.7,3.58,5.18,6.05);
+ const load=pulse(t,3.28,3.82,5.16,5.73),dip=pulse(t,2.43,2.73,2.73,3.17)+pulse(t,5.82,6.08,6.08,6.42);
+ const carry=76*ramp(t,6.03,7.55),still=carry/76,pace=sin(2*PI*move/52);
+ const by=231+12*load+1.5*sin(t*3.5)+3*sin(4*PI*still);
+ const lower=body(other,457+carry,by,.035+.04*load,w*2,3+11*load-4*still);
+ const top=body(rider,97+move+26*ready+191*up,232+3*pace+1.3*w+10*dip-86*up+12*load,
+  -.04-.69*ready+.42*up,2*w+6*ready,5+10*ready+6*up+2*w);
+ function support(front,near){
+  const [travel,lift]=stepAt(carry,front===near ? .5 : 0);
+  return limb(other,lower,front,near,457+travel+(front?115:0)+(near?-8:7),near?336-lift:329-lift);
+ }
+ function reach(front,near){
+  const [travel,lift]=stepAt(move,front===near ? .5 : 0,52);
+  const off=near ? .11 : 0;
+  const hold=front?pulse(t,1.96+off,2.83+off,5.62-off,6.48-off):
+                   pulse(t,2.68+off,3.48+off,5.15-off,5.95-off);
+  const swing=sin(PI*hold);
+  const groundX=97+travel+(front?111:0)+(near?-7:8);
+  const contactX=lower.x+(front?-28+95*ramp(up,.3,.94):-7)+(near?-8:8);
+  const contactY=by+(front?-31-2*up:33)+(near?0:-7);
+  return limb(rider,top,front,near,blend(groundX,contactX,hold)-15*swing,
+   blend((near?336:329)-lift,contactY,hold)-(front?18:24)*swing,hold);
+ }
+ const shadow=(x,opacity)=>e(x+53,345,126,13,'#5c3c25','opacity="'+opacity+'"');
+ const caption=mountText(s,t);
+ return use('forestView')+shadow(lower.x,.23)+shadow(top.x,.22-.15*up)+
+  reach(false,false)+reach(true,false)+support(false,false)+support(true,false)+lower.draw+
+  support(false,true)+support(true,true)+top.draw+reach(false,true)+reach(true,true)+
+  marker(top.x+67-33*ready-74*up,rider)+marker(lower.x+117+109*ready,other)+
+  '<rect x="81" y="373" width="638" height="56" rx="21" fill="#fffff4" opacity=".96"/>'+
+  txt(400,410,caption,'#25493a',26);
+}
+
 const background='<defs>'+horizon+chickenDefs+monkeyDefs+def('grain',grain)+def('yardView',landscape(false))+def('forestView',landscape(true))+'</defs>';
 const letters='ABC';
 const pairs=[[0,1],[1,2],[0,2]];
-const ranks=[[1,0,2],[2,1,0]];
-const high=s=>{
- const [a,b]=pairs[s.pair],r=ranks[s.species];
- return r[a]<r[b]?a:b;
-};
-const low=s=>pairs[s.pair].find(v=>v!==high(s));
+// Each letter identifies the animal that withdrew. First is the animation,
+// followed by three separate days of fictional field notes (AB, BC, AC).
+const withdrawals=[['AABA','CCCC','CACC'],['AABA','BCBB','AAAA']];
+const withdrawing=s=>letters.indexOf(withdrawals[s.species][s.pair][0]);
+const feeding=s=>pairs[s.pair].find(v=>v!==withdrawing(s));
+const feedingTime=s=>s.species?4.85:4.1;
+function foodEvents(s){
+ const stay=letters[feeding(s)],away=letters[withdrawing(s)];
+ return [s.species?stay+'が身を乗り出す':stay+'が'+away+'をつつく',away+'が退く',stay+'が餌を得る'];
+}
+function foodRecord(s){
+ const days=withdrawals[s.species][s.pair];
+ const counts=pairs[s.pair].map(i=>({id:i,n:[...days.slice(1)].filter(v=>v===letters[i]).length}));
+ return {events:foodEvents(s),counts,away:days[0],ate:letters[feeding(s)]};
+}
+// Compare the four encounters for each pair only when the student asks.
+function check(records,guess){
+ const stayed=[0,0,0];
+ for(const {counts,away,ate} of records){
+  const [a,b]=counts.map(({id,n})=>({id,n:n+Number(letters[id]===away)}));
+  const fewer=a.n<b.n?a.id:b.id;
+  if(a.n===b.n||letters[fewer]!==ate)return '餌を得た個体と退いた回数だけでは判断が難しい。観察を増やそう。';
+  stayed[fewer]++;
+ }
+ if(new Set(stayed).size<3)return '3組の結果からは一通りの順位を決められない。';
+ const order=[0,1,2].sort((a,b)=>stayed[b]-stayed[a]);
+ const [first,middle,last]=order.map(i=>letters[i]);
+ const correct=order.every((id,i)=>id===guess[i]);
+ return (correct?'正解。':'この例の推定順位は ')+first+' ＞ '+middle+' ＞ '+last+'。'+
+  '4日分を合わせると、'+first+'はどちらの相手よりも退いた回数が少なく、動画でも両方の組で餌を得た。'+
+  middle+'と'+last+'の組では、'+middle+'が退く回数が少なく、餌を得た。';
+}
 const elapsed=s=>s.start==null?-1:s.t-s.start;
-const reset=s=>{s.start=null};
+const reset=s=>{s.start=null;s.mount=false};
+// Direction varies independently of food access. Do not infer rank from this scene.
+const mountPair=s=>[[0,1],[2,1],[0,2]][s.pair];
+function mountText(s,t){
+ const [a,b]=mountPair(s).map(id=>letters[id]);
+ if(t<2.1)return a+'が'+b+'の背後に近づく';
+ if(t<2.92)return a+'が'+b+'の背に手をかける';
+ if(t<5.18)return a+'が'+b+'の背中に乗る';
+ if(t<6.55)return a+'が背中から降りる';
+ return '2頭が離れる';
+}
 function marker(x,id){
  return g(x,57,e(0,3,27,27,'#293f241f')+e(0,0,26,26,colors[id],'stroke="#fffdf6" stroke-width="3.5"')+txt(0,10,letters[id],'#fff',30));
 }
 function sequence(s,t){
  const phase=t<1.35?0:t<2?1:t<3.5?2:3;
  const labels=['接近',s.species?'向き合う':'つつく','退く','採食'];
- const who=[null,s.species?null:high(s),low(s),high(s)];
+ const who=[null,s.species?null:feeding(s),withdrawing(s),feeding(s)];
  return '<rect x="42" y="373" width="716" height="56" rx="21" fill="#fffff4" opacity=".94"/>'+
    labels.map((name,i)=>{
     const x=139+174*i,lit=i===phase&&t>=0;
@@ -186,6 +292,7 @@ function sequence(s,t){
 }
 function frame(s){
  const t=elapsed(s),isMonkey=!!s.species;
+ if(s.mount)return mounting(s,t);
  const approach=ramp(t,0,1.35),departure=ramp(t,2.04,3.37);
  const lift=pulse(t,4.02,4.73,5.28,5.97),reach=ramp(t,3.36,4.02)*(1-ramp(t,4.02,4.73));
  const nibble=ramp(t,4.73,4.97);
@@ -195,7 +302,7 @@ function frame(s){
  const food=isMonkey?g(400,340,use('nut'),42,1.05)+g(381,346,use('nut'),-42,.8)+(t<4.06?g(417,336,use('nut'),-18,.9):''):g(400,344,use('grain'));
  let field=use(isMonkey?'forestView':'yardView')+e(400,345,42,8,'#7a461f40')+food;
  for(let side=0;side<2;side++){
-  const id=row[side],winner=id===high(s),exit=winner?0:departure,dir=side?-1:1;
+  const id=row[side],winner=id===feeding(s),exit=winner?0:departure,dir=side?-1:1;
   const x=400+dir*((isMonkey?-217:-223)+(isMonkey?76:101)*approach-92*exit);
   const steps=(approach-exit)*4*PI;
   const walk=Math.min(1,4*(approach*(1-approach)+exit*(1-exit)));
@@ -207,29 +314,44 @@ function frame(s){
   field+=e(x,346,isMonkey?110:89,12,'#61463438')+g(x,344,move,0,dir+' 1')+marker(x,id);
  }
  if(!isMonkey&&t>1.75&&t<2.1){
-  field+=g(400+(high(s)===row[0]?32:-32),125,l('M0 0V-18M-15 4L-23 -10M15 4L23 -10','#9d3c15',4));
+  field+=g(400+(feeding(s)===row[0]?32:-32),125,l('M0 0V-18M-15 4L-23 -10M15 4L23 -10','#9d3c15',4));
  }
  return field+sequence(s,t);
 }
 register({
  id:'rank',title:'群れの中の順位制',
- question:'A・B・C のうち、どの個体が最も上位だろう？ 2個体ずつ比べてみよう。',
+ question:'相手が近づくと、どちらが退く？ 餌場での3組の行動から、A・B・Cの順位を推定しよう。',
  controls:[{key:'species',label:'観察する動物',options:['ニワトリ','ニホンザル'],value:0},
   {key:'pair',label:'個体の組み合わせ',options:['A と B','B と C','A と C'],value:0}],
- actions:['餌場での行動を見る'],
- note:'集団の個体どうしに優劣の序列ができる仕組みを順位制という。順位が安定すると、餌や配偶相手をめぐる争いの繰り返しが減ることがある。\nニワトリの「つつきの順位」では上位の個体が下位の個体をつつく。順位が定まると姿勢だけで相手が退くこともある。ニホンザルでは餌が狭い場所に集中すると、上位の個体が餌を得やすい。',
- ask:'餌場を先に離れた個体は、必ず下位といえるだろうか？',
- answer:'満腹で餌場を離れた可能性もある。実際に順位を推定するには、同じ組で繰り返し観察し、どちらが相手をつつくか、どちらが相手の接近で退くかなど、複数の行動から判断する。',
- init:reset,change:reset,act(s){s.start=s.t},
- outcome(s){return elapsed(s)<3.6?null:[high(s),low(s)]},
- background,frame,
+ actions:['餌場での行動を見る','マウンティングを見る'],
+ note:'群れの個体どうしに優劣の順序ができる仕組みを順位制という。順位が安定すると、餌や配偶相手をめぐる争いが減ることがある。\nニワトリの「つつきの順位」では、つつかれる前に相手の姿勢を見て退くこともある。ニホンザルでは、餌が狭い場所に集まると上位の個体が餌を得やすい。',
+ ask:'餌場を一度離れた個体は、必ず下位だろうか？ 相手の背に乗った個体はどうだろう？',
+ answer:'満腹で餌場を離れることもある。マウンティングも、乗った個体が上位とは限らない。同じ組を別の日や場所でも観察し、どちらが近づき、どちらが退いたか、誰が餌を得たかを比べよう。',
+ init:reset,change:reset,
+ act(s,action){s.mount=!!s.species&&action===1;s.start=s.t},
+ outcome(s){
+  const t=elapsed(s);
+  if(s.mount){
+   if(t<6.55)return null;
+   const [a,b]=mountPair(s).map(id=>letters[id]);
+   return a+'が'+b+'の背中に乗り、降りた。';
+  }
+  return t<feedingTime(s)?null:foodRecord(s);
+ },
+ check,background,frame,
  result(s){
-  const t=elapsed(s),a=letters[high(s)],b=letters[low(s)];
-  if(t<0)return s.species?'ニホンザルのメス。狭い場所に木の実が集まっている。相手が近づいたとき、どちらが退く？':'ニワトリのメス。どちらが相手をつつき、どちらが退くかに注目しよう。';
+  const t=elapsed(s);
+  if(s.mount){
+   if(t<6.55)return mountText(s,t)+'。手足の位置と、2頭の姿勢の変化を見よう。';
+   return 'マウンティングだけでは順位はわからない。餌場では、同じ2頭はどう行動するだろう？';
+  }
+  if(t<0)return s.species?'ニホンザルのメス。木の実をめぐる行動と、相手の背に乗るマウンティングを比べよう。':'ニワトリのメス。どちらが相手をつつき、どちらが退くかに注目しよう。';
+  const a=letters[feeding(s)],b=letters[withdrawing(s)];
   if(t<1.35)return '同じ餌場に2個体が近づく。';
-  if(t<2)return s.species?'木の実の前で2頭が向き合う。':a+' が '+b+' の頭をつつく。';
-  if(t<3.6)return b+' が '+(s.species?'相手に触れずに':'つつき返さずに')+'餌場から退く。';
-  return a+' が餌を得る。この組では '+a+' が '+b+' より上位と考えられる。';
+  if(t<2)return s.species?'木の実の前で2頭が向き合い、'+a+'が身を乗り出す。':a+'が'+b+'をつつく。';
+  if(t<3.6)return b+'が'+(s.species?'相手に触れずに':'つつき返さずに')+'餌場から退く。';
+  if(t<feedingTime(s))return a+(s.species?'が木の実に手を伸ばす。':'が餌をついばむ。');
+  return foodEvents(s).join('。')+'。';
  }
 });
 })();
