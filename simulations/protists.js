@@ -43,10 +43,6 @@ function render(rebuildNav=true){
   const motionNote=document.createElement('p');motionNote.id='protist-motion-note';$('tools').after(motionNote);
  }
  if(id==='para'){
-  const detail=button('精密観察：表面・断面',()=>document.getElementById('paramecium-detail').showModal());
-  detail.className='paramecium-open';
-  detail.setAttribute('aria-haspopup','dialog');
-  $('tools').prepend(detail);
   const open=document.createElement('a');open.href='protist-observe.html#para';open.textContent='自由観察・拡大図へ →';$('tools').append(open)
  }
  const a=document.createElement('a');a.href='new-art/'+st.asset+'.svg?v=violet1';a.download=st.asset+'.svg';a.textContent='原図を保存';$('tools').append(a);
