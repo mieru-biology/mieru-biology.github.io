@@ -6,6 +6,17 @@ const {PI,sin,cos,sqrt,abs,max,min,hypot,atan2}=Math, tau=PI*2;
 const textures=new Map();
 const hash=n=>{const q=sin(n*196.4517+89.73)*47283.72;return q-Math.floor(q)};
 const mix=(a,b,u)=>a+(b-a)*u;
+function hallNeck(t,{seed=0,action=0,yaw=0}){
+ const step=2.22*t+seed,turn=.66*yaw,cr=cos(turn),sr=sin(turn);
+ const mid=x=>6+3.1*((x+18)/65)**2+1.3*sin(step*.64-x*.056);
+ const headAngle=-.23+.11*sin(t*.81+.53*seed+1)+.86*action;
+ // Arc-length along the neck controls the head, mouth and three probing pairs.
+ function neck(u,z=0){
+  const x=32+u*56*(1-.21*headAngle**2),y=mid(32)+u*u*44*headAngle;
+  return [cr*x-sr*z,y+.145*(sr*x+cr*z)];
+ }
+ return {step,mid,headAngle,neck};
+}
 window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
  const {yaw=0,action=0,effort=0,seed=0}=pose;
  const beat=t*.81+.53*seed,turn=.66*yaw,cr=cos(turn),sr=sin(turn);
@@ -60,8 +71,7 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
  // Royal Ontario Museum, Hallucigenia sparsa. The hindmost walking
  // lobopods lack a pair of spines. The first spines overlie thin lobopods.
  function hallucigenia(){
-   const step=2.22*t+seed,urge=1+.26*effort;
-   const mid=x=>6+3.1*((x+18)/65)**2+1.3*sin(step*.64-x*.056);
+   const {step,mid,headAngle,neck}=hallNeck(t,pose),urge=1+.26*effort;
    const slope=x=>atan2(mid(x+1)-mid(x-1)+.29*sr,2*cr);
    const legX=i=>-77+16.2*i;
    shadow(-22*cr,51,82,7);
@@ -138,12 +148,6 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
        if(side<0){c.globalCompositeOperation='source-atop';c.fillStyle='#061f3e82';c.fillRect(-8,-57,16,63)}
      });
      end();
-   }
-   const headAngle=-.23+.11*sin(beat+1)+.86*action;
-   // Arc-length along the neck controls the head, mouth and three probing pairs.
-   function neck(u,z=0){
-     const x=32+u*56*(1-.21*headAngle**2),y=mid(32)+u*u*44*headAngle;
-     return screen(x,y,z);
    }
    function probe(i,side){
      const u=.078+i*.233,a=beat*2.86+i*.95+side;
@@ -502,4 +506,5 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
  if(id==='crinoid')crinoid();
  c.restore();
 };
+window.paintSeafloor.headPosition=(t,pose)=>hallNeck(t,pose).neck(1);
 })();

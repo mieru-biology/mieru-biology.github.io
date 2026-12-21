@@ -93,10 +93,10 @@ function portrait(c,id,w,h,t,view,frame){
  const pose=motionFor(view).closeup(id,t);
  c.clearRect(0,0,w,h);
  if(frame){
-  if(frame.track && s.fn.proboscisTip){
-   const [x,y]=s.fn.proboscisTip(t,pose),limit=1-.5/frame.zoom;
-   frame.x=min(limit,.5+(x-5)*sz/(200*w));
-   frame.y=min(limit,.5+(y-2)*sz/(200*h));
+  if(frame.track){
+   const [x,y]=frame.track(t,pose,sz/(200*w),sz/(200*h)),margin=.5/frame.zoom;
+   frame.x=max(margin,min(1-margin,x));
+   frame.y=max(margin,min(1-margin,y));
   }
   c.save();c.translate(w/2,h/2);c.scale(frame.zoom,frame.zoom);c.translate(-w*frame.x,-h*frame.y);
  }
