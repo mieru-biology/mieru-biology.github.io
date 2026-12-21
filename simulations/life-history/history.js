@@ -1,0 +1,267 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id),scenes=LIFE_SCENES,eras=LIFE_ERAS,info=LIFE_SPECIES;
+const field=$('world'),ctx=field.getContext('2d',{alpha:false}), stage=$('stage'), theater=$('theater'), dialog=$('specimen');
+const icons={
+ tag:'M3 3H13L22 12L12 22L3 13Z M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ play:'M6 4L20 12L6 20Z', pause:'M8 5V19M16 5V19',forward:'M3 5L12 12L3 19ZM13 5L22 12L13 19Z',
+ right:'M8 5L15 12L8 19',left:'M16 5L9 12L16 19',
+ full:'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15',
+ exit:'M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3',
+ close:'M5 5L19 19 M19 5L5 19'
+};
+function icon(key){
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(key==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(key==='pause'?3:1.8)+'"><path d="'+icons[key]+'"/></svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+function button(box,title,cb){
+ const b=document.createElement('button');b.textContent=title;b.onclick=cb;box.append(b);return b;
+}
+function press(b,v){b.setAttribute('aria-pressed',String(v))}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), starts=[0,5,11,14,17];
+const getEra=i=>i<5?0:i<11?1:i<14?2:3;
+let index=5,sub=0,scene,view,cast=[],hits=[],labels=false,auto=false,project=false;
+let elapsed=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,width=1,height=1;
+let focusID,focusT=0,detailRunning=true,visible=true,dirty=true,last=0,quietTimer;
+const detailCtx=$('large').getContext('2d');
+function resize(){
+ const {width:w,height:h}=stage.getBoundingClientRect(); if(!w||!h)return;
+ width=w;height=h;const d=Math.min(2,devicePixelRatio,2200/w);
+ field.width=Math.round(w*d);field.height=Math.round(h*d);ctx.setTransform(field.width/w,0,0,field.height/h,0,0);
+ dirty=true;
+}
+new ResizeObserver(resize).observe(stage);
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;last=0;dirty=true}).observe(theater);
+for(const im of Object.values(LifeWorld.images))im.addEventListener('load',()=>{dirty=true;if($('events').open)compare(eventIndex)});
+function renderLabels(){
+ const avoid=[];
+ const top=$('sceneTitle').getBoundingClientRect();
+ if(!theater.classList.contains('quiet'))avoid.push({x:0,y:0,w:top.width+width*.04,h:top.height+height*.069});
+ if(scene.views.length>1&&!theater.classList.contains('quiet')){
+  const rect=$('views').getBoundingClientRect(), stageRect=stage.getBoundingClientRect();
+  avoid.push({x:rect.x-stageRect.x,y:rect.y-stageRect.y,w:rect.width,h:rect.height});
+ }
+ for(const b of $('labels').children){
+  const item=hits.filter(o=>o.id===b.dataset.id&&o.x>0&&o.x<width).sort((a,b)=>b.w-a.w)[0];
+  b.hidden=!item;if(!item)continue;
+  const w=b.offsetWidth,h=b.offsetHeight;
+  let x=clamp(item.x-w/2,4,width-w-4),y=item.y-.5*item.h-h-3;
+  const ys=[y,item.y+.5*item.h+2,y-h-4,y+h+6,y-2*h-8];
+  const valid=v=>v>2&&v+h<height-2&&!avoid.some(a=>a.x<x+w+3&&a.x+a.w>x-3&&a.y<v+h+3&&a.y+a.h>v-3);
+  let slot=ys.find(valid);
+  // On small screens keep labels separate even when two habitats overlap.
+  if(slot===undefined){
+   let score=Infinity, candidate;
+   for(let v=3;v+h<height-2;v+=6){
+    for(let u=4;u+w<width-2;u+=8){
+     const d=(u+w/2-item.x)**2+(v-y)**2;
+     if(d>=score)continue;
+     x=u;
+     if(valid(v)){score=d;candidate=[u,v]}
+    }
+   }
+   if(!candidate){b.hidden=true;continue}
+   [x,slot]=candidate;
+  }
+  y=slot;
+  b.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';
+  avoid.push({x,y,w,h});
+ }
+}
+function paint(){
+ hits=LifeWorld.render(ctx,width,height,view,elapsed);if(labels)renderLabels();
+ dirty=false;
+}
+function tick(now){
+ requestAnimationFrame(tick);
+ if(document.hidden){last=0;return}
+ if(last&&now-last<31)return;
+ const dt=last?Math.min(.14,(now-last)/1000):0;last=now;
+ if(dialog.open){
+  if(detailRunning){focusT+=dt;showLarge()}
+  return;
+ }
+ if(!visible&&!project)return;
+ if(playing){
+  elapsed+=dt;
+  if(auto&&elapsed>=15){
+   if(sub+1<scene.views.length)select(index,sub+1);
+   else if(index<16)select(index+1);
+   else {auto=false;playing=false;syncPlay()}
+  }
+ }
+ if(playing||dirty)paint();
+}
+function syncPlay(){
+ const label=playing?'一時停止':'再生';
+ $('play').innerHTML=icon(playing?'pause':'play');$('play').title=label;$('play').setAttribute('aria-label',label);
+ press($('auto'),auto);
+}
+function setLabels(){
+ $('labels').replaceChildren();press($('names'),labels);
+ if(labels)for(const id of cast){
+  const b=button($('labels'),info[id][0],()=>openDetail(id));b.dataset.id=id;b.style.left='0';b.style.top='0';
+ }
+ dirty=true;
+}
+function showLarge(){LifeWorld.portrait(detailCtx,focusID,810,416,focusT)}
+function showDetail(id){
+ focusID=id;focusT=0;
+ const [name,group,size,desc]=info[id];
+ $('sName').textContent=name;$('group').textContent=group;$('size').textContent=size;$('sInfo').textContent=desc;
+ $('detailPlay').textContent=detailRunning?'一時停止':'再生';
+ $('back').disabled=$('forth').disabled=cast.length<=1;
+ showLarge();
+}
+function openDetail(id){
+ clearTimeout(quietTimer);detailRunning=playing;showDetail(id);
+ if(!dialog.open)dialog.showModal();
+}
+$('detailPlay').onclick=()=>{detailRunning=!detailRunning;$('detailPlay').textContent=detailRunning?'一時停止':'再生'};
+$('back').onclick=()=>showDetail(cast[(cast.indexOf(focusID)+cast.length-1)%cast.length]);
+$('forth').onclick=()=>showDetail(cast[(cast.indexOf(focusID)+1)%cast.length]);
+dialog.querySelector('.close').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{last=0;wake()});
+dialog.onclick=e=>{
+ const r=dialog.getBoundingClientRect();
+ if(e.target===dialog&&(e.clientX<r.x||e.clientX>r.right||e.clientY<r.y||e.clientY>r.bottom))dialog.close();
+};
+function pick(e){
+ const r=field.getBoundingClientRect(), x=e.clientX-r.left,y=e.clientY-r.top;
+ let best=1.18,item=null;
+ for(const o of [...hits].reverse()){
+  const d=((x-o.x)/Math.max(17,.51*o.w))**2+((y-o.y)/Math.max(15,.55*o.h))**2;
+  if(d<best){best=d;item=o}
+ }
+ return item;
+}
+field.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')field.style.cursor=pick(e)?'pointer':'default'});
+field.onclick=e=>{wake();const o=pick(e);if(o)openDetail(o.id)};
+const scaleColors=['#7e9c9c','#4d9271','#c6954c','#b97064'];
+for(let i=0;i<4;i++){
+ const marks=[4600,538.8,251.902,66,0],segment=document.createElement('i');
+ segment.style.width=(marks[i]-marks[i+1])/46+'%';segment.style.background=scaleColors[i];$('bar').append(segment);
+ const label=document.createElement('span');label.innerHTML='<i style="background:'+scaleColors[i]+'"></i>'+eras[i];$('scalelegend').append(label);
+ for(const box of [$('eras'),$('miniEras')])button(box,eras[i],()=>select(starts[i]));
+}
+function globe(angle=0){
+ if(index<4)return;
+ const c=$('globe').getContext('2d');c.clearRect(0,0,330,330);c.save();c.translate(165,165);c.scale(1.6,1.6);
+ drawGlobe(c,index,angle*Math.PI/180);c.restore();
+}
+$('rotate').oninput=e=>globe(+e.target.value);
+let drag;
+$('globe').onpointerdown=e=>{drag=[e.clientX,+$('rotate').value];e.target.setPointerCapture(e.pointerId)};
+$('globe').onpointermove=e=>{if(!drag)return;const a=drag[1]+(e.clientX-drag[0])*1.3;$('rotate').value=((a+540)%360)-180;globe(+$('rotate').value)};
+$('globe').onlostpointercapture=()=>drag=null;
+function select(i,variant=0,update=true){
+ const oldEra=scene?getEra(index):-1;
+ index=clamp(i,0,16);scene=scenes[index];sub=scene.views[variant]?variant:0;view=scene.views[sub];elapsed=0;
+ const era=getEra(index);
+ for(const id of ['eras','miniEras'])[...$(id).children].forEach((b,k)=>press(b,k===era));
+ if(oldEra!==era){
+  $('periods').classList.toggle('early',era===0);$('periods').replaceChildren();
+  for(let k=starts[era];k<starts[era+1];k++)button($('periods'),scenes[k].name,()=>select(k));
+ }
+ [...$('periods').children].forEach((b,k)=>press(b,k+starts[era]===index));
+ $('views').replaceChildren();$('views').hidden=scene.views.length<2;
+ if(scene.views.length>1)scene.views.forEach((v,k)=>press(button($('views'),v.name,()=>select(index,k)),k===sub));
+ $('when').textContent=eras[era]+'　'+scene.date;
+ $('period').textContent=scene.name;$('habitat').textContent=view.name;
+ field.setAttribute('aria-label',scene.name+'、'+view.name+'。'+(view.cast.length?'生物は下の一覧からも選べます。':view.desc));
+ $('step').textContent=(index+1)+' / 17';
+ for(const [id,offset] of [['prev',-1],['next',1]]){
+  const s=scenes[index+offset],b=$(id);b.disabled=!s;b.querySelector('.wide').textContent=s?.name||'';
+  b.setAttribute('aria-label',(offset<0?'前の場面':'次の場面')+(s?'　'+s.name:''));
+ }
+ const all=[...view.cast].sort((a,b)=>b[3]-a[3]);
+ cast=[...new Set(all.map(a=>a[0]))];
+ $('key').hidden=cast.length===0;$('names').disabled=!cast.length;
+ $('cast').replaceChildren();
+ for(const id of cast){
+  const b=button($('cast'),info[id][0],()=>openDetail(id));
+  const cv=document.createElement('canvas');cv.width=112;cv.height=84;cv.setAttribute('aria-hidden','true');b.prepend(cv);
+  LifeWorld.portrait(cv.getContext('2d'),id,112,84,1.1);
+ }
+ $('caution').textContent=(view.desc?view.desc+'　':'')+(cast.length?'体色や動きは推定を含み、大きさの比率は実物と異なります。':'');
+ $('theme').textContent=scene.theme;$('summary').textContent=scene.summary;
+ $('question').textContent=({'8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'地面を歩く大型の鳥とウマの仲間で、体を支える脚を比べよう。','15-0':'草原で暮らす動物の脚や口のつくりには、どんな特徴があるだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
+ $('geog').textContent=GLOBE_NOTES[index];$('earth').hidden=index<4;$('rotate').value=0;globe();
+ $('paleo').textContent=index<4?'大陸の復元について':'大陸の配置（模式図）';
+ const ma=index===16&&sub?0:index===15&&sub?3.66:scene.ma;
+ $('needle').style.left=(1-ma/4600)*100+'%';
+ $('markerNote').textContent='帯の長さは各区分の長さに比例します。'+(index<4?'最初の4場面の印はおおよその位置で、出現年代を確定するものではありません。':'印はこの時代の中の一時点を示します。');
+ if(update)history.replaceState(null,'','#'+scene.key+(sub?'-'+(sub+1):''));
+ setLabels();syncPlay();resize();paint();wake();
+}
+function fromHash(){
+ const match=location.hash.slice(1).match(/^([a-z]+)(?:-(\d+))?$/);
+ const i=match?scenes.findIndex(s=>s.key===match[1]):-1;
+ select(i<0?5:i,match?.[2]?+match[2]-1:0,false);
+}
+window.addEventListener('hashchange',fromHash);
+$('play').onclick=()=>{playing=!playing;syncPlay()};
+$('auto').onclick=()=>{auto=!auto;if(auto){playing=true;if(index===16&&sub===1)select(0);elapsed=0}syncPlay()};
+$('names').onclick=()=>{labels=!labels;setLabels()};
+$('prev').onclick=()=>select(index-1);$('next').onclick=()=>select(index+1);
+function wake(){
+ if(!project)return;
+ if(theater.classList.contains('quiet')){theater.classList.remove('quiet');dirty=true}
+ clearTimeout(quietTimer);
+ if(!dialog.open)quietTimer=setTimeout(()=>{if(!dialog.open){theater.classList.add('quiet');dirty=true}},3500);
+}
+function mode(on){
+ project=on;document.body.classList.toggle('projecting',on);theater.classList.toggle('project',on);
+ theater.classList.remove('quiet');clearTimeout(quietTimer);
+ $('full').innerHTML=icon(on?'exit':'full')+'<span class="wide">'+(on?'解除':'全画面')+'</span>';
+ $('full').title=on?'全画面を終了':'全画面';$('full').setAttribute('aria-label',$('full').title);
+ resize();wake();
+}
+$('full').onclick=async()=>{
+ if(project){if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});mode(false)}
+ else{
+  mode(true);
+  if(theater.requestFullscreen)try{await theater.requestFullscreen()}catch{/* iOS uses the fixed presentation layout. */}
+ }
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)mode(false);else resize()});
+for(const type of ['pointermove','pointerdown','focusin'])theater.addEventListener(type,wake);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.tagName==='INPUT'||dialog.open)return;
+ wake();
+ if(e.key==='Escape'&&project)$('full').click();
+ if(e.key==='ArrowLeft'&&index>0){e.preventDefault();select(index-1)}
+ if(e.key==='ArrowRight'&&index<16){e.preventDefault();select(index+1)}
+ if(e.code==='Space'&& !e.target.closest('button,summary,a')){e.preventDefault();$('play').click()}
+});
+const events=[
+ [6,'オルドビス紀末','約4億4300万年前。寒冷化と氷床の拡大に伴う海面低下、その後の温暖化などが、浅い海にすむ多くの生物に影響した。三葉虫も大きな打撃を受けたが、生き残った系統があった。'],
+ [8,'デボン紀後期','約3億7200万〜3億5900万年前ごろに複数の危機があった。海の酸素の減少などが関係したと考えられている。サンゴ礁をつくる生物が打撃を受け、紀末には板皮類が絶滅した。'],
+ [10,'ペルム紀末','約2億5200万年前。大規模な火山活動に伴う温暖化や海洋の酸素不足などで、海と陸の生物が大きく減少した。三葉虫はここで絶滅した。三畳紀には単弓類の一部も生き残った。'],
+ [11,'三畳紀末','約2億100万年前。火山活動による急激な環境変化などが考えられている。ワニに近い爬虫類の多くが姿を消し、生き残った恐竜の系統がジュラ紀に多様化した。'],
+ [13,'白亜紀末','約6600万年前。巨大天体の衝突で光が遮られ、食物網が大きく変化した。鳥類以外の恐竜やアンモナイトが絶滅した一方で、鳥類や哺乳類の一部は生き残った。']
+];
+let eventIndex=4;
+function compare(k){
+ eventIndex=k;const [i,,desc]=events[k];
+ [...$('eventsList').children].forEach((b,j)=>press(b,k===j));$('eventText').textContent=desc;
+ [...$('pair').children].forEach((b,j)=>{
+  const s=scenes[i+j];b.querySelector('span').textContent=s.name+'を見る →';
+  LifeWorld.render(b.querySelector('canvas').getContext('2d'),720,390,s.views[0],0);
+  b.onclick=()=>{select(i+j);theater.scrollIntoView({block:'start'})};
+ });
+}
+events.forEach((a,k)=>button($('eventsList'),a[1],()=>compare(k)));
+$('events').ontoggle=()=>{if($('events').open)compare(eventIndex)};
+for(const [label,url] of [
+ ['日本地質学会「地質年代表」','https://geosociety.jp/kiso/timeline/'],
+ ['国際層序委員会「国際年代層序表」2024年12月版','https://stratigraphy.org/ICSchart/ChronostratChart2024-12.pdf'],
+ ...LIFE_REFS,
+ ['スミソニアン博物館「ラエトリの足跡」','https://humanorigins.si.edu/evidence/behavior/footprints/laetoli-footprint-trails'],
+ ['ロンドン自然史博物館「五大大量絶滅」','https://www.nhm.ac.uk/discover/what-is-mass-extinction-and-are-we-facing-a-sixth-one.html'],
+ ...GLOBE_REFS]){
+ const li=document.createElement('li'),a=document.createElement('a');
+ a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);$('refs').append(li);
+}
+mode(false);fromHash();requestAnimationFrame(tick);
+})();
