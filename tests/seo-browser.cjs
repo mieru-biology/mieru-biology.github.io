@@ -96,6 +96,18 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     const items=await p.locator('#cast button').allTextContents();
     assert.ok(items.length||await p.locator('#habitat').textContent()==='ラエトリの足跡');
     items.forEach(name=>observed.add(name));
+    if(i>=11&&i<=13){
+     const [name,part]=i===11?['三畳紀の翼竜','第4指と飛膜']:
+        i===12?(k?['魚竜','前後のひれ']:['始祖鳥','翼と3本の指']):['ティラノサウルス','前肢と指'];
+     await p.locator('#cast button').filter({hasText:name}).first().click();
+     const parts=p.locator('#anatomy button');
+     assert.equal(await parts.count(),3);
+     await parts.filter({hasText:part}).click();
+     assert.equal(await p.locator('#anatomy [aria-pressed="true"]').textContent(),part);
+     await parts.first().click();
+     assert.equal(await p.locator('#large.inspect').count(),0);
+     await p.locator('#specimen .close').click();
+    }
     if(i===5){
      await p.locator('#names').click();
      await p.locator('#labels button[data-id="anomalocaris"]').click();

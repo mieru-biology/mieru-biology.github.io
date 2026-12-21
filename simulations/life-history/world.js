@@ -94,7 +94,7 @@ function portrait(c,id,w,h,t,view,frame){
  c.clearRect(0,0,w,h);
  if(frame){
   if(frame.track){
-   const [x,y]=frame.track(t,pose,sz/(200*w),sz/(200*h)),margin=.5/frame.zoom;
+   const [x,y]=frame.track(t,pose,sz/(200*w),sz/(200*h),s.ground?.5+s.height*sz/(400*h):.5),margin=.5/frame.zoom;
    frame.x=max(margin,min(1-margin,x));
    frame.y=max(margin,min(1-margin,y));
   }
@@ -145,6 +145,7 @@ function foreground(c,w,h,t,view){
  }
 }
 const paleoViews=new Set(LIFE_SCENES.slice(5,11).flatMap(scene=>scene.views));
+const mesoViews=new Set(LIFE_SCENES.slice(11,14).flatMap(scene=>scene.views));
 // The stage and the animals sample the same moving field of refracted light.
 // Store a small seamless light mask, never a pre-rendered animation.
 let glints;
@@ -219,14 +220,14 @@ function shade(c,o,t,unit,view,stageWidth,stageHeight){
  // Stage coordinates have already been converted to pixels. Sample the
  // light field at the same scale as the bottom, so glints travel over the
  // body instead of flashing across it as it advances a few pixels.
- const paleo=paleoViews.has(view);
- const x=paleo?o.x/stageWidth:o.x,y=paleo?o.y/stageHeight:o.y;
+ const aligned=paleoViews.has(view)||mesoViews.has(view);
+ const x=aligned?o.x/stageWidth:o.x,y=aligned?o.y/stageHeight:o.y;
  const shaft=.5+.32*cos(31*(x-.18*y)+sin(t*.74))+.18*cos(51*x+1.3*t);
  if(water&&w>98){
   c.save();c.translate(w/2,h/2);c.scale(dir,1);
-  const X=x*unit,Y=y*unit*(paleo?stageHeight/stageWidth:.52);
+  const X=x*unit,Y=y*unit*(aligned?stageHeight/stageWidth:.52);
   c.translate(-X,-Y);
-  refract(c,X-w/2,Y-h/2,w,h,unit*(paleo?min(1,1.92*stageHeight/stageWidth):1),t,(bed?.11:.125)+.155*shaft);
+  refract(c,X-w/2,Y-h/2,w,h,unit*(aligned?min(1,1.92*stageHeight/stageWidth):1),t,(bed?.11:.125)+.155*shaft);
   c.restore();
  }
  c.fillStyle=water?(green?'#446b53':view.bg==='water3'?'#12659a':'#1e889c'):gold?'#dec099':snow?'#c7d4df':'#a3b8a1';
@@ -326,6 +327,30 @@ function disturbedGround(c,o,t,view){
  }
  c.restore();
 }
+// A short trail behind a terrestrial dinosaur's supporting foot. Each
+// grain decelerates and falls back to the surface in one fraction of a step.
+const steps={coelophysis:[53,5],sauropod:[30,-14],stegosaurus:[28,-15],
+ allosaurus:[44,4],trex:[45,4],triceratops:[34,-26],hadrosaur:[34,0]};
+function footprints(c,o){
+ const row=steps[o.id];
+ if(!row||o.size<110)return;
+ const [step,hip]=row,phase=o.local*specs[o.id].speed/step+o.seed*.37;
+ const k=o.size/200,contact=.62-.14*o.effort;
+ c.save();c.translate(o.x,o.y);c.scale(k*o.dir,k);
+ for(const side of [0,.5]){
+  const u=(phase+side)%1;
+  if(u>.52)continue;
+  const x=(hip+step*(contact*.5-u))*cos(o.yaw*.69),y=-side*3;
+  c.fillStyle='#d3b17a';
+  for(let j=0;j<13;j++){
+   const a=u*(1.94+.44*sin(j*1.17));
+   if(a>1)continue;
+   c.globalAlpha=.37*(1-a)*sin(PI*a);
+   c.beginPath();c.arc(x+6*sin(7*j)-10*a,y-4*a*(1-a)*(1.5+3*(1+sin(j*4.13))),.44+.21*cos(j),0,TAU);c.fill();
+  }
+ }
+ c.restore();
+}
 function paleoAir(c,w,h,view,t){
  if(view.mode==='shore'){
   // Broken reflections at the surface of the Silurian and Devonian banks.
@@ -400,6 +425,7 @@ function animatedStage(c,w,h,view,t,motion){
   drawAnimal(c,o,t,w,h,view,max(16,Math.ceil(min(1100,scale*o.width*dpr*1.12))));
   feeding(c,o,t);
   if(paleoViews.has(view))disturbedGround(c,o,t,view);
+  if(mesoViews.has(view)&&ground)footprints(c,o);
   hits.push({id,x,y:ground?y-ht*.5:y,w:size*(o.turn??1)*(1-.16*o.yaw**2)*(id==='human'?.48:1),h:ht,angle,ground,i});
  }
  return hits;

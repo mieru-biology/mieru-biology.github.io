@@ -329,6 +329,7 @@
     function flower(){
       // Stylized magnolia-type blossom, not a reconstruction of a named species.
       const wind=.044*sin(t*1.3+seed)+.022*sin(t*2.44+seed)+.045*action;
+      const m=c.getTransform(),fine=hypot(m.a,m.b)>1.45;
       function leaf(x,y,r,w,z) {
         const roll=.18*sin(t*1.32+z)+.65*S*z;
         place(x,y,r+wind+.021*sin(t*1.3+x*.3),()=>{
@@ -336,9 +337,20 @@
           path(blade,grad(31,-18,40,18,'#92a54c','#597833','#2a472a','#365c32'),'#42552f',1);
           path('M0 0 Q40 3 89 0',null,'#cfcd7899',1.25);
           c.save();c.clip(curve(blade));
-          for(let i=0;i<7;i++)for(let s of [-1,1]){
-            const a=6+i*10;start(a,1);c.quadraticCurveTo(a+19,s*10,a+26,s*18);stroke('#b2bd726e',.84);
+          for(let i=0;i<8;i++)for(let s of [-1,1]){
+            const a=5+i*9+(s>0?2:0),q=1-.08*i;
+            start(a,sin(a/31)*1.15);c.bezierCurveTo(a+8*q,s*4,a+18*q,s*15,a+24*q,s*12.5);stroke('#d6db8299',.69*q);
+            if(fine)for(let k=0;k<5;k++){
+              const x=a+4*q+k*3.35*q,y=s*(1.47+2*k);
+              start(x,y);c.quadraticCurveTo(x+3,y+2.8*s,x+10*q,y+1.9*s);stroke('#c6cd794c',.21);
+              start(x+1,y+s*.6);c.quadraticCurveTo(x-2.5,y+s*1.8,x-2.6,y+3.9*s);stroke('#cac77545',.18);
+            }
           }
+          if(fine)for(let k=0;k<133;k++){
+            const X=2+88*noise(k+40),Y=32*noise(k+11)-16;
+            dot(X,Y,.13+noise(k)*.21,.18,k%3?'#192b1557':'#f8ffb439',.43);
+          }
+          path('M1 -.26 Q40 2.3 89 -.25',null,'#f2eda6c7',.45);
           if(z<0)path(blade,grad(20,0,85,0,'#26301391','#38512e0d'));
           else path('M3 0 Q22 -22 64 -11',null,'#fffbac91',1.13);
           path('M21 1 Q54 12 91 0 Q48 15 21 1','#cfd08145');
@@ -355,6 +367,11 @@
           c.save();c.clip(curve(d));
           for(let i=-4;i<5;i++){
             start(0,0);c.quadraticCurveTo(i*4,-28,i*2.9,-68);stroke('#cd8a7d36',.69);
+            if(fine)for(let j=0;j<3;j++){
+              const f=19+j*13+4*noise(j+i),q=i*(f/68)*(6-3*f/68);
+              start(q,-f);c.quadraticCurveTo(q+i,-f-3.55,q+2*i+.46*j,-f-15);
+              stroke('#ab685045',.23);
+            }
           }
           path(d,grad(0,-66,0,0,'#fffff600','#ffffe819','#dc978b56','#bc686294'));
           path('M-14 -61 C-26 -42 -5 -20 -3 -5 Q-20 -43 -14 -61','#fffff9d0');
@@ -372,16 +389,33 @@
         tepal(0,0,-.35,1.13,true,-1);tepal(0,0,.33,1.08,true,-.84);
         tepal(0,0,1.15,1.19,true,-.39);tepal(0,0,-1.15,1.17,true,-.48);
         tepal(-1,0,-.72,1,false,.24);tepal(1,0,.75,1,false,.19);
-        dot(0,-19,10,23,grad(-9,-22,11,-22,'#b2a045','#edce69','#956326'));
+        // Separate carpels and a lower ring of paired pollen sacs. Project
+        // the rows around the cone so that the shaded edge turns with it.
+        dot(0,-21,9.4,21,grad(-9,-22,11,-22,'#8b8132','#d0bb58','#6a541c'));
+        const pollen=fine?null:grad(-16,0,16,0,'#d2852d','#ffdc63','#c3711c');
         for(let j=0;j<7;j++)for(let i=-2;i<=2;i++){
-          const y=-18-j*3.4,x=i*(4-.22*j)+(j%2)-4*S*cos(i*.62);
-          dot(x,y,2.05,3.13,i<1?'#cad36a':'#928c32',.1*i);
-          dot(x-.6,y-1.9,.9,1.22,'#f7eb99');
+          const r=9-.1*j*j,arc=i*.61+(j%2-.5)*.26-S*.28;
+          const y=-18-j*3.4+1.3*cos(arc),x=r*sin(arc);
+          if(!fine){dot(x,y,2.06,3.14,i<1?'#cad36a':'#928c32',.26*arc);continue}
+          place(x,y,.27*arc,()=>{
+            const d='M-.33 3.6 Q-4 .36 -1.06 -2.06 L-.26 -4.1 Q.26 -2.6 1.3 -1.8 Q3.25 .65 -.33 3.6Z';
+            path(d,grad(-2.25,0,2.1,.53,'#78802b','#dfeb7e','#b2b33d','#6c651c'),'#6859219e',.22);
+            path('M.1 2.5 Q.85 .33 .03 -2.4 L-.12 -4.2',null,'#69541d98',.29);
+            path('M-.14 -2.6 Q-.07 -5 -.66 -4.76',null,'#fce69b',.61);
+          },(.88+.25*cos(arc))*(1-.054*j),1);
         }
         for(let j=0;j<3;j++)for(let i=-7;i<=7;i++){
-          const x=i*(2.47-j*.19)-S*j*2.1, y=-14+j*3+.8*sin(i*2.9)+2.6*cos(i*.39);
-          dot(x,y,1.8,5.52,'#b56b26',i*.1);
-          dot(x-.4,y-.8,1.45,4.49,i%2?'#f1b23b':'#fac451',i*.1);
+          const x=i*(2.47-j*.19)-S*j*1.2,y=-14+j*3+.8*sin(i*2.9)+2.6*cos(i*.39);
+          if(!fine){dot(x,y,1.4,5.21,pollen,i*.11-.08*S);continue}
+          place(x,y,i*.11-.08*S,()=>{
+            dot(0,2,.96,5.75,'#c27e27');
+            dot(0,-.31,1.48,5.31,'#995021');
+            for(let s of [-1,1]){
+              dot(.635*s,-.59,.79,4.69,grad(-1.6,0,1.41,0,'#c3711c','#ffdc63','#ec9127','#af5621'),s*.02);
+              if(fine)for(let k=0;k<8;k++)dot(s*(.63+.22*noise(i*3+k)),-4.19+k*.92,.21,.24,k%3?'#ffef8e':'#ffe9ae');
+            }
+            path('M0 -4.8 Q-.25 -.81 0 3.2',null,'#833d11ac',.19);
+          },.97,1-.08*j);
         }
         place(0,0,0,()=>{tepal(0,0,2,1.1,false,.66);tepal(0,0,-2,1.12,false,.71);tepal(0,0,3.16,1.43,false,1)},1,.42);
       });

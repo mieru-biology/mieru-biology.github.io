@@ -12,6 +12,7 @@
   window.paintLaterSea=function paintLaterSea(c,id,t=0,variant,pose={}){
     const yaw=pose.yaw||0, turn=sin(yaw*.7), speed=pose.effort||0;
     const q=pose.seed||0, action=pose.action||0;
+    const close=pose.i===undefined&&Math.abs(c.getTransform().a)>1;
     let seed=21473;
     const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     const tint=(g,colors)=>{colors.forEach((z,i)=>g.addColorStop(i/(colors.length-1),z));return g};
@@ -36,13 +37,15 @@
       }
     }
     function stamp(key,x,y,w,h,paint){
-      const name=id+key;
+      const marine=id==='ammonite'||id==='ichthyosaur'||id==='ganoid';
+      const d=marine&&close?(key==='hood'||key==='fore'||key==='tail'?10:7):4;
+      const name=id+key+(marine&&close?':detail':'');
       let v=cache.get(name);
       if(!v){
-        v=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w*4,h*4):document.createElement('canvas');
-        v.width=w*4;v.height=h*4;
+        v=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w*d,h*d):document.createElement('canvas');
+        v.width=w*d;v.height=h*d;
         const prev=c;
-        c=v.getContext('2d');c.scale(4,4);c.translate(-x,-y);c.lineCap=c.lineJoin='round';
+        c=v.getContext('2d');c.scale(d,d);c.translate(-x,-y);c.lineCap=c.lineJoin='round';
         paint();c=prev;cache.set(name,v);
       }
       c.drawImage(v,x,y,w,h);
@@ -68,32 +71,70 @@
       const beat=2.7*t+q;
       at(-27,0,.035*sin(beat),1,1,()=>{
         const side=turn*18;
-        E(-side*.68,0,66,66,V(-68,68,'#ffe6b9','#ac653a','#42202a','#733a1e'),-.2);
-        at(side*.42,0,0,1,1,()=>stamp('shell',-70,-69,143,139,()=>{
-          E(0,0,66,66,R(-20,-31,86,'#995534','#bc7850','#693524','#422329'));
-          for(let i=0;i<58;i++){
-            const a=.51-i*.109;
-            at(0,0,a,1,1,()=>{
-              P('M29 1Q50 -3 64 -4Q68 -.3 65 4L28 3Z',tint(c.createLinearGradient(56,-4,56,4),['#863d28','#ddb37e','#a06542','#59251f']));
-            });
+        // The same logarithmic spiral describes the outer silhouette, inner
+        // contact with the previous turn, and each rib of the flanks.
+        function sculpt(rimOnly){
+          const contour=new Path2D(),swell=.111;
+          for(let j=0;j<=300;j++){
+            const b=j*tau/300,r=79*Math.exp(-b*swell),a=.31-b;
+            contour.lineTo(r*cos(a),r*sin(a));
           }
-          for(let i=228;i>=0;i--){
-            const a=.51-i*.109,k=Math.exp(-i*.012);
-            at(0,0,a,k,k,()=>{
-              const d='M30 -2 Q49 1 65 -5 Q69 0 66 5 Q49 8 30 2Z';
-              P(d,tint(c.createLinearGradient(43,-4,45,6),['#663329','#d7a470','#f4d8a1','#af6942','#552726']));
-              P('M31 .2Q45 4 63 -2',null,i%5?'#fff5c982':'#ffebbb',1.15);
-              E(57,0,2.8,1.55,V(-2,2,'#fff1c5','#884d35'));
-              if(i%5===1)P('M37 -1Q53 3 66 -3L66 .9Q51 5 37 1Z','#7b251e77');
+          contour.closePath();
+          P(contour,V(-64,51,'#ffe9c5','#c98043','#884125','#3b1920'),ink,.64);
+          if(rimOnly){
+            crop(contour,()=>{
+              for(let i=0;i<48;i++){
+                const b=i*tau/48,r=79*Math.exp(-b*swell),a=.31-b;
+                at(0,0,a,1,1,()=>{
+                  P('M39 0Q65 0 82 -2',null,'#45182280',2.4);
+                  P('M39 -1Q65 -1 82 -3',null,'#ffdead99',1.05);
+                })
+              }
             });
+            return;
           }
-          E(0,0,66.8,66.8,R(-23,-43,107,'#fffce7a1','#ffedb800','#46152c92'),ink,1.2);
-          crop(new Path2D('M-66 0A66 66 0 1 0 66 0A66 66 0 1 0 -66 0'),()=>grain(-66,-66,132,132,2300,.59));
-          P('M-65 -11Q-55 -61 -6 -66',null,rim,1.5);
-        }));
-        at(56+side*.24,23,.38,1+turn*.43,1,()=>{
+          crop(contour,()=>{
+            const num=47;
+            for(let j=num*5;j>=0;j--){
+              const b=tau*(j+.075*sin(j*1.37))/num;
+              const k=Math.exp(-b*swell);
+              at(0,0,.31-b,k,k,()=>{
+                const rib='M37.6 -4 Q48 -2 56 -4 Q68 -7.4 78.8 -6 Q80.9 -.8 79.4 5 Q70 3 58 6 Q47 7 37.6 3Z';
+                const g=tint(c.createLinearGradient(48,-5,49,5.7),['#442125','#8b452d','#e4ad66','#ffe4ad','#bf7740','#6a3026','#461d1d']);
+                P(rib,g,'#562921b0',.44);
+                P('M39 -1 Q48 2 56 .7 Q69 -3 79 -2',null,j%4?'#fff8ca9e':'#fff7d0',.83);
+                P('M39 1 Q47 4 57 2.3 Q70 -.9 79 .3',null,'#71220d60',.43);
+                P('M50 5Q59 4.5 64 5Q73 5 79 7',null,'#53262096',.69);
+                if(j%4===2)P('M41 -3Q61 2 79 -5L79 1Q60 6 41 1Z','#77292370');
+                if(j%2)E(65,-1.54,3.5,1.46,V(-3,-.1,'#ffecb5','#ca8344','#6e3622'),-.16);
+                P('M39 -3L40 4 M41 -3L42 4',null,'#3312266b',1);
+              });
+            }
+            // An umbilical shadow winds under each successive turn. External
+            // ribs are independent of the internal septa of the phragmocone.
+            for(let j=0;j<5;j++){
+              const seam=new Path2D();
+              for(let i=0;i<=170;i++){
+                const b=tau*(j+i/170),r=39.4*Math.exp(-b*swell);
+                seam.lineTo(r*cos(.31-b),r*sin(.31-b));
+              }
+              const k=Math.exp(-j*tau*swell);
+              P(seam,null,'#31141e4d',4*k);P(seam,null,'#31141e8a',1.64*k);
+            }
+            E(0,0,2.8,2.7,R(-1,-1,3.9,'#311923','#994c2a','#e9a660'));
+            grain(-66,-68,146,120,4500,.52);
+            E(0,0,84,84,R(-13,-44,104,'#ffffdba0','#ffcc8809','#6b2b1866','#190d2994'));
+            E(1,0,26,24,R(1,0,26,'#3713168f','#80292162','#75321300'));
+          });
+          P(contour,null,'#ffdc9f93',.84);
+        }
+        at(-7-side*.65,8,0,1,1.09,()=>stamp('edge',-64,-68,144,122,()=>sculpt(true)));
+        at(-7+side*.44,8,0,1,1.09,()=>stamp('shell',-64,-68,144,122,()=>sculpt(false)));
+        at(51+side*.24,27,.36,1.12+turn*.33,1,()=>{
           E(0,0,17,24,V(-23,23,'#fff4cd','#bd6a39','#fae6b6','#743326'));
           E(2,1,14.4,21,V(-21,20,'#421e1e','#2c101c','#9c5936'));
+          P('M-15 -9Q-19 11 -4 22 M-12 -12 Q-18 6 -6 19',null,'#652e2cc2',.78);
+          P('M-12 -17Q-3 -30 9 -19',null,'#fff3bfde',1.2);
         });
       });
       at(41+turn*4,27+1.4*sin(beat),-.07,1,1,()=>{
@@ -103,9 +144,18 @@
           const p=new Path2D();
           p.moveTo(5,y-3);p.bezierCurveTo(23,y-3,30,dy+8*cos(b)-3,x,dy);
           p.bezierCurveTo(30,dy+8*cos(b)+1,23,y+3,5,y+3);p.closePath();
-          P(p,i%2?'#cc8051':'#9a4f38','#582631',.65);
+          P(p,tint(c.createLinearGradient(0,y-3,0,y+3),i%2?
+            ['#f4b674','#c37549','#703329']:['#b25f39','#90432f','#511d25']),'#582631',.55);
           const edge=new Path2D();edge.moveTo(8,y-1.3);edge.bezierCurveTo(23,y-1.1,30,dy+8*cos(b)-1,x,dy);
           P(edge,null,'#ffe0a8ae',.72);
+          // Flecked skin along the arms. The number of arms and mantle
+          // outline are illustrative, without speculative rows of suckers.
+          for(let j=0;j<9;j++){
+            const f=.195+j*.075,g=1-f;
+            const X=5*g**3+69*f*g*g+90*f*f*g+x*f**3;
+            const Y=y*(g**3+3*f*g*g)+(dy+8*cos(b)-1)*3*f*f*g+dy*f**3;
+            E(X,Y-.75*g,.6*g+.08,.33*g+.09,j%2?'#652b23c7':'#ffcc77d9');
+          }
         }
         stamp('hood',-21,-22,48,44,()=>{
           const hood='M-18 -15 Q-3 -23 13 -13 Q23 -8 23 0 Q22 13 5 14 L-9 18 Q-22 11 -18 -15Z';
@@ -116,6 +166,11 @@
           });
           P('M-9 8 Q-3 10 13 8 Q8 15 -7 14Z',V(8,14,'#e4a371','#73412c'),ink,.36);
           E(-2,11,3,1.6,'#653626',-.17);
+          P('M-9 8Q-3 14 10 10 M-13 4Q-8 8 -4 7 M-15 -2 Q-12 4 -7 4',null,'#6c302bd2',.52);
+          P('M-13 2 Q-11 5 -6 5 M-9 10Q-2 15 7 11',null,'#ffe5aa94',.48);
+          P('M-6 -9 Q7 -15 14 -4 Q11 -9 -6 -9',V(-11,-5,'#7d311e','#dca263'));
+          P('M-9 -6 Q-13 4 -10 11',null,'#632f28bd',.63);
+          P('M-8 -6 Q-12 4 -9 11',null,'#ffdc9d99',.56);
           eye(6,-2,5.1,'#ecb954');
         });
       });
@@ -130,6 +185,15 @@
           P(d,near?V(-2,28,'#599099','#285469','#173748','#3c6169'):'#193541',ink,.49);
           if(near){
             crop(d,()=>grain(-30,0,35,28,195,.44));
+            if(!whale)crop(d,()=>{
+              P('M-13 3 Q-4 -.2 5 2 Q1 13 -20 22 Q-5 8 -13 3Z',V(0,19,'#a9d7cb83','#47859187','#153a56de'));
+              P('M-28 28Q-17 18 -13 7Q-11 10 -8 10Z',V(9,25,'#113447a7','#abcfc574'));
+              P('M-4 5 Q-9 16 -24 25 M-3 6 Q-7 14 -12 17',null,'#a2d2c258',.35);
+              for(let i=0;i<34;i++){
+                const x=-24+rand()*24;
+                E(x,3-.77*x+5*sin(i*7.6),.68+rand()*.8,.38*rand()+.18,i%4?'#10283b7a':'#d8e5bb85',-.7)
+              }
+            });
             P('M2 4 Q0 13 -21 24',null,'#aed7d685',.74);
             P('M-12 11 Q-5 .3 2 1',null,'#96cbcb70',.73);
           }
@@ -160,6 +224,41 @@
         }
       });
     }
+    function snout(){
+      // The lower jaw turns about its joint. Tooth tips disappear behind
+      // the opposing lip during closure, without changing the crown widths.
+      const gape=.31*action+.018+.016*sin(t*2.3+q);
+      const gap=new Path2D();
+      gap.moveTo(-5,.2);gap.quadraticCurveTo(7,-.55,40,-.96);
+      gap.lineTo(39*cos(gape),39*sin(gape));gap.lineTo(0,2);gap.closePath();
+      const throat=new Path2D();
+      throat.moveTo(-4,.13);throat.lineTo(22,-.39);
+      throat.quadraticCurveTo(10,6*gape,19*cos(gape),19*sin(gape)+.2);
+      throat.lineTo(-3,1.7);throat.closePath();
+      P(throat,V(-1,7,'#210e17','#672332','#9f4851','#291521'));
+      P('M1 -.21 Q22 -.62 39 -.84',null,'#6c3935',.55);
+      if(gape>.033)crop(gap,()=>{
+        for(const side of [1,-1]){
+          at(0,side>0?-.02:-.48,side===1?0:gape,1,side,()=>{
+            for(let j=0;j<17;j++){
+              const x=4+2.12*j+(side===1?.95:0);
+              const h=1.9+.28*cos(j*21)-.51*(j/17)**3;
+              at(x,side>0?-.018*x:0,-.14+.115*cos(j*3),.94,h,()=>{
+                P('M-.75 -.3 Q-.85 .3 -.4 1 Q.53 .59 .72 -.3Z',
+                  tint(c.createLinearGradient(-.68,0,.68,0),['#6f4739','#e3b882','#fff7d4','#d1b786']),'#4b2c29',.11);
+                P('M.1 -.05 L-.25 .75',null,'#fff9cfa6',.11);
+              });
+            }
+          });
+        }
+      });
+      at(0,0,gape,1,1,()=>{
+        const d='M-5 0 Q8 1.2 40 -.2 Q42 1 39 2 Q10 7 -4 4 Q-8 2 -5 0Z';
+        P(d,V(-1,4,'#3d3a33','#a68867','#e2d7b5','#faefd0','#9cb6ae'),ink,.36);
+        P('M-2 1.5 Q9 2.9 37 .97 M-3 3.3Q7 4 23 3.2',null,'#604e3d8c',.24);
+        for(let i=0;i<18;i++)E(2+2*i,2.05+.18*sin(i*6.7)-.028*i,.27,.16,'#393a39a1');
+      });
+    }
     function fish(ganoid){
       const phase=t*(ganoid?6.2:4.6)+q,swim=(.64+.35*speed)*sin(phase);
       const sweep=swim*turn;
@@ -178,6 +277,12 @@
               V(-35,39,'#193948','#2c5e73','#326b77','#285065','#132e41'),ink);
             P('M-28 -32 Q-11 -22 -5 -9 M-9 10 Q-20 28 -31 35',null,rim,.73);
             P('M-29 33Q-20 13 -15 -6Q-14 9 -29 33Z','#aad6bb48');
+            P('M-31 34 Q-18 7 -7 1 L1 0 Q-12 8 -20 23Z',V(0,32,'#2e6474','#4e8994','#2e5663'));
+            P('M-5 1Q-17 3 -31 34 M-9 -7Q-24 -18 -28 -30',null,'#c8f3dd5c',.45);
+            for(let j=0;j<41;j++){
+              const y=sin(j*16)*20;
+              E(-14-.27*abs(y)+2.7*cos(j*23),y,.31,.66,j%3?'#0f374581':'#bbdcc578',y*.036);
+            }
           }
         });
       });
@@ -199,25 +304,45 @@
             const body='M-71 -6C-39 -15 -27 -36 12 -36 C49 -36 67 -19 93 -7 L102 -2 L97 6 Q72 25 46 29 C3 41 -24 31 -50 15 Q-58 9 -71 7Z';
             P(body,V(-36,34,'#a2b291','#324b44','#7b834e','#ad9d5e','#ebcf8d','#f9edbb'),ink,.78);
             crop(body,()=>{
-              // Interlocking, rhombic ganoid scales
-              for(let i=-11;i<10;i++){
-                for(let j=-6;j<=6;j++){
-                  const x=i*7.2+(j%2)*3.6,y=j*6;
-                  at(x,y,-.26,.94,1,()=>{
-                    P('M-3.7 0L0 -5.9 L3.7 0 L0 6Z',V(-6,6,'#f8fab759','#0533281e','#56311255'),'#2b311f98',.46);
-                    P('M-3.3 -.1L0 -5.2L2 -2',null,rand()>.73?'#ffffdfbf':'#ffe79d72',.64);
+              // The sheared diamond mesh shares vertices with the next
+              // row. A small camber follows the curve of the lateral line.
+              for(let i=-11;i<11;i++){
+                for(let j=-7;j<=7;j++){
+                  const u=i*7.2+(j%2)*3.6,v=j*6;
+                  const x=u+v*.18,y=v-3+.00094*u*u;
+                  at(x,y,0,1,1,()=>{
+                    c.transform(1,.00188*u,.18,1,0,0);
+                    P('M-3.62 0L0 -6.06L3.62 0L0 6.06Z',V(-6,5,'#fcf2aa7d','#f4fcd81e','#0734322b','#291e1770'),'#152e24c3',.42);
+                    P('M-3.17 0L0 -5.35L2.97 -.13',null,rand()>.57?'#ffffdfcd':'#ffe79d98',.47);
+                    P('M-2.9 .31L0 5.25L3 .35',null,'#38271b70',.32);
+                    P('M-.05 -4.68 L2.51 -.1 L-.7 3.41L-2.76 .2Z',V(-5,4,'#f7eed44a','#1f2f1660','#bedcbd51'));
+                    if(j===0){
+                      E(.33,-.1,1.15,.48,'#efe791cf');E(.19,-.3,.85,.38,'#1d3125');
+                    }
                   });
                 }
               }
               for(let j=0;j<6;j++)at(j*20-54,-20+j*.4,-.17,1,1,()=>E(0,0,5,24,V(-22,24,'#08151b98','#162c2380','#18261800')));
-              P('M-60 0Q2 -11 54 1',null,'#f9f5aea1',.79);
+              P('M-65 1Q-12 -5 57 .1',null,'#f9f5ae8a',.42);
               P('M53 -31Q23 12 49 32L101 14L108 -11Z',V(-24,29,'#37493c','#888450','#ccb66d','#f6e7ae'),ink);
-              P('M56 -20Q34 9 54 28 M60 -20Q52 1 58 17',null,'#ffe8ad94',.88);
+              P('M54 -24Q33 1 46 25Q63 23 64 -13Z',V(-22,24,'#26382d','#818753','#e1b971','#977046'),'#16291cad',.53);
+              P('M54 -21Q37 0 47 23 M59 -16Q50 4 55 19',null,'#ffe8ad94',.71);
+              P('M56 -20Q41 3 51 21 M61 -16Q58 1 54 23 M56 22Q65 14 65 3',null,'#654329aa',.62);
+              P('M46 25 Q57 21 65 11 Q67 8 64 3 M60 -19 L64 -11',null,'#f7e9a2ab',.78);
+              P('M62 -7 Q62 7 83 5 L97 8 Q78 21 61 16 Q70 8 62 -7Z',V(1,18,'#514724','#d6ae65','#ffe8a4'),'#2a3217ae',.49);
+              for(let i=0;i<30;i++){
+                const x=46+(i%4)*3,y=-11+Math.floor(i/4)*4;
+                E(x+sin(.12*y)*2,y+sin(i)*2,1.15,.38,i%3?'#503d25a3':'#ffe28ad6',1.74+.026*y);
+              }
               P('M66 2 Q82 1 101 -5 Q97 -10 74 -10Z','#6a5a3852');
               P('M83 5 Q94 4 101 -.5',null,'#351c1c',1.27);
-              E(86,-6,1.7,.84,'#3f391e');
+              P('M80 6 Q92 6 99 1Q97 5 85 9',V(1,8,'#774431','#ebbe7d','#fcdf95'),'#553122ab',.41);
+              P('M83 .7Q85 -4 94 -4 M83 8 Q90 7 95 5',null,'#fff7ba9b',.54);
+              E(86,-6,2,1.21,'#f9de9b99');E(86,-6.34,1.7,.84,'#3f391e');
               grain(-71,-36,175,72,1680,.51);
             });
+            P('M61 -6Q69 -24 82 -9Q72 -18 61 -6',V(-19,-7,'#10231c','#3d533b','#9eb671'));
+            P('M64 -5Q71 12 83 -1 M66 -1Q73 8 80 -1',null,'#ffdfa499',.8);
             eye(72,-5.7,6.5,'#ffc160');
             P('M-28 -23Q12 -47 53 -24',null,'#e2ffe2a7',.73);
           }else{
@@ -234,6 +359,13 @@
               }
               grain(-67,-25,131,45,1160,.45);
               E(41,-5,13.2,12.2,R(42,-6,14,'#172731','#0c253a92','#28496200'));
+              P('M20 -12 Q36 -23 51 -13 Q57 -10 65 -8 Q54 -6 49 -11 Q37 -18 20 -12Z',V(-19,-9,'#a1ccb8','#4f98a1','#19485b'));
+              P('M16 -9 Q31 -8 34 -14 M31 -3 Q33 9 49 4 M49 3 Q53 -5 64 -4',null,'#133243a8',.59);
+              P('M26 -11 Q39 -22 51 -12 M30 -5 Q33 8 48 5 M52 -3 Q76 -3.4 96 -1.1',null,'#abe1d7ac',.66);
+              P('M49 2 Q64 -4 98 -1 Q70 -.2 49 2Z',V(-3,2,'#616956','#e2d7ac','#766456'));
+              for(let j=0;j<22;j++)E(54+1.98*j,-.09-1.43*sin(j*.135),.33,.2,'#26393cb2');
+              P('M6 17 Q12 7 28 8 Q32 12 29 16 Q18 12 6 17Z',V(8,17,'#38596577','#6e9ea777','#bad4c591'));
+              P('M25 8 Q14 8 6 15 M21 7 Q13 8 9 10',null,'#295263aa',.5);
               P('M18 -18Q29 -20 38 -17 M54 -8 Q63 -6 87 -4',null,'#dcffff96',.96);
               P('M29 7 Q42 4 54 1L102 0',null,'#131f2a',1);
               E(58,-6.4,3.3,1.26,'#112c37',.18);
@@ -243,14 +375,30 @@
             eye(41,-5,8.7,'#d0a35a');
           }
         });
-        if(!ganoid)jaw(59,1.1,42,1,false);
+        if(!ganoid)at(59,1.1,0,1.05,1,snout);
+        else{
+          const flare=.5+.5*cos(phase*.8);
+          P('M45 -5 Q38 13 45 25 L47 23 Q42 14 45 -5Z','#152424ba');
+          at(45,-5,-.008+.066*flare,1,1,()=>{
+            P('M0 0Q-4 14 2 29L5 27Q-2 16 0 0Z',V(0,28,'#40503b','#b49555','#e1b976'),'#524423',.32);
+            P('M-.26 6 Q-1.9 18 2 27',null,'#fce6b3b5',.7);
+          });
+        }
+      });
+      // Blend the caudal joint over the narrow end of the trunk.
+      at(-65,0,.032*swim,1,1,()=>{
+        const g=tint(c.createLinearGradient(-10,0,10,0),ganoid?
+          ['#82632d00','#907548','#a59557','#95815000']:['#25485900','#2e5d6e','#476e73','#38859900']);
+        P('M-12 -.25 Q-7 -4.3 10 -4.4 L10 4 Q-7 4 -12 -.25',g);
+        if(!ganoid)P('M-12 .53 Q-6 -1 6 -.53 M-7 -2.3Q-3 -3 7 -3',null,'#abd2c48a',.46);
       });
       if(ganoid){
         at(43-turn*10,10,.25*sin(phase*.64),1+.19*turn,1,()=>{
           P('M2 0Q-4 20 -35 22Q-27 3 2 0Z',V(0,22,'#68452d','#db9649','#6b4333'),ink);
+          P('M1 1Q-17 3 -33 20 M-2 5Q-9 16 -26 19',null,'#ffeb9dc9',.63);
           for(let i=0;i<7;i++){
             const path=new Path2D();path.moveTo(0,1);path.quadraticCurveTo(-11,3+i*2,-29+i*1.5,13+i*1.22);
-            P(path,null,'#ffdfa583',.61);
+            P(path,null,'#6b4226b3',1.15);P(path,null,'#ffdfa5c7',.45);
           }
         });
       }else{

@@ -131,6 +131,15 @@ function move(view,i,t,z,spec,rank){
    o.action=pulse(v,.24,1.1,1.7,2.5);
    walking+=1.31*rest(t,11,2.4,4.6)-rest(t,11,.66,1.68);
   }
+  // Momentarily lower the muzzle and open the jaws. Integrate the pause
+  // into distance travelled, keeping the footfall and the ground together.
+  if(id==='allosaurus'||id==='coelophysis'){
+   const at=(id==='allosaurus'?5.6:3.3)+rank*2.55;
+   walking-=.76*rest(t,13,at-.48,at+.69);
+   o.action=pulse(u,at-.91,at-.05,at+.39,at+1.18);
+   o.effort*=1-.7*o.action;
+   o.yaw*=1-.63*o.action;
+  }
   if(id==='machairodus'||id==='horse'||id==='hadrosaur'||id==='trex'){
    const stalk=id==='machairodus'||id==='trex',delay=stalk?0:.86+.18*rank;
    alert=pulse(u,1+delay,2.1+delay,3.6+delay,4.8+delay);
