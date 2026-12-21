@@ -21,14 +21,14 @@ window.LIFE_SPECIES = {
   brachiopod: ['腕足動物','海底にすむ無脊椎動物','殻の幅 数 cm の例','二枚の殻が体の背側と腹側を覆う。殻を開き、内部の触手を使って水中の小さな食物を集める。'],
   eurypterid: ['ウミサソリ','節足動物・鋏角類','全長 数十 cm の例','脚の一対がオールのように平たくなった種類がいた。この脚で水をかいて泳いだと考えられる。'],
   jawless: ['無顎類','顎をもたない脊椎動物','全長 十数 cm の例','口に上下の顎がなく、頭を硬い板で覆った種類もいた。顎のある魚の口と見比べてみよう。'],
-  dunkleosteus: ['ダンクルオステウス','板皮類（甲冑魚）','全長 約3〜4 m とする推定例','頭と胴の前半を厚い骨の板が覆う。顎にある鋭い骨の縁を刃のように使い、獲物を切り裂いたと考えられる。'],
+  dunkleosteus: ['ダンクルオステウス','板皮類（甲冑魚）','全長 約3〜4 m とする推定例','頭と胴の前部を厚い骨の板が覆う。顎にある鋭い骨の縁を刃のように使い、獲物を切り裂いたと考えられる。'],
   lobe: ['肉鰭類の魚','脊椎動物・肉鰭類','全長 数十 cm の例','胸びれや腹びれの根元には筋肉と骨がある。四肢動物の腕や脚の骨と、ひれの中の骨には共通する配置が見られる。'],
-  tetrapod: ['初期の四肢動物','脊椎動物・四肢動物','全長 1 m 前後の例','指のある四肢と、泳ぐのに役立つ尾をもつ。四肢をもっていても、主に水中で暮らした種類がいた。'],
+  tetrapod: ['初期の四肢動物','脊椎動物・四肢動物','全長 数十 cm の例','アカントステガの前肢には、片側に8本の指があった。上下に幅の広い尾をもち、主に水中で暮らしたと考えられる。'],
   ammonite: ['アンモナイト','軟体動物・頭足類','殻の直径 数十 cm の例','渦巻き状の殻の中に、仕切られた部屋が並ぶ。時代ごとに殻の形や模様が変化し、地層の年代を知る手がかりになる。'],
   ichthyosaur: ['魚竜','海生爬虫類','全長 数 m の例','前脚と後ろ脚がひれ状になり、流線形の体で泳いだ。肺で呼吸するため、海面に出て空気を吸う必要があった。'],
-  cooksonia: ['クックソニア','初期の陸上植物','高さ 数 cm の例','葉のない細い軸が二つに枝分かれし、その先に胞子のうがつく。種子をつくらず、胞子で広がった。'],
+  cooksonia: ['クックソニア','初期の陸上植物','高さ 数 cm の例','葉のない細い軸が二つに枝分かれする。ここで描いた種では、軸の先がラッパのように広がり、上面の平らな胞子のうになる。'],
   meganeura: ['メガネウラ','昆虫類・トンボに近いなかま','翅を広げた幅 約70 cm','長い腹部と二対の大きな翅をもつ。発達した目を使い、飛びながら獲物を探したと考えられる。'],
-  arthropleura: ['アースロプレウラ','節足動物・多足類','全長 2 m を超すものもいた','平たく幅のある体に、多数の体節が並ぶ。化石に残った足跡から、地上を歩いていたことがわかる。'],
+  arthropleura: ['アースロプレウラ','節足動物・多足類','全長 2 m を超すものもいた','平たい背板の下で、多くの脚が少しずつずれて動く。頭部の触角や柄のある目は、幼体の化石をもとに復元した。'],
   amphibian: ['石炭紀の四肢動物','初期の四肢動物の一例','全長 数十 cm の例','体の横に張り出した四肢と長い尾がある。水辺で暮らすものや、陸上で体を支えるのに適した骨格をもつものがいた。'],
   dimetrodon: ['ディメトロドン','単弓類','全長 約3 m の例','背骨から長い突起が伸び、大きな帆を支えていた。大きさや形の違う歯を使い、他の動物を食べた。'],
   edaphosaurus: ['エダフォサウルス','単弓類','全長 約3 m の例','背中に帆をもち、胴体の割に頭が小さい。口の中には小さな歯が多数並び、植物をすりつぶしたと考えられる。'],
@@ -56,14 +56,39 @@ window.LIFE_SPECIES = {
   swallow: ['ツバメ','鳥類・ツバメ科','全長 約17 cm','細長い翼と、先が二つに分かれた尾が見える。飛びながら昆虫を捕らえるツバメも、獣脚類の系統を受け継ぐ恐竜の一員だ。']
 };
 
+// Keep the common labels in the species list. Describe only the example
+// actually shown in each view, including alternate body plans for one group.
+window.LIFE_EXAMPLES = {
+  cambrian: {
+    trilobite: 'オレノイデスをモデルにした三葉虫。胸の部分には七つの体節があり、左右と尾の縁には長いとげが並ぶ。背中には縦に三つの区画がある。'
+  },
+  ordovician: {
+    jawless: 'アストラスピスをモデルにした無顎類。小さな骨の板が集まって頭を覆う。目の後ろには、えらから水が出る穴が一列に並ぶ。'
+  },
+  silurian: {
+    jawless: '異甲類の一例。頭を覆う硬い板に細い筋が走る。えらから水が出る穴は左右に一つずつある。オルドビス紀の無顎類と比べてみよう。'
+  }
+};
 window.LIFE_REFS = [
   ['スミソニアン国立自然史博物館「地球の初期生命」','https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins'],
   ['メルボルン博物館「6億年の生命史」','https://museumsvictoria.com.au/melbournemuseum/deep-dives/600-million-years/'],
   ['米国国立公園局「化石でたどる地質時代」','https://www.nps.gov/subjects/fossils/fossils-through-geologic-time.htm'],
   ['ロイヤルオンタリオ博物館「バージェス頁岩の化石図鑑」','https://burgess-shale.rom.on.ca/main-gallery/'],
+  ['ロイヤルオンタリオ博物館「オレノイデス」','https://burgess-shale.rom.on.ca/fossils/olenoides-serratus/'],
+  ['Mussini ほか（2024）ピカイアの体の向きと構造','https://doi.org/10.1016/j.cub.2024.05.026'],
+  ['英国地質調査所「三葉虫の体のつくり」','https://www.bgs.ac.uk/discovering-geology/fossils-and-geological-time/trilobites/'],
+  ['アストラスピスの頭部と組織の構造','https://palass.org/publications/palaeontology-journal/archive/40/3/article_pp625-643'],
+  ['Tree of Life「異甲類の形態」','https://tolweb.org/Heterostraci/16904'],
+  ['クックソニアの軸と胞子のうの形態','https://pmc.ncbi.nlm.nih.gov/articles/PMC11436854/'],
+  ['Coates・Clack（1990）初期の四肢動物の指の数','https://doi.org/10.1038/347066a0'],
+  ['ダンクルオステウスの全身復元（2024）','https://palaeo-electronica.org/content/2024/5307-dunkleosteus-reconstruction'],
   ['Engelman（2023）ダンクルオステウスの全長推定','https://www.mdpi.com/1424-2818/15/3/318'],
   ['ロンドン自然史博物館「古代の巨大な昆虫」','https://www.nhm.ac.uk/discover/giant-dragonflies.html'],
   ['ロンドン自然史博物館「巨大な多足類の化石」','https://www.nhm.ac.uk/discover/news/2024/october/largest-ever-millipede-head-revealed.html'],
+  ['メガネウラに近い大型昆虫の頭部と翅（2018）','https://www.nature.com/articles/s41598-018-30629-w'],
+  ['アースロプレウラの頭部の復元（2024）','https://doi.org/10.1126/sciadv.adp6362'],
+  ['ディメトロドンの歯の形態（2014）','https://www.nature.com/articles/ncomms4269'],
+  ['エダフォサウルスの帆と突起','https://doi.org/10.1017/S0094837300016481'],
   ['福井県立恐竜博物館「恐竜図鑑」','https://www.dinosaur.pref.fukui.jp/dino/dic/'],
   ['ロンドン自然史博物館「恐竜図鑑」','https://www.nhm.ac.uk/discover/dino-directory.html'],
   ['フロリダ博物館「初期のウマの化石」','https://www.floridamuseum.ufl.edu/fossil-horses/gallery/hyracotherium/'],

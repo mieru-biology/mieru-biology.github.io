@@ -69,6 +69,9 @@ dialog::backdrop{background:#051a19a1;backdrop-filter:blur(3px)}
 dialog .close{position:absolute;top:10px;right:10px;width:42px;border-radius:50%;background:white}
 .portrait{background:radial-gradient(ellipse,#fff,#e3ede1);padding:18px}
 #large{display:block;width:100%;max-height:32vh;object-fit:contain}
+dialog.paleo{width:min(640px,94vw)}
+dialog.paleo #large{max-height:42dvh}
+dialog.paleo .portrait{background:radial-gradient(ellipse at 46% 40%,#fffef8 5%,#edf2e8 73%,#dde8df)}
 .bio{padding:20px 24px 12px}#group,#size{font-size:14px;color:#4d6a58}#sName{font-size:24px;margin:2px 0}#sInfo{font-size:15px;margin-top:12px}
 .switch{display:flex;justify-content:space-between;border-top:1px solid var(--edge);padding:10px 12px}
 #miniEras{display:none}

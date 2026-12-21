@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const {sin,cos,PI,sqrt,hypot,atan2}=Math, tau=PI*2;
-  const cache=new Map();
+  const cache=new Map(),tufts=new Map();
   function curve(d) {
     if(!cache.has(d))cache.set(d,new Path2D(d));
     return cache.get(d);
@@ -161,32 +161,90 @@
       wing(false);
     }
     function cooksonia(){
-      c.scale(.82,1.16);
-      // Leafless axes with dichotomous forks and distal sporangia.
-      function axis(x,y,len,angle,width,n,seed) {
-        const a=angle+.018*sin(t*1.67+seed*.08);
-        const u=x+len*sin(a),v=y-len*cos(a),bx=(x+u)*.5+3.2*sin(seed*3+t),by=(y+v)*.5;
-        const draw=(dx,w,col)=>{
-          start(x+dx,y);c.quadraticCurveTo(bx+dx,by,u+dx,v);stroke(col,w)
-        };
-        draw(0,width+1,'#35462e');
-        draw(0,width,grad(x,y,u,v,'#575c22','#939638','#afaf4f'));
-        draw(-.26*width,.23*width,'#f5ed87a8');
-        if(n) {
-          for(let s of [-1,1]){
-            axis(u,v,len*(.71+.12*noise(seed+s)),a*.52+s*(.34+.147*noise(seed))+.02*sin(t*.82),width*.77,n-1,seed*1.41+s);
+      // Cooksonia pertoni: smooth dichotomous axes expanding into terminal
+      // sporangia with a flat upper surface. Three separately moving tufts.
+      const scale=c.getTransform(),fine=scale.a*scale.a+scale.b*scale.b>1.1;
+      const light='#ffefb5';
+      function capsule(x,y,a,r,s){
+        place(x,y,a,()=>{
+          const amber=noise(s)>.48;
+          const bell='M-1.86 2 Q-1.85 -3.2 -5.9 -7.2 C-7.6 -8.9 -8.3 -9.7 -8.1 -12.3 Q0 -15 8.1 -12.3 C8.3 -9.8 7.2 -8.5 5.7 -7.1 Q2 -3.3 1.84 2 Z';
+          path(bell,grad(-8,0,8,0,'#61512a',amber?'#ce8e36':'#b69b43',amber?'#eebc60':'#d7c05b','#99642d','#5d411d','#925d25'),'#53311d73',.36);
+          path(bell,grad(0,-10,0,1,'#642d1200','#86822c38','#737b27ed'));
+          for(let i=-5;i<=5;i++){
+            start(i*1.47,-11.4);
+            c.bezierCurveTo(i*1.38,-8,i*.33,-6,i*.31,-1.7);
+            stroke(i%2?'#58271940':'#fffba340',.36);
           }
-        } else {
-          place(u,v,a,()=>{
-            path('M-1.25 2 Q-6 -5 -6 -8 C-5 -13 5 -13 6 -8 Q5 -4 1.25 2Z',rad(-2,-10,11,'#e2ac49','#a56522','#755624','#687c30'),'#5c431a',.85);
-            path('M-5 -8 Q0 -6 5 -8',null,'#704623',.91);
-            dot(-2,-9.6,1.85,.68,'#f6e099',-.25);
-          },.77+.32*noise(seed));
-        }
+          dot(0,-12.25,8.24,2.43,'#623c21');
+          dot(0,-12.65,8.14,2.4,grad(-8,-13,7,-13,'#96672c','#ffec92','#efa741','#965321'));
+          dot(.12,-12.8,7.08,1.8,rad(-2.6,-13,10,'#e4ab55','#995321','#613a20'));
+          if(fine)for(let k=0;k<35;k++){
+            const u=2*noise(k+s)-1;
+            dot(6.55*u,-12.8+1.41*sqrt(1-u*u)*sin(23*k),.18,.12,k%3?'#4d210e85':'#fff3b3cd');
+          }
+          path('M-7.4 -12 Q-4.8 -10.1 .2 -10.4',null,light,.55);
+          path('M-5.5 -10 Q-5.2 -8.2 -3.2 -6.5',null,'#fff8d887',.7);
+        },r);
       }
-      for(let j of [-1,1,-2,2,0]){
-        const x=j*25, length=j===0?76:45+noise(j)*16;
-        axis(x,-2,length,j*.14+.03*sin(j*7),5.7,2,22+j*7);
+      function shaft(x,y,u,v,w,W,bend,s,terminal){
+        const length=hypot(u-x,v-y),a=atan2(u-x,y-v),r=w/2,end=W/2;
+        place(x,y,a,()=>{
+          const q=bend,d=length;
+          // A narrowing, rounded shaft. The highlights follow the bend.
+          function line(f,b){
+            start(r*f,0);c.quadraticCurveTo(q+(r+end)*f*.5,-d*.55,end*f,-d);stroke(b,w*.116);
+          }
+          start(-r,0);
+          c.quadraticCurveTo(q-(r+end)/2,-d*.55,-end,-d);
+          c.quadraticCurveTo(0,-d-end*1.15,end,-d);
+          c.quadraticCurveTo(q+(r+end)/2,-d*.55,r,0);
+          c.quadraticCurveTo(0,r*.95,-r,0);
+          form(grad(0,-d,0,0,'#969a37','#84943b','#69832d',w>7?'#79642e':'#475921'));
+          c.save();c.clip();
+          line(-.94,'#273c21a8');line(-.71,'#fff9ada1');line(-.5,'#ffe78f6b');
+          line(.41,'#3a511c82');line(.62,'#253b1ba6');line(.82,'#33372191');line(.98,'#34311aba');
+          if(fine)for(let i=0;i<36;i++){
+            const f=noise(5*i+s),z=r*(1-f)+end*f;
+            const X=q*2*f*(1-f)+z*(2*noise(12*i+s)-1);
+            dot(X,-d*f*(1.1-.1*f),.17,.41,i%2?'#2f391548':'#fff9bb50');
+          }
+          c.restore();
+        });
+        if(terminal)capsule(u,v,a-1.8*bend/length,end/1.86,s);
+        else dot(u,v,end*.95,end*1.4,grad(u-end,v,u+end,v,'#6a7628','#abb74d','#495722'),a);
+      }
+      // Each row specifies one fork, then the next two forks and the four tips.
+      const plants=[
+        [-41,-5,-48,-61, -65,-96,-33,-105, -83,-122,-61,-139,-43,-144,-19,-137,.76],
+        [38,-7,44,-69, 26,-117,64,-105, 13,-150,36,-163,57,-145,87,-135,.84],
+        [-66,-1,-71,-43, -83,-70,-56,-75, -92,-95,-79,-104,-61,-112,-39,-105,.62],
+        [59,-3,59,-47, 43,-78,79,-75, 22,-106,48,-112,71,-113,90,-98,.69],
+        [-18,-1,-22,-53, -40,-92,-9,-96, -53,-122,-31,-136,-18,-129,6,-124,.8],
+        [9,-2,5,-80, -17,-139,31,-134, -32,-184,-4,-198,19,-190,55,-174,1.04]
+      ];
+      for(let j=0;j<plants.length;j++){
+        const [x,y,a,b,l,m,r,n,u,v,o,p,h,k,f,g,z]=plants[j],s=j*11+9;
+        place(x,y,.017*sin(.96*t+j*.59)+.008*sin(2.2*t+j),()=>{
+          // Reuse the shaded axes. The base of each plant stays fixed as it sways.
+          const key=j+(fine?6:0),d=fine?3:1;
+          const left=Math.min(u,o,h,f,x)-12,top=Math.min(v,p,k,g)-23;
+          const w=Math.max(u,o,h,f,x)+12-left,ht=6-top;
+          let tuft=tufts.get(key);
+          if(!tuft){
+            tuft=document.createElement('canvas');tuft.width=w*d;tuft.height=ht*d;
+            const dest=c;c=tuft.getContext('2d');c.scale(d,d);c.translate(-left,-top);c.lineJoin=c.lineCap='round';
+            shaft(x,y,a,b,8.2*z,6.1*z,4*sin(s),s,false);
+            shaft(a,b,l,m,5.9*z,4.8*z,-4,s+1,false);
+            shaft(a,b,r,n,5.85*z,4.8*z,3,s+2,false);
+            shaft(l,m,u,v,4.6*z,3.95*z,-3,s+3,true);
+            shaft(l,m,o,p,4.6*z,3.75*z,2.3,s+4,true);
+            shaft(r,n,h,k,4.6*z,4*z,1.7,s+5,true);
+            shaft(r,n,f,g,4.6*z,3.89*z,3,s+6,true);
+            c=dest;tufts.set(key,tuft);
+          }
+          c.drawImage(tuft,left-x,top-y,w,ht);
+        });
       }
     }
     function flower(){

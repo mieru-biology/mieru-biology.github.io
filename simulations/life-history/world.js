@@ -10,6 +10,12 @@ register(paintMarine,{anomalocaris:[80,24],opabinia:[70,17],trilobite:[70,8],pik
 register(paintReptile,{dimetrodon:[68,15],edaphosaurus:[63,14],coelophysis:[78,49],pterosaur:[130,58],sauropod:[128,12],stegosaurus:[87,14],allosaurus:[75,30],trex:[74,24],triceratops:[84,16],hadrosaur:[70,18]},'dimetrodon edaphosaurus coelophysis sauropod stegosaurus allosaurus trex triceratops hadrosaur');
 register(paintMammal,{mammoth:[111,24],rhino:[90,28],horse:[135,60],gomphothere:[97,24],earlyhorse:[119,54],gastornis:[177,41],human:[184,86],meganeura:[160,65],arthropleura:[28,12],amphibian:[34,20],morganucodon:[43,67],basilosaurus:[53,37]},'mammoth rhino horse gomphothere earlyhorse gastornis human arthropleura amphibian morganucodon');
 register(paintExtra,{deer:[210,42],swallow:[175,360],cooksonia:[215],flower:[150]},'deer cooksonia');
+// Keep the lightweight originals available if a separate illustration file fails to load.
+if(window.paintCambrian)register(paintCambrian,{anomalocaris:[80,24],opabinia:[70,17],pikaia:[40,55]});
+if(window.paintShell)register(paintShell,{trilobite:[108,8],eurypterid:[132,16],brachiopod:[112],orthocone:[62,13]});
+if(window.paintPaleoFish)register(paintPaleoFish,{jawless:[61,40],dunkleosteus:[96,17],lobe:[63,25],tetrapod:[64,17]});
+if(window.paintCarbon)register(paintCarbon,{meganeura:[226,65],arthropleura:[37,12],amphibian:[40,20]},'arthropleura amphibian');
+if(window.paintPermian)register(paintPermian,{dimetrodon:[68,15],edaphosaurus:[63,14]},'dimetrodon edaphosaurus');
 const images={};
 for(const key of ['water','extra','land','late']){
  const im=new Image(); im.src='art/'+key+'.webp'; images[key]=im;
@@ -69,15 +75,16 @@ function shadow(c,x,y,w,h,dark) {
  const g=c.createRadialGradient(0,0,.05,0,0,1);g.addColorStop(0,dark?'#101608a8':'#001c29a0');g.addColorStop(1,'#03171900');
  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
 }
-function specimen(c,id,x,y,width,t,dir,rot=0){
+function specimen(c,id,x,y,width,t,dir,rot=0,view){
  c.save();c.translate(x,y);c.rotate(rot);c.scale(dir*width/200,width/200);
- specs[id].fn(c,id,t);c.restore();
+ const variant=id==='trilobite'?view?.bg==='water1':id==='jawless'&&view?.bg==='extra2';
+ specs[id].fn(c,id,t,variant);c.restore();
 }
-function portrait(c,id,w,h,t){
+function portrait(c,id,w,h,t,view){
  const s=specs[id],sz=min(w*.89,h*.83*200/s.height);
  c.clearRect(0,0,w,h);
  if(s.ground)shadow(c,w/2,h/2+s.height*sz/400,sz*.5,sz*.037,true);
- specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1);
+ specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1,0,view);
 }
 const bottom=new Set(['trilobite','brachiopod','kimberella','dickinsonia','stromatolite','alga','charnia']);
 // Close foreground, moving with the camera. These silhouettes are part of the scenery.
@@ -119,8 +126,30 @@ function foreground(c,w,h,t,view){
   c.restore();
  }
 }
+// Composite the receding animals as complete silhouettes. Fading individual
+// body parts separately exposed joints and duplicate edges through the shell.
+const paleoViews=new Set(LIFE_SCENES.slice(5,11).flatMap(scene=>scene.views));
+const layers=[];
+function distant(c,id,x,y,size,t,dir,angle,view,i,ground){
+ const px=Math.ceil(Math.min(428,size*c.getTransform().a));
+ const h=specs[id].height/200;
+ let l=layers[i];
+ if(!l||l.px!==px||l.id!==id){
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.ceil(px*1.12);canvas.height=Math.ceil(px*(h+.13));
+  l=layers[i]={px,id,canvas,ctx:canvas.getContext('2d')};
+ }
+ const {canvas,ctx}=l,w=canvas.width,b=canvas.height,baseline=ground?b-.065*px:b/2;
+ ctx.clearRect(0,0,w,b);
+ specimen(ctx,id,w/2,baseline,px,t,1,0,view);
+ ctx.globalCompositeOperation='source-atop';
+ ctx.fillStyle=ground?'#ffe6bd29':view.bg==='extra3'?'#49867338':'#4cb6cb40';
+ ctx.fillRect(0,0,w,b);ctx.globalCompositeOperation='source-over';
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(dir*size/px,size/px);
+ c.drawImage(canvas,-w/2,-baseline);c.restore();
+}
 function render(c,w,h,view,t){
- const {mode,cast}=view;
+ const {mode,cast}=view,paleo=paleoViews.has(view);
  bg(c,w,h,view.bg,t,mode);
  if(mode==='track'){tracks(c,w,h,t);return []}
  motes(c,w,h,t,mode,false);
@@ -147,9 +176,20 @@ function render(c,w,h,view,t){
   if(x+size*.51<0||x-size*.51>w)continue;
   const cy=ground?y-ht*.5:y;
   const far=ground&&py<73||mode==='sea'&&pc<=11&&py<61;
-  if(ground||bed)shadow(c,x,y+(bed?ht*.435:0),size*.47,size*.042,ground);
-  if(far)c.globalAlpha=.84;
-  specimen(c,id,x,y,size,local+phase,dir,angle); c.globalAlpha=1;
+  if(ground||bed){
+   const sole=y+(bed?ht*.435:0);
+   shadow(c,x,sole,size*.47,size*.042,ground);
+   if(paleo&&id!=='cooksonia'){
+    const pelvis=id==='dimetrodon'||id==='edaphosaurus';
+    shadow(c,x+dir*size*(pelvis?.136:0),sole,pelvis?size*.34:size*.43,size*.018,ground);
+   }
+  }
+  if(paleo&&(ground?py<73&&id!=='cooksonia':!bed&&mode!=='land'&&pc<=17)){
+   distant(c,id,x,y,size,local+phase,dir,angle,view,i,ground);
+  }else{
+   if(far&&!paleo)c.globalAlpha=.84;
+   specimen(c,id,x,y,size,local+phase,dir,angle,view);c.globalAlpha=1;
+  }
   hits.push({id,x,y:cy,w:size*(id==='human'?.48:1),h:ht,angle,ground,i});
  }
  foreground(c,w,h,t,view);
