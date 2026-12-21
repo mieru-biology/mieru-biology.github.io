@@ -7,8 +7,8 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
  try{
   const bare=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
   await bare.goto(root.href);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),14);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),30);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),15);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),31);
   for(const focus of ['flu','adeno'])assert.equal(await bare.locator('#cards a[href$="#'+focus+'-precise"]').count(),1);
   await bare.getByRole('link',{name:'酵母の出芽と核分裂',exact:true}).click();
   await bare.waitForURL('**/simulations/yeast-budding/');
@@ -17,10 +17,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(root.href,{waitUntil:'load'});
-  assert.equal(await p.locator('#cards .item').count(),19);
+  assert.equal(await p.locator('#cards .item').count(),20);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['地質時代 カンブリア紀','life-history']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['地質時代 カンブリア紀','life-history'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
@@ -31,8 +31,8 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.getByRole('button',{name:'外部教材',exact:true}).click();
   assert.equal(await p.locator('#cards .item').count(),0);
   await p.getByRole('button',{name:'すべて',exact:true}).click();
-  assert.equal(await p.locator('#cards .item').count(),19);
-  for(const path of ['', 'topics/','topics/cells/','topics/metabolism/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/']){
+  assert.equal(await p.locator('#cards .item').count(),20);
+  for(const path of ['', 'topics/','topics/cells/','topics/metabolism/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/endosymbiosis/']){
    await p.goto(new URL(path,root).href);
    if(path===''||path.startsWith('topics/')){
     const art=p.locator('#cards .art img, .unit-art img, .unit-hero img');
@@ -47,6 +47,18 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' horizontal overflow at '+width);
    }
   }
+  await p.goto(new URL('simulations/endosymbiosis/',root).href);
+  assert.equal(await p.locator('#seek').getAttribute('max'),'36');
+  await p.locator('[data-kind="1"]').click();
+  await p.getByRole('button',{name:'細胞小器官へ'}).click();
+  assert.equal(await p.locator('#heading').textContent(),'葉緑体への進化');
+  await p.locator('[data-page="1"]').click();
+  assert.equal(await p.locator('#seek').getAttribute('max'),'20');
+  await p.locator('#run').click();
+  await p.waitForFunction(()=>Number(document.querySelector('#seek').value)>0);
+  await p.locator('#run').click();
+  await p.locator('[data-page="2"]').click();
+  assert.equal(await p.locator('#evidence table tbody tr').count(),4);
   await p.goto(new URL('simulations/life-history/#origin',root).href);
   assert.equal(await p.locator('#eras button').count(),4);
   assert.equal(await p.locator('#period').textContent(),'生命の誕生');

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>見える細胞内共生説｜ミトコンドリアと葉緑体の起源｜見える生物学</title>
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/endosymbiosis/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見える細胞内共生説｜ミトコンドリアと葉緑体の起源｜見える生物学">
+<meta property="og:description" content="ミトコンドリアと葉緑体はどこから来たのか。細菌の取り込みから細胞小器官への進化をたどり、食作用との違いと、共生を支持する証拠を調べます。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/endosymbiosis/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-endosymbiosis.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える細胞内共生説　ミトコンドリアと葉緑体の起源">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="ミトコンドリアと葉緑体はどこから来たのか。細菌の取り込みから細胞小器官への進化をたどり、食作用との違いと、共生を支持する証拠を調べます。">
+<meta name="theme-color" content="#f7fbfa">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="film" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><rect x="2.5" y="4" width="7.4" height="16" rx="2"/><rect x="14.1" y="4" width="7.4" height="16" rx="2"/></symbol>
+<symbol id="scope" viewBox="0 0 24 24"><path d="M4 21h16M6 18h9a6 6 0 0 0 .9-11.93M3.5 15h7M12.7 2l4.7 2.6-4.2 7.7-4.7-2.6zM10.8 11l-1 1.8M16 3l.55-1M8 18v3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2.6-10-1.5V19c4-1.1 7-.6 10 1.3C15 18.4 18 18 22 19V4.5C18 3.4 15 4 12 6v14"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.5 9a2.6 2.6 0 1 1 4.2 2.3c-1.1.8-1.7 1-1.7 2.5M12 17h.01"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path d="M7 4.8q0-1.4 1.4-.7l12 7q1.4.9 0 1.8l-12 7Q7 20.6 7 19.2z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8.2 5v14m7.6-14v14" stroke-width="4.4" stroke-linecap="round"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 .6 6M3.5 4.5V10H9"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 11v5.3M12 7.4h.01"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="../../#library" aria-label="見える生物学の教材一覧に戻る">
+<svg viewBox="0 0 42 42" width="39" height="39" aria-hidden="true"><path d="M38 19c0 11-8 19-19 19S3 30 3 21 11 3 22 3c9 0 16 6 16 16Z" fill="#d1f4eb" stroke="#008576" stroke-width="2.8"/><ellipse cx="18.4" cy="23.4" rx="9.4" ry="8.3" transform="rotate(-35 18 23)" fill="#008978"/><ellipse cx="16" cy="21" rx="3.7" ry="2.8" transform="rotate(-35 16 21)" fill="#6ed7be"/><circle cx="26" cy="11.8" r="3.2" fill="#0a9885"/><circle cx="31" cy="21" r="1.9" fill="#10ae96"/><circle cx="13" cy="12" r="1.7" fill="#059787"/></svg>
+見える生物学</a>
+<div class="tools">
+<button data-open="how"><svg class="i"><use href="#help"/></svg>使い方</button>
+<button data-open="refs"><svg class="i"><use href="#book"/></svg>参考資料</button>
+</div></div></header>
+<main class="wrap">
+<div class="mast">
+<h1>見える細胞内共生説</h1>
+<nav aria-label="教材の切り替え">
+<button aria-pressed="true" data-page="0"><svg class="i"><use href="#film"/></svg>共生の過程</button>
+<button aria-pressed="false" data-page="1"><svg class="i"><use href="#compare"/></svg>食作用と比較</button>
+<button aria-pressed="false" data-page="2"><svg class="i"><use href="#scope"/></svg>共生の証拠</button>
+</nav>
+</div>
+<noscript><p>アニメーションの再生にはJavaScriptが必要です。</p></noscript>
+<section id="viewer" aria-label="細胞内共生のアニメーション">
+<div class="scene" id="scene">
+<div class="overlay">
+<div class="switcher" aria-label="観察する細胞小器官">
+<button data-kind="0" aria-pressed="true"><canvas width="98" height="72" aria-hidden="true"></canvas>ミトコンドリア</button>
+<button data-kind="1" aria-pressed="false"><canvas width="98" height="72" aria-hidden="true"></canvas>葉緑体</button>
+</div>
+<div class="right">
+<button id="labels" role="switch" aria-checked="true">ラベル<span class="toggle"></span></button>
+<button id="full" class="icon" aria-label="拡大表示" title="拡大表示"><svg class="i"><use href="#expand"/></svg></button>
+</div></div>
+<div class="art" id="art">
+<canvas id="world" aria-label="細胞内共生の模式図" role="img"></canvas>
+<div class="captions" aria-hidden="true"></div>
+</div>
+</div>
+<div class="panel">
+<div class="player">
+<button id="run" class="icon" aria-label="再生" title="再生"><svg class="i"><use href="#start"/></svg></button>
+<button id="reset" class="icon" aria-label="最初に戻る" title="最初に戻る"><svg class="i"><use href="#restart"/></svg></button>
+<div class="track">
+<div class="markers"></div>
+<input id="seek" aria-label="再生位置" type="range" min="0" max="36" value="0" step="0.01">
+</div>
+<div class="time"><span id="elapsed">0:00</span><span class="slash"> / </span><span id="duration">0:36</span></div>
+<div class="speed"><select id="speed" aria-label="再生速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><svg class="i"><use href="#chev"/></svg></div>
+</div>
+<div class="chapters" aria-label="場面を選択"></div>
+</div>
+<div class="explain" aria-live="polite" aria-atomic="true">
+<h2 id="heading">ミトコンドリアと葉緑体の起源</h2><p id="description">ミトコンドリアと葉緑体は、宿主の細胞内で共生した細菌に由来すると考えられている。食作用と比べて、取り込まれた細菌がその後どうなるかを観察しよう。</p>
+</div>
+</section>
+<section id="evidence" hidden>
+<h2>細菌と共通する特徴は何だろう？</h2>
+<p>細胞小器官に残る特徴と、遺伝子の比較からわかることを見てみよう。</p>
+<div class="subjects">
+<figure><canvas width="650" height="350"></canvas><figcaption>細菌の一例</figcaption></figure>
+<figure><canvas width="650" height="350"></canvas><figcaption>ミトコンドリア</figcaption></figure>
+<figure><canvas width="650" height="350"></canvas><figcaption>葉緑体</figcaption></figure>
+</div>
+<table aria-label="細菌と細胞小器官の特徴"><thead><tr><th>特徴</th><th>細菌</th><th>ミトコンドリア</th><th>葉緑体</th></tr></thead>
+<tbody>
+<tr><th>DNA</th><td>細胞内にある</td><td>核とは別にもつ</td><td>核とは別にもつ</td></tr>
+<tr><th>リボソーム</th><td>細菌型</td><td>細菌型に由来</td><td>細菌型に由来</td></tr>
+<tr><th>増え方</th><td>多くは二分裂</td><td>分裂で増える</td><td>分裂で増える</td></tr>
+<tr><th>周囲の膜</th><td>種類により異なる</td><td>外膜と内膜</td><td>外膜と内膜</td></tr>
+</tbody></table>
+<h3>遺伝子を比べると、どの細菌に近い？</h3>
+<p>共通する遺伝子の塩基配列などを比べると、ミトコンドリアはαプロテオバクテリアの仲間と、葉緑体はシアノバクテリアの仲間と近縁だとわかる。これが、細菌に由来するという説を強く支えている。</p>
+<p class="minor">図は模式図で、大きさの比は実際と異なる。葉緑体は陸上植物を例にしている。膜の枚数だけで起源を決めることはできない。</p>
+</section>
+<p id="note"><svg class="i"><use href="#info"/></svg><span></span></p>
+</main>
+<dialog id="how"><div><h2>使い方</h2><button class="icon" aria-label="閉じる"><svg class="i"><use href="#close"/></svg></button></div>
+<h3>共生の過程</h3><p>ミトコンドリアか葉緑体を選び、再生ボタンを押します。時間のつまみを動かすと、膜が閉じる瞬間もゆっくり観察できます。場面名を押すとその場面に移ります。</p>
+<h3>食作用と比較</h3><p>マクロファージの食作用と、細胞内共生のモデルが同時に動きます。細胞の中に入った細菌のその後を比べてください。</p>
+<h3>共生の証拠</h3><p>細菌と二つの細胞小器官のつくりや増え方、遺伝子からわかる類縁関係を確認できます。</p>
+<p class="minor">スペースキーで再生と一時停止、左右キーで1秒移動、Escキーで拡大表示を解除できます。</p></dialog>
+<dialog id="refs"><div><h2>参考資料</h2><button class="icon" aria-label="閉じる"><svg class="i"><use href="#close"/></svg></button></div>
+<h3>宿主と取り込みの仕組み</h3>
+<a href="https://www.jamstec.go.jp/j/about/press_release/20261029/" target="_blank" rel="noopener">JAMSTEC ほか「真核生物に最も近縁なアーキア、細胞の中は単純・外は複雑」</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4292153/" target="_blank" rel="noopener" lang="en">Poole &amp; Gribaldo, Eukaryotic Origins: How and When Was the Mitochondrion Acquired?</a>
+<h3>細胞小器官の進化と遺伝子</h3>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK9841/" target="_blank" rel="noopener" lang="en">Cooper, The Origin and Evolution of Cells</a>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK26924/" target="_blank" rel="noopener" lang="en">Alberts et al., The Genetic Systems of Mitochondria and Plastids</a>
+<a href="https://www.c.u-tokyo.ac.jp/info/about/booklet-gazette/bulletin/675/open/675-4-01.html" target="_blank" rel="noopener">東京大学「葉緑体から核にどう伝わる」</a>
+<h3>関連教材</h3>
+<a href="../immune-cells/" target="_blank" rel="noopener">見える生物学「見える免疫細胞」</a>
+<p class="minor">食作用の描画にはこの教材の膜の変形処理とマクロファージの画像を使用しています。</p></dialog>
+<script src="membrane.js"></script><script src="organelles.js"></script><script src="art.js"></script><script src="app.js"></script>
+</body>
+</html>

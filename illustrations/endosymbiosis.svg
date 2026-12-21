@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="120" height="100" role="img" aria-label="共生する細菌を包み込む細胞">
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#b4dfd6" d="M91 29C76 23 68 35 71 48C74 65 92 67 99 54Q103 46 108 51C113 58 103 74 93 81C84 89 74 87 65 91C52 96 41 87 32 85C20 83 10 74 10 62C1 47 8 31 19 22Q26 8 46 10C61 4 80 10 93 20Q101 30 91 29Z"/>
+<ellipse fill="#d5c6ed" cx="37" cy="43" rx="17" ry="16"/><circle cx="34" cy="45" r="6" fill="#aa96ce"/>
+<g transform="rotate(-24 60 69)"><rect x="41" y="59" width="37" height="19" rx="9.5" fill="#f5b480"/><path fill="none" d="M47 68q4-11 7 0t6 0 6 0 6 0"/></g>
+<g transform="rotate(-43 93 43)"><rect x="77" y="35" width="32" height="16" rx="8" fill="#f7cf91"/><path fill="none" d="M84 43q3-6 6 0t6 0 6 0M109 42q4-6 11-2"/></g>
+<g fill="#f7ffed" stroke-width="1.5"><circle cx="61" cy="26" r="3"/><circle cx="60" cy="49" r="2.4"/><circle cx="24" cy="65" r="3.6"/><circle cx="34" cy="74" r="2"/><circle cx="48" cy="19" r="1.7"/><circle cx="86" cy="72" r="2.8"/></g>
+</g></svg>
