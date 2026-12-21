@@ -88,11 +88,21 @@ function specimen(c,id,x,y,width,t,dir,rot=0,view,pose){
  const variant=id==='trilobite'?view?.bg==='water1':id==='jawless'&&view?.bg==='extra2';
  specs[id].fn(c,id,t,variant,pose);c.restore();
 }
-function portrait(c,id,w,h,t,view){
+function portrait(c,id,w,h,t,view,frame){
  const s=specs[id],sz=min(w*.89,h*.83*200/s.height);
+ const pose=motionFor(view).closeup(id,t);
  c.clearRect(0,0,w,h);
+ if(frame){
+  if(frame.track && s.fn.proboscisTip){
+   const [x,y]=s.fn.proboscisTip(t,pose),limit=1-.5/frame.zoom;
+   frame.x=min(limit,.5+(x-5)*sz/(200*w));
+   frame.y=min(limit,.5+(y-2)*sz/(200*h));
+  }
+  c.save();c.translate(w/2,h/2);c.scale(frame.zoom,frame.zoom);c.translate(-w*frame.x,-h*frame.y);
+ }
  if(s.ground)shadow(c,w/2,h/2+s.height*sz/400,sz*.5,sz*.037,true);
- specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1,0,view,motionFor(view).closeup(id,t));
+ specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1,0,view,pose);
+ if(frame)c.restore();
 }
 const motionFor=view=>paleoViews.has(view)?window.PaleoMotion:window.EraMotion;
 // Close foreground, moving with the camera. These silhouettes are part of the scenery.
@@ -191,7 +201,7 @@ const layers=[];
 function canvas2d(w,h){
  const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d');
 }
-function shade(c,o,t,unit,view){
+function shade(c,o,t,unit,view,stageWidth,stageHeight){
  const {id,ground,bed,depth,dir}=o;
  const {width:w,height:h}=c.canvas;
  c.save();c.globalCompositeOperation='source-atop';
@@ -206,12 +216,17 @@ function shade(c,o,t,unit,view){
  }
  c.fillStyle=tint;c.fillRect(0,0,w,h);
  // Match the direction of the shafts cast through the sea surface or canopy.
- const shaft=.5+.32*cos(31*(o.x-.18*o.y)+sin(t*.74))+.18*cos(51*o.x+1.3*t);
+ // Stage coordinates have already been converted to pixels. Sample the
+ // light field at the same scale as the bottom, so glints travel over the
+ // body instead of flashing across it as it advances a few pixels.
+ const paleo=paleoViews.has(view);
+ const x=paleo?o.x/stageWidth:o.x,y=paleo?o.y/stageHeight:o.y;
+ const shaft=.5+.32*cos(31*(x-.18*y)+sin(t*.74))+.18*cos(51*x+1.3*t);
  if(water&&w>98){
   c.save();c.translate(w/2,h/2);c.scale(dir,1);
-  const X=o.x*unit,Y=o.y*unit*.52;
+  const X=x*unit,Y=y*unit*(paleo?stageHeight/stageWidth:.52);
   c.translate(-X,-Y);
-  refract(c,X-w/2,Y-h/2,w,h,unit,t,(bed?.11:.125)+.155*shaft);
+  refract(c,X-w/2,Y-h/2,w,h,unit*(paleo?min(1,1.92*stageHeight/stageWidth):1),t,(bed?.11:.125)+.155*shaft);
   c.restore();
  }
  c.fillStyle=water?(green?'#446b53':view.bg==='water3'?'#12659a':'#1e889c'):gold?'#dec099':snow?'#c7d4df':'#a3b8a1';
@@ -258,7 +273,7 @@ function drawAnimal(c,o,t,w,h,view,px){
  const {canvas}=l.ctx;
  l.ctx.clearRect(0,0,canvas.width,canvas.height);
  specimen(l.ctx,id,canvas.width/2,l.origin,px,o.local,1,0,view,o);
- shade(l.ctx,o,t,w*px/size,view);
+ shade(l.ctx,o,t,w*px/size,view,w,h);
  projectShadow(c,o,l,w,h,view);
  c.save();c.translate(x,y);c.rotate(angle);c.scale(dir*size/px*(o.turn??1),size/px);
  c.drawImage(canvas,-canvas.width/2,-l.origin);c.restore();
@@ -279,13 +294,59 @@ function feeding(c,o,t){
    c.beginPath();c.arc(dx,dy,1.45+sin(k*22)*.73,0,TAU);c.fill();
   }
  }else if(action>.01){
+  const [tipX,tipY]=specs.opabinia.fn.proboscisTip?.(o.local,o)||[89,23];
   for(let k=0;k<21;k++){
    const u=(t*.71+.217*k)%1;
    c.fillStyle='rgba(240,219,162,'+(.53*sin(u*PI)*action)+')';
-   c.beginPath();c.arc(89-22*u+u*26*cos(k*17),23+11*sin(k)-23*u,1+.86*(k%3),0,TAU);c.fill();
+   c.beginPath();c.arc(tipX-22*u+u*26*cos(k*17),tipY+7*sin(k)-23*u,1+.86*(k%3),0,TAU);c.fill();
   }
  }
  c.restore();
+}
+// Sand stirred by the walking legs, silt lifted beside a supporting fin,
+// and short-lived dust close to the soil in the Permian scenes.
+function disturbedGround(c,o,t,view){
+ const {id,dir,action,seed,size,x,y,ht}=o;
+ const fin=id==='tiktaalik',dry=view.bg==='land1';
+ if(!dry&&!fin&&id!=='trilobite'&&id!=='arthropleura')return;
+ const base=o.ground?y:y+ht*(o.base??.372);
+ const strength=(1-action*(dry?.98:.64))*min(1,size/155);
+ if(strength<.04)return;
+ c.save();c.translate(x,base);c.scale(dir*size/200,size/200);
+ c.fillStyle=dry?'#ffce8a':o.ground?'#c3975a':'#f3dfae';
+ for(let k=0;k<26;k++){
+  const f=(seed+k*.618+t*(dry?1.18:.76))%1;
+  const s=sin(k*7.61+seed);
+  const start=fin?23+s*10:dry?-10+34*s:-29+42*s;
+  const X=start-f*((fin?9:18)+s*6);
+  const Y=2*cos(5.1*k)-sin(f*PI*.87)*(3+2*sin(k*1.71))*(dry?1:1.67);
+  const r=(.49+.31*cos(k*1.17))*(1-.38*f);
+  c.globalAlpha=.49*strength*sin(PI*f);
+  c.beginPath();c.arc(X,Y,r,0,TAU);c.fill();
+ }
+ c.restore();
+}
+function paleoAir(c,w,h,view,t){
+ if(view.mode==='shore'){
+  // Broken reflections at the surface of the Silurian and Devonian banks.
+  c.save();c.lineCap='round';
+  for(let i=0;i<42;i++){
+   const z=(i*.318)%1,phase=.89*t+i*4;
+   const x=w*((i*.641)%1+.007*sin(phase)),y=h*(.451+.054*z*z+.002*sin(phase));
+   const l=(.005+.021*z)*w;
+   c.lineWidth=.6+z;c.strokeStyle='#fff6bd';c.globalAlpha=.16+.14*cos(phase+z);
+   c.beginPath();c.moveTo(x-l,y);c.quadraticCurveTo(x,y-2*z,x+l,y);c.stroke();
+  }
+  c.restore();
+ }else if(view.mode==='land'){
+  const humid=view.bg==='land0',late=view===LIFE_SCENES[10].views[1];
+  if(!humid&&!late)return;
+  const g=c.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,humid?'#a4cad31a':'#c6803d42');
+  g.addColorStop(.47,humid?'#c6eeeb47':'#ffd79352');
+  g.addColorStop(.81,'#ffe6af00');
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+ }
 }
 // Position the existing low ground cover at the three browsers' stopping points.
 // Work in ground coordinates so shoots stay put as a muzzle approaches.
@@ -338,6 +399,7 @@ function animatedStage(c,w,h,view,t,motion){
   // Back-to-front compositing also defines the hit order for the labels.
   drawAnimal(c,o,t,w,h,view,max(16,Math.ceil(min(1100,scale*o.width*dpr*1.12))));
   feeding(c,o,t);
+  if(paleoViews.has(view))disturbedGround(c,o,t,view);
   hits.push({id,x,y:ground?y-ht*.5:y,w:size*(o.turn??1)*(1-.16*o.yaw**2)*(id==='human'?.48:1),h:ht,angle,ground,i});
  }
  return hits;
@@ -346,6 +408,7 @@ function render(c,w,h,view,t){
  if(w<=0||h<=0)return [];
  const {mode}=view,motion=motionFor(view);
  bg(c,w,h,view.bg,t,mode);
+ if(paleoViews.has(view))paleoAir(c,w,h,view,t);
  if(mode==='track'){tracks(c,w,h,t);return []}
  if(mode==='sea'||mode==='shore'||mode==='oxygen')lightFloor(c,w,h,t,mode);
  motes(c,w,h,t,mode,false);

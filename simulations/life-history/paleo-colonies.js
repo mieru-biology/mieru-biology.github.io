@@ -4,6 +4,9 @@
   'use strict';
   const {sin,cos,abs,PI,sqrt,hypot,max,min}=Math, tau=2*PI;
   const skeletons=new Map(), cells=[], cups=[];
+  function close(c){
+    const m=c.getTransform();return hypot(m.a,m.b)>1.65;
+  }
   function draw(c,p,fill,edge,width=.4){
     if(typeof p==='string')p=new Path2D(p);
     if(fill){c.fillStyle=fill;c.fill(p)}
@@ -16,7 +19,7 @@
     ink.forEach((v,i)=>g.addColorStop(i/(ink.length-1),v));return g;
   }
   function plate(c,key,x,y,w,h,paint){
-    const m=c.getTransform(), density=hypot(m.a,m.b)>1.16?4:1.65;
+    const m=c.getTransform(), density=hypot(m.a,m.b)>1.65?6:1.65;
     const tag=key+density;
     let layer=skeletons.get(tag);
     if(!layer){
@@ -47,14 +50,25 @@
     for(let i=cups.length-1;i>=0;i--){
       const {x,y,r,k}=cups[i];
       c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);
-      draw(c,'M-3 2 Q3 -1 11 3 L16 10 Q14 13 9 14 Q6 8 -3 8Z',
-        ramp(c.createLinearGradient(10,3,4,11),'#47262a','#9e532d','#eba354','#b46038','#44232a'),'#452227',.55);
-      draw(c,'M0 4 Q9 4 13 12 M2 5 Q8 6 10 11',null,'#ffda8a9e',.5);
-      for(let j=0;j<7;j++){
-        const a=.85*j;
-        draw(c,'M-2 7 Q5 8 8.5 2',null,j%2?'#ffe59666':'#62302b80',.36);
-        c.translate(1.02,.68+a*.038);
+      const tube=new Path2D('M-3 2 Q3 -1 11 3 L16 10 Q14 13 9 14 Q6 8 -3 8Z');
+      draw(c,tube,ramp(c.createLinearGradient(10,3,4,11),
+        '#311e24','#854031','#efb66a','#af6136','#44232a'),'#452227',.55);
+      c.clip(tube);
+      // Slanted growth increments (fuselli) follow the wall right up to the lip.
+      for(let j=-3;j<13;j++){
+        const t=j*.78,a=.13*sin(i*11+j*4);
+        const lamina=new Path2D();lamina.moveTo(-3+t*1.4,7+t*.72);
+        lamina.quadraticCurveTo(3+t*1.18,8.5+t*.61+a,6+t,1.5+t*.68);
+        draw(c,lamina,null,'#4c1c26a0',.31);
+        c.save();c.translate(.17,.24);draw(c,lamina,null,'#fff3c083',.2);c.restore();
       }
+      draw(c,'M0 4 Q9 4 13 12 M2 5 Q8 6 10 11',null,'#ffda8a9e',.42);
+      for(let j=0;j<60;j++){
+        const f=9.73*j+i;
+        oval(c,6+9.33*sin(3*f),7+6.6*cos(f),.09+.12*abs(sin(f*17)),.08,
+          j%3?'#46232f91':'#fff6c482',.46*sin(f));
+      }
+      draw(c,'M5 13 Q13 10 16 7',null,'#512135aa',1.13);
       c.restore();
       c.save();c.translate(x,y);c.rotate(r);c.scale(k,k);
       oval(c,12.35,11.7,4.48,1.72,'#f7c579',-.54);
@@ -66,11 +80,15 @@
     draw(c,'M0 .25 Q55 7.6 108 -.36',null,'#4a2935e8',.63);
   }
   function zooids(c,t,action,effort,side,seed){
-    const arms=new Path2D(),fans=new Path2D(),heads=new Path2D(),shine=new Path2D();
+    const arms=new Path2D(),fans=new Path2D(),heads=new Path2D(),shine=new Path2D(),fringe=new Path2D();
+    const fine=close(c);
+    // Turn the flow into each branch's local coordinates. The two branches
+    // are mirrored, but the individual feeding fans bend downstream together.
+    const stream=side*sin(.83*t+seed);
     for(let i=0;i<cups.length;i++){
       const {x,y,r,k}=cups[i], phase=t*1.85+seed-i*.61+side;
       const open=(.78+.19*sin(i*14.71+seed)+.09*sin(i*3.14+side+t*2.2))*(1-action*(.81+.12*sin(i*2.14)));
-      const flow=sin(phase)*(.86+effort*.42)+.35*sin(t*.93+i*.36);
+      const flow=sin(phase)*(.7+effort*.42)+1.24*stream+.36*sin(t*.93+i*.36);
       const dx=cos(r)*k,dy=sin(r)*k;
       const X=x+12.35*dx-11.71*dy,Y=y+12.35*dy+11.71*dx;
       const u=X+(1.55+flow*.64)*open,v=Y+4.28*open;
@@ -83,15 +101,21 @@
         const mx=(1+d*2.45+flow*.2)*open,my=.48*l;
         arms.moveTo(u,v);arms.quadraticCurveTo(u+mx,v+my,u+vx,v+vy);
         shine.moveTo(u,v-.36);shine.quadraticCurveTo(u+mx,v+my-.36,u+vx,v+vy-.24);
-        for(let n=1;n<=6;n++){
-          const p=n/7, q=2*(1-p)*p;
+        const teeth=fine?10:6;
+        for(let n=1;n<=teeth;n++){
+          const p=n/(teeth+1), q=2*(1-p)*p;
           const a=u+mx*q+vx*p*p, b=v+my*q+vy*p*p;
-          const len=(1.32+.59*sin(p*PI))*open;
-          fans.moveTo(a,b);fans.quadraticCurveTo(a+d*len*.78,b-.18,a+d*len+flow*.27,b+len*.65);
+          const len=(1.13+.88*sin(p*PI))*open;
+          const tx=a+(d+.33*flow)*len,ty=b+len*(.64+.23*cos(t*3.1-p*5+i));
+          fans.moveTo(a,b);fans.quadraticCurveTo(a+d*len*.78,b-.12,tx,ty);
+          if(fine){fringe.moveTo(tx+.14,ty);fringe.arc(tx,ty,.14,0,tau)}
+
         }
       }
     }
-    draw(c,fans,null,'#fff0b9ce',.39);
+    if(fine)draw(c,fans,null,'#5c2d2bb8',.44);
+    draw(c,fans,null,'#fff0b9eb',fine?.24:.39);
+    if(fine)draw(c,fringe,'#fff0c5');
     draw(c,arms,null,'#632f22d6',1.37);
     draw(c,arms,null,'#f2bd74',.92);
     draw(c,heads,'#dc904e','#ffefaa',.37);
@@ -201,6 +225,20 @@
         stria.moveTo(x+u*.47,y+v*.47);stria.lineTo(x+u*.83,y+v*.83);
         draw(c,stria,null,'#43172588',.42);
       }
+      // Recess the mural pores below the calice rim. The irregularly
+      // spaced dark openings occur inside shared walls, not on the crest.
+      if(z>.32){
+        for(let j=0;j<6;j++){
+          if(sin(seed*2.58+j*1.42)<-.42)continue;
+          const [a,b]=cell.corners[j],[u,v]=cell.corners[(j+1)%6];
+          const r=.5+.16*cos(seed+j*42),ang=Math.atan2(v-b,u-a);
+          const px=x+.736*(a+r*(u-a)-x),py=y+.736*(b+r*(v-b)-y);
+          oval(c,px,py+.21,.62*z+.11,.45*z+.08,'#ffe4a29e',ang);
+          oval(c,px,py,.5*z+.108,.31*z+.12,'#461723ed',ang);
+        }
+        for(let j=0;j<2;j++)
+          draw(c,cellPath(cell,.52+j*.061),null,j?'#ffd89c5e':'#501a237d',.18);
+      }
       const border=cellPath(cell,.92,.15,-.36);
       draw(c,border,null,tone(255,205,127),.58);
       for(let n=0;n<11;n++){
@@ -220,12 +258,14 @@
     c.transform(1-.067*yaw*yaw,0,-.028*yaw,1,0,0);
     plate(c,'coral',-100,-74,200,148,corallum);
     const arms=new Path2D(),tips=new Path2D(),mouths=new Path2D(),throats=new Path2D(),stems=new Path2D();
+    const fine=close(c),pleats=new Path2D(),highlights=new Path2D(),shadow=new Path2D();
     for(const cell of cells){
       if(!cell.active)continue;
       const {x,y,z}=cell, q=cell.seed+seed;
       const wave=sin(1.61*t+.037*x-.015*y+seed);
-      const drift=wave*(1.1+effort)+.56*cos(t*.89+q);
-      const retract=action*(.72+.24*sin(.048*x+q*.01));
+      const drift=wave*(1.24+effort)+.48*cos(t*.89+q);
+      const pulse=sin(1.12*t-.064*x-.028*y+seed);
+      const retract=min(.97,action*(.7+.23*sin(.048*x+q*.01))+.31*max(0,pulse)**8);
       const k=(.84+.12*cos(t*1.6+q)+.09*sin(q*15))*(1-retract);
       const nx=x/91,ny=(y+2)/64;
       const a=x+(4*nx+drift)*k,b=y+(4*ny-.9)*k;
@@ -234,26 +274,43 @@
       const w=3*k,h=w*(.33+.67*z);
       mouths.moveTo(a+h*cos(angle),b+h*sin(angle));mouths.ellipse(a,b,h,w,angle,0,tau);
       throats.moveTo(a+k,b);throats.ellipse(a,b,k,k*.78,0,0,tau);
-      for(let n=0;n<9;n++){
-        const r=q+n*tau/9;
+      // Petrified Favosites polyps from the Canadian Silurian preserve
+      // twelve retracted tentacles (Nature 316, 142, 1985). Extension and
+      // the small travelling contraction below are illustrative.
+      if(fine){
+        shadow.moveTo(a+3.6*k,b+1.8*k);
+        shadow.ellipse(a,b+1.8*k,3.6*k,2.32*k,0,0,tau);
+      }
+      for(let n=0;n<12;n++){
+        const r=q+n*tau/12;
         const s=sin(2.18*t+q+n*.93);
         const ux=cos(r),uy=sin(r);
         const dot=(ux*nx+uy*ny)/(1+z);
         const px=ux-dot*nx,py=uy-dot*ny;
-        const length=(6+s*.85)*k;
+        const length=(6.64+s*.86-.84*max(0,pulse)**5)*k;
         const X=a+px*length+(nx*3+drift)*k,Y=b+py*length+(ny*3-1+.52*s)*k;
+        const cx=a+px*length+nx*k+.35*k*wave,cy=b+py*length+ny*k;
         arms.moveTo(a+px*w*.61,b+py*w*.61);
-        arms.quadraticCurveTo(a+px*length+nx*k,b+py*length+ny*k,X,Y);
-        tips.moveTo(X+.72*k,Y);tips.arc(X,Y,.72*k,0,tau);
+        arms.quadraticCurveTo(cx,cy,X,Y);
+        tips.moveTo(X+.48*k,Y);tips.arc(X,Y,.48*k,0,tau);
+        if(fine){
+          pleats.moveTo(a+px*k,b+py*k);pleats.lineTo(a+px*w*.93,b+py*w*.93);
+          highlights.moveTo(a+px*w*.82-.16,b+py*w*.82-.17);
+          highlights.quadraticCurveTo(cx-.16,cy-.17,X,Y);
+        }
       }
     }
-    draw(c,stems,null,'#592535aa',5.6);
-    draw(c,stems,null,'#d77f4f99',4.41);
-    draw(c,arms,null,'#69252eab',1.91);
+    if(fine)draw(c,shadow,'#56162785');
+    draw(c,stems,null,'#592535aa',5.2);
+    draw(c,stems,null,'#e0956599',4.1);
+    draw(c,arms,null,'#572134bc',fine?1.22:1.44);
     draw(c,arms,null,ramp(c.createLinearGradient(0,-70,0,59),
-        '#fff2bb','#ffc489','#ee996b','#b45241'),1.13);
+        '#fff2bb','#ffc489','#ee996b','#b45241'),fine?.84:1);
+    if(fine)draw(c,highlights,null,'#fff5d995',.28);
     draw(c,tips,'#fff4bdd2');
-    draw(c,mouths,'#cb5a3b','#ffcc77',.88);
+    draw(c,mouths,ramp(c.createLinearGradient(-40,-50,40,62),
+      '#ffe0aa','#ed8a55','#9d3a35'),'#ffcf87',fine?.51:.81);
+    if(fine)draw(c,pleats,null,'#913c33b3',.24);
     draw(c,throats,'#662033','#ffb069',.39);
   }
   window.paintColonies=function(c,id,t,variant,pose={}){

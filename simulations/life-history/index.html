@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <link rel="stylesheet" href="../../library.css">
-<link rel="stylesheet" href="history.css?v=eras2">
+<link rel="stylesheet" href="history.css?v=detail3">
 <link rel="preload" href="art/water.webp" as="image">
 </head>
 <body>
@@ -54,6 +54,7 @@
  <dialog id="specimen" class="paleo" aria-labelledby="sName">
   <button class="close" data-icon="close" aria-label="閉じる"></button>
   <div class="portrait"><canvas id="large" width="1240" height="638"></canvas></div>
+  <div id="anatomy" role="group" aria-label="拡大する部位" hidden></div>
   <div class="bio"><p id="group"></p><h2 id="sName"></h2><p id="size"></p><p id="sInfo"></p></div>
   <div class="switch"><button id="back" aria-label="前の生物"><span data-icon="left"></span>前へ</button><button id="detailPlay"></button><button id="forth">次へ<span data-icon="right"></span></button></div>
  </dialog>
@@ -77,20 +78,21 @@
 </details>
 <details><summary>教材の使い方と復元の根拠</summary>
 <p>大区分を選び、その下の時代や出来事を選択します。自動送りでは、同じ時代の別の環境も含めて15秒ごとに進み、現在で止まります。生命の誕生から順に見るには、先カンブリア時代を選んでください。</p>
+<p>古生代の生物をタップすると、全体と二つの部位を切り替えられます。拡大中はドラッグして観察する場所を移動できます。一時停止すると、脚やひれの形をじっくり見られます。</p>
 <p>全画面では操作部が自動で隠れます。余白をタップすると再表示されます。キーボードの左右で場面を移動し、スペースで再生・停止、Escで拡大表示を解除できます。</p>
 <p>年代は国際年代層序表（2024年12月版）を参考に丸めました。先カンブリア時代の最初の4場面は生命史上の出来事で、正式な「紀」の区分とは異なります。</p>
-<p>地層や化石の記録に基づいて代表例を選びました。生物の体色、動作、背景は推定を含む復元で、背景には画像生成AIを使用しています。生息場所や年代が異なる生物を同じ紀の例として集めた場面があります。個体数・体長比・動く速さは実測値を表しません。</p>
+<p>地層や化石の記録に基づいて代表例を選びました。生物の体色、動作、背景は推定を含む復元で、背景には画像生成AIを使用しています。生息場所や年代が異なる生物を同じ紀の例として集めた場面があります。個体数・体長比・動く速さは実測値を表しません。古生代の拡大図では、口の周りの構造、背中のとげの表面、複眼をつくる個眼、餌の粒などを見やすく強調しています。</p>
 <p>地球儀は主な大陸の集まり方を示した模式図です。破線は赤道です。当時の正確な海岸線や氷床は示していません。</p>
 <h3>主な参考資料</h3><ul id="refs"></ul>
 </details>
 </main>
 <footer><a href="../../#library">教材一覧へ戻る</a><a href="../../#terms">利用案内</a></footer>
-<script src="scenes.js?v=eras2"></script><script src="species.js?v=eras2"></script>
-<script src="early.js?v=eras2"></script><script src="marine.js"></script><script src="reptiles.js?v=eras2"></script><script src="mammals.js?v=eras2"></script><script src="supplement.js?v=eras2"></script>
-<script src="cambrian.js?v=motion1"></script><script src="paleo-shells.js?v=motion1"></script><script src="paleo-fish.js?v=motion1"></script>
-<script src="carbon.js?v=motion1"></script><script src="permian.js?v=motion1"></script>
+<script src="scenes.js?v=detail3"></script><script src="species.js?v=detail3"></script>
+<script src="early.js?v=eras2"></script><script src="marine.js"></script><script src="reptiles.js?v=eras2"></script><script src="mammals.js?v=eras2"></script><script src="supplement.js?v=detail3"></script>
+<script src="cambrian.js?v=detail3"></script><script src="paleo-shells.js?v=detail3"></script><script src="paleo-fish.js?v=detail3"></script>
+<script src="carbon.js?v=detail3"></script><script src="permian.js?v=detail3"></script>
 <script src="meso-additions.js"></script><script src="later-seas.js"></script><script src="ceno-additions.js"></script>
-<script src="paleo-seafloor.js"></script><script src="paleo-colonies.js"></script><script src="devonian-life.js"></script>
-<script src="coal-forest.js"></script><script src="therapsids.js"></script>
-<script src="era-motion.js"></script><script src="paleo-motion.js?v=eras2"></script><script src="world.js?v=eras2"></script><script src="globe.js"></script><script src="history.js?v=eras2"></script>
+<script src="paleo-seafloor.js?v=detail3"></script><script src="paleo-colonies.js?v=detail3"></script><script src="devonian-life.js?v=detail3"></script>
+<script src="coal-forest.js?v=detail3"></script><script src="therapsids.js?v=detail3"></script>
+<script src="era-motion.js"></script><script src="paleo-motion.js?v=eras2"></script><script src="world.js?v=detail3"></script><script src="globe.js"></script><script src="paleo-detail.js"></script><script src="history.js?v=detail3"></script>
 </body></html>

@@ -41,7 +41,7 @@
     function stamp(name,x,y,w,h,fn){
       let surface=plates.get(name);
       if(!surface){
-        const d=5;
+        const d=name.startsWith('plate')||name.endsWith('eye')||name==='meganeura-head'||name.endsWith('wing')?8:5;
         try{
           surface=typeof document!=='undefined'?document.createElement('canvas'):
             typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w*d,h*d):new c.canvas.constructor(w*d,h*d);
@@ -72,6 +72,30 @@
       if(a<.62)return [(0.5-a/.62)*stride,0];
       const u=PI*(a-.62)/.38;return [-.5*stride*cos(u),-lift*sin(u)]
     }
+    // Compress the projected ommatidia toward the rim. Facet size is
+    // exaggerated for visibility. The curved surface carries the reflection.
+    function facets(cx,cy,rx,ry){
+      const grid=new Path2D(),rim=new Path2D(),step=.89;
+      for(let j=-15;j<=15;j++)for(let i=-15;i<=15;i++){
+        const u=step*(i+.5*(j&1))/rx,v=step*.866*j/ry;
+        const r=hypot(u,v);
+        if(r>1.65)continue;
+        const k=r?sin(r*.95)/r:.95;
+        const x=cx+rx*u*k,y=cy+ry*v*k;
+        const width=.47*max(.18,cos(r*.89)),a=atan2(v,u);
+        for(let l=0;l<=6;l++){
+          const b=(l+.5)*PI/3;
+          const dx=.47*cos(b),dy=.47*sin(b);
+          const correction=(dx*cos(a)+dy*sin(a))*(width/.47-1);
+          const X=x+dx+correction*cos(a),Y=y+dy+correction*sin(a);
+          if(l===0)grid.moveTo(X,Y);else grid.lineTo(X,Y);
+          if(l===2)rim.moveTo(X,Y);else if(l===3||l===4)rim.lineTo(X,Y);
+        }
+      }
+      line(grid,'#061815a6',.124);line(rim,'#e0ffe168',.124);
+      oval(cx-.14*rx,cy-.43*ry,rx*.75,ry*.17,'#9eeef542',-.53);
+      oval(cx+.41*rx,cy+.36*ry,rx*.41,ry*.19,'#011b23a6',-.61);
+    }
     // A wing lies along local +Y, from apex of the thorax to the tip.
     function membrane(fore){
       const shape=fore?'M0 0 C5 13 9 51 7 83 Q6 96 1 99 Q-2 101 -6 94 C-13 83 -12 56 -10 39 Q-8 19 -2 0Z':
@@ -79,17 +103,23 @@
       const p=path(shape,lin(-12,22,7,67,'#9b602c93','#fff4c288','#add5c063','#f3e3b671','#d794507f'),'#472b1aa3',.6);
       c.save();c.clip(p);
       path(p,lin(1,1,1,99,'#723b20b8','#f4db8237','#e3fbe82c','#e9fbfe42','#986a32a1'));
+      // Pale longitudinal ridges, diverging veins and fine interstitial
+      // cells. The membrane remains transparent over the other wing pair.
+      path('M0 1Q7 45 5 91 Q3 71 2 29Z','#edffff85');
+      path('M-1 10C2 58 -6 72 -5 90 Q-1 73 1 60Z','#52867b42');
+      path('M-4 14Q-6 36 -15 57Q-12 31 -4 14','#9363353d');
       const base=fore?10.5:14.4;
       const rnd=rng(fore?553:93);
       // A matrix of fine crossveins with slightly staggered irregular nodes.
       const nodes=[];
       function pt(j,i){
-        const v=j*1.83+.7*(i%2)+rnd()*.62,u=v/99;
+        const v=j*1.66+.71*(i%2)+rnd()*.52,u=v/99;
         const chord=Math.pow(max(.001,sin(PI*u)),.49);
-        return [(17*(i/11)-base)*chord+.8+3*u+rnd()*.77,v];
+        const r=(fore?18:22)*(i/12)-base;
+        return [r*chord+.45+3.3*u+rnd()*.48-.88*sin(7*u+i*.31),v+.46*sin(i*.89+j*.18)];
       }
       c.beginPath();
-      for(let j=0;j<57;j++){
+      for(let j=0;j<63;j++){
         const strip=[];nodes[j]=strip;
         for(let i=-4;i<15;i++){
           const k=i+4,p0=pt(j,i);strip[k]=p0;
@@ -97,11 +127,21 @@
           if(k&&rnd()>.21){c.moveTo(...strip[k-1]);c.lineTo(...p0)}
         }
       }
-      c.strokeStyle='#5538199e';c.lineWidth=.16;c.stroke();
+      c.strokeStyle='#482f1bac';c.lineWidth=.14;c.stroke();
       const primary=['M0 0 Q8 49 4 95','M-1 0 Q5 40 1 99','M-1 0 C2 46 -6 56 -6 94',
         'M-1 13 C-2 37 -9 45 -10 76','M-1 7 Q-6 23 -12 43','M-1 3 Q-7 13 -13 23',
         'M1 35 Q-1 46 -2 65 Q-2.5 79 -4 97','M2 56 Q4 73 0 98','M-3 30 Q-10 41 -15 61'];
-      primary.forEach((v,i)=>line(v,'#4e3219c4',i<2?.41:.29));
+      primary.push('M2 43 C-.1 49 -1.5 55 -4.6 63 Q-9 79 -9 86',
+        'M3.34 58 Q6.3 66 6.6 89','M-2.5 66 Q-5 78 -7 81',
+        'M-6.1 32 Q-8 37 -10 48Q-15 61 -15 77',
+        'M.3 21 Q-3 24 -5 31 Q-8 34 -14.4 36');
+      if(!fore)primary.push('M-2 5 C-10 17 -11 19 -15.3 29','M-5 38 Q-10 49 -14 76','M-6 67 Q-10 78 -13 82');
+      primary.forEach((v,i)=>{
+        line(v,'#39291dc9',i<2?.56:i<9?.37:.23);
+        c.save();c.translate(.15,-.08);line(v,'#ffedbfaf',i<9?.15:.09);c.restore()
+      });
+      line('M-1 4Q-7 8 -11 21 M-2 10Q-6 18 -8 25','#cc954fbd',.61);
+      line('M-1 1L.6 14M.6 14Q1 20 4 23','#eec56fbf',.64);
       line('M.1 0 C5 13 9 51 7 83 Q6 96 1 99','#4b311ddd',1.25);
       line('M0 0 Q7 32 6.3 82','#ffe6a894',.5);
       line('M-1 3 Q0 35 -4 65','#f5f7d675',.48);
@@ -122,7 +162,14 @@
         const scaleY=.56*z-.8*sin(phi);
         const scaleX=(back*axis-span*side)*.8;
         c.save();c.translate((front?47:34)*ax-v*4*side,-8+v*1.85);
-        c.transform(axis,.17*side+.076*cos(a)+.11*v,scaleX,scaleY,0,0);
+        const incidence=.17*side+.076*cos(a)+.11*v;
+        // At grazing incidence only the edge is visible. Flattened bitmap
+        // samples here can shimmer across the head with every wingbeat.
+        if(abs(axis*scaleY-incidence*scaleX)<.021){
+          seg(0,0,scaleX*98,scaleY*98,far?'#58341b82':'#523719b8',.49);
+          c.restore();return
+        }
+        c.transform(axis,incidence,scaleX,scaleY,0,0);
         c.globalAlpha*=far?.84:1;
         stamp(front?'front-wing':'hind-wing',-18,-1,29,102,()=>membrane(front));
         // A specular streak crosses the leading edge near the top of a stroke.
@@ -141,9 +188,14 @@
         if(!far){
           seg(x+.52,y,k+.5,b-.8,'#b77e3a',.68);
           seg(k+.3,b-.5,z,end-.42,'#ce9155',.43);
+          oval(k,b,1.44-i*.12,1.18,light(k-.4,b-.56,1.5,'#d7b668','#71401f','#231b13'));
+          oval(z,end,.91,.87,'#97602f');
+          seg(z+4,end-4,z+5.6,end-5.4,'#21160f',.39);
+          for(let n=1;n<=3;n++)seg(z+n,end-n,z+n-1.5,end-n-.83,'#342113',.36);
           for(let n=1;n<=6;n++){
             const a=k+(z-k)*n/7,d=b+(end-b)*n/7;
-            seg(a,d,a-1.1,d-(2.2+.35*sin(n)),base,.41)
+            c.beginPath();c.moveTo(a-.35,d);c.lineTo(a-1.12,d-(2.32+.52*sin(n)));c.lineTo(a+.38,d);
+            c.fillStyle=base;c.fill()
           }
         }
       }
@@ -197,8 +249,7 @@
               const p=path('M-9 -3C-8 -12 8 -13 8 -2C9 7 1 10 -4 8C-7 6 -10 4 -9 -3',
                 light(-1,-6,15,'#aacdb5','#568e82','#1a5553','#142d2a','#49321c'),'#372718',.35);
               c.save();c.clip(p);
-              for(let i=0;i<24;i++)for(let j=0;j<22;j++)
-                oval(-9+j*.83+(i%2)*.4,i*.81-10,.27,.26,'#061c1c7d');
+              facets(-.4,-1,9.7,10.5);
               oval(-2,-6,2.56,1.15,'#e2fffda1',-.65);
               c.restore()
             });
@@ -219,12 +270,14 @@
           path('M78 7Q85 5 88 8 Q84 12 79 11 L81 9 Q73 12 70 6Z','#35271a');
           path('M74 6C74 12 84 13 86 9Q80 10 79 6',lin(75,7,77,12,'#693818','#211b15','#754521'));
           line('M75 7q1 3 6 4M83 7q2 1 4 1','#dcaf71ad',.52);
-          line('M79 -3 Q83 -13 87 -14 M81 -3Q89 -7 91 -10','#675033',.53);
+          line('M79 -3 Q83 -13 87 -14 M81 -3Q89 -7 91 -10','#4e3826',.58);
+          line('M81 -4Q84 -8 85 -8 M83 -11L84 -12','#edd0a4',.24);
+          oval(84.9,-6,1.07,.61,'#4f2d1d',.28);
+          line('M81 9Q83 10 85 9L86 8M76 6Q77 9 79 9','#c59b58',.46);
           const eyeP='M65 -5C65 -10 68 -17 76 -16 C86 -16 83 -7 80 -2 Q76 4 70 3 Q65 1 65 -5';
           path(eyeP,light(72,-13,17,'#d3f4d7','#79b4a5','#216461','#193f40','#362416'),'#45382b',.43);
           c.save();c.clip(new Path2D(eyeP));
-          for(let i=0;i<24;i++)for(let j=0;j<22;j++)
-            oval(65+j*.83+(i%2)*.4,i*.81-17,.27,.26,'#0528256d');
+          facets(73,-6.6,9.8,10.5);
           oval(70,-12,3.4,1.6,'#d9ffff76',-.67);oval(73,-14,1.3,.65,'#ecfffca4',-.4);
           c.restore();line('M80 .5Q82 -1 83 -5','#ffe18bb3',.57);
           oval(85,-3,1.45,1,'#c1d3a4',.9);
@@ -265,12 +318,21 @@
       }
       line('M3 3Q5 6 1 10Q-1 13 -8 13','#ffddb575',.38);
       grains(side,-7,3,12,13,115,87+variant,.52);
-      // Domed tubercles.
-      for(let j=0;j<10;j++){
-        const l=j>6, x=(l?-1.7:-1.6)+r()*1.25-(l?1:0),y=l?5+(j-7)*2.85:-9+1.77*j+r()*.61;
-        const a=(.56+r()*.48)*(l?1.14:1);
-        oval(x+.42,y+.43,a*1.4,a*.82,'#1e0f0e6f',.28);
-        oval(x,y,a,a*.82,light(x-.36*a,y-.5*a,a*1.37,'#f5d09c','#a06b42','#4d2c22'));
+      // Montceau specimens have a transverse keel followed by a double
+      // row on the median plate and a single row on each side flange.
+      function knob(x,y,a){
+        oval(x+.34*a,y+.48*a,a*1.43,a*.88,'#160b0bb2',.24);
+        oval(x,y,a,a*.82,light(x-.34*a,y-.45*a,a*1.41,'#ffecb3','#b97a46','#4b281f'));
+        oval(x-.22*a,y-.31*a,.52*a,.16*a,'#ffefd495',-.17)
+      }
+      line('M1.2 -10.7 Q2.6 -3 1.1 3M1.1 3Q2 8 -3 12.2','#351f16d7',.93);
+      line('M1.5 -10.4 Q3.2 -3 1.6 2.7 M1.6 3Q2.6 8 -2.4 12.5','#f8c380d9',.51);
+      for(let j=0;j<4;j++){
+        const y=-8.65+3.16*j;
+        knob(-.18+.35*sin(j)+r()*.25,y,1.04+.22*r());
+        knob(-2.44+.29*sin(j),y+1.19,.57+.18*r());
+        knob(-.33-.28*j*j,4.26+j*2.54,.85+r()*.27);
+        knob(-1.32-.26*j,-14.33+j*.92,.44+.19*r())
       }
     }
     function arthropleura(){
@@ -281,13 +343,20 @@
       const bend=i=>az+.065*wave(i-4)+.12*action*(i/28)**3;
       function legs(far){
         const stems=new Path2D(), knees=new Path2D(), heels=new Path2D(), claws=new Path2D();
+        const joints=new Path2D(), glints=new Path2D();
         // The first two tergites behind the head each cover just one pair.
         for(let i=0;i<n;i++)for(let j=0;j<(i>=n-2?1:2);j++){
           const k=i+j*.5, v=far?-1:1, s=thick(i);
           const x=position(k)-v*bend(i)*6*s,y=lift(i)+s*6.5;
           const [a,b]=pad(cycle-k*.105+(far?.52:0),5.95,2.35);
           const X=position(k)-v*az*s*11-2+a,Y=b-(far?2.6:.45),knee=x-1.8+a*.36-v*3*bend(i);
-          const joint=y+.55*(Y-y);
+          const joint=y+.51*(Y-y);
+          if(!far){
+            joints.moveTo(knee+1.03,joint);joints.ellipse(knee,joint,1.03,.94,0,0,tau);
+            glints.moveTo(knee+.49,joint-.28);glints.lineTo(knee-.35,joint-.42);
+            joints.moveTo(X+.39,Y-2.36);joints.ellipse(X-.45,Y-2.36,.84,.73,0,0,tau);
+            glints.moveTo(X-.76,Y-2.48);glints.lineTo(X-.32,Y-2.72)
+          }
           stems.moveTo(x,y-2);stems.lineTo(knee,joint);
           stems.lineTo(X-.45,Y-2.3);stems.lineTo(X,Y-.7);stems.lineTo(X+1.4,Y);
           if(!far){
@@ -298,12 +367,19 @@
         }
         line(stems,far?'#32231f':'#503020',far?1.38:1.61);
         if(!far){
-          line(knees,'#cd8a4d',.72);
+          line(knees,'#db9e5c',.86);
+          path(joints,'#844827');line(glints,'#e1ac70',.38);
           line(heels,'#f3b266',.58);
           line(claws,'#2e2019',.5);
         }
       }
       legs(true);
+      // Short, rounded terminal shield narrows behind the trunk.
+      xy(position(0),lift(0),.025*wave(-4),()=>{
+        path('M4 -8 C-2 -9 -10 -6 -10 -2 Q-10 5 -5 8 L4 9Z',
+          lin(0,-8,0,7,'#332019','#b77744','#8e4a27','#392118','#bd814b'),'#35211b',.44);
+        line('M-7 -5 Q-3 -7 2 -5 M-8 3 Q-3 5 1 4','#ebb873a2',.46)
+      },ax,1);
       for(let i=1;i<n;i++)oval(position(i),lift(i)+2.2,5.8,thick(i)*10.7,'#291b16');
       legs(false);
       function probe(far){
@@ -316,7 +392,10 @@
           const len=i?3.1:3.9,X=x+cos(flex)*len*(ax-v*az*.18),Y=y+sin(flex)*len;
           seg(x,y,X,Y,far?'#39201a':'#653c29',i?1.32+i*.08:2.4);
           seg(x+.5,y-.43,X-.59,Y-.48,far?'#a27748':'#daa365',.61);
-          oval(X,Y,.49,.7,'#39251d',flex);x=X;y=Y;
+          oval(X,Y,.49,.7,'#39251d',flex);
+          seg(x+.78,y-.36,X-.38,Y-.42,'#eed08e',.19);
+          if(i>2)seg(X-.7,Y-.62,X-.64,Y-1.55,'#5b301e',.18);
+          x=X;y=Y;
         }
       }
       function head(){
@@ -333,7 +412,9 @@
           line('M69 -24Q77 -20 74 -12 M67 -24Q75 -17 72 -12','#421d174a',.49);
           grains(d,62,-27,20,19,315,89,.69)
         });
-        seg(74,-14,78.1-5*az,-16,'#58301e',2.35);eye(78.6-5*az,-16.1,1.75);probe(false)
+        seg(73,-14,78.1-5*az,-16,'#442317',2.77);
+        seg(73,-14.6,77.9-5*az,-16.3,'#cf9252',1.08);
+        eye(78.95-5*az,-16.36,1.95);probe(false)
        })
       }
       head();
@@ -376,11 +457,14 @@
           oval(1,-.7,4.5,1.81,shade,.15);
           const n=front?4:5;
           for(let i=0;i<n;i++){
-            const j=(i-(n-1)*.5)*.86,u=7.7-1.35*j*j+(front?0:1.7);
+            const j=(i-(n-1)*.5)*.97,u=8.5-1.1*j*j+(front?0:1.7);
             const end=j*.74+.62+sin(i*4)*.32;
             const d='M1 '+(j*.46-.87)+'Q'+(u*.77)+' '+(j*.8-.84)+' '+u+' '+end+'l1.5 -.35';
             line(d,far?'#28271c':'#423623',1.14);
-            if(!far)line(d,'#bb9160',.49)
+            if(!far){
+              line(d,'#c99e65',.63);
+              oval(u+.97,end-.19,.71,.44,'#ddb884',-.27)
+            }
           }
         },ax,1);
         function limb(upper,x1,y1,x2,y2){
@@ -495,6 +579,9 @@
           }
           eye(27.4,-9.5,2.7);
           line('M22 -10 Q26 -17 32 -11','#f8e3a882',.6);
+          line('M24 -6 Q27 -3 31 -6 M33 -7Q37 -9 39 -7','#342b1ebb',.56);
+          line('M25 -5.1Q27 -3 30 -4.8M34 -6.4L37 -7.3','#f7cb8f8a',.35);
+          line('M43 -6 Q45 -7 46 -5 M19 1Q24 2 30 1','#f7d59193',.44);
           c.save();c.globalCompositeOperation='destination-in';c.fillStyle=lin(-9,0,6,0,'#0000','#0009','#000');
           c.fillRect(-10,-22,63,37);c.restore()
         })

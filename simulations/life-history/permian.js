@@ -52,7 +52,7 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
   const label=id+key;
   let canvas=cache.get(label);
   if(!canvas){
-   const px=4;
+   const px=key==='head'||key==='jaw'?8:key==='sail'?6:4;
    try{
     canvas=typeof document!=='undefined'?document.createElement('canvas'):
      typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w*px,h*px):new ctx.canvas.constructor(w*px,h*px);
@@ -109,11 +109,29 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
     path('M-29 -26 Q-8 -36 20 -41 Q51 -49 68 -32 Q60 -47 47 -47 Q24 -49 -3 -38Z','#353a24ae');
     path('M-20 -30 C1 -43 48 -61 63 -45 C54 -63 1 -45 -20 -30Z','#f4ce6f7e');
   }
+  // Light passes through the thinner tissue between the neural spines.
+  // Fine tension folds curve across the membrane and fade near the roots.
+  for(let i=1;i<tips.length-1;i++){
+   const [x,y]=tips[i], [x1,y1]=tips[i+1];
+   const lo=(D?-15:-31)+(D?79:99)*i/(tips.length-1),hi=lo+(D?79:99)/(tips.length-1);
+   const ribbon=new Path2D();
+   ribbon.moveTo(x,y);ribbon.lineTo(x1,y1);ribbon.lineTo(hi,-23);ribbon.lineTo(lo,-23);ribbon.closePath();
+   path(ribbon,grad(x,y,lo,-28,'#fff3c85a','#ffd85a12','#5927210f','#1b110a5c'));
+   for(let j=1;j<29;j++){
+    const f=(j-.35+.45*sin(i*.34+j*.61))/30;
+    const a=x+(lo-x)*f,b=x1+(hi-x1)*f,v=y-(23+y)*f,w=y1-(23+y1)*f;
+    const g=new Path2D();g.moveTo(a,v);g.quadraticCurveTo((a+b)/2+.52,(v+w)/2+.45+.48*cos(i+j*.28),b,w);
+    line(g,j%3===0?'#491c1944':'#fff4c638',.12+.04*cos(i+j));
+   }
+  }
   for(let i=1;i<tips.length-1;i++){
    const [x,y]=tips[i],u=(D?-15:-31)+(D?79:99)*i/(tips.length-1),z=-22;
    const l=hypot(u-x,z-y),th=atan2(x-u,z-y);
    save(x,y,th);c.scale(1,l/40);
    path('M-.3 -.5 Q-.02 23 -2.25 39 L3.3 41 Q.6 29 .64 -.4Z',grad(-1.4,0,2.2,0,'#381b1727','#3a251a6f','#2d211836','#2f23180c'));
+   // Tapered, ridged supports with rounded bases where they enter the back.
+   path('M-.23 0 Q.14 4 -.31 12 Q-.16 24 -1.02 37 L1.14 38 Q.8 27 .45 10 Q.24 3 .16 -.45Z',
+     grad(-.89,0,1.11,0,'#34191180','#fff5b581','#eaad6257','#41231799'));
    line('M.26 .25Q1.25 18 .8 40','#2c1a165a',.54);
    line('M-.25 -.22Q.72 18 -.5 40','#ffe4aa73',.57);
    line('M-.47 1.4Q.3 14 -.13 25','#ffe8ad7e',.17);
@@ -122,13 +140,19 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
    if(!D){
     for(let a=3.1+rnd();a<l-5;a+=3.5+2*rnd()){
      const X=x+(u-x)*a/l+.38,Y=y+(z-y)*a/l;
-     glow(X+.52,Y+.8,2,1.43,'#2f241ad0',-.3);
-     oval(X,Y,1.16,.69,grad(X-.3,Y-.74,X,Y+.81,'#eee0a7','#a19961','#665e36','#454023'),-.18);
-     oval(X-.49,Y-.29,.5,.17,'#fff5c892',-.31);
+     // Small distal tubercles broaden into transverse bars lower on the spine.
+     save(X,Y,-.15+.12*sin(i+a));
+     c.scale(.41+1.53*a/l,.61+.87*a/l);
+     glow(.61,.88,2.39,1.71,'#211909de',-.3);
+     path('M-1.38 -.06 Q-1.15 -.67 -.61 -.57 Q-.2 -.53 0 -1.12 Q.2 -.57 .69 -.66 Q1.55 -.81 1.45 -.04 Q1.3 .47 .64 .56 L.12 .86 Q-.29 .46 -.85 .52 Q-1.55 .41 -1.38 -.06Z',
+       grad(0,-.78,0,.72,'#fff4c0','#d0b875','#8b7944','#493919'));
+     oval(1.04,-.03,.46,.56,rad(.94,-.32,.86,'#ffedb4','#ba9f61','#685832'));
+     line('M-1.16 -.26 Q-.63 -.5 .19 -.22','#fdedacb7',.17);pop();
     }
    }
   }
-  texture(-32,-67,103,43,1730,.55);
+  glow(22,-31,64,7,'#3017119f');
+  texture(-32,-67,103,43,2190,.41);
   path(p,null,'#fff3bb87',.52);pop();
  }
  function body(){
@@ -162,16 +186,18 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
   }
   glow(25,-27,45,3,'#23180caf');
   fold('M-28 -16 C-7 -21 2 -15 11 -14 Q22 -11 38 -15',.47,.42);
-  texture(-37,-33,123,32,2400,.57);
+  // Subtle skin tension over the ribs, broken up at the flank.
+  for(let i=0;i<19;i++){
+   save(-16+4.43*i,-25-.6*sin(i),.25*cos(.24*i));c.scale(.9,.68+.27*sin(.19*i));
+   line('M-.3 -4 Q-3 5 .34 14','#2a120d2c',.29);
+   line('M.25 -4 Q-2.15 5 .8 14','#ffdfa62d',.44);pop()
+  }
+  texture(-37,-33,123,32,4000,.42);
   glow(50,-9,10,8,'#20150fb5');
   glow(D?-1:-13,-10,12,7,'#20150fb2');
   pop();
  }
- function head(){
-  // Head pivots at the back of the skull. Distinct stepped tooth row and
-  // elongated upper caniniform in the sphenacodontid, deep short jaw in the grazer.
-  const skull=D?'M-9 -5 Q-4 -5 1 -8.7 Q4 -11.5 8 -12.1 Q11 -13.7 15 -12.2 Q21 -11 25 -8 Q30 -5.1 30 -2.3 Q30 .4 28 .8 L25 .75 Q23 -.3 22 .41 Q20 1 19.7 1.8 Q15 2.7 11 2.55 Q7 4.1 5 5 Q1 7 -7 4Z':
-   'M-9 -3 Q-3 -3 1 -6 Q4 -7 6 -7 Q13 -6.9 16 -3 Q17 -2 19 0 L18.6 1 Q17 1.6 14 1.5 Q10 1 8 2 Q6 5 -3 5 L-9 4Z';
+ function lowerJaw(){
   const jaw=D?'M-8 1 C-3 3 5 3.8 12 3.6 Q23 3.6 28 2.95 L29 3.2 Q28 5.7 25 6.4 Q16 8.5 12 9.2 Q6 10.8 2 9.8 Q-2 9 -9 8Z':
    'M-8 1 Q-1 3 5 2 Q9 1 16 1 L18 1.3 Q17 4 12 5 Q8 7 1 6 Q-2 7 -8 6Z';
   path(jaw,grad(0,1,0,D?10.4:7,dark,low,mid,light,low));
@@ -179,13 +205,39 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
   if(D)for(let k=0;k<7;k++){save(k*1.25,4+.22*k,.6);fold('M0 0 Q-1 1 -1 5',.2);pop()}
   pop();
   if(D){
-   path('M5 2.8 Q13 1 21 -2 L29 -.6 L28.3 4 Q16 5.2 12 4.5Z','#361916');
-   line('M10 4 Q18 5 28 3.8','#f1c18b98',.28);
-   for(let i=0;i<11;i++){
-    const x=11.4+i*1.65, y=x<20?2.16:x<24?.22:.55;
-    save(x,y,.12);c.scale(i===5?1.66:.81,i===5?2.65:i===9?1.66:1.14);
-    path('M-.74 -.6 Q-.14 -.6 .47 -.34 Q.33 1.24 -.39 1.72 Q-.16 .48 -.74 -.6Z',grad(-.62,0,.38,0,'#a67a50','#fff0bf','#c59968'));
-    pop();
+   path('M-1 3 Q11 2 27 2.6 L28.5 4 Q10 5.3 1 4.8Z','#672c24');
+   line('M3 3.97 Q16 4.65 27 3.48','#f4a8839a',.41);
+   for(let i=0;i<14;i++){
+    save(8+i*1.45,4-.49*i/14);
+    c.scale(1,i===11?1.53:.76+.3*sin(i));
+    path('M-.59 -.05 Q-.32 -1.18 .02 -1.76 Q.42 -1.44 .59 0Z',grad(-.5,0,.5,0,low,cream,'#fff4cf'),'#633721',.113);pop()
+   }
+   line('M-.1 8 Q7 10 15 6.9 Q19 6.1 26 5.3','#ffdfa877',.31);
+  }else line('M6 2.32 Q11 1.72 17 1.55','#482419',.32);
+ }
+ function head(){
+  // Head pivots at the back of the skull. Distinct stepped tooth row and
+  // elongated upper caniniform in the sphenacodontid, deep short jaw in the grazer.
+  const skull=D?'M-9 -5 Q-4 -5 1 -8.7 Q4 -11.5 8 -12.1 Q11 -13.7 15 -12.2 Q21 -11 25 -8 Q30 -5.1 30 -2.3 Q30 .4 28 .8 L25 .75 Q23 -.3 22 .41 Q20 1 19.7 1.8 Q15 2.7 11 2.55 Q7 4.1 5 5 Q1 7 -7 4Z':
+   'M-9 -3 Q-3 -3 1 -6 Q4 -7 6 -7 Q13 -6.9 16 -3 Q17 -2 19 0 L18.6 1 Q17 1.6 14 1.5 Q10 1 8 2 Q6 5 -3 5 L-9 4Z';
+  if(D){
+   // Shorter teeth behind the large recurved caniniform, then a low notch
+   // before the premaxillary teeth. Keep their roots beneath the gum.
+   const teeth=[[10,2.4,.43,1.35],[11.27,2.29,.52,1.59],[12.65,2.23,.58,1.79],
+    [14.05,2.14,.62,1.91],[15.54,2.06,.66,2.14],[17.02,1.94,.63,2.33],
+    [19.07,1.44,1.18,5.14],[21.14,.54,.76,3.15],[24.37,.16,.69,2.08],
+    [26,.45,.87,2.91],[27.81,.54,.73,2.35],[29.12,.35,.55,1.8]];
+   for(const [x,y,w,h] of teeth){
+    save(x,y);c.scale(w,h);
+    path('M-1 -.14 Q.01 -.24 .96 -.11 Q1.11 .58 -1.39 1 Q-.2 .54 -1 -.14Z',
+     grad(-1,0,1,.08,'#775239','#fff5d3','#edd49b','#805335'),'#49281a',.29/h);
+    line('M-.53 .12 Q-.11 .58 -1.21 .91','#9c77497a',.072);
+    pop()
+   }
+  }else{
+   for(let j=0;j<9;j++){
+    save(9.74+j*1.02,1.09+.18*sin(j));
+    path('M-.41 -.28 L.48 -.27 Q.59 .57 .06 1.02 Q-.38 .72 -.41 -.28Z','#e4d2ac');pop()
    }
   }
   path(skull,grad(0,D?-12.5:-7,0,5,light,top,mid,low,dark));
@@ -213,7 +265,12 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
    fold('M5 1 Q11 -1 12 -3',.19,.71);
    line('M8 1.7 Q13 .4 18 1.2','#ffdaa1b2',.42);
   }
-  texture(-9,D?-13:-8,D?39:28,D?19:14,625,.36);pop();
+  texture(-9,D?-13:-8,D?39:28,D?19:14,828,.26);
+  for(let i=0;i<6;i++){
+   save(e+1.8+.32*i,y-.54+.39*i,-.32+.16*i);
+   line('M-.18 .1 Q1.28 .15 3 -.47','#281c1781',.14);pop()
+  }
+  pop();
   // Lids, supraorbital rim and corneal reflection.
   save(e,y);
   const eye=D?1.28:1.05;
@@ -257,6 +314,10 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
    save(x,y,atan2(vy-y,vx-x));c.scale(h*C,h);
    path('M-.78 -1.6 L.51 -1.8 Q.24 -.41 -.05 .44 L-.26 -.07 L-.32 .76Z',dark+'b0');
    line('M.48 -.86 Q.2 -.15 .14 .03',light+'94',.13);
+   if(j<9)for(let k=0;k<6;k++){
+    const q=j*13+k;
+    oval(.55*cos(q*4),.72*sin(q*1.84),.083,.064,(k%2?light:low)+'95');
+   }
    pop();
   }
   line(gl,light+'6d',.34);pop();
@@ -271,7 +332,10 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
    c.save();c.translate(0,-.31);line(p,far?low:mid,.7);pop();
    save(x,dy);
    path('M-.54 -.72 Q.66 -.77 1.56 .12 L-.42 -.02Z',far?'#201813':'#35261d');
-   if(!far)line('M-.5 -.59 Q.2 -.61 1.17 -.16','#d3b48096',.22);
+   if(!far){
+    line('M-.5 -.59 Q.2 -.61 1.17 -.16','#d3b48096',.22);
+    if(j>1){fold('M-1.1 -.78 Q-1.44 -.41 -1.3 -.04',.12);fold('M-2 -.99 Q-2.3 -.65 -2.24 -.21',.12)}
+   }
    pop();
   }
  }
@@ -297,7 +361,9 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
      save(len*.67+j*.72,0);c.scale(.45,.12*a);
      fold('M-.5 -5 Q1 0 -.8 6',.56,.61); pop();
    }
-   texture(-a,-a,len+a+2,2*a,upper?247:134,.51);
+   line('M1 -2 Q6 -.86 9 -.95','#ffe19f67',.47);
+   line('M0 .5 Q5.7 2.35 11 .4','#33201165',.39);
+   texture(-a,-a,len+a+2,2*a,upper?361:200,.42);
    for(let i=0;i<8;i++){
     const x=len*rnd(),z=-a*side*(.49+rnd()*.59);
     oval(x,z,1.37,.78,dark+'4a',-.17);oval(x-.2,z-.2,.65,.43,light+'90');
@@ -372,11 +438,9 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
   const w=foreshorten*(D?8.7:5.3);
   save(D?26.3:15,D?0:.38,.01);
   c.scale((w+3)/10,D?1:.67);
-  path('M-5 -3 Q7 -5 9 -1 Q11 3 8 4.6 Q6 6.4 -5 7.1Z',grad(0,-4,0,7,mid,low,dark,light,low));
   if(D){
-   path('M-3 0 L9.5 .65 L9 3.23 Q5 4 -2 4.6Z','#372018');
    for(let j=0;j<4;j++){
-    save(j*1.85+2.2,.6);path('M-.53 0 H.7 Q.76 1 -.04 2.1 Q-.54 1 -.53 0',cream);pop()
+    save(j*1.65+2.31,.7);path('M-.53 0 H.7 Q.76 1 -.04 2.1 Q-.54 1 -.53 0',cream,'#553328',.125);pop()
    }
   }
   path('M-3 -7 C2 -7.4 7.8 -6.4 9 -4 Q10 -2 9.54 .42 Q6 1.7 -4 .55Z',grad(0,-7,0,1,top,mid,low));
@@ -421,7 +485,24 @@ window.paintPermian=function(ctx,id,t=0,variant,pose={}){
   c.translate(-sn*(D?5.1:3.7),0);
   c.scale(cs,1);
   if(sn>.001){save();c.globalAlpha*=min(1,sn*6);muzzle(sn/cs);pop()}
+  const gape=D?.027+.186*action+.014*breath:.012+.062*action*(.5+.5*sin(t*6.2+offset));
+  if(D){
+   const p=new Path2D();
+   p.moveTo(0,1);p.lineTo(16,-.54);p.quadraticCurveTo(12,2,14,3.8+14*sin(gape));
+   p.lineTo(8,4.64+7*sin(gape));p.lineTo(-2,6);p.closePath();
+   path(p,grad(6,2,16,2,'#663328','#351615','#291216','#562324'));
+   line('M1 2 Q3 3 6 4','#c47659a1',.54)
+  }else path('M0 .1 L18 -.18 L17 3.3 L2 3.3Z','#33211c');
+  save(0,0,gape);
+  plate('jaw',-11,-1,43,14,lowerJaw);pop();
   plate('head',-11,-15,43,27,head);
+  const shut=max(0,1-14*Math.abs(sin(t*.63+.74+offset)));
+  if(shut>0){
+   save(D?9.15:7.2,D?-7.21:-3.93);c.scale(D?1:.84,D?1:.83);
+   c.globalAlpha*=min(1,shut*1.63);
+   oval(0,0,1.65,1.13,grad(0,-1,0,1,top,mid,low));
+   line('M-1.6 -.17 Q0 .72 1.59 -.24',dark,.24);pop()
+  }
   if(sn<-.001){
    c.globalAlpha*=min(1,-sn*1.6);
    oval(-3,.11,7.25,D?7.18:5.42,grad(0,-7,0,7,top,mid,low,dark));

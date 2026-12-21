@@ -104,9 +104,10 @@ function setLabels(){
  }
  dirty=true;
 }
-function showLarge(){LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view)}
+const inspection=PaleoDetail.setup($('large'),$('anatomy'),showLarge);
+function showLarge(){LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view,inspection.frame)}
 function showDetail(id){
- focusID=id;focusT=0;
+ focusID=id;focusT=0;inspection.select(id);
  const [name,group,size,desc]=info[id];
  $('sName').textContent=name;$('group').textContent=group;$('size').textContent=size;$('sInfo').textContent=window.LIFE_EXAMPLES?.[scene.key]?.[id]||desc;
  $('detailPlay').textContent=detailRunning?'一時停止':'再生';

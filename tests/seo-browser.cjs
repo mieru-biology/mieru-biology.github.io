@@ -100,6 +100,14 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
      await p.locator('#names').click();
      await p.locator('#labels button[data-id="anomalocaris"]').click();
      assert.equal(await p.locator('#sName').textContent(),'アノマロカリス');
+     const parts=p.locator('#anatomy button');
+     assert.deepEqual(await parts.allTextContents(),['全体','複眼と前部付属肢','ひれと尾']);
+     await parts.nth(1).click();
+     assert.equal(await parts.nth(1).getAttribute('aria-pressed'),'true');
+     assert.equal(await p.locator('#large.inspect').count(),1);
+     await p.locator('#forth').click();
+     assert.equal(await parts.first().getAttribute('aria-pressed'),'true');
+     assert.equal(await p.locator('#large.inspect').count(),0);
      await p.locator('#specimen .close').click();
      await p.locator('#names').click();
     }

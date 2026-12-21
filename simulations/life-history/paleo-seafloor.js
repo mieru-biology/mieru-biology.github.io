@@ -110,22 +110,36 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
        save();c.clip();
        c.fillStyle=V(-55,0,'#372435e6','#47213bbb','#fff3ba19','#653238b6');
        c.fillRect(-6,-56,12,59);
-       for(let j=0;j<23;j++){
-         const y=-6-j*2;
-         q(-4,y,0,y+2.5,4,y,j%4?'#522c3957':'#ffecbe86',.57);
+       // Shallow, distally pointing scales run in offset diagonal rows.
+       // Their relief is enlarged for visibility (Smith et al. 2013).
+       for(let j=0;j<45;j++){
+         const y=-7-j*.85;
+         for(let k=-4;k<=4;k++){
+           const x=(k+(j%2)*.5)*.82,r=.83*sin(PI*(j+4)/51);
+           path(x-.33,y);c.lineTo(x-.02,y-r*1.44);c.lineTo(x+.34,y+.1);
+           paint('#52283189');
+           q(x-.27,y-.1,x-.17,y-.82*r,x-.02,y-r*1.4,'#ffffcc87',.17);
+         }
        }
-       q(-2,-5,-1.7,-33,0,-54,'#fff4bdcf',.62);
-       flecks(-3,-51,7,50,76,.52,16);end();
-       path(-6,2);c.quadraticCurveTo(-4,-3,-3.7,-9);
-       c.quadraticCurveTo(0,-6,3.64,-9);c.quadraticCurveTo(4,-2,6,1);
-       c.quadraticCurveTo(1,7,-6,2);
-       paint(H(-5,6,'#284542','#cf9c5a','#ffe084','#4c7a6c','#1c383a'),'#294340',.5);
-       q(-4,-7,0,-3,4,-7,'#fff5bcbd',.72);
+       for(let j=-3;j<=3;j++)
+         q(j,-8,j*.73,-28,0,-54,j%2?'#321e343b':'#ffecaf3f',.22);
+       q(-2,-5,-1.7,-33,0,-54,'#fff4bdba',.46);
+       flecks(-3,-51,7,50,69,.32,16);end();
+       path(-6,1);c.quadraticCurveTo(-3.6,-3,-3.7,-8);
+       c.quadraticCurveTo(0,-6,3.64,-8);c.quadraticCurveTo(4,-2,6,1);
+       c.quadraticCurveTo(1,7,-6,1);
+       paint(H(-5,6,'#284542','#c29c58','#ffe084','#4c7a6c','#1c383a'),'#294340',.5);
+       save();c.clip();
+       for(let j=0;j<4;j++){
+         q(-5,-7+2*j,0,-4+2.25*j,5,-7+2*j,'#fff5bcb3',.47);
+         q(-5,-6.6+2*j,0,-3.42+2.25*j,5,-6.6+2*j,'#1a2a3276',.53);
+       }
+       flecks(-6,-7,12,11,42,.47,55);end();
        if(side<0){c.globalCompositeOperation='source-atop';c.fillStyle='#061f3e82';c.fillRect(-8,-57,16,63)}
      });
      end();
    }
-   const headAngle=-.23+.11*sin(beat+1)+.91*action;
+   const headAngle=-.23+.11*sin(beat+1)+.86*action;
    // Arc-length along the neck controls the head, mouth and three probing pairs.
    function neck(u,z=0){
      const x=32+u*56*(1-.21*headAngle**2),y=mid(32)+u*u*44*headAngle;
@@ -134,7 +148,7 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
    function probe(i,side){
      const u=.078+i*.233,a=beat*2.86+i*.95+side;
      const [x,y]=neck(u,side*5),[tx,ty]=neck(u+.32+.09*i,side*(14+3*sin(a)));
-     const Y=min(51,ty+22+5*sin(a)+9*action),X=tx+5*cos(a+.51)+side*2.6;
+     const Y=min(51,ty+22+5*sin(a)+9*action),X=tx+5*cos(a+.51)+side*2.6+2.2*sin(beat-.3*i);
      const bend=8*sin(a),far=side<0;
      path(x-1.85,y);c.bezierCurveTo(x+2+bend,y+16,X-11,Y-9,X,Y);
      c.bezierCurveTo(X-7,Y-10,x+6+bend,y+17,x+2.3,y);
@@ -195,7 +209,17 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
    if(sr>.25)oval(6.2,-4.5,1.5,1.2,'#0d1925');
    oval(2.5-3*sr,-1.85,2.35,2.02,'#091c23','#e7cb86',.68);
    oval(1.72-3*sr,-2.52,.69,.43,'#e9fff9');
-   oval(10.2,1.52,.73+.85*action+max(0,sr),1.66+.87*action,'#451e2b','#e2ad76',.65,.21);
+   const gape=(.43+.57*action)*(.83+.15*sin(5.5*t));
+   save(9.84,1.57,.23,.34+.43*max(0,sr)+.17*gape,.79+.32*gape);
+   oval(0,0,2.82,2.77,'#653037','#f1bd79',.54);
+   oval(0,0,1.74+gape*.29,1.74+gape*.29,'#1f1828');
+   if(fine)for(let j=0;j<14;j++){
+     save(0,0,j*tau/14);
+     path(-.44,-2.47);c.lineTo(.42,-2.48);c.lineTo(.17,-1.21-.42*gape);
+     c.lineTo(-.23,-1.31-.42*gape);c.closePath();paint(j%2?'#e2ae72':'#ffd795');
+     end();
+   }
+   end();
    end();
  }
  // Wiwaxia corrugata. The flattened dorsolateral blades rise between
@@ -209,8 +233,8 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
    function scale(type,far){
      stamp('shell'+type+far,-3,-11,36,22,()=>{
        path(0,0);
-       c.bezierCurveTo(4,-8,19,-11,31,-2);
-       c.bezierCurveTo(27,4,12,10,5,6);
+       c.bezierCurveTo(6,-7,19,-9.5,31,-2.6);
+       c.bezierCurveTo(25,3.7,13,8.9,5,4.3);
        c.quadraticCurveTo(1,4,0,0);
        const palette=[
          ['#52252d','#bc5039','#eea14e','#a2402b','#592330'],
@@ -226,8 +250,14 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
          q(1,j*.41,12,j*3.6,30,-2+j*1.11,'#54262aa2',.93);
          q(1,j*.41-.5,12,j*3.6-.67,30,-2+j*1.11,'#ffe39bca',.41);
        }
+       for(let i=0;i<18;i++){
+         const u=4+1.43*i;
+         q(u,-7,u+3.68,-1.25,u+1,8,i%2?'#ffe9aa52':'#300f244a',.23);
+       }
        q(1,-1,16,-14,31,-2,'#ffdc8cc7',.99);
-       flecks(3,-8,28,16,88,.71,169*type);
+       flecks(3,-8,28,16,93,.51,169*type);
+       c.fillStyle=H(0,32,'#3212228b','#46163600','#ffe66a00','#ffe6a163');
+       c.fillRect(-1,-10,34,21);
        if(far){c.fillStyle='#1b173364';c.fillRect(-1,-10,34,21)}
        end();
      });
@@ -235,7 +265,7 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
    function blades(side){
      for(let i=0;i<9;i++){
        const x=-61+i*15.4+side*2,y=top(x)+10,z=side*13,far=side<0;
-       const h=29+28*sin(i*PI/8),sweep=-34+4.7*i+side*1.7;
+       const h=28+27*sin(i*PI/8)+3.1*cos(i*7.32+side),sweep=-34+4.7*i+side*1.7+1.77*cos(i*15.33);
        const [X,Y]=screen(x,y,z),[u,v]=screen(x+sweep,y-h,z+side*(11+5*sin(i)));
        save(X,Y,atan2(u-X,Y-v),(.84+.22*sin(i*PI/8))*(far?.9:1),hypot(u-X,v-Y)/66);
        stamp('blade'+side,-9,-68,18,75,()=>{
@@ -249,9 +279,9 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
            q(1+j,-1,j*3,-23,0,-65,'#4e1a329e',.73);
            q(.63+j,-1,j*3-.42,-23,0,-65,'#ffd89598',.38);
          }
-         for(let j=0;j<4;j++){
-           const y=-46+j*2.4;
-           q(-8,y-4,0,y+6,8,y-4,j%2?'#fff0ab87':'#671b285e',1.63);
+         for(let j=0;j<36;j++){
+           const y=-54+j*1.45;
+           q(-8,y-4,0,y+4,8,y-4,j%2?'#fff0ab57':'#671b285e',j%6?.29:.64);
          }
          flecks(-7,-59,14,58,116,.8,87);
          q(-4,1,-9,-27,0,-66,'#fff4b1cc',1.2);
@@ -263,35 +293,64 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
    blades(-1);
    // The sole progresses in shallow waves under the edge of the armour.
    save(0,0,atan2(.145*sr,cr),cr,1);
-   path(-91,43);for(let x=-91;x<=91;x+=2)c.lineTo(x,foot(x));
+   path(-83,29);c.quadraticCurveTo(-96,47,-81,foot(-81));
+   for(let x=-81;x<=91;x+=2)c.lineTo(x,foot(x));
    c.bezierCurveTo(105,54,90,24,73,19);c.lineTo(-80,20);c.closePath();
    paint(V(28,56,'#3c1b30','#7d4431','#d9935e','#542234'),edge,.83);
-   for(let i=-86;i<=88;i+=3){
+   for(let i=-81;i<=88;i+=3){
      const w=wave(i);
      q(i,41,i+w*1.6,47,i,foot(i),i%2?'#29173192':'#ffe7ac6e',.94);
    }
    // Anterior oral region reaches the sediment under the low leading edge.
    oval(86+4*action,48+3*action,7.8,4.7,V(46,54,'#e7a66d','#733731','#562134'),edge,.73);
-   if(action>.1)oval(89+4*action,50+3*action,3*action,1.3,'#36202b','#f5bf74',.61);
+   if(action>.1){
+     save(89+4*action,50+3*action,.14,action,1);
+     oval(0,0,3.61,1.67,'#36202b','#f5bf74',.51);
+     // Glimpse of the pair of toothed plates underneath the leading edge.
+     if(fine)for(const d of [-1,1]){
+       const v=d*(.89+.21*sin(7*t));
+       for(let j=-3;j<=3;j++){
+         path(.78*j-.31,v);c.lineTo(.78*j+.32,v);
+         c.lineTo(.78*j+.08,v-.63*d);paint('#f5c273');
+       }
+     }
+     end();
+   }
    path(-91,43);for(let x=-91;x<=91;x+=2)c.lineTo(x,top(x));
-   c.quadraticCurveTo(100,54,0,49);c.quadraticCurveTo(-96,51,-91,43);
-   paint(V(-11,49,'#e2a258','#b45a37','#823736','#391829'),edge,.88);end();
-   // Set each sclerite into the visible surface of a flattened ellipsoid.
+   c.quadraticCurveTo(92,51,0,49);c.quadraticCurveTo(-89,51,-91,43);
+   paint(V(-11,49,'#e2a258','#b45a37','#823736','#391829'),edge,.88);
+   save();c.clip();
+   stamp('undercoat',-96,23,192,32,()=>{
+     for(let k=-12;k<=12;k++){
+       const x=k*7.4;
+       path(x-5,33);c.quadraticCurveTo(x-4,44,x+4*sin(5*k),51);
+       c.quadraticCurveTo(x+5,45,x+5,32);
+       paint(H(x-5,x+5,'#2b1028','#813b2e','#a3513a','#31162c'),edge,.35);
+       q(x-2,37,x-2,45,x+4*sin(5*k),50,'#ffb76266',.48);
+     }
+     flecks(-96,23,192,32,580,.54,123);
+   });end();end();
+   // Nine transverse files of imbricated bundles. Lamellae along the
+   // flanks are narrower than the broad plates across the back. The two
+   // long spine rows protrude from between the upper and dorsal bundles.
    for(let row=0;row<7;row++){
      if(row===2)blades(1);
      const u=row/6,angle=u*1.45-.18;
-     const count=row<2?11:13;
-     for(let i=0;i<count;i++){
-       const a=(i+.18+.28*(row%2))/(count-.32),q=2*a-1;
-       const x=(76+9*u)*q, height=foot(x)-top(x);
-       const z=sin(angle)*38*sqrt(max(.04,1-q*q*.7));
-       const [X,Y]=screen(x,top(x)+height*(.16+.58*u),z);
-       const dir=mix(-2.77,-.95,(q+1)*.5)+u*(.27+.29*q)+.033*wave(x);
-       // Posterior plates point aft, flank plates overlap down the body.
-       const d=dir+PI, len=(1-.37*u)*(1-.22*q*q);
-       const [dx,dy]=screen(x-len*31*cos(d),top(x)+height*(.16+.58*u)+len*21*sin(d),z+4*u);
-       save(X,Y,atan2(dy-Y,dx-X),hypot(dx-X,dy-Y)/31,1.09-.14*abs(q));
-       scale(Math.floor(hash(i+row*13)*4),row>4);end();
+     for(let i=0;i<9;i++){
+       const q=(i-4)/4,idx=i+row*9;
+       for(let k=0;k<2;k++){
+         const variation=hash(idx*37+k);
+         const x=(74+6*u)*q+(k-.5)*(8.6+1.06*u)+(row%2)*2.8+1.9*(variation-.5);
+         const height=foot(x)-top(x);
+         const z=sin(angle)*38*sqrt(max(.04,1-q*q*.7));
+         const y=top(x)+height*(.11+.591*u)+1.7*(k-.5)+1.72*(hash(idx)-.5);
+         const [X,Y]=screen(x,y,z);
+         const d=1.55+.89*q+.10*u-.19*(k-.5)+.11*(variation-.5)+.023*wave(x);
+         const len=(1-.35*u)*(1-.28*q*q)*(.97+.08*variation);
+         const [dx,dy]=screen(x-len*28*cos(d),y+len*18*sin(d),z+5.6*u);
+         save(X,Y,atan2(dy-Y,dx-X),hypot(dx-X,dy-Y)/31,(1.08+.032*u-.075*abs(q))*(1-.08*k));
+         scale(Math.floor(hash(idx*.747+k*.93)*4),row>4);end();
+       }
      }
    }
  }
@@ -325,6 +384,15 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
      });end();
    }
    const rays=[];
+   // A few drifting particles enter the fan. Only near-side captures are
+   // shown travelling down a groove towards the cup, for legibility.
+   if(fine){
+     for(let j=0;j<28;j++){
+       const n=((j*.618+t*.10)%1),x=-95+190*n+4.3*current,y=-147+104*hash(j*16)+4*sin(beat+j*5);
+       const r=.42+.78*hash(j*8.4);
+       oval(x,y,r,r*.74,'#6885699d','#ffcf818a',.33);
+     }
+   }
    for(let i=0;i<5;i++){
      const az=(i+.26)*tau/5+swirl;
      rays.push({i,az,z:sin(az)});
@@ -343,6 +411,15 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
          for(let j=0;j<3;j++){
            const u=.21+j*.168;
            q(x*u,y-5*u-3.2*u*u,x*u+dir*.6,y-u*6-2*u*u,x*u+dir*2,y-u*6-1.6*u*u,ink,.4);
+         }
+       }
+       // Minute tube feet alongside the pinnules.
+       for(const d of [-1,1]){
+         const y=d<0?-2:1;
+         for(let j=0;j<6;j++){
+           const u=.24+.11*j,x=(10+n)*u*d,b=y-.61-4.2*u-4.89*u*u;
+           q(x,b,x+1.7*d,b-.76,x+2.66*d,b-2.32,'#ffe1adbd',.39);
+           oval(x+2.66*d,b-2.32,.32,.32,'#fff0ba');
          }
        }
        path(-2.48,3.72);c.lineTo(-2.32,-4.5);c.lineTo(2.5,-4.5);c.lineTo(2.57,3.9);c.closePath();
@@ -370,6 +447,7 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
        const spread=.86*side*open+.09*swirl*z;
        let x=forkX+d*1.7,y=forkY;
        const length=108+6*sin(a)-5*abs(side);
+       const groove=fine&&!far?[[ax,ay+1],[x,y]]:null;
        for(let j=0;j<21;j++){
          const u=j/21,tip=u**3;
          const sway=sin(beat-2.71*u+i*.25)*(.064+.041*effort);
@@ -379,6 +457,18 @@ window.paintSeafloor=function(ctx,id,t=0,variant,pose={}){
          const size=1.14-.32*u-.46*u**5;
          save((x+xx)/2,(y+yy)/2,r,size*(1+.14*z),k/6);
          feather(far,(j+i)%2);end();x=xx;y=yy;
+         if(groove)groove.push([x,y]);
+       }
+       if(groove){
+         c.beginPath();for(const p of groove)c.lineTo(...p);
+         paint(null,'#672732a1',1.34);paint(null,'#fdc581ae',.49);
+         const cycle=(t*.141+hash(4*i+d))%1;
+         const s=(1-cycle)*(groove.length-1),j=Math.floor(s),k=s-j;
+         if(j<groove.length-1){
+           const [a,b]=groove[j],[u,v]=groove[j+1],x=mix(a,u,k),y=mix(b,v,k);
+           oval(x,y,1.66,1.46,'#ffd08c','#713e32',.54);
+           oval(x-.43,y-.52,.72,.41,'#fffbd9');
+         }
        }
        oval(x,y,1.1,1.4,far?'#cf8061':'#ffd289','#613539',.44);
      }

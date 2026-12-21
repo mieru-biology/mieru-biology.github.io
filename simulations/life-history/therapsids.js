@@ -54,7 +54,7 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
     const tag=id+key;
     let sheet=parts.get(tag);
     if(!sheet){
-      const res=4;
+      const res=key==='head'||key==='jaw'?7:4;
       if(typeof OffscreenCanvas!=='undefined')sheet=new OffscreenCanvas(w*res,h*res);
       else if(typeof document!=='undefined')sheet=document.createElement('canvas');
       else sheet=new ctx.canvas.constructor(w*res,h*res);
@@ -79,7 +79,7 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
       'M-61 -47 Q-59 -62 -47 -68 C-35 -75 -25 -71 -16 -70 C2 -68 13 -76 26 -71 Q39 -68 44 -60 L42 -40 Q35 -28 22 -26 Q10 -21 -6 -25 C-27 -32 -32 -36 -47 -33 Q-61 -34 -61 -47Z':
       'M-83 -49 Q-80 -66 -62 -72 C-47 -79 -24 -78 -10 -76 Q13 -75 27 -68 Q43 -63 49 -49 L50 -31 Q44 -18 20 -15 C-8 -8 -42 -11 -60 -19 Q-85 -25 -83 -49Z';
     const belly=hunter?-24:-10;
-    paint(skin,down(hunter?-73:-78,belly,rim,lit,base,base,shade,pale,shade),dark,.65);
+    paint(skin,down(hunter?-73:-78,belly,rim,lit,base,base,shade,pale,shade),dark+'ad',.41);
     clip(skin);
     glow(-8,-48,57,25,lit+'88',-.14);
     glow(-42,-58,22,17,rim+'6e');
@@ -104,8 +104,8 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
     }
     for(let i=0;i<12;i++){
       push(-31+i*4,-45,-.2+.036*i);
-      glow(0,0,2.4,15,dark+'44');glow(1.6,-2,1.3,13,rim+'44');
-      crease('M0 5 Q-.3 9 -2 12',.32);pop()
+      glow(0,0,3,14,dark+'21');glow(1.6,-2,2.13,12,rim+'2d');
+      ink('M0 5 Q-.3 9 -2 12',dark+'70',.27);pop()
     }
     for(const dir of [-1,1]){
       for(let i=0;i<5;i++){
@@ -114,7 +114,31 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
       }
     }
     glow(-40,-32,21,14,dark+'75');glow(26,-27,19,15,dark+'a6');
-    pores(-85,-78,140,69,4300,.87);
+    // Broad light planes for the shoulders, ribs and deep abdomen. Wrinkles
+    // run into the leg pockets rather than forming an even series of stripes.
+    glow(-4,-42,41,15,lit+'50',.16);
+    glow(14,-38,12,22,shade+'73',.53);
+    glow(22,-55,14,19,rim+'57',.61);
+    glow(-40,-48,15,19,lit+'74',-.36);
+    for(let i=0;i<6;i++){
+      push(14+1.83*i,-41+.4*i,.26-.09*i);
+      ink('M-3 -8 Q3 2 -3 13',shade+'68',.57);ink('M-2 -7 Q4 2 -2 13',rim+'52',.45);
+      pop()
+    }
+    for(let i=0;i<8;i++){
+      push(-40+1.38*i,belly-6+i*.4,-.3+.067*i);
+      ink('M-6 -12 Q-5 -5 5 3',shade+'7a',.44);ink('M-5 -12 Q-4 -5 6 3',rim+'53',.59);
+      pop()
+    }
+    for(let i=0;i<95;i++){
+      const x=-61+101*rng(),y=-63+24*rng(),size=.38+1.17*rng();
+      if(sin(x*.33+.34*cos(y*.25))+.028*(y+44)<.1)continue;
+      push(x,y,.44*cos(y/5),size,size);
+      oval(0,0,1.5,1.08,dark+'51');
+      oval(.1,.04,.91,.75,lit+'8c');
+      oval(-.1,-.26,.56,.27,rim+'8a');pop()
+    }
+    pores(-85,-78,140,69,5800,.52);
     ink(skin,'#f4dcad94',1.13);pop()
   }
   function tail(){
@@ -148,22 +172,35 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
     p.bezierCurveTo(h,17,w*1.13,9,w,0);
     p.bezierCurveTo(w,-w*1.32,-w,-w*1.32,-w,0);
     const cols=far?[dark,shade,dark,'#191619']:[shade,base,lit,base,shade];
-    paint(p,grad(-w,0,w,0,...cols),dark+'70',.54);clip(p);
+    paint(p,grad(-w,0,w,0,...cols),dark+'44',.37);clip(p);
     if(!far){
       glow(w*.31,6,w*.65,13,rim+'84',.14);
       glow(-w*.26,11,w*.62,12,dark+'89',-.17);
-      for(let i=0;i<5;i++){
-        push(-.73*h,14+1.63*i,-.17,h/7,1);
-        crease('M-4 0 Q2 2 10 .2',.45);pop()
+      push(0,0,.03,w/10,1);
+      glow(-4,6,4,13,shade+'91',-.13);
+      glow(3,2,4,15,rim+'8c',-.15);
+      ink('M-6 -3 Q-1 3 -1.8 10 Q-2 13 2 19',dark+'53',.7);
+      ink('M-5 -4 Q-.6 1 -.74 10 Q-.83 13 2.7 18',rim+'6a',.69);
+      for(let i=0;i<4;i++){
+        push(-2.3+.4*i,15+1.69*i,-.55+.124*i,.55+.08*i,1);
+        crease('M-4 -.7 Q1 2 7 .34',.42);pop()
       }
-      pores(-w,-w,2*w,22+w+h,310,.65)
+      pop();
+      pores(-w,-w,2*w,22+w+h,550,.51)
     }
     pop()
   }
   function bone(A,B,w,h,far){
     const dx=B[0]-A[0],dy=B[1]-A[1];
     push(...A,atan2(-dx,dy),1,hypot(dx,dy)/22);
-    tissue('limb'+w+'-'+h+far,-18,-17,36,51,()=>muscle(w,h,far));pop()
+    tissue('limb'+w+'-'+h+far,-18,-17,36,51,()=>{
+      muscle(w,h,far);
+      // Blend the proximal muscle into the shoulder or thigh.
+      if(!far&&w>=10){
+        c.globalCompositeOperation='destination-in';c.fillStyle=down(-w,w*.65,'#0000','#000b','#000');
+        c.fillRect(-18,-17,36,51);c.globalCompositeOperation='source-over';
+      }
+    });pop()
   }
   function toes(far){
     paint('M-6 -1 Q-5 -10 2 -8 Q5 -7 7 -4 L11 -.5 L-4 0Z',down(-8,0,far?shade:lit,far?dark:base,dark));
@@ -172,7 +209,11 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
       push(.4*i,-2.52+.56*i,0,toe/12,1);
       ink('M-2 -2 Q4 -4 11 -1.5',dark,3.45);
       ink('M-2 -2.6 Q5 -4 11 -2.1',far?shade:base,2.56);
-      if(!far)ink('M2 -3.35 Q5 -4 9 -3.3',lit,1.1);
+      if(!far){
+        ink('M2 -3.35 Q5 -4 9 -3.3',lit,1.1);
+        crease('M4 -4.4 Q3.4 -4.1 3.1 -2.73 M7.7 -4.2 Q6.97 -4 6.72 -2.4',.3);
+        ink('M7.6 -3.37 Q8.12 -4 9.8 -3.19',rim+'ad',.47)
+      }
       paint(hunter?'M9 -3.6 Q13 -3.2 14 0 L9 -1.8Z':'M9 -3.9 Q15 -3.6 14 -.3 L9 -.9Z',down(-4,0,'#bb9f7b','#664f40',dark),dark,.26);
       pop()
     }
@@ -201,15 +242,17 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
     const w=hunter?(front?10:11):14,h=hunter?(front?7:6):8;
     push(D[0],D[1]+6,-.21*sin(tau*swing)*sin(PI*swing),.41+.59*C);
     tissue('foot'+far,-8,-12,27,14,()=>toes(far));pop();
-    oval(A[0],A[1],w*.85,w*.73,far?shade:base);
+    if(far)oval(A[0],A[1],w*.85,w*.73,shade);
     oval(B[0],B[1],h*.92,h*.98,far?dark:shade);
     bone(B,D,h,4,far);bone(A,B,w,h,far);
     if(!far){
-      glow(A[0],A[1]-2,w*1.32,w*1.18,lit+'cb');
+      glow(A[0],A[1]-2,w*1.46,w*1.51,lit+'b3');
+      glow(A[0]+w*.27,A[1]-4,w*.57,w*1.22,rim+'97',front?.29:-.53);
       glow(B[0],B[1],h*1.41,h*1.25,base+'ea');
       push(A[0],A[1],front?.51:-.45);
-      crease('M-5 -5 Q1 -2 1 3',.41);
-      crease('M-6 -4 Q-1 -1 -1 1',.32);
+      ink('M-7 -8 Q-.4 -5 1 6',shade+'9c',.48);
+      ink('M-6 -8 Q.9 -5 1.7 6',rim+'7f',.42);
+      ink('M-8 -6 Q-4 -4 -2 2',shade+'75',.42);
       for(let j=0;j<17;j++)oval(w*.62*cos(7.3*j),w*.67*sin(3.57*j),.64,.38,j%2?lit+'ad':shade+'99',j*.5);
       pop()
     }
@@ -241,14 +284,32 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
       crease('M20 5 Q26 0 22 -5');crease('M30 6 Q34 0 30 -7');
       ink('M-5 -19 Q1 -21 10 -18 M28 -15 Q33 -15 38 -10',rim+'c0',1.7)
     }
-    pores(-11,-22,64,34,1070,.64);pop();
+    // Relief over the zygomatic arch, the temporal muscles and the muzzle.
+    glow(11,-3.9,13,2.55,rim+'93',-.31);
+    glow(2,-13,7,8,lit+'ab',.47);
+    ink('M-4 -17 Q1 -22 10 -16 M9 -15 Q11 -12 10 -8',rim+'9d',.57);
+    ink('M7 -4 Q10 -5 13 -10 M10 -2 Q15 -2 19 -6',shade+'bd',.49);
+    if(hunter){
+      glow(33.7,-4.3,4.32,8.1,rim+'ac',.06);
+      ink('M29 1 Q28 -6 32 -11 M37 -9 Q35 -4 38 0',shade+'9c',.52);
+      ink('M29.5 0 Q29 -5 32 -10 M36 -9 Q34 -4 37 -.2',rim+'be',.37);
+      ink('M38 -4 Q43 -3 50 -5 M40 -5 Q43 -4 44 -5',dark+'64',.43)
+    }else{
+      glow(25,-.3,4,7,lit+'92',-.32);
+      ink('M22 1 Q28 -3 25 -10 M28 -11 Q32 -6 32 -.44',rim+'ae',.73)
+    }
+    for(let i=0;i<9;i++){
+      push(13.2+i*1.04,-12+.32*sin(i),.22*i-.78);
+      ink('M-.08 -2.8 Q-1 -4.2 -.78 -5.2',shade+'95',.28);pop()
+    }
+    pores(-11,-22,64,34,1770,.46);pop();
     if(!hunter){
       // Keratinous beak. The toothless margin hooks over the lower jaw.
       const beak='M31 -6 Q35 -10 38 -10 Q46 -4 44 10 Q43 14 41 13 Q38 6 30 5 Q33 -1 31 -6Z';
       paint(beak,grad(30,2,45,0,'#513929','#bb9063','#d8b47e','#74503c',dark),dark,.44);
       clip(beak);
-      for(let i=0;i<9;i++){
-        push(30+i*1.52,-8);crease('M-1 -1 Q4 9 1 20',.32);pop()
+      for(let i=0;i<21;i++){
+        push(29+i*.74,-10+.62*cos(i));ink('M-1 -1 Q4 9 1 20',i%2?'#5a321e8b':'#fbe5b789',.2+.13*sin(i));pop()
       }
       pop()
     }
@@ -258,7 +319,15 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
       'M-3 -2 Q-1 -4 3 -1 Q4.2 8 -2.9 16 Q-1 8 -3 -2Z':
       'M-3 -2 Q0 -3 3 -2 Q3 7 -4 15 Q-1 7 -3 -2Z';
     paint(fang,grad(-3,1,3,2,...(far?['#866747','#d4b784','#836145']:['#806347','#ead4a3','#fff4cd','#ae875f'])),'#4a3426',.35);
-    ink('M.95 0 Q1 6 -1.53 10.35','#7b573966',.31)
+    clip(fang);
+    ink('M.95 0 Q1 6 -1.53 10.35','#7b573966',.31);
+    ink('M-1.25 -1 Q.12 8 -2.87 14.3','#fff8da99',.48);
+    ink('M-1.95 -1 Q-.63 6 -2.58 14.28','#8e673b8a',.29);
+    if(hunter)ink('M-2.71 -1 Q-1.1 7 -2.93 15.9','#684431a3',.23);
+    else for(let j=0;j<7;j++){
+      push(-j*.25,3+j*1.63,.15);ink('M-3 0 Q0 .71 3 -1','#83553272',.21);pop()
+    }
+    glow(.31,.12,5,5,shade+'ac');pop()
   }
   function lowerJaw(){
     const jaw=hunter?
@@ -274,6 +343,14 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
     if(hunter){
       paint('M7 2 Q27 -1 48 2 L48 4 Q23 7 7 4Z','#732e28');
       ink('M15 3 Q28 .72 40 2.17','#d68c7e',1.4);
+      paint('M9 2 Q25 -.1 32 2 Q28 3 11 3Z','#a95853');
+      ink('M12 2.65 Q22 1.6 28 2','#d4857a',.48);
+      for(let j=0;j<4;j++){
+        push(20.2+2.73*j,3);
+        paint('M-1 .41 Q-.59 -1 -.67 -2.04 Q.54 -1.08 1 .25Z',pale,shade,.21);pop()
+      }
+      push(36,3.43);
+      paint('M-1.41 .24 Q-1.76 -3.75 -1.02 -5.11 Q.72 -3.54 1.43 0Z',grad(-1,0,1,0,'#b39771',pale,'#ffe7c5'),shade,.24);pop()
       for(let i=0;i<4;i++){
         push(40+2*i,2.84);
         paint('M-1 0 Q-.12 -2.5 1 -3.2 L.74 0Z',pale,shade,.22);pop()
@@ -291,6 +368,10 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
     push(0,0,0,1,lid);
     oval(0,0,3.61,2.56,dark,-.13);
     oval(.3,.16,2.19,2.08,down(-2,2,'#47271e','#a85d2f','#e6ad54'));
+    for(let k=0;k<23;k++){
+      const r=k*tau/23;
+      oval(.33+1.7*cos(r),.06+1.72*sin(r),.29,.087,k%2?'#f1ba5bab':'#5f291b95',r)
+    }
     oval(.52,0,1.25,1.67,'#181113');
     oval(.84,-.88,.54,.42,'#fffae2');
     oval(-.42,-.37,.21,.15,'#ffdac5');pop()
@@ -340,8 +421,8 @@ window.paintTherapsid=function(ctx,id,t=0,variant,pose={}){
       paint(cheek,grad(4,0,17,0,shade,'#7c3c33','#4c2020'));
       for(let j=0;j<10;j++){
         const incisor=j>=5;
-        push((incisor?41:19)+j%5*(incisor?2.04:2.2),incisor?.02:1.93);
-        paint(incisor?'M-1 -.8 L1 -1 Q1.3 2 -.5 3.7Z':'M-1 -.7 L.9 -1 L-.17 2.45Z',pale,dark,.24);
+        push((incisor?41:19)+j%5*(incisor?2.04:2.2),incisor?.02:2.04,-.065+.05*sin(j),.92,incisor?.95+.11*sin(j*1.57):.67+.11*j);
+        paint(incisor?'M-1 -.8 L1 -1 Q1.3 2 -.5 3.7Z':'M-1 -.7 L.9 -1 L-.17 2.45Z',grad(-1,0,1,0,'#a28056',pale,'#fff0c9'),dark,.21);
         pop()
       }
     }

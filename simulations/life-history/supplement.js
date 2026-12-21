@@ -209,8 +209,9 @@
     }
     function cooksonia(){
       // Cooksonia pertoni: smooth dichotomous axes expanding into terminal
-      // sporangia with a flat upper surface. Three separately moving tufts.
-      const scale=c.getTransform(),fine=scale.a*scale.a+scale.b*scale.b>1.1;
+      // sporangia with a flat upper surface. Cache the high-resolution
+      // cuticle only when a visitor actually inspects a branch.
+      const scale=c.getTransform(),px=hypot(scale.a,scale.b),fine=px>1.05,close=px>4;
       const light='#ffefb5';
       function capsule(x,y,a,r,s){
         place(x,y,a,()=>{
@@ -223,9 +224,25 @@
             c.bezierCurveTo(i*1.38,-8,i*.33,-6,i*.31,-1.7);
             stroke(i%2?'#58271940':'#fffba340',.36);
           }
+          if(fine){
+            c.save();c.clip(curve(bell));
+            for(let k=0;k<74;k++){
+              const f=noise(131*k+s),u=noise(k*17+s)-.5;
+              const x=u*(4.2+12.1*f*f),y=-1-11.4*f;
+              dot(x,y,.08+.065*noise(k+s),.13+.23*f,k%3?'#5c341825':'#fff1c24a',Math.atan2(2*u*f,1));
+            }
+            c.restore();
+            path('M-7.8 -11.6 Q-.3 -8 7.9 -11.4',null,'#49260e80',.45);
+          }
           dot(0,-12.25,8.24,2.43,'#623c21');
           dot(0,-12.65,8.14,2.4,grad(-8,-13,7,-13,'#96672c','#ffec92','#efa741','#965321'));
-          dot(.12,-12.8,7.08,1.8,rad(-2.6,-13,10,'#e4ab55','#995321','#613a20'));
+          dot(.12,-12.8,7.08,1.8,rad(-2.6,-13,10,amber?'#e4ab55':'#d6bc59','#995321','#613a20'));
+          if(fine){
+            c.beginPath();c.ellipse(.12,-12.76,7,1.84,0,.11,PI-.17);
+            stroke('#ffe3a6ba',.26);
+            c.beginPath();c.ellipse(.12,-12.82,7,1.75,0,PI+.1,tau-.21);
+            stroke('#411b0c9c',.29);
+          }
           if(fine)for(let k=0;k<35;k++){
             const u=2*noise(k+s)-1;
             dot(6.55*u,-12.8+1.41*sqrt(1-u*u)*sin(23*k),.18,.12,k%3?'#4d210e85':'#fff3b3cd');
@@ -251,10 +268,16 @@
           c.save();c.clip();
           line(-.94,'#273c21a8');line(-.71,'#fff9ada1');line(-.5,'#ffe78f6b');
           line(.41,'#3a511c82');line(.62,'#253b1ba6');line(.82,'#33372191');line(.98,'#34311aba');
-          if(fine)for(let i=0;i<36;i++){
+          if(fine)for(let i=0;i<11;i++){
+            const f=(i-5)*.17,l=noise(s*12+i);
+            start(r*f,0);
+            c.quadraticCurveTo(q+(r+end)*f*.5+.19*l,-d*.55,end*f,-d);
+            stroke((i%2?'#4d551c':'#fff7a6')+(l>.53?'44':'24'),.11+.09*l);
+          }
+          if(fine)for(let i=0;i<58;i++){
             const f=noise(5*i+s),z=r*(1-f)+end*f;
             const X=q*2*f*(1-f)+z*(2*noise(12*i+s)-1);
-            dot(X,-d*f*(1.1-.1*f),.17,.41,i%2?'#2f391548':'#fff9bb50');
+            dot(X,-d*f*(1.1-.1*f),.07+.09*noise(s+i),.36,i%2?'#2f391548':'#fff9bb50',atan2(2*q*(1-2*f),d));
           }
           c.restore();
         });
@@ -277,7 +300,7 @@
         place(x*cos(turn)+zDepth*sin(turn),y,gust+.013*sin(.96*t+j*.49)+.008*sin(2.2*t+j),()=>{
           c.scale(cos(turn+.074*sin(j)),1+.035*zDepth/15);
           // Reuse the shaded axes. The base of each plant stays fixed as it sways.
-          const key=j+(fine?6:0),d=fine?3:1;
+          const key=j+(close?12:fine?6:0),d=close?7:fine?3:1;
           const left=Math.min(u,o,h,f,x)-12,top=Math.min(v,p,k,g)-23;
           const w=Math.max(u,o,h,f,x)+12-left,ht=6-top;
           let tuft=tufts.get(key);
@@ -291,6 +314,12 @@
             shaft(l,m,o,p,4.6*z,3.75*z,2.3,s+4,true);
             shaft(r,n,h,k,4.6*z,4*z,1.7,s+5,true);
             shaft(r,n,f,g,4.6*z,3.89*z,3,s+6,true);
+            for(const [X,Y,W] of [[a,b,3*z],[l,m,2.36*z],[r,n,2.36*z]]){
+              place(X,Y,0,()=>{
+                path('M-1.03 .4 Q-1.4 -.8 -1.53 -1.52 Q0 -.13 1.27 -1.51 L.83 .8 L.38 2.35 L-.74 2.4Z',grad(0,-1.3,0,2.4,'#34461f91','#8c923fa3','#82923600'));
+                path('M-.68 1.37 Q-.38 -.05 -.99 -1.15',null,'#f7eb9260',.17);
+              },W);
+            }
             c=dest;tufts.set(key,tuft);
           }
           c.drawImage(tuft,left-x,top-y,w,ht);

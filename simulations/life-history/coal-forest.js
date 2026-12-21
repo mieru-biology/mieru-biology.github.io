@@ -33,7 +33,7 @@ window.paintCoalForest=function(c,id,t=0,variant,pose={}){
     const k=id+key;
     let image=plates.get(k);
     if(!image){
-      const scale=3;
+      const scale=key==='stem'||key.startsWith('limb')?5:3;
       image=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w*scale,h*scale):
         typeof document!=='undefined'?document.createElement('canvas'):new c.canvas.constructor(w*scale,h*scale);
       image.width=w*scale;image.height=h*scale;
@@ -49,6 +49,14 @@ window.paintCoalForest=function(c,id,t=0,variant,pose={}){
       draw('M3 -30 Q12 -18 22 -14 C33 -10 43 -12 55 -6 Q67 -5 73 -1 Q60 -4 49 -3 Q41 -2 34 1 Q22 -3 6 -1Z',
            grad(0,-16,0,0,'#847246',mid,'#4d472e',ink),ink,.66);
       draw('M19 -12 Q30 -8 43 -9 L56 -6 M32 -4 Q44 -8 51 -5',null,rim+'92',.81);
+      // Subtle round scars follow the tapering, forking underground axes.
+      for(let j=0;j<17;j++){
+        const x=20+j*2.23,y=-8.4+j*.23+.96*sin(j*3.37+d);
+        const r=(1.1-j*.036)*(.88+.15*sin(j*2.65+d));
+        dot(x,y+.3,r,r*.76,rim+'92');
+        dot(x,y,r,r*.76,ink+'ca');
+        dot(x+.08,y+.08,r*.56,r*.45,mid)
+      }
       pop()
     }
     const outline=new Path2D();
@@ -63,29 +71,54 @@ window.paintCoalForest=function(c,id,t=0,variant,pose={}){
     const n=seal?8:7;
     const cushion=new Path2D('M0 -6.9 Q1 -3.6 3.3 -.8 Q2.2 1.4 0 6.9 Q-.7 3.3 -3.3 -.8 Q-1.2 -2.6 0 -6.9Z');
     const scar=new Path2D(seal?'M-2 -1 L-.86 -2 L.96 -2 L2 -.93 L1.42 1 L0 1.75 L-1.48 1Z':'M-2.16 -1 L0 -2.58 L2.16 -1 L0 .43Z');
-    const baseRelief=grad(-3,-1,3,.8,'#313922','#b4b674','#839263','#395333');
+    const baseRelief=grad(-3,-1,3,.8,'#344128','#a6b66b','#bbbf7b','#699054','#243e29');
+    const sealRelief=grad(-1.2,-2,1,1.7,'#502d15','#915932','#c6914b','#cb995b');
+    const diamond=grad(0,-2.5,.21,.45,'#46512d','#a7944e','#d0bb6d','#daba6a');
     const rib=grad(-3,0,3,0,'#4d3921','#dbb161','#a27b40','#493721');
     for(let i=0;i<n;i++){
       const u=((i+.5)/n-.5)*PI;
-      save(15.6*sin(u),0);
+      save(15.25*sin(u),0,0);
       c.scale(cos(u)*.98,1);
       if(seal){
         c.fillStyle=rib;c.fillRect(-3,-trunk-4,6,trunk+12);
-        c.fillStyle=rim+'ab';c.fillRect(-2,-trunk,.42,trunk)
+        c.fillStyle=rim+'ab';c.fillRect(-2,-trunk,.42,trunk);
+        for(let z=0;z<9;z++){
+          const x=5.9*fraction(i*18+z)-3;
+          c.fillStyle=z%2?'#36200b45':'#fbda8249';
+          c.fillRect(x,-trunk,.1+.11*fraction(z*19+i*.4),trunk)
+        }
       }
       // Staggered elongated cushions contrast with the aligned, grooved ribs.
       for(let j=0;j<24;j++){
         const y=-6-j*(seal?9.35:11.67)-(seal?.45*i:(i%2)*5.84);
         if(y < -trunk-10)break;
-        save(0,y);
+        const jitter=fraction(i*74.2+j*26.663);
+        save(.27*(jitter-.5),y+.39*(jitter-.5),.036*(jitter-.5));
+        c.scale(.975+.042*jitter,.96+.082*fraction(3*j+.62*i));
         if(!seal){
           draw(cushion,baseRelief,'#1f3728',.61);
-          draw('M-2.75 -1 L0 -5.77 M-.5 1 L0 5',null,rim+'db',.56);
-          dot(-.56,.77,.28,.46,ink);dot(.56,.77,.28,.46,ink)
+          draw('M-2.75 -1 Q-.85 -3 -.06 -6 M-.28 .7 Q-.51 2.9 -.05 5.6',null,rim+'db',.43);
+          draw('M0 -6.3 Q.6 -4 2.96 -.81 L2.32 -.92Z M.31 .6 Q.76 2.6 .05 6.26 L1.3 2.98Z','#2a321993');
+          draw('M-1.02 2.79L.44 2.92 M-.62 3.72L.44 3.85 M-1.35 1.89L.75 2.04',null,'#293a2482',.24);
+          for(const d of [-1,1]){
+            dot(d*1.08,.8,.37,.6,rim+'b0');
+            dot(d*1.08,.58,.35,.58,ink);
+          }
+          dot(0,-3.21,.41,.38,'#192718');
+          dot(.06,-3.15,.22,.16,'#887940')
+        }else{
+          draw('M-2 -1.76 Q0 -3.6 1.88 -1.73 M-1.78 1.54 Q-.08 3.28 1.66 1.48',null,ink+'ac',.32);
+          draw('M-1.82 2.06 Q0 3.81 1.84 2.17',null,rim+'9d',.31);
+          draw('M-1.66 2.78 L-1.61 6 M1.78 2.5 L1.76 5.7',null,'#5c341869',.23)
         }
-        draw(scar,seal?'#c09351':'#c2b671',ink,.51);
-        draw(seal?'M-1.48 1 L0 1.75 L1.42 1':'M-2 -1 L0 .43 L2 -1',null,rim,.52);
-        for(let z=-1;z<2;z++)dot(z*.91,seal?-.13:-1.04,.26,.31,ink);
+        draw(scar,seal?sealRelief:diamond,ink,.39);
+        draw(seal?'M-1.48 1 L0 1.75 L1.42 1':'M-2 -1 L0 .43 L2 -1',null,rim,.47);
+        // Central vascular trace and two lateral parichnos marks.
+        for(let z=-1;z<2;z++){
+          const h=seal?-.09:-1.04;
+          dot(z*1.08,h+.18,z?.32:.36,z?.43:.28,rim);
+          dot(z*1.08,h,z?.31:.36,z?.42:.26,ink)
+        }
         pop()
       }
       pop()
@@ -140,14 +173,18 @@ window.paintCoalForest=function(c,id,t=0,variant,pose={}){
         draw('M-4 -4 L0 -1 L3 -3',null,rim+'ab',.78);pop()
       }
     }
-    if(far)draw(wood,'#0f281c55');
+    for(let i=0;i<49;i++){
+      const u=fraction(i+level*11+side),x=3*bend*u*(1-u)+14*fraction(i+3.86*side)-7;
+      dot(x,-60*u,.16+fraction(i+.4)*.2,.29+.37*fraction(i+.93),i%2?'#ffe2a54f':'#30190b5e')
+    }
+    if(far)draw(wood,'#0f281c77');
     draw(wood,grad(0,0,0,-60,'#19251591','#25181600','#55692844','#25291655'));
     pop()
   }
   // Each narrow leaf has a single folded blade with a waxy highlight along
   // its central vein. Older basal leaves arch over the newer shoots beneath.
   function leaves(front,type){
-    const count=seal?58:32;
+    const count=seal?69:36;
     const colors=seal?['#253418','#586b23','#96ae3c','#d1dc73']:['#102d20','#285b34','#6b9d3a','#c2db6e'];
     const random=i=>fraction(i+type*6.1+(front?31:0));
     for(let i=0;i<count;i++){
@@ -161,20 +198,24 @@ window.paintCoalForest=function(c,id,t=0,variant,pose={}){
       p.moveTo(0,origin);
       p.bezierCurveTo(x*.21-width,origin-bend,x*.86-width,y-u*rise,x,y);
       p.bezierCurveTo(x*.84+width,y-u*rise,x*.21+width,origin-bend,0,origin);
-      const shade=front?2:1,tip=front?3:2;
+      const shade=front?(i%7?2:1):1,tip=front?3:2;
       const gloss=grad(0,origin,x||1,y,colors[0],colors[1],colors[shade],i%3?colors[tip]:colors[shade],colors[shade]);
       draw(p,gloss,colors[0]+'c0',seal?.4:.26);
       c.beginPath();c.moveTo(0,origin);
       c.bezierCurveTo(x*.21-width*.4,origin-bend,x*.86-width*.3,y-u*rise,x,y);
-      c.strokeStyle=front?'#ffffb680':'#e3ffc138';c.lineWidth=seal?.49:.27;c.stroke()
+      c.strokeStyle=front?(i%4?'#ffffb673':'#fffb9fd9'):'#e3ffc138';c.lineWidth=seal?.49:.27;c.stroke();
+      c.beginPath();c.moveTo(0,origin);
+      c.bezierCurveTo(x*.21+width*.35,origin-bend,x*.86+width*.25,y-u*rise,x,y);
+      c.strokeStyle='#192e2370';c.lineWidth=seal?.33:.19;c.stroke()
     }
   }
   function spray(tip){
     const {x,y,z,i,angle}=tip;
-    const scale=(1+.002*z)*(tip.secondary?.84:1);
+    const scale=(1+.002*z)*(tip.secondary?.81:1);
     save(x,y,angle);
     const b=seal?4:2.5;
     if(!tip.secondary)dot(0,0,b,b*.93,grad(-b,-b,b,0,ink,mid,ink));
+    if(z<0)c.globalAlpha*=.89;
     for(let j=0;j<2;j++){
       const wave=gust*.056+.031*sin(1.93*t+i*.85+j*.72+seed);
       save(0,0,wave);
@@ -217,6 +258,28 @@ window.paintCoalForest=function(c,id,t=0,variant,pose={}){
   for(const {level,root,end,side,far} of stems)branch(level,root.x,root.y,end.x,end.y,far,side);
   save();c.transform(1,0,-1.46*gust/trunk,1,0,0);
   plate('stem',-76,-trunk-8,152,trunk+15,stem);pop();
+  // The paired forks grow out of the trunk, with continuous bark and
+  // imbricated leaf bases over the junction.
+  save(1.46*gust,-trunk);
+  plate('fork',-17,-13,34,28,()=>{
+    const flanks=grad(-14,0,14,0,ink,mid,rim,mid,ink);
+    const fork=draw(seal?'M-12.8 2 Q-12.6 -4 -11 -10 Q-.3 -6 11 -10 Q12.3 -5 12.8 3 Q1 5 -12.8 2Z':'M-12.8 3 Q-12.7 -3 -15 -9 Q-7 -11 0 -8 Q5 -11 14 -9 Q12 -4 12.8 4 Q5 3 0 7 Q-7 3 -12.8 3Z',flanks);
+    save();c.clip(fork);
+    for(let i=-3;i<=3;i++){
+      save(i*4,.5,-i*.084);
+      if(seal)draw('M-1.7 8 Q-2 -.1 -1.43 -11',null,ink+'97',.65);
+      for(let j=0;j<3;j++){
+        save(0,4-j*6+(i%2)*2);
+        draw(seal?'M-1 -1L0 -1.4L1 -1L1 .6L0 1.28L-1 .6Z':'M0 -4L1.9 -.47L0 3.7L-1.9 -.47Z',mid,ink+'bb',.46);
+        dot(0,-.53,.82,.41,ink);dot(0,.37,.75,.24,rim);
+        pop()
+      }
+      pop()
+    }
+    draw(fork,grad(0,6,0,-10,'#201e1200','#211d0d19','#15281988'));
+    pop()
+  });
+  pop();
   for(const tip of tops)spray(tip);
   pop()
 };
