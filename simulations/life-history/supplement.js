@@ -11,14 +11,14 @@
   function noise(i){const x=sin(i*16.768+7.82)*7933;return x-Math.floor(x)}
   // Shared local pivots for the portrait camera and the two skeletons.
   function cervidPose(t,{yaw=0,seed=0,effort=0,action=0}){
-    const phase=t*tau*.84+tau*noise(seed),bob=sin(phase*2)*(1.18+.51*effort);
+    const phase=t*tau*.84+tau*noise(seed),bob=sin(phase*2)*(1.18+.51*effort)*(1-action)+.4*action*sin(t*2.3);
     const alert=action*(.74+.26*sin(2.3*t+seed));
     return {phase,bob,alert,neck:.028*sin(phase+.6)+.028*sin(t*.81+seed)-.13*alert,
       head:.055*sin(t*1.8+seed)+.03*sin(phase)-.1*alert,look:.69*yaw+.36*action*sin(2.3*t+seed)};
   }
   function flightPose(t,{yaw=0,seed=0,effort=0,action=0}){
     const k=t*5.15*tau+seed;
-    const glide=(.5-.5*cos(t*2.15+seed))**2*(1-.67*effort);
+    const glide=Math.min(1,(.63-.63*cos(t*2.15+seed))**2)*(1-.57*effort);
     const bank=.66*sin(.69*yaw)+.49*action+.09*sin(2.4*t+seed);
     const beat=(1-.91*glide)*(1-.33*action);
     return {k,glide,bank,beat,tail:.049*beat*sin(k*.5)-.15*bank};
@@ -87,14 +87,22 @@
         const x=(hind?-64:21)+(far?3:0)-z*S/C,y=(hind?-96:-93)+bob+.086*z*C;
         const q=(phase/tau+(far?.5:0)+(hind?.25:0))%1,stance=.62-.11*effort;
         const k=Math.max(0,(q-stance)/(1-stance));
-        const swing=sin(k*PI)**2;
-        const dx=50*(stance*.5-q+k*k*(3-2*k));
-        const foot=x+dx+(hind?-7:1),lift=-(12+5*effort)*swing-(far?2.2:0);
-        const ankle=foot-1.9-4*swing;
+        // Compensate for the foreshortened body in stance. During the
+        // alert pause each hoof settles on its own side of the ground plane.
+        const walk=1-action,swing=sin(k*PI)**2*walk;
+        const stride=50*(stance*.5-q+k*k*(3-2*k))/C;
+        const rest=(far?1:-1)*(hind?-8:6)+z*.84*S/C;
+        const dx=walk*stride+action*rest;
+        const floor=far?-2.2:0,foot=x+dx+(hind?-7:1);
+        const pitch=swing*(.44*cos(PI*k)+.08);
+        const lift=floor-(12+5*effort)*swing;
+        const ankle=foot-1.9-(hind?4:6.4)*swing;
         const joint=x+.54*dx+(hind?-12:1)+(hind?-5:7)*swing, jy=(hind?-40:-37)+.42*lift;
         const knee=x+.24*dx+(hind?11:-5)+(hind?3:6)*swing, ky=-65+lift*.48;
-        const upper=far?'#5d3520':grad(-14,0,37,0,'#ac582d','#ce7642','#c36b39','#b16a3f','#a35835');
-        const lower=far?'#4a2d21':grad(0,0,32,0,'#874927','#af6944','#ddb68d','#684334');
+        const upper=far?grad(x-10,y,x+8,y,'#40261a','#6a412c','#8c5732'):
+          grad(x-14,y,x+12,y,'#743920','#bf6530','#db8d54','#aa552b','#8a462d');
+        const lower=far?grad(joint,jy,ankle,lift,'#6b3f29','#855c40','#392820'):
+          grad(joint,jy,ankle,lift,'#794327','#aa6541','#e9cda2','#976642');
         link(x,y,knee,ky,hind?16:10,hind?9:7,upper);
         link(knee,ky,joint,jy,hind?8.5:6,4.15,far?'#643d29':grad(0,0,30,0,'#a35835','#c18957','#7c4129'));
         link(joint,jy,ankle,lift-9,3.65,2.62,lower);
@@ -118,13 +126,26 @@
           dot(joint-1,jy,2.6,3.3,'#743727');
           link(joint+1.8,jy+1.6,ankle+1.2,lift-11,.59,.56,'#f7d1a670');
         }
-        if(!far && lift>-1.7)dot(foot+1,0,7,.74,'#2f160b55');
-        place(ankle,lift-9,-swing*.68+.09*sin(k*tau),()=>{
+        const pressure=(1-swing)**2;
+        if(pressure>.01){
+          c.save();c.globalAlpha*=pressure;
+          dot(foot+1,floor,8.4,.97,rad(foot+1,floor,8.4,'#2b160dc7','#43251500'));
+          c.restore();
+        }
+        place(ankle,lift-9,pitch,()=>{
           path('M-3 -3 Q-4 1 -3 3 L-1 6 4 6 2 1 2 -3',far?'#3c271c':'#6b3822');
           path('M-1 4 L4 3 8 8 Q6 9 1 9 L-1 8Z','#211d1a');
           path('M1 5 L3 4 6 7','#9c8470');dot(-3,2.4,1.1,1.6,dark,-.5);
           path('M-.5 5 Q4 3 5 5 L7.5 8.8 L3 8.9Z',far?'#3b291e':'#56473c',dark,.36);
           path('M4 5.3 L6.1 8 M-2.4 1 L-.8 3.8',null,'#ffda9c82',.54);
+          if(!far){
+            path('M-2 -2 Q-4 2 0 4 Q2 2 3 2 L1 -4Z',grad(-3,0,2,0,'#6e4930','#d4bc91','#9e6b45'));
+            path('M.5 4.5 Q3 3.7 5 5 L7.5 8.2 Q3 9 1 8Z',grad(.5,4,6,9,'#251918','#a58e71','#625145','#2a211f'));
+            path('M.9 4.7 Q3 4.1 5 5.4 M2 7.9 L6.6 7.9',null,'#f8edcd8a',.33);
+            if(fine)for(let i=0;i<4;i++){
+              start(1.32+i*.91,4.74+i*.23);c.lineTo(2.8+i*.95,7.42);stroke('#311d1a70',.22);
+            }
+          }
         });
       }
       // Hard, late summer antlers. Each beam bears a brow tine and two
@@ -135,7 +156,19 @@
         path('M-16 -24 Q-26 -23 -32 -35 Q-34 -36 -33 -32 Q-30 -23 -17 -19',col,'#493329',.62);
         path(shaft,col,dark,.53);
         path('M3 0 C3 -11 -17 -16 -18 -29 M-3 -14 Q-5 -27 -1 -31 M4 -5 Q10 -8 13 -18 M-17 -21 Q-27 -23 -31 -32',null,far?'#c59e6c':'#ffdda4',.74);
+        // The branches rotate with the head, exposing different ridges.
+        const shine=Math.max(.14,.56+(far?-.42:.42)*sin(look*2.18));
+        c.save();c.globalAlpha*=shine;
+        path('M-18 -29 Q-20 -36 -16.9 -43.7 M-2.9 -21 Q-3 -27 -.8 -32 M8.5 -7 Q13 -13 13.5 -20 M-21 -22 Q-30 -26 -32 -34',null,'#fff2bf',.94);
+        c.restore();
         if(fine){
+          c.save();c.clip(curve(shaft));
+          for(let i=0;i<78;i++){
+            const u=noise(i+.43),x=17*noise(i+.52)-5-18*u,y=-40*u;
+            start(x,y);c.lineTo(x+1.4*sin(4*u),y+2.94);
+            stroke(i%2?'#fff3b6a6':'#4c261971',.21);
+          }
+          c.restore();
           for(let k=0;k<5;k++){
             const off=k*.81-1.68;
             start(3.8+off,0);c.bezierCurveTo(3+off,-9,-18+off,-17,-17.7+off*.62,-32+k);
@@ -207,7 +240,8 @@
           start(x,y);c.quadraticCurveTo(x-1,y+2,x-3,y+4);stroke(i%3?'#ffc58150':'#3f211358',.63);
         }
         place(37,-44,head,()=>{
-          const side=sin(look),width=Math.max(.63,cos(look)),flick=sin(8*t+seed)*.08;
+          const side=sin(look),width=Math.max(.63,cos(look));
+          const flick=.12*sin(10*t+seed)*(.5+.5*cos(2.8*t+seed))**5;
           c.scale(width/C,1);
           // The two ears swivel independently from the skull and antler bases.
           place(4+10*side,-7,.43+.12*side,()=>antler(true),hornScale*.93/width**.5,hornScale*.93);
@@ -249,39 +283,98 @@
     }
     function swallow() {
       const {k,glide,bank,beat,tail}=flightPose(t,pose);
+      // Keep the wings banked clear of the streamers in their close-up.
+      const studyingTail=pose.detail===2;
       c.scale(C,1);
       function wing(back){
-        const side=back?1:-1;
-        const u=sin(k+(back?.12:0))*beat;
-        const spread=sqrt(Math.max(.03,1-.86*u*u));
-        const z=side*(30*spread*S/C), roll=side*(bank*.55+.27)*spread;
-        const elbowX=(back?45:16)+z*.38, elbowY=-12-19*(u+roll);
-        const wristX=(back?35:0)+z*.71,wristY=-15-39*(u+roll);
-        // The distal feathers trail the wrist, flattening into a shallow V in glide.
-        const tipX=(back?5-42*(1-u*u):-55-17*(1-u*u))+z;
-        const elevation=u+roll;
-        const tipY=-4-78*elevation/sqrt(1+.37*elevation*elevation)+7*cos(k)*beat;
-        const color=back?'#44576b':grad(0,-86,0,74,'#0f253d','#294c69','#1a304b','#a5a6a3','#324151');
-        start(10,0);c.quadraticCurveTo(elbowX,elbowY,wristX,wristY);
-        c.lineTo(tipX,tipY);c.quadraticCurveTo(wristX-26,wristY*.43,-9,2);c.closePath();form(color);
-        for(let i=0;i<9;i++){
-          const f=i/9, x=tipX+(wristX-tipX-16)*f,y=tipY+(wristY*.49-tipY)*f;
-          const ox=wristX+1-16*f,oy=wristY*(1-.6*f);
-          start(ox+6,oy);
-          c.quadraticCurveTo(ox-6,oy*.6+y*.4,x,y);
-          c.quadraticCurveTo(ox-14,oy*.6+y*.4,ox-6,oy+3);form(color);stroke(back?'#9bb3be50':'#b1ccda70',.64);
-          start(ox,oy);c.quadraticCurveTo(ox-10,oy*.6+y*.4,x,y);stroke('#c9eff047',.67);
-          if(fine){
-            const dx=x-ox,dy=y-oy;
-            c.beginPath();
-            for(let j=1;j<21;j++){
-              const q=.05+j*.04,r=1-q,xx=ox-20*q*r+dx*q*q,yy=oy+dy*(.8*q*r+q*q);
-              c.moveTo(xx,yy);c.lineTo(xx+4*r+.05*dx,yy+.05*dy);
+        // Shoulder, elbow and wrist rise in succession. During recovery the
+        // hand folds back, while the primary tips keep their previous pitch.
+        const side=back?1:-1, sweep=cos(k)*beat;
+        const fold=(studyingTail?.14:1)*beat*(.5+.5*cos(k-.32))**2;
+        const bankAngle=side*(studyingTail?.88+.07*bank:.31+.45*bank);
+        const flap=studyingTail?.13*beat:beat;
+        const upper=1.02*flap*sin(k)+bankAngle+.084;
+        const lower=1.13*flap*sin(k-.24)+bankAngle+.068;
+        const primary=1.2*flap*sin(k-.49)+bankAngle-.045-.24*fold;
+        const project=(p,dx,len,a)=>[p[0]+dx+side*len*cos(a)*S/C,p[1]-len*sin(a)];
+        const shoulder=[32+side*9*S/C,-8+side*-3];
+        const elbow=project(shoulder,-12-5*fold,16-3*fold,upper);
+        const wrist=project(elbow,10-11*fold,20-3*fold,lower);
+        const hand=project(wrist,-8-4*fold,14,primary);
+        const tip=project(hand,-26-11*fold+4*glide,32-5*fold,primary-.13*sweep);
+        const twist=3.1*sweep+1.5*glide-1.2;
+        const edge=[wrist[0]-37+10*fold,wrist[1]+twist];
+        const root=[-3,shoulder[1]+5];
+        const lead=()=>{
+          start(...shoulder);
+          c.bezierCurveTo(elbow[0]+9,elbow[1],wrist[0],wrist[1]+3*sin(lower),...wrist);
+          c.quadraticCurveTo(hand[0]+3,hand[1],...tip);
+        };
+        const tint=.5+.49*sin(primary+.26);
+        const panel=grad(shoulder[0],shoulder[1],tip[0],tip[1],
+          back?'#435363':'#284865',back?'#486780':'#467a9e',back?'#283748':'#1d3654','#101d34');
+        lead();c.quadraticCurveTo(edge[0]-11,edge[1]-3*sin(primary),...edge);
+        c.quadraticCurveTo(root[0]-10,root[1]+(edge[1]-root[1])*.46,...root);
+        c.quadraticCurveTo(18,0,...shoulder);c.closePath();form(panel);
+        // Subtle overlap of the flight feathers. Each shaft deforms in the
+        // same spanwise coordinate system as its two vanes and its barbs.
+        function vane(x,y,u,v,w,n){
+          const bend=(v-y)*.085+sweep*1.25;
+          const mx=(x+u)*.5-1.4,my=(y+v)*.5+bend;
+          const dx=u-x,dy=v-y,l=hypot(dx,dy)||1;
+          const nx=-dy*w/l,ny=dx*w/l;
+          start(x+nx*.5,y+ny*.5);
+          c.quadraticCurveTo(mx+nx,my+ny,u,v);
+          c.quadraticCurveTo(mx-nx,my-ny,x-nx*.7,y-ny*.7);
+          c.closePath();
+          form(back?(n%2?'#354f66':'#324962'):n%2?'#294866':'#24415c');
+          if(!back){
+            const alpha=c.globalAlpha;
+            c.globalAlpha=alpha*.15*tint;form('#a6c7d9');c.globalAlpha=alpha;
+          }
+          stroke(back?'#192b437a':'#12223d9c',.4);
+          start(x,y);c.quadraticCurveTo(mx,my,u,v);
+          stroke(n%2?'#a0c7df88':'#a9b3c586',.42);
+          if(!fine)return;
+          c.beginPath();
+          for(let j=1;j<16;j++){
+            const t=j/17,r=1-t,xx=x+t*dx-2.8*r*t,yy=y+t*dy+2*bend*t*r;
+            const width=r*(.5+t);
+            c.moveTo(xx+nx*width,yy+ny*width);c.lineTo(xx+.049*dx,yy+.049*dy);
+            c.lineTo(xx-nx*width,yy-ny*width);
+          }
+          stroke('#bce7f749',.16);
+        }
+        for(let i=0;i<7;i++){
+          const f=(i+.4)/7;
+          vane(shoulder[0]-8+(wrist[0]-shoulder[0]-6)*f,
+            shoulder[1]+(wrist[1]-shoulder[1])*f,
+            root[0]+(edge[0]-root[0])*f-4*sin(f*PI),root[1]+(edge[1]-root[1])*f,4.7,i);
+        }
+        for(let i=8;i>=0;i--){
+          const f=i/9,r=1-f;
+          vane(wrist[0]-.5-13*f,wrist[1]+twist*f,
+            tip[0]*r+edge[0]*f-7.4*f*r,
+            tip[1]*r+edge[1]*f+4.5*f*r*sin(primary)+twist*f*r,
+            4.2-1.8*fold+.71*r,i);
+        }
+        // A rounded leading edge and stepped rows of coverts over the bases.
+        lead();c.quadraticCurveTo(hand[0]-2,hand[1]+twist,...wrist);
+        c.lineTo(wrist[0]-19,wrist[1]+twist*.45);
+        c.quadraticCurveTo(elbow[0]-20,elbow[1]+3,root[0]+10,root[1]);
+        c.quadraticCurveTo(24,root[1]+3,...shoulder);c.closePath();form(panel);
+        if(fine){
+          for(let j=0;j<2;j++){
+            for(let i=0;i<8;i++){
+              const f=i/8;
+              const x=shoulder[0]-j*5+f*(wrist[0]-shoulder[0])-4*sin(PI*f);
+              const y=shoulder[1]+f*(wrist[1]-shoulder[1])+j*1.4;
+              start(x,y);c.quadraticCurveTo(x-13,y+(wrist[1]-shoulder[1])*.085,x-10,y+2);
+              stroke(j?'#b3dae272':'#aaccea58',.48);
             }
-            stroke(back?'#8c9ba745':'#95b1ce5d',.22);
           }
         }
-        start(10,0);c.quadraticCurveTo(elbowX,elbowY,wristX,wristY);c.lineTo(tipX,tipY);stroke('#6a90a6',.84);
+        lead();stroke(back?'#8fadc3':'#739ab2',.89);
       }
       wing(true);
       place(-14,-3,tail,()=>{

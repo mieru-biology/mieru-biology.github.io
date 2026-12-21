@@ -161,7 +161,7 @@ window.LIFE_CENO_DETAILS = {
     ['後ろ足の指',49,'後ろ足の指は三本。前足と後ろ足を切り替えて、指の数が違うことを確かめよう。']],
   notharctus:[
     ['目と鼻先',58,'前方を向く目と、目より前に突き出した鼻先を見比べよう。耳の形や顔の模様は、ほかの霊長類を参考にした復元。'],
-    ['枝をつかむ手',28,'長い指を曲げて枝にかけ、親指をほかの指とは違う向きに添える。手の骨から考えられる握り方の一例だ。']],
+    ['枝をつかむ手',36,'長い指を曲げて枝にかけ、親指をほかの指とは違う向きに添える。手の骨から考えられる握り方の一例だ。']],
   gastornis:[
     ['くちばし',94,'上下に厚い、がっしりしたくちばし。顎の筋肉がついた位置や、骨に残る炭素の同位体の分析から、植物食だったと考えられている。'],
     ['足の指と爪',69,'前を向く三本の指には幅の広い爪がある。ガストルニスのなかまが残したとされる足跡を手がかりに復元した。']],
@@ -272,6 +272,8 @@ window.LIFE_REFS = [
   ['ロンドン自然史博物館「アンキロサウルス」','https://www.nhm.ac.uk/discover/dino-directory/ankylosaurus.html'],
   ['Boyer ほか（2013）ノタルクタスなど初期の霊長類の手','https://pubmed.ncbi.nlm.nih.gov/24249591/'],
   ['ノタルクタスなど樹上性哺乳類の体格と移動方法','https://pmc.ncbi.nlm.nih.gov/articles/PMC12912726/'],
+  ['ミシガン大学「ドルドンの骨格と泳ぎ方」','https://lsa.umich.edu/content/dam/paleontology-assets/paleontology-documents/beyond-exhibits/Information_module_Dorudon.pdf#page=2'],
+  ['初期のクジラ類の胴と尾を使う泳ぎ方の進化','https://pmc.ncbi.nlm.nih.gov/articles/PMC6905522/'],
   ['ドルドンとバシロサウルスの骨格の比較','https://pmc.ncbi.nlm.nih.gov/articles/PMC2629576/'],
   ['Voss ほか（2019）バシロサウルスの胃の内容物とドルドンの幼獣','https://doi.org/10.1371/journal.pone.0209021'],
   ['マドリード州考古学・古生物学博物館「マカイロドゥス」','https://marpa.madrid/fondos/antes-de-la-humanidad/machairodus-aphanistus-el-tigre-de-dientes-de-sable'],

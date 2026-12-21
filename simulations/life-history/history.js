@@ -8,6 +8,7 @@ const icons={
  right:'M8 5L15 12L8 19',left:'M16 5L9 12L16 19',
  full:'M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15',
  exit:'M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3',
+ framePrev:'M5 5V19 M19 5L9 12L19 19Z',frameNext:'M19 5V19 M5 5L15 12L5 19Z',
  close:'M5 5L19 19 M19 5L5 19'
 };
 function icon(key){
@@ -79,7 +80,7 @@ function tick(now){
  const dt=last?Math.min(.14,(now-last)/1000):0;last=now;
  if(dialog.open){
   if(detailRunning){
-   focusT+=dt;
+   focusT+=dt*(slow ? .25 : 1);
    if(sequence&&focusT>=duration){focusT=duration;detailRunning=false;syncDetailPlay()}
    showLarge();
   }
@@ -116,33 +117,69 @@ const timelines={
  symbiosis:[[0,'共生の前'],[1.16,'膜が包む'],[4.72,'細胞内で共生'],[6.1,'世代を重ねる'],[9.7,'ミトコンドリア']]
 };
 const scrub=$('scrub'),duration=Number(scrub.max);
-let sequence,description,comparing=false;
-const compareButton=$('equidCompare');
-const comparisonNotes=[
- '古第三紀の初期のウマと、新第三紀のヒッパリオン。前足と後ろ足を切り替えて、指の数やひづめの大きさを比べよう。',
- '左の初期のウマは四本、右のヒッパリオンは三本。一時停止して、地面につくひづめの大きさも比べよう。',
- 'どちらの後ろ足も指は三本。ヒッパリオンでは中央の指が大きく、両脇の指は地面から離れている。'
-];
+let sequence,description,comparison,comparing=false,slow=false;
+const compareButton=$('compareSpecies');
+const equids={
+ button:'ウマを比較',title:'ウマのなかまを比較',names:['初期のウマ','ヒッパリオン'],
+ scale:'左が古第三紀、右が新第三紀。倍率は異なります。',
+ parts:['全体','前足の指','後ろ足の指'],
+ notes:[
+  '古第三紀の初期のウマと、新第三紀のヒッパリオン。前足と後ろ足を切り替えて、指の数やひづめの大きさを比べよう。',
+  '左の初期のウマは四本、右のヒッパリオンは三本。コマ送りで、地面につくひづめの大きさも比べよう。',
+  'どちらの後ろ足も指は三本。ヒッパリオンでは中央の指が大きく、両脇の指は地面から離れている。'
+ ]
+};
+const whales={
+ button:'クジラを比較',title:'初期のクジラを比較',names:['バシロサウルス','ドルドン'],
+ scale:'始新世後期の海。左右の倍率は異なります。',
+ parts:['全体','ひれ状の前脚','小さな後ろ脚'],
+ notes:[
+  '長い胴から尾にかけてうねる左のバシロサウルスと、尾を中心に上下に動かす右のドルドン。骨格を手がかりにした泳ぎ方の復元例を、スローで見比べよう。',
+  'どちらの前脚も平たいひれの形だ。肩から先の向きが変わる様子を追ってみよう。水中で姿勢を保ち、進む向きを調節したと考えられる。',
+  'どちらにも、胴の後ろに小さな脚が残っていた。「全体」に戻って、体に対してどれくらい小さいか確かめよう。'
+ ]
+};
 function setComparison(on){
  comparing=on;
  press(compareButton,on);
- compareButton.textContent=on?'単独に戻る':'ウマを比較';
- $('equidLabels').hidden=!on;
+ compareButton.hidden=!comparison;
+ compareButton.textContent=on?'単独に戻る':comparison?.button||'';
+ const labels=$('comparisonLabels');
+ labels.hidden=!on;
+ if(comparison){
+  if(on)comparison.names.forEach((name,j)=>labels.children[j].textContent=name);
+  const parts=on?comparison.parts:['全体',...LIFE_CENO_DETAILS[focusID].map(row=>row[0])];
+  parts.forEach((name,j)=>$('anatomy').children[j].textContent=name);
+ }
  $('large').classList.toggle('paired',on);
- $('sName').textContent=on?'ウマのなかまを比較':info[focusID][0];
- $('size').textContent=on?'左が古第三紀、右が新第三紀。倍率は異なります。':info[focusID][2];
+ $('sName').textContent=on?comparison.title:info[focusID][0];
+ $('size').textContent=on?comparison.scale:info[focusID][2];
 }
 function describe(note,label='全体'){
- $('sInfo').textContent=comparing?comparisonNotes[inspection.frame?.part||0]:note||description;
- $('large').setAttribute('aria-label',(comparing?'初期のウマとヒッパリオン':info[focusID][0])+'の'+label);
+ const part=inspection.frame?.part||0;
+ $('sInfo').textContent=comparing?comparison.notes[part]:note||description;
+ $('large').setAttribute('aria-label',comparing?comparison.names.join('と')+'の'+comparison.parts[part]:info[focusID][0]+'の'+label);
 }
 const inspection=PaleoDetail.setup($('large'),$('anatomy'),showLarge,describe);
 compareButton.onclick=()=>{
+ const part=inspection.frame?.part||0;
  setComparison(!comparing);
- inspection.choose(inspection.frame?.part||0);
+ // The single Basilosaurus has a jaw study instead of the flipper view.
+ inspection.choose(focusID==='basilosaurus'&&part===1?0:part);
+};
+function advanceFrame(direction){
+ detailRunning=false;
+ focusT=Math.max(0,focusT+direction/30);
+ syncDetailPlay();showLarge();
+}
+$('framePrev').onclick=()=>advanceFrame(-1);
+$('frameNext').onclick=()=>advanceFrame(1);
+$('slow').onclick=()=>{
+ slow=!slow;press($('slow'),slow);
 };
 function showLarge(){
- if(comparing)LifeWorld.compareEquids(detailCtx,focusT,inspection.frame?.part||0);
+ if(!$('motionBar').hidden)$('framePrev').disabled=focusT<1e-8;
+ if(comparing)LifeWorld.compareAnimals(detailCtx,focusT,inspection.frame?.part||0,comparison===whales);
  else LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view,inspection.frame);
  if(!sequence)return;
  scrub.value=String(focusT);
@@ -165,7 +202,9 @@ function showDetail(id){
  sequence=timelines[id];$('sequence').hidden=!sequence;
  $('scrubTitle').textContent=id==='laetoli'?'光の向き':'過程をたどる';
  $('group').textContent=group;
- compareButton.hidden=id!=='earlyhorse'&&id!=='horse';
+ comparison=id==='earlyhorse'||id==='horse'?equids:id==='basilosaurus'||id==='dorudon'?whales:null;
+ $('motionBar').hidden=!!sequence||!window.LIFE_CENO_DETAILS?.[id];
+ slow=false;press($('slow'),false);
  setComparison(false);
  describe();syncDetailPlay();
  $('back').disabled=$('forth').disabled=cast.length<=1;
@@ -251,7 +290,7 @@ function select(i,variant=0,update=true){
  $('hint').textContent=view.mode==='track'?'足跡をタップして観察':era===0?'タップして細部を観察':'生物をタップして観察';
  $('caution').textContent=view.mode==='track'?view.desc:(view.desc?view.desc+'　':'')+(era===0?'色や動きは推定を含み、対象ごとに倍率が異なります。':era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動き、採餌や回避の様子は復元例です。生物どうしの大きさの比率は実物と異なります。':'');
  $('theme').textContent=scene.theme;$('summary').textContent=scene.summary;
- $('question').textContent=({'10-1':'ゴルゴノプス類とディキノドン類の口先を見比べよう。どの部分が食べ物の違いを推測する手がかりになるだろう。','8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'初期のウマの前足と後ろ足を比べよう。地面に近いところで、指が何本に分かれているだろう。','15-0':'ヒッパリオンの「ウマを比較」を押してみよう。初期のウマと指の数が違うのは、前足と後ろ足のどちらだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
+ $('question').textContent=({'10-1':'ゴルゴノプス類とディキノドン類の口先を見比べよう。どの部分が食べ物の違いを推測する手がかりになるだろう。','8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'初期のウマの前足と後ろ足を比べよう。地面に近いところで、指が何本に分かれているだろう。','14-1':'「クジラを比較」で、前脚と後ろ脚を順に観察しよう。陸上を歩いていた祖先の面影がどこに残っているだろう。','15-0':'ヒッパリオンの「ウマを比較」を押してみよう。初期のウマと指の数が違うのは、前足と後ろ足のどちらだろう。','16-1':'アオサギが獲物を狙う瞬間を0.25倍速で観察しよう。くちばしが水面に届くまで、首と脚はそれぞれどう動くだろう。'})[i+'-'+sub]||scene.question;
  $('geog').textContent=GLOBE_NOTES[index];$('earth').hidden=index<4;$('rotate').value=0;globe();
  $('paleo').textContent=index<4?'大陸の復元について':'大陸の配置（模式図）';
  const ma=index===16&&sub?0:index===15&&sub?3.66:index===10&&sub?255:scene.ma;

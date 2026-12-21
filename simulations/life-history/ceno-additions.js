@@ -47,13 +47,16 @@
     const head=primate?[65,-40-action*3+breathe*.75,-.11-action*.33+look*.08]:
       cat?[61,-61+action*6+look*.83,.025*look+.06*action]:
       deer?[15+52*cos(angle),base+52*sin(angle),.04+action*.39+.035*look]:
-      [15+51*action+15*reach+look*1.4,-163+111*action-9*reach+look*1.5,.12+.89*action+.055*look];
+      [15+51*action+15*reach+look*1.4,-163+116*action-9*reach+look*1.5,.12+.89*action+.055*look];
     const foot=(near,front)=>{
       const depth=(near?1:-1)*(deer?13:primate?7:10);
-      const [dx,fy]=step(cycle+(near?0:.5)+(front?.24:0),stride,
+      const q=cycle+(near?0:.5)+(front?.24:0);
+      const recovery=Math.max(0,(q-Math.floor(q)-.62)/.38);
+      const roll=sin(tau*recovery)*sin(PI*recovery);
+      const [dx,fy]=step(q,stride,
         (primate?8:deer?13:9)*(1+.25*effort-.35*action));
       const x=primate?(front?59:10):deer?(front?13:-65):(front?37:-43);
-      return {depth,dx,fy,x,footX:x+dx-(deer&&!front?5:0)};
+      return {depth,dx,fy,x,roll,footX:x+dx-(deer&&!front?5:0)};
     };
     return {action,effort,phase,look,breathe,z,side,y,primate,cat,deer,angle,base,head,foot,cycle};
   }
@@ -106,15 +109,103 @@
       return d;
     }
     // Rounded tapered muscles and bones connect the projected joints without gaps.
-    function bone([x,y],[X,Y],a,b,palette,tufts=false){
+    function bone([x,y],[X,Y],a,b,palette){
       const l=hypot(X-x,Y-y);
       place(x,y,atan2(Y-y,X-x),()=>{
         const d=new Path2D();
         d.moveTo(0,-a);d.lineTo(l,-b);d.arc(l,0,b,-PI/2,PI/2);
         d.lineTo(0,a);d.arc(0,0,a,PI/2,PI*1.5);
         fill(d,grad(-a,a,...palette));
-        if(tufts)pelage(d,[-14,-14,62,28],2.7,1.9);
       });
+    }
+    // The proximal section broadens over the hip or shoulder. The tendon
+    // narrows between joints. Both ends are anchored to the same skeleton.
+    function muscle([x,h],[X,H],a,b,colors,near,front,upper){
+      const l=hypot(X-x,H-h),bend=(front?-1:1)*(upper?.24:-.17);
+      place(x,h,atan2(H-h,X-x),()=>{
+        const d=new Path2D();
+        d.moveTo(0,-a);
+        d.bezierCurveTo(l*.34,-a*(1.13+bend),l*.73,-b*.8,l,-b);
+        d.bezierCurveTo(l+b*1.31,-b,l+b*1.31,b,l,b);
+        d.bezierCurveTo(l*.61,b*.86,l*.55,a*(1.18-bend),0,a);
+        d.bezierCurveTo(-a*1.22,a,-a*1.29,-a,0,-a);d.closePath();
+        fill(d,grad(-a,a,...colors));
+        if(!near)return;
+        c.save();c.clip(d);
+        const light=c.createRadialGradient(0,0,0,0,0,a*1.63);
+        light.addColorStop(0,'#ffe0a953');light.addColorStop(1,'#fce3b900');
+        fill(d,light);
+        if(fine){
+          stroke(curve(-.1*l,-a*.46,.25*l,-a*.79,.58*l,.38*a,l,-b*.32),'#ffebbd55',a*.22);
+          stroke(curve(-.11*l,a*.37,.18*l,a*.55,.4*l,a*.05,l*.94,b*.43),'#3214043b',a*.16);
+          if(cat&&upper)for(let j=0;j<6;j++){
+            oval(.081*l*j,.57*a*sin(j*4.5),1.8,1.3,'#70301342',j*.55);
+          }
+        }
+        // Stable clipped fur in bone coordinates as the joint turns.
+        const layers=hair([-14,-16,60,32],2.26,1.78);
+        stroke(layers[0],'#fff1c73a',.38);stroke(layers[1],'#22130f30',.37);
+        c.restore();
+      });
+    }
+    function paw(near,fy){
+      const lift=Math.min(1,-fy/7),load=1-lift;
+      const top='M-3.85 -5 Q-3.5 -8.15 -.74 -8 Q2.16 -8 3.63 -5.9 Q8.1 -5.8 9.38 -2 Q9 -.16 6 -.52 L-1 -.23 Q-4.11 -.21 -3.85 -5Z';
+      const fur=near?grad(-8,0,'#a96432','#bd763b','#db9950','#d9a36a','#724322'):'#48332a';
+      // The central pad flattens during stance. Toes spread under load.
+      oval(.49,-.56-.17*lift,3.68+.31*load,.62+.15*lift,'#37201d');
+      fill(top,fur);
+      if(fine&&near){
+        pelage(top,[-4,-8,14,8],1.17,.31);
+        stroke('M-3.4 -4 Q-2.8 -2 -.1 -1.5 M-1.5 -6.8 Q-.12 -5.3 2 -5.2','#ffe1a372',.31);
+        fill('M-3.21 -6.91 Q-4.37 -7.22 -4.59 -5.72 Q-4.3 -5.33 -3.11 -5.52Z','#804020');
+        stroke('M-4.29 -6.15 Q-4.12 -6.6 -3.68 -6.47','#ffdcaa9c',.22);
+      }
+      for(let k=3;k>=0;k--){
+        const x=.43+k*(2.27+.22*load),h=2.05+.51*sin(k*1.04);
+        place(x,0,0,()=>{
+          const sole='M-1.56 -1.2 Q-.86 -.1 .71 -.24 Q2.14 -.42 2.31 -1.35 Q2.74 -.61 1.63 -.14 Q.42 .22 -.81 -.09 Q-1.53 -.37 -1.56 -1.2Z';
+          const crown=curve(-1.84,-1.19,-2.64,-h-.46,-1.73,-2*h-.11,-1.09,-2*h,
+            .27,-2*h-.56,1.7,-h-.6,2.36,-1.1,1.88,.06,-.73,.04,-1.84,-1.19);
+          fill(crown,near?gradient(-1.2,-2*h,1.83,-.22,'#b9794085','#e3ad6a','#e6bb82','#ab7044'):'#514035');
+          fill(sole,near?'#4b2b24':'#261d1b');
+          if(!fine||!near)return;
+          stroke(curve(2.05,-.61,2.57,-1.88,1.13,-h-1.36,.27,-2*h+.39),'#692f1dad',.26);
+          stroke('M-.34 -.38 Q1.04 -.17 1.84 -.87','#b87e6159',.18);
+          c.save();c.clip(crown);
+          for(let m=0;m<16;m++){
+            const u=-2+(m%7)*.59,v=-2*h+.57+.56*Math.floor(m/7)+.38*sin(m*3.7);
+            stroke(curve(u,v,u+.6,v+.43,u+1,v+.94,u+1,v+1.51+.46*cos(m)),m%3?'#fff0bf80':'#743b235e',.13);
+          }
+          c.restore();
+        });
+      }
+    }
+    function grasp(near,fy){
+      const open=Math.min(1,-fy/5),skin=near?grad(-4,3,'#5c3930','#b27b5e','#d69a76','#754630'):'#3a2821';
+      const palm='M-2.61 -2.81 Q-2.76 -5.04 -.22 -4.82 Q1.24 -4.3 2.21 -3.99 Q4.74 -4.05 4.31 -.7 Q1.18 .99 -1.83 -.67Z';
+      fill(palm,skin);
+      if(fine&&near)pelage(palm,[-3,-5,8,5],.99,.37);
+      // The shorter first digit curls back towards the long fingers when the
+      // palm reaches the branch. Finger tips uncurl on the recovery stroke.
+      for(let k=4;k>=0;k--){
+        const thumb=k===0,n=k-1;
+        const x=thumb?-4.11-open*1.79:2.49+n*1.63+.48*sin(n*1.33)+2.01*open;
+        const h=thumb?1.34-open*1.82:1.87+.86*sin(n*1.14)-3.16*open;
+        const r=thumb?.8:.61-.025*n;
+        const d=thumb?curve(-.13,-2.33,-2.6,-3.23,x-1.16,-.47-open,x,h):
+          curve(.02+n*.62,-2.47-n*.16,1.72+n*.86,-3.4-n*.04,x+.25-open*1.27,-2.14-open*.49,x,h);
+        stroke(d,'#41251e',2*r+.33);stroke(d,skin,2*r);
+        if(fine&&near){
+          stroke(d,'#f7d7ab77',.22);
+          place(x,h,(thumb?-.58+.86*open:-.54*open),()=>{
+            const nail='M-.4 -.17 Q-.48 -.94 .03 -.99 Q.52 -.9 .4 -.08 Q.12 .52 -.4 -.17Z';
+            fill(nail,gradient(-.45,-1,.47,-.1,'#b57b5e','#eed0b5','#b67961'));
+            stroke('M-.23 -.38 Q-.24 -.78 .03 -.8','#fff8e2a6',.13);
+            stroke('M-.39 -1.39 Q.01 -1.27 .31 -1.36 M-.32 -1.56 Q.03 -1.47 .27 -1.58','#50271995',.1);
+          });
+        }
+      }
     }
     // Stagger ipsilateral limbs. Slower, flatter steps give the cat a stalking gait.
     function legs(near,dy){
@@ -122,48 +213,37 @@
         deer?['#39281d','#795942','#38271f']:cat?['#74401f','#d7a159','#99562c']:
           ['#422d26','#956448','#57382c'];
       for(const front of [false,true]){
-        const {depth,dx,fy,x,footX}=foot(near,front);
+        const {depth,dx,fy,x,roll,footX}=foot(near,front);
         const ankleY=fy-(primate?2.8:deer?6:4);
-        const origin=[x,dy-(primate?33:deer?77:51)];
-        const bend=(front?-1:1)*(primate?8:deer?11:10);
+        const origin=[x+.17*dx,dy-(primate?34:deer?77:54)];
+        const bend=(front?-1:1)*(primate?7:deer?11:front?8:10);
         const joint=[x+.37*dx+bend*(1-fy*.04)+(front?-dy*.25:dy*.39),
-          dy*.73+fy*.45-(primate?18:deer?52:29)];
+          dy*.65+fy*.51-(primate?19:deer?52:31)];
         const heel=[footX*.76+x*.24+(front?-1:primate?-11:-13)+fy*.32,
-          (primate?-8:deer?-28:-14)+fy*.76+dy*.32];
+          (primate?-8.5:deer?-28:-16)+fy*.76+dy*.32];
         const wrist=[footX,ankleY];
         place(-z*depth,0,0,()=>{
-          const width=primate?4.3:deer?10:9;
-          bone(origin,joint,width*(front?1:1.34),width*.67,colors,near);
-          bone(joint,heel,width*.69,width*(deer?.31:.48),colors,near);
-          bone(heel,wrist,width*(deer?.32:.49),width*(deer?.25:.4),colors);
-          if(near){
-            oval(origin[0],origin[1],width*.88,width*1.32,
-              grad(origin[1]-width,origin[1]+width*1.21,'#ffffdf00','#f8dca130','#34170017'),-.33);
+          const width=primate?4.95:deer?10:10.4;
+          const load=Math.max(0,1+fy*.25);
+          if(!primate&&load>.01){
+            c.save();c.globalAlpha*=load*.48;
+            oval(footX+1.8,.04,deer?6.48:8.3,.81,'#3728176c');c.restore();
           }
-          place(footX,fy,fy*.024,()=>{
+          muscle(origin,joint,width*(front?1:1.26),width*.63,colors,near,front,true);
+          muscle(joint,heel,width*.64,width*(deer?.3:.45),colors,near,front,false);
+          bone(heel,wrist,width*(deer?.32:.46),width*(deer?.26:.39),colors);
+          if(near&&fine){
+            const r=width*.26;
+            stroke(curve(heel[0]-r,heel[1],heel[0]+1,heel[1]+1,wrist[0]-r*.63,wrist[1]-2,wrist[0],wrist[1]),'#fff3bd3d',r*.41);
+          }
+          place(footX,fy,roll*(cat?.56:deer?.42:.27),()=>{
             if(primate){
-              const open=Math.min(1,-fy/6);
-              // The shorter first digit wraps toward the other four.
-              const skin=near?grad(-4,2,'#5c3930','#bb8462','#614034'):'#3a2821';
-              oval(.54,-2.17,3.47,1.91,skin,-.08);
-              for(let n=3;n>=0;n--){
-                const end=2.61+n*1.52+.6*sin(n*1.33)+1.7*open;
-                const h=2.07+.67*sin(n*1.26)-3.11*open;
-                const finger=curve(-.9+.54*n,-2.8-n*.12,2+n*.71,-3.17-n*.07,end+.35,-1.86,end,h);
-                stroke(finger,'#38231e',1.62);stroke(finger,skin,1.23);
-                if(fine&&near){
-                  stroke(finger,'#f7d7ab84',.29);
-                  oval(end,h-.48,.42,.64,'#deb4a0',.06);
-                  oval(end-.05,h-.63,.25,.34,'#efcbba');
-                  oval(end-.23,h-1.69,.45,.1,'#51291c88');
-                }
-              }
-              const thumb=curve(.4,-2.5,-2.4,-3.4,-5.65,-.46,-4.24-.6*open,1.14-2*open);
-              stroke(thumb,'#301d17',2.08);stroke(thumb,skin,1.65);
-              if(fine)stroke(thumb,'#fad1a68f',.35);
+              grasp(near,fy);
             }else if(deer){
               const spread=1+fy*.025;
-              fill('M-3 -8 Q0 -10 3 -7 L5 -3 0 -2 -4 -4Z',near?'#ede0c9':'#9a8979');
+              const sock='M-4.1 -8.01 Q-.47 -10.16 3 -7.82 L5.7 -4.15 3.7 -4.7 1 -3.7 -4.9 -4.65Z';
+              fill(sock,near?grad(-9,-4,'#695140','#94705b','#ebd7b6'):'#9a8979');
+              if(fine&&near)pelage(sock,[-5,-9,11,6],1.74,-.2);
               // Paired main hoof capsules and smaller lateral dewclaws.
               for(const d of [-1,1]){
                 place(-3.1+d*1.03,-6.4+d*.43,-.18,()=>{
@@ -188,21 +268,7 @@
                 stroke(curve(x,-7.2,x,-6,x-.4,-5.2,x-.6,-4.6+.64*sin(n*4.8)),n%3?'#fde6c492':'#ad82529c',.32);
               }
             }else{
-              const fur=near?grad(-6,0,'#915127','#db9950','#e0ad71','#734122'):'#423129';
-              fill('M-4 -1 Q-4 -7 1 -6 Q9 -6 10 -1 Q6 1 -4 -1Z',fur);
-              for(let k=3;k>=0;k--){
-                const x=.8+k*2.41,h=2.15+.61*sin(k*1.05);
-                oval(x,-h+.03,2.46,h,fur,-.29);
-                stroke(curve(x-1.4,-.42,x+.41,-.24,x+1.6,.26,x+2.16,-.55),'#43241e',.54);
-                if(fine&&near){
-                  for(let l=0;l<6;l++){
-                    const u=x+l*.54-1.6;
-                    stroke(curve(u,-3.4+.3*sin(l),u+.46,-2.7,u+.38,-2,u+.87,-1.3+.24*cos(l)),l%2?'#fff0bf89':'#904c3294',.23);
-                  }
-                  if(k<3)stroke(curve(x+2,-.18,x+2.45,-1.48,x+1.95,-2.35,x+1.32,-2.92),'#612d1bd7',.3);
-                }
-              }
-              oval(-3.1,-6.72,1.18,.81,'#905125',-.53);
+              paw(near,fy);
             }
           });
         });
@@ -211,13 +277,31 @@
     function notharctus(){
       if(fine&&pose.detail===2){
         // Bark scrolls at stance speed beneath the grasping hand.
-        c.fillStyle=grad(0,10,'#bc9760','#83643e','#4b3323','#2f241b');c.fillRect(-112,0,224,10);
+        c.save();c.beginPath();c.rect(-112,0,224,10);c.clip();
+        c.fillStyle=grad(0,10,'#99904d','#b29459','#8a6139','#593a26','#34251a','#463423');c.fillRect(-112,0,224,10);
         for(let k=0;k<72;k++){
           const x=(k*11.426-35*cycle%192+192)%192-82,v=4.5+4.4*sin(53*k);
           stroke(curve(x,v,x+5,v-.46,x+9,v+.54,x+14,v+.12),k%2?'#54332187':'#ebc28886',.19+.48*(k%4)/4);
         }
+        for(let j=0;j<84;j++){
+          const x=(j*5.37-35*cycle%128+128)%128-33,h=1.56+5.5*(j*.30887%1);
+          const k=.82+.48*sin(j*87);
+          place(x,h,-.12*cos(j),()=>{
+            fill('M-3 .38 Q-.79 -.67 2.27 -.19 L.56 .21 L2.1 .34 Q-1.57 .62 -3 .38',j%2?'#3c1e1462':'#dbc1865e');
+            stroke('M-3 .26 Q-.44 -.49 1.97 -.2','#ffeda946',.086);
+            if(j%8===1){
+              oval(1,-.14,1.17,.48,'#e7c9898a');
+              oval(1,-.19,.81,.35,'#69472d');oval(1,-.27,.49,.21,'#39231d');
+            }
+          },k*1.4,k);
+        }
+        c.restore();
+        const f=foot(true,true);
+        const x=f.footX-z*f.depth;
+        c.save();c.globalAlpha=.48*Math.max(0,1+f.fy/4);
+        oval(x+1.3,.68,6.84,.82,'#33170ea1');oval(x+2.1,1.02,5.22,1.15,'#34201694');c.restore();
       }
-      legs(false,y);
+      if(pose.detail!==2)legs(false,y);
       place(0,y,0,()=>{
         const tip=-36+7*look;
         const tail=curve(13,-39,-18,-48,-47,-8,-73,-14+look*4,
@@ -255,13 +339,23 @@
           oval(33,3.04,.38,.17,'#fff0d1',.1);
           stroke('M23 8 Q29 9 32 7','#422e24',.88);
           stroke('M12 -8 Q17 -12 22 -8','#ffdf9a',1.15);
-          stroke('M24 6 L36 7 M24 7 L34 10','#ffeed777',.47);
+          if(fine){
+            for(let k=0;k<7;k++){
+              const v=5.51+.44*k,dx=cos(k*3.9);
+              stroke(curve(25+dx,v,28+dx,v-.8,34,v-1.7,37+2*dx,v+.33*k-1),'#4928187a',.18);
+              stroke(curve(25+dx,v-.13,28+dx,v-.93,34,v-1.83,37+2*dx,v+.33*k-1.13),'#fff2cccd',.11);
+            }
+            for(let k=0;k<22;k++){
+              const h=-14+(k%6)*.89,x=7+k*.7;
+              stroke(curve(x,h,x-.46,h+.13,x-1.51,h+1.88,x-2.23,h+2.01),k%2?'#f7c885a3':'#5933227b',.21);
+            }
+          }
         });
       });
       legs(true,y);
     }
     function machairodus(){
-      legs(false,y);
+      if(pose.detail!==2)legs(false,y);
       place(0,y,0,()=>{
         const tail=curve(-41,-57,-75,-63,-67,-21+look*6,-96,-30+look*7);
         stroke(tail,grad(-57,-22,'#915027','#d38e44','#54301e'),6);
@@ -278,10 +372,17 @@
         place(...head,()=>{
           const gape=1+5.6*action+.55*breathe;
           place(13,9,gape*.033,()=>{
-            fill('M-4 -4 L22 -3 20 6 Q10 11 2 7Z','#34201a');
-            fill('M0 5 L21 2 Q21 10 9 10 L3 9Z','#e7bb83');
+            fill('M-10 -2 L22 -3 20 6 Q7 11 -1 7Z','#34201a');
+            fill('M-2 4 C3 3 5 5 8 4 Q12 2 17 3 L17 6 L1 9Z',grad(3,7,'#974b47','#643433'));
+            fill('M15 4 L15.7 2.53 L16.5 4 L17.9 2.58 L18.46 3.68 L20.12 .32 L20.88 4Z','#f7edd4');
+            const chin='M-7 3 Q3 6 9 4.7 Q17 3.37 21 3 Q21.41 10.38 12 10 L9 11 8.72 10 Q.51 10 -12 7 L-14 3Z';
+            fill(chin,grad(3,10,'#93532e','#efd59a','#fae2b6','#be8d5d'));
+            stroke('M-3.1 3.79 Q2.4 6.13 9 4.7 Q17 3.37 21 3','#4f271f',.58);
+            if(fine)pelage(chin,[-6,3,28,8],1.47,-.47);
           });
-          fill('M28 6 Q29 16 25 22 Q31 19 32 6Z','#b79d77');
+          const farTooth='M28 6 Q29 16 25 22 Q31 19 32 6Z';
+          fill(farTooth,gradient(27,14,32,15,'#806040','#d4b78a','#a68357'));
+          stroke(farTooth,'#67462c',.31);
           const face='M-15 9 Q-23 -11 -3 -16 Q14 -21 23 -9 L29 -3 38 1 Q39 11 32 12 L20 10 Q9 18 1 17 L2 21 -7 16 -7 19Z';
           fill(face,grad(-17,17,'#efb460','#ab6327','#cf934f','#eac693'));
           fill('M-3 -12 Q5 -17 11 -13 L7 -8Z M-6 -8 L6 -6 -1 -2Z M-9 0 L3 3 -5 4Z','#5a311e8a');
@@ -308,10 +409,19 @@
             c.restore();
             for(let i=0;i<12;i++)oval(22+i%4*2.66,4+Math.floor(i/4)*1.86+.25*sin(i),.46,.31,'#724027a8');
             stroke('M34 1 Q38 .4 38 2 M34 2 L35 2.5','#af8262',.52);
+            fill('M34.3 2.17 Q36.22 1.19 37.41 2.27 L36.34 3.56 Q36.11 2.17 34.3 2.17','#140f0b');
+            stroke('M19.23 9.67 Q24 10.07 27.69 9.24','#542820',.49);
+            stroke('M20.16 8.94 Q24.09 9.46 27.59 8.83','#f1a271',.27);
+            for(let k=0;k<33;k++){
+              const x=13+.91*(k%7)+.57*sin(k*3.46),h=2.23+Math.floor(k/7)*1.7+.56*cos(k);
+              stroke(curve(x,h,x-1,h+.23,x-1.39,h+.58,x-2.51,h+1.82),k%2?'#fff4c2aa':'#85442568',.17);
+            }
           }
           for(let k=0;k<6;k++){
             const a=5.1+k*.86;
-            stroke(curve(23+sin(k*7.2)*2,a,29,a-1.3,35,a-.76,39+3*cos(k*8),a-3+k*1.55),'#ffebcdb3',.28);
+            const x=23+sin(k*7.2)*2,tx=44+3*cos(k*8),ty=a-3+k*1.55+.32*breathe;
+            if(fine)stroke(curve(x,a,29,a-1.3,35,a-.76,tx,ty),'#45211685',.27);
+            stroke(curve(x,a-.17,29,a-1.47,35,a-.93,tx,ty-.17),'#fff6e1c7',.19);
           }
         });
       });
@@ -340,7 +450,7 @@
       stroke('M-31 -67 L-30 -77 M-39 -35 Q-62 -42 -60 -60',near?'#f0d9ae':'#baa184',.76);
     }
     function reindeer(){
-      legs(false,y);
+      if(pose.detail!==2)legs(false,y);
       place(0,y,0,()=>{
         place(-82,-86,-look*.18,()=>{
           fill('M8 -7 Q-12 -7 -15 11 L-10 8 -11 13 5 6Z',grad(-7,11,'#594435','#efe0bc','#a38a72'));
@@ -459,15 +569,19 @@
     else if(id==='heron')heron();
     c.restore();
   };
+  window.paintCeno.beakPoint=(t,pose)=>{
+    const {head:[x,h,a],side}=joints('heron',t,pose);
+    return [(x+60*cos(a)-sin(a))*side,h+60*sin(a)+cos(a)];
+  };
   window.paintCeno.inspectPoint=function(id,t,pose,i){
     const {primate,cat,deer,head,foot,y,z,side}=joints(id,t,pose||{});
     if(i===2){
       if(id==='heron')return [(-32-9*z)*side,-8];
       const f=foot(true,true);
-      return [(f.footX-z*f.depth+(primate?2:deer?1:3))*side,f.fy-(primate?2:deer?5.3:4)];
+      return [(f.footX-z*f.depth+(primate?2:deer?1:3))*side,primate?.62*f.fy-1.4:f.fy-(deer?5.3:4)];
     }
     const [x,h,a]=head;
-    const [u,v]=primate?[14,-1]:cat?[25,13]:deer?[-4,-51]:[33,0];
+    const [u,v]=primate?[14,-1]:cat?[25,12.9]:deer?[-4,-51]:[33,0];
     return [(x+u*cos(a)-v*sin(a))*side,(id==='heron'?0:y)+h+u*sin(a)+v*cos(a)];
   };
 })();

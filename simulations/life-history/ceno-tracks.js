@@ -108,7 +108,24 @@
      c.putImageData(im,0,0);return el;
    });
  }
- let detail,trail;
+ // A fixed layer of fine grains keeps the ash sharp as illumination changes.
+ let detail,trail,grain;
+ function fineAsh(c){
+   if(!grain){
+     const n=384,rng=random(63952);
+     grain=canvas(n,n);
+     const g=grain.getContext('2d'),p=g.createImageData(n,n);
+     for(let i=0;i<p.data.length;i+=4){
+       const v=rng()-.5;
+       p.data[i]=v<0?46:255;p.data[i+1]=v<0?25:237;p.data[i+2]=v<0?18:216;
+       p.data[i+3]=abs(v)*39;
+     }
+     g.putImageData(p,0,0);
+   }
+   c.save();c.scale(1/11,1/11);
+   c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(-1800,-1100,3600,2200);
+   c.restore();
+ }
  function impression(c,images,side,light){
    const angle=1+side*max(-1,min(1,light));
    const index=min(1,floor(angle)),f=angle-index;
@@ -131,9 +148,10 @@
      impression(c,stamps,side,light);
      c.restore();
    }
+   if(pose?.detail)fineAsh(c);
    c.restore();
  }
- paintFootprints.inspectPoint=(id,t,pose,i)=>i===1?[-23.5,-45.5]:[-42,35];
+ paintFootprints.inspectPoint=(id,t,pose,i)=>i===1?[-36,-42]:[-42,35];
  paintFootprints.stage=(c,w,h,t=0)=>{
    trail??=makeRelief(2);
    c.save();earth(c,w,h);
@@ -151,8 +169,15 @@
      const angle=heading-.066*side+.038*sin(i*4.4);
      const z=size*(1+.034*cos(i*2.93));
      c.save();c.translate(x,y);c.rotate(angle);c.scale(z,z);c.globalAlpha=alpha;
-     // World illumination from top left projected onto each footprint.
-     impression(c,trail,side,2*angle/PI-.51);
+     // Show a travelling contact front from heel to toes, in local foot
+     // coordinates. The sequence and depth are illustrative, not measured.
+     const light=2*angle/PI-.51;
+     if(i<3||step>=.57)impression(c,trail,side,light);
+     else{
+       const advance=limit(step/.57),edge=62-128*advance;
+       c.beginPath();c.rect(-36,edge,72,66-edge);c.clip();
+       impression(c,trail,side,light);
+     }
      c.restore();
      const a=abs(cos(angle)),b=abs(sin(angle));
      hits.push({id:'laetoli',x,y,w:(54*a+111*b)*z,h:(54*b+111*a)*z,angle,i,ground:false});

@@ -11,13 +11,24 @@
   }
   // Coordinates of the moving landmarks, shared with the close-up camera.
   function cetaceanPose(small,t,pose){
-    const turn=sin(.7*(pose.yaw||0)),phase=t*(small?3.7:2.8)+(pose.seed||0);
-    const y=x=>sin(phase+x*(small?.035:.049))*((93-x)/182)**2*(10+4*(pose.effort||0));
+    const turn=sin(.7*(pose.yaw||0)),effort=pose.effort||0;
+    const phase=t*(small?3.96:2.78)+(pose.seed||0);
+    // Swim with a travelling wave in the elongated trunk of Basilosaurus.
+    // Dorudon's oscillation is concentrated further aft. The wave and its
+    // derivative are shared by the outline, flukes and paired appendages.
+    const y=x=>{
+      const u=(93-x)/182;
+      if(small){
+        const tail=Math.max(0,(22-x)/110);
+        return (11.2+4.1*effort)*tail*tail*sin(phase+.019*x)+1.45*u*sin(phase+.03*x);
+      }
+      return (11.5+4.2*effort)*u*u*(sin(phase+.057*x)+.047*sin(2*phase+.114*x));
+    };
     const slope=x=>Math.atan(.5*(y(x+1)-y(x-1)));
     const arm=(small?33:49)-turn*(small?12:9), hip=(small?-30:-33)-turn*4;
-    const armAngle=.165*sin(phase*.51)-.055;
+    const armAngle=.145*sin(phase*.51)-.04+.075*turn+slope(arm)*.46;
     const armSize=(small?1.22:.85)*(1+turn*.14);
-    const hipAngle=slope(hip)+.09*sin(phase-.45);
+    const hipAngle=slope(hip)+.067*sin(phase-.45);
     const hipY=y(hip)+(small?8.5:4.7);
     const gape=(pose.detail===1&&!small?.175:.006)+.02*(1+sin(t*1.9))+
       (pose.detail===1&&!small?.115:.28)*(pose.action||0);
@@ -219,18 +230,28 @@
     function cetaceanJaw(x,y,length,depth,gape){
       at(x,y,0,length/40,depth,()=>{
         const aperture=new Path2D();
-        aperture.moveTo(-2,-.27);aperture.lineTo(40,-.97);
+        aperture.moveTo(-2,-.32);aperture.lineTo(40,-.97);
         aperture.lineTo(39*cos(gape),39*sin(gape)+.3);
         aperture.lineTo(-2,1.06);aperture.closePath();
-        const inside=new Path2D();
-        inside.moveTo(-2,-.27);inside.lineTo(40,-.97);
-        // Retreating mouth corner leaves clear water between the open jaws.
+        // A continuous labial fold recedes toward the hinge on opening.
         const tip=39*cos(gape),chin=39*sin(gape)+.3;
-        const corner=39-34*Math.min(1,3.6*gape);
+        const corner=41-35*Math.min(1,3.6*gape);
+        const inside=new Path2D();
+        inside.moveTo(-2,-.32);inside.lineTo(40,-.97);
         inside.bezierCurveTo(corner,-.33,corner,corner*sin(gape)+.12,tip,chin);
         inside.lineTo(-2,1.06);inside.closePath();
-        P(inside,V(-1,8,'#5c3330','#361c22','#742e34','#cc7760'));
-        if(gape>.055)crop(aperture,()=>{
+        P(inside,V(-1,8,'#472626','#2d1c28','#6f3939','#a76c59'));
+        crop(inside,()=>{
+          if(gape>.09){
+            const tongue=new Path2D();
+            tongue.moveTo(2,.25);tongue.quadraticCurveTo(16,gape*9,34,gape*32);
+            tongue.lineTo(30,gape*36);tongue.lineTo(0,1);
+            P(tongue,V(0,7,'#643136','#b5584d','#743938'));
+          }
+          P('M0 -.28Q16 .02 40 -.96',null,'#c38c7a92',.76);
+        });
+        if(gape>.04)crop(aperture,()=>{
+          c.globalAlpha*=Math.min(1,(gape-.04)*19);
           // Upper and lower tooth series on the side facing the observer.
           for(const lower of [true,false]){
             at(0,lower?.38:-.3,lower?gape:0,1,lower?-1:1,()=>{
@@ -238,23 +259,35 @@
                 [3.35,5.83,8.8,12.3,16.1,20.4,24.2,29.1,33.1,37];
               for(const [j,pos] of positions.entries()){
                 const cheek=pos<19,canine=pos>23&&pos<28;
-                const h=cheek?1.2+.069*pos:canine?3.13:2+.32*sin(j);
-                const half=cheek?.87+.055*pos:.95+.15*cos(j);
+                const h=cheek?1.05+.076*pos:canine?3.16:1.88+.38*sin(j);
+                const half=cheek?.83+.044*pos:.85+.19*cos(j);
                 at(pos,lower?0:-.018*pos,0,half,h,()=>{
                   const crown=cheek?'M-1 -.14 Q-1 .1 -.91 .32 L-.67 .24 L-.63 .55 L-.44 .49 L-.33 .7 L-.2 .63 L-.03 1 Q.19 .95 .31 .57 L.42 .65 L.6 .41 L.71 .5 L.84 .24 L.97 .27 L1 -.14Z':
                     'M-.94 -.15 Q-.66 .26 -1 1 Q.39 .83 .91 -.11Z';
                   P(crown,tint(c.createLinearGradient(-.9,0,1,0),['#856042','#ffda98','#fff4cb','#d5af76']),'#5d3628',.08);
-                  if(close)P(cheek?'M.01 .13L.04 .72 M-.43 .14L-.42 .38':'M.08 .07Q-.06 .54 -.68 .79',null,'#fffdeb',.11);
+                  if(close){
+                    P(cheek?'M.01 .13L.04 .72 M-.43 .14L-.42 .38':'M.08 .07Q-.06 .54 -.68 .79',null,'#fffdeb',.11);
+                    P('M-.66 .02Q0 .11 .78 .02',null,'#a8694d94',.13);
+                    P(cheek?'M-.22 .13L-.2 .52 M.35 .09L.33 .35':'M-.3 .12 Q-.28 .37 -.65 .66',null,'#9f643781',.072);
+                  }
                 });
               }
             });
           }
         });
+        const lip=Math.max(0,1-gape*10);
+        c.save();c.globalAlpha*=lip;
+        P('M-2 -.55Q19 .06 39 -.94L39 -.14Q30 2 1 1.6Z',V(-.8,1.55,'#34555b','#193442','#1b2630'));
+        c.restore();
+        P('M-2 -.25Q17 -.14 39.9 -.97',null,'#231e27db',.34);
+        P('M-.5 -.57Q13 -.4 39.6 -1.26',null,'#dddbb6ad',.2);
         at(0,0,gape,1,1,()=>{
           const mandible='M-5 -.15 Q12 1.2 40 -.12 Q40.58 1.2 38.3 1.86 Q14 4.87 -3.7 4.29 Q-7 3.12 -5 -.15Z';
           P(mandible,V(0,4.6,'#553632','#ba8463','#dec79e','#ede3bf','#7b958b'),ink,.33);
           P('M-4 .43 Q11 1.25 39 .19',null,'#562d26',.33);
           P('M-4 1.24 Q5 2.45 32 1.18',null,'#ffebc47d',.4);
+          P('M-4 3.3 Q5 5.05 37 1.84 Q17 3.79 -4 3.3', '#60858263');
+          P('M-3.4 3.48 Q10 4.85 33 2.21',null,'#fff6cf8a',.17);
           if(close){
             crop(mandible,()=>grain(-4,.75,43,3.25,107,.16));
             for(let i=0;i<13;i++)E(13+i*2,1.71+.24*sin(i*6.71)-i*.06,.24,.15,'#463c35a1');
@@ -449,14 +482,28 @@
       at(x,y,angle,k,k,()=>{
         // A tapered, single web enclosing the hand, broadest at the wrist.
         const d='M5 1 C4 6 1 13 -5 16 Q-14 22 -26 24 C-28 22 -25 19 -22 16 Q-18 11 -12 8 Q-9 1 -5 -2 Q.3 -4 5 1Z';
-        if(!near){P(d,V(0,21,'#142d43','#24455a','#2f6269'),ink,.31);return}
+        if(!near){
+          P(d,V(0,24,'#0e2939','#1f3a4d','#375f6c','#244959','#173744'),ink,.28);
+          P('M-24 23 Q-7 18 1 9 Q-3 17 -24 23Z','#a3c4b67a');
+          P('M-26 22 Q-21 14 -13 10',null,'#799e9e84',.4);
+          return;
+        }
         P(d,V(-2,25,'#375565','#527988','#386273','#1c3c53','#295269','#628591'),ink,.31);
         crop(d,()=>{
           P('M-12 8 Q-6 -2 4 0 C-6 3 -3 11 -17 16Z',V(0,15,'#cbe4d5a1','#80b8b042','#15334a7f'));
           P('M6 2 C1 13 -7 20 -28 25 Q-12 21 -7 14 Q3 11 6 2Z','#d1dbbe8f');
           P('M-26 22 Q-23 16 -13 11 Q-11 11 -10 9 Q-20 18 -26 22Z','#8cbab5b8');
           P('M-1 6 Q-8 12 -11 16 Q-18 21 -25 23 M-3 5 Q-6 7 -8 11',null,'#afdbcf60',.42);
+          // A broad leading edge and a translucent trailing margin.
+          P('M-27 23 C-22 16 -16 10 -12 9 Q-7 4 -8 2 C-12 13 -18 13 -27 23','#b0dacf66');
+          P('M-26 24 Q-9 17 -4 14 Q1 9 4 3 Q3 16 -26 24Z','#102c417d');
           if(close){
+            for(let j=0;j<5;j++){
+              at(-7.7+.75*j,8.3+.94*j,.027*j,1,1,()=>{
+                P('M0 0 Q-5 2.7 -14 11.2',null,'#acdad223',.78);
+                P('M-.6 .63 Q-5 3.47 -14 11.8',null,'#11273524',.43);
+              });
+            }
             grain(-26,-2,31,27,380,.23);
             for(let i=0;i<8;i++)at(1.38*cos(i),i*.68-.7,.17,1,1,()=>{
               P('M-7 -.5Q-5 .7 .5 -.4',null,'#0e304b52',.18);
@@ -466,7 +513,8 @@
         });
         P('M-25 20 Q-20 13 -12 9 Q-7 .5 -5 0',null,'#c3e0c627',.83);
         P('M3 8 Q1 15 -18 22',null,'#dcf3d690',.37);
-        E(-1,-.87,7,3.7,R(-1,-.87,6,'#4c7787','#395f7100'),-.29);
+        E(-1,-.87,8.3,6,R(-1,-.87,5.83,'#4d7181','#426674c9','#395f7100'),-.29);
+        P('M-8 -.1 Q-6 -4.6 -1 -4.7 Q2 -5.3 5 -1 Q.8 -3.3 -2 -2.3 Q-5 -2.5 -8 -.1','#bbe5d62b');
       });
     }
     // A reduced, jointed hindlimb. The degree of exposure of individual
@@ -474,7 +522,12 @@
     function hindlimb(x,y,angle,k,near,small){
       at(x,y,angle,k,k,()=>{
         const d='M-2.1 -.8 Q.14 -2.25 1.45 .13 Q2.13 2.55 -.03 3.24 Q-1.43 3.24 -2.42 4.32 L-4.48 5.91 Q-6.52 6.11 -6.74 4.31 L-4.01 2.95 Q-3.26 1.7 -2.31 1.36Z';
-        if(!near){P(d,'#294459',ink,.19);return}
+        if(!near){
+          P(d,V(-1,6,'#152c36','#253d51','#4b6b73','#294053'),ink,.17);
+          P('M-1.7 2Q-.25 2.8 .8 1.7 M-6.38 4.81 Q-5 4.6 -3.79 4.01 M-6.01 5.3 Q-5.18 5.17 -3.85 4.46',null,'#a2beb669',.14);
+          P('M-6.25 5.33 Q-5.41 5.86 -4.67 5.73',null,'#ecdfb866',.115);
+          return;
+        }
         P(d,V(-1,6,'#507c80','#bfc3a9','#e0d4ae','#9faaa0','#587674','#233e51'),ink,.17);
         crop(d,()=>{
           P('M.9 .2Q.26 2.31 -1.07 2.03 Q-2.42 1.61 -3.66 4.24',null,'#f7f3d0b0',.44);
@@ -485,9 +538,16 @@
               P('M0 .13 Q-1 .37 -3.93 -.03',null,'#d0dbc77e',.09);
             });
           }
-          if(close)grain(-7,-1,9,8,143,.066);
+          if(close){
+            P('M-3.68 3.59 Q-2.52 1.81 -1.68 1.64 Q-.98 1.72 -.32 1.36 Q-2.3 1.22 -3.68 3.59','#3c54585e');
+            P('M1.18 .38 Q1.84 1.77 .54 2.5 Q-.46 3.07 -1.53 3.23',null,'#f7eecc98',.22);
+            P('M-3.8 4.43 Q-3.22 4.74 -2.73 4.55 M-3.33 3.19Q-3.05 3.72 -2.51 3.69',null,'#3b495e63',.089);
+            grain(-7,-1,9,8,224,.069);
+          }
         });
-        E(-.31,-.28,2.5,1.29,R(-.3,-.28,2.54,'#86a19b','#7c9e9c00'),.14);
+        E(-.31,-.69,2.55,2.48,R(-.3,-.74,2.47,'#9daea0','#99ad9eef','#809c9700'),.14);
+        P('M-2.81 .35 Q-2.11 -2.15 .06 -1.96 Q2.1 -1.71 2.09 .57 Q.68 -1.34 -.5 -1.25 Q-1.64 -1.12 -2.81 .35','#46686b61');
+        P('M-2.83 -.24 Q-1.86 -2.49 .01 -2.24 Q1.29 -2.16 1.88 -.85',null,'#e3ebc773',.107);
         if(!small)P('M-6.56 4.28 Q-6.87 4.47 -6.68 4.77 M-6.65 4.95 Q-6.56 5.39 -6.21 5.45 M-6.1 5.57 Q-5.76 5.98 -5.35 5.91',null,'#bbcdba',.17);
       });
     }
@@ -495,21 +555,44 @@
     function whale(small){
       const {phase,y,slope,arm,armSize,armAngle,hip,hipAngle,hipY,gape}=cetaceanPose(small,t,pose);
       const h=small?16:11,k=h/11,leg=small?1.23:.91;
-      whaleFlipper(arm+turn*19,3,-.33+.17*cos(phase*.55),armSize*.81,false);
-      hindlimb(hip+turn*8+1.45,hipY+.5,hipAngle-.16,leg*.89,false,small);
-      at(-84,y(-84),slope(-84),1,(small?1.15:.94)*(.24+.15*cos(phase-3.6)+.62*abs(turn)),()=>{
-        // The two lobes of a horizontal fluke have opposite parallax.
+      // Keep the roots of the far limbs inside the moving silhouette.
+      const farArm=arm+turn*(small?22:16),farHip=hip+turn*8+1.19;
+      whaleFlipper(farArm,y(farArm)+3.45,-.3+.17*cos(phase*.55),armSize*.84,false);
+      hindlimb(farHip,y(farHip)+(small?8.84:4.95),hipAngle-.16,leg*.89,false,small);
+      // Flukes lie across the horizontal plane. Their projected span,
+      // overlap and angle of attack change through each up/down stroke.
+      const beat=phase-(small?1.59:4.79);
+      const pitch=slope(-84)-.18*cos(beat),span=(small?1.17:.91);
+      const bank=.22+.092*cos(.56*phase)+.14*turn;
+      const blade='M4 -.5 C1 5.9 -7 13 -16.4 16.9 Q-17.8 17.1 -17.1 16 C-13.7 10.3 -10.2 6 -13.27 1.24 Q-12.5 -.26 -9 -.64 Q-2 -1.1 4 -.5Z';
+      at(-84,y(-84),pitch,1,1,()=>{
         for(const z of [-1,1]){
-          at(0,0,0,1+turn*z*.55,z,()=>{
-            P('M6 -1Q1 6 -18 11 Q-10 3 -11 -1Z',V(-1,11,'#213c4b','#467682','#152d39'),ink,.49);
-            P('M2 1Q-2 7 -16 10',null,'#c5eceb83',.68);
-          });
+          c.save();
+          c.transform(1,0,-turn*z*.86,z*span*(bank+.11),0,.31*z);
+          P(blade,z<0?V(0,17,'#193848','#507582','#2b4859','#122c3c'):V(0,17,'#284b56','#68919a','#345867','#1c384e'),ink,.36);
+          P('M3 -.04 Q.78 6.7 -12.9 15.1 Q-.4 6 .39 1.4Z','#d0f4df67');
+          P('M-11.84 2.3 Q-8.78 5.1 -15.99 15.25 Q-6.97 4.95 -11.84 2.3','#14283791');
+          P('M-16.35 16.28 Q-12.05 11.77 -10.55 6.19',null,'#d2eddb99',.42);
+          P('M-14.02 14.7 Q-3.74 7.5 -.23 2.43',null,'#c7efe440',.54);
+          if(close){
+            P('M-8.6 1.3 Q-5.46 5.51 -13.19 12.6 M-6.4 1.2 Q-3.1 3 -10.1 9.14',null,'#b3e0da57',.18);
+          }
+          c.restore();
         }
       });
       const sections=small?
         [[-88,1.4],[-79,3.3],[-66,4.3],[-49,7],[-29,11],[-9,14],[10,16],[29,16.5],[44,14],[54,12.7],[63,11.4]]:
         [[-88,1],[-80,2.4],[-67,3.5],[-51,4.5],[-32,6.6],[-8,8.7],[16,10.4],[36,11.2],[55,10],[67,8.5],[74,8]];
-      const pts=sections.map(([x,r])=>[x,y(x),r]);
+      // Midpoints on the tail prevent the travelling wave from becoming
+      // polygonal and preserve its amplitude when a crest crosses the hip.
+      const pts=[];
+      for(const [i,[x,r]] of sections.entries()){
+        if(i&&x<20){
+          const [a,b]=sections[i-1],u=(a+x)/2;
+          pts.push([u,y(u),(r+b)/2]);
+        }
+        pts.push([x,y(x),r]);
+      }
       const face=pts[pts.length-1][0];
       function cont(path,offset,reverse=false){
         const n=pts.length;
@@ -529,28 +612,54 @@
       cont(body,.93,true);body.closePath();
       P(body,V(-h,h,small?'#a2b5bd':'#87a6a1',small?'#394460':'#2f535c',small?'#475872':'#294654',small?'#819696':'#578080','#b7c5b1','#e9dfb9'),ink,.52);
       crop(body,()=>{
-        const belly=new Path2D();belly.moveTo(-88,24);cont(belly,.36);
-        belly.lineTo(102,0);belly.lineTo(100,24);belly.closePath();
-        P(belly,V(0,h,'#cfbc9454','#fce9c8a6','#c2bca5'));
+        // Follow the bending cross section with curved bands. A vertical
+        // screen-space gradient alone would flash from light to dark when
+        // the tail passes through the centre of the stroke.
+        function band(a,b,color){
+          const p=new Path2D();
+          p.moveTo(-88,pts[0][1]+a*pts[0][2]);cont(p,a);
+          const edge=pts[pts.length-1];
+          p.lineTo(edge[0],edge[1]+b*edge[2]);cont(p,b,true);
+          p.closePath();P(p,color);
+        }
+        const fade=(col)=>tint(c.createLinearGradient(-60,0,face-2,0),[col,col.slice(0,7)+'00']);
+        band(-1,.99,fade(small?'#425774ff':'#2c505dff'));
+        band(-1,-.48,fade('#a4dece30'));
+        band(-1,-.66,fade('#d3f7f235'));
+        band(-1,-.83,fade('#95e4df67'));
+        band(-.52,-.1,fade('#142c3e39'));
+        band(-.11,.97,fade('#82afa731'));
+        band(.1,.97,fade('#9ab7a961'));
+        band(.22,.97,fade('#c6cbb974'));
+        band(.36,.97,fade('#f4dfb7ba'));
+        band(.69,.97,fade('#74868b72'));
+        const belly=new Path2D();belly.moveTo(-88,y(-88)+.35);cont(belly,.36);
+        belly.lineTo(102,0);belly.lineTo(100,26);belly.lineTo(-88,26);belly.closePath();
+        P(belly,V(0,h,'#cfbc9435','#fce9c88a','#c2bca58a'));
+        band(.32,.4,'#dae2ca3f');
+        band(.79,.95,'#48647230');
         const ridge=new Path2D();ridge.moveTo(-88,y(-88));cont(ridge,-.83);
         P(ridge,null,'#bdeeeb4d',.85);
         const glint=new Path2D();glint.moveTo(-88,y(-88));cont(glint,-.94);
         P(glint,null,rim,.45);
         for(let i=0;i<(close?335:78);i++){
-          const x=-72+rand()*146, v=y(x)-(rand()-.26)*h*.93;
-          E(x,v,.16+rand()*1.24,.11+rand()*.49,i%3?'#c1e2d031':'#0e253657',-.18);
+          const x=-78+rand()*(face+77),f=(x+88)/172;
+          const r=h*(.24+.76*sin(f*2.48)),v=y(x)-(rand()-.26)*r*.93;
+          E(x,v,.14+rand()*1.13,.095+rand()*.41,i%3?'#c1e2d02d':'#0e25364e',slope(x)-.18);
         }
+        const highlight=new Path2D();highlight.moveTo(-88,y(-88)-.69);cont(highlight,-.69);
+        P(highlight,null,tint(c.createLinearGradient(-80,0,face,0),['#d8f5e610','#d8f5e65f','#d8f5e600']),.94);
         if(close){
           for(let j=0;j<4;j++){
             const roll=new Path2D();roll.moveTo(-88,y(-88));cont(roll,.26+.045*j);
             P(roll,null,j%2?'#45757531':'#e5f5c729',.2);
           }
           at(hip,hipY,hipAngle,1,1,()=>{
-            E(0,0,7.41,2.42,R(0,0,7,'#264451ab','#2c585300'),-.12);
+            E(0,0,7.41,5.85,R(0,0,5.84,'#264451a1','#2c585300'),-.12);
             grain(-13,-6,27,10,286,.113);
           });
         }
-        at(arm,1,0,k,k,()=>E(.2,3.3,17,7,R(1,4,12,'#0c2937ae','#12273600')));
+        at(arm,1,0,k,k,()=>E(.2,3.3,17,13,R(1,4,12,'#0c2937ae','#12273600')));
         at(face,0,0,(100-face)/26,k,()=>{
           P('M-17 -4 Q0 -4 19 -4 Q9 -3 0 .6 Q-7 -1 -17 -4Z','#11253640');
           P('M-6 2.8 Q6 1 26 0',null,'#162b32',.63);
@@ -566,10 +675,21 @@
           }
         });
       });
+      // Continue the median ridge over the fluke insertion.
+      at(-85,y(-85),slope(-85),1,1,()=>{
+        const root='M-10 0 Q-6 -2 -2 -1.61 Q2 -1.67 6 -.2 Q2 2.06 -4 1.54 Q-8 .96 -10 0Z';
+        P(root,tint(c.createLinearGradient(-9,0,6,0),['#23485a09','#3a6574','#60898e','#57778200']));
+        P('M-7 0 Q-4 -1 3 -.78',null,'#b1dace85',.34);
+      });
       cetaceanJaw(face-4,1.55*k,104-face,1.1*k,gape);
       at(face-3-turn*2,-1.85*k,0,k,k,()=>{
-        eye(0,0,1.48,'#daa46a');
+        // The orbital rim is embedded in the same volume as the rostrum.
+        E(-.23,0,4.96,2.9,R(-.23,0,4.21,'#101b29db','#112e3888','#26434a00'),-.23);
+        P('M-6.7 .92 Q-3.24 .45 -2.8 -1.21 Q-.43 -3.36 3 -1.23 Q1.49 -1.41 .5 -.94 Q-2.3 .13 -6.7 .92', '#749ba354');
+        P('M-5 .77 Q-2.28 1.43 -.77 1.79 Q1.06 2.14 2.8 .27 M1.34 -1.39 Q3.4 -2.35 6.23 -.93',null,'#aedacf62',.21);
+        eye(0,0,1.32,'#daa46a');
         P('M-3 -.1Q-1 -2.8 2 -1',null,'#cae1ce8a',.33);
+        P('M-2.1 -.4 Q-.8 -1.82 1.7 -.55 Q-.8 -1.12 -2.1 -.4Z','#172944');
         P('M-2.46 .72 Q-1 2.4 1.89 .96',null,'#15303eac',.22);
       });
       hindlimb(hip,hipY,hipAngle,leg,true,small);
@@ -593,7 +713,7 @@
     const project=(x,y)=>[x*scale,y+.11*p.turn*x];
     const local=(x,y,a,k,u,v)=>project(x+k*(u*cos(a)-v*sin(a)),y+k*(u*sin(a)+v*cos(a)));
     if(i===2)return local(p.hip,p.hipY,p.hipAngle,small?1.23:.91,-2.5,2.85);
-    if(small)return local(p.arm,48/11,p.armAngle,p.armSize,-10,11);
+    if(small||i===3)return local(p.arm,small?48/11:3,p.armAngle,p.armSize,-10,11);
     return project(83,.2+14*sin(p.gape));
   };
 })();

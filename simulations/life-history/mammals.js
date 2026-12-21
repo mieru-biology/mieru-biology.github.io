@@ -68,6 +68,26 @@
       if(q<=.6)return [( .5-q/.6)*span,0];
       return [-.5*span*cos(swing*Math.PI),-lift*sin(swing*Math.PI)]
     }
+    // Scene locomotion stops on a smooth envelope. During a pause all
+    // soles settle onto the ground, even if the gait clock froze mid-step.
+    // Portraits use a separate clock so the tracked anatomy stays in motion.
+    const walking=pose.ground?1-action:1;
+    function stride(phase,length,lift,far,hind=false,contact=.6){
+      const q=phase-Math.floor(phase),u=Math.max(0,(q-contact)/(1-contact));
+      const load=sin(Math.PI*u)**2;
+      // Match horizontal velocity at both ends of the airborne interval.
+      const v=q<=contact?contact*.5-q:-.5*contact*cos(u*Math.PI)-(1-contact)*sin(tau*u)/tau;
+      const rest=(far?-1:1)*(hind?-1:1)*3.5;
+      const projected=pose.ground?Math.max(.82,cos(angle)):1;
+      return [walking*v*length/projected+(1-walking)*rest,-lift*walking*load,.25*walking*load*sin(tau*u)];
+    }
+    function groundContact(x,y,r,load){
+      if(load<.04)return;
+      at(x,y,0,()=>{
+        c.globalAlpha*=load;
+        oval(0,0,1,1,light(0,0,1,'#211815c7','#28171582','#35221c00'));
+      },r,1.8)
+    }
     function segment(x,y,x2,y2,a,b,col){
       const l=Math.hypot(x2-x,y2-y);
       if(l<.001)return;
@@ -160,24 +180,85 @@
       const wool=rhino||mammoth,deep=rhino?'#302523':mammoth?'#311d19':'#403735',
         mid=rhino?'#806349':mammoth?'#784123':'#857769',
         hi=rhino?'#b69672':mammoth?'#bc8043':'#c0ae91';
+      // Broad, weight-bearing feet. The leg contour follows the knee/hock,
+      // while the sole rolls independently during the recovery stroke.
       function leg(x,hind,far){
-        let [dx,dy]=foot(phase+(far?.5:0)+(hind?.25:0),24,5+3*effort);
+        const q=phase+(far?.5:0)+(hind?.25:0);
+        const [dx,rise,roll]=stride(q,40,6+effort*2.6,far,hind,.66);
+        const load=1-Math.min(1,-rise/4),offset=far?-1.65:0;
         x+=layer(14,far)+(far?4:0);
-        if(far)dy-=1.5;
-        const hip=rhino?-45:-51, ankle=x+dx-(hind?4:0), j=x+.48*dx+(hind?-4:2)+(hind?1:-1)*dy*.51;
-        const g=far?'#322522':grad(hip,-1,mid,deep,mid,deep);
-        segment(x,hip+bob,j,-24+dy*.35,hind?17:14,9,g);
-        segment(j,-24+dy*.35,ankle,dy-8,10,8,g);
-        if(!far){
-          at(j,-24+dy*.35,Math.atan2(j-ankle,16+dy*.65),()=>{
-            line('M-6 -2 Q-1 1 6 -2 M-6 1 Q0 4 5 1 M-5 4 Q0 6 4 4','#24130f52',.78);
-            line('M6 -7 Q10 0 5 13','#ffdcab42',1.45)
-          })
-        }
-        at(ankle,dy,0,()=>{
-          path('M-7 -14 Q-7 -6 -9 -3 Q-9 0 -6 0 L10 0 Q14 -2 8 -8 L7 -14',far?dark:grad(-14,0,mid+'00',deep,dark));
-          if(!far)for(let i=0;i<3;i++)oval(1+3.8*i+layer(4),-2.1,1.8,1.6,grad(-4,0,'#756053','#c2ad8e','#6a5347'));
+        const hip=(rhino?-45:-51)+bob;
+        const X=x+dx+(hind?-4:1),Y=rise+offset;
+        const j=x+.5*dx+(hind?-3:1)+(hind?1:-1)*rise*.72,k=-24+rise*.55;
+        const thick=hind?15.8:13.9,r=rhino?7.2:8.4;
+        const skin=new Path2D();
+        skin.moveTo(x-thick,hip);
+        skin.bezierCurveTo(x-thick+1,hip+10,j-r-2,k-6,j-r-1,k);
+        skin.quadraticCurveTo(j-r,k+5,X-r*.85,Y-6);
+        skin.lineTo(X+r*.82,Y-6);
+        skin.bezierCurveTo(X+r,Y-11,j+r+1,k+6,j+r+1,k);
+        skin.bezierCurveTo(j+r+2,k-7,x+thick,hip+9,x+thick,hip);
+        skin.bezierCurveTo(x+thick,hip-20,x-thick,hip-20,x-thick,hip);
+        skin.closePath();
+        groundContact(X+1,offset,r+5,load);
+        const edge=ramp(c.createLinearGradient(j-r-4,k,j+r+4,k-(X-x)*.65),
+          far?[dark,deep,'#573e31',deep,dark]:[deep,mid,mid,hi,mid,deep]);
+        draw(skin,edge);
+        if(!far)at(x,hip-10,0,()=>oval(0,0,17,15,light(0,0,16,mid,mid+'96',mid+'00')));
+        c.save();c.clip(skin);
+        c.fillStyle=grad(hip-16,Y-4,mid+'6c',mid+'00',deep+'6c',deep+'34',dark+'7a');
+        c.fillRect(x-42,hip-18,84,75);
+        at(j,k,Math.atan2(j-X,Y-7-k),()=>{
+          path('M-12 -6 Q-2 2 12 -7 L10 -1 Q1 5 -11 0Z','#21171437');
+          line('M-7 -2 Q-1 1 7 -2 M-7 .8 Q-2 4 5 1 M-4 3.6 Q0 6 4 4',far?'#170e0d78':'#2e150e85',.8);
+          line('M-7 -1 Q-1 2 7 -1 M-5 2 Q-1 4 4 2 M6 -7 Q9 0 5 12','#ffdcab45',.64);
+          if(fine&&!far){
+            line('M-4 -5 Q1 -3 6 -5 M-6 5 Q-1 8 5 6 M-4 8 L1 9','#33181685',.37);
+            if(wool)fur('M-12 -25 L13 -25 L11 10 L-9 12Z',-12,-25,25,37,mammoth?4.9:3.2,155,-.38);
+          }
         });
+        if(!far)at(x,hip,.078*sin(tau*(phase+(hind?.25:0))),()=>{
+          const g=light(0,-3,19,mid,mid+'db',mid+'00');
+          oval(0,-3,19,19,g);
+          path('M-10 -10 Q3 -21 11 -8 Q18 5 7 19 Q11 7 8 3 Q6 -9 -10 -10',
+               grad(-12,19,'#ffcd8d00','#ffce8239','#ffe3aa00'));
+          line('M-10 -11 Q-17 0 -8 13 M-8 -8 Q-12 -2 -9 7 M-5 8 Q-6 13 1 18','#301c1454',.82);
+          line('M4 -13 Q16 -6 9 14 M-8 9 Q-7 14 0 17','#fbd89652',.79);
+          if(wool){
+            const patch='M-17 -14 Q-8 -24 14 -16 Q17 -2 11 22 L-11 23Z';
+            fur(patch,-17,-17,34,42,mammoth?6.2:4,109,-.39);
+            if(fine)fur(patch,-17,-18,34,43,2.55,226,-.22);
+          }else if(fine){
+            line('M-12 -4 Q-13 5 -8 10 M-10 -12 Q1 -17 7 -12 M4 14 Q7 15 10 9 M-4 13 Q1 17 5 17','#44352870',.42);
+          }
+        });
+        c.restore();
+        at(X,Y,roll,()=>{
+          // Round pad with spreading sidewalls. The central toe is
+          // especially broad in the rhinoceros.
+          const pad='M-7 -13 Q-6 -8 -9 -4 Q-11 -1 -7 -.42 Q-.3 .12 8.5 -.32 Q13 -.6 10 -5 Q7 -9 7 -13Z';
+          const pigment=far?grad(-14,0,deep+'00',deep,dark):grad(-13,0,mid+'00',mid,deep,dark);
+          path(pad,pigment);
+          line('M-8 -2 Q0 -.58 10.5 -2.3',far?dark:'#281a16',1.3);
+          line('M-6 -10 Q1 -7.2 6.7 -9.9 M-7 -8.7 Q0 -5.8 7 -8.2','#23171777',.65);
+          if(!far)line('M-4 -7.4 Q1 -5.6 6 -7.4 M-7 -5 L-5 -6','#dbc8ab89',.55);
+          const nail=far?grad(-4,0,'#4a372c','#796451','#392d25'):
+            grad(-4,0,'#755d48','#c1a37f','#a38161','#4a3327');
+          const hoof=rhino?'M-2.8 -.9 Q-2.3 -4.8 -.9 -5.1 Q1.9 -5.4 2.55 -.9 Q.25 -.3 -2.8 -.9Z':
+            'M-2 -.8 Q-2.5 -4.4 -.45 -4.4 Q1.9 -4.4 2 -.78 Q.2 -.24 -2 -.8Z';
+          for(let i=-1;i<=1;i++){
+            const u=2.7+(rhino?5.18:4.35)*i+layer(2.2,far);
+            const w=(rhino?(i?.89:1.18):(i?.86:1))*(1-.1*i);
+            at(u,-.05,i*.12,()=>{
+              path(hoof,nail,dark,.42);
+              if(!far){
+                line('M-1.2 -3.4 Q-.6 -4 .13 -3.7','#fff3cc8c',.39);
+                if(fine)line('M-.49 -3.37 L-.72 -1.32 M.3 -3.8 L.49 -2.2','#5d392964',.21)
+              }
+            },w,rhino?(i?1.02:1.26):i?.88:1);
+          }
+          if(fine&&!far&&wool)fur('M-6 -12 L6 -12 L6 -8 L5 -9 L4 -6 L-4 -8 L-6 -7Z',-8,-14,16,10,3.1,80,-.17);
+        },(rhino?.86:.94)+load*.05,1-.045*load);
       }
       const rear=rhino?-64:-62, front=rhino?19:10;
       leg(rear,true,true);leg(front,false,true);
@@ -215,23 +296,28 @@
           }
         }else{
           c.save(); c.clip(shape(body));
-          for(let i=0;i<15;i++)at(-56+i*4,-78+4*cos(i*3),.25*sin(i*.6),()=>{
-            line('M0 0 Q-2 15 2 25 M1 23 Q3 32 7 34','#39252135',.7);
-            line('M1 0 Q-1 15 3 25','#f9dcae27',.65)
-          });
+          // Subtle wrinkles converge around the moving shoulders and flank.
+          oval(-32,-67,56,48,light(-32,-67,53,'#edcd9738','#f4cf9316','#30171046'));
+          for(let i=0;i<19;i++){
+            const x=-63+3.7*i+1.3*sin(i*48),z=-77+8*cos(i*4.5);
+            at(x,z,.26*sin(i*.36)+.04*sin(i*4),()=>{
+              line('M0 0 Q-3 10 2 25 M1.5 22 Q4 32 7 34','#39252135',.58);
+              line('M.66 0 Q-2.3 10 2.7 25','#f9dcae36',.45);
+              if(fine)line('M-1 2 Q-4 10 -1 19 M1.1 12 Q1 16 3 19 M4 25 Q4 29 6 30','#30221b35',.28);
+            },.7+noise(i+21)*.71,.4+.68*noise(i+1));
+          }
+          if(fine){
+            const dots=[new Path2D(),new Path2D()];
+            for(let j=0;j<1080;j++){
+              const u=noise(j)*112-83,v=-93+noise(j+.12)*62;
+              const p=dots[j%2];p.moveTo(u,v);p.lineTo(u+.38,v+.69*noise(j+.3));
+            }
+            draw(dots[0],null,'#36221c51',.25);draw(dots[1],null,'#f5d49d58',.28);
+          }
           c.restore()
         }
       });
       leg(rear,true,false);leg(front,false,false);
-      for(let x of [rear+layer(14),front+layer(14)]){
-        const g=light(x,-51,17,mid,mid+'cb',mid+'00');
-        oval(x,-51,17,17,g);
-        at(x,-51+bob,0,()=>{
-          line('M-9 -10 Q-18 0 -8 13 M-7 -10 Q-12 -1 -8 14','#301c1454',1.1);
-          line('M5 -13 Q17 -6 9 14','#e9be7a36',2.1);
-          if(wool)fur('M-11 -9 Q-6 -20 10 -11 L8 21 L-7 23Z',-13,-15,28,43,5,64)
-        })
-      }
       at(24,-59+bob,nod,()=>{
         c.translate(-24,59);
         const ivory=['#9b734b','#fff5cc'],keratin=['#413327','#cbaa7a'];
@@ -244,7 +330,12 @@
           at(layer(9),0,0,()=>{
             const ear='M39 -64 Q28 -80 39 -78 Q47 -71 43 -64Z';
             path(ear,grad(-78,-64,mid,deep,mid),deep,.65);
+            path('M36 -76 Q43 -72 40 -66 Q36 -69 36 -76',light(38,-73,7,'#ab7557','#45281f',deep));
             line('M37 -76 Q42 -73 41 -67 M36 -75 Q36 -70 39 -67',hi,.72);
+            if(fine){
+              fur(ear,32,-79,12,17,2.33,84,-.41);
+              line('M34 -76 Q39 -78 42 -71 M38 -69 Q39 -66 40 -66','#f3cd8c99',.5);
+            }
             line('M56 -59 Q47 -60 46 -49 M53 -61 Q45 -60 44 -52','#38221f7e',1.2);
             line('M51 -56 Q54 -60 58 -55 M50 -53 Q55 -50 58 -53','#ffcd9265',.72);
             eye(54,-55,1.65);
@@ -316,16 +407,23 @@
             }
             line('M36 -63 Q40 -56 48 -61','#301b13a3',.78);
             if(!mammoth)line('M48 -64 Q73 -62 91 -51','#804623a1',.96);
-            at(29,-88,.09*sin(t*2.4+seed)+.12*action,()=>{
+            const flare=.09*sin(t*2.4+seed)+.12*action;
+            at(29,-88,flare,()=>{
+              oval(-7,10,15,18,light(-7,10,16,'#23120ecc','#24130d72','#29191200'));
+            },mammoth?.88:1.35,mammoth?.82:1.34);
+            at(29,-88,flare,()=>{
               const pinna='M5 2 C-7 -8 -20 -3 -15 9 Q-13 25 -5 26 Q3 19 5 2Z';
               path(pinna,light(-4,7,19,mid,deep),deep,.67);
               path('M1 4 Q-16 -2 -12 10 Q-7 24 -3 18 L-3 9',grad(0,20,deep,'#af7061',deep));
               line('M1 1 Q-16 -3 -12 11 M-12 12 Q-9 22 -6 23',hi,1);
               line('M1 5 Q-4 6 -8 17 M1 4 Q-6 4 -11 10 M2 7 Q-3 12 -4 20','#cf98619e',.72);
               if(fine){
-                fur(pinna,-16,-5,22,34,2.4,154,-.22);
+                if(mammoth)fur(pinna,-16,-5,22,34,2.4,154,-.22);
+                line('M2 2 Q-12 -4 -14 5 M-13 10 Q-12 20 -6 24 M-2 21 Q2 15 3 7','#ffdc9b92',.42);
+                line('M-9 6 Q-12 10 -9 13 Q-7 16 -6 13 M-3 12 Q-1 8 -1 6','#3d241baa',.31);
+                line('M-1 5 Q-7 3 -11 6 M-5 6 L-8 5 M-6 9 L-10 9 M-5 12 L-7 12 M-6 12 L-8 15 M-3 14 L-5 18','#ffb67497',.25);
                 line('M-1 5 Q-4 8 -4 14 M-2 5 Q-6 6 -8 11 M-5 8 Q-5 12 -7 15','#573023bd',.54);
-                for(let i=0;i<14;i++){
+                if(mammoth)for(let i=0;i<14;i++){
                   const y=3+1.21*i;
                   at(-15+.38*y,y,0,()=>line('M0 0 Q-1 2 -1 3','#bc844fba',.29));
                 }
@@ -347,7 +445,8 @@
       const mid=early?'#985732':'#be8852',hi=early?'#cf935d':'#f1cb8e';
       const coat=grad(-94,-45,hi,mid,mid,'#eed5ac','#5b3425');
       function leg(x,hind,far){
-        let [dx,dy]=foot(phase+(far?.5:0)+(hind?.25:0),early?30:36,10+4*effort);
+        let [dx,dy]=pose.ground?stride(phase+(far?.5:0)+(hind?.25:0),early?50:60,10+4*effort,far,hind):
+          foot(phase+(far?.5:0)+(hind?.25:0),early?30:36,10+4*effort);
         x+=layer(9,far)+(far?3:0);
         if(far)dy-=1.35;
         const a=x+dx+(hind?-5:3),j=x+.41*dx+(hind?-10:1)+dy*(hind?.78:-.7);
@@ -463,7 +562,7 @@
       const fine=c.canvas.id==='large';
       const phase=t*.82,b=sin(phase*tau*2)*(2+effort), hip=4+layer(12);
       function leg(far) {
-        let [a,d]=foot(phase+(far?.5:0),30,10+5*effort);
+        let [a,d]=pose.ground?stride(phase+(far?.5:0),50,10+5*effort,far):foot(phase+(far?.5:0),30,10+5*effort);
         if(far)d-=1.3;
         const root=4+layer(12,far), x=root+(far?4:-3)+a, h=root+a*.46-18+d*.22;
         const f=far?'#3c2b23':grad(-71,0,'#5d3929','#37251e','#8f6c4a','#7e5631');
@@ -613,9 +712,10 @@
       }
       function leg(far){
         const phase=p+(far?.5:0),q=phase-Math.floor(phase);
-        let [x,y]=foot(phase,60,12+effort*4);
+        let [x,y]=pose.ground?stride(phase,100,12+effort*4,far):foot(phase,60,12+effort*4);
         const root=layer(9,far),h=root+x*.46+4-y*1.39,knee=-48+y*.37;
         x+=root;
+        groundContact(x+5,far?-1.45:0,16,Math.max(0,1+y/8));
         if(far)y-=1.45;
         const f=far?'#3a2c26':grad(-92,-6,'#52392d','#7e573b','#573c32','#322726');
         segment(root,-89+b,h,knee,11,8.5,f);
@@ -625,7 +725,7 @@
           line('M-6 -6 Q-4 -2 3 -3 M-4 3 Q1 5 6 2','#f1cc8a6b',.74)
         });
         // Plant the heel, then lift it as the foot leaves the ground.
-        const u=Math.max(0,(q-.6)/.4),pitch=.35*sin(tau*u)*sin(Math.PI*u);
+        const u=Math.max(0,(q-.6)/.4),pitch=.35*walking*sin(tau*u)*sin(Math.PI*u);
         at(x,y,pitch,()=>{
           const shoe='M-8 -26 Q-1 -24 8 -26 L6 -12 Q8 -8 14 -7 Q20 -6 18 -2 Q17 .2 4 -.2 L-6 -.4 Q-9 -2 -7 -11Z';
           path(shoe,far?'#362a24':grad(-26,0,'#5d3e2b','#9a6a43','#573624','#805637'),dark,.65);
@@ -642,7 +742,7 @@
         })
       }
       function arm(far){
-        const [swing]=foot(p+(far?.5:0),60,0);
+        const swing=walking*foot(p+(far?.5:0),60,0)[0];
         const root=layer(15,far)+3,raise=far?0:action;
         const upper=.46*swing/30*(1-raise)-1.29*raise;
         const x=root-27*sin(upper),elbowY=-138+27*cos(upper);

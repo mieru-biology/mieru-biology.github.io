@@ -77,8 +77,21 @@ function move(view,i,t,z,spec,rank){
   o.action=pulse(wrap(t+rank*.52,9),2.4,3.7,4.8,6.5);
  }else if(id==='flower'){
   o.noShadow=true;o.order=1.1;o.depth=.9;
+ }else if(id==='swallow'){
+  // Shared circuit so one swallow remains in view. Tilt into the tangent of
+  // each arc, then fold the wings during the shallower stretch of the glide.
+  const a=1.38*t+rank*2.7, b=.72*t+rank*3.5, travel=t+.13*sin(a)+.085*sin(b);
+  const speed=.19*z,margin=.09*z,dy=.107*cos(a)+.031*cos(b);
+  o.x=cross(o.x+speed*travel,margin);
+  o.y+=.078*sin(a)+.043*sin(b);
+  o.angle=Math.atan2(dy*.47,speed*(1+.18*cos(a)+.061*cos(b)));
+  o.yaw=.62*sin(a-.54)+.26*cos(b);
+  o.local=t+seed;
+  o.effort=clamp(.54-2.9*dy);
+  o.action=clamp(.29+3*dy+.18*cos(b));
+  o.depth=.52+.24*sin(b)+.16*sin(a);o.noShadow=true;o.order=.88;
  }else if(flight.has(id)){
-  const speed=spec.speed*width*abs(f)*z/200, u=t*(id==='swallow'?1.8:1.03)+rank*.53;
+  const speed=spec.speed*width*abs(f)*z/200, u=t*1.03+rank*.53;
   o.local=t*(.98+.05*cos(seed))+seed;
   o.x=cross(o.x+dir*speed*(t+.21*sin(u)),width*.66*z);
   o.y+=.065*sin(u)+.026*sin(.48*u);
@@ -90,9 +103,8 @@ function move(view,i,t,z,spec,rank){
   else{
    const u=t*.7+seed,shell=id==='ammonite';
    if(id==='dorudon'||id==='basilosaurus'){
-    // Two background swimmers travel half a field apart on the same loop.
-    // At least one remains in sight while the foreground pair turn offstage.
-    const distance=z*(.037*t+.007*sin(u));
+    // Two depth planes counter the motion of the foreground swimmers.
+    const distance=z*(.032*t+.012*sin(u));
     o.local=distance*200/(z*width*spec.speed)+seed;
     o.x=cross(o.x-distance,.22);
    }else{
@@ -105,7 +117,13 @@ function move(view,i,t,z,spec,rank){
  }else if(ground){
   o.depth=clamp((py-53)/46);
   const at=stop(id,rank), u=wrap(t,13),a=at-1.15,b=at+1.15;
-  const baseSpeed=abs(f)*(.86+.044*sin(seed+1)),stride=z*width*spec.speed/200;
+  const stride=z*width*spec.speed/200;
+  let baseSpeed=abs(f)*(.86+.044*sin(seed+1));
+  if(view.bg==='late3'){
+   // Walk in parallel lanes in the steppe. The foreground animals have
+   // different strides but share a mean ground speed and a common wrap.
+   baseSpeed=(dir===1?.0165:.016)*z/stride;
+  }
   let walking=t,alert=0;
   if(id in pauses){
    walking-=rest(t,13,a,b);
@@ -152,7 +170,8 @@ function move(view,i,t,z,spec,rank){
   }
   const gait=walking*baseSpeed;
   o.local=gait+seed;o.effort=clamp(o.effort+.56*alert);
-  o.x=cross(o.x+dir*gait*stride,z*width*.61);
+  const wrapMargin=view.bg==='late3'?(dir===1?.238:.136):width*.61;
+  o.x=cross(o.x+dir*gait*stride,z*wrapMargin);
   o.y+=.012*sin(.46*gait+seed);o.depth=clamp(o.depth+.073*sin(.46*gait+seed));
   o.yaw+=.12*alert;
  }
@@ -203,16 +222,72 @@ function branch(c,w,h,t){
  }
  c.restore();
 }
-function water(c,w,h,z,t){
- c.save();c.translate(.74*w,.93*h);c.scale(.23*z/200,.23*z/200);
- const pool=c.createRadialGradient(22,0,6,22,0,144);
- pool.addColorStop(0,'#6e9d9e');pool.addColorStop(.6,'#5b9594bb');pool.addColorStop(1,'#86b3a500');
- c.save();c.scale(1,.25);c.fillStyle=pool;c.fillRect(-127,-145,293,290);c.restore();
- const ring=(x,y,r,a)=>{c.strokeStyle='rgba(235,252,233,'+a+')';c.lineWidth=1;c.beginPath();c.ellipse(x,y,r,r*.19,0,0,tau);c.stroke()};
- for(let j=0;j<2;j++){
-  const k=wrap(t-2.9-j*.32,6.6)/2;
-  if(k<1)ring(92,1,1+36*k,.83*(1-k));
-  ring(-18+j*28,2,14+2*sin(4*t+j),.52);
+// The heron and the pool share the same local waterline, even at mobile scale.
+function water(c,o){
+ const {x,y,size}=o;
+ c.save();c.translate(x,y);c.scale(size/200,size/200);
+ c.save();c.scale(1,.28);
+ const pool=c.createRadialGradient(13,3,8,13,3,191);
+ pool.addColorStop(0,'#45787b');pool.addColorStop(.47,'#638f8bd6');
+ pool.addColorStop(.78,'#85aca247');pool.addColorStop(1,'#a9bb8c00');
+ c.fillStyle=pool;c.fillRect(-188,-195,399,395);c.restore();
+ c.lineCap='round';
+ for(let j=0;j<65;j++){
+  const a=j*4.913,z=j*.289%1;
+  const X=18+142*sin(a)+1.8*cos(o.local+j),Y=-18+43*z;
+  c.strokeStyle=j%4?'#d2eee650':'#25474854';
+  c.lineWidth=.34+.51*z;c.beginPath();c.moveTo(X,Y);
+  c.quadraticCurveTo(X+6,Y+.95*sin(a+o.local*2),X+8+4*cos(j),Y);c.stroke();
+ }
+ c.restore();
+}
+// Broken reflection of the actual leg and wing pose. Distortion increases
+// with distance from the waterline and when the beak touches the surface.
+function ripples(c,o,layer,t){
+ const {x,y,size,local}=o;
+ const [tip,depth]=paintCeno.beakPoint(local,o);
+ const elapsed=layer?wrap(t-2.935,6.6):wrap(t-2.335,7);
+ c.save();c.translate(x,y);c.scale(size/200,size/200);
+ if(layer){
+  const k=layer.px/200,img=layer.ctx.canvas;
+  c.save();c.scale(1,-1);
+  for(let j=0;j<19;j++){
+   const dy=j*1.22,sy=layer.origin-(dy+1.22)*k*3.6;
+   if(sy<0)break;
+   c.globalAlpha=.33*(1-j/19)**1.3;
+   const xShift=(1+.32*j)*sin(t*3.1+j*1.42);
+   c.drawImage(img,0,sy,img.width,k*4.42,xShift-img.width/(2*k),-dy-1.22,img.width/k,1.3);
+  }
+  c.restore();
+ }
+ const oval=(u,v,r,a)=>{
+  c.globalAlpha=a;
+  c.lineWidth=.78;c.strokeStyle='#f6f9dc';c.beginPath();
+  c.ellipse(u,v,r,r*.19,0,.23,PI*1.61);c.stroke();
+  c.strokeStyle='#295350';c.beginPath();c.ellipse(u,v+1,r,r*.19,0,.45,2.79);c.stroke();
+ };
+ for(const u of [-47,-36])oval(u,1,11+2*sin(t*3+u),.68);
+ if(depth>0){
+  c.fillStyle='#609296';c.globalAlpha=.71;c.beginPath();
+  c.ellipse(tip-2,depth*.5,5,depth*.65+.74,0,0,tau);c.fill();
+  oval(tip,0,6,.86);
+ }
+ if(elapsed<1.74){
+  // Re-evaluate the point of impact, so the ripples stay on the surface
+  // after the bird raises its head. No frame-history state is required.
+  const at=local-elapsed+.025;
+  const yaw=layer?.34*(.54*sin(.62*(at-o.seed)+o.seed)+.21*sin(.91*(at-o.seed)+o.seed)):closeup('heron',at).yaw;
+  const impact=paintCeno.beakPoint(at,{...o,action:1,yaw})[0];
+  for(let j=0;j<3;j++){
+   const f=(elapsed-.16*j)/1.42;
+   if(f>0&&f<1)oval(impact,0,3+40*f,.91*(1-f));
+  }
+  for(let j=0;j<12;j++){
+   const r=elapsed/(.29+.12*sin(j*11));if(r>1)continue;
+   c.globalAlpha=.8*(1-r*r);
+   c.fillStyle='#ecfffa';c.beginPath();
+   c.ellipse(impact+r*23*sin(7*j),-4*r*(1-r)*(10+7*sin(13*j)),.7,1.3,r-.5,0,tau);c.fill();
+  }
  }
  c.restore();
 }
@@ -220,7 +295,6 @@ function habitat(c,w,h,view,t,scale,specs){
  if(view.mode!=='land')return;
  const ranks={};
  for(const [i,[id]] of view.cast.entries()){
-  if(id==='heron')water(c,w,h,scale,t);
   if(id==='notharctus')branch(c,w,h,t);
   if(!mouths[id])continue;
   const rank=ranks[id]||0;ranks[id]=rank+1;
@@ -234,5 +308,5 @@ function habitat(c,w,h,view,t,scale,specs){
   }
  }
 }
-window.EraMotion={move,closeup,habitat};
+window.EraMotion={move,closeup,habitat,water,ripples};
 })();

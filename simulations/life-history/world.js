@@ -174,8 +174,13 @@ function portrait(c,id,w,h,t,view,frame){
   }
   c.save();c.translate(w/2,h/2);c.scale(frame.zoom,frame.zoom);c.translate(-w*frame.x,-h*frame.y);
  }
- if(s.ground)shadow(c,w/2,h/2+s.height*sz/400,sz*.5,sz*.037,true);
- specimen(c,id,w/2,h/2+(s.ground?s.height*sz/400:0),sz,t,1,0,view,pose);
+ const base=h/2+(s.ground?s.height*sz/400:0);
+ const fishing=id==='heron'&&w>180&&pose.detail!==2;
+ const pool=fishing?{...pose,x:w/2,y:base,size:sz,local:t}:null;
+ if(fishing)EraMotion.water(c,pool);
+ else if(s.ground)shadow(c,w/2,base,sz*.5,sz*.037,true);
+ specimen(c,id,w/2,base,sz,t,1,0,view,pose);
+ if(fishing)EraMotion.ripples(c,pool,null,t);
  if(frame)c.restore();
 }
 const motionFor=view=>paleoViews.has(view)?window.PaleoMotion:window.EraMotion;
@@ -349,9 +354,11 @@ function drawAnimal(c,o,t,w,h,view,px){
  l.ctx.clearRect(0,0,canvas.width,canvas.height);
  specimen(l.ctx,id,canvas.width/2,l.origin,px,o.local,1,0,view,o);
  shade(l.ctx,o,t,w*px/size,view,w,h);
+ if(id==='heron')EraMotion.water(c,o);
  projectShadow(c,o,l,w,h,view);
  c.save();c.translate(x,y);c.rotate(angle);c.scale(dir*size/px*(o.turn??1),size/px);
  c.drawImage(canvas,-canvas.width/2,-l.origin);c.restore();
+ if(id==='heron')EraMotion.ripples(c,o,l,t);
 }
 // Drifting food particles become entrained in the feeding current. A small
 // puff of sediment follows the probing tip, rather than the animal's centre.
@@ -518,24 +525,26 @@ function render(c,w,h,view,t){
  foreground(c,w,h,t,view);motes(c,w,h,t,mode,true,view.bg==='late3');
  return visible;
 }
-// Two species, same position in the stride. Scales are chosen for comparison
-// of digits, not life-size proportions. No intermediate bitmap is enlarged.
-function compareEquids(c,t,part){
- const {width:w,height:h}=c.canvas;
+// Match the phase for equids. For cetaceans keep each species' own stroke.
+// Field widths are independent because the limbs have very different sizes.
+function compareAnimals(c,t,part,whales){
+ const {width:w,height:h}=c.canvas,ids=whales?['basilosaurus','dorudon']:['earlyhorse','horse'];
  c.clearRect(0,0,w,h);
- for(const [j,id] of ['earlyhorse','horse'].entries()){
-  const clock=j?t:t/1.08;
-  const pose={...EraMotion.closeup(id,t),detail:part};
+ for(const [j,id] of ids.entries()){
+  const clock=whales||j?t:t/1.08;
+  const detail=whales&&part===1?3:part;
+  const pose={...EraMotion.closeup(id,t),detail};
   const paint=specs[id].fn;
-  const [u,v]=part?paint.inspectPoint(id,clock,pose,part):[0,-64];
-  const unit=w/(2*(part?35:228));
+  const [u,v]=part?paint.inspectPoint(id,clock,pose,detail):[0,whales?0:-64];
+  const span=!part?228:!whales?35:part===1?(j?57:43):(j?25:19);
+  const unit=w/(2*span);
   c.save();c.beginPath();c.rect(j*w/2,0,w/2,h);c.clip();
   c.translate((j+.5)*w/2,.445*h);c.scale(unit,unit);c.translate(-u,-v);
-  shadow(c,0,0,100,part?1.8:7,true);
+  if(!whales)shadow(c,0,0,100,part?1.8:7,true);
   paint(c,id,clock,false,pose);
   c.restore();
  }
  c.fillStyle='#315e492b';c.fillRect(w/2-1,0,2,h);
 }
-window.LifeWorld={render,portrait,portraitWidth,compareEquids,images,specs};
+window.LifeWorld={render,portrait,portraitWidth,compareAnimals,images,specs};
 })();

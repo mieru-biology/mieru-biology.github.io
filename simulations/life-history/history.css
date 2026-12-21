@@ -173,15 +173,30 @@ body.projecting{overflow:hidden}
 }
 @media(max-width:375px){#sequence label{font-size:11px}#phase{min-width:7em}}
 
-/* Keep the two names aligned with the same halves of the drawing on phones. */
-#equidCompare[hidden],#equidLabels[hidden]{display:none}
-#equidCompare{float:right;border:1px solid #a6bbae;color:var(--green);background:#f2f6ef;min-height:36px;margin:0 0 3px 8px}
-#equidCompare[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
-#equidCompare:hover{box-shadow:0 0 0 2px #315e4926}
+/* The motion bar shares a row with the optional pair comparison. */
+#motionBar[hidden],#compareSpecies[hidden],#comparisonLabels[hidden]{display:none}
+#motionBar{display:flex;align-items:center;gap:8px;color:var(--green);margin:-7px 0 11px;padding-bottom:7px;border-bottom:1px solid var(--edge)}
+#motionBar button{border:1px solid #c7d8cc;min-height:36px;font-size:13px;white-space:nowrap;line-height:1.3}
+#motionBar .frameSteps{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+#motionBar .frameSteps button{padding:0;width:37px}
+.frameSteps svg{width:16px;height:16px}
+#compareSpecies{margin-left:auto;background:#eef5ec}
+#motionBar button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
 #large.paired{pointer-events:none}
 #specimen .portrait:has(#large.paired){position:relative}
-#equidLabels{display:flex;position:absolute;bottom:3%;left:0;width:100%;pointer-events:none}
-#equidLabels span{flex:1;text-align:center;font-weight:700;color:#294c3c;background:#f4f7eef0;padding-block:2px;font-size:clamp(12px,3.6vw,16px)}
+#comparisonLabels{display:flex;position:absolute;bottom:3%;left:0;width:100%;pointer-events:none}
+#comparisonLabels span{flex:1;text-align:center;font-weight:700;color:#294c3c;background:#f4f7eef0;padding-block:2px;font-size:clamp(12px,3.6vw,16px)}
+@media(max-width:510px),(max-height:520px){
+ #motionBar{gap:5px;margin:-4px 0 6px;padding-bottom:5px;flex-wrap:wrap}
+ #motionBar button{padding-inline:7px;font-size:12px}
+ #motionBar .frameSteps{gap:4px;font-size:12px}
+ #motionBar .frameSteps button{width:34px}
+}
+@media(max-width:365px){
+ #motionBar button{padding-inline:4px;font-size:11px}
+ #motionBar .frameSteps{gap:3px;font-size:11px}
+}
 @media(min-width:640px) and (max-height:520px) and (orientation:landscape){
- #equidCompare{float:none;margin:0 0 6px}
+ #motionBar{margin-right:33px}
+ #specimen:has(#anatomy:not([hidden])) #motionBar:not([hidden]) ~ #group{padding-right:0}
 }

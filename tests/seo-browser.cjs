@@ -108,17 +108,31 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
        assert.notEqual(await desc.textContent(),all);
        assert.equal(await p.locator('#large.inspect').count(),1);
       }
-      const pair=p.locator('#equidCompare'),equid=['初期のウマのなかま','ヒッパリオン'].includes(name);
-      assert.equal(await pair.isVisible(),equid);
-      if(equid){
+      const pair=p.locator('#compareSpecies'),equid=['初期のウマのなかま','ヒッパリオン'].includes(name);
+      const whale=['バシロサウルス','ドルドン'].includes(name);
+      const hasMotion=i>=14&&name!=='ラエトリの足跡';
+      assert.equal(await p.locator('#motionBar').isVisible(),hasMotion);
+      assert.equal(await pair.isVisible(),equid||whale);
+      if(hasMotion){
+       const slow=p.locator('#slow');
+       assert.equal(await slow.getAttribute('aria-pressed'),'false');
+       await slow.click();
+       assert.equal(await slow.getAttribute('aria-pressed'),'true');
+       await p.locator('#frameNext').click();
+       assert.equal(await p.locator('#detailPlay').textContent(),'再生');
+       await p.locator('#framePrev').click();
+      }
+      if(equid||whale){
        await pair.click();
-       assert.equal(await p.locator('#equidLabels').isVisible(),true);
-       assert.match(await desc.textContent(),/後ろ足/);
+       assert.equal(await p.locator('#comparisonLabels').isVisible(),true);
+       assert.match(await desc.textContent(),whale?/後ろに小さな脚/:/後ろ足/);
        await parts.nth(1).click();
-       assert.match(await desc.textContent(),/四本/);
+       assert.match(await desc.textContent(),whale?/ひれ/:/四本/);
+       assert.equal(await parts.nth(1).textContent(),whale?'ひれ状の前脚':'前足の指');
        await pair.click();
-       assert.equal(await p.locator('#equidLabels').isVisible(),false);
+       assert.equal(await p.locator('#comparisonLabels').isVisible(),false);
        assert.equal(await p.locator('#sName').textContent(),name);
+       if(name==='バシロサウルス')assert.equal(await parts.nth(1).textContent(),'顎と歯');
       }
       const scrub=p.locator('#scrub'),timeline=['細胞内共生','ストロマトライト','ラエトリの足跡'].includes(name);
       assert.equal(await scrub.isVisible(),timeline);
