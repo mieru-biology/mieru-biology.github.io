@@ -38,7 +38,7 @@
     const d = profile[Math.min(profile.length - 1, i + 2)];
     const f = index - i;
     // Round the anterior cap and match the slope of the adjoining profile.
-    if (i === 0) return b * Math.sqrt(f) + .5 * (c - b) * f * (f - 1);
+    if (i === 0) return c * Math.sqrt(f) + .5 * (d - c) * f * (f - 1);
     return b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d
       + f * (3 * (b - c) + d - a)));
   }
@@ -285,8 +285,11 @@
     context.lineWidth = 2.7;
     context.stroke();
 
+    context.save();
+    context.clip(body);
     vacuole(217, 173, 22);
     const target = vacuole(215, 391, 19);
+    context.restore();
     mark(1, 95, 155, 217, 173);
     mark(2, 95, 410, 215, 391);
     mark(3, 434, 404, target[0], target[1]);
