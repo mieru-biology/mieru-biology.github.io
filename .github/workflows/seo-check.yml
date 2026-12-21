@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -20,3 +23,8 @@ jobs:
       - name: Verify the live Pages deployment
         if: github.ref == 'refs/heads/main'
         run: python tests/seo-live.py
+      - name: Notify Bing of published changes via IndexNow
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'mieru-biology/mieru-biology.github.io'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python tests/indexnow.py --send "$BEFORE_SHA"

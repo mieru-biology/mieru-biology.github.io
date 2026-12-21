@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 
 // The library and page headers share the same set of SVG illustrations.
 const cards=['01-cell','02-size','03-protists','04-virus','13-immune-cells','05-dna','06-membrane','07-protein',
- '08-pcr','09-drift','10-fuel-cell','11-enzyme','12-leaf-print']
+ '08-pcr','09-drift','11-enzyme']
 const pages={
  'cell.html':cards[0],'cell-size.html':cards[1],'protists.html':cards[2],
  'virus-structure/#t4':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
@@ -26,6 +26,7 @@ module.exports=async(browser,atlas,prefix)=>{
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
   assert.deepEqual(images,['17-home',cards[0],'organelles',...cards.slice(1,4),'virus-disinfection',...cards.slice(4,7),'cell-scale','atp-synthesis',cards[7],'endosymbiosis','life-history','animal-behavior',...cards.slice(8)].map(icon))
+  assert.equal(await page.locator('#teaching-practice .art img').evaluate(e=>e.src),icon('12-leaf-print'))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
    const good=await page.locator('#cards .art img').evaluateAll(imgs=>imgs.every(img=>{
@@ -72,6 +73,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'20 illustrated library cards, filters, 14 lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'18 illustrated library cards, filters, 14 lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }

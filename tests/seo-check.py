@@ -19,6 +19,7 @@ class Document(HTMLParser):
         self.meta, self.canonical, self.title, self.links, self.cards, self.icons = {}, [], [], [], [], []
         self.title_active = False
         self.card = None
+        self.library_depth = 0
         self.feed(html)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -30,7 +31,11 @@ class Document(HTMLParser):
         if tag == "link":
             if a.get("rel") == "canonical": self.canonical.append(a.get("href", ""))
             if a.get("rel") == "icon": self.icons.append(a.get("href", ""))
-        if tag == "article" and "item" in a.get("class","").split():
+        # Only the lesson grid requires a link per published card. Other sections
+        # (e.g. classroom reports) may reuse the same visual style for summaries.
+        if tag == "div" and (self.library_depth or a.get("id") == "cards"):
+            self.library_depth += 1
+        if self.library_depth and tag == "article" and "item" in a.get("class","").split():
             self.card = {"id":a.get("data-id"), "planned": "data-planned" in a, "links":[]}
             self.cards.append(self.card)
         if tag == "a" and a.get("href"):
@@ -40,6 +45,7 @@ class Document(HTMLParser):
         if self.title_active: self.title.append(text)
     def handle_endtag(self, tag):
         if tag == "title": self.title_active = False
+        if tag == "div" and self.library_depth: self.library_depth -= 1
         if tag == "article": self.card = None
 
 def file_path(url):
@@ -81,6 +87,11 @@ def main():
     expected={canonical_path(p) for p in public}
     assert set(locs)==expected, f"sitemap mismatch: missing {expected-set(locs)}, extra {set(locs)-expected}"
     assert f"Sitemap: {ORIGIN}sitemap.xml" in (ROOT/"robots.txt").read_text()
+    from urllib.robotparser import RobotFileParser
+    robots = RobotFileParser()
+    robots.parse((ROOT/"robots.txt").read_text().splitlines())
+    for url in [*locs, ORIGIN+"sitemap.xml"]:
+        assert robots.can_fetch("bingbot", url), f"Bing blocked: {url}"
     titles,descriptions,images,docs={}, {}, {}, {}
     broken = []
     for loc in locs:
@@ -99,7 +110,8 @@ def main():
         assert doc.meta["og:url"]==[loc]
         assert doc.meta["og:title"]==[title]
         assert doc.meta["og:site_name"]==["見える生物学"]
-        assert not any("noindex" in x.lower() for x in doc.meta.get("robots",[])), p
+        for agent in ("robots","bingbot"):
+            assert not any("noindex" in x.lower() or "none" in x.lower().split(",") for x in doc.meta.get(agent,[])), p
         preview=doc.meta["og:image"][0]
         assert preview.startswith(ORIGIN) and preview not in images, f"{p}: duplicate/nonlocal preview"
         images[preview]=p
@@ -114,7 +126,9 @@ def main():
                 if f not in files: broken.append((p,href,f))
     assert not broken, f"broken local HTML links: {broken}"
     home=docs[ORIGIN]
-    assert home.cards and all(c["links"] for c in home.cards if not c["planned"]), "published card missing static href"
+    assert home.cards, "empty lesson grid"
+    missing = [c["id"] for c in home.cards if not c["planned"] and not c["links"]]
+    assert not missing, f"published cards missing static href: {missing}"
     assert all(not c["links"] for c in home.cards if c["planned"]), "planned item should not advertise a missing URL"
     for c in home.cards:
         assert not any(h.startswith("javascript:") for h in c["links"]), c
