@@ -413,8 +413,10 @@
         line(early?'M-55 -89 Q-33 -104 5 -91':'M-43 -91 Q-9 -84 12 -92','#371e16a0',1.4);
         if(early) for(let i=0;i<16;i++) oval(-57+i*5,-79+7*(i%2)+2*sin(i*14),1.6,2.4,'#f5d2a494',.48);
         line('M-18 -50 Q4 -47 18 -59 M-51 -87 Q-35 -81 -32 -69','#fff1c554',1.65);
-        const crop=action*(1.285-.038*Number(early));
-        const nod=.055*cos(phase*tau)*(1-action)+.015*action*sin(t*7.6+seed);
+        // Keep the muzzle clear of the toes in both foot inspections.
+        const grazing=detail?0:action;
+        const crop=grazing*(1.285-.038*Number(early));
+        const nod=.055*cos(phase*tau)*(1-grazing)+.015*grazing*sin(t*7.6+seed);
         at(20,-71,crop+nod,()=>{
           const neck='M-11 -19 Q4 -18 23 -44 Q35 -58 52 -45 L54 -30 Q40 -28 32 -5 Q22 14 5 16 L-9 6Z';
           path(neck,grad(-49,12,mid,hi,mid,'#915639'));
@@ -446,7 +448,7 @@
           if(fine)for(let j=0;j<9;j++)at(68+sin(j*9)*3,-14+cos(j)*1.87,-.61+.17*j,()=>{
             line('M0 0 Q1 1 2.1 3','#e0c29896',.17);
           });
-          at(64,-14,.09*action*sin(9*t),()=>line('M0 0 L10 2',dark,.96));
+          at(64,-14,.09*grazing*sin(9*t),()=>line('M0 0 L10 2',dark,.96));
         },1,early?.74:1)
       });
       leg(-47,true,false);leg(25,false,false);
