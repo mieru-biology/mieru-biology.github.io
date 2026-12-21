@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
+concurrency:
+  group: seo-publication-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   seo:
     runs-on: ubuntu-latest
@@ -26,5 +30,26 @@ jobs:
       - name: Notify Bing of published changes via IndexNow
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'mieru-biology/mieru-biology.github.io'
         env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: python tests/indexnow.py --send "$BEFORE_SHA"
+          PUSH_BASE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          # Include earlier changes missed by a failed or superseded deployment.
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/seo-check.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          # GitHub may no longer retain earlier runs after an extended quiet period.
+          last=${last:-$PUSH_BASE}
+          if [[ ! "$last" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::No successful publication found. Check the workflow history before retrying."
+            exit 1
+          fi
+          if git merge-base --is-ancestor HEAD "$last"; then
+            echo "A successful run already covers this commit."
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$last" HEAD; then
+            echo "::error::The last successful commit is not on the current branch."
+            exit 1
+          fi
+          echo "Last verified publication: $last"
+          unset GH_TOKEN
+          python tests/indexnow.py --send "$last"
