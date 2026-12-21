@@ -139,6 +139,19 @@ function earlyAreas(canvas,id){
   return [label,.5+x*unit/w,.5+y*unit/h,w/(unit*span),note,track];
  });
 }
+function cenoAreas(canvas,id){
+ const list=window.LIFE_CENO_DETAILS?.[id];
+ if(!list)return null;
+ const {width:w,height:h}=canvas,unit=LifeWorld.portraitWidth(id,w,h)/200;
+ const {inspectPoint}=LifeWorld.specs[id].fn;
+ return list.map(([label,span,note],index)=>{
+  const track=(t,p,sx,sy,base)=>{
+   const [u,v]=inspectPoint(id,t,p,index+1);
+   return [.5+u*sx,base+v*sy];
+  };
+  return [label,.5,.5,w/(unit*span),note,track];
+ });
+}
 function setup(canvas,bar,redraw,describe){
  let frame=null,grab=null,buttons=[],current;
  const fit=(n,z)=>Math.max(.5/z,Math.min(1-.5/z,n));
@@ -154,7 +167,7 @@ function setup(canvas,bar,redraw,describe){
  function select(id){
   current=id;frame=null;grab=null;buttons=[];
   canvas.classList.remove('inspect');
-  const options=earlyAreas(canvas,id)||areas[id];
+  const options=cenoAreas(canvas,id)||earlyAreas(canvas,id)||areas[id];
   bar.replaceChildren();bar.hidden=!options;
   if(bar.hidden)return;
   for(const area of [['全体',.5,.5,1],...options]){
@@ -182,7 +195,7 @@ function setup(canvas,bar,redraw,describe){
   redraw();
  });
  canvas.addEventListener('lostpointercapture',()=>{grab=null});
- return {select,get frame(){return frame}};
+ return {select,choose,get frame(){return frame}};
 }
 window.PaleoDetail={setup};
 })();

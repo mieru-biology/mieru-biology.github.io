@@ -94,9 +94,9 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     if(k)await environments.nth(k).click();
     views++;
     const items=await p.locator('#cast button').allTextContents();
-    assert.ok(items.length||await p.locator('#habitat').textContent()==='ラエトリの足跡');
+    assert.ok(items.length);
     items.forEach(name=>observed.add(name));
-    if(i<5){
+    if(i<5||i>=14){
      for(const name of items){
       await p.locator('#cast').getByRole('button',{name,exact:true}).click();
       const parts=p.locator('#anatomy button'),desc=p.locator('#sInfo'),all=await desc.textContent();
@@ -108,15 +108,27 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
        assert.notEqual(await desc.textContent(),all);
        assert.equal(await p.locator('#large.inspect').count(),1);
       }
-      const scrub=p.locator('#scrub'),timeline=['細胞内共生','ストロマトライト'].includes(name);
+      const pair=p.locator('#equidCompare'),equid=['初期のウマのなかま','ヒッパリオン'].includes(name);
+      assert.equal(await pair.isVisible(),equid);
+      if(equid){
+       await pair.click();
+       assert.equal(await p.locator('#equidLabels').isVisible(),true);
+       assert.match(await desc.textContent(),/後ろ足/);
+       await parts.nth(1).click();
+       assert.match(await desc.textContent(),/四本/);
+       await pair.click();
+       assert.equal(await p.locator('#equidLabels').isVisible(),false);
+       assert.equal(await p.locator('#sName').textContent(),name);
+      }
+      const scrub=p.locator('#scrub'),timeline=['細胞内共生','ストロマトライト','ラエトリの足跡'].includes(name);
       assert.equal(await scrub.isVisible(),timeline);
       if(timeline){
        await scrub.press('End');
        assert.equal(await p.locator('#detailPlay').textContent(),'もう一度');
-       assert.equal(await p.locator('#phase').textContent(),name==='細胞内共生'?'ミトコンドリア':'形成後の断面');
+       assert.equal(await p.locator('#phase').textContent(),name==='ラエトリの足跡'?'右から':name==='細胞内共生'?'ミトコンドリア':'形成後の断面');
        await scrub.press('Home');
        assert.equal(await p.locator('#detailPlay').textContent(),'再生');
-       assert.equal(await p.locator('#phase').textContent(),name==='細胞内共生'?'共生の前':'粒が沈む');
+       assert.equal(await p.locator('#phase').textContent(),name==='ラエトリの足跡'?'左から':name==='細胞内共生'?'共生の前':'粒が沈む');
       }
       await parts.first().click();
       assert.equal(await desc.textContent(),all);
@@ -155,13 +167,13 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    if(i<16)await p.locator('#next').click();
   }
   assert.equal(views,23);
-  assert.equal(observed.size,73);
+  assert.equal(observed.size,74);
   for(const name of [
     '糸状の紅藻（バンギオモルファ）','スプリッギナ','トリブラキディウム',
     'ハルキゲニア','ウィワクシア','フデイシ','ウミユリ','サンゴ','ティクターリク','初期のアンモノイド',
     'リンボク','フウインボク','ゴルゴノプス類','ディキノドン類',
     'プラテオサウルス','始祖鳥','アンキロサウルス','ガノイン鱗をもつ魚',
-    'ノタルクタス','ドルドン','マカイロドゥス','トナカイ','アオサギ'
+    'ノタルクタス','ドルドン','マカイロドゥス','トナカイ','アオサギ','ラエトリの足跡'
   ])assert.ok(observed.has(name),name);
   assert.equal(await p.locator('#period').textContent(),'第四紀');
   await p.goto(new URL('simulations/animal-behavior/',root).href);

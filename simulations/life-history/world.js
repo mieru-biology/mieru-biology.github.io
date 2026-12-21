@@ -17,13 +17,14 @@ if(window.paintPaleoFish)register(paintPaleoFish,{jawless:[64,40],dunkleosteus:[
 if(window.paintCarbon)register(paintCarbon,{meganeura:[226,65],arthropleura:[44,12],amphibian:[44,20]},'arthropleura amphibian');
 if(window.paintPermian)register(paintPermian,{dimetrodon:[68,15],edaphosaurus:[63,14]},'dimetrodon edaphosaurus');
 register(paintMeso,{plateosaurus:[90,19],archaeopteryx:[184,55],ankylosaurus:[56,13]},'plateosaurus ankylosaurus');
-register(paintCeno,{notharctus:[64,39],machairodus:[88,29],reindeer:[193,38],heron:[177,21]},'notharctus machairodus reindeer heron');
+register(paintCeno,{notharctus:[71,39],machairodus:[95,29],reindeer:[208,38],heron:[177,21]},'notharctus machairodus reindeer heron');
 register(paintLaterSea,{ammonite:[146,9],ichthyosaur:[96,34],basilosaurus:[62,37],dorudon:[78,44],ganoid:[104,48]});
 register(paintSeafloor,{hallucigenia:[118,6],wiwaxia:[124,4],crinoid:[336]});
 register(paintColonies,{graptolite:[112,4],coral:[144]});
 register(paintDevonian,{tiktaalik:[62,11],earlyAmmonoid:[164,9]});
 register(paintCoalForest,{lepidodendron:[350],sigillaria:[340]},'lepidodendron sigillaria');
 register(paintTherapsid,{gorgonopsian:[87,36],dicynodont:[80,22]},'gorgonopsian dicynodont');
+register(paintFootprints,{laetoli:[119]});
 const images={};
 for(const key of ['water','extra','land','late']){
  const im=new Image(); im.src='art/'+key+'.webp'; images[key]=im;
@@ -44,7 +45,6 @@ function bg(c,w,h,b,t,mode){
   shade.addColorStop(1,mode==='oxygen'?'#043e4430':b==='extra0'?'#21141160':'#06293091');
   c.fillStyle=shade;c.fillRect(0,0,w,h);
  }
- if(mode==='track')return;
  const a=mode==='shore'?h*.45:0;
  if(sea&&mode!=='shore'&&b!=='extra0'){
   c.save(); c.globalCompositeOperation='screen';
@@ -61,8 +61,19 @@ function bg(c,w,h,b,t,mode){
     c.fillRect(w*((i*.313)%1+.027*sin(t*.43+i)),y,w*(.01+.036*(i%7)/7),1.3);}
  }
 }
-function motes(c,w,h,t,mode,front){
- if(mode==='track')return;
+function motes(c,w,h,t,mode,front,snow){
+ if(snow){
+  // Separate near and distant flurries with parallax, in the two scenery layers.
+  c.save();c.fillStyle='#fff';const z=min(w/950,h/500);
+  for(let j=0;j<(front?21:51);j++){
+   const depth=(front?1.12:.54)+.32*sin(j*3.6);
+   const x=w*((3+j*.381966+t*.021*depth+.009*sin(j*11+t))%1);
+   const y=h*((2+j*.723414+t*.072*depth+.004*sin(j*9+.8*t))%1);
+   c.globalAlpha=(.56+.13*sin(1.7*t+j))*min(1,y/h*6,(1-y/h)*5);
+   c.beginPath();c.arc(x,y,max(.44,z*1.32*depth),0,TAU);c.fill();
+  }
+  c.restore();return;
+ }
  const land=mode==='land', n=land?18:front?38:80;
  const y0=mode==='shore'?.46:0;
  for(let i=0;i<n;i++){
@@ -284,14 +295,13 @@ function shade(c,o,t,unit,view,stageWidth,stageHeight){
  // Stage coordinates have already been converted to pixels. Sample the
  // light field at the same scale as the bottom, so glints travel over the
  // body instead of flashing across it as it advances a few pixels.
- const aligned=paleoViews.has(view)||mesoViews.has(view)||earlyViews.has(view);
- const x=aligned?o.x/stageWidth:o.x,y=aligned?o.y/stageHeight:o.y;
+ const x=o.x/stageWidth,y=o.y/stageHeight;
  const shaft=.5+.32*cos(31*(x-.18*y)+sin(t*.74))+.18*cos(51*x+1.3*t);
  if(water&&w>98&&(!earlyViews.has(view)||bed)){
   c.save();c.translate(w/2,h/2);c.scale(dir,1);
-  const X=x*unit,Y=y*unit*(aligned?stageHeight/stageWidth:.52);
+  const X=x*unit,Y=y*unit*stageHeight/stageWidth;
   c.translate(-X,-Y);
-  refract(c,X-w/2,Y-h/2,w,h,unit*(aligned?min(1,1.92*stageHeight/stageWidth):1),t,(bed?.11:.125)+.155*shaft);
+  refract(c,X-w/2,Y-h/2,w,h,unit*min(1,1.92*stageHeight/stageWidth),t,(bed?.11:.125)+.155*shaft);
   c.restore();
  }
  c.fillStyle=water?(green?'#446b53':view.bg==='water3'?'#12659a':'#1e889c'):gold?'#dec099':snow?'#c7d4df':'#a3b8a1';
@@ -498,28 +508,34 @@ function animatedStage(c,w,h,view,t,motion){
 function render(c,w,h,view,t){
  if(w<=0||h<=0)return [];
  const {mode}=view,motion=motionFor(view);
+ if(mode==='track')return paintFootprints.stage(c,w,h,t);
  bg(c,w,h,view.bg,t,mode);
  if(earlyViews.has(view))earlyWater(c,w,h,view,t);
  if(paleoViews.has(view))paleoAir(c,w,h,view,t);
- if(mode==='track'){tracks(c,w,h,t);return []}
  if(mode==='sea'||mode==='shore'||mode==='oxygen')lightFloor(c,w,h,t,mode);
- motes(c,w,h,t,mode,false);
+ motes(c,w,h,t,mode,false,view.bg==='late3');
  const visible=animatedStage(c,w,h,view,t,motion);
- foreground(c,w,h,t,view);motes(c,w,h,t,mode,true);
+ foreground(c,w,h,t,view);motes(c,w,h,t,mode,true,view.bg==='late3');
  return visible;
 }
-function tracks(c,w,h,t){
- const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#805642ee');g.addColorStop(.5,'#dac4a8fb');g.addColorStop(1,'#ad8466fa');
- c.fillStyle=g;c.fillRect(0,0,w,h);
- for(let j=0;j<1800;j++){c.fillStyle=j%2?'#45210e28':'#fdf7ce61';c.fillRect(j*131.67%w,j*83.299%h,1+(j%3),1.5)}
- for(let i=0;i<8;i++){
-  c.save(); c.globalAlpha=min(1,max(.15,1+(t%10-i*.85)*2));
-  c.translate((.096+.115*i)*w,(.68-.043*i+(i%2?.094:-.094))*h);c.rotate(1.33);const s=min(h/540,w/1150); c.scale((i%2?1:-1)*s,s);
-  c.shadowBlur=5;c.shadowOffsetY=3;c.shadowColor='#ffedccaa';
-  c.fillStyle='#805739';c.beginPath();c.moveTo(-23,-28);c.bezierCurveTo(-19,-48,31,-40,31,-19);c.bezierCurveTo(28,3,22,3,20,39);c.bezierCurveTo(15,63,-20,60,-18,37);c.bezierCurveTo(-19,21,0,8,-16,-7);c.closePath();c.fill();
-  for(let k=0;k<5;k++){c.beginPath();c.ellipse(-20+k*12,-49+k*k*.97,k?6-k*.53:9,k?7-k*.41:12,0,0,TAU);c.fill()}
+// Two species, same position in the stride. Scales are chosen for comparison
+// of digits, not life-size proportions. No intermediate bitmap is enlarged.
+function compareEquids(c,t,part){
+ const {width:w,height:h}=c.canvas;
+ c.clearRect(0,0,w,h);
+ for(const [j,id] of ['earlyhorse','horse'].entries()){
+  const clock=j?t:t/1.08;
+  const pose={...EraMotion.closeup(id,t),detail:part};
+  const paint=specs[id].fn;
+  const [u,v]=part?paint.inspectPoint(id,clock,pose,part):[0,-64];
+  const unit=w/(2*(part?35:228));
+  c.save();c.beginPath();c.rect(j*w/2,0,w/2,h);c.clip();
+  c.translate((j+.5)*w/2,.445*h);c.scale(unit,unit);c.translate(-u,-v);
+  shadow(c,0,0,100,part?1.8:7,true);
+  paint(c,id,clock,false,pose);
   c.restore();
  }
+ c.fillStyle='#315e492b';c.fillRect(w/2-1,0,2,h);
 }
-window.LifeWorld={render,portrait,portraitWidth,images,specs};
+window.LifeWorld={render,portrait,portraitWidth,compareEquids,images,specs};
 })();

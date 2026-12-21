@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <link rel="stylesheet" href="../../library.css">
-<link rel="stylesheet" href="history.css?v=prec1">
+<link rel="stylesheet" href="history.css?v=ceno1">
 <link rel="preload" href="art/water.webp" as="image">
 </head>
 <body>
@@ -53,14 +53,15 @@
  </div>
  <dialog id="specimen" class="paleo" aria-labelledby="sName">
   <button class="close" data-icon="close" aria-label="閉じる"></button>
-  <div class="portrait"><canvas id="large" width="1240" height="638"></canvas></div>
+  <div class="portrait"><canvas id="large" width="1240" height="638"></canvas><div id="equidLabels" hidden><span>初期のウマ</span><span>ヒッパリオン</span></div></div>
   <div id="anatomy" role="group" aria-label="拡大する部位" hidden></div>
   <div class="bio">
    <div id="sequence" hidden>
-    <label for="scrub">過程をたどる</label>
+    <label id="scrubTitle" for="scrub">過程をたどる</label>
     <input id="scrub" type="range" min="0" max="12" value="0" step="0.05">
     <span id="phase"></span>
    </div>
+   <button id="equidCompare" type="button" aria-pressed="false" hidden>ウマを比較</button>
    <p id="group"></p><h2 id="sName"></h2><p id="size"></p><p id="sInfo" aria-live="polite"></p>
   </div>
   <div class="switch"><button id="back" aria-label="前の生物"><span data-icon="left"></span>前へ</button><button id="detailPlay"></button><button id="forth">次へ<span data-icon="right"></span></button></div>
@@ -85,8 +86,10 @@
 </details>
 <details><summary>教材の使い方と復元の根拠</summary>
 <p>大区分を選び、その下の時代や出来事を選択します。自動送りでは、同じ時代の別の環境も含めて15秒ごとに進み、現在で止まります。生命の誕生から順に見るには、先カンブリア時代を選んでください。</p>
-<p>先カンブリア時代・古生代・中生代の観察対象をタップすると、全体と二つの部位を切り替えられます。拡大中はドラッグして観察する場所を移動できます。一時停止すると、脚やひれの形をじっくり見られます。部位をもう一度選ぶと、拡大位置が元に戻ります。</p>
-<p>先カンブリア時代では、部位を選ぶと解説も切り替わります。ストロマトライトと細胞内共生は「過程をたどる」のつまみを動かすと、好きなところで止めて繰り返し観察できます。層が重なるまでの時間や、世代を経て起きた進化を短く表した模式図です。</p>
+<p>どの時代でも、観察対象をタップすると、全体と二つの部位を切り替えられます。拡大中はドラッグして観察する場所を移動できます。一時停止すると、脚やひれの形をじっくり見られます。部位をもう一度選ぶと、拡大位置が元に戻ります。</p>
+<p>先カンブリア時代と新生代では、部位を選ぶと解説も切り替わります。ストロマトライトと細胞内共生は「過程をたどる」のつまみを動かすと、好きなところで止めて繰り返し観察できます。層が重なるまでの時間や、世代を経て起きた進化を短く表した模式図です。</p>
+<p>初期のウマかヒッパリオンを開き、「ウマを比較」を押すと、二つの時代のウマを並べて観察できます。前足と後ろ足を切り替え、指の数や地面へのつき方を比べましょう。指を数えやすいように、拡大時には奥の脚を省略しています。比較中は左右の動きと拡大位置が連動します。</p>
+<p>ラエトリの足跡では「光の向き」を変えると、かかとや指のくぼみの陰影が変わります。足跡の並びや深さをわかりやすく示した模式図です。</p>
 <p>全画面では操作部が自動で隠れます。余白をタップすると再表示されます。キーボードの左右で場面を移動し、スペースで再生・停止、Escで拡大表示を解除できます。</p>
 <p>年代は国際年代層序表（2024年12月版）を参考に丸めました。先カンブリア時代の最初の4場面は生命史上の出来事で、正式な「紀」の区分とは異なります。</p>
 <p>地層や化石の記録に基づいて代表例を選びました。生物の体色、動作、背景は推定を含む復元で、背景には画像生成AIを使用しています。生息場所や年代が異なる生物を同じ紀の例として集めた場面があります。個体数・体長比・動く速さは実測値を表しません。古生代・中生代の拡大図では、口の周りの構造、背中のとげの表面、複眼をつくる個眼、餌の粒、歯や羽毛の細部などを見やすく強調しています。</p>
@@ -96,12 +99,12 @@
 </details>
 </main>
 <footer><a href="../../#library">教材一覧へ戻る</a><a href="../../#terms">利用案内</a></footer>
-<script src="scenes.js?v=prec1"></script><script src="species.js?v=prec1"></script>
-<script src="early.js?v=prec1"></script><script src="marine.js"></script><script src="reptiles.js?v=meso5"></script><script src="mammals.js?v=meso5"></script><script src="supplement.js?v=meso5"></script>
+<script src="scenes.js?v=ceno1"></script><script src="species.js?v=ceno1"></script>
+<script src="early.js?v=prec1"></script><script src="marine.js"></script><script src="reptiles.js?v=meso5"></script><script src="mammals.js?v=ceno1"></script><script src="supplement.js?v=ceno1"></script>
 <script src="cambrian.js?v=detail3"></script><script src="paleo-shells.js?v=detail3"></script><script src="paleo-fish.js?v=detail3"></script>
 <script src="carbon.js?v=detail3"></script><script src="permian.js?v=detail3"></script>
-<script src="meso-additions.js?v=meso5"></script><script src="later-seas.js?v=meso5"></script><script src="ceno-additions.js"></script>
+<script src="meso-additions.js?v=meso5"></script><script src="later-seas.js?v=ceno1"></script><script src="ceno-additions.js?v=ceno1"></script>
 <script src="paleo-seafloor.js?v=detail4"></script><script src="paleo-colonies.js?v=detail3"></script><script src="devonian-life.js?v=detail3"></script>
 <script src="coal-forest.js?v=detail3"></script><script src="therapsids.js?v=detail3"></script>
-<script src="era-motion.js?v=prec1"></script><script src="paleo-motion.js?v=eras2"></script><script src="world.js?v=prec1"></script><script src="globe.js"></script><script src="paleo-detail.js?v=prec1"></script><script src="history.js?v=prec1"></script>
+<script src="era-motion.js?v=ceno1"></script><script src="paleo-motion.js?v=eras2"></script><script src="ceno-tracks.js?v=ceno1"></script><script src="world.js?v=ceno1"></script><script src="globe.js"></script><script src="paleo-detail.js?v=ceno1"></script><script src="history.js?v=ceno1"></script>
 </body></html>

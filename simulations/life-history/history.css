@@ -162,13 +162,26 @@ body.projecting{overflow:hidden}
 #sequence:not([hidden]){display:flex;align-items:center;gap:12px;margin:-6px 0 12px;border-bottom:1px solid var(--edge);padding:0 0 8px;color:#315e49;font-size:13px;font-weight:600;white-space:nowrap}
 #scrub{flex:1;width:100%;min-width:50px;height:32px;margin:0;accent-color:var(--green);cursor:pointer}
 #phase{min-width:8em;text-align:right}
-#specimen.early .bio{padding-top:14px}
-#specimen.early #sInfo{min-height:5.1em;line-height:1.7;margin-top:7px}
+#specimen.withNotes .bio{padding-top:14px}
+#specimen.withNotes #sInfo{min-height:5.1em;line-height:1.7;margin-top:7px}
 @media(max-width:510px),(max-height:520px){
  #sequence:not([hidden]){font-size:12px;gap:6px;margin-top:0;margin-bottom:8px;padding-bottom:4px}
- #specimen.early #sName{font-size:20px}
- #specimen.early #sInfo{font-size:14px;min-height:6.8em}
- #specimen.early #group,#specimen.early #size{font-size:13px}
- #specimen.early .switch{padding-block:5px}
+ #specimen.withNotes #sName{font-size:20px}
+ #specimen.withNotes #sInfo{font-size:14px;min-height:6.8em}
+ #specimen.withNotes #group,#specimen.withNotes #size{font-size:13px}
+ #specimen.withNotes .switch{padding-block:5px}
 }
 @media(max-width:375px){#sequence label{font-size:11px}#phase{min-width:7em}}
+
+/* Keep the two names aligned with the same halves of the drawing on phones. */
+#equidCompare[hidden],#equidLabels[hidden]{display:none}
+#equidCompare{float:right;border:1px solid #a6bbae;color:var(--green);background:#f2f6ef;min-height:36px;margin:0 0 3px 8px}
+#equidCompare[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+#equidCompare:hover{box-shadow:0 0 0 2px #315e4926}
+#large.paired{pointer-events:none}
+#specimen .portrait:has(#large.paired){position:relative}
+#equidLabels{display:flex;position:absolute;bottom:3%;left:0;width:100%;pointer-events:none}
+#equidLabels span{flex:1;text-align:center;font-weight:700;color:#294c3c;background:#f4f7eef0;padding-block:2px;font-size:clamp(12px,3.6vw,16px)}
+@media(min-width:640px) and (max-height:520px) and (orientation:landscape){
+ #equidCompare{float:none;margin:0 0 6px}
+}

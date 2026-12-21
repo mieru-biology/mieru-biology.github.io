@@ -108,21 +108,42 @@ function setLabels(){
  }
  dirty=true;
 }
-// Two finite processes can be scrubbed in either direction. The ordinary
+// Finite sequences can be scrubbed in either direction. The ordinary
 // looping portraits keep their own animation clock and have no time slider.
 const timelines={
+ laetoli:[[0,'左から'],[4,'上から'],[8,'右から']],
  stromatolite:[[0,'粒が沈む'],[1.1,'表面に積もる'],[3.6,'層が重なる'],[12,'形成後の断面']],
  symbiosis:[[0,'共生の前'],[1.16,'膜が包む'],[4.72,'細胞内で共生'],[6.1,'世代を重ねる'],[9.7,'ミトコンドリア']]
 };
 const scrub=$('scrub'),duration=Number(scrub.max);
-let sequence,description;
+let sequence,description,comparing=false;
+const compareButton=$('equidCompare');
+const comparisonNotes=[
+ '古第三紀の初期のウマと、新第三紀のヒッパリオン。前足と後ろ足を切り替えて、指の数やひづめの大きさを比べよう。',
+ '左の初期のウマは四本、右のヒッパリオンは三本。一時停止して、地面につくひづめの大きさも比べよう。',
+ 'どちらの後ろ足も指は三本。ヒッパリオンでは中央の指が大きく、両脇の指は地面から離れている。'
+];
+function setComparison(on){
+ comparing=on;
+ press(compareButton,on);
+ compareButton.textContent=on?'単独に戻る':'ウマを比較';
+ $('equidLabels').hidden=!on;
+ $('large').classList.toggle('paired',on);
+ $('sName').textContent=on?'ウマのなかまを比較':info[focusID][0];
+ $('size').textContent=on?'左が古第三紀、右が新第三紀。倍率は異なります。':info[focusID][2];
+}
 function describe(note,label='全体'){
- $('sInfo').textContent=note||description;
- $('large').setAttribute('aria-label',info[focusID][0]+'の'+label);
+ $('sInfo').textContent=comparing?comparisonNotes[inspection.frame?.part||0]:note||description;
+ $('large').setAttribute('aria-label',(comparing?'初期のウマとヒッパリオン':info[focusID][0])+'の'+label);
 }
 const inspection=PaleoDetail.setup($('large'),$('anatomy'),showLarge,describe);
+compareButton.onclick=()=>{
+ setComparison(!comparing);
+ inspection.choose(inspection.frame?.part||0);
+};
 function showLarge(){
- LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view,inspection.frame);
+ if(comparing)LifeWorld.compareEquids(detailCtx,focusT,inspection.frame?.part||0);
+ else LifeWorld.portrait(detailCtx,focusID,detailCtx.canvas.width,detailCtx.canvas.height,focusT,view,inspection.frame);
  if(!sequence)return;
  scrub.value=String(focusT);
  let phase=sequence[0][1];
@@ -138,11 +159,14 @@ function syncDetailPlay(){
 function showDetail(id){
  if(sequence&&focusT>=duration)detailRunning=playing;
  focusID=id;focusT=0;inspection.select(id);
- const [name,group,size,desc]=info[id];
+ const [,group,,desc]=info[id];
  description=window.LIFE_EXAMPLES?.[scene.key]?.[id]||desc;
- dialog.classList.toggle('early',!!window.LIFE_EARLY_DETAILS?.[id]);
+ dialog.classList.toggle('withNotes',!!(window.LIFE_EARLY_DETAILS?.[id]||window.LIFE_CENO_DETAILS?.[id]));
  sequence=timelines[id];$('sequence').hidden=!sequence;
- $('sName').textContent=name;$('group').textContent=group;$('size').textContent=size;
+ $('scrubTitle').textContent=id==='laetoli'?'光の向き':'過程をたどる';
+ $('group').textContent=group;
+ compareButton.hidden=id!=='earlyhorse'&&id!=='horse';
+ setComparison(false);
  describe();syncDetailPlay();
  $('back').disabled=$('forth').disabled=cast.length<=1;
  showLarge();
@@ -209,7 +233,7 @@ function select(i,variant=0,update=true){
  if(scene.views.length>1)scene.views.forEach((v,k)=>press(button($('views'),v.name,()=>select(index,k)),k===sub));
  $('when').textContent=eras[era]+'　'+scene.date;
  $('period').textContent=scene.name;$('habitat').textContent=view.name;
- field.setAttribute('aria-label',scene.name+'、'+view.name+'。'+(view.cast.length?'生物は下の一覧からも選べます。':view.desc));
+ field.setAttribute('aria-label',scene.name+'、'+view.name+'。'+(view.mode==='track'?'足跡を選ぶと、光の向きを変えられます。':'生物は下の一覧からも選べます。'));
  $('step').textContent=(index+1)+' / 17';
  for(const [id,offset] of [['prev',-1],['next',1]]){
   const s=scenes[index+offset],b=$(id);b.disabled=!s;b.querySelector('.wide').textContent=s?.name||'';
@@ -224,10 +248,10 @@ function select(i,variant=0,update=true){
   const cv=document.createElement('canvas');cv.width=112;cv.height=84;cv.setAttribute('aria-hidden','true');b.prepend(cv);
   LifeWorld.portrait(cv.getContext('2d'),id,112,84,1.1,view);
  }
- $('hint').textContent=era===0?'タップして細部を観察':'生物をタップして観察';
- $('caution').textContent=(view.desc?view.desc+'　':'')+(era===0?'色や動きは推定を含み、対象ごとに倍率が異なります。':era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動き、採餌や回避の様子は復元例です。生物どうしの大きさの比率は実物と異なります。':'');
+ $('hint').textContent=view.mode==='track'?'足跡をタップして観察':era===0?'タップして細部を観察':'生物をタップして観察';
+ $('caution').textContent=view.mode==='track'?view.desc:(view.desc?view.desc+'　':'')+(era===0?'色や動きは推定を含み、対象ごとに倍率が異なります。':era===1?'体色や軟らかい部分の形は推定を含みます。採餌や群れの動きは復元例です。特定の種同士の捕食関係や実際の大きさの比率を示すものではありません。':cast.length?'体色や動き、採餌や回避の様子は復元例です。生物どうしの大きさの比率は実物と異なります。':'');
  $('theme').textContent=scene.theme;$('summary').textContent=scene.summary;
- $('question').textContent=({'10-1':'ゴルゴノプス類とディキノドン類の口先を見比べよう。どの部分が食べ物の違いを推測する手がかりになるだろう。','8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'地面を歩く大型の鳥とウマの仲間で、体を支える脚を比べよう。','15-0':'草原で暮らす動物の脚や口のつくりには、どんな特徴があるだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
+ $('question').textContent=({'10-1':'ゴルゴノプス類とディキノドン類の口先を見比べよう。どの部分が食べ物の違いを推測する手がかりになるだろう。','8-0':'ダンクルオステウスの頭部と、ほかの魚の頭部を見比べよう。どこが違うだろう。','12-1':'魚竜の体は、どんな点で現在の魚やイルカに似ているだろう。','14-0':'初期のウマの前足と後ろ足を比べよう。地面に近いところで、指が何本に分かれているだろう。','15-0':'ヒッパリオンの「ウマを比較」を押してみよう。初期のウマと指の数が違うのは、前足と後ろ足のどちらだろう。','16-1':'ツバメと中生代の恐竜には、体のつくりにどんな共通点があるだろう。'})[i+'-'+sub]||scene.question;
  $('geog').textContent=GLOBE_NOTES[index];$('earth').hidden=index<4;$('rotate').value=0;globe();
  $('paleo').textContent=index<4?'大陸の復元について':'大陸の配置（模式図）';
  const ma=index===16&&sub?0:index===15&&sub?3.66:index===10&&sub?255:scene.ma;

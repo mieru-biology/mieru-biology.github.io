@@ -9,6 +9,20 @@
     if(!outlines.has(s))outlines.set(s,new Path2D(s));
     return outlines.get(s);
   }
+  // Coordinates of the moving landmarks, shared with the close-up camera.
+  function cetaceanPose(small,t,pose){
+    const turn=sin(.7*(pose.yaw||0)),phase=t*(small?3.7:2.8)+(pose.seed||0);
+    const y=x=>sin(phase+x*(small?.035:.049))*((93-x)/182)**2*(10+4*(pose.effort||0));
+    const slope=x=>Math.atan(.5*(y(x+1)-y(x-1)));
+    const arm=(small?33:49)-turn*(small?12:9), hip=(small?-30:-33)-turn*4;
+    const armAngle=.165*sin(phase*.51)-.055;
+    const armSize=(small?1.22:.85)*(1+turn*.14);
+    const hipAngle=slope(hip)+.09*sin(phase-.45);
+    const hipY=y(hip)+(small?8.5:4.7);
+    const gape=(pose.detail===1&&!small?.175:.006)+.02*(1+sin(t*1.9))+
+      (pose.detail===1&&!small?.115:.28)*(pose.action||0);
+    return {phase,y,slope,turn,arm,armSize,armAngle,hip,hipAngle,hipY,gape};
+  }
   window.paintLaterSea=function paintLaterSea(c,id,t=0,variant,pose={}){
     const yaw=pose.yaw||0, turn=sin(yaw*.7), speed=pose.effort||0;
     const q=pose.seed||0, action=pose.action||0;
@@ -200,28 +214,52 @@
         });
       });
     }
-    function jaw(x,y,length,depth,whale){
+    // The pointed anterior teeth and the denticulate cheek teeth have
+    // different crowns. The lips occlude their tips as the jaw rotates.
+    function cetaceanJaw(x,y,length,depth,gape){
       at(x,y,0,length/40,depth,()=>{
-        if(action>.015){
-          const gap=new Path2D();gap.moveTo(0,-1);gap.lineTo(33,0);
-          gap.lineTo(30,11*action+1);gap.lineTo(0,3);gap.closePath();
-          P(gap,V(0,10,'#451c26','#9d5052','#cf8569'));
-        }
-        for(const lower of [false,true]){
-          at(0,0,lower?.34*action:0,1,lower?-1:1,()=>{
-            if(lower){
-              P('M-4 -4 Q7 -6 17 -4 L38 -2 Q41 -1 40 0 Q20 1 -2 .1Z',V(-5,0,'#f5eccd','#c3c5aa','#677f7d'));
-              P('M-3 .1 Q20 1 40 0 Q41 -1 38 -2 L17 -4 Q7 -6 -4 -4',null,ink,.45);
-            }
-            if(action>.11){
-              for(let i=0;i<(whale?9:16);i++){
-                const x=6+i*(whale?3.75:2.1)+(lower?1:0);
-                const p=new Path2D();p.moveTo(x,0);p.lineTo(x+1,(whale?2.4:1.2)*action);p.lineTo(x+(whale?2.3:1.48),-.3);
-                P(p,'#ffedc3');
+        const aperture=new Path2D();
+        aperture.moveTo(-2,-.27);aperture.lineTo(40,-.97);
+        aperture.lineTo(39*cos(gape),39*sin(gape)+.3);
+        aperture.lineTo(-2,1.06);aperture.closePath();
+        const inside=new Path2D();
+        inside.moveTo(-2,-.27);inside.lineTo(40,-.97);
+        // Retreating mouth corner leaves clear water between the open jaws.
+        const tip=39*cos(gape),chin=39*sin(gape)+.3;
+        const corner=39-34*Math.min(1,3.6*gape);
+        inside.bezierCurveTo(corner,-.33,corner,corner*sin(gape)+.12,tip,chin);
+        inside.lineTo(-2,1.06);inside.closePath();
+        P(inside,V(-1,8,'#5c3330','#361c22','#742e34','#cc7760'));
+        if(gape>.055)crop(aperture,()=>{
+          // Upper and lower tooth series on the side facing the observer.
+          for(const lower of [true,false]){
+            at(0,lower?.38:-.3,lower?gape:0,1,lower?-1:1,()=>{
+              const positions=lower?[1.9,4.3,7,10.2,13.8,18,22.1,26.7,31,35.2,38]:
+                [3.35,5.83,8.8,12.3,16.1,20.4,24.2,29.1,33.1,37];
+              for(const [j,pos] of positions.entries()){
+                const cheek=pos<19,canine=pos>23&&pos<28;
+                const h=cheek?1.2+.069*pos:canine?3.13:2+.32*sin(j);
+                const half=cheek?.87+.055*pos:.95+.15*cos(j);
+                at(pos,lower?0:-.018*pos,0,half,h,()=>{
+                  const crown=cheek?'M-1 -.14 Q-1 .1 -.91 .32 L-.67 .24 L-.63 .55 L-.44 .49 L-.33 .7 L-.2 .63 L-.03 1 Q.19 .95 .31 .57 L.42 .65 L.6 .41 L.71 .5 L.84 .24 L.97 .27 L1 -.14Z':
+                    'M-.94 -.15 Q-.66 .26 -1 1 Q.39 .83 .91 -.11Z';
+                  P(crown,tint(c.createLinearGradient(-.9,0,1,0),['#856042','#ffda98','#fff4cb','#d5af76']),'#5d3628',.08);
+                  if(close)P(cheek?'M.01 .13L.04 .72 M-.43 .14L-.42 .38':'M.08 .07Q-.06 .54 -.68 .79',null,'#fffdeb',.11);
+                });
               }
-            }
-          });
-        }
+            });
+          }
+        });
+        at(0,0,gape,1,1,()=>{
+          const mandible='M-5 -.15 Q12 1.2 40 -.12 Q40.58 1.2 38.3 1.86 Q14 4.87 -3.7 4.29 Q-7 3.12 -5 -.15Z';
+          P(mandible,V(0,4.6,'#553632','#ba8463','#dec79e','#ede3bf','#7b958b'),ink,.33);
+          P('M-4 .43 Q11 1.25 39 .19',null,'#562d26',.33);
+          P('M-4 1.24 Q5 2.45 32 1.18',null,'#ffebc47d',.4);
+          if(close){
+            crop(mandible,()=>grain(-4,.75,43,3.25,107,.16));
+            for(let i=0;i<13;i++)E(13+i*2,1.71+.24*sin(i*6.71)-i*.06,.24,.15,'#463c35a1');
+          }
+        });
       });
     }
     function snout(){
@@ -407,17 +445,62 @@
       }
     }
 
+    function whaleFlipper(x,y,angle,k,near){
+      at(x,y,angle,k,k,()=>{
+        // A tapered, single web enclosing the hand, broadest at the wrist.
+        const d='M5 1 C4 6 1 13 -5 16 Q-14 22 -26 24 C-28 22 -25 19 -22 16 Q-18 11 -12 8 Q-9 1 -5 -2 Q.3 -4 5 1Z';
+        if(!near){P(d,V(0,21,'#142d43','#24455a','#2f6269'),ink,.31);return}
+        P(d,V(-2,25,'#375565','#527988','#386273','#1c3c53','#295269','#628591'),ink,.31);
+        crop(d,()=>{
+          P('M-12 8 Q-6 -2 4 0 C-6 3 -3 11 -17 16Z',V(0,15,'#cbe4d5a1','#80b8b042','#15334a7f'));
+          P('M6 2 C1 13 -7 20 -28 25 Q-12 21 -7 14 Q3 11 6 2Z','#d1dbbe8f');
+          P('M-26 22 Q-23 16 -13 11 Q-11 11 -10 9 Q-20 18 -26 22Z','#8cbab5b8');
+          P('M-1 6 Q-8 12 -11 16 Q-18 21 -25 23 M-3 5 Q-6 7 -8 11',null,'#afdbcf60',.42);
+          if(close){
+            grain(-26,-2,31,27,380,.23);
+            for(let i=0;i<8;i++)at(1.38*cos(i),i*.68-.7,.17,1,1,()=>{
+              P('M-7 -.5Q-5 .7 .5 -.4',null,'#0e304b52',.18);
+              P('M-7 -.23Q-5 .97 .5 -.13',null,'#d8f5dd55',.11);
+            });
+          }
+        });
+        P('M-25 20 Q-20 13 -12 9 Q-7 .5 -5 0',null,'#c3e0c627',.83);
+        P('M3 8 Q1 15 -18 22',null,'#dcf3d690',.37);
+        E(-1,-.87,7,3.7,R(-1,-.87,6,'#4c7787','#395f7100'),-.29);
+      });
+    }
+    // A reduced, jointed hindlimb. The degree of exposure of individual
+    // digits and the skin folds are a reconstruction of the soft tissues.
+    function hindlimb(x,y,angle,k,near,small){
+      at(x,y,angle,k,k,()=>{
+        const d='M-2.1 -.8 Q.14 -2.25 1.45 .13 Q2.13 2.55 -.03 3.24 Q-1.43 3.24 -2.42 4.32 L-4.48 5.91 Q-6.52 6.11 -6.74 4.31 L-4.01 2.95 Q-3.26 1.7 -2.31 1.36Z';
+        if(!near){P(d,'#294459',ink,.19);return}
+        P(d,V(-1,6,'#507c80','#bfc3a9','#e0d4ae','#9faaa0','#587674','#233e51'),ink,.17);
+        crop(d,()=>{
+          P('M.9 .2Q.26 2.31 -1.07 2.03 Q-2.42 1.61 -3.66 4.24',null,'#f7f3d0b0',.44);
+          P('M.26 2.64 Q-.55 2.34 -1.3 2.8 M-3.46 3.19Q-3.02 4 -2.5 3.93',null,'#343c435f',.21);
+          for(let j=0;j<3;j++){
+            at(-3.54,3.61+j*.35,-.53+.12*j,1,1,()=>{
+              P('M0 0 Q-1 .24 -3.93 -.16',null,'#102b3dc7',.135);
+              P('M0 .13 Q-1 .37 -3.93 -.03',null,'#d0dbc77e',.09);
+            });
+          }
+          if(close)grain(-7,-1,9,8,143,.066);
+        });
+        E(-.31,-.28,2.5,1.29,R(-.3,-.28,2.54,'#86a19b','#7c9e9c00'),.14);
+        if(!small)P('M-6.56 4.28 Q-6.87 4.47 -6.68 4.77 M-6.65 4.95 Q-6.56 5.39 -6.21 5.45 M-6.1 5.57 Q-5.76 5.98 -5.35 5.91',null,'#bbcdba',.17);
+      });
+    }
     // Dorsoventral travel increases smoothly from the ribcage to the flukes.
     function whale(small){
-      const phase=t*(small?3.7:2.8)+q,h=small?16:11,k=h/11;
-      const y=x=>sin(phase+x*(small?.035:.049))*((93-x)/182)**2*(10+4*speed);
-      const slope=x=>Math.atan(.5*(y(x+1)-y(x-1)));
-      const arm=small?31:47;
-      paddle(arm,3,-.4+.21*cos(phase*.55),k*.86,false);
-      at(-84,y(-84),slope(-84),1,(small?1.1:.85)*(.82+.22*cos(phase-3.6)),()=>{
+      const {phase,y,slope,arm,armSize,armAngle,hip,hipAngle,hipY,gape}=cetaceanPose(small,t,pose);
+      const h=small?16:11,k=h/11,leg=small?1.23:.91;
+      whaleFlipper(arm+turn*19,3,-.33+.17*cos(phase*.55),armSize*.81,false);
+      hindlimb(hip+turn*8+1.45,hipY+.5,hipAngle-.16,leg*.89,false,small);
+      at(-84,y(-84),slope(-84),1,(small?1.15:.94)*(.24+.15*cos(phase-3.6)+.62*abs(turn)),()=>{
         // The two lobes of a horizontal fluke have opposite parallax.
         for(const z of [-1,1]){
-          at(0,0,0,1+turn*z*.74,z,()=>{
+          at(0,0,0,1+turn*z*.55,z,()=>{
             P('M6 -1Q1 6 -18 11 Q-10 3 -11 -1Z',V(-1,11,'#213c4b','#467682','#152d39'),ink,.49);
             P('M2 1Q-2 7 -16 10',null,'#c5eceb83',.68);
           });
@@ -453,30 +536,44 @@
         P(ridge,null,'#bdeeeb4d',.85);
         const glint=new Path2D();glint.moveTo(-88,y(-88));cont(glint,-.94);
         P(glint,null,rim,.45);
-        for(let i=0;i<95;i++){
-          const x=-64+i*1.35, v=y(x)-(rand()-.25)*h*.81;
-          E(x,v,.46+rand()*1.6,.19+rand()*.72,i%3?'#c1e2d031':'#0e253657',-.18);
+        for(let i=0;i<(close?335:78);i++){
+          const x=-72+rand()*146, v=y(x)-(rand()-.26)*h*.93;
+          E(x,v,.16+rand()*1.24,.11+rand()*.49,i%3?'#c1e2d031':'#0e253657',-.18);
+        }
+        if(close){
+          for(let j=0;j<4;j++){
+            const roll=new Path2D();roll.moveTo(-88,y(-88));cont(roll,.26+.045*j);
+            P(roll,null,j%2?'#45757531':'#e5f5c729',.2);
+          }
+          at(hip,hipY,hipAngle,1,1,()=>{
+            E(0,0,7.41,2.42,R(0,0,7,'#264451ab','#2c585300'),-.12);
+            grain(-13,-6,27,10,286,.113);
+          });
         }
         at(arm,1,0,k,k,()=>E(.2,3.3,17,7,R(1,4,12,'#0c2937ae','#12273600')));
-        at(face,0,0,(100-face)/26,k,()=>stamp('head',-20,-13,48,26,()=>{
+        at(face,0,0,(100-face)/26,k,()=>{
           P('M-17 -4 Q0 -4 19 -4 Q9 -3 0 .6 Q-7 -1 -17 -4Z','#11253640');
           P('M-6 2.8 Q6 1 26 0',null,'#162b32',.63);
           P('M-3 -7.2 Q6 -4 23 -3',null,'#c2e1d894',.61);
           E(8,-4.8,2.3,.72,'#17323b',.1);
           P('M6 -5 Q7 -6 10 -5',null,'#dcead195',.4);
-          grain(-20,-11,47,19,265,.26);
-        }));
+          if(close){
+            grain(-20,-11,47,19,365,.21);
+            for(let i=0;i<17;i++){
+              const a=13+rand()*12,b=.74-3.45*rand();
+              E(a,b,.17,.1,'#183137ad');E(a,b+.12,.16,.06,'#dbedc585');
+            }
+          }
+        });
       });
-      jaw(face-4,1.55*k,104-face,1.18*k,true);
-      at(face-3-turn*2,-1.85*k,0,k,k,()=>stamp('eye',-5,-4,10,8,()=>{
+      cetaceanJaw(face-4,1.55*k,104-face,1.1*k,gape);
+      at(face-3-turn*2,-1.85*k,0,k,k,()=>{
         eye(0,0,1.48,'#daa46a');
         P('M-3 -.1Q-1 -2.8 2 -1',null,'#cae1ce8a',.33);
-      }));
-      at(-39,y(-39)+(small?8.5:4.9),slope(-39)+.06*sin(phase),k,k,()=>{
-        P('M1 0 Q1 4 -2 4 L-5 6 L-6 5 L-3 2 L-3 0Z',V(0,6,'#b2b198','#557677','#2b464e'),ink,.41);
-        P('M-1 3L-4 5',null,rim,.43);
+        P('M-2.46 .72 Q-1 2.4 1.89 .96',null,'#15303eac',.22);
       });
-      paddle(arm+2,3*k,.18*sin(phase*.51)-.055,k*.91,true);
+      hindlimb(hip,hipY,hipAngle,leg,true,small);
+      whaleFlipper(arm,3*k,armAngle,armSize,true);
     }
     c.save();c.lineCap=c.lineJoin='round';
     // Foreshorten the long axis. Depth offsets are applied separately to the
@@ -490,5 +587,13 @@
       case 'dorudon':whale(true);break;
     }
     c.restore();
+  };
+  window.paintLaterSea.inspectPoint=(id,t,pose,i)=>{
+    const small=id==='dorudon',p=cetaceanPose(small,t,pose),scale=cos(.7*(pose.yaw||0));
+    const project=(x,y)=>[x*scale,y+.11*p.turn*x];
+    const local=(x,y,a,k,u,v)=>project(x+k*(u*cos(a)-v*sin(a)),y+k*(u*sin(a)+v*cos(a)));
+    if(i===2)return local(p.hip,p.hipY,p.hipAngle,small?1.23:.91,-2.5,2.85);
+    if(small)return local(p.arm,48/11,p.armAngle,p.armSize,-10,11);
+    return project(83,.2+14*sin(p.gape));
   };
 })();

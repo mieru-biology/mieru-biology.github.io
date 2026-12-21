@@ -23,7 +23,7 @@ const roots={charnia:.46,stromatolite:.42,alga:.46,bangio:.46,tribrachidium:.25}
 const crawlers=new Set(['kimberella','spriggina','dickinsonia']);
 const flight=new Set(['pterosaur','archaeopteryx','swallow']);
 // Approximate muzzle coordinates in the feeding pose, relative to the feet.
-const mouths={sauropod:[104,102],plateosaurus:[82,79],stegosaurus:[95,5],triceratops:[89,5],hadrosaur:[90,16],reindeer:[69,4],mammoth:[78,6],rhino:[97,8],gomphothere:[78,7],earlyhorse:[94,5],horse:[94,6]};
+const mouths={sauropod:[104,102],plateosaurus:[82,79],stegosaurus:[95,5],triceratops:[89,5],hadrosaur:[90,16],reindeer:[69,4],mammoth:[78,6],rhino:[57,6],gomphothere:[78,7],earlyhorse:[94,5],horse:[94,6]};
 const pauses={sauropod:4.4,stegosaurus:2.9,plateosaurus:3.6,triceratops:3.6,hadrosaur:7.5,earlyhorse:3.2,
  mammoth:5,rhino:2.8,gomphothere:4.6,horse:7.2,reindeer:3.4,ankylosaurus:5.4,gastornis:3.6,human:5.1,deer:3.8};
 function stop(id,rank){return (pauses[id]||4)+rank*.95}
