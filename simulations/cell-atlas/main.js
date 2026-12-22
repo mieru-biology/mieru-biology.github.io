@@ -1,4 +1,4 @@
-import {cutaway} from './cutaways.js?v=1'
+import {cutaway} from './cutaways.js?v=2'
 import {plates} from './data.js?v=yeastpaint1'
 import {cells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
@@ -124,7 +124,7 @@ function build(back=false){
  if(motionLink&&motionName)motionLink.href='cell-3d/#'+type
  if(motionLabel&&motionName)motionLabel.textContent=(type==='arch'?'アーキア':motionName)+'を3Dで観察する'
  if(motionRelated)motionRelated.href='cell-3d/#'+(motionName?type:'animal')
- let item=cutaway(id,organs[id])
+ let item=cutaway(id,organs[id],type)
  if(isPlate&&id){
   const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面',sheath:'尾部と基盤'}
   if(titles[id])item={...item,name:titles[id]}
@@ -282,6 +282,7 @@ function layout(){
   // Keep the callouts below both chemical formulas.
   if(id==='archMem'&&['ether','ester'].includes(p.key)&&zoom===1)ly=y
   if(id==='nuc'&&p.key==='core')ly=h*.57
+  if(id==='rer'&&p.key==='sheet')ly=h*.84
   if(id==='mem')ly=h*({head:.31,tail:.71,protein:.115,channel:.76,bilayer:.415}[p.key]||t)
   if(id==='mito')ly=h*({outer:.27,gap:.54,inner:.805,matrix:.21,fold:.48,dna:.76}[p.key]||t)
   let inset=margin+Math.max(0,Math.abs(ratio-.5)-.17)*Math.max(0,Math.min(155,(w-800*scale0-340)*.53))
