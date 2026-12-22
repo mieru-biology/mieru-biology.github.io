@@ -1,3 +1,4 @@
+import {cutaway} from './cutaways.js?v=1'
 import {plates} from './data.js?v=yeastpaint1'
 import {cells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
@@ -123,7 +124,7 @@ function build(back=false){
  if(motionLink&&motionName)motionLink.href='cell-3d/#'+type
  if(motionLabel&&motionName)motionLabel.textContent=(type==='arch'?'アーキア':motionName)+'を3Dで観察する'
  if(motionRelated)motionRelated.href='cell-3d/#'+(motionName?type:'animal')
- let item=organs[id]
+ let item=cutaway(id,organs[id])
  if(isPlate&&id){
   const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面',sheath:'尾部と基盤'}
   if(titles[id])item={...item,name:titles[id]}
