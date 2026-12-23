@@ -1,48 +1,72 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
-const primaryURL=process.env.ATLAS_URL||'http://127.0.0.1:8765/after/simulations/cell.html';
-const url=new URL('cell-lab.html?study=1',primaryURL).href;
-const prefix=process.env.ATLAS_URL?'public-':'review-';
-(async()=>{
-fs.mkdirSync('screenshots',{recursive:true});const browser=await chromium.launch({headless:true}),p=await browser.newPage({viewport:{width:1440,height:1050}}),errors=[];
-p.on('pageerror',e=>errors.push(e.message));
-const shot=async(n,page=p)=>{await page.screenshot({path:'screenshots/'+prefix+n+'.png',fullPage:true})};
-const ready=async(page)=>{await page.locator('#figure svg image').first().waitFor();const href=await page.locator('#figure svg image').first().getAttribute('href');assert.ok((await page.request.get(new URL(href,page.url()).href)).ok());await page.locator('#figure svg image').first().evaluate(async el=>{const img=new Image;img.src=el.href.baseVal;await img.decode();return img.naturalWidth})};
-const go=async t=>{await p.goto(url+'#'+t);await ready(p)};
-const title=async id=>{await p.locator('#detailTitle').waitFor();assert.equal(await p.evaluate(()=>selected),id)};
-const noOld=async()=>{assert.equal(await p.locator('#modes,#cells,#compareGrid').count(),0);assert.equal(await p.getByRole('button',{name:'拡大観察',exact:true}).count(),0);assert.equal(await p.getByRole('button',{name:'SVGで観察',exact:true}).count(),0);assert.ok(!(await p.locator('#work').innerText()).includes('構造確認用SVG'))};
-const back=async()=>{await p.getByRole('button',{name:'← 細胞全体に戻る',exact:true}).click();await p.locator('.atlas-whole').waitFor()};
-await require('./lesson-art.cjs')(browser,primaryURL,prefix);
-await require('./size.cjs')(browser,primaryURL,prefix);
-await require('./interactive-cell.cjs')(browser,primaryURL,prefix);
-for(const type of ['animal','plant','bacteria']){
- await p.goto(url+'#'+type)
- await p.locator('[data-cell="'+type+'"][aria-pressed=true]').waitFor()
- assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)
- assert.equal(await p.locator('.atlas-whole').count(),0)
+// Legacy bookmarks must land on the same interactive atlas as new links.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const primaryURL=process.env.ATLAS_URL||'http://127.0.0.1:8765/after/simulations/cell.html'
+const prefix=process.env.ATLAS_URL?'public-':'review-'
+const structures={
+ arch:['archLayer','archMem','cyto','archDNA','rib'],
+ yeast:['yeastWall','mem','cyto','nuc','mito','vac','yeastER','yeastGol','rib','bud']
 }
-for (const type of ['arch','yeast']){
- await go(type)
- assert.deepEqual(await p.locator('#tools button').allTextContents(),['−','＋','全体表示','名称を隠す'])
- assert.equal(await p.locator('#legend button').count(),type==='yeast'?10:5)
- assert.equal(await p.locator('#figure .atlas-whole image').count(),1)
- assert.equal(await p.locator('#figure .atlas-whole mask').count(),0)
- await p.goto(new URL('cell-lab.html?v=atlas4#'+type,primaryURL).href)
- await p.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
- assert.equal(new URL(p.url()).pathname,new URL(primaryURL).pathname)
- assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://mieru-biology.github.io/simulations/cell.html')
+
+async function check(){
+ fs.mkdirSync('screenshots',{recursive:true})
+ const browser=await chromium.launch({headless:true})
+ try{
+  await require('./lesson-art.cjs')(browser,primaryURL,prefix)
+  await require('./size.cjs')(browser,primaryURL,prefix)
+  await require('./interactive-cell.cjs')(browser,primaryURL,prefix)
+
+  const p=await browser.newPage({viewport:{width:1440,height:1050}})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('request',request=>{
+   const path=new URL(request.url()).pathname
+   if(/\/(ai-images|new-art)\//.test(path))errors.push('Unexpected legacy illustration '+path)
+  })
+  const verifyRoute=async(suffix,hash)=>{
+   await p.goto(new URL('cell-lab.html'+suffix,primaryURL).href)
+   const expected=new URL(primaryURL)
+   await p.waitForURL(u=>u.origin===expected.origin&&u.pathname===expected.pathname&&u.hash==='#'+hash)
+   assert.equal(new URL(p.url()).searchParams.has('study'),false)
+   assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),'https://mieru-biology.github.io/simulations/cell.html')
+   assert.equal(await p.locator('.atlas-whole,.atlas-detail,a#studyView,#modes,#cells,#compareGrid,[data-mode]').count(),0)
+  }
+  const whole=async type=>{
+   await p.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
+   await p.locator('#art svg.cell-illustration[data-cell="'+type+'"]').waitFor()
+  }
+  await verifyRoute('','arch')
+  await whole('arch')
+  for(const type of ['animal','plant','bacteria','arch','yeast']){
+   await verifyRoute('?study=1&v=atlas6#'+type,type)
+   await whole(type)
+  }
+  let count=0
+  for(const [type,ids] of Object.entries(structures)){
+   await verifyRoute('?v=atlas4#'+type,type)
+   await whole(type)
+   const keys=await p.locator('#labels button').evaluateAll(bs=>bs.map(b=>b.dataset.key))
+   assert.deepEqual(keys.sort(),[...ids].sort())
+   for(const id of ids){
+    const hash=type+'/'+id
+    await verifyRoute('?study=1#'+hash,hash)
+    await p.locator('body.detail #art svg.model').first().waitFor()
+    await p.locator('#reading h3').waitFor()
+    assert.ok(await p.locator('#labels button').count()>=2,hash+' has no subparts')
+    assert.equal(await p.locator('#art image').count(),0,hash+' must use its current vector diagram')
+    await p.locator('#back').click()
+    await whole(type)
+    count++
+   }
+  }
+  for(const mode of ['compare','size','photos','quiz']){
+   await verifyRoute('?study=1#animal/'+mode,'animal')
+   await whole('animal')
+   assert.ok(!(await p.content()).includes('細胞の比較・発展学習'))
+  }
+  assert.deepEqual(errors,[])
+  console.log('PASS DIRECT: five whole cells, '+count+' legacy detail bookmarks and retired dashboard routes')
+ }finally{await browser.close()}
 }
-await p.goto(url+'#yeast');await ready(p);await noOld();
-await p.locator('#legend-nuc').hover();assert.ok(await p.locator('[data-part="nuc"].atlas-pin').evaluate(e=>e.classList.contains('linked-preview')))
-await p.getByRole('button',{name:'＋',exact:true}).click();assert.equal(await p.locator('#zoomValue').innerText(),'125%')
-await p.getByRole('button',{name:'全体表示',exact:true}).click()
-const tests=await p.evaluate(()=>Object.entries(TYPES).filter(([k])=>['arch','yeast'].includes(k)).map(([t,d])=>[t,d.label,d.ids]));
-let count=0,parts=0;
-for(const [t,n,ids] of tests){await go(t);for(const id of ids){await p.locator('#legend-'+id).click();await title(id);await ready(p);const num=await p.locator('#partList button').count();assert.ok(num>0,id+' detail empty');for(let j=0;j<num;j++){await p.locator('#part-'+j).click();assert.equal(await p.locator('#part-'+j).getAttribute('aria-pressed'),'true');assert.ok((await p.locator('#partInfo p').innerText()).length>8);parts++}await noOld();await back();count++}}
-for(const mode of ['compare','size','photos','quiz']){
- await p.goto(url+'#animal/'+mode)
- await p.locator('[data-cell="animal"][aria-pressed=true]').waitFor()
- assert.equal(await p.locator('#modes,#cells,#compareGrid,[data-mode]').count(),0)
- assert.ok(!(await p.content()).includes('細胞の比較・発展学習'))
-}
-assert.deepEqual(errors,[]);console.log('PASS DIRECT: '+count+' supplemental structure routes / '+parts+' subparts, retired dashboard redirects');await browser.close()
-})().catch(e=>{console.error(e);process.exit(1)});
+check().catch(e=>{console.error(e);process.exitCode=1})

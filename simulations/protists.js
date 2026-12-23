@@ -46,8 +46,6 @@ function render(rebuildNav=true){
   const open=document.createElement('a');open.href='protist-observe.html#para';open.textContent='自由観察・拡大図へ →';$('tools').append(open)
  }
  const a=document.createElement('a');a.href='new-art/'+st.asset+'.svg?v=violet1';a.download=st.asset+'.svg';a.textContent='原図を保存';$('tools').append(a);
- if(animated){const source=document.createElement('li');source.innerHTML='<a href="organism-sources.html">繊毛・収縮胞の動き：表現の説明と参照資料</a>';$('work').querySelector('.sources ul').append(source)}
- if(motionKind){const source=document.createElement('li');source.innerHTML='<a href="organism-sources.html#protist-motion">仮足・鞭毛の動き：表現の説明と参照資料</a>';$('work').querySelector('.sources ul').append(source)}
  const info=$('partInfo');
  if(selected>=0&&st.parts[selected]){const p=st.parts[selected];info.innerHTML='<small>部位 '+(selected+1)+'</small><h3>'+esc(names?p.name:'名称を非表示')+'</h3><p>'+esc(names?p.desc:'図の位置と機能を考え、名称表示で確認しましょう。')+'</p>'}
  else info.innerHTML='<p>図中の番号または部位名を選ぶと、位置と働きが対応して表示されます。</p>';

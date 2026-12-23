@@ -24,8 +24,8 @@
 <meta name="robots" content="index, follow">
 
 <link rel="stylesheet" href="../illustrations/headings.css">
-<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas5a">
-<script type="module" src="./cell-atlas/main.js?v=cutaway2"></script>
+<link rel="stylesheet" href="./cell-atlas/style.css?v=atlas-unified1">
+<script type="module" src="./cell-atlas/main.js?v=atlas-unified1"></script>
 <style>.plate:not(.nolabel) #leaders{display:block}.detail.nolabel #leaders{display:none}</style></head>
 <body>
 <header><div class="wrap top">
@@ -68,8 +68,8 @@
  </section>
  <a id="scaleLink" hidden>← 大きさの比較に戻る</a><p id="note"></p><div id="cellExtras" hidden>
    <a id="feature" href="membrane-lipids/">膜脂質の分子構造</a>
-   <a id="microPhoto" href="cell-lab.html#arch/photos">顕微鏡写真</a>
-   <a id="studyView" href="cell-lab.html?study=1&amp;v=atlas6#arch">詳しい解説</a>
+   <a id="microPhoto" href="#arch/photos">顕微鏡写真</a>
+   <button type="button" id="studyView" aria-haspopup="dialog" aria-controls="studyNotes">詳しい解説</button>
  </div>
  <div id="other"><strong>関連教材</strong>
    <a href="cell-3d/?view=pair#arch">2種類の細胞を比べる</a>
@@ -81,8 +81,18 @@
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/ja-JP/lab/plant-cell-3d">3Dで観察する ― Astra AI（外部サイト）</a>
   <a target="_blank" rel="noopener noreferrer" href="https://app.astra-ai.co/terms-conditions">外部サービスの利用規約</a>
  </div>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>細胞の基本構造と細胞小器官の働きを図から確認します。真核生物の核と原核生物の核様体に注目し、共通する構造も探しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>動物細胞と植物細胞に共通する小器官、植物細胞に特徴的な構造を説明しよう。</p><h3>関連教材</h3><ul><li><a href="cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="cell-size.html">細胞の大きさを比較</a></li><li><a href="cell-lab.html">古細菌と酵母の図解</a></li><li><a href="organelle-motion/">細胞小器官の働き</a></li><li><a href="../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>細胞の基本構造と細胞小器官の働きを図から確認します。真核生物の核と原核生物の核様体に注目し、共通する構造も探しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>動物細胞と植物細胞に共通する小器官、植物細胞に特徴的な構造を説明しよう。</p><h3>関連教材</h3><ul><li><a href="cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="cell-size.html">細胞の大きさを比較</a></li><li><a href="organelle-motion/">細胞小器官の働き</a></li><li><a href="../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
+<dialog id="studyNotes" aria-labelledby="studyTitle">
+ <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
+ <h2 id="studyTitle">詳しい解説</h2>
+ <div class="note-options">
+  <label>解説レベル <select id="level"><option value="0">基礎</option><option value="1" selected>標準</option><option value="2">発展</option></select></label>
+  <label><input type="checkbox" id="english"> 英語名称を併記</label>
+ </div>
+ <div id="studyText"></div>
+ <a id="savePlate" download>原画を保存</a>
+</dialog>
 <dialog id="more" aria-labelledby="moreTitle">
  <form method="dialog"><button class="only" aria-label="閉じる"><i data-icon="close"></i></button></form>
  <h2 id="moreTitle">関連教材</h2>

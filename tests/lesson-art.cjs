@@ -6,10 +6,9 @@ const cards=['01-cell','02-size','03-protists','04-virus','13-immune-cells','05-
 const pages={
  'cell.html':cards[0],'cell-size.html':cards[1],'protists.html':cards[2],
  'virus-structure/#t4':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
- 'cell-lab.html?study=1#yeast':'13-yeast-archaea','protist-observe.html#para':'14-paramecium',
+ 'cell-lab.html#yeast/photos':'13-yeast-archaea','protist-observe.html#para':'14-paramecium',
  't4-cycle/':'15-t4-cycle','membrane/3d.html':'16-membrane-3d',
- 'cell-ai-notes.html':'18-art-review','cell-artwork/':'19-layers',
- 'cell-sources.html':'20-cell-sources','organism-sources.html':'21-organism-sources'
+ 'cell-sources.html':'20-cell-sources'
 }
 
 module.exports=async(browser,atlas,prefix)=>{
@@ -73,6 +72,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'18 illustrated library cards, filters, 14 lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'18 illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }

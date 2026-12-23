@@ -40,27 +40,82 @@ for(const page of [p,m]){
  assert.equal(await page.locator('#more [data-mode]').count(),0)
  await page.locator('#more').getByRole('link',{name:'アーキア（古細菌）'}).click()
  await page.locator('.tabs [data-cell="arch"][aria-pressed=true]').waitFor()
- await page.locator('#studyView').click()
- await ready(page)
- assert.equal(await page.locator('#modes,#cells,#compareGrid').count(),0)
- await page.locator('#legend-archMem').click();await ready(page);assert.match(await page.locator('#detailTitle').innerText(),/アーキア/);await page.locator('#part-0').click();assert.match(await page.locator('#partInfo').innerText(),/エーテル結合/);await page.locator('#part-1').click();assert.match(await page.locator('#partInfo').innerText(),/エステル結合/);assert.equal(await page.locator('[data-subpart="1"]').getAttribute('aria-pressed'),'true');await shot(page,page===p?'arch-membrane':'arch-mobile');await page.getByRole('button',{name:'← 細胞全体に戻る'}).click();await ready(page);
- await shot(page,page===p?'arch-whole':'arch-whole-mobile');await page.locator('[data-part="archDNA"].atlas-pin .pin-disc').click();assert.match(await page.locator('#detailTitle').innerText(),/核様体/);await page.getByRole('button',{name:'← 細胞全体に戻る'}).click();await page.locator('.atlas-whole').waitFor();await page.goto(root+'simulations/cell-lab.html?study=1#yeast');await ready(page);const yi=page.locator('#figure svg image');assert.equal(await yi.getAttribute('href'),'new-art/yeastAtlas.svg?v=20261214-2');const yz=await yi.evaluate(async e=>{const im=new Image();im.src=e.href.baseVal;await im.decode();return [im.naturalWidth,im.naturalHeight]});assert.deepEqual(yz,[724,724]);const yr=await page.request.get(new URL('new-art/yeastAtlas.svg',page.url()).href);assert.ok(yr.ok());assert.match(await yr.text(),/<radialGradient/);const yb=await yi.boundingBox();console.log('YEAST '+(page===p?'desktop':'mobile')+' intrinsic 724x724 (vector), display '+Math.round(yb.width)+'x'+Math.round(yb.height)+' CSS px');await shot(page,page===p?'yeast-whole':'yeast-whole-mobile');
- // Capture a same-size raw-art comparison, without applying new markers to the previous artwork.
- if(page===p){const comparison=await browser.newPage({viewport:{width:1440,height:850}});await comparison.goto(root+'simulations/cell-lab.html?study=1#yeast');await comparison.evaluate(()=>{const work=document.getElementById('work');work.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px"><div><h2>これまでのWebP原画</h2><img alt="従来の原画" src="ai-images/yeast.webp" style="width:100%;aspect-ratio:1;object-fit:contain;background:white"></div><div><h2>改修後：統一模式図</h2><img alt="統一模式図" src="new-art/yeastAtlas.svg" style="width:100%;aspect-ratio:1;object-fit:contain;background:white"></div></div>';});await comparison.locator('#work img').evaluateAll(async es=>{await Promise.all(es.map(e=>e.decode()))});await comparison.locator('#work').screenshot({path:'screenshots/'+prefix+'yeast-before-after-art.png'});await comparison.close()}
-
- for(const [part,xy,title] of [['nuc',[278,337],/核/],['vac',[408,506],/液胞/],['yeastGol',[478,346],/ゴルジ体/],['mito',[153,537],/ミトコンドリア/],['yeastER',[145,367],/小胞体/]]){
-  const mark=page.locator('[data-part="'+part+'"].atlas-pin .pin-disc');assert.deepEqual(await mark.evaluate(e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]),xy);await mark.click();assert.match(await page.locator('#detailTitle').innerText(),title);await ready(page);await page.getByRole('button',{name:'← 細胞全体に戻る'}).click();await ready(page);
+ // Use the same illustrations and structure controls on both screen sizes.
+ const choose=async key=>{
+  const hit=page.locator((page===m?'#marks ':'#labels ')+'[data-key="'+key+'"]')
+  if(page===m)await hit.tap()
+  else await hit.click()
  }
- for(let z=0;z<8;z++)await page.getByRole('button',{name:'＋',exact:true}).click();assert.equal(await page.locator('#zoomValue').innerText(),'300%');const zoomBox=await yi.boundingBox();console.log('YEAST zoom display '+Math.round(zoomBox.width)+'x'+Math.round(zoomBox.height)+' CSS px');await shot(page,page===p?'yeast-300-desktop':'yeast-300-mobile');await page.getByRole('button',{name:'全体表示',exact:true}).click();await page.locator('[data-part="bud"].atlas-pin .pin-disc').click();await page.locator('#part-2').click();assert.match(await page.locator('#partInfo').innerText(),/娘細胞/);await shot(page,page===p?'yeast-budding':'yeast-budding-mobile');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await page.getByRole('button',{name:'← 細胞全体に戻る'}).click();await page.locator('#legend-yeastGol').click();assert.match(await page.locator('.atlas-heading p').innerText(),/分散/);await ready(page);
+ const back=async type=>{
+  await page.locator('#back').click()
+  await page.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
+ }
+ const capture=async name=>page.screenshot({path:'screenshots/'+prefix+name+(page===m?'-mobile':'')+'.png',fullPage:true})
+ assert.equal(await page.locator('.atlas-whole,#modes,#cells,#compareGrid').count(),0)
+ await page.locator('#art svg.cell-illustration[data-cell="arch"] [data-spot="archDNA"]').waitFor()
+ await capture('arch-whole')
+ await choose('archMem')
+ assert.match(await page.locator('#heading h1').innerText(),/アーキア/)
+ for(const [key,label] of [['ether','エーテル結合'],['ester','エステル結合']]){
+  await choose(key)
+  assert.equal(await page.locator('#reading h3').innerText(),label)
+  assert.equal(await page.locator('#labels [data-key="'+key+'"]').getAttribute('aria-pressed'),'true')
+ }
+ await capture('arch-membrane')
+ await back('arch')
+ await choose('archDNA')
+ assert.match(await page.locator('#heading h1').innerText(),/核様体/)
+ await back('arch')
+ await page.locator('.tabs [data-cell="yeast"]').click()
+ const yi=page.locator('#art image[data-cell-image="yeast"]')
+ const href=await yi.getAttribute('href')
+ assert.ok(new URL(href,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-painted.webp'))
+ assert.deepEqual(await yi.evaluate(async el=>{
+  const image=new Image()
+  image.src=el.href.baseVal
+  await image.decode()
+  return [image.naturalWidth,image.naturalHeight]
+ }),[1448,1086])
+ await capture('yeast-whole')
+ for(const [part,title] of [['nuc',/核/],['vac',/液胞/],['yeastGol',/ゴルジ体/],['mito',/ミトコンドリア/],['yeastER',/小胞体/]]){
+  await choose(part)
+  assert.match(await page.locator('#heading h1').innerText(),title)
+  assert.equal(await page.locator('#art image').count(),0)
+  if(part==='yeastGol')assert.match(await page.locator('#heading .intro').innerText(),/散らば|分散/)
+  await back('yeast')
+ }
+ const initial=(await yi.boundingBox()).width
+ for(let z=0;z<6;z++)await page.locator('#in').click()
+ assert.equal(await page.locator('#percent').innerText(),'300%')
+ assert.ok((await yi.boundingBox()).width>2.9*initial)
+ await capture('yeast-300')
+ await page.locator('#reset').click()
+ await choose('bud')
+ await choose('daughter')
+ assert.match(await page.locator('#reading p').innerText(),/娘細胞/)
+ await capture('yeast-budding')
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))
+ await back('yeast')
 }
 
 for(const page of [p,m]){
  for(const [id,expected,scale] of [['arch','Haloferax volcanii','10 µm'],['yeast','Saccharomyces cerevisiae','900倍']]){
   await page.goto(root+'simulations/cell.html#'+id+'/photos');
+  await page.waitForURL('**/cell-lab.html#'+id+'/photos')
+  const plate=page.locator('#work svg.cell-illustration[data-cell="'+id+'"]')
+  await plate.waitFor()
+  if(id==='arch'){
+   assert.equal(await plate.locator('image').count(),0)
+   assert.ok(await plate.locator('path').count()>10)
+  }else{
+   const src=await plate.locator('image[data-cell-image="yeast"]').getAttribute('href')
+   assert.ok(new URL(src,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-painted.webp'))
+  }
+  assert.equal(await page.locator('#work .atlas-whole,#work .ai-diagram').count(),0)
   const img=page.locator('#micrograph');
   await img.waitFor();
   await img.evaluate(async e=>{await e.decode();if(!e.naturalWidth)throw new Error('Microscopy image failed to load')});
-  assert.match(await page.locator('#work h3').last().innerText(),new RegExp(expected));
+  assert.ok((await page.locator('#work').innerText()).includes(expected));
   assert.ok((await page.locator('#work').innerText()).includes(scale));
   assert.ok(await page.locator('#work a').count()>=2);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));

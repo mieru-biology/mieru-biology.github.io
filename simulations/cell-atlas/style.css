@@ -278,3 +278,13 @@ dialog form{position:absolute;right:19px;top:20px}
  [data-lesson="cell"] .tabs .qualifier{display:block;font-size:.82em;margin-top:1px}
  #cellExtras:not([hidden]){font-size:.84rem;gap:10px 15px}
 }
+
+#studyView{display:inline;min-height:0;text-decoration:underline;text-underline-offset:3px;font-weight:inherit}
+#studyNotes{overflow-wrap:anywhere}
+#studyTitle{padding-right:36px;text-wrap:balance}
+.note-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:.95rem}
+.note-options select{background:#edf5f1;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+#studyText{margin:10px 0 18px}
+#studyText h3{margin:16px 0 3px}
+#studyText p{font-size:.94rem}
+#savePlate{display:inline-block;padding:7px 0}

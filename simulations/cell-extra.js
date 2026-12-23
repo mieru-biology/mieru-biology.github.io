@@ -1,71 +1,67 @@
-'use strict';
-const NEW_CELL_ART=new Set(['rib','bacteria','yeast','arch','archMem','archLayer','archDNA','bud','yeastWall','yeastMem','yeastGol','yeastVac','yeastER']);
-const ETHER_TEXT='アーキアの膜脂質では、一般にグリセロールとイソプレノイド鎖がエーテル結合で結ばれている。エーテル結合はエステル結合より加水分解されにくく、こうした脂質の構造は、高温などの厳しい条件下で細胞膜を安定に保つことに寄与すると考えられている。';
-Object.assign(D,{
- archMem:['細胞膜（アーキア）','Archaeal membrane','#5d9a8e','細胞内外を隔てる膜。',ETHER_TEXT,'膜の安定性は結合だけでなく、分岐した炭化水素鎖や膜全体の組成にも依存する。H. volcanii は主にジエーテル脂質の二分子膜をもつ。別の種にはテトラエーテル脂質が膜を貫く一分子膜がある。','エーテル結合|エステル結合|二分子膜|一分子膜',''],
- archLayer:['S層（細胞表層）','S-layer','#c8a1ba','細胞を覆う規則的なタンパク質層。','H. volcanii では糖タンパク質が二次元格子を形成し、形態や表層の安定性に関わる。','細菌のペプチドグリカンとは異なる。古細菌の表層成分には種による違いがある。','S層|膜への固定|細胞膜',''],
- archDNA:['核様体・DNA','Nucleoid / DNA','#8064a2','核膜に囲まれないDNAの領域。','H. volcanii の主染色体は環状DNAで、ほかの複製単位もある。図では主なDNAの折りたたみを代表的に示す。','古細菌は原核生物だが、転写やDNAに関連する機構には真核生物との共通点もある。','DNA|核様体|リボソーム',''],
- yeastWall:['細胞壁（酵母）','Yeast cell wall','#d8b879','浸透圧から細胞を守り、形を維持する。','主にβ-グルカン、マンノタンパク質、少量のキチンで構成される。植物のセルロース壁とは異なる。','出芽の際には細胞壁を局所的に再構成し、母細胞と娘細胞の間に隔壁を形成する。','マンノタンパク質|β-グルカン|キチン',''],
- bud:['出芽と分離','Budding and separation','#d8b879','母細胞から芽が成長して娘細胞となる。','DNA複製、核分裂、芽の成長、隔壁形成、細胞分離が協調して進む。','出芽酵母は真菌類の真核生物。酸素を利用した呼吸も、アルコール発酵（エタノールとCO₂を生じる）も行う。糖が多い条件では酸素があっても発酵する場合がある。','母細胞|芽|娘細胞|隔壁',''],
- yeastGol:['ゴルジ体','Golgi apparatus','#dfa3b6','タンパク質などを加工・仕分けする。','S. cerevisiae では典型的な積層を作らず、細胞質に分散するシス槽として存在する。','個々のシス槽が成熟しながら内容物を加工し、輸送小胞で物質を送り出す。','シス槽|輸送小胞',''],
- yeastER:['小胞体','Endoplasmic reticulum','#95c5dc','タンパク質や脂質の合成・輸送に関わる。','核膜と連続する膜系で、細胞周辺にも広がる。リボソームが付着する領域もある。','分泌タンパク質の合成・折りたたみ・初期修飾が行われる。','膜|内腔|リボソーム|核膜との連続','']
-});
-TYPES.bacteria.label='細菌細胞';
-TYPES.arch={label:'古細菌（アーキア）細胞',note:'代表モデル：Haloferax volcanii（好塩性アーキア）。円盤状の細胞を断面化した模式図。約1〜3 × 2〜3 µmの報告例。核膜・ペプチドグリカンをもたず、S層とジエーテル脂質の膜をもつ。アーキアすべてが極限環境生物ではない。',ids:['archLayer','archMem','cyto','archDNA','rib']};
-TYPES.yeast={label:'酵母細胞',note:'代表モデル：Saccharomyces cerevisiae（出芽酵母）。真菌類に属する真核生物。母細胞の直径は約5 µmの例。核分裂前の芽が付いた状態を模式化。金色は細胞壁、青緑色は細胞膜、紫色は核、淡青色は液胞、橙色はミトコンドリア、青色は小胞体、桃色は分散したゴルジシス槽。図の細胞壁や核小体の形、リボソームの数は模式的であり、分子形状や実測値を表さない。呼吸とアルコール発酵でATPを得る。葉緑体をもたない。',ids:['yeastWall','mem','cyto','nuc','mito','vac','yeastER','yeastGol','rib','bud']};
-const archShape='M113 240C129 134 257 89 380 108C492 120 579 159 604 251C631 355 590 467 488 536C380 609 219 594 136 504C61 424 81 325 113 240Z';
-const archInner='M126 250C143 154 261 110 377 126C482 140 560 175 584 259C607 354 568 451 477 517C377 585 233 574 153 492C84 420 98 328 126 250Z';
-// Traced observation regions, 724 x 724 normalized coordinates, for the independent
-// 1254 x 1254 AI-generated yeast illustration (not a crop).
-const yeastOuter='M467 138C483 121 470 92 501 55C534 19 582 11 619 20C670 27 697 66 701 115C704 174 664 215 621 230C590 241 569 231 554 247C555 271 585 315 593 365C607 470 548 578 465 646C365 724 226 723 143 677C47 624 14 534 25 438C34 313 108 206 212 145C304 88 385 80 453 126Q463 135 467 138Z';
-const yeastInner='M469 164C508 177 509 128 516 98C527 53 567 36 608 39C654 43 680 80 676 126C673 169 643 191 608 202C580 210 545 193 533 215C522 242 551 289 560 341C585 446 534 550 459 615C377 685 254 689 165 649C83 611 49 539 54 442C58 348 114 249 199 188C297 114 385 109 469 164Z';
-AI_REGIONS.arch={cyto:aiPath(archInner),archLayer:aiStroke(archShape,22),archMem:aiStroke(archInner,13),archDNA:aiOval(352,350,156,82),rib:aiDots([[200,249],[254,201],[425,190],[504,280],[516,403],[254,478],[337,506]],12)};
-AI_REGIONS.yeast={
- cyto:aiPath(yeastInner),
- bud:aiPath('M515 97Q537 41 600 38Q663 37 677 100Q693 167 635 194Q601 210 553 203L527 216L510 186Z'),
- yeastWall:'<path fill-rule="evenodd" d="'+yeastOuter+' '+yeastInner+'"/>',
- mem:aiStroke(yeastInner,9),
- yeastER:aiStroke('M180 281Q213 210 303 208Q350 212 387 239M157 285Q117 333 142 391Q170 445 229 455M130 297Q91 350 113 402Q137 447 192 459M101 324Q77 371 100 415Q129 458 178 473M177 426Q239 463 285 445Q307 433 318 466M374 270Q442 257 473 280Q506 314 518 259Q517 209 541 187M490 267Q504 219 516 180Q520 137 540 118',21),
- nuc:aiOval(278,337,98,90),
- mito:aiOval(153,537,91,43,54)+aiOval(420,210,61,39,31)+aiOval(607,124,55,29,-49)+aiStroke('M517 182Q546 150 571 150',14),
- vac:aiOval(408,506,146,93,-40),
- yeastGol:aiOval(268,182,42,16,-16)+aiOval(478,346,47,16,-15)+aiOval(230,526,43,17,18),
- rib:aiDots([[244,166],[313,149],[356,150],[356,174],[206,196],[183,213],[79,369],[75,401],[73,429],[74,462],[269,507],[249,567],[238,608],[292,634],[315,647],[531,320],[541,345],[531,404],[549,97],[576,68],[647,146]],6)
-};
-WHOLE_MARKS.arch={archLayer:[309,123],archMem:[153,492],cyto:[490,450],archDNA:[350,350],rib:[490,198]};
-WHOLE_MARKS.yeast={yeastWall:[333,107],mem:[334,664],cyto:[424,365],nuc:[278,337],mito:[153,537],vac:[408,506],yeastER:[145,367],yeastGol:[478,346],rib:[238,608],bud:[599,64]};
-const p=(name,en,x,y,d)=>[name,en,x/7.24,y/7.24,d];
-DETAIL_PARTS.archMem=[
- p('エーテル結合','Ether linkage',195,163,ETHER_TEXT),
- p('エステル結合','Ester linkage',554,163,'一般的な細菌・真核生物の膜脂質では、グリセロールと脂肪酸がエステル結合（R–O–C(=O)–R′）で結ばれる。エーテル結合（R–O–R′）と異なりカルボニル基がある。'),
- p('イソプレノイド鎖','Isoprenoid chain',144,419,'枝分かれした疎水性炭化水素鎖。膜の透過性や流動性にも影響する。結合形式だけで耐熱性は決まらない。'),
- p('二分子膜','Diether bilayer',180,471,'H. volcanii の代表的な膜。ジエーテル脂質の2つの層が向かい合う。'),
- p('一分子膜','Tetraether monolayer',544,471,'一部の別のアーキアでは長いテトラエーテル脂質が膜を貫く。一分子膜の形成は膜の安定性に寄与する。H. volcanii の全体図の膜ではない。')
-];
-DETAIL_PARTS.archLayer=[p('S層','S-layer',267,178,'糖タンパク質の規則的な格子。細胞表面を保護し、形を維持する。'),p('膜への固定','Membrane attachment',427,275,'H. volcanii のS層タンパク質は膜と結び付く。図は接続の模式例。'),p('細胞膜','Cytoplasmic membrane',507,382,'エーテル脂質の膜。イオン勾配や選択的な物質輸送の場となる。')];
-DETAIL_PARTS.archDNA=[p('染色体DNA','Chromosomal DNA',350,350,'主染色体などのDNA。遺伝情報の保存・複製・転写に関わる。折りたたみは模式的で、コピー数を表さない。'),p('核様体','Nucleoid',493,416,'DNAの存在する領域。核膜をもたず細胞質と連続する。'),p('リボソーム','Ribosome',545,525,'古細菌の細胞質リボソームは70S。タンパク質を合成する。'),p('細胞質基質','Cytosol',220,230,'DNA領域やリボソームの周囲にある水性の部分。代謝反応が行われる。')];
-DETAIL_PARTS.yeastWall=[p('マンノタンパク質','Mannoproteins',255,144,'壁の外側に多い糖タンパク質。表面の性質や細胞間の相互作用に関わる。'),p('β-グルカン','Beta-glucan',384,330,'多糖の網目を形成し、壁の機械的な強さを担う。'),p('キチン','Chitin',314,410,'細胞壁の少量成分。特に出芽痕や隔壁に多い。図は内側に分布する代表例。'),p('細胞膜','Plasma membrane',469,455,'壁の内側に位置し、選択的な物質輸送を担う。')];
-DETAIL_PARTS.yeastMem=[p('親水性頭部','Hydrophilic head',211,242,'水に接する極性部分。二重層の表面をつくる。'),p('疎水性尾部','Hydrophobic tails',250,330,'脂肪酸由来の尾部は膜内部に向く。'),p('膜タンパク質','Membrane protein',354,357,'膜を介する選択的な輸送を担う。'),['エルゴステロール','Ergosterol',null,null,'真菌の膜に多いステロール。膜の物理的性質に関わる。この図では分子を省略している。']];
-DETAIL_PARTS.yeastGol=[p('分散したシス槽','Dispersed cisterna',220,208,'出芽酵母ではシス槽は典型的な積層を作らず分散する。内部でタンパク質などが加工される。'),p('別のシス槽','Another cisterna',467,364,'シス槽は成熟に伴って分子組成が変化する。'),p('輸送小胞','Transport vesicle',416,239,'膜で囲まれた輸送区画。小胞体からゴルジ体、さらに輸送先へ物質を運ぶ。')];
-DETAIL_PARTS.yeastER=[p('小胞体膜','ER membrane',307,153,'膜タンパク質や脂質の合成に関わる膜。核膜と連続する。'),p('核膜との関係','Nuclear envelope',218,350,'外核膜は小胞体膜と連続する。核周囲の小胞体を模式化。'),p('付着リボソーム','Bound ribosome',281,160,'細胞質側で分泌タンパク質などの合成を担う。'),p('管状領域','Tubular ER',565,285,'小胞体の管状領域。脂質合成や物質移動に関わる。')];
-DETAIL_PARTS.yeastVac=[p('液胞膜','Vacuole membrane',362,153,'一重膜で囲まれ、イオンや代謝産物の輸送を調節する。'),p('液胞内腔','Vacuolar lumen',370,360,'酸性の内腔で物質の分解、貯蔵、イオン恒常性の維持が行われる。')];
-DETAIL_PARTS.bud=[p('母細胞','Mother cell',135,245,'分裂前の細胞。栄養条件が適すると芽を形成する。'),p('芽','Bud',418,202,'母細胞からの突出部が成長し、核分裂の際に娘側へ核が移る。'),p('娘細胞','Daughter cell',650,170,'隔壁形成・細胞分離によって独立した細胞となる。'),p('隔壁','Septum',362,520,'母細胞と芽の間のくびれで隔壁が形成される。細胞壁が再構成され、細胞が分離する。')];
-DETAIL_PARTS.yeast=[p('細胞質基質','Cytosol',424,365,'小器官の間を満たす水性部分で、解糖系やアルコール発酵が進む。全体原画による位置の観察。'),p('リボソーム','Ribosome',238,608,'青色の粒は模式的なリボソーム。酵母の細胞質リボソームは80Sでタンパク質を合成する。'),p('ミトコンドリア','Mitochondrion',153,537,'橙色の小器官。呼吸の主要な場で、内膜のひだ（クリステ）がある。')];
-function newDetailAsset(id,cell){if(cell==='arch'&&id==='cyto')return 'archDNA';if(cell==='yeast'){if(id==='mem')return 'yeastMem';if(id==='cyto')return 'yeast';if(id==='vac')return 'yeastVac'}return null}
-AI_QUIZ.push(['arch','アーキアの代表的な膜脂質の結合は？',['エーテル結合','ペプチド結合','グリコシド結合'],0,'グリセロールとイソプレノイド鎖は一般にエーテル結合で結ばれる。'],['yeast','出芽酵母はどのグループに属する？',['細菌','真菌類（真核生物）','古細菌'],1,'核と膜で囲まれた細胞小器官をもち、真菌類に属する。']);
+// Level-specific text for the current atlas. Drawings come from the active view.
+export const notes={
+  archLayer:["細胞を覆う規則的なタンパク質層。", "H. volcanii では糖タンパク質が二次元格子を形成し、形態や表層の安定性に関わる。", "細菌のペプチドグリカンとは異なる。古細菌の表層成分には種による違いがある。"],
+  archDNA:["核膜に囲まれないDNAの領域。", "H. volcanii の主染色体は環状DNAで、ほかの複製単位もある。図では主なDNAの折りたたみを代表的に示す。", "古細菌は原核生物だが、転写やDNAに関連する機構には真核生物との共通点もある。"],
+  yeastWall:["浸透圧から細胞を守り、形を維持する。", "主にβ-グルカン、マンノタンパク質、少量のキチンで構成される。植物のセルロース壁とは異なる。", "出芽の際には細胞壁を局所的に再構成し、母細胞と娘細胞の間に隔壁を形成する。"],
+  mem:["細胞の内外を隔てる。", "リン脂質二重層と膜タンパク質からなる選択的な境界。", "輸送体・チャネル・受容体が物質輸送や情報伝達を担う。"],
+  cyto:["細胞内の液状部分。", "水・イオン・酵素などを含み、多くの代謝反応が進む。", "解糖系は細胞質基質で進む。細胞質全体とは区別する。"],
+  nuc:["DNAを収め、遺伝情報を利用する。", "二重の核膜と核膜孔を備え、内部にクロマチンがある。核膜間腔と小胞体内腔は連続する。", "核膜孔を介してRNAやタンパク質が選択的に輸送される。"],
+  mito:["呼吸によりATPを合成する。", "外膜・内膜・膜間腔・マトリックスをもつ。内膜のひだはクリステ。", "クエン酸回路は主にマトリックス、電子伝達系とATP合成酵素は内膜にある。独自のDNAとリボソームをもつ。"],
+  yeastER:["タンパク質や脂質の合成・輸送に関わる。", "核膜と連続する膜系で、細胞周辺にも広がる。リボソームが付着する領域もある。", "分泌タンパク質の合成・折りたたみ・初期修飾が行われる。"],
+  yeastGol:["タンパク質などを加工・仕分けする。", "S. cerevisiae では典型的な積層を作らず、細胞質に分散するシス槽として存在する。", "個々のシス槽が成熟しながら内容物を加工し、輸送小胞で物質を送り出す。"],
+  bud:["母細胞から芽が成長して娘細胞になる。", "核分裂に伴って母細胞と芽に染色体が分配される。", "出芽酵母では核膜を保ったまま核が伸びる。細胞質が分かれ、隔壁が形成されてから、娘細胞が母細胞から離れる。"],
+  pd:["隣の植物細胞とつながる。", "細胞壁を貫く膜で裏打ちされた通路。", "細胞間の物質・情報の移動に関わる。"],
+  archMem:["細胞の内外を隔てる膜。", "アーキアの膜脂質では、一般にグリセロールとイソプレノイド鎖がエーテル結合で結ばれる。", "H. volcanii は主にジエーテル脂質の二分子膜をもつ。種によってはテトラエーテル脂質が膜を貫き、一分子膜をつくる。"],
+  vac:["アミノ酸やイオンなどを蓄える。", "液胞膜で囲まれ、内部には物質を分解する酵素がある。", "液胞膜のポンプがATPを使って水素イオンを運び、液胞の内部を酸性に保つ。"],
+  rib:["タンパク質を合成する。", "rRNAとタンパク質でできた大小２つのサブユニットからなる。", "mRNAのコドンに対応するtRNAがアミノ酸を運び、ペプチド結合が形成される。"]
+}
 
-const NEW_CELL_CAPTIONS={
- archMem:[[180,47,'エーテル結合',23],[544,47,'エステル結合',23],[362,284,'R：グリセロール側の残基　R′：炭化水素鎖側の残基',14],[180,333,'二分子膜（代表モデル）',20],[544,333,'一分子膜（別のアーキアの例）',17],[362,665,'構造の比較：縮尺・分子数は模式的',16]],
- archLayer:[[362,92,'細胞外',20],[362,521,'細胞質',20]],
- bud:[[135,388,'母細胞',21],[360,388,'出芽・核分裂',21],[580,388,'分離後',21],[362,638,'くびれ部分の隔壁形成（拡大）',20]],
- yeastWall:[[362,81,'細胞外',20],[362,555,'細胞質',20]],
- yeastMem:[[362,94,'細胞外',20],[362,621,'細胞質',20]]
-};
-
-
-DETAIL_PARTS.rib=[
- ['大サブユニット','Large subunit',35,45,'rRNAとタンパク質からなる。ペプチド結合を形成する反応を担う。'],
- ['小サブユニット','Small subunit',41,77,'mRNAの読み取りに関与する。細菌・古細菌の細胞質では70S、真核生物の細胞質では80Sリボソームが代表的。'],
- ['mRNA','Messenger RNA',82,65,'塩基配列のコドンがアミノ酸配列を指定する。'],
- ['ポリペプチド鎖','Polypeptide chain',48,26,'翻訳によってアミノ酸が連結され、伸びていく。']
-];
+// Keep the explanation controls in the main atlas, next to the current plate.
+export function showNotes(type,id,cell,organs){
+ const el=key=>document.getElementById(key)
+ const dialog=el('studyNotes'), level=el('level'), english=el('english')
+ const keys=id?[id]:cell.pins.map(([key])=>key)
+ el('studyTitle').textContent=(id?organs[id].name:cell.name)+'の解説'
+ function render(){
+  const text=el('studyText')
+  text.replaceChildren()
+  for(const key of keys){
+   const item=organs[key]
+   const heading=document.createElement('h3')
+   const name=item.name+(english.checked?' / '+item.en:'')
+   if(id) heading.textContent=name
+   else {
+    const link=document.createElement('a')
+    link.href='#'+type+'/'+key
+    link.textContent=name
+    link.onclick=()=>dialog.close()
+    heading.append(link)
+   }
+   const p=document.createElement('p')
+   p.textContent=notes[key].slice(0,1+Number(level.value)).join('')
+   if(key==='rib' && level.value!=='0')p.textContent+=type==='arch'?'アーキアの細胞質では70S。':'酵母の細胞質では80S。'
+   text.append(heading,p)
+  }
+ }
+ level.onchange=english.onchange=render
+ render()
+ const save=el('savePlate')
+ const model=document.querySelector('#art svg')
+ const source=model.querySelector('image[data-cell-image]')
+ if(source){
+  save.href=source.href.baseVal
+  save.download=type+'.webp'
+ }else{
+  const drawing=model.cloneNode(true)
+  drawing.querySelectorAll('.lit').forEach(g=>g.classList.remove('lit'))
+  drawing.setAttribute('width','800')
+  drawing.setAttribute('height','600')
+  const svg=new XMLSerializer().serializeToString(drawing)
+  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
+  save.href=url
+  save.download=[type,id].filter(Boolean).join('-')+'.svg'
+  dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
+ }
+ dialog.showModal()
+ dialog.scrollTop=0
+}

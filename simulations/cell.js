@@ -1,152 +1,10 @@
-'use strict';
-const $=id=>document.getElementById(id), work=$('work');
-const MODE_HASH={4:'photos'};
-const labTitle=document.title;
-// A bare URL opens the supplementary atlas. Explicit legacy fragments still
-// route to the main atlas, while a copied detail URL reopens that detail.
-const labEntry=!location.hash && !new URLSearchParams(location.search).has('study');
-let type='animal',mode=0,selected=null,part=null,zoom=1,labels=true,fromWhole=false;
-const label=id=>D[id][0]+($('english').checked?' / '+D[id][1]:'');
-const btn=(s,fn,p)=>{let b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=fn;if(p!==undefined)b.setAttribute('aria-pressed',String(p));return b};
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const snapshot=()=>({atlas:true,type,mode,selected,part,zoom,labels,fromWhole,english:$('english').checked,level:$('level').value,scrollX:$('figure')?.scrollLeft||0,scrollY:$('figure')?.scrollTop||0,pageY:window.scrollY});
-const hash=()=> '#'+type+(mode===1?'/'+selected:MODE_HASH[mode]?'/'+MODE_HASH[mode]:'');
-function record(push=false){
- const url=new URL(location.href);
- url.hash=hash();
- if(labEntry&&type==='arch'&&mode===0){
-   url.hash='';url.searchParams.delete('study');
- }else if(labEntry&&mode===1&&['arch','yeast'].includes(type)){
-   url.searchParams.set('study','1');
- }
- history[push?'pushState':'replaceState'](snapshot(),'',url.href)
-}
-function parseRoute(){const [t,id]=location.hash.slice(1).split('/');type=Object.hasOwn(TYPES,t)?t:(!t?'arch':'animal');mode=0;selected=null;part=null;zoom=1;fromWhole=false;if(TYPES[type].ids.includes(id)){mode=1;selected=id}else{const m=Object.keys(MODE_HASH).find(k=>MODE_HASH[k]===id);if(m)mode=Number(m)}}
-function restore(s){if(!s?.atlas||![0,1,4].includes(s.mode)){parseRoute();render();record();return}({type,mode,selected,part,zoom,labels,fromWhole}=s);$('english').checked=!!s.english;$('level').value=s.level||'0';render();requestAnimationFrame(()=>{if($('figure')){$('figure').scrollLeft=s.scrollX||0;$('figure').scrollTop=s.scrollY||0}window.scrollTo(0,s.pageY||0)})}
-window.addEventListener('popstate',e=>restore(e.state));
-function newScreen(push=true){render();record(push);if(mode===1)$('detailTitle')?.focus({preventScroll:true});work.scrollIntoView({block:'start',behavior:'instant'})}
-function select(id){if(!TYPES[type].ids.includes(id))return;record();mode=1;selected=id;part=null;zoom=1;fromWhole=true;newScreen()}
-function backToCell(){if(mode!==1)return;if(fromWhole){history.back();return}mode=0;selected=null;part=null;zoom=1;fromWhole=false;newScreen(false)}
-function stepStructure(delta){const ids=TYPES[type].ids,i=ids.indexOf(selected)+delta;if(i<0||i>=ids.length)return;selected=ids[i];part=null;zoom=1;newScreen(false)}
-function keepRender(focus){const fig=$('figure'),x=fig?.scrollLeft||0,y=fig?.scrollTop||0,page=window.scrollY;render();if($('figure')){$('figure').scrollLeft=x;$('figure').scrollTop=y}if(focus)$(focus)?.focus({preventScroll:true});window.scrollTo(0,page);record()}
-function setZoom(n,save=true){zoom=Math.max(1,Math.min(3,n));const fig=$('figure');if(fig){fig.classList.toggle('is-zoomed',zoom>1);fig.firstElementChild.style.width=(zoom*100)+'%';fig.firstElementChild.style.maxWidth='none';if(zoom===1){fig.scrollLeft=0;fig.scrollTop=0}}if($('zoomValue'))$('zoomValue').textContent=Math.round(zoom*100)+'%';if(save)record()}
-function keyAction(el,fn){el.onclick=fn;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}}}
-const pin=(x,y,n,name,attrs='',r=14)=>'<g class="atlas-pin" '+attrs+'><title>'+esc(name)+'</title><circle class="pin-hit" cx="'+x+'" cy="'+y+'" r="'+(r+11)+'"/><circle class="pin-disc" cx="'+x+'" cy="'+y+'" r="'+r+'"/><text x="'+x+'" y="'+(y+r*.34)+'" text-anchor="middle" font-size="'+(r+1)+'">'+n+'</text></g>';
-// Synchronize the list and artwork without changing the observation state.
-function linkPreview(button,selector){
- const targets=[...work.querySelectorAll(selector)],preview=on=>{button.classList.toggle('linked-preview',on);targets.forEach(el=>el.classList.toggle('linked-preview',on))};
- button.addEventListener('mouseenter',()=>preview(true));button.addEventListener('mouseleave',()=>preview(false));button.addEventListener('focus',()=>preview(true));button.addEventListener('blur',()=>preview(false));
- for(const el of targets){el.addEventListener('mouseenter',()=>preview(true));el.addEventListener('mouseleave',()=>preview(false));el.addEventListener('focus',()=>preview(true));el.addEventListener('blur',()=>preview(false))}
-}
-const narrow=matchMedia('(max-width:850px)');
-function placePartInfo(){const info=$('partInfo'),list=$('partList'),figure=$('figure');if(!info||!list||!figure)return;if(narrow.matches){figure.after(info)}else{list.before(info)}}
-narrow.addEventListener('change',placePartInfo);
-function atlasWhole(){
- const ids=TYPES[type].ids,regions=AI_REGIONS[type],marks=WHOLE_MARKS[type];
- const image='<image href="'+aiImage(type)+'" width="724" height="724" pointer-events="none"/>';
- let out='<svg class="diagram ai-diagram atlas-whole" viewBox="0 0 724 724" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+TYPES[type].label+'の観察図">';
- out+=image;
- for(const [id,shape] of Object.entries(regions)){if(!ids.includes(id))continue;out+='<g class="ai-hit" data-part="'+id+'" role="button" tabindex="0" aria-label="'+esc(labels?label(id):'構造 '+(TYPES[type].ids.indexOf(id)+1))+'" fill="transparent" stroke="transparent"><title>'+esc(labels?label(id):'構造 '+(TYPES[type].ids.indexOf(id)+1))+'</title>'+shape+'</g>'}
- for(const id of ids){if(!marks[id])continue;const [x,y]=marks[id],n=TYPES[type].ids.indexOf(id)+1;out+=pin(x,y,n,labels?label(id):'構造 '+n,'data-part="'+id+'" aria-hidden="true"',13)}
- return out+'</svg>';
-}
-const RATIOS={mito:833/1250,chl:833/1250,mem:625/1250,nuc:403/459,envelope:399/379,rer:80/121,ser:91/120,gol:91/116,lys:99/97,vac:100/94,wall:185/79,cent:80/111,cytoSk:79/116,rib:1,per:64/69,ves:53/61,nucleolus:111/110,pd:60/83,dna:185/262,plasmid:79/93,pili:111/160,flag:295/228,cyto:68/41};
-function atlasDetail(asset,items){
- const H=1000*(RATIOS[asset]||1),W=1000,pad=35;
- // Keep narrow portrait crops from dominating the screen. The viewBox always
- // uses source-image coordinates and does not change when labels are toggled.
- let out='<svg class="diagram ai-diagram atlas-detail" style="--aspect:'+((W+2*pad)/(H+2*pad))+'" viewBox="'+(-pad)+' '+(-pad)+' '+(W+2*pad)+' '+(H+2*pad)+'" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+esc(labels?label(selected)+'の詳細図':'構造の詳細図')+'"><image href="'+aiImage(asset)+'" width="'+W+'" height="'+H+'" preserveAspectRatio="none" pointer-events="none"/>';
- if(labels&&NEW_CELL_CAPTIONS[asset])out+='<g class="art-captions" pointer-events="none">'+NEW_CELL_CAPTIONS[asset].map(([x,y,t,s])=>'<text x="'+x*W/724+'" y="'+y*H/724+'" font-size="'+s*W/724+'" text-anchor="middle" fill="#36413b" stroke="none">'+esc(t)+'</text>').join('')+'</g>';
- const placed=[],targets=items.map(([, ,x,y])=>x===null||y===null?null:[x*W/100,y*H/100]);
- items.forEach(([name,en,x,y],i)=>{
-  if(x===null||y===null)return;
-  const [ax,ay]=targets[i];
-  const dirs=[[-1,-1],[1,-1],[-1,1],[1,1],[1,-1],[-1,1],[1,1],[-1,-1]];
-  let [dx,dy]=dirs[i%dirs.length];if(x<12)dx=1;if(x>88)dx=-1;if(y<10)dy=1;if(y>90)dy=-1;
-  const angle=Math.atan2(dy,dx),candidates=[];
-  for(const radius of [44,65,88,112,140,174,210])for(const turn of [0,1,-1,2,-2,3,-3,4]){
-   const a=angle+turn*Math.PI/4,bx=ax+radius*Math.cos(a),by=ay+radius*Math.sin(a);
-   if(bx<0||bx>W||by<0||by>H)continue;
-   const clearance=Math.min(...placed.map(([px,py])=>Math.hypot(px-bx,py-by)),Infinity);
-   const targetClearance=Math.min(...targets.filter((t,j)=>t&&j!==i).map(([px,py])=>Math.hypot(px-bx,py-by)),Infinity);
-   candidates.push({bx,by,clearance,targetClearance,score:Math.min(clearance,62)+Math.min(targetClearance,34)-radius*.1});
-  }
-  const chosen=candidates.find(c=>c.clearance>=62&&c.targetClearance>=34)||candidates.sort((a,b)=>b.score-a.score)[0]||{bx:ax,by:ay};
-  const {bx,by}=chosen;placed.push([bx,by]);dx=bx>=ax?1:-1;dy=by>=ay?1:-1;const on=part===i;
-  out+='<g class="detail-anchor '+(on?'current':'')+'" data-subpart="'+i+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+esc(labels?name:'部位 '+(i+1))+'"><title>'+esc(labels?name:'部位 '+(i+1))+'</title><circle class="detail-halo" cx="'+ax+'" cy="'+ay+'" r="25"/><path class="leader" d="M'+ax+' '+ay+' L'+bx+' '+by+'"/><circle class="target-dot" cx="'+ax+'" cy="'+ay+'" r="4"/>'+pin(bx,by,i+1,labels?name:'部位 '+(i+1),'',17);
-  if(on&&labels){const width=Math.min(390,Math.max(100,name.length*24+28)),tx=Math.max(6,Math.min(W-width-6,bx+dx*24-(dx<0?width:0))),ty=Math.max(6,Math.min(H-40,by-44));out+='<g class="selected-caption" pointer-events="none"><rect x="'+tx+'" y="'+ty+'" width="'+width+'" height="37" rx="9"/><text x="'+(tx+width/2)+'" y="'+(ty+25)+'" text-anchor="middle" font-size="23">'+esc(name)+'</text></g>'}
-  out+='</g>';
- });
- return out+'</svg>';
-}
-function controlBar(container,detail){
- container.append(btn('−',()=>setZoom(zoom-.25)),btn('＋',()=>setZoom(zoom+.25)),btn('全体表示',()=>setZoom(1)));
- const z=document.createElement('span');z.id='zoomValue';container.append(z);
- const b=btn(labels?'名称を隠す':'名称を表示',()=>{labels=!labels;keepRender('nameToggle')},!labels);b.id='nameToggle';container.append(b);
- const a=document.createElement('a');a.className='raw-link';a.href=aiImage(detail?aiDetailId(selected,type):type);a.download=(detail?selected:type)+(NEW_CELL_ART.has(detail?aiDetailId(selected,type):type)?'.svg':'.webp');a.textContent='原画を保存';container.append(a);
-}
-function render(){
- // Keep the supplemental artwork and detailed explanations available on demand.
- if(['arch','yeast'].includes(type)&&mode!==4&&!labEntry&&new URLSearchParams(location.search).get('study')!=='1'){
-   location.replace('cell.html?v=atlas6'+location.hash)
-   return
- }
- if(!['arch','yeast'].includes(type)&&!(type==='plant'&&selected==='pd')){
-   location.replace('cell.html?v=atlas6#'+type+(mode===1?'/'+selected:''))
-   return
- }
- const title=type==='plant'?'原形質連絡':TYPES[type].label
- document.title=labEntry&&type==='arch'&&mode===0?labTitle:title+'｜細胞図鑑｜見える生物学'
- $('specimen').textContent=title
- $('main-atlas').href='cell.html?v=atlas6#'+type
- $('level').closest('.row').hidden=mode===4
- if(mode===4){
-   extensionPhoto(EXT_MICROSCOPY[type])
-   const link=document.createElement('a')
-   link.href='cell.html?v=atlas6#'+type
-   link.textContent='観察図に戻る'
-   work.prepend(link)
-   return
- }
- if(mode===1){renderDetail();return}
- const ids=TYPES[type].ids,marks=WHOLE_MARKS[type];
- work.innerHTML='<div class="atlas-heading"><div><span class="eyebrow">CELL ATLAS / 自由観察</span><h2>'+TYPES[type].label+'</h2></div><p>図の番号または構造名を選ぶと、詳細を観察できます。</p></div><div class="layout atlas-layout"><div class="panel artpanel"><div class="row atlas-tools" id="tools"></div><div id="figure" tabindex="0" aria-label="細胞全体の観察図。拡大時はスクロールで移動できます。">'+atlasWhole()+'</div><p class="muted figcaption">'+(NEW_CELL_ART.has(type)?'学習用模式図':'学習用AI模式図')+'・縮尺不同。'+TYPES[type].note+'</p></div><aside class="panel atlas-side"><div class="eyebrow">STRUCTURES</div><h2>構造を選択</h2><p class="muted">気になる部位を選んで、形と働きの関係を学びましょう。</p><div id="legend" class="atlas-list"></div></aside></div>';
- controlBar($('tools'),false);
- const photo=document.createElement('a')
- photo.href='#'+type+'/photos'
- photo.textContent='顕微鏡写真'
- $('tools').append(photo)
-// External reference only; no third-party content is embedded or copied.
-// Terms checked 2026-12-13 (updated 2026-10-28), sections 3, 9, 17:
-// https://app.astra-ai.co/terms-conditions
-// The public Lab catalogue describes Cell 3D. Individual permission was not obtained.
- if(type==='plant'){
-  const card=document.createElement('div');card.className='part-info';
-  const a=document.createElement('a');a.href='https://app.astra-ai.co/ja-JP/lab/plant-cell-3d';a.target='_blank';a.rel='noopener noreferrer';a.textContent='3Dで観察する ― Astra AI（外部サイト）';a.style.cssText='display:inline-block;padding:10px 12px;background:#315e49;color:white;border-radius:8px;font-weight:700;text-decoration:none';
-  const p=document.createElement('p');p.textContent='立体的な配置を、外部の3D教材で観察できます。提供：Astra AI／細胞3D。利用条件はリンク先でご確認ください。';
-  const terms=document.createElement('a');terms.href='https://app.astra-ai.co/terms-conditions';terms.target='_blank';terms.rel='noopener noreferrer';terms.textContent='外部サービスの利用規約';terms.style.fontSize='12px';
-  card.append(a,p,terms);$('legend').after(card);
- }
+import {arch} from './cell-atlas/arch.js?v=atlas5a'
+import {yeast} from './cell-atlas/yeast.js?v=yeastpaint1'
+import {notes} from './cell-extra.js?v=unified1'
 
- for(const id of ids){const n=TYPES[type].ids.indexOf(id)+1;const b=btn('',()=>select(id));b.id='legend-'+id;b.innerHTML='<span class="atlas-num">'+n+'</span><span>'+esc(labels?label(id):'構造 '+n)+(marks[id]?'':'<small>全体図では不明瞭</small>')+'</span><span class="arrow">›</span>';b.setAttribute('aria-label',labels?label(id):'構造 '+n);$('legend').append(b)}
- work.querySelectorAll('[data-part]').forEach(g=>keyAction(g,()=>select(g.dataset.part)));for(const id of ids)linkPreview($('legend-'+id),'[data-part="'+id+'"]');setZoom(zoom,false)
-}
-function renderDetail(){
- const id=selected,asset=aiDetailId(id,type),items=DETAIL_PARTS[asset]||[],i=TYPES[type].ids.indexOf(id),hasName=labels;
- const title=hasName?label(id):'構造の詳細';
- const mainText=hasName?(id==='archMem'?ETHER_TEXT+' 膜の安定性には炭化水素鎖や膜全体の構成も関わる。H. volcanii の二分子膜と、別のアーキアの一分子膜を区別して観察しよう。':[D[id][3],Number($('level').value)>0?D[id][3+Number($('level').value)]:null].filter(Boolean).join(' ')):'形態から名称と機能を考え、名称表示で答えを確認しましょう。';
- const context=asset==='yeast'?'独自の全体模式図（細胞質の位置観察用）':NEW_CELL_ART.has(asset)?'独自の科学模式図':AI_APPROVED.has(asset)?'採用原画':AI_CONTEXT.has(asset)?'全体図の部分拡大':'AI生成素材';
- work.innerHTML='<div class="row detail-nav" id="detailNav"></div><div class="atlas-heading"><div><span class="eyebrow">'+TYPES[type].label+' / 詳細観察 '+(i+1)+' / '+TYPES[type].ids.length+'</span><h2 id="detailTitle" tabindex="-1">'+esc(title)+'</h2></div><p>'+esc(mainText)+'</p></div><div class="layout atlas-layout"><div class="panel artpanel"><div id="tools" class="row atlas-tools"></div><div id="figure" tabindex="0" aria-label="詳細図。番号を選ぶと該当位置が強調されます。">'+atlasDetail(asset,items)+'</div><p class="muted figcaption">'+context+'・模式図（縮尺不同）。番号と引き出し線は原画と別に表示しています。'+(asset==='chl'?' チラコイド膜系は包膜と独立しています。':asset==='mem'?' 原画は動物細胞膜の例です。コレステロールは6員環3個・5員環1個の縮合環をもちます。植物細胞では主に植物ステロールが含まれます。':'')+'</p></div><aside class="panel atlas-side"><div class="eyebrow">DETAILS</div><h2>内部の部位</h2><div id="partInfo" class="part-info" aria-live="polite"></div><div class="atlas-list" id="partList"></div></aside></div>';
- const nav=$('detailNav'),back=btn('← 細胞全体に戻る',backToCell);back.id='backToCell';back.className='primary';const prev=btn('‹ 前の構造',()=>stepStructure(-1));prev.disabled=i===0;const next=btn('次の構造 ›',()=>stepStructure(1));next.disabled=i===TYPES[type].ids.length-1;nav.append(back);if(type!=='plant')nav.append(prev,next);
- controlBar($('tools'),true);
- const info=$('partInfo');if(part===null||!items[part]){info.innerHTML='<p>図の番号、または下の部位名を選択してください。選択した位置と働きがここに表示されます。</p>'}else{
-  const [name,en,x,y,rawDescription]=items[part];const description=rawDescription+(type==='yeast'&&id==='rib'?' 酵母の細胞質リボソームは80S。':'')+(type==='arch'&&id==='rib'?' 古細菌の細胞質リボソームは70S。':'')+(type==='plant'&&id==='mem'&&en==='Cholesterol'?' この原画は動物細胞膜の例で、植物の細胞膜には主に植物ステロールが含まれる。':'');info.innerHTML='<small>部位 '+(part+1)+(x===null?' / 図では判別できない構造':' / 図中の位置')+'</small><h3>'+esc(hasName?name+($('english').checked?' / '+en:''):'名称を非表示にしています')+'</h3><p>'+esc(hasName?description:'名称表示で構造と働きを確認しましょう。')+'</p>';
- }
- items.forEach(([name,en,x,y],j)=>{const b=btn('',()=>{part=j;keepRender('part-'+j)},part===j);b.id='part-'+j;b.innerHTML='<span class="atlas-num">'+(j+1)+'</span><span>'+esc(hasName?name+($('english').checked?' / '+en:''):'部位 '+(j+1))+(x===null?'<small>原画では判別不可</small>':'')+'</span><span class="arrow">›</span>';b.setAttribute('aria-label',hasName?name:'部位 '+(j+1));$('partList').append(b)});
- work.querySelectorAll('[data-subpart]').forEach(g=>keyAction(g,()=>{part=Number(g.dataset.subpart);keepRender('part-'+part)}));items.forEach((_,j)=>linkPreview($('part-'+j),'[data-subpart="'+j+'"]'));placePartInfo();setZoom(zoom,false)
-}
-// Actual microscopy, separate from the independently created teaching schematics.
-// Source metadata and image content checked 2026-12-13.
+const $=id=>document.getElementById(id)
+const work=$('work')
+const illustrations={arch,yeast}
 const EXT_MICROSCOPY={
  arch:{
  title:'Haloferax volcanii（古細菌）',
@@ -169,10 +27,112 @@ const EXT_MICROSCOPY={
  width:700,height:460
  }
 };
-function extensionPhoto(meta){
- work.innerHTML='<div class="panel"><h2>顕微鏡写真と模式図</h2><div class="layout"><div><h3>学習用模式図（縮尺不同）</h3>'+aiWhole(type,{interactive:false})+'<p class="muted">内部構造を説明するための模式図で、実際の写真ではありません。</p></div><div><h3>実際の顕微鏡写真：'+esc(meta.title)+'</h3><figure style="margin:0"><img class="photo" id="micrograph" width="'+meta.width+'" height="'+meta.height+'" style="height:auto;max-height:none" alt="'+esc(meta.title)+'の位相差顕微鏡写真" referrerpolicy="no-referrer" src="'+meta.url+'"><p id="photoError" hidden>写真を読み込めませんでした。下の原典から確認できます。</p><figcaption><small>'+esc(meta.credit)+' / <a href="'+meta.source+'" target="_blank" rel="noopener noreferrer">原典</a> / <a href="'+meta.licenseUrl+'" target="_blank" rel="noopener noreferrer">'+esc(meta.license)+'</a> / 加工なし（配信元の画像を表示用に縮小）</small></figcaption></figure><p>'+esc(meta.method)+'</p><p>'+esc(meta.observation)+'</p><label>模式図との違い・観察した構造<textarea placeholder="図では見えるが、写真では見えない構造は？"></textarea></label></div></div></div>';
- const image=$('micrograph');image.onerror=()=>{$('photoError').hidden=false;image.hidden=true};if(image.complete&&!image.naturalWidth)image.onerror();
+const pdParts=[['原形質連絡の位置','Plasmodesma',40,49,'植物の細胞壁を貫く通路。図は全体図の部分拡大で、内部は省略されている。'],['細胞壁','Cell wall',25,17,'隣り合う植物細胞を隔てる壁。通路がこの壁を貫く。'],['細胞膜','Plasma membrane',58,81,'原形質連絡の内壁を裏打ちする膜と連続する。'],['デスモ小管','Desmotubule',null,null,'小胞体に連続する細管。現原画では内部のデスモ小管を判別できない。']]
+
+function photo(type){
+ const meta=EXT_MICROSCOPY[type]
+ const label=type==='arch'?'アーキア（古細菌）':'出芽酵母'
+ $('specimen').textContent=label+'の顕微鏡写真と模式図'
+ work.innerHTML=`<div class="layout">
+ <section class="panel">
+  <h2>学習用模式図</h2>
+  ${illustrations[type].draw()}
+  <p class="muted">内部の構造が分かるように描いた図です。写真と図の縮尺は異なります。</p>
+  <a href="cell.html#${type}">図鑑で構造を選んで拡大する</a>
+ </section>
+ <section class="panel">
+  <h2>${meta.title}</h2>
+  <figure>
+   <img class="photo" id="micrograph" width="${meta.width}" height="${meta.height}" alt="${meta.title}の位相差顕微鏡写真" referrerpolicy="no-referrer">
+   <p id="photoError" hidden>写真を読み込めませんでした。下の原典から確認できます。</p>
+   <figcaption><small>${meta.credit} ／ <a href="${meta.source}" target="_blank" rel="noopener noreferrer">原典</a> ／ <a href="${meta.licenseUrl}" target="_blank" rel="noopener noreferrer">${meta.license}</a> ／ 加工なし（配信元の画像を表示用に縮小）</small></figcaption>
+  </figure>
+  <p>${meta.method}</p><p>${meta.observation}</p>
+  <label>模式図との違い・観察した構造<textarea placeholder="図では見えるが、写真では見えない構造は？"></textarea></label>
+ </section>
+ </div>`
+ const image=$('micrograph')
+ image.onerror=()=>{$('photoError').hidden=false;image.hidden=true}
+ image.src=meta.url
+ $('links').innerHTML='<a href="cell.html#arch">アーキアの構造</a><a href="cell.html#yeast">酵母の構造</a><a href="membrane-lipids/">膜脂質の比較</a><a href="yeast-budding/">酵母の出芽と核分裂</a>'
 }
-$('level').onchange=()=>{if(mode<2)keepRender();else record()};
-$('english').onchange=()=>{if(mode<3)keepRender();else record()};
- if(history.state?.atlas){restore(history.state)}else{parseRoute();render();record()}
+
+function plasmodesma(){
+ $('specimen').textContent='植物細胞'
+ work.innerHTML=`<h2 id="detailTitle">原形質連絡</h2>
+ <div class="tools">
+  <label>解説レベル <select id="level"><option value="0">基礎</option><option value="1" selected>標準</option><option value="2">発展</option></select></label>
+  <label><input id="english" type="checkbox"> 英語名称を併記</label>
+ </div>
+ <p id="intro"></p>
+ <div class="layout">
+  <div class="panel">
+   <div class="tools"><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button>
+    <button id="reset">全体表示</button><output id="zoomValue">100%</output>
+    <button id="nameToggle" aria-pressed="false">名称を隠す</button>
+    <a href="ai-images/pd.webp" download="pd.webp">原画を保存</a>
+   </div>
+   <div id="figure" tabindex="0" aria-label="原形質連絡の拡大図">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 600" role="group" aria-label="植物細胞の細胞壁の拡大図">
+     <image href="ai-images/pd.webp" width="830" height="600"/>
+     ${pdParts.map(([, ,x,y],i)=>x===null?'':`<g data-subpart="${i}" tabindex="0" role="button" transform="translate(${8.3*x} ${6*y})">
+      <path d="M0 0l-44 -44" stroke="#185e49" stroke-width="3"/><circle r="6"/><circle cx="-44" cy="-44" r="28"/><text x="-44" y="-35" text-anchor="middle">${i+1}</text></g>`).join('')}
+    </svg>
+   </div>
+   <small>植物細胞の全体図から一部を拡大した模式図です。</small>
+  </div>
+  <section class="panel">
+   <h2>内部の部位</h2>
+   <div id="partInfo" aria-live="polite"></div>
+   <div id="partList">${pdParts.map((_,i)=>`<button data-subpart="${i}"></button>`).join('')}</div>
+  </section>
+ </div>`
+ $('links').innerHTML='<a href="cell.html#plant">← 細胞全体に戻る</a><a href="cell.html#plant/wall/bridge">細胞壁の断面で見る</a>'
+ let selected=null, labels=true, zoom=1
+ function update(){
+  const en=$('english').checked
+  const name=i=>labels?pdParts[i][0]+(en?' / '+pdParts[i][1]:''):'部位 '+(i+1)
+  $('detailTitle').textContent=labels?'原形質連絡'+(en?' / Plasmodesma':''):'構造の詳細'
+  $('intro').textContent=labels?notes.pd.slice(0,Number($('level').value)+1).join(''):'形態から名称と機能を考えてみましょう。'
+  $('nameToggle').textContent=labels?'名称を隠す':'名称を表示'
+  $('nameToggle').setAttribute('aria-pressed',String(!labels))
+  for(const el of work.querySelectorAll('[data-subpart]')){
+   const i=Number(el.dataset.subpart)
+   el.setAttribute('aria-pressed',String(i===selected))
+   if(el.tagName==='BUTTON')el.textContent=(i+1)+'　'+name(i)+(pdParts[i][2]===null?'（図では判別不可）':'')
+   else el.setAttribute('aria-label',name(i))
+  }
+  $('partInfo').innerHTML=selected===null?'図の番号または部位名を選ぶと、説明が表示されます。':
+   '<h3>'+name(selected)+'</h3><p>'+(labels?pdParts[selected][4]:'名称を表示すると、説明を確認できます。')+'</p>'
+ }
+ for(const el of work.querySelectorAll('[data-subpart]')){
+  el.onclick=()=>{selected=Number(el.dataset.subpart);update()}
+  if(el.tagName!=='BUTTON')el.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}
+  }
+ }
+ function setZoom(value){
+  zoom=Math.min(3,Math.max(1,value))
+  $('figure').firstElementChild.style.width=zoom*100+'%'
+  $('zoomValue').textContent=zoom*100+'%'
+  if(zoom===1)$('figure').scrollTo(0,0)
+ }
+ $('minus').onclick=()=>setZoom(zoom-.25)
+ $('plus').onclick=()=>setZoom(zoom+.25)
+ $('reset').onclick=()=>setZoom(1)
+ $('level').onchange=$('english').onchange=update
+ $('nameToggle').onclick=()=>{labels=!labels;update()}
+ update()
+}
+function build(){
+ const [type,view]=location.hash.slice(1).split('/')
+ if(!['#arch/photos','#yeast/photos','#plant/pd'].includes(location.hash)){
+  return
+ }
+ $('main-atlas').href='cell.html#'+type
+ if(view==='photos')photo(type)
+ else plasmodesma()
+ document.title=(view==='photos'?$('specimen').textContent:'原形質連絡')+'｜細胞図鑑｜見える生物学'
+}
+window.addEventListener('hashchange',()=>{window.directAtlas();build()})
+build()

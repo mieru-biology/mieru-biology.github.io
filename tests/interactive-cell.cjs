@@ -13,7 +13,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   const page=await open({viewport:{width:1440,height:950}})
   if(process.env.ATLAS_URL){
     // Pages and this check start on the same push. Wait for this exact revision.
-    const resources=['cell.html','cell-lab.html','cell-atlas/main.js','cell-atlas/data.js','cell-atlas/art.js','cell-atlas/cell-illustrations.js','cell-atlas/style.css','cell-atlas/mark.svg',...['five-cells','yeast','arch','yeast-detail','arch-detail'].map(name=>'cell-atlas/'+name+'.js')]
+    const resources=['cell.html','cell-lab.html','cell.js','cell-extra.js','cell-atlas/main.js','cell-atlas/data.js','cell-atlas/art.js','cell-atlas/cell-illustrations.js','cell-atlas/style.css','cell-atlas/mark.svg',...['five-cells','yeast','arch','yeast-detail','arch-detail','cutaways','plate-kit','appendages','assemblies','boundaries','compartments','endoplasmic'].map(name=>'cell-atlas/'+name+'.js')]
     let missing=resources
     for(let i=0;i<18&&missing.length;i++){
       const checks=await Promise.all(resources.map(async f=>{
@@ -107,7 +107,15 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   let added=0
   for(const [type,count] of [['yeast',10],['arch',5]]){
     await page.locator('.tabs [data-cell="'+type+'"]').click()
-    assert.equal(await page.locator('#studyView').innerText(),'詳しい解説')
+    assert.equal(await page.locator('a[href*="study=1"]').count(),0)
+    assert.equal(await page.locator('button#studyView').innerText(),'詳しい解説')
+    const before=page.url()
+    await page.locator('#studyView').click()
+    await page.locator('dialog#studyNotes[open]').waitFor()
+    assert.equal(page.url(),before)
+    await page.keyboard.press('Escape')
+    await page.locator('#studyNotes').waitFor({state:'hidden'})
+    assert.equal(new URL(await page.locator('#microPhoto').getAttribute('href'),page.url()).hash,'#'+type+'/photos')
     assert.equal(new URL(page.url()).pathname,new URL(entry).pathname)
     assert.equal(await page.locator('#cellMotionLink').getAttribute('href'),'cell-3d/#'+type)
     assert.ok(await page.locator('#art svg.cell-illustration[data-cell="'+type+'"]').isVisible())
@@ -149,13 +157,16 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   await button(page,'関連教材').click()
   await page.locator('#more').getByRole('link',{name:'酵母',exact:true}).click()
   await page.locator('.tabs [data-cell="yeast"][aria-pressed=true]').waitFor()
-  await page.locator('#studyView').click()
-  await page.locator('#figure svg image').first().waitFor()
-  await page.getByRole('link',{name:'細胞図鑑に戻る'}).click()
+  await page.locator('#microPhoto').click()
+  await page.waitForURL('**/cell-lab.html#yeast/photos')
+  await page.locator('#work svg.cell-illustration[data-cell="yeast"]').waitFor()
+  await page.locator('#main-atlas').click()
   await page.locator('.tabs [data-cell="yeast"][aria-pressed=true]').waitFor()
   await page.goto(new URL('#plant/pd',entry).href)
   await page.waitForURL('**/cell-lab.html#plant/pd')
   await page.locator('#detailTitle').waitFor()
+  assert.match(await page.locator('#detailTitle').innerText(),/原形質連絡/)
+  await page.locator('#work img[src*="pd.webp"],#work image[href*="pd.webp"]').first().waitFor()
   const phone=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
   await phone.goto(entry)
   await button(phone,'植物').tap()

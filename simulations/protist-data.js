@@ -4,7 +4,7 @@
 const pt=(name,x,y,desc)=>({name,x,y,desc});
 const stage=(name,asset,lead,parts)=>({name,asset,lead,parts});
 const PROTISTS={
- para:{name:'ゾウリムシ',latin:'Paramecium caudatum',group:'繊毛虫類（アルベオラータ）',size:'体長 約180〜300 µm',habitat:'池・水田などの淡水。細菌の多い水域で見られる。',nutrition:'繊毛の動きで水流を作り、細菌などを口溝から取り込む。食胞内で消化する。',movement:'体表の多数の繊毛を協調して動かす。',reproduction:'通常は二分裂。接合では小核由来の遺伝情報を交換する。接合そのものでは個体数は増えない。',observe:'スリッパ状の輪郭、体表の繊毛、水分を集めて排出する収縮胞、大核と小核の違いを観察する。',sources:['paramecium','protists'],stages:[stage('全体像','para','繊毛で移動し、口溝に食物を集める単細胞生物。',[
+ para:{name:'ゾウリムシ',latin:'Paramecium caudatum',group:'繊毛虫類（アルベオラータ）',size:'体長 約180〜300 µm',habitat:'池・水田などの淡水。細菌の多い水域で見られる。',nutrition:'繊毛の動きで水流を作り、細菌などを口溝から取り込む。食胞内で消化する。',movement:'体表の多数の繊毛を協調して動かす。',reproduction:'通常は二分裂。接合では小核由来の遺伝情報を交換する。接合そのものでは個体数は増えない。',observe:'スリッパ状の輪郭、体表の繊毛、水分を集めて排出する収縮胞、大核と小核の違いを観察する。',sources:['paramecium','protists','paraVideo','paraCilia','paraVacuole'],stages:[stage('全体像','para','繊毛で移動し、口溝に食物を集める単細胞生物。',[
  pt('繊毛',409,67,'体表の短い繊維。協調運動で水中を進み、口溝へ水流をつくる。'),
  pt('口溝・細胞口',386,487,'体表のくぼみから細胞口へ細菌などを運ぶ。青緑色の細胞口から餌が取り込まれる。'),
  pt('大核',313,359,'栄養成長時の遺伝子発現を主に担う大きな核。'),
@@ -12,7 +12,7 @@ const PROTISTS={
  pt('食胞',299,478,'取り込んだ食物を膜で囲んだ区画。酵素で消化し、栄養を吸収する。'),
  pt('収縮胞',346,172,'浸透によって入った過剰な水を集めて周期的に排出する。もう一つは後端近くにある。')
  ])]},
- amo:{name:'アメーバ',latin:'Amoeba proteus（オオアメーバ）',group:'アメーボゾア',size:'大きな個体では最大径 約600 µm以上',habitat:'淡水の底泥や水草の表面など。',nutrition:'仮足で細菌や小型生物などを包み、食胞をつくって消化する（食作用）。',movement:'アクチンなどが関与する細胞骨格の変化と細胞質の流動で仮足を伸ばす。',reproduction:'主に核分裂に続く二分裂。',observe:'固定した外形がなく、仮足の形成と細胞質の流れに伴って形を変える。',sources:['amoeba','protists'],stages:[stage('全体像','amo','輪郭が変化する単細胞生物。仮足は移動と食作用に関わる。',[
+ amo:{name:'アメーバ',latin:'Amoeba proteus（オオアメーバ）',group:'アメーボゾア',size:'大きな個体では最大径 約600 µm以上',habitat:'淡水の底泥や水草の表面など。',nutrition:'仮足で細菌や小型生物などを包み、食胞をつくって消化する（食作用）。',movement:'アクチンなどが関与する細胞骨格の変化と細胞質の流動で仮足を伸ばす。',reproduction:'主に核分裂に続く二分裂。',observe:'固定した外形がなく、仮足の形成と細胞質の流れに伴って形を変える。',sources:['amoeba','protists','amoebaVideo'],stages:[stage('全体像','amo','輪郭が変化する単細胞生物。仮足は移動と食作用に関わる。',[
  pt('仮足',453,123,'一時的な細胞の突出。細胞骨格と細胞質の流動によって形を変え、移動や摂食に用いる。'),
  pt('核',343,346,'DNAを含み、遺伝情報の利用や細胞分裂を調節する。'),
  pt('食胞',417,415,'食作用により取り込んだ食物を消化する区画。'),
@@ -20,7 +20,7 @@ const PROTISTS={
  pt('細胞質',329,429,'内部には細胞質基質と小器官がある。流動する細胞質が形の変化に関与する。'),
  pt('細胞膜',99,495,'細胞の外側を囲む膜。仮足の形成に伴って形を変える。')
  ])]},
- chl:{name:'クラミドモナス',latin:'Chlamydomonas reinhardtii',group:'緑藻類（緑色植物）',size:'細胞体の直径 約5〜10 µm',habitat:'淡水や湿った土壌。',nutrition:'葉緑体で光合成。条件によって酢酸などの有機物を利用できる。',movement:'前端の2本の鞭毛で泳ぐ。眼点と光受容タンパク質が走光性に関わる。',reproduction:'無性生殖では母細胞内で分裂して娘細胞を形成する。栄養条件などに応じて配偶子を形成し、有性生殖も行う。',observe:'2本の鞭毛、カップ状の葉緑体、眼点、ピレノイドを探す。',sources:['chlam','chlamSize'],stages:[stage('全体像','chlProto','カップ状の葉緑体をもつ単細胞緑藻。',[
+ chl:{name:'クラミドモナス',latin:'Chlamydomonas reinhardtii',group:'緑藻類（緑色植物）',size:'細胞体の直径 約5〜10 µm',habitat:'淡水や湿った土壌。',nutrition:'葉緑体で光合成。条件によって酢酸などの有機物を利用できる。',movement:'前端の2本の鞭毛で泳ぐ。眼点と光受容タンパク質が走光性に関わる。',reproduction:'無性生殖では母細胞内で分裂して娘細胞を形成する。栄養条件などに応じて配偶子を形成し、有性生殖も行う。',observe:'2本の鞭毛、カップ状の葉緑体、眼点、ピレノイドを探す。',sources:['chlam','chlamSize','chlamVideo','chlamFlagella','chlamSwimming'],stages:[stage('全体像','chlProto','カップ状の葉緑体をもつ単細胞緑藻。',[
  pt('鞭毛',218,126,'前端から伸びる2本の鞭毛。運動によって水中を泳ぐ。'),
  pt('眼点',495,416,'カロテノイドを含む色素顆粒の層とその近くの光受容タンパク質が光の方向の感知に関わる。'),
  pt('葉緑体',250,517,'単一の大きなカップ状葉緑体。光合成を行う。'),
@@ -80,6 +80,13 @@ const PROTISTS={
 };
 const PROTO_SOURCES={
  protists:['OpenStax Biology — Characteristics / Groups of Protists','https://openstax.org/books/biology/pages/23-2-characteristics-of-protists'],
+ paraVideo:['日本生物物理学会　ゾウリムシの繊毛と収縮胞','https://www.biophys.jp/video/detail.php?id=529'],
+ paraCilia:['Narematsu et al. (2015)　ゾウリムシの繊毛の協調運動','https://pubmed.ncbi.nlm.nih.gov/26616106/'],
+ paraVacuole:['Allen & Fok (1988)　ゾウリムシの収縮胞と集水管','https://www.nies.go.jp/chiiki1/protoz/refere/id3999/3676.htm'],
+ amoebaVideo:['Pollard & Ito　オオアメーバの原形質流動と運動の映像','https://pmc.ncbi.nlm.nih.gov/articles/PMC12854278/'],
+ chlamVideo:['日本生物物理学会　クラミドモナスの鞭毛の高速度撮影','https://www.biophys.jp/video/detail.php?id=125'],
+ chlamFlagella:['日本生物物理学会　鞭毛・繊毛運動','https://www.biophys.jp/highschool/C-36.html'],
+ chlamSwimming:['Polin et al. (2009)　クラミドモナスの鞭毛の同期と遊泳方向の変化','https://pubmed.ncbi.nlm.nih.gov/19628868/'],
  paramecium:['国立環境研究所：Paramecium Morphology','https://www.nies.go.jp/chiiki1/protoz/morpho/ciliopho/parameci.htm'],
  amoeba:['国立環境研究所：Amoeba Morphology','https://www.nies.go.jp/chiiki1/protoz/morpho/flagella/amoeba.htm'],
  chlam:['Chlamydomonas reinhardtii の形態と炭素濃縮機構','https://pmc.ncbi.nlm.nih.gov/articles/PMC6211829/'],

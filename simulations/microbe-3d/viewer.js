@@ -37,7 +37,7 @@ function setType(key){
  type=key==='yeast'?'yeast':'arch';detail='';selected='';view='cut';model=buildCell(T,type);replace(model.group);
  $('tag').textContent=type==='arch'?'好塩性古細菌 · H. volcanii':'出芽酵母 · S. cerevisiae';$('celltitle').textContent=type==='arch'?'古細菌の構造':'酵母の構造';
  $('speciesNote').textContent=type==='arch'?'扁平な円盤状の細胞の例。長径は数 µm 程度。核膜で囲まれた核をもちません。':'核分裂前の母細胞と小さな芽。母細胞の直径は約5 µmの例です。';
- $('parts').innerHTML=Object.entries(labels()).map(([id,[name]])=>'<button data-part="'+id+'">'+name+'</button>').join('');$('parts').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.part));$('relatedCell').href='../cell-lab.html#'+type;
+ $('parts').innerHTML=Object.entries(labels()).map(([id,[name]])=>'<button data-part="'+id+'">'+name+'</button>').join('');$('parts').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.part));$('relatedCell').href='../cell.html#'+type;
  $('detail').hidden=true;$('backModel').hidden=true;$('isolate').hidden=true;$('clearPick').hidden=true;$('partInfo').textContent='名称を選ぶか模型をタップして、構造を強調できます。';togglePressed('[data-cell]','cell',type);applyView('cut');
 }
 function select(id){

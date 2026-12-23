@@ -1,3 +1,4 @@
+import {showNotes} from '../cell-extra.js?v=unified1'
 import {cutaway} from './cutaways.js?v=2'
 import {plates} from './data.js?v=yeastpaint1'
 import {cells,forCell} from './five-cells.js?v=yeastpaint1'
@@ -81,7 +82,7 @@ function build(back=false){
  const title=a==='para'?'見える原生生物':'見えるウイルス'
  // Keep bookmarks for additional species and specialist views.
  if((['arch','yeast'].includes(a)&&b==='photos') || (a==='plant'&&b==='pd')){
-  location.replace('cell-lab.html'+location.hash)
+  location.replace('cell-lab.html#'+a+'/'+b)
   return
  }
  const isPlate=Object.hasOwn(plates,a)
@@ -115,8 +116,8 @@ function build(back=false){
    const yeast=type==='yeast'
    $('feature').href=yeast?'yeast-budding/':'membrane-lipids/'+(id==='archMem'?'#bonds':'')
    $('feature').textContent=yeast?'酵母の出芽と核分裂を3Dで見る':'細菌とアーキアの膜脂質を構造式で比べる'
-   $('microPhoto').href='cell-lab.html#'+type+'/photos'
-   $('studyView').href='cell-lab.html?study=1&v=atlas6#'+type
+   $('microPhoto').href='#'+type+'/photos'
+   $('studyView').onclick=()=>showNotes(type,id,cell,organs)
   }
  }
  const motionCallout=$('motionCallout'),motionLink=$('cellMotionLink'),motionLabel=$('cellMotionLabel'),motionRelated=$('cellMotionRelated')
@@ -149,7 +150,7 @@ function build(back=false){
  $('heading').innerHTML='<div class="hero"><div class="way"><button id="back">'+icon('grid')+'細胞全体に戻る</button><span> /　'+cell.name+'</span></div><div class="title-line"><h1>'+item.name+'</h1><span class="en" lang="en">'+item.en+'</span></div><label class="drawer"><select aria-label="観察する構造を切り替える"><option value="">他の構造を見る</option>'+cell.pins.filter(([k])=>k!==id).map(([k])=>'<option value="'+k+'">'+organs[k].name+'</option>').join('')+'</select>'+icon('down')+'</label><p class="intro">'+item.intro+'</p></div>'
  if(isPlate)$('back').lastChild.textContent='全体に戻る'
  $('back').onclick=goBack
- document.querySelector('select').onchange=e=>{const k=e.target.value;if(!k)return
+ $('heading').querySelector('select').onchange=e=>{const k=e.target.value;if(!k)return
  let el=organs[k]
  history.replaceState(history.state,'','#'+type+'/'+(el.target?el.target+'/'+el.part:k))
  build()}

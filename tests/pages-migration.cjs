@@ -9,7 +9,9 @@ const canonicalRoot='https://mieru-biology.github.io/'
 const pages=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>p.endsWith('.html')&&!p.startsWith('tests/')&&!/^google[0-9a-f]+\.html$/i.test(p))
 // Redirect pages remain covered by HTTP and browser checks, but only their targets belong in the sitemap.
 const microbes='simulations/archaea-yeast-3d/index.html'
+const cellLab='simulations/cell-lab.html'
 const redirects=new Map([[microbes,'simulations/cell-3d/'],['cell-3d/index.html','simulations/cell-3d/'],['simulations/cell-motion/index.html','simulations/cell-3d/']])
+redirects.set(cellLab,'simulations/cell.html')
 redirects.set('simulations/viruses.html','simulations/virus-structure/')
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 async function run(){
@@ -23,6 +25,9 @@ async function run(){
   assert.ok(robots.ok())
   assert.ok((await robots.text()).includes('Sitemap: '+canonicalRoot+'sitemap.xml'))
   const urls=Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]).sort()
+  for(const name of ['cell-artwork/index.html','cell-ai-notes.html','organism-sources.html']){
+   assert.ok(!pages.includes('simulations/'+name),'Retired atlas page is still published: '+name)
+  }
   assert.deepEqual(urls,pages.filter(p=>!redirects.has(p)).map(p=>canonicalRoot+p.replace(/index\.html$/,'')).sort())
   for(let i=0;i<files.length;i+=8){
    await Promise.all(files.slice(i,i+8).map(async p=>{
@@ -41,14 +46,14 @@ async function run(){
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
    const target=redirects.get(path)
-   if(target)await page.waitForURL(new URL(target+(path===microbes?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'),base).href)
+   if(target)await page.waitForURL(new URL(target+(path===microbes||path===cellLab?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'),base).href)
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
    assert.ok(await page.title())
    if(!target){
     assert.equal(new URL(page.url()).pathname,new URL(route,base).pathname,path+' should stay on its own canonical route')
     if(path.endsWith('/cell-3d/index.html'))await page.locator('#stage[data-cell="animal"]').waitFor({state:'attached'})
-    if(['simulations/cell.html','simulations/cell-3d/index.html','simulations/protist-observe.html','simulations/cell-lab.html','simulations/virus-structure/index.html'].includes(path)){
+    if(['simulations/cell.html','simulations/cell-3d/index.html','simulations/protist-observe.html','simulations/virus-structure/index.html'].includes(path)){
      assert.equal(await page.title(),await page.locator('meta[property="og:title"]').getAttribute('content'),path+' default title after rendering')
     }
    }
@@ -59,23 +64,23 @@ async function run(){
     assert.ok(await page.locator('body').isVisible(),path+' body '+width)
    }
    await page.setViewportSize({width:1280,height:850})
-   if(path.endsWith('cell-lab.html')){
-    await page.locator('#legend-archDNA').waitFor()
-    assert.equal(page.url(),new URL(route,base).href)
-    await page.locator('#legend-archDNA').click()
-    await page.locator('#detailTitle').waitFor()
+   if(path===cellLab){
+    await page.locator('.tabs [data-cell="arch"][aria-pressed=true]').waitFor()
+    await page.locator('#labels [data-key="archDNA"]').click()
+    await page.locator('#reading h3').waitFor()
     const saved=new URL(page.url())
-    assert.equal(saved.searchParams.get('study'),'1')
+    assert.equal(saved.searchParams.has('study'),false)
     assert.equal(saved.hash,'#arch/archDNA')
-    await page.getByRole('button',{name:'← 細胞全体に戻る'}).click()
-    await page.locator('#legend-archDNA').waitFor()
-    assert.equal(page.url(),new URL(route,base).href)
+    await page.locator('#back').click()
+    await page.locator('.tabs [data-cell="arch"][aria-pressed=true]').waitFor()
+    assert.equal(page.url(),new URL(target+'#arch',base).href)
     await page.goto(saved.href)
-    await page.locator('#detailTitle').waitFor()
-    await page.getByRole('link',{name:'酵母の図解',exact:true}).click()
-    await page.locator('#legend-nuc').waitFor()
-    assert.equal(page.url(),new URL(route+'?study=1#yeast',base).href)
-    assert.equal(await page.locator('#legend button').count(),10)
+    await page.locator('#reading h3').waitFor()
+    assert.match(await page.locator('#heading h1').innerText(),/核様体/)
+    await page.goto(new URL(route+'?study=1#yeast',base).href)
+    await page.locator('.tabs [data-cell="yeast"][aria-pressed=true]').waitFor()
+    assert.equal(page.url(),new URL(target+'#yeast',base).href)
+    assert.equal(await page.locator('#labels button').count(),10)
    }
    if(path.endsWith('atp-synthesis/index.html'))await require('./atp-model.cjs')(page)
    if(path.endsWith('/viruses.html')){
