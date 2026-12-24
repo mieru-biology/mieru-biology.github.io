@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="受精膜の内側で卵割するウニの胚">
+<title>見えるウニの発生</title>
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="60" cy="50" r="44" fill="#e2f5ec"/>
+<path d="M25 39a37 37 0 0 1 21-24M79 83a37 37 0 0 0 17-21" fill="none" stroke="#94ccbc"/>
+<g fill="#efa974">
+<path d="M28 41C25 26 43 13 55 15Q63 15 61 28L55 45Z"/>
+<path d="M60 28C59 17 62 12 72 16Q93 23 92 41L67 44Z"/>
+<path d="M34 50Q25 68 51 82Q61 87 70 82Q91 72 87 48Z"/>
+</g>
+<path d="M28 47Q22 49 26 61Q32 79 50 80C58 80 59 67 56 52Z" fill="#f8bc7f"/>
+<path d="M59 52C56 68 60 83 70 81C85 79 98 64 94 51Q92 45 83 45Z" fill="#ffd28e"/>
+<path d="M57 48C51 55 29 54 25 48C20 40 31 25 44 22C59 19 62 39 57 48Z" fill="#ffdb98"/>
+<path d="M60 44C59 32 63 20 73 22Q89 24 94 41C98 55 84 55 68 53Q60 52 60 44Z" fill="#ffce86"/>
+<g fill="#c7b3e4" stroke-width="1.6"><circle cx="44" cy="38" r="5.3"/><circle cx="75" cy="38" r="5.3"/><circle cx="44" cy="65" r="5.3"/><circle cx="75" cy="66" r="5.3"/></g>
+<path stroke="#fff3cd" stroke-width="3" fill="none" d="M31 40Q32 34 38 31M67 32Q69 28 73 29M34 60l2 4M67 61l-1 4"/>
+</g></svg>
