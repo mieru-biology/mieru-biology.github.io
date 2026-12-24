@@ -863,12 +863,17 @@ register({
    (press?group(tr(554,127-(1-press)*58,1,31),rect(-7,-128,14,121,'#557879',7)+e(0,-6,12,21,'#fffef8'),'opacity="'+press+'"'):'')+
    rect(28,336,744,88,'#fffef0e8',14)+label(53,372,'えらの引っ込み','#24473d',24,'start')+
    label(53,405,'直近の水管刺激','#44615e',24,'start')+
-   line('M258 406H737','#91a69b',2)+ (s.history.length?s.history.map((v,i)=>rect(270+i*60,404-v.force*.43,40,v.force*.43,v.boost?'#b95c36':'#347870',4)+label(290+i*60,399-v.force*.43,v.force,'#264b43',24)).join(''):label(494,383,'水管に触れると記録が始まる','#4b6d61',24))
+   line('M258 406H737','#91a69b',2)+ (s.history.length?s.history.map((v,i)=>{
+    const x=290+i*60;
+    return rect(x-20,404-v.force*.43,40,v.force*.43,v.boost?'#b95c36':'#347870',4)+
+     label(x,399-v.force*.43,v.force,'#264b43',24)+
+     (v.boost?p('M'+x+' 407l10 8-10 8-10-8Z','#773a23','class="aplysia-trial-marker"'):'');
+   }).join(''):label(494,383,'水管に触れると記録が始まる','#4b6d61',24))
  },
  result(s){
-  if(s.boost)return '尾部への強い電気刺激を与えた。次に水管を軽く刺激して、反応の大きさを比べよう。';
+  if(s.boost)return '尾部への強い電気刺激を与えた。尾部刺激だけではグラフに記録されません。次に水管を刺激して確かめよう。';
   if(!s.count)return 'えらを見やすく示した模式図。水管に数回触れた後、尾部にも刺激を与えてみよう。';
-  return '水管への刺激 '+s.count+' 回目。'+s.kind+'。引っ込みの強さ '+s.force+' / 100（モデル値）。'+(s.history.some(h=>h.boost)?'橙色は尾部刺激後の最初の反応。':'')
+  return '水管への刺激 '+s.count+' 回目。'+s.kind+'。引っ込みの強さ '+s.force+' / 100（モデル値）。'+(s.history.some(h=>h.boost)?'橙色の棒と◆は尾部刺激後の最初の水管刺激。':'')
  }
 });
 

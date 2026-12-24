@@ -337,3 +337,8 @@ dialog form{text-align:right}
  #animals .social-label small{font-size:10px;letter-spacing:-.025em}
  #rank-choices button{min-width:36px;padding-inline:6px}
 }
+
+/* Aplysia chart key: readable without scaling the illustration on small screens. */
+#aplysia-chart-key{padding:10px clamp(13px,2vw,23px);border-bottom:1px solid var(--line);background:#fffdf3;color:#354e44;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+#aplysia-chart-key p+p{margin-top:3px}
+.aplysia-key-marker{color:#773a23}

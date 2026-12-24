@@ -199,6 +199,8 @@
   $('concept').textContent=groups[idx].find(x=>x[0]===id)[2];
   $('subject').textContent=current.title;
   $('scene').setAttribute('aria-label',current.title+'の模式アニメーション');
+  $('aplysia-chart-key').hidden=id!=='aplysia';
+  $('scene').setAttribute('aria-describedby',id==='aplysia'?'observation aplysia-chart-key':'observation');
   $('scene').innerHTML=(current.background||'')+'<g id="moving"></g>';
   layer=$('moving');
   for(const key of ['note','question','ask','answer'])$(key).textContent=current[key];
