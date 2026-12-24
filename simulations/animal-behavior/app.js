@@ -167,6 +167,15 @@
    if(b.textContent!==name)b.innerHTML=icon('play')+name;
   }
  }
+ function renderAplysiaChart(){
+  if(current?.id!=='aplysia')return;
+  const graph=$('aplysia-graph'),width=Math.max(240,Math.round(graph.clientWidth||320));
+  graph.setAttribute('viewBox','0 0 '+width+' 224');
+  graph.innerHTML=current.chart(s,width);
+  const first=s.count-s.history.length+1;
+  const values=s.history.map((v,i)=>(first+i)+'回目：'+v.force+(v.boost?'（尾部刺激後）':''));
+  graph.setAttribute('aria-label','えらの引っ込みの強さ（モデル値）：'+(values.join('、')||'記録なし')+(s.boost?'。尾部刺激後、次の水管刺激待ち':''));
+ }
  function restart(rebuild=false, species=0){
   s={t:0};
   $('records').hidden=true;
@@ -182,6 +191,7 @@
   else sync();
   setPause(reduced.matches);
   render();
+  renderAplysiaChart();
  }
  function choose(route,push=true){
   // Older shared links still open the social behavior section.
@@ -199,8 +209,8 @@
   $('concept').textContent=groups[idx].find(x=>x[0]===id)[2];
   $('subject').textContent=current.title;
   $('scene').setAttribute('aria-label',current.title+'の模式アニメーション');
-  $('aplysia-chart-key').hidden=id!=='aplysia';
-  $('scene').setAttribute('aria-describedby',id==='aplysia'?'observation aplysia-chart-key':'observation');
+  $('aplysia-chart-panel').hidden=id!=='aplysia';
+  $('scene').setAttribute('viewBox',id==='aplysia'?'0 0 800 340':'0 0 800 440');
   $('scene').innerHTML=(current.background||'')+'<g id="moving"></g>';
   layer=$('moving');
   for(const key of ['note','question','ask','answer'])$(key).textContent=current[key];
@@ -228,6 +238,7 @@
  $('actions').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   current.act(s,+b.value);s.recorded=false;sync();setPause(false);render();
+  renderAplysiaChart();
   // On short screens the play button may be visible while the viewer is offscreen.
   if(current.id==='rank')$('viewer').scrollIntoView({block:'nearest'});
  });
@@ -264,6 +275,8 @@
   expandLabel(false);$('expand').focus({preventScroll:true});
  };
  choose(location.hash.slice(1)||'fish',false);
+ if(typeof ResizeObserver==='function')new ResizeObserver(renderAplysiaChart).observe($('aplysia-graph'));
+ else window.addEventListener('resize',renderAplysiaChart);
  let viewport=new IntersectionObserver(entries=>{observing=entries[0].isIntersecting;previous=0});
  viewport.observe($('viewer'));
  function animate(now){

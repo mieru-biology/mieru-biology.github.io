@@ -860,20 +860,32 @@ register({
  frame(s){
   const t=s.t-s.start,blink=pulse(s.t-s.tail,0,.09,.32,.7),press=pulse(t,0,.16,.24,.48),gill=Math.max(blink,pulse(t,.18,.46,1.15,2.15)*(s.force||0)/100);
   return seaHare(s.t,gill,blink)+
-   (press?group(tr(554,127-(1-press)*58,1,31),rect(-7,-128,14,121,'#557879',7)+e(0,-6,12,21,'#fffef8'),'opacity="'+press+'"'):'')+
-   rect(28,336,744,88,'#fffef0e8',14)+label(53,372,'えらの引っ込み','#24473d',24,'start')+
-   label(53,405,'直近の水管刺激','#44615e',24,'start')+
-   line('M258 406H737','#91a69b',2)+ (s.history.length?s.history.map((v,i)=>{
-    const x=290+i*60;
-    return rect(x-20,404-v.force*.43,40,v.force*.43,v.boost?'#b95c36':'#347870',4)+
-     label(x,399-v.force*.43,v.force,'#264b43',24)+
-     (v.boost?p('M'+x+' 407l10 8-10 8-10-8Z','#773a23','class="aplysia-trial-marker"'):'');
-   }).join(''):label(494,383,'水管に触れると記録が始まる','#4b6d61',24))
+   (press?group(tr(554,127-(1-press)*58,1,31),rect(-7,-128,14,121,'#557879',7)+e(0,-6,12,21,'#fffef8'),'opacity="'+press+'"'):'')
+ },
+ // Trial order only: a dashed event line indicates a tail stimulus, never a response value.
+ chart(s,width){
+  const left=36,right=width-8,top=25,bottom=190,step=(right-left)/9;
+  const px=i=>left+(i+1)*step,py=force=>bottom-(bottom-top)*force/100;
+  const first=s.count-s.history.length+1;
+  const grid=[0,25,50,75,100].map(v=>line('M'+left+' '+py(v)+'H'+right,'#d9e4dc',1)+label(left-7,py(v)+4,v,'#466257',12,'end')).join('');
+  const tailLine=(i,pending)=>line('M'+(px(i)-step/2)+' '+top+'V'+bottom,'#b95c36',1.6,'stroke-dasharray="5 4" class="aplysia-tail-event" data-pending="'+pending+'"');
+  const tails=s.history.map((v,i)=>v.boost?tailLine(i,false):'').join('')+(s.boost?tailLine(s.history.length,true):'');
+  const ticks=s.history.map((v,i)=>'<text class="aplysia-trial-tick" x="'+px(i)+'" y="212" fill="#35564a" font-size="12" font-weight="600" text-anchor="middle">'+(first+i)+'</text>').join('');
+  const trend=s.history.length>1?line(s.history.map((v,i)=>(i?'L':'M')+px(i)+' '+py(v.force)).join(' '),'#347870',2.25,'class="aplysia-response-line"'):'';
+  const points=s.history.map((v,i)=>{
+   const x=px(i),y=py(v.force);
+   const marker=v.boost?p('M'+x+' '+(y-7)+'l7 7-7 7-7-7Z','#b95c36','stroke="#fff" stroke-width="1.5" class="aplysia-trial-marker"'):
+    '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#347870" stroke="#fff" stroke-width="1.4"/>';
+   const valueColor=v.boost?'#944623':'#264b43';
+   return '<g class="aplysia-point" data-trial="'+(first+i)+'" data-force="'+v.force+'" data-boost="'+v.boost+'">'+marker+label(x,y-11,v.force,valueColor,12)+'</g>';
+  }).join('');
+  return grid+line('M'+left+' '+top+'V'+bottom+'H'+right,'#69877a',1.5)+tails+trend+points+ticks+
+   (s.history.length?'':label((left+right)/2,(top+bottom)/2,'水管に触れると記録が始まる','#527064',13));
  },
  result(s){
-  if(s.boost)return '尾部への強い電気刺激を与えた。尾部刺激だけではグラフに記録されません。次に水管を刺激して確かめよう。';
+  if(s.boost)return '尾部への強い電気刺激を与えた。尾部刺激だけではグラフに反応の測定点は記録されません。次に水管を刺激して確かめよう。';
   if(!s.count)return 'えらを見やすく示した模式図。水管に数回触れた後、尾部にも刺激を与えてみよう。';
-  return '水管への刺激 '+s.count+' 回目。'+s.kind+'。引っ込みの強さ '+s.force+' / 100（モデル値）。'+(s.history.some(h=>h.boost)?'橙色の棒と◆は尾部刺激後の最初の水管刺激。':'')
+  return '水管への刺激 '+s.count+' 回目。'+s.kind+'。引っ込みの強さ '+s.force+' / 100（モデル値）。'+(s.history.some(h=>h.boost)?'橙色の◆は尾部刺激後の最初の水管刺激。':'')
  }
 });
 

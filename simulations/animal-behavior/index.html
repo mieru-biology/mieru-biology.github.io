@@ -19,14 +19,14 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える動物の行動｜生得的行動・学習・社会行動のシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","url":"https://mieru-biology.github.io/simulations/animal-behavior/","description":"高校生物の動物の行動を14のシミュレーションで観察。生得的行動や学習に加え、アユのなわばり、ニワトリとニホンザルの順位制、ゴリラのリーダー制、シロアリの分業を比較できます。","inLanguage":"ja","image":"https://mieru-biology.github.io/assets/og/simulations-animal-behavior.jpg","isAccessibleForFree":true}</script>
 <meta name="theme-color" content="#f7f9f5">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script defer src="portraits.js?v=2"></script>
-<script defer src="scenes.js?v=3"></script>
+<script defer src="scenes.js?v=4"></script>
 <script defer src="social/ayu.js"></script>
 <script defer src="social/rank.js?v=3"></script>
 <script defer src="social/gorilla.js"></script>
 <script defer src="social/termite.js"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -66,11 +66,6 @@
       <button id="expand" type="button" aria-label="観察画面を拡大" title="拡大"><span data-icon="expand"></span></button>
      </div>
     </div>
-    <div id="aplysia-chart-key" hidden>
-     <p><strong>各棒：</strong>水管に軽く触れたときのえらの引っ込みの強さ（直近8試行）</p>
-     <p><strong class="aplysia-key-marker">◆</strong>（橙色の棒）：尾部刺激後、最初の水管刺激</p>
-     <p>数値は授業用のモデル値です。実際の測定値や時間経過を示すものではありません。</p>
-    </div>
     <figcaption>
      <span class="caption-icon" data-icon="eye"></span><p id="observation" role="status" aria-atomic="true"></p>
     </figcaption>
@@ -79,6 +74,22 @@
     <div id="controls"></div>
     <div class="do"><div id="actions"></div><button id="reset" title="この実験をリセット" type="button" aria-label="この実験をリセット"><span data-icon="reset"></span></button></div>
    </div>
+   <section id="aplysia-chart-panel" aria-labelledby="aplysia-chart-heading" hidden>
+    <div class="aplysia-chart-inner">
+     <h3 id="aplysia-chart-heading">水管刺激に対するえらの引っ込みの強さ</h3>
+     <p class="aplysia-axis-y">縦軸：えらの引っ込みの強さ（モデル値：0〜100）</p>
+     <svg id="aplysia-graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224" role="img" aria-label="水管刺激に対するえらの引っ込みの強さ" aria-describedby="aplysia-chart-key" focusable="false"></svg>
+     <p class="aplysia-axis-x">横軸：水管刺激の試行回数（直近8試行）</p>
+     <div id="aplysia-chart-key">
+      <div class="aplysia-legend">
+       <span><i class="aplysia-key-dot" aria-hidden="true"></i>通常の水管刺激</span>
+       <span><i class="aplysia-key-diamond" aria-hidden="true"></i>尾部刺激後、最初の水管刺激</span>
+       <span><i class="aplysia-key-tail" aria-hidden="true"></i>尾部刺激（試行間）</span>
+      </div>
+      <p>0は反応なし、100はモデル上の最大反応です。実際の測定値や時間経過を示すものではありません。尾部刺激そのものは反応値に含めません。</p>
+     </div>
+    </div>
+   </section>
   </div>
   <details class="deep" id="records" hidden open>
    <summary><span>観察記録</span><b id="progress"></b></summary>
