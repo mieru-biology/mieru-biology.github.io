@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://mieru-biology.github.io/"
+HOME_ICON = "favicon-96x96.png"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 REDIRECTS = {"simulations/viruses.html", "cell-3d/index.html", "simulations/archaea-yeast-3d/index.html", "simulations/cell-motion/index.html", "simulations/cell-lab.html"}
 
@@ -30,7 +31,7 @@ class Document(HTMLParser):
             self.title_active = True
         if tag == "link":
             if a.get("rel") == "canonical": self.canonical.append(a.get("href", ""))
-            if a.get("rel") == "icon": self.icons.append(a.get("href", ""))
+            if a.get("rel") == "icon": self.icons.append(a)
         # Only the lesson grid requires a link per published card. Other sections
         # (e.g. classroom reports) may reuse the same visual style for summaries.
         if tag == "div" and (self.library_depth or a.get("id") == "cards"):
@@ -116,7 +117,16 @@ def main():
         assert preview.startswith(ORIGIN) and preview not in images, f"{p}: duplicate/nonlocal preview"
         images[preview]=p
         assert jpg_size(ROOT/file_path(preview)) == (1200,630), p
-        assert len(doc.icons)==1 and file_path(urljoin(loc, doc.icons[0]))=="favicon.svg", f"{p}: common favicon"
+        assert len(doc.icons) == 1, f"{p}: expected one favicon"
+        icon = doc.icons[0]
+        expected_icon = HOME_ICON if loc == ORIGIN else "favicon.svg"
+        assert urljoin(loc, icon.get("href", "")) == ORIGIN + expected_icon, f"{p}: unexpected favicon"
+        if loc == ORIGIN:
+            assert icon.get("type") == "image/png" and icon.get("sizes") == "96x96", "Homepage favicon metadata"
+            png = (ROOT / HOME_ICON).read_bytes()
+            assert png[:8] == b"\x89PNG\r\n\x1a\n" and png[12:16] == b"IHDR", "Invalid PNG favicon"
+            assert struct.unpack_from(">II", png, 16) == (96, 96), "Expected a 96x96 favicon"
+            assert robots.can_fetch("Googlebot", ORIGIN) and robots.can_fetch("Googlebot-Image", ORIGIN + HOME_ICON), "Favicon discovery blocked"
         for href in doc.links:
             if href.startswith("#"): continue
             target=urljoin(loc,href)

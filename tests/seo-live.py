@@ -31,6 +31,7 @@ def current(url, local, tries=5):
 
 if __name__ == "__main__":
     current(ORIGIN, "index.html", 25)
+    current(ORIGIN + _check["HOME_ICON"], _check["HOME_ICON"])
     current(ORIGIN+"sitemap.xml", "sitemap.xml", 15)
     current(ORIGIN+"robots.txt", "robots.txt")
     urls=[u.findtext("s:loc",namespaces=NS) for u in ET.parse(ROOT/"sitemap.xml").getroot().findall("s:url", NS)]
