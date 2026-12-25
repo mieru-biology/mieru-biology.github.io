@@ -7,6 +7,15 @@ const objects=[
  ['egg','ヒトの卵細胞','100 µm'],['para','ゾウリムシ','200 µm'],['frog','ヒキガエルの卵','3 mm'],
  ['yolk','ニワトリの卵黄','3 cm']
 ]
+// [measured anatomical width, SVG viewport width] in drawing coordinates.
+// Keep these independently specified so a padding or transform regression
+// cannot silently change the true-size comparison.
+const references={
+ atom:[198,200],water:[198,200],atp:[512,524],rib:[273,284],phage:[585,750],
+ mito:[714,740],ecoli:[200,502],platelet:[200,380],chl:[726,752],
+ red:[200,206],neutrophil:[200,206],animal:[1242,1254],egg:[196,200],
+ para:[746,840],frog:[198,200],yolk:[198,200]
+}
 const observations=[
  ['phage','virus-structure/#t4',['head','tail','under','all']],
  ['para','protist-observe.html#para',['cilia','waterV','foodV','macro','micro','groove','mouth','pellicle']]
@@ -32,8 +41,10 @@ module.exports=async(browser,atlas,prefix)=>{
   assert.match(await page.locator('#result').innerText(),/3.5個分/)
   await page.locator('.spec img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())))
   assert.deepEqual(await page.locator('#target option').allTextContents(),objects.map(o=>o[1]))
-  assert.equal(await page.locator('.spec img').count(),objects.length)
-  assert.equal(await page.locator('.spec img').evaluateAll(imgs=>new Set(imgs.map(i=>i.src)).size),objects.length)
+  const artwork=page.locator('.spec > img, .spec > svg')
+  assert.equal(await artwork.count(),objects.length)
+  assert.equal(await artwork.evaluateAll(arts=>new Set(arts.map(a=>a.localName==='img'?a.src:a.querySelector('image')?.getAttribute('href'))).size),objects.length)
+  await page.locator('.spec > svg image').evaluateAll(images=>Promise.all(images.map(el=>{const img=new Image();img.src=el.getAttribute('href');return img.decode()})))
   await page.screenshot({path:'screenshots/'+prefix+'size-'+width+'.png',fullPage:true})
   await page.locator('#prev').click()
   assert.equal(await page.locator('#title').innerText(),'葉緑体')
@@ -54,8 +65,24 @@ module.exports=async(browser,atlas,prefix)=>{
    const box=await current.boundingBox(),bar=await page.locator('#bar').boundingBox()
    const span=box.width/bar.width*inNm(await page.locator('#barText').innerText())
    // Exclude margins and projections outside the measured body in the SVGs.
-   lengths[key]=span*({ecoli:600/1470,platelet:320/560,neutrophil:588/640,para:746/840,phage:580/750}[key]||1)
+   const [reference,viewport]=references[key]
+   assert.equal(Number(await current.getAttribute('data-reference-width')),reference)
+   assert.equal(Number(await current.getAttribute('data-view-width')),viewport)
+   lengths[key]=span*reference/viewport
    assert.ok(Math.abs(lengths[key]/inNm(measure)-1)<.002,JSON.stringify({width,label,measure,actual:lengths[key]}))
+   if(key==='platelet'){
+    const toggle=page.locator('#plateletState')
+    assert.ok(await toggle.isVisible())
+    await toggle.click()
+    assert.match(await page.locator('#description').innerText(),/図：静止状態/)
+    assert.equal(Number(await current.getAttribute('data-reference-width')),200)
+    assert.equal(Number(await current.getAttribute('data-view-width')),206)
+    const resting=await current.boundingBox()
+    const restingLength=resting.width/bar.width*inNm(await page.locator('#barText').innerText())*200/206
+    assert.ok(Math.abs(restingLength/inNm(measure)-1)<.002)
+    await toggle.click()
+    assert.match(await page.locator('#description').innerText(),/図：活性化状態/)
+   }else assert.ok(await page.locator('#plateletState').isHidden())
    if(key==='atp'){
     await page.locator('#bond').click()
     await page.locator('#structure').evaluate(img=>img.decode())
@@ -133,3 +160,4 @@ module.exports=async(browser,atlas,prefix)=>{
  }
  console.log('PASS SIZE: '+objects.length+' objects, 320/390/1280px, common scale, compare, playback, navigation')
 }
+
