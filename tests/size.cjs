@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict')
 const objects=[
- ['atom','原子','0.1 nm'],['water','水分子','0.3 nm'],['atp','ATP分子','2.5 nm'],
+ ['atom','原子','0.1 nm'],['water','水分子','0.3 nm'],['atp','ATP分子','1.5 nm'],
  ['rib','リボソーム','25 nm'],['phage','T4ファージ','220 nm'],['mito','ミトコンドリア','2 µm'],
  ['ecoli','大腸菌','2 µm'],['platelet','血小板','2.5 µm'],['chl','葉緑体','5 µm'],
- ['red','ヒトの赤血球','7 µm'],['neutrophil','白血球（好中球）','12 µm'],['animal','動物細胞の例','20 µm'],
+ ['red','ヒトの赤血球','7 µm'],['neutrophil','白血球（好中球）','12 µm'],['animal','肝細胞','20 µm'],
  ['egg','ヒトの卵細胞','100 µm'],['para','ゾウリムシ','200 µm'],['frog','ヒキガエルの卵','3 mm'],
  ['yolk','ニワトリの卵黄','3 cm']
 ]
@@ -11,9 +11,9 @@ const objects=[
 // Keep these independently specified so a padding or transform regression
 // cannot silently change the true-size comparison.
 const references={
- atom:[198,200],water:[198,200],atp:[512,524],rib:[273,284],phage:[585,750],
+ atom:[198,200],water:[198,200],atp:[839,847],rib:[273,284],phage:[660,752],
  mito:[714,740],ecoli:[200,502],platelet:[200,380],chl:[726,752],
- red:[200,206],neutrophil:[200,206],animal:[1242,1254],egg:[196,200],
+ red:[200,206],neutrophil:[200,206],animal:[600,610],egg:[196,200],
  para:[746,840],frog:[198,200],yolk:[198,200]
 }
 const observations=[
@@ -41,10 +41,9 @@ module.exports=async(browser,atlas,prefix)=>{
   assert.match(await page.locator('#result').innerText(),/3.5個分/)
   await page.locator('.spec img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())))
   assert.deepEqual(await page.locator('#target option').allTextContents(),objects.map(o=>o[1]))
-  const artwork=page.locator('.spec > img, .spec > svg')
+  const artwork=page.locator('.spec > img')
   assert.equal(await artwork.count(),objects.length)
-  assert.equal(await artwork.evaluateAll(arts=>new Set(arts.map(a=>a.localName==='img'?a.src:a.querySelector('image')?.getAttribute('href'))).size),objects.length)
-  await page.locator('.spec > svg image').evaluateAll(images=>Promise.all(images.map(el=>{const img=new Image();img.src=el.getAttribute('href');return img.decode()})))
+  assert.equal(await artwork.evaluateAll(arts=>new Set(arts.map(a=>a.src)).size),objects.length)
   await page.screenshot({path:'screenshots/'+prefix+'size-'+width+'.png',fullPage:true})
   await page.locator('#prev').click()
   assert.equal(await page.locator('#title').innerText(),'葉緑体')
@@ -70,6 +69,14 @@ module.exports=async(browser,atlas,prefix)=>{
    assert.equal(Number(await current.getAttribute('data-view-width')),viewport)
    lengths[key]=span*reference/viewport
    assert.ok(Math.abs(lengths[key]/inNm(measure)-1)<.002,JSON.stringify({width,label,measure,actual:lengths[key]}))
+   // Adjacent viewports include every projection. Their gap is 8% of
+   // the smaller reference length even when the two sizes differ greatly.
+   if(key==='red'){
+    const next=await page.locator('.spec[data-id="neutrophil"]').boundingBox()
+    const gap=next.x-box.x-box.width
+    assert.ok(Math.abs(gap-box.width*reference/viewport*.08)<.15,'red to neutrophil gap: '+gap)
+   }
+   if(key==='phage')assert.equal(await page.locator('#method').innerText(),'電子顕微鏡')
    if(key==='platelet'){
     const toggle=page.locator('#plateletState')
     assert.ok(await toggle.isVisible())
@@ -107,6 +114,9 @@ module.exports=async(browser,atlas,prefix)=>{
   assert.match(await page.locator('#play').innerText(),/自動再生/)
   await page.locator('#reset').click()
   assert.equal(await page.locator('#title').innerText(),'ヒトの赤血球')
+  await page.selectOption('#a',{label:'肝細胞 · 20 µm'})
+  await page.selectOption('#b',{label:'大腸菌 · 2 µm'})
+  assert.match(await page.locator('#result').innerText(),/約10個分/)
   await page.selectOption('#a',{label:'原子 · 0.1 nm'})
   await page.selectOption('#b',{label:'ニワトリの卵黄 · 3 cm'})
   assert.match(await page.locator('#result').innerText(),/300,000,000/)
