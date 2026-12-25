@@ -39,7 +39,7 @@ svg{vertical-align:middle;display:inline-block;flex-shrink:0}
 #app{height:100vh;height:100dvh;min-height:535px;display:flex;flex-direction:column;background:white}
 header,.controls,.brand,.tools,#numbers,.counter,#legend,.actions,.dialogHead{display:flex;align-items:center}
 header{padding:calc(11px + env(safe-area-inset-top)) 3% 11px;justify-content:space-between;gap:20px;background:#fff;border-bottom:1px solid var(--edge)}
-.brand{gap:11px}#icon{width:39px;height:39px}
+.brand{gap:11px}#icon{object-fit:contain}
 h1,h2,p{margin:0}
 h1{font-size:clamp(20px,1.75vw,31px);letter-spacing:.04em;white-space:nowrap}
 #numbers{gap:0;justify-content:center;flex:1;max-width:760px}
@@ -187,7 +187,7 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 <div id="app">
 <header>
 
-<div class="brand"><a class="back-to-library" href="../../#library" aria-label="見える生物学の教材一覧に戻る" title="教材一覧に戻る"><svg id="icon" viewBox="0 0 44 44" aria-hidden="true"><path fill="#0c8881" d="M20 3c5-1 6 4 10 4 6 0 11 4 10 10-1 4-4 6-2 10 2 7-3 12-10 11-5-1-7 4-13 2-5-1-4-6-8-8-5-2-7-9-3-14 3-3 0-8 6-11 4-2 6-1 10-4Z"/><path fill="#c9f3dd" d="M16 11c7-4 17 1 16 9-1 10-8 14-16 11-9-4-9-16 0-20Z"/><path fill="#0a7774" d="M16 16c5-5 13-2 12 3 0 4-4 3-6 5-2 3-6 4-8 0-1-3 0-6 2-8Z"/><circle cx="31" cy="30" r="2.3" fill="#fff4b8"/><circle cx="12" cy="10" r="1.6" fill="white"/></svg></a>
+<div class="brand"><a class="back-to-library" href="../../#library" aria-label="見える生物学の教材一覧に戻る" title="教材一覧に戻る"><img id="icon" src="../../illustrations/17-home.svg" width="47" height="39" alt=""></a>
 <h1>見える免疫細胞</h1></div>
 <div id="numbers" aria-label="細菌の数">
 <div class="counter">細菌の総数<b id="total">20</b></div>

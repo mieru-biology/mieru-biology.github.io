@@ -15,7 +15,6 @@ header{background:white;border-bottom:1px solid var(--line)}
 .head,.titlebar,.hud,footer,.modalTitle,.activityHead,.levels{justify-content:space-between}
 .head{height:70px}
 .brand{font-size:21px;font-weight:750;letter-spacing:.05em;gap:10px}
-.brand svg{width:40px;height:40px;stroke:none}
 nav{gap:28px}
 nav button{font-size:15px;color:#36564d;height:44px}
 nav svg{width:19px}
@@ -129,7 +128,7 @@ aside{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-
 }
 @media(max-width:680px){
 .wrap{width:94%}
-.head{height:57px}.brand{font-size:17px;gap:6px}.brand svg{height:33px;width:33px}
+.head{height:57px}.brand{font-size:17px;gap:6px}.brand img{width:40px;height:33px}
 nav{gap:16px}nav button{font-size:13px;gap:4px}nav svg{width:16px}
 .titlebar{padding:15px 1px 13px}
 .tit{flex-direction:column-reverse;align-items:flex-start;gap:4px}

@@ -81,7 +81,7 @@ body:has(.cinema),body:has(dialog[open]){overflow:hidden}
  #visual{height:32vw;min-height:240px}.head{height:61px}.headline{padding:18px 0}
 }
 @media(max-width:680px){
- :root{--pad:12px}.head{height:55px;padding:0 3px}.brand{font-size:1rem;gap:6px;letter-spacing:.015em}.brand svg{width:27px;height:27px}
+ :root{--pad:12px}.head{height:55px;padding:0 3px}.brand{font-size:1rem;gap:6px;letter-spacing:.015em}.brand img{width:32px;height:27px}
  .headerBtns{gap:13px;font-size:.85rem}.headerBtns .ico{width:17px;height:17px}.quiz,.guide{gap:4px}.quiz{padding:5px 9px;border-radius:8px}
  .headline{gap:12px;padding:16px 4px 13px}.headline h1{font-size:1.42rem}.headline p{font-size:.81rem;letter-spacing:0}
  #player{border-radius:15px}#chapters button{height:59px;font-size:clamp(.75rem,2.85vw,.875rem);flex-direction:column;gap:3px;letter-spacing:0;font-weight:550}
