@@ -236,6 +236,8 @@ function annotate(labs,opt){
  if(Math.abs(u[1]-v[1])>48){labs.push(['動物極',0,1.13,0],['植物極',0,-1.13,0])}
  else labs.push([eye.y>0?'動物極':'植物極',0,Math.sign(eye.y),0])
  }
+ const legend=$('legend');
+ const legendBottom=!legend.hidden&&W>580?legend.offsetTop+legend.offsetHeight+23:0;
  let placed=[];ctx.font='600 '+(narrow?12:small?13:15)+'px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
  const h=narrow?24:30;
  let labels=labs.filter(a=>opt.labels||['動物極','植物極'].includes(a[0])).map(([s,...point],i)=>{
@@ -251,7 +253,7 @@ function annotate(labs,opt){
  }).filter(o=>o.x>0&&o.x<W&&o.y>0&&o.y<H).sort((a,b)=>a.y-b.y);
  for(let {s,x,y,side,wd} of labels){
  let ly=clamp(H*.5+(y-H*.5)*1.24,small?69:87,H-(small?70:78));
- if(s==='卵黄栓')side=1;
+
  if(s==='神経ひだ')ly=H*.30;
  if(s==='神経溝')ly=H*.60;
  if(s==='神経管')ly=H*.21;
@@ -261,17 +263,17 @@ function annotate(labs,opt){
  if(s==='尾の筋肉'||s==='尾芽')ly=H*.77;
  if(s==='原口'&&t>9.7)ly=H*.82;
  let high=small?68:87,low=H-(small?65:77);
- if(side<0&&!$('legend').hidden&&W>580&&W/2-scale*1.14-wd-18<140)high=187;
- if(W<860&&s==='神経管'){side=1;high=small?68:87}
+
+ if((W<860||legendBottom)&&s==='神経管')side=1;
 
  if(s==='精子'&&W<580)ly=high;
- if(side<0&&!$('legend').hidden&&W>580&&t>11)high=Math.max(high,193);
+ if(side<0&&legendBottom&&W/2-scale*1.14-wd-18<legend.offsetLeft+legend.offsetWidth+10)high=Math.max(high,legendBottom);
 
  if(s==='原口'&&t>9.7&&W<630){side=1;ly=H*.61;}
  if(narrow&&s==='卵黄栓')ly=low;
  if(narrow&&s==='小さな割球')ly=high;
  if(narrow&&s==='大きな割球')ly=low;
- if(narrow&&!$('legend').hidden)low-=31;
+ if(W<=580&&!legend.hidden)low-=31;
  ly=clamp(ly,high,low);
  let avoid=yy=>placed.some(q=>q.side===side&&Math.abs(q.y-yy)<h+7);
  if(avoid(ly)){
