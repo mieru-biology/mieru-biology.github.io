@@ -20,7 +20,8 @@ button:hover,select:hover{background:#edf6ef}button:disabled{opacity:.4;cursor:d
 #grid{position:absolute;inset:0;background-image:radial-gradient(#9dc8b8 1px,transparent 1.3px);opacity:.48;background-position:center}
 #objects{position:absolute;inset:0}
 .spec{position:absolute;top:0;left:0;padding:0;min-height:0;max-width:none;background:transparent!important;border:none;border-radius:0;will-change:transform}
-.spec img{width:100%;height:100%;pointer-events:none;display:block}
+.spec img,.spec > svg{width:100%;height:100%;pointer-events:none;display:block}
+.spec > svg.atlas-specimen{overflow:hidden}
 .spec:before{content:"";position:absolute;bottom:-5px;left:5%;width:90%;height:9%;background:radial-gradient(ellipse,#164a4033,transparent 69%);z-index:-1}
 .caption{position:absolute;line-height:1.45;text-align:center;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:650;color:#425951;font-size:14px;background:#ffffffd9;border-radius:8px;padding:3px 7px}
 .caption small{display:block;font-size:13px;font-weight:500}
@@ -75,3 +76,9 @@ dialog::backdrop{background:#153e3566}form{float:right}
 
 #observe:not([hidden]){display:block;flex:none;width:fit-content;margin-left:auto;background:#14664f;color:white;text-decoration:none;font-weight:650;padding:9px 15px;border-radius:11px}
 @media(max-width:680px){#observe:not([hidden]){margin:8px auto 0}}
+
+
+#plateletState{flex:none;margin-left:auto}
+@media(max-width:680px){
+ #plateletState:not([hidden]){display:block;margin:8px auto 0}
+}
