@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="カエルの胚と泳ぐオタマジャクシ">
+<title>見えるカエルの発生</title>
+<g stroke="#4b705b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="43" cy="40" r="34" fill="#dfeee3"/>
+<circle cx="43" cy="40" r="28" fill="#f7dba2"/>
+<path d="M15 39A28 28 0 0 1 71 39Q57 43 44 40Q28 44 15 39Z" stroke="none" fill="#836249"/>
+<path d="M17 30Q27 34 43 32Q57 35 69 30M43 12Q39 18 43 32Q38 51 43 68" fill="none" stroke="#493d34"/>
+<path d="M25 26Q29 20 35 19" stroke="#ead8b6" stroke-width="3" fill="none"/>
+<path d="M61 70C84 78 83 49 98 39Q106 33 114 35C102 43 117 72 87 82Q76 87 62 86Z" fill="#b8dcd1"/>
+<path d="M66 77Q86 78 93 63T106 42" fill="none" stroke="#71926f" stroke-width="4"/>
+<path d="M75 76C66 66 41 47 30 65C17 87 55 98 75 83Q81 80 90 71Q81 76 75 76Z" fill="#94ac73"/>
+<path d="M32 79C40 88 57 90 69 82Q49 85 36 74" fill="#e0e4ae" stroke="none"/>
+<circle cx="39" cy="69" r="5.3" fill="white"/><circle cx="38" cy="69" r="2.6" stroke="none" fill="#193e33"/>
+<path d="M48 79Q50 71 58 76Q63 82 55 82Q51 81 54 78" fill="none"/>
+</g></svg>

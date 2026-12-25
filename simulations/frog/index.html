@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>見えるカエルの発生｜見える生物学</title>
+<meta name="description" content="アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。胚を回転し、第3卵割の位置や神経管ができる過程を断面でも確かめられます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/frog/">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見えるカエルの発生｜見える生物学">
+<meta property="og:description" content="アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。胚を回転し、第3卵割の位置や神経管ができる過程を断面でも確かめられます。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/frog/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-frog.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見えるカエルの発生　動物極側の小さな割球と植物極側の大きな割球が見える8細胞期の胚">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるカエルの発生","url":"https://mieru-biology.github.io/simulations/frog/","image":"https://mieru-biology.github.io/assets/og/simulations-frog.jpg","inLanguage":"ja","description":"アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。胚を回転し、第3卵割の位置や神経管ができる過程を断面でも確かめられます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../#library" aria-label="見える生物学の教材一覧へ"><img src="../../favicon.svg" width="34" height="34" alt=""><span>見える生物学</span></a>
+<h1>見えるカエルの発生</h1>
+<div id="headTools"><button id="help" aria-label="使い方"><i data-i="help"></i><span>使い方</span></button><button id="expand" aria-label="全画面表示" title="全画面表示"><i data-i="expand"></i></button></div>
+</div></header>
+<main class="wrap">
+<div class="lab">
+<section id="field" aria-label="3D観察">
+<div id="sky"></div>
+<canvas id="view" aria-label="カエルの胚をドラッグして回転、ホイールやピンチで拡大・縮小" tabindex="0"></canvas>
+<canvas id="notes" aria-hidden="true"></canvas>
+<div class="modes" role="group" aria-label="観察方法">
+<button data-mode="outer" aria-pressed="true"><i data-i="outer"></i>外観</button>
+<button data-mode="cut"><i data-i="cut"></i>断面</button>
+<button data-mode="xray"><i data-i="xray"></i>透過</button>
+</div>
+<button id="rotate" title="自動回転" aria-label="自動回転" aria-pressed="false"><i data-i="rotate"></i></button>
+<div id="magnify"><button title="拡大" aria-label="拡大" id="zoomIn"><i data-i="plus"></i></button><button title="縮小" aria-label="縮小" id="zoomOut"><i data-i="minus"></i></button><button title="視点を戻す" aria-label="視点を戻す" id="home"><i data-i="focus"></i></button></div>
+<div id="cameras" role="group" aria-label="視点を選択">
+<button data-cam="0">動物極側</button><button data-cam="1">側面</button><button data-cam="2">植物極側</button>
+</div>
+<div id="gesture"><i data-i="hand"></i>ドラッグで回転</div>
+<div id="legend" hidden></div>
+<div id="startup">3Dモデルを準備中…</div><noscript><style>#startup{display:none}</style><p>カエルの受精から卵割、原腸形成、神経胚、オタマジャクシまでを観察するには、JavaScriptを有効にしてください。</p></noscript>
+</section>
+<aside>
+<div class="description">
+<div id="kind"></div>
+<h2 id="stageName" aria-live="polite"></h2>
+<p id="description"></p>
+</div>
+<section class="options"><h3><i data-i="sliders"></i>表示設定</h3>
+<label><span>名称ラベル</span><input id="labels" type="checkbox" checked></label>
+<label id="axesRow"><span>動物極・植物極</span><input id="axes" type="checkbox"></label>
+<label id="nucRow"><span>核・染色体</span><input id="nuclei" type="checkbox"></label>
+<label id="divRow"><span>卵割面・収縮環</span><input id="division" type="checkbox"></label>
+<label id="colorRow"><span>割球の色分け</span><input id="color" type="checkbox"></label>
+<label id="depthRow" hidden><span>断面の位置</span><input id="depth" type="range" aria-label="断面の位置" min="-72" max="72" value="0"></label>
+</section>
+</aside>
+<section class="timing" aria-label="発生過程の再生">
+<div id="player">
+<button id="play" aria-label="再生" title="再生"><i data-i="play"></i></button>
+<button id="prev" aria-label="前の段階" title="前の段階"><i data-i="prev"></i></button>
+<button id="next" aria-label="次の段階" title="次の段階"><i data-i="next"></i></button>
+<button id="rewind" aria-label="最初から再生" title="最初から再生"><i data-i="back"></i><span>最初から</span></button>
+<div class="scrub"><div class="bar"><span></span></div><input aria-label="発生の進み具合" id="time" type="range" min="0" max="16" step="0.001" value="4"></div>
+<div class="speed"><select id="rate" aria-label="再生速度"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select><i data-i="down"></i></div>
+</div>
+<div id="chapters" role="group" aria-label="発生段階を選択"></div>
+</section>
+</div>
+<footer><a class="compare" href="../../topics/development/">ウニとカエルを比較</a><span>発生の順序を示す模式モデルです。再生時間は実際の経過時間と異なります。</span><button id="refs"><i data-i="book"></i>モデルと参考資料</button></footer>
+</main>
+<dialog id="modal"><div class="modalHead"><h2 id="modalTitle"></h2><button id="close" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div id="guide">
+<h3>卵割をじっくり見る</h3><p>「最初から」で受精から再生します。途中の図を選ぶと、その発生段階で停止します。スライダーを左右に動かすと、分裂溝が深くなるところを少しずつ戻して観察できます。</p>
+<h3>第3卵割の位置を調べる</h3><p>「4細胞」を選び、「側面」から0.5倍速で再生します。割球を上下に分ける溝は赤道のどちら側にできますか。8細胞期で止めて「割球の色分け」をオンにすると、上下の大きさを比べられます。</p>
+<h3>2つの空間を見分ける</h3><p>「胞胚」から「後期原腸」まで、断面で見てみましょう。青緑で示す胞胚腔と、紫で示す原腸の内腔がどう変化するかを追ってください。</p>
+<h3>神経板が管になるまで</h3><p>「神経板」を選び、「横断面」を押してから再生します。左右の神経ひだが中央で合わさり、表皮の下に神経管ができます。神経管のすぐ下にある脊索にも注目しましょう。</p>
+<h3>視点と再生の操作</h3><p>ドラッグで回転、ピンチやホイールで拡大・縮小します。「断面」では手前を切り取り、スライダーで切る位置を変えられます。「透過」では表面を残して内部を観察できます。</p>
+<p>「最初から」で自動の視点に戻ります。スペースキーで再生・停止、左右キーで前後の段階へ移動できます。モデルを選択すると矢印キーで回転できます。</p>
+</div>
+<div id="sources" hidden><h3>モデルの読み方</h3>
+<p>アフリカツメガエル <i>Xenopus laevis</i> の発生をもとにした模式モデルです。暗い動物半球と明るい植物半球の色の差は、主に表層の色素の分布によります。卵黄は植物半球側に多く含まれます。</p>
+<p>初期の割球数と代表的な卵割の向きを示しています。精子や卵を包む膜は観察しやすい大きさに調整しています。分裂のタイミング、割球の形、細胞の大きさには個体差があります。染色体の本数や核の位置、胞胚以降の細胞数は模式的に示しています。</p>
+<p>「割球の色分け」は第3卵割で分かれた上下の細胞群を表します。胞胚以降の色は予定胚域や胚葉を区別するためのもので、個々の細胞の系譜を追跡していません。神経組織は外胚葉に由来します。</p>
+<p>神経胚からは背側を上にした側面と、頭尾軸に垂直な横断面を使います。観察しやすいように視点と倍率を変えているため、画面上の長さから実際の成長量は比較できません。えらや消化管の細部、変態は省略しています。</p>
+<h3>参考資料</h3><ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9445888/" target="_blank" rel="noopener">Zahn ほか（2022）アフリカツメガエルの発生図譜</a></li>
+<li><a href="https://download.xenbase.org/xenbase/Ontologies/XAO/Xenopus_staging_landmarks.pdf" target="_blank" rel="noopener">Xenbase　発生段階ごとの形態的特徴（PDF）</a></li>
+<li><a href="https://elifesciences.org/articles/27190" target="_blank" rel="noopener">原腸形成中の植物極側の細胞運動</a></li>
+<li><a href="https://www.frontiersin.org/journals/neural-circuits/articles/10.3389/fncir.2017.00090/full" target="_blank" rel="noopener">アフリカツメガエルの神経管と脊髄の発生</a></li></ul>
+<p><a href="../dna-atlas/three-license.txt" target="_blank">Three.js ライセンス</a></p></div>
+</dialog>
+<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js"></script><script src="larva.js"></script><script src="app.js"></script>
+</body></html>

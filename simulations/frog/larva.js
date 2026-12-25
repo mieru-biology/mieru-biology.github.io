@@ -1,0 +1,385 @@
+// Xenopus, late gastrula to swimming larva. The same ordered transverse
+// tissue profiles are carried along the anterior–posterior axis in 3D.
+// Section caps are computed from the current mesh and arbitrary view plane.
+function makeLarva(){
+ const T=THREE,root=new T.Group(),pi=Math.PI,{sin,cos,sqrt,abs,exp,pow}=Math;
+ const mix=(a,b,f)=>a+(b-a)*f,cl=x=>Math.max(0,Math.min(1,x)),
+  smooth=(x,a=0,b=1)=>{let s=cl((x-a)/(b-a));return s*s*(3-2*s)},
+  gauss=(x,c,w)=>exp(-(((x-c)/w)**2)),C=h=>new T.Color(h);
+ const solids=[],decor=[];
+ let t,plate,fold,sealed,bud,larva,clock,paint,ray,cut,clip,eye;
+ const brown=C(0x49362b),cream=C(0xf4dea2),amber=C(0xb88852),blue=C(0x58addd),navy=C(0x21549b);
+ // Intersect triangles, then tile the interior of their projected section
+ // by even–odd fill. The neural lumen and digestive cavity stay open.
+ function capSection(o){
+   const cap=o.cap,p=o.mesh.geometry.attributes.position.array,tri=o.mesh.geometry.index.array;
+   const n=clip.normal,c=clip.constant,axis=new T.Vector3(.229,1,.177);
+   if(Math.abs(n.dot(axis))>.92)axis.set(.73,.27,-.34);
+   const u=axis.cross(n).normalize(),v=n.clone().cross(u),start=[],xs=[],ys=[],dist=[];
+   for(let i=0;i<p.length;i+=3){
+     const x=p[i],y=p[i+1],z=p[i+2];
+     dist.push(x*n.x+y*n.y+z*n.z+c);
+     xs.push(x*u.x+y*u.y+z*u.z);ys.push(x*v.x+y*v.y+z*v.z);
+   }
+   const lerp=(a,b)=>{let k=dist[a]/(dist[a]-dist[b]);return [mix(xs[a],xs[b],k),mix(ys[a],ys[b],k)]};
+   for(let j=0;j<tri.length;j+=3){
+     const a=tri[j],b=tri[j+1],d=tri[j+2],i=dist[a]>=0,h=dist[b]>=0,l=dist[d]>=0;
+     if(i===h&&h===l)continue;
+     let A=i!==h?lerp(a,b):lerp(a,d),B=h!==l?lerp(b,d):lerp(a,d);
+     if(A[1]>B[1])[A,B]=[B,A];
+     if(B[1]-A[1]<1e-8)continue;
+     start.push({x:A[0],a:A[1],b:B[1],s:(B[0]-A[0])/(B[1]-A[1])});
+   }
+   start.sort((a,b)=>a.a-b.a);
+   const result=[],at=(e,y)=>e.x+(y-e.a)*e.s;
+   function put(x,y){let h=-c-.00018;result.push(x*u.x+y*v.x+h*n.x,x*u.y+y*v.y+h*n.y,x*u.z+y*v.z+h*n.z)}
+   let row=0,y=start[0]?.a,active=[];
+   while(row<start.length||active.length){
+     active=active.filter(e=>e.b>y+1e-8);
+     while(row<start.length&&start[row].a<=y+1e-8)active.push(start[row++]);
+     let Y=start[row]?.a??Infinity;
+     for(const e of active)Y=Math.min(Y,e.b);
+     let m=(y+Y)*.5;active.sort((a,b)=>at(a,m)-at(b,m));
+     for(let k=0;k+1<active.length;k+=2){
+       const a=active[k],b=active[k+1],x0=at(a,y),x1=at(b,y),x2=at(a,Y),x3=at(b,Y);
+       put(x0,y);put(x2,Y);put(x1,y);put(x1,y);put(x2,Y);put(x3,Y);
+     }
+     y=Y;
+   }
+   let g=cap.geometry,p0=g.attributes.position;
+   if(!p0||p0.array.length<result.length){
+     g.dispose();p0=new T.BufferAttribute(new Float32Array(Math.max(3072,result.length*2)),3);g.setAttribute('position',p0);
+   }
+   p0.array.set(result);p0.needsUpdate=true;g.setDrawRange(0,result.length/3);cap.visible=!!result.length;
+ }
+ function mesh(g,m){
+   const o=new T.Mesh(g,m);o.frustumCulled=false;root.add(o);return o;
+ }
+ // Ring loft. Each sample gives a point and optional local colour.
+ function tissue(n,m,detail=false,fin=false){
+   const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((n+1)*m*3),3),ids=[];
+   g.setAttribute('position',p);
+   if(detail)g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.array.length),3));
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+     let a=i*m+j,b=i*m+(j+1)%m;ids.push(a,a+m,b,b,a+m,b+m);
+   }
+   for(let j=2;j<m;j++)ids.push(0,j-1,j,n*m,n*m+j,n*m+j-1);
+   g.setIndex(ids);
+   const mat=new T.MeshPhongMaterial({side:T.DoubleSide,shininess:27,specular:0x39312c,vertexColors:detail});
+   mat.userData.grain=detail&&!fin;
+   let o={mesh:mesh(g,mat),cap:mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide})),n,m,fin,detail};
+   solids.push(o);return o;
+ }
+ function draw(o,base,face,alpha,at){
+   const {mesh,cap,m,n,detail}=o,mat=mesh.material,g=mesh.geometry,P=g.attributes.position,col=g.attributes.color;
+   mesh.visible=alpha>0;cap.visible=false;
+   if(!mesh.visible)return;
+   mat.color.set(base);cap.material.color.set(face);mat.clippingPlanes=cut?[clip]:[];
+   mat.transparent=alpha<1;mat.opacity=alpha;mat.depthWrite=!mat.transparent;
+   mesh.renderOrder=o.fin?4:alpha<1?3:1;
+   for(let i=0,k=0;i<=n;i++){
+     const f=at((1-cos(pi*i/n))*.5,i);
+     for(let j=0;j<m;j++,k++){
+       const [x,y,z,c]=f(j,j/m);P.setXYZ(k,x,y,z);
+       if(detail)col.setXYZ(k,c.r,c.g,c.b);
+     }
+   }
+   P.needsUpdate=true;if(detail)col.needsUpdate=true;g.computeVertexNormals();
+   if(cut&&!o.fin)capSection(o);
+ }
+ // At a given axial position, specify height, width, dorsal curvature and
+ // lateral undulation. Normalized head, yolk mass and tail change separately.
+ function wave(q,sec){return larva*(.014*cos(4*sec)-.253*q*q*q*sin(5.8*sec-8*q))}
+ function profile(q){
+   const s=2*q-1,b=sqrt(Math.max(0,1-s*s)),round=pow(b,.82);
+   const e=mix(.948,.895,plate)-.094*fold-.12*sealed;
+   let x=s*(.988+.061*plate+.094*fold+.074*sealed+.11*bud+.057*larva);
+   const early=e*b*(1-.10*sealed*s);
+   const neck=gauss(q,.20,.12),gut=gauss(q,.31,.17);
+   const lateH=pow(round,.73)*(.414+.061*neck+.062*gut-.291*smooth(q,.38,.85));
+   const tadH=pow(round,.83)*(.063+.277*gauss(q,.19,.19)+.082*gauss(q,.015,.11)+.034*gauss(q,.39,.34));
+   const lateW=pow(round,.75)*(.384+.145*neck-.275*smooth(q,.38,.89));
+   const tadW=pow(round,.78)*(.036+.31*gauss(q,.117,.167)+.029*gauss(q,.38,.23));
+   const h=mix(mix(early,lateH,bud),tadH,larva),w=mix(mix(early,lateW,bud),tadW,larva);
+   let y=(.087*sealed+.053*fold)*(.36-1.1*s*s);
+   y=mix(y,.073-.103*gut-.189*gauss(q,0,.13)-.18*q*q,bud);
+   y=mix(y,.049-.08*gut+.046*gauss(q,0,.15)+.019*sin(8*q),larva);
+   const z=wave(q,clock);
+   let dev=smooth(q,.005,.104)*smooth(q,.998,.92),anterior=gauss(q,.229,.172);
+   const f=smooth(t,11.96,13.05),close=smooth(t,13.32-.4*q,14.00-.4*q);
+   const wide=(.36+.28*anterior+.12*(1-q))*dev;
+   return {q,x,w,h,y,z,dev,anterior,f,close,wide};
+ }
+ function point(r,y,z){return [r.x,r.y+y*r.h,r.z+z*r.w]}
+ // The apical and basal faces of the neural sheet bend together. Earlier
+ // posterior closure gives a zipper front progressing toward the head.
+ function neural(r,b,d=0){
+   const {wide,f,close,anterior,dev}=r;
+   const theta=b*pi,late=bud*.56+larva*.19;
+   const half=wide*mix(1,.86,plate),thick=.122;
+   const py=1-.42*(half*b)**2-mix(.01,.36*half,plate)*(1-b*b);
+   let y=mix(py,.623+.47*(1-cos(2.15*b))/1.547,f)-d*thick*mix(1,cos(2.15*b),f);
+   let z=mix(half*b,(.15*b+.116*sin(2.15*b))*(.78+.56*anterior),f)+d*thick*f*sin(2.15*b);
+   const tubeY=.71+.009*bud,rr=(.092+.023*anterior)*(1-late*.58)+d*(.084-.032*late);
+   const rz=(.085+.072*anterior)*(1-late*.43)+d*(.089-.042*late);
+   y=mix(y,tubeY-rr*cos(theta),close);
+   z=mix(z,rz*sin(theta),close);
+   return [mix(1,y,dev),z*dev];
+ }
+ function surface(r,b,d){
+   const {close}=r;
+   let rim=d?r.inner:r.outer;
+   if(!rim){
+     let [edgeY,edgeZ]=neural(r,1,d);
+     const heal=smooth(close,.57,.99);
+     edgeY-=d*(1-heal)*.092*r.f;
+     edgeZ+=d*(1-heal)*.034*r.f;
+     edgeZ-=.0036*r.dev*(1-heal);
+     edgeY=mix(edgeY,1-.087*d,heal);edgeZ*=1-heal;
+     rim={a:Math.atan2(edgeZ,edgeY),radius:Math.hypot(edgeZ,edgeY)};
+     if(d)r.inner=rim;else r.outer=rim;
+   }
+   const sgn=b<0?-1:1,ab=abs(b);
+   let phi=pi-(pi-rim.a)*ab;
+   let mag=mix(rim.radius,1-.088*d,smooth(1-ab,0,.125));
+   let y=mag*cos(phi),z=sgn*mag*sin(phi);
+   return [y,z];
+ }
+ const skin=tissue(86,96,true),nerve=tissue(86,54,true),rod=tissue(49,26),yolk=tissue(50,68,true),
+  somitic=[tissue(85,20),tissue(85,20)],flank=tissue(48,64),fins=[tissue(48,16,true,true),tissue(48,16,true,true)];
+ function ribbon(j,m){
+   const d=j>=m/2?1:0;
+   return [d,2*(d?m-j-1:j)/(m/2-1)-1];
+ }
+ function body(){
+   const dark=C(0x423329),inner=C(0xe0ba81);
+   draw(skin,0xffffff,paint?0x7ecdf1:0xf2ceb1,ray?.105:1,(q,i)=>{
+    const r=profile(q);
+    return (j)=>{
+     let [d,b]=ribbon(j,skin.m),[y,z]=surface(r,b,d);
+     const frac=(j*123.782+i*873.937+21*sin(i*7+j))%1;
+     const pigment=smooth(y,-.80+.26*plate,.27+.20*larva);
+     let c=cream.clone().lerp(brown,pigment);
+     c.lerp(amber,.32*bud*smooth(y,-.45,.35));
+     c.lerp(dark,larva*gauss(y,.23,.19)*.77);
+     c.lerp(inner,.78*d);
+     if(paint)c.copy(blue).multiplyScalar((.9+.13*y)+.22*d);
+     const segment=.5+.5*cos(2*pi*(q*22-1.55*abs(y-.37)));
+     const muscle=smooth(q,.17,.34)*smooth(q,1,.94)*gauss(y,.30,.42)*bud;
+     c.multiplyScalar(.855+.218*frac+.058*sin(i*2+j*11)+muscle*(.35-1.01*segment**3));
+     return [...point(r,y,z),c];
+    };
+   });
+   const nerveTone=paint?blue.clone().lerp(navy,plate):C(0x503527).lerp(C(0x8d7766),plate);
+   const nerveLight=paint?C(0x8dc1ee):C(0xdab274);
+   draw(nerve,0xffffff,paint?0x1e60ac:0x7f6457,1,q=>{
+     const r=profile(q);
+     return j=>{
+       let [d,b]=ribbon(j,nerve.m),[y,z]=neural(r,b,d);
+       let c=nerveTone.clone();
+       c.lerp(nerveLight,.41*d+.37*fold*abs(b)**4);
+       c.multiplyScalar(.95+.045*cos(64*b)-.51*fold*(1-r.close)*gauss(b,0,.114));
+       return [...point(r,y,z),c];
+     };
+   });
+   if(!ray&&!cut){
+     for(const o of [rod,yolk,flank,...somitic])o.mesh.visible=o.cap.visible=false;
+     return;
+   }
+   // Axial mesoderm beneath the plate and above the roof of the gut.
+   draw(rod,paint?0xc14847:0x9c6058,paint?0xa63746:0x94524c,1,q=>{
+     const r=profile(.135+.815*q),rho=sqrt(Math.max(0,q*(1-q)))*2;
+     const scale=(.112-.021*larva)*Math.min(1,1.65*rho);
+     return (j,b)=>point(r,rodHeight(r)+scale*cos(2*pi*b),scale*1.09*sin(2*pi*b));
+   });
+   for(let k=0;k<2;k++){
+     draw(somitic[k],paint?0xd96558:0xc88c76,paint?0xf68171:0xe3a684,ray?.57:1,q=>{
+       const r=profile(.102+.881*q),p=2*sqrt(q*(1-q));
+       const seg=1-(.018+.135*sealed)*smooth(q,0,.22)*pow(.5+.5*cos((q-.04)*(10+11*bud)*pi*2),2);
+       return (j,b)=>{
+         const a=2*pi*b,H=.219+.058*bud;
+         let z=.375+.226*seg*sin(a),y=.509+H*seg*cos(a)-.084*sin(a);
+         return point(r,mix(.53,y,Math.min(1,p*1.8)),z*(k===0?-1:1));
+       };
+     });
+   }
+   draw(flank,paint?0xf0806d:0xd69878,paint?0xf68672:0xd99578,ray?.10:1,q=>{
+     const r=profile(q);
+     return (j,b)=>{
+       const [d,v]=ribbon(j,flank.m);
+       const a=pi+v*2.257;
+       return point(r,(.912-.074*d)*cos(a),(.912-.074*d)*sin(a));
+     };
+   });
+   draw(yolk,0xffffff,paint?0xffce65:0xf5d484,ray?.50:1,q=>{
+     const r=profile(.012+(.955-.255*bud-.193*larva)*q),W=Math.min(1,3.4*sqrt(q*(1-q)));
+     return j=>{
+       const [d,b]=ribbon(j,yolk.m),a=pi*b;
+       const scale=1-.68*larva*smooth(q,.64,1),h=mix(.572,.13-.054*bud,d),w=mix(.806,.371-.21*bud,d);
+       let y=mix(-.26,.081,d*W)+h*cos(a)*W*scale;
+       let z=w*sin(a)*W*scale;
+       let c=paint?C(0xf4bb4a):C(0xf4d184);c.multiplyScalar(1-.48*d+.052*cos(a*14));
+       return [...point(r,y,z),c];
+     };
+   });
+ }
+ function rodHeight(r){return mix(.65,.426,r.f)+.01*r.close+.033*bud}
+ // Thin dorsal and ventral membranes continue past the caudal muscle.
+ // They share the lateral travelling wave of the underlying trunk.
+ function finLoc(k,v,u){
+   let q=(1-v)*(k?.53:.28)+v;
+   const r=profile(q),sg=k?-1:1;
+   const amplitude=(k?.133:.192)*pow(Math.max(0,sin(pi*v)),.81)*(.14*bud+.86*larva);
+   let start=.55*r.h,end=r.h+amplitude,dy=mix(start,end,u);
+   return [r.x,r.y+sg*dy,r.z+.005*sin(8*clock-14*q)*u*larva];
+ }
+ function membranes(){
+   for(let k=0;k<2;k++){
+     draw(fins[k],0xffffff,0xffffff,bud*(ray?.17:.59),v=>{
+       return (j,b)=>{
+         const u=(1-cos(2*pi*b))*.5,p=finLoc(k,v,u);
+         p[2]+=.007*sin(2*pi*b)*sin(pi*v);
+         const tint=C(0xf2db9a).lerp(C(0xbae1df),u*.91);
+         tint.multiplyScalar(.880+.079*cos(124*v)+.021*cos(33*v));
+         if(paint)tint.lerp(blue,.49);
+         return [...p,tint];
+       };
+     });
+   }
+ }
+ const ballGeometry=new T.SphereGeometry(1,24,16);
+ function sph(h,s=28){
+   const o=mesh(ballGeometry,new T.MeshPhongMaterial({color:h,shininess:s,specular:0x444039}));
+   decor.push(o);return o;
+ }
+ const faces=[0,1].map(()=>({orb:sph(0x36281e),iris:sph(0xc49855,57),pupil:sph(0x150f0c,70),spot:sph(0xfffdee),nostril:sph(0x39251f)}));
+ const mouth=sph(0x442f2a),gland=sph(0x2c211b);
+ let seed=28;
+ const rand=()=>{seed=Math.imul(1664525,seed)+1013904223|0;return (seed>>>0)/4294967296;};
+ const flecks=Array.from({length:297},()=>[.03+.921*rand(),.61+.38*rand(),.0035+.008*rand()]);
+ const marks=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshPhongMaterial({color:0x432918,shininess:11}),2*flecks.length);
+ marks.frustumCulled=false;root.add(marks);
+ function animal(){
+   const appear=smooth(t,13.65,14.48);
+   for(const el of decor){el.visible=appear>0;el.material.clippingPlanes=cut?[clip]:[]}
+   marks.visible=bud>0&&!ray&&!paint;
+   if(appear<=0)return;
+   const center=profile(.117+.008*larva),rr=(.069+.021*bud-.019*larva)*appear;
+   function place(o,x,y,z,sx,sy,sz){
+     o.visible=sx>1e-5;o.position.set(x,y,z);o.scale.set(sx,sy,sz);
+   }
+   const angular=smooth(t,14.4,15.68);
+   const X=center.x,Y=center.y+center.h*(.17+.09*larva),Z=center.w*.922;
+   for(let i=0;i<2;i++){
+     const f=faces[i],s=i?1:-1,O=center.z+s*Z;
+     const ey=rr*angular;
+     place(f.orb,X,Y,O,rr*1.03,rr,rr*.73);
+     f.orb.material.color.copy(brown).lerp(C(0x211c19),angular);
+     place(f.iris,X-rr*.06,Y+rr*.04,O+s*.47*rr,.94*ey,.91*ey,.38*ey);
+     place(f.pupil,X-rr*.097,Y+rr*.063,O+s*.72*rr,.674*ey,.614*ey,.23*ey);
+     place(f.spot,X-rr*.39,Y+.38*rr,O+s*.919*rr,.147*ey,.14*ey,.095*ey);
+     const nose=profile(.021);
+     place(f.nostril,nose.x,nose.y+.15*nose.h,nose.z+s*.987*nose.w,.012*bud,.008*bud,.008*bud);
+   }
+   let tip=profile(.005);
+   place(mouth,tip.x-.002,tip.y-.42*tip.h,tip.z,.017*larva,.011*larva,.96*tip.w);
+   let cg=profile(.058),cgScale=bud*(1-larva);
+   place(gland,cg.x,cg.y-.968*cg.h,cg.z,.055*cgScale,.036*cgScale,.077*cgScale);
+   if(marks.visible){
+     const tr=new T.Matrix4();let i=0;
+     for(const [q,b,a] of flecks){
+       const r=profile(q),[y,z]=surface(r,b,0),r0=a*bud;
+       tr.makeScale(r0*1.22,r0*.58,r0*.82);
+       for(let sign of [-1,1]){
+         tr.setPosition(r.x,r.y+.998*y*r.h,r.z+sign*.998*z*r.w);marks.setMatrixAt(i++,tr);
+       }
+     }
+     marks.instanceMatrix.needsUpdate=true;marks.material.clippingPlanes=cut?[clip]:[];
+   }
+ }
+ function tags(){
+   const inside=cut||ray,L=[],sg=eye.z<0?-1:1;
+   const tag=(s,p)=>{if(!cut||clip.normal.x*p[0]+clip.normal.y*p[1]+clip.normal.z*p[2]+clip.constant>-.055)L.push([s,...p])};
+   // For a transverse section, move label anchors to the sampled axial level.
+   let q=cut&&abs(eye.x)>.82?Math.max(.15,Math.min(.84,.5+clip.constant*eye.x/(2*profile(1).x))):.5;
+   const r=profile(q);
+   const plateTag=t<12.32?'神経板':t<13.78?'神経溝':'神経管';
+   if(t<14.46){
+     if(t<13.78||inside){
+       tag(plateTag,point(r,...neural(r,0,t<13.78?0:.47)));
+       if(t>12.26&&t<13.68){
+         const ridge=cut?r:profile(.625);
+         tag('神経ひだ',point(ridge,...neural(ridge,-sg,.3)));
+       }
+     }else{
+       tag('表皮',point(profile(.43),.994,0));
+       tag('眼胞',faces[sg===1?1:0].orb.position.toArray());
+     }
+     if(inside){
+       tag('脊索',point(r,rodHeight(r),0));
+       if(abs(eye.x)>.5)tag(t<13.73?'中胚葉':'体節',point(r,.46,-.378));
+       tag('原腸',point(r,.081,0));
+     }
+   }else{
+     const f=faces[sg===1?1:0];
+     if(cut&&abs(eye.x)>.84){
+       tag('神経管',point(r,.72,0));
+       tag('脊索',point(r,.469,0));
+       tag(t<15.48?'体節':'筋肉',point(r,.49,-.378));
+       return L;
+     }
+     tag('眼',f.orb.position.toArray());
+     if(t<15.45)tag('尾芽',point(profile(.966),0,0));
+     else tag('尾びれ',finLoc(0,.71,.83));
+     if(inside){
+       const rr=profile(.33);
+       tag('神経管',point(rr,.72,0));tag('脊索',point(profile(.662),.466,0));
+     }else if(t>15.47)tag('尾の筋肉',point(profile(.617),0,.85*sg));
+   }
+   return L;
+ }
+ // During free swimming, the section shape and pigment pattern do not
+ // change. Only update lateral offsets along the axial rings.
+ function swim(o){
+   if(!o.mesh.visible)return;
+   const g=o.mesh.geometry,p=g.attributes.position,L=profile(1).x;
+   for(let i=0;i<=o.n;i++){
+     const k=i*o.m,q=.5+.5*p.getX(k)/L;
+     let delta=wave(q,clock)-wave(q,o.restTime);
+     let ripple=o.fin?.005*larva*(sin(8*clock-14*q)-sin(8*o.restTime-14*q)):0;
+     for(let j=0;j<o.m;j++){
+       p.setZ(k+j,o.restZ[k+j]+delta+(o.fin?.5*ripple*(1-cos(2*pi*j/o.m)):0));
+     }
+   }
+   p.needsUpdate=true;g.computeVertexNormals();
+ }
+ let cached='',lastClock=0,frameKey='';
+
+ function update(time,opt,sec){
+   t=time;plate=smooth(t,11,12);fold=smooth(t,12,13);sealed=smooth(t,13,14);bud=smooth(t,14,15);larva=smooth(t,15,16);clock=sec;
+   paint=opt.color;ray=opt.mode==='xray';cut=opt.mode==='cut';clip=opt.plane;eye=opt.eye;
+   const key=[t,paint,opt.mode].join('/');
+   const viewKey=cut?[clip.constant,...clip.normal.toArray()].join('/'):'';
+   const motion=larva>0&&lastClock!==clock;
+   if(cached!==key){
+     body();membranes();animal();cached=key;
+     if(t===16)for(const o of solids)if(o.mesh.visible){
+       const p=o.mesh.geometry.attributes.position;
+       o.restTime=clock;
+       if(!o.restZ)o.restZ=new Float32Array(p.count);
+       for(let i=0;i<p.count;i++)o.restZ[i]=p.getZ(i);
+     }
+   }else{
+     if(motion){
+       if(t===16)solids.forEach(swim);else{body();membranes()}
+       animal();
+     }
+     if(cut&&(viewKey!==frameKey||motion))for(const o of solids)if(o.mesh.visible&&!o.fin){
+       o.mesh.material.clippingPlanes=[clip];capSection(o);
+     }
+   }
+   lastClock=clock;frameKey=viewKey;
+   return tags();
+ }
+ return {root,update};
+}

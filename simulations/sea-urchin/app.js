@@ -294,7 +294,14 @@ function loop(now){
  if(viewTween){let s=smooth((now-viewTween.start)/440);heading=viewTween.a+viewTween.x*s;tilt=viewTween.b+viewTween.y*s;if(s===1)viewTween=null}
  draw();dirty=false;$('startup').hidden=true;
 }
-size();setMode(mode);showText();requestAnimationFrame(loop);
+size();setMode(mode);showText();
+const requestedStage=new URLSearchParams(location.search).get('stage');
+if(requestedStage!==null&&/^(?:[0-9]|1[0-3])$/.test(requestedStage))seek(Number(requestedStage),true);
+const displayQuery=new URLSearchParams(location.search);
+if((t===5&&displayQuery.get('view')==='vegetal')||(t===8&&displayQuery.get('paint')==='1')){
+ $('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
+}
+requestAnimationFrame(loop);
 let todo=[4,1,2,5,6];
 function warm(){if(todo.length){if(!playing&&!rotating&&!viewTween&&!fingers.size)models[0].prepare(todo.shift());setTimeout(warm,playing?600:270)}}
 setTimeout(warm,1000);
