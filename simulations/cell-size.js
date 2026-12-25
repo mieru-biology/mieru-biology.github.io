@@ -1,5 +1,5 @@
 import {scaleArt} from './cell-atlas/art.js?v=rib3'
-import {sizeImage} from './cell-atlas/approved.js?v=atlas16'
+import {specimenArt} from './cell-size-art.js?v=precision1'
 const $=id=>document.getElementById(id)
 const items=[
  ['atom','原子',.1,'原子の大きさは元素や測り方によって変わります。ここでは長さの基準として示しています。'],
@@ -7,12 +7,12 @@ const items=[
  ['atp','ATP分子',2.5,'アデニン（青）とリボース（紫）が結合し、リボースの5′側にリン酸基（黄）が3つ連なっています。'],
  ['rib','リボソーム',25,'RNAとタンパク質でできた、タンパク質合成の場です。ATP分子の長さの約10倍です。'],
  ['phage','T4ファージ',220,'細菌に感染するウイルスです。頭部と尾部の長さの合計を示し、長尾繊維は除いています。'],
- ['mito','ミトコンドリア',2000,'呼吸に関わる細胞小器官です。形や長さは変化します。ここでは長径を2 µmとしました。'],
- ['ecoli','大腸菌',2000,'菌体の長さは約2 µm。周囲の波打つ鞭毛は長さに含めません。ミトコンドリアの例と同じ長さです。'],
- ['platelet','血小板',2500,'血小板は巨核球からできる細胞の断片です。図は活性化して突起を伸ばした姿で、本体の直径を約2.5 µmとした模式図です。'],
- ['chl','葉緑体',5000,'光合成を行う細胞小器官です。ヒトの赤血球と同じくらいの大きさです。'],
- ['red','ヒトの赤血球',7000,'直径は約7 µm。ミトコンドリアの長径の約3.5倍です。中央がくぼんだ円盤の形をしています。'],
- ['neutrophil','白血球（好中球）',12000,'白血球の一種、好中球の例です。移動するときには仮足を伸ばして形を変えます。ここでは横幅を約12 µmとしています。'],
+ ['mito','ミトコンドリア',2000,'呼吸に関わる細胞小器官です。形や長さは変化します。ここでは長径を2 µmとしました。内部のクリステは内膜の折り込みです。'],
+ ['ecoli','大腸菌',2000,'菌体の長さは約2 µm。菌体の幅はこの例で約0.72 µm。鞭毛や線毛は長さに含めません。ミトコンドリアの例と同じ長さです。'],
+ ['platelet','血小板',2500,'血小板は巨核球からできる核のない細胞の断片です。静止時は薄い円盤状で、活性化すると突起を伸ばします。比較するのは突起を除いた本体の代表径（約2.5 µm）です。'],
+ ['chl','葉緑体',5000,'光合成を行う細胞小器官です。二重膜に囲まれ、グラナをストロマラメラがつないでいます。赤血球と同じオーダーの大きさです。'],
+ ['red','ヒトの赤血球',7000,'直径は約7 µm。ミトコンドリアの長径の約3.5倍です。両面の中央がくぼんだ円盤形で、厚い部分は約2 µmです。成熟したヒト赤血球には核がありません。'],
+ ['neutrophil','白血球（好中球）',12000,'白血球の一種、好中球の例です。分葉した核と細胞質の顆粒が特徴です。移動するときは仮足を伸ばします。ここでは丸みのある状態の横幅を約12 µmとしています。'],
  ['animal','動物細胞の例',20000,'核のある動物細胞の一例です。細胞内の小器官は見やすいように大きさを調整しています。'],
  ['egg','ヒトの卵細胞',100000,'直径約0.1 mm。肉眼で見分けられるかどうかの境目に近い大きさです。'],
  ['para','ゾウリムシ',200000,'体長は約0.2 mm。ヒトの赤血球を約29個並べた長さです。全体が1つの細胞です。'],
@@ -25,21 +25,38 @@ const initial=pos('red')
 items[pos('ecoli')].z+=.048
 const end=items.length-1, field=$('field'),range=$('range'),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
 function unit(n){return n>=1e7?n/1e7+' cm':n>=1e6?n/1e6+' mm':n>=1e3?n/1e3+' µm':n+' nm'}
+let activePlatelet=true
 let z=(items.find(d=>d.key===location.hash.slice(1))||items[initial]).z,index=-1,anim=0,playing=false,drag=null
 range.max=items[end].z
+// Width of the measured anatomical reference (not the SVG canvas) fixes
+// the scale; the image may include surrounding flagella or blank margins.
+function setArt(d){
+ const {svg,reference,inline}=specimenArt(d.key,activePlatelet)
+ const [, ,w,h]=svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number)
+ d.height=h/w
+ d.span=d.n*w/reference
+ d.el.dataset.referenceWidth=String(reference)
+ d.el.dataset.viewWidth=String(w)
+ const art=inline?svg:'<img alt="" draggable="false">'
+ d.el.innerHTML=art+'<span class="caption">'+d.name+'<small>'+unit(d.n)+'</small></span>'
+ if(!inline)d.el.firstChild.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+}
+function positionSpecimens(){
+ for(let i=0;i<=end;i++){
+  const d=items[i],prev=items[i-1]
+  d.x=prev?prev.x+.56*(prev.span+d.span)+.09*(prev.n+d.n):0
+ }
+}
 for(let i=0;i<=end;i++){
- const d=items[i],prev=items[i-1],svg=sizeImage(d.key)||scaleArt(d.key)
- d.height=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number).slice(2).reduce((w,h)=>h/w)
- d.span=d.n*({ecoli:1470/600,platelet:560/320,neutrophil:640/588,para:840/746,phage:750/580}[d.key]||1)
- d.x=prev?prev.x+.56*(prev.span+d.span)+.09*(prev.n+d.n):0
+ const d=items[i]
  d.el=document.createElement('button');d.el.className='spec';d.el.dataset.id=d.key
  d.el.setAttribute('aria-label',d.name+' 約'+unit(d.n))
- d.el.innerHTML='<img alt="" draggable="false"><span class="caption">'+d.name+'<small>'+unit(d.n)+'</small></span>'
- d.el.firstChild.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+ setArt(d)
  d.el.onclick=()=>{if(!moved)go(i)}
  $('objects').append(d.el)
  for(const id of ['a','b','target'])$(id).add(new Option(d.name+(id==='target'?'':' · '+unit(d.n)),i))
 }
+positionSpecimens()
 for(let i=-1;i<=7;i++){
  const label=document.createElement('span')
  label.textContent=unit(10**i)
@@ -63,10 +80,11 @@ function draw(value){
   $('target').value=index
   $('title').textContent=d.name
   $('measure').textContent='約 '+unit(d.n)
-  $('description').textContent=d.desc
+  $('description').textContent=d.desc+(d.key==='platelet'?(activePlatelet?'（図：活性化状態）':'（図：静止状態）'):'')
   $('observe').hidden=!['phage','para'].includes(d.key)
   if(!$('observe').hidden)$('observe').href=d.key==='para'?'protist-observe.html#para':'virus-structure/#t4'
   $('bond').hidden=d.key!=='atp'
+  $('plateletState').hidden=d.key!=='platelet'
   $('method').textContent=d.n<.2?'原子の尺度':d.n<200?'電子顕微鏡':d.n<1e5?'光学顕微鏡':'肉眼の目安'
   $('prev').disabled=index===0;$('next').disabled=index===end
  }
@@ -138,6 +156,14 @@ $('play').onclick=()=>{
  else tour(index)
 }
 $('reset').onclick=()=>{paused=false;go(initial)}
+$('plateletState').onclick=()=>{
+ stop();activePlatelet=!activePlatelet
+ setArt(items[pos('platelet')]);positionSpecimens()
+ $('plateletState').textContent=activePlatelet?'静止状態を見る':'活性化状態を見る'
+ $('plateletState').setAttribute('aria-pressed',String(!activePlatelet))
+ $('description').textContent=items[pos('platelet')].desc+(activePlatelet?'（図：活性化状態）':'（図：静止状態）')
+ draw(z)
+}
 $('target').onchange=e=>go(+e.target.value)
 $('prev').onclick=()=>go(index-1)
 $('next').onclick=()=>go(index+1)
@@ -189,3 +215,4 @@ function pair(){
 }
 $('a').onchange=$('b').onchange=pair
 draw(z);pair()
+
