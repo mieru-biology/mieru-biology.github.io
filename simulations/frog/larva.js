@@ -7,7 +7,7 @@ function makeLarva(){
   smooth=(x,a=0,b=1)=>{let s=cl((x-a)/(b-a));return s*s*(3-2*s)},
   gauss=(x,c,w)=>exp(-(((x-c)/w)**2)),C=h=>new T.Color(h);
  const solids=[],decor=[];
- let t,plate,fold,sealed,bud,larva,clock,paint,ray,cut,clip,eye;
+ let t,plate,fold,sealed,late,bud,larva,clock,paint,ray,cut,clip,eye;
  const brown=C(0x49362b),cream=C(0xf4dea2),amber=C(0xb88852),blue=C(0x58addd),navy=C(0x21549b);
  // Intersect triangles, then tile the interior of their projected section
  // by even–odd fill. The neural lumen and digestive cavity stay open.
@@ -85,16 +85,16 @@ function makeLarva(){
      }
    }
    P.needsUpdate=true;if(detail)col.needsUpdate=true;g.computeVertexNormals();
-   if(cut&&!o.fin)capSection(o);
+   if(cut&&!o.fin&&!isTransverse())capSection(o);
  }
  // At a given axial position, specify height, width, dorsal curvature and
  // lateral undulation. Normalized head, yolk mass and tail change separately.
  function wave(q,sec){return larva*(.014*cos(4*sec)-.253*q*q*q*sin(5.8*sec-8*q))}
  function profile(q){
    const s=2*q-1,b=sqrt(Math.max(0,1-s*s)),round=pow(b,.82);
-   const e=mix(.948,.895,plate)-.094*fold-.12*sealed;
-   let x=s*(.988+.061*plate+.094*fold+.074*sealed+.11*bud+.057*larva);
-   const early=e*b*(1-.10*sealed*s);
+   const e=mix(.948,.895,plate)-.094*fold-.12*sealed-.029*late;
+   let x=s*(.988+.061*plate+.094*fold+.074*sealed+.054*late+.056*bud+.057*larva);
+   const early=e*b*(1-(.1*sealed+.105*late)*s);
    const neck=gauss(q,.20,.12),gut=gauss(q,.31,.17);
    const lateH=pow(round,.73)*(.414+.061*neck+.062*gut-.291*smooth(q,.38,.85));
    const tadH=pow(round,.83)*(.063+.277*gauss(q,.19,.19)+.082*gauss(q,.015,.11)+.034*gauss(q,.39,.34));
@@ -106,8 +106,8 @@ function makeLarva(){
    y=mix(y,.049-.08*gut+.046*gauss(q,0,.15)+.019*sin(8*q),larva);
    const z=wave(q,clock);
    let dev=smooth(q,.005,.104)*smooth(q,.998,.92),anterior=gauss(q,.229,.172);
-   const f=smooth(t,11.96,13.05),close=smooth(t,13.32-.4*q,14.00-.4*q);
-   const wide=(.36+.28*anterior+.12*(1-q))*dev;
+   const f=smooth(t,12,13),close=smooth(t,13.26-.26*q,14-.36*q);
+   const wide=.315+.35*anterior+.09*(1-q);
    return {q,x,w,h,y,z,dev,anterior,f,close,wide};
  }
  function point(r,y,z){return [r.x,r.y+y*r.h,r.z+z*r.w]}
@@ -115,38 +115,69 @@ function makeLarva(){
  // posterior closure gives a zipper front progressing toward the head.
  function neural(r,b,d=0){
    const {wide,f,close,anterior,dev}=r;
-   const theta=b*pi,late=bud*.56+larva*.19;
-   const half=wide*mix(1,.86,plate),thick=.122;
-   const py=1-.42*(half*b)**2-mix(.01,.36*half,plate)*(1-b*b);
-   let y=mix(py,.623+.47*(1-cos(2.15*b))/1.547,f)-d*thick*mix(1,cos(2.15*b),f);
-   let z=mix(half*b,(.15*b+.116*sin(2.15*b))*(.78+.56*anterior),f)+d*thick*f*sin(2.15*b);
-   const tubeY=.71+.009*bud,rr=(.092+.023*anterior)*(1-late*.58)+d*(.084-.032*late);
-   const rz=(.085+.072*anterior)*(1-late*.43)+d*(.089-.042*late);
-   y=mix(y,tubeY-rr*cos(theta),close);
+   const theta=b*pi,mature=bud*.56+larva*.19;
+   // The apical face remains continuous from the exposed plate into the lumen.
+   const flat=1-.39*wide*wide-.017*(1-b*b);
+   const py=mix(1-.46*(wide*b)**2,flat,plate);
+   const k=1.86*b,thickness=.128;
+   let y=mix(py,.757+.274*(1-cos(k)),f)-d*thickness*mix(1,cos(k),f);
+   let z=mix(wide*b,(.178*b+.073*sin(k))*(.79+.62*anterior),f)+d*thickness*f*sin(k);
+   const tubeY=.852-.087*bud-.012*larva;
+   const ry=(.111+.019*anterior)*(1-mature*.56)+d*(.113-.038*mature);
+   const rz=(.071+.067*anterior)*(1-mature*.46)+d*(.114-.043*mature);
+   y=mix(y,tubeY-ry*cos(theta),close);
    z=mix(z,rz*sin(theta),close);
    return [mix(1,y,dev),z*dev];
  }
  function surface(r,b,d){
-   const {close}=r;
+   const {close}=r,heal=smooth(close,.945,.999);
+   const lift=close*r.dev*(.216-.14*bud-.038*larva);
+   const mag=1-.081*d;
    let rim=d?r.inner:r.outer;
    if(!rim){
-     let [edgeY,edgeZ]=neural(r,1,d);
-     const heal=smooth(close,.57,.99);
-     edgeY-=d*(1-heal)*.092*r.f;
-     edgeZ+=d*(1-heal)*.034*r.f;
-     edgeZ-=.0036*r.dev*(1-heal);
-     edgeY=mix(edgeY,1-.087*d,heal);edgeZ*=1-heal;
-     rim={a:Math.atan2(edgeZ,edgeY),radius:Math.hypot(edgeZ,edgeY)};
+     let [y,z]=neural(r,1,d);
+     // The skin joins the basal edge of the neural folds while the plate bends.
+     y-=d*(1-heal)*.089*r.f;z+=d*(1-heal)*.012*r.f;
+     z=Math.max(0,z-.0021*r.dev);
+     y=mix(y,mag+lift,heal);z*=1-heal;
+     const a=Math.atan2(z,y);
+     rim={a,delta:Math.hypot(z,y)-mag-lift*gauss(a,0,.374)};
      if(d)r.inner=rim;else r.outer=rim;
    }
-   const sgn=b<0?-1:1,ab=abs(b);
-   let phi=pi-(pi-rim.a)*ab;
-   let mag=mix(rim.radius,1-.088*d,smooth(1-ab,0,.125));
-   let y=mag*cos(phi),z=sgn*mag*sin(phi);
-   return [y,z];
+   const phi=pi-(pi-rim.a)*abs(b);
+   const radius=mag+lift*gauss(phi,0,.374)+rim.delta*gauss(phi-rim.a,0,.235);
+   return [radius*cos(phi),Math.sign(b)*radius*sin(phi)];
  }
- const skin=tissue(86,96,true),nerve=tissue(86,54,true),rod=tissue(49,26),yolk=tissue(50,68,true),
-  somitic=[tissue(85,20),tissue(85,20)],flank=tissue(48,64),fins=[tissue(48,16,true,true),tissue(48,16,true,true)];
+ const skin=tissue(86,140,true),nerve=tissue(86,86,true),rod=tissue(58,32),yolk=tissue(64,112,true),
+  somitic=[tissue(94,32),tissue(94,32)],kidneys=[tissue(50,32),tissue(50,32)],
+  flank=tissue(56,100),visceral=tissue(56,100),fins=[tissue(48,16,true,true),tissue(48,16,true,true)];
+ const internal=[rod,yolk,flank,visceral,...somitic,...kidneys];
+ // Rounded contours for the presumptive somitic bands and the paired
+ // intermediate mesoderm. Coordinates are [lateral distance, dorsal height].
+ const band=[[.128,.61],[.175,.736],[.314,.786],[.484,.693],[.633,.529],[.749,.323],[.799,.138],[.741,.177],[.628,.282],[.47,.388],[.286,.429],[.161,.484]];
+ const block=[[.151,.549],[.217,.717],[.292,.807],[.398,.753],[.492,.624],[.56,.504],[.557,.435],[.486,.405],[.382,.394],[.286,.405],[.184,.444],[.146,.486]];
+ const nephric=[[.317,.319],[.367,.375],[.452,.376],[.557,.342],[.644,.267],[.685,.183],[.664,.139],[.615,.18],[.546,.225],[.457,.258],[.38,.264],[.334,.272]];
+ function contour(knots,b){
+   const u=b*knots.length,k=Math.floor(u),v=u-k;
+   const get=i=>knots[(k+i+knots.length)%knots.length];
+   const a=get(-1),p=get(0),q=get(1),z=get(2);
+   return p.map((m,i)=>m+.5*v*(q[i]-a[i]+v*(2*a[i]-5*m+4*q[i]-z[i]+v*(3*(m-q[i])+z[i]-a[i]))));
+ }
+ function axialLevel(q){return q-.094*bud-.085*larva}
+ function nephricScale(q){
+   // The anterior trunk thickens first. Avoid extending a pair of
+   // pronephric primordia into the head and tail.
+   const a=q-axialLevel(.465);
+   return late*smooth(a,-.186,-.095)*smooth(a,.214,.099)*(.38+.62*gauss(a,0,.157));
+ }
+ function gap(r,a){
+   return late*(.026+.079*sin(a)**2)*smooth(a,1.12,1.40)*smooth(pi-a,0,.62)
+     *smooth(r.q,.095,.25)*smooth(r.q,.87-.22*bud,.66-.21*bud);
+ }
+ function plateLayer(r,a,d,inside){
+   const width=.046;
+   return .903-width*(d+(inside?1:0))-(inside?gap(r,a):0);
+ }
  function ribbon(j,m){
    const d=j>=m/2?1:0;
    return [d,2*(d?m-j-1:j)/(m/2-1)-1];
@@ -183,47 +214,67 @@ function makeLarva(){
      };
    });
    if(!ray&&!cut){
-     for(const o of [rod,yolk,flank,...somitic])o.mesh.visible=o.cap.visible=false;
+     for(const o of internal)o.mesh.visible=o.cap.visible=false;
      return;
    }
-   // Axial mesoderm beneath the plate and above the roof of the gut.
-   draw(rod,paint?0xc14847:0x9c6058,paint?0xa63746:0x94524c,1,q=>{
+   draw(rod,paint?0xb2354a:0x9c6058,paint?0xbc3b52:0xb5715f,1,q=>{
      const r=profile(.135+.815*q),rho=sqrt(Math.max(0,q*(1-q)))*2;
-     const scale=(.112-.021*larva)*Math.min(1,1.65*rho);
+     const scale=(.103-.024*larva)*Math.min(1,1.65*rho);
      return (j,b)=>point(r,rodHeight(r)+scale*cos(2*pi*b),scale*1.09*sin(2*pi*b));
    });
    for(let k=0;k<2;k++){
-     draw(somitic[k],paint?0xd96558:0xc88c76,paint?0xf68171:0xe3a684,ray?.57:1,q=>{
-       const r=profile(.102+.881*q),p=2*sqrt(q*(1-q));
-       const seg=1-(.018+.135*sealed)*smooth(q,0,.22)*pow(.5+.5*cos((q-.04)*(10+11*bud)*pi*2),2);
+     const sign=k===0?-1:1;
+     draw(somitic[k],paint?0xe56957:0xc88c76,paint?0xff8973:0xe3a684,ray?.59:1,q=>{
+       const r=profile(.133+.842*q),taper=cl(4.1*sqrt(q*(1-q)));
+       const separate=smooth(t,12.97+.45*q,14+.17*q);
+       const front=smooth(.17+.56*sealed+.26*bud,q,q+.19);
+       const seg=1-.123*separate*front*pow(.5+.5*cos((q-.04)*(10+11*bud)*pi*2),3);
        return (j,b)=>{
-         const a=2*pi*b,H=.219+.058*bud;
-         let z=.375+.226*seg*sin(a),y=.509+H*seg*cos(a)-.084*sin(a);
-         return point(r,mix(.53,y,Math.min(1,p*1.8)),z*(k===0?-1:1));
+         const [za,ya]=contour(band,b),[zb,yb]=contour(block,b);
+         const z=mix(za,zb,separate),y=mix(ya,yb,separate);
+         return point(r,mix(.557,y,seg*taper),sign*mix(.363,z,seg*taper));
+       };
+     });
+     draw(kidneys[k],paint?0xc7356b:0xb35c48,paint?0xe04b79:0xc46e52,late>0&&larva<1?1:0,q=>{
+       const r=profile(axialLevel(.465)-.186+.40*q),a=nephricScale(r.q);
+       return (j,b)=>{
+         const [z,y]=contour(nephric,b);
+         return point(r,mix(.295,y,a),sign*mix(.482,z,a));
        };
      });
    }
-   draw(flank,paint?0xf0806d:0xd69878,paint?0xf68672:0xd99578,ray?.10:1,q=>{
-     const r=profile(q);
-     return (j,b)=>{
-       const [d,v]=ribbon(j,flank.m);
-       const a=pi+v*2.257;
-       return point(r,(.912-.074*d)*cos(a),(.912-.074*d)*sin(a));
-     };
-   });
+   // Coelom is the interval between two sheets of the lateral plate.
+   for(const o of [flank,visceral]){
+     const inside=o===visceral;
+     draw(o,paint?0xf0806d:0xd69878,paint?0xf68672:0xd99578,ray?.095:1,q=>{
+       const r=profile(q);
+       return j=>{
+         const [d,v]=ribbon(j,o.m),a=pi+v*(pi-mix(1.39,1.12,sealed));
+         const rad=plateLayer(r,Math.min(a,2*pi-a),d,inside);
+         return point(r,rad*cos(a),rad*sin(a));
+       };
+     });
+   }
    draw(yolk,0xffffff,paint?0xffce65:0xf5d484,ray?.50:1,q=>{
      const r=profile(.012+(.955-.255*bud-.193*larva)*q),W=Math.min(1,3.4*sqrt(q*(1-q)));
      return j=>{
        const [d,b]=ribbon(j,yolk.m),a=pi*b;
-       const scale=1-.68*larva*smooth(q,.64,1),h=mix(.572,.13-.054*bud,d),w=mix(.806,.371-.21*bud,d);
-       let y=mix(-.26,.081,d*W)+h*cos(a)*W*scale;
-       let z=w*sin(a)*W*scale;
+       const scale=1-.68*larva*smooth(q,.64,1);
+       const h=mix(.577,.136-.061*sealed-.03*late+.023*larva,d);
+       const w=mix(.775-.098*late,.35-.122*sealed-.128*late,d);
+       let y=mix(-.217,.143+.057*sealed,d*W)+h*cos(a)*W*scale;
+       let z=w*sin(a)*W*scale*(1-(d?0:.159)*cos(a));
+       if(!d){
+         const angle=Math.atan2(abs(z),y),len=Math.hypot(y,z);
+         const ratio=Math.min(1,(plateLayer(r,angle,1,true)-.014)/Math.max(.001,len));
+         y*=ratio;z*=ratio;
+       }
        let c=paint?C(0xf4bb4a):C(0xf4d184);c.multiplyScalar(1-.48*d+.052*cos(a*14));
        return [...point(r,y,z),c];
      };
    });
  }
- function rodHeight(r){return mix(.65,.426,r.f)+.01*r.close+.033*bud}
+ function rodHeight(r){return mix(.63,.505,r.f)-.007*r.close-.038*bud}
  // Thin dorsal and ventral membranes continue past the caudal muscle.
  // They share the lateral travelling wave of the underlying trunk.
  function finLoc(k,v,u){
@@ -303,11 +354,11 @@ function makeLarva(){
    // For a transverse section, move label anchors to the sampled axial level.
    let q=cut&&abs(eye.x)>.82?Math.max(.15,Math.min(.84,.5+clip.constant*eye.x/(2*profile(1).x))):.5;
    const r=profile(q);
-   const plateTag=t<12.32?'神経板':t<13.78?'神経溝':'神経管';
-   if(t<14.46){
-     if(t<13.78||inside){
-       tag(plateTag,point(r,...neural(r,0,t<13.78?0:.47)));
-       if(t>12.26&&t<13.68){
+   const plateTag=t<12.32?'神経板':r.close<.96?'神経溝':'神経管';
+   if(t<14.72){
+     if(r.close<.96||inside){
+       tag(plateTag,point(r,...neural(r,0,r.close<.96?0:.47)));
+       if(t>12.26&&r.close<.96){
          const ridge=cut?r:profile(.625);
          tag('神経ひだ',point(ridge,...neural(ridge,-sg,.3)));
        }
@@ -317,15 +368,16 @@ function makeLarva(){
      }
      if(inside){
        tag('脊索',point(r,rodHeight(r),0));
-       if(abs(eye.x)>.5)tag(t<13.73?'中胚葉':'体節',point(r,.46,-.378));
-       tag('原腸',point(r,.081,0));
+       if(abs(eye.x)>.5)tag(t<13.73?'中胚葉':'体節',point(r,.554,-.36));
+       if(nephricScale(q)>.28)tag('腎節',point(r,.295,.482*sg));
+       if(cut||!late)tag('原腸腔',point(r,.143+.057*sealed,0));
      }
    }else{
      const f=faces[sg===1?1:0];
      if(cut&&abs(eye.x)>.84){
-       tag('神経管',point(r,.72,0));
-       tag('脊索',point(r,.469,0));
-       tag(t<15.48?'体節':'筋肉',point(r,.49,-.378));
+       tag('神経管',point(r,.852-.087*bud,0));
+       tag('脊索',point(r,rodHeight(r),0));
+       tag(t<15.48?'体節':'筋肉',point(r,.55,-.355));
        return L;
      }
      tag('眼',f.orb.position.toArray());
@@ -333,7 +385,7 @@ function makeLarva(){
      else tag('尾びれ',finLoc(0,.71,.83));
      if(inside){
        const rr=profile(.33);
-       tag('神経管',point(rr,.72,0));tag('脊索',point(profile(.662),.466,0));
+       tag('神経管',point(rr,.852-.087*bud,0));tag('脊索',point(profile(.662),.466,0));
      }else if(t>15.47)tag('尾の筋肉',point(profile(.617),0,.85*sg));
    }
    return L;
@@ -356,7 +408,7 @@ function makeLarva(){
  let cached='',lastClock=0,frameKey='';
 
  function update(time,opt,sec){
-   t=time;plate=smooth(t,11,12);fold=smooth(t,12,13);sealed=smooth(t,13,14);bud=smooth(t,14,15);larva=smooth(t,15,16);clock=sec;
+   t=time;plate=smooth(t,11,12);fold=smooth(t,12,13);sealed=smooth(t,13,14);late=smooth(t,14.01,14.5);bud=smooth(t,14.42,15);larva=smooth(t,15,16);clock=sec;
    paint=opt.color;ray=opt.mode==='xray';cut=opt.mode==='cut';clip=opt.plane;eye=opt.eye;
    const key=[t,paint,opt.mode].join('/');
    const viewKey=cut?[clip.constant,...clip.normal.toArray()].join('/'):'';
@@ -374,12 +426,69 @@ function makeLarva(){
        if(t===16)solids.forEach(swim);else{body();membranes()}
        animal();
      }
-     if(cut&&(viewKey!==frameKey||motion))for(const o of solids)if(o.mesh.visible&&!o.fin){
+     if(cut&&!isTransverse()&&(viewKey!==frameKey||motion))for(const o of solids)if(o.mesh.visible&&!o.fin){
        o.mesh.material.clippingPlanes=[clip];capSection(o);
      }
    }
    lastClock=clock;frameKey=viewKey;
    return tags();
  }
- return {root,update};
+ // Sample the very same axial rings that form the 3D meshes. Only an
+ // orthogonal transverse view gets a histological overlay. Oblique cuts keep
+ // the triangulated caps, so the model can be rotated at any time.
+ function dorsalMap(){
+   const body=[],folds=[];
+   for(let i=0;i<=64;i++){
+     const r=profile((1-cos(pi*i/64))*.5);
+     body.push([r.x,r.w]);
+     folds.push([r.x,neural(r,1,0)[1]*r.w]);
+   }
+   return {body,folds};
+ }
+ function isTransverse(){return cut&&abs(eye.x)>=.999995&&t>=11.65&&t<=14.76}
+ function crossSection(){
+   if(!isTransverse())return null;
+   const x=clip.constant/eye.x,q=.5+.5*x/profile(1).x,r=profile(q);
+   const sign=Math.sign(eye.x);
+   function ring(o){
+     if(!o.mesh.visible)return [];
+     const p=o.mesh.geometry.attributes.position,{m,n}=o;
+     if(x<p.getX(0)||x>p.getX(n*m))return [];
+     let i=0;
+     while(i<n-1&&p.getX((i+1)*m)<x)i++;
+     const a=i*m,b=a+m,s=cl((x-p.getX(a))/(p.getX(b)-p.getX(a)));
+     const out=[];
+     for(let j=0;j<m;j++){
+       const y=mix(p.getY(a+j),p.getY(b+j),s),z=mix(p.getZ(a+j),p.getZ(b+j),s);
+       out.push([-sign*(z-r.z)/r.w,(r.y-y)/r.h]);
+     }
+     return out;
+   }
+   const data={skin:ring(skin),nerve:ring(nerve),rod:ring(rod),yolk:ring(yolk),
+     lateral:ring(flank),visceral:ring(visceral),somite:somitic.map(ring),kidney:kidneys.map(ring)};
+   const a=1.76,nephric=nephricScale(q)>.2;
+   const hasSomites=t>13.72&&q<.22+.55*sealed&&q>.18;
+   const split=gap(r,a);
+   const labels=[];
+   // Anchors expressed in section space. The last two fields are the
+   // preferred label column and vertical slot, not projected positions.
+   const add=(name,x,y,side,slot)=>labels.push([name,x,-y,side,slot]);
+   const tube=r.close>.989;
+   const [ny,nz]=neural(r,tube?.52:0,tube||t<12.27?.45:0);
+   add(tube?'神経管':t<12.27?'神経板':'神経溝',-nz,ny,-1,.095);
+   if(!tube&&t>=12.27){
+     const [y,z]=neural(r,1,.36);add('神経ひだ',z,y,1,.065);
+   }else add(tube?'表皮':'外胚葉',.67,.686,1,.098);
+   if(q>.155&&data.rod.length)add('脊索',0,rodHeight(r),-1,.278);
+   if(data.somite[0].length&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
+   if(nephric)add('腎節',.482,.295,1,.409);
+   if(data.yolk.length){
+     add('原腸腔',0,.143+.057*sealed,-1,.49);
+     add('内胚葉',-.333,-.319,-1,.788);
+   }
+   if(hasSomites)add('側板',.88*sin(a),.88*cos(a),1,.68);
+   if(split>.045)add('体腔',(.857-.5*split)*sin(2.22),(.857-.5*split)*cos(2.22),1,.861);
+   return {data,labels,center:[x,r.y,r.z],height:r.h,width:r.w,paint,tube,late,split,nephric,q,dorsalMap};
+ }
+ return {root,update,crossSection};
 }

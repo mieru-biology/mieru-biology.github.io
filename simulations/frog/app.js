@@ -33,9 +33,9 @@ const stages=[
  ['初期原腸','原腸形成','初期原腸胚','将来の背側に三日月形のくぼみが現れます。<strong>原口背唇</strong>の縁を回り込んで、細胞が胚の内側へ移動します。'],
  ['中期原腸','原腸形成','中期原腸胚','<strong>原腸</strong>が広がり、胞胚腔は小さくなります。原口に見える卵黄の多い細胞の塊が<strong>卵黄栓</strong>です。植物極側からも見てみましょう。'],
  ['後期原腸','原腸形成','後期原腸胚','卵黄栓が小さくなり、原口が狭まります。外側の<strong>外胚葉</strong>、原腸を囲む<strong>内胚葉</strong>、その間の<strong>中胚葉</strong>を色分けして確認できます。'],
- ['神経板','神経胚','神経板の形成','背側の外胚葉の一部が厚くなり、<strong>神経板</strong>ができます。「横断面」で、神経板のすぐ下にある脊索との位置関係を確かめましょう。'],
- ['神経溝','神経胚','神経溝の形成','神経板の両縁が<strong>神経ひだ</strong>として盛り上がり、中央に<strong>神経溝</strong>ができます。左右のひだがどのように近づくか観察しましょう。'],
- ['神経管','神経胚','神経管の形成','左右の神経ひだが合わさり、表皮の下に<strong>神経管</strong>ができます。神経管はのちに脳と脊髄になります。すぐ下には<strong>脊索</strong>があります。'],
+ ['神経板','神経胚初期','神経板の形成','背側の外胚葉の一部が厚くなり、平らな<strong>神経板</strong>ができます。横断面は上が背側です。直下の中胚葉にある<strong>脊索</strong>を探しましょう。'],
+ ['神経溝','神経胚中期','神経溝の形成','神経板の左右が盛り上がって<strong>神経ひだ</strong>となり、中央に<strong>神経溝</strong>ができます。溝の内側の面は、ひだが閉じたあと、どこにくるでしょうか。'],
+ ['神経管','神経胚','神経管の形成','左右の神経ひだが合わさり、表皮の下に<strong>神経管</strong>ができます。溝の内側が管の内面になります。神経管はのちに脳と脊髄に分化します。'],
  ['尾芽胚','体の伸長','尾芽胚','頭と尾の区別がはっきりし、後端には<strong>尾芽</strong>が見えます。神経管の左右には、体節が繰り返し並んでいます。'],
  ['幼生','ふ化後','オタマジャクシ','尾びれのある尾を左右に動かして泳ぎます。眼や消化管が発達し、このあと変態を経てカエルの体になります。']
 ];
@@ -57,9 +57,27 @@ const motion=[
  ['尾芽の形成','頭尾方向に胚が伸び、尾になる部分が後方へ突き出します。'],
  ['幼生への発達','ふ化を経て尾が伸び、泳ぐための筋肉やひれが発達します。']
 ];
+// Preserve all existing stage URLs, including tailbud (15) and larva (16).
 const limit=stages.length-1;
+const advanced=['神経胚後期','神経胚後期','中胚葉の分化','尾芽胚の初めにかけて、<strong>体節</strong>の腹側に<strong>腎節</strong>が見えてきます。<strong>側板</strong>が二層に分かれ、その間に<strong>体腔</strong>ができます。'];
+const steps=stages.map((_,i)=>i);steps.splice(15,0,14.5);
+const chapterAt=i=>i===14.5?advanced:stages[i];
+const tissueNotes={
+ '脊索':'神経管のすぐ下を頭から尾に向かって走り、胚の体軸を支えます。神経管と脊索は由来する胚葉が異なります。',
+ '体節':'脊索の左右で中胚葉が前から順に区切られます。体節は骨格筋や椎骨などのもとになります。',
+ '腎節':'体節と側板の間にある中間中胚葉です。胴の前方では、その一部から幼生の腎臓である前腎ができます。',
+ '側板':'体壁側と内臓側の二層に分かれます。間のすき間が体腔です。内胚葉に囲まれた原腸腔と見比べましょう。'
+};
+let focus='',neuralRun=false;
+function pickTissue(value){
+ focus=value;
+ for(const b of $$('[data-organ]'))b.setAttribute('aria-pressed',b.dataset.organ===value);
+ $('organNote').hidden=!value;$('organNote').textContent=tissueNotes[value]||'';
+ dirty=true;
+}
+
 const chosen=Number(new URLSearchParams(location.search).get('stage')??4);
-const start=Number.isInteger(chosen)&&chosen>=0&&chosen<=limit?chosen:4;
+const start=steps.includes(chosen)?chosen:4;
 let t=start,playing=false,rotating=false,clock=0,manual=false,mode='outer',heading=.31,tilt=.34,zoom=1,dirty=true,lastStage=-1,lastText='',autoCamera=true,viewTween=null;
 const view=$('view'),field=$('field'),notes=$('notes'),ctx=notes.getContext('2d'),T=THREE,camera=new T.OrthographicCamera(-2,2,2,-2,.01,25),eye=new T.Vector3(),plane=new T.Plane(),scene=new T.Scene();
 let renderer,software=false,W=0,H=0,px=1,scale=1,lastFrame=0,prevStamp=0;
@@ -73,15 +91,18 @@ sun.position.set(-3,4,4);rim.position.set(3,3,-4);camera.add(sun,rim);
 const aim=new T.Object3D();aim.position.set(0,0,-1);camera.add(aim);sun.target=rim.target=aim;
 const models=[makeCleavage(),makeGastrula(),makeLarva()];
 for(let m of models)scene.add(m.root);
-const chapterEls=stages.map(([short,cat,name],i)=>{
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png"><span>'+short+'</span>';b.setAttribute('aria-label',name);b.title=name;
- b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
+const chapterEls=steps.map(i=>{
+ const [short,cat,name]=chapterAt(i);
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=12&&i<=14.5?'?v=neurula1':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
+ b.dataset.step=i;b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
-const dots=stages.map((_,i)=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
+const dots=steps.map(i=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
 let miniTitle=document.createElement('span');miniTitle.id='theaterTitle';miniTitle.hidden=true;field.append(miniTitle);
 function size(){
+ const resized=W!==field.clientWidth;
  W=field.clientWidth;H=field.clientHeight;px=Math.min(devicePixelRatio||1,2);
  renderer.setPixelRatio(software?Math.min(1.4,px,Math.sqrt((playing||rotating||fingers.size?250000:820000)/(W*H))):Math.min(px,Math.sqrt(2250000/(W*H))));renderer.setSize(W,H,false);
+ if(resized&&lastStage>=0)chapterScroll(lastStage,false);
  notes.width=Math.round(W*px);notes.height=Math.round(H*px);ctx.setTransform(px,0,0,px,0,0);dirty=true;
 }
 new ResizeObserver(size).observe(field);
@@ -92,7 +113,7 @@ function chapterScroll(i,live){
  if(x.left<r.left+10||x.right>r.right-14)row.scrollTo({left:row.scrollLeft+(x.left+x.width/2)-(r.left+r.width/2),behavior:live?'smooth':'instant'});
 }
 function defaultMode(at){
- return (at>=7.4&&at<11.2)||(at>=13.33&&at<14.48)?'cut':'outer';
+ return (at>=7.4&&at<11.2)||(at>=11.7&&at<14.73)?'cut':'outer';
 }
 function setMode(m,action=false){
  mode=m;if(action)manual=true;
@@ -108,21 +129,32 @@ function switchAuto(){
  }
 }
 function showText(){
+ const detailed=t>=14.38&&t<14.68;
+ $('neuralPlay').hidden=t<11.65||t>14.76;
+ const buttonText=neuralRun?(playing?'一時停止':'続きから'):'神経胚を再生';
+ if($('neuralPlay').textContent!==buttonText)$('neuralPlay').innerHTML=icon(neuralRun&&playing?'pause':'play')+buttonText;
+ $('organPanel').hidden=!detailed;
+ if(!detailed&&focus)pickTissue('');
+
  const idx=Math.min(limit,Math.floor(t+.00001)),frac=t-idx;
  let on=frac>.04&&frac<.91&&idx<limit;
  let n=Math.min(limit,idx+(frac>=.91?1:0)),stage=stages[n],name=on?motion[idx][0]:stage[2],
  kind=on?(idx>=1&&idx<7?(2**(idx-1)+' → '+2**idx+' 細胞'):stages[idx+1][1]):stage[1];
+ let prose=on?motion[idx][1]:stage[3];
+ if(detailed){name=advanced[2];kind=advanced[1];prose=advanced[3]}
+ else if(t>14.04&&t<14.38){kind='神経胚後期';name='中胚葉の分化が進む';prose='体節の腹側に、前腎のもとになる部分が見え始めます。側板の中にもすき間ができます。'}
+ else if(t>=13.72&&t<13.91){kind='神経胚';name='神経管の閉鎖';prose='胴部では左右の神経ひだが合わさり、神経管が表皮から離れます。頭側の開口部もやがて閉じます。'}
  if(lastText!==name){
   $('stageName').textContent=miniTitle.textContent=name;$('kind').textContent=kind;
-  $('description').innerHTML=on?motion[idx][1]:stage[3];lastText=name;
+  $('description').innerHTML=prose;lastText=name;
  }
- const stageIndex=Math.min(limit,Math.round(t));
+ const stageIndex=steps.reduce((a,v,i)=>Math.abs(v-t)<Math.abs(steps[a]-t)?i:a,0);
  if(lastStage!==stageIndex){
   chapterEls.forEach((el,i)=>el.setAttribute('aria-current',i===stageIndex));chapterScroll(stageIndex,lastStage>=0);lastStage=stageIndex;
  }
  $('time').value=t;$('time').setAttribute('aria-valuetext',name);
  document.querySelector('.bar span').style.width=t/limit*100+'%';
- dots.forEach((d,i)=>d.classList.toggle('done',i<=t));
+ dots.forEach((d,i)=>d.classList.toggle('done',steps[i]<=t));
  $('prev').disabled=t<=.0001;$('next').disabled=t>=limit-.0001;
  $('nucRow').hidden=t<.99||t>11;$('divRow').hidden=t<1||t>7;
  $('colorRow').hidden=t<3.999;$('axesRow').hidden=t>11;
@@ -156,7 +188,7 @@ function recenter(){
  turn(...natural(t));autoCamera=true;
 }
 function seek(at,jump=false){
- setPlay(false);t=clamp(at,0,limit);switchAuto();
+ neuralRun=false;setPlay(false);t=clamp(at,0,limit);switchAuto();
  if(autoCamera){let [a,b]=natural(t);heading=a;tilt=b;viewTween=null}
  showText();dirty=true;
 }
@@ -165,7 +197,7 @@ function setPlay(play){
  playing=play;if(software)size();
  $('play').innerHTML=icon(play?'pause':'play');
  $('play').title=play?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
- prevStamp=0;dirty=true;
+ prevStamp=0;dirty=true;if(neuralRun)showText();
 }
 function setRotate(a){rotating=a;if(software)size();$('rotate').setAttribute('aria-pressed',a);if(a){autoCamera=false;viewTween=null}dirty=true}
 function turn(a,b){
@@ -182,8 +214,20 @@ function focusCamera(i){
 }
 function magnify(by){zoom=clamp(zoom*by,.63,3.2);dirty=true}
 $('play').onclick=()=>setPlay(!playing);
-$('prev').onclick=()=>seek(Math.ceil(t-.0001)-1,true);
-$('next').onclick=()=>seek(Math.floor(t+.0001)+1,true);
+$('neuralPlay').onclick=()=>{
+ if(neuralRun){setPlay(!playing);return}
+ setRotate(false);manual=false;zoom=1;autoCamera=true;
+ $('depth').value=0;seek(12,true);neuralRun=true;setPlay(true);
+};
+$('prev').onclick=()=>seek(steps.filter(x=>x<t-.0001).pop()??0,true);
+$('next').onclick=()=>seek(steps.find(x=>x>t+.0001)??limit,true);
+$$('[data-organ]').forEach(btn=>btn.onclick=()=>{
+ const value=btn.dataset.organ;
+ if(focus===value){pickTissue('');return}
+ neuralRun=false;setPlay(false);t=14.5;zoom=1;setRotate(false);
+ setMode('cut');viewTween=null;manual=false;autoCamera=true;heading=Math.PI/2;tilt=0;
+ pickTissue(value);showText();
+});
 $('rewind').onclick=()=>{autoCamera=true;manual=false;setRotate(false);zoom=1;seek(0,true);setPlay(true)};
 $('time').oninput=e=>seek(+e.target.value);
 $('rotate').onclick=()=>setRotate(!rotating);
@@ -229,6 +273,15 @@ function project(x,y,z){
 }
 function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
+ const section=t>11&&models[2].crossSection();
+ $('sectionMap').hidden=!section;
+ if(section&&focus&&!section.nephric)pickTissue('');
+ if(!section&&focus)pickTissue('');
+ if(section){
+   drawSectionLocator($('sectionMap').querySelector('canvas'),section);
+   drawFrogSection(ctx,section,project(...section.center),scale,W,H,opt.labels,focus,$('legend'));
+   return;
+ }
  let narrow=W<550,small=W<700;
  if(opt.axes&&t<=11){
  let u=project(0,1.19,0),v=project(0,-1.19,0);
@@ -255,6 +308,7 @@ function annotate(labs,opt){
  let ly=clamp(H*.5+(y-H*.5)*1.24,small?69:87,H-(small?70:78));
 
  if(s==='神経ひだ')ly=H*.30;
+ if(s==='腎節')ly=H*.65;
  if(s==='神経溝')ly=H*.60;
  if(s==='神経管')ly=H*.21;
  if(s==='脊索')ly=H*.52;
@@ -298,6 +352,13 @@ function draw(){
  eye.set(Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),Math.cos(heading)*Math.cos(tilt));
  const frame=Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26);
  scale=frame*zoom*(1-.18*smooth((t-14.5)/1.5)*(W/H<1.27?1:0)+.34*smooth((t-12)/2)*smooth((Math.abs(eye.x)-.73)/.23)*(mode==="cut"?1:0))*(.895+.105*smooth(t/.6))*(1-.078*(W<=580&&!$('legend').hidden));
+ const straight=mode==='cut'&&t>=11.65&&t<=14.76&&Math.abs(eye.x)>.999995;
+ if(straight){
+  const small=W<=580,extra=small&&!$('legend').hidden?27:0;
+  const radius=Math.min((H-(small?114:148)-extra)*.45,(W-(small?135:220))*.496);
+  const unit=.895-.094*smooth(t-12)-.12*smooth(t-13)-.029*smooth((t-14.01)/.49);
+  scale=zoom*Math.max(65,radius)/(unit*(1+.075*smooth(t-12)+.116*smooth(t-13)));
+ }
  camera.left=-W/2/scale;camera.right=-camera.left;camera.top=H/2/scale;camera.bottom=-camera.top;camera.updateProjectionMatrix();
 
  camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld();
@@ -307,7 +368,12 @@ function draw(){
  let alpha=t>7&&t<7.15?smooth((t-7)/.15):t>11&&t<11.17?smooth((t-11)/.17):1;
  function render(i,tt){
   models.forEach((o,j)=>o.root.visible=j===i);
-  let names=models[i].update(tt,opt,clock);renderer.render(scene,camera);return names;
+  let names=models[i].update(tt,opt,clock);
+  // A true section has no projected tissue behind it. Keep pointer events
+  // active on the 3D canvas so dragging smoothly returns to an oblique cut.
+  if(straight){view.style.opacity=0}
+  else{if(!softEdge.hidden||view.style.opacity!=='1')view.style.opacity=alpha;renderer.render(scene,camera)}
+  return names;
  }
  if(alpha<1){
   render(m-1,m===1?7:11);
@@ -331,12 +397,13 @@ function loop(now){
  if(!dirty&&now-lastFrame<(idle?software?120:48:software?34:15))return;
  let dt=prevStamp?Math.min(.21,(now-prevStamp)/1000):0;prevStamp=lastFrame=now;clock+=dt;
  if(playing){
-  t=Math.min(limit,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:5.1));
+  t=Math.min(limit,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:t>=14&&t<15?9.6:5.1));
   switchAuto();
   if(autoCamera&&!viewTween){
    let [a,b]=natural(t),d=1-Math.exp(-5*dt);
    heading+=(a-heading)*d;tilt+=(b-tilt)*d;
   }
+  if(neuralRun&&t>=14.5){t=14.5;neuralRun=false;setPlay(false)}
   if(t>=limit)setPlay(false);showText();
  }
  if(rotating)heading+=dt*.36;
@@ -347,6 +414,12 @@ size();setMode(defaultMode(start));seek(start,true);
 const displayQuery=new URLSearchParams(location.search);
 if((t===5&&displayQuery.get('view')==='vegetal')||(t===8&&displayQuery.get('paint')==='1')){
  $('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
+}
+if(t>=11.65){
+ if(displayQuery.get('view')==='cut'){setMode('cut');heading=Math.PI/2;tilt=0}
+ if(displayQuery.get('view')==='dorsal'){setMode('outer');heading=0;tilt=Math.PI/2-.0001;manual=true;autoCamera=false}
+ if(displayQuery.get('paint')==='1'){$('color').checked=true;showText()}
+ if(t===14.5&&displayQuery.get('focus')==='kidney')pickTissue('腎節');
 }
 requestAnimationFrame(loop);
 let todo=[4,1,2,5,6];
