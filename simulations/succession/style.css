@@ -226,3 +226,42 @@ dialog.observe{width:min(740px,95vw);padding:20px 24px;overscroll-behavior:conta
  #followPine{font-size:.82rem;padding-inline:9px}
 }
 @media(max-width:375px){#rotText{min-height:6.6em}.rotStats{align-items:start;flex-direction:column;gap:0}}
+#crownDlg{width:min(690px,95vw);padding:15px 20px}
+#crownDlg .dialogHd{margin-bottom:8px}
+#crownDlg .plate{background:linear-gradient(#cbe8f4,#ebf6f4 50%,#e9f0d5 72%,#87ab6e)}
+#crownView{max-height:42dvh;object-fit:contain}
+#crownTime,#crownOpt{display:flex;align-items:center;gap:10px;margin:10px 0 0}
+#crownTime .seg,#crownOpt .seg{margin:0;flex:1}
+#crownTime .seg button,#crownOpt .seg button{transition:none;flex:auto;padding-inline:5px}
+#crownPlay{width:45px;padding:10px}
+#crownSteps button[aria-pressed=true]{background:#0a725a;color:white}
+#crownOpt .checkOverlap{font-size:.85rem;flex:1}
+#heights{justify-content:space-around;margin:0}
+#crownLight{background:#f4f7f5;padding:9px 15px;border-radius:10px;margin-top:9px;font-size:.91rem}
+#crownLight small{float:right;color:#486257}
+#crownLight div{display:grid;grid-template-columns:10em 1fr 3.6em;align-items:center;gap:8px;font-size:.92em;margin-top:3px}
+#crownLight i{justify-content:flex-start;align-items:stretch;height:10px;background:#dee6e1;border-radius:5px;overflow:hidden}
+#crownLight i:after{content:"";display:block;height:100%;background:#c97717;width:var(--amount);border-radius:5px}
+#crownLight div+div i:after{background:#647e75}
+#crownLight strong{text-align:right}
+#crownText{font-size:.94rem;min-height:3.3em}
+@media(max-width:610px){
+ #crownDlg{padding:12px}
+ #crownDlg h2{font-size:1.03rem}
+ #crownTime,#crownOpt{gap:6px;margin-top:8px}
+ #crownTime .seg button,#crownOpt .seg button{font-size:.79rem;padding-inline:1px;gap:4px}
+ #crownPlay{width:38px;padding:8px}
+ #crownOpt .checkOverlap{font-size:.73rem;gap:2px;flex:0 0 auto}
+ #crownOpt input{margin:0 3px 0 0}
+ #crownOpt .mark,#heights .mark{width:10px;height:10px}
+ #heights{font-size:.74rem;gap:2px}#heights span{gap:3px}
+ #crownLight{font-size:.8rem;padding:8px}
+ #crownLight div{grid-template-columns:9em 1fr 3.6em;gap:4px}
+ #crownText{font-size:.88rem;min-height:4.95em}
+}
+@media(max-width:370px){
+ #crownDlg{padding:9px}#crownOpt .checkOverlap{font-size:.67rem}
+ #crownTime .seg button,#crownOpt .seg button{font-size:.7rem}
+ #heights{font-size:.67rem}#heights .mark{display:none}
+ #crownLight small{display:block;float:none}
+}

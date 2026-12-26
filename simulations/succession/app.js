@@ -19,7 +19,7 @@ const story=[
 '薄い土壌にススキなどの草本が根を張ります。枯れた葉や根が有機物を供給し、木本も定着できる土壌へと変わります。',
 '土壌が発達し、低木が広がります。葉の下は暗くなりますが、光が届くすき間では成長の速い陽樹が伸びてきます。',
 'アカマツなどの陽樹が林冠をつくります。暗い林床では陽樹の幼木が育ちにくく、弱い光にも耐える陰樹の幼木が残りやすくなります。',
-'陽樹が枯れて林冠にすき間ができると、下で育っていた陰樹に光が届きます。陰樹が伸びて、陽樹と陰樹の枝葉が重なる場所ができます。',
+'アカマツの間でスダジイが伸び、枝葉が重なります。十分な光を受けるアカマツが残る一方で、光不足が続く木は葉が減り、やがて枯れることがあります。',
 'スダジイなどの陰樹が優占します。暗い林床で生き残った幼木が、上の木が枯れて光が届いたときに成長し、世代交代が続きます。'
 ];
 const series=new Map();
@@ -176,18 +176,26 @@ const info={
 };
 function showPlant(k,p,v=0,m=2){
  setPlaying(false);let box=el('specimen');
- box.replaceChildren();let ca=document.createElement('canvas');ca.width=600;ca.height=660;let c=ca.getContext('2d'),im=sprite(k,v,m);
+ box.replaceChildren();let ca=document.createElement('canvas');ca.width=600;ca.height=660;let c=ca.getContext('2d'),im=sprite(k,v,m,false,damageOf(p));
  if(k==='moss')c.drawImage(im,0,193,360,127,0,212,600,212);
  else c.drawImage(im,0,(660-600*im.height/im.width)/2,600,600*im.height/im.width);
  box.append(ca);
  let title=document.createElement('h3');title.textContent=info[k][0];box.append(title);
  if(p){
  let data=document.createElement('p');data.textContent=(p.kind==='oak'&&year>=350?(year-p.age>350?'350年より後に定着　':'350年時点から生育　'):'')+'樹齢 '+p.age+' 年　樹高 '+format(p.h)+' m　樹頂の相対照度 '+format(p.light)+'%';data.style.color='#06755b';box.append(data);
+ if(p.zones){
+   let light=document.createElement('p');
+   light.textContent='樹冠の平均相対照度 '+format(p.received)+'%（上・中・下の順に '+p.zones.map(q=>Math.round(q)+'%').join('、')+'）';
+   if(p.kind==='pine')light.textContent+='。同じ年に陰樹の遮光だけを除くと平均 '+format(p.withoutOak)+'%。'+(p.decline>.12?'この木は光不足で葉が減っています。':'');
+   box.append(light)
+ }
  const after=rows[min(500,year+10)].plants.find(q=>q.id===p.id);
  let future=document.createElement('p');future.className='growth';
  if(year<500){
  const n=min(10,500-year);
  future.textContent=n+'年後　'+(after?'樹高 '+format(after.h)+' m（＋'+format(Number(format(after.h))-Number(format(p.h)))+' m）':'この個体は枯死しています。');
+ const log=rows[year+n].fallen.find(q=>q.id===p.id);
+ if(!after&&log)future.textContent=(n-log.since)+'年後に'+(log.cause==='shade'?'光不足が続いて':'モデル上の寿命を迎えて')+'枯死します。';
  box.append(future)
  }
  }
@@ -282,6 +290,14 @@ function updateKey(s){
  if(forest.mode===0){
  el('modeInfo').hidden=!(year>=350&&forest.marks&&forest.focus!=='pine');
  el('modeInfo').innerHTML='<span class="mark ring"></span>350年より後に定着';
+ if(year<350&&forest.focus!=='oak'){
+   const log=s.fallen.find(p=>p.kind==='pine'&&p.since===0);
+   const affected=pines.some(p=>damageOf(p)>0);
+   if(log||affected){
+      el('modeInfo').hidden=false;
+      el('modeInfo').textContent=log?(log.cause==='shade'?'光不足で陽樹が枯死':'寿命で陽樹が枯死'):(forest.marks?'↓ 光不足の陽樹':'褐色の陽樹は光不足');
+   }
+ }
  }
 }
 timeline();legend();setPlaying(false);zoom(1);render();

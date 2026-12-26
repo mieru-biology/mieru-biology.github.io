@@ -9,12 +9,13 @@ const samples=(()=>{let r=rng(444);return Array.from({length:2048},()=>2*r()-1)}
 function noise(t){let k=Math.floor(t),u=t-k;return samples[k&2047]+(samples[(k+1)&2047]-samples[k&2047])*u*u*(3-2*u)}
 function profile(x){return 357+5*noise(x*.012)+2*noise(x*.044)+1.4*noise(x*.18)+.8*noise(x*.66)}
 const spriteCache=new Map();
-function sprite(k,v=0,m=2,small=false){
- let id=k+'-'+v+'-'+m+(small?'s':'');
+function damageOf(p){return p?.kind==='pine'?Math.round(4*(p.decline||0)):0}
+function sprite(k,v=0,m=2,small=false,damage=0){
+ let id=k+'-'+v+'-'+m+(small?'s':'')+'-'+damage;
  if(!spriteCache.has(id)){
  let im;
- if(small){let full=sprite(k,v,m),ct=surface(108,Math.round(108*full.height/full.width));ct.imageSmoothingQuality='high';ct.drawImage(full,0,0,108,ct.canvas.height);im=ct.canvas}
- else im=['oak','pine','shrub'].includes(k)?treeSprite(k,v,m):groundSprite(k,v);
+ if(small){let full=sprite(k,v,m,false,damage),ct=surface(108,Math.round(108*full.height/full.width));ct.imageSmoothingQuality='high';ct.drawImage(full,0,0,108,ct.canvas.height);im=ct.canvas}
+ else im=['oak','pine','shrub'].includes(k)?treeSprite(k,v,m,damage):groundSprite(k,v);
  spriteCache.set(id,im)
  }return spriteCache.get(id)
 }
@@ -179,13 +180,13 @@ function fallingSprite(c,p,f,h,w){
  const k=1-.76*clamp((f-.68)/.24);
  c.scale(k,1);
  c.globalAlpha*=1-clamp((f-.81)/.19);
- c.drawImage(sprite(p.kind,p.id%5,p.h<8?1:2),-w/2,-h*.985,w,h);
+ c.drawImage(sprite(p.kind,p.id%5,p.h<8?1:2,false,damageOf(p)),-w/2,-h*.985,w,h);
  c.restore()
 }
 function fallenTree(c,o){
  let p=o.dead;
  const dir=p.x>.72?-1:p.x<.28?1:(p.id%2?1:-1);
- const h=p.h*(13.35+1.87*p.z),l=h*.8,d=4+p.h*.56;
+ const h=p.h*(12.1+1.64*p.z),l=h*.8,d=4+p.h*.56;
  const f=p.since===0?forest.falling:1;
  if(p.since>=p.duration)return;
  c.save();c.translate(o.x,o.y);c.scale(dir,1);
@@ -195,7 +196,7 @@ function fallenTree(c,o){
    if(p.since<3){
     // Remnant branches settle by the trunk.
     c.save();c.translate(0,-d*.25);c.rotate(PI*.5);c.scale(.13,.96);
-    c.globalAlpha*=.48*(1-p.since/3);c.drawImage(sprite(p.kind,p.id%5,p.h<8?1:2),-h*.5,-h*.985,h,h);c.restore()
+    c.globalAlpha*=.48*(1-p.since/3);c.drawImage(sprite(p.kind,p.id%5,p.h<8?1:2,false,damageOf(p)),-h*.5,-h*.985,h,h);c.restore()
    }
    paintLog(c,l,d,p.since/p.duration,p.id,p.kind,false);
    forest.logs.push({x:o.x,y:o.y,dir,l,d,p})
@@ -244,7 +245,7 @@ function drawLand(S){
  }
  }
  for(let p of S.plants){
- let x=p.x*1200,y=base(x,p.z),h=p.h*(13.35+1.87*p.z),w=treeWidth(p,h);
+ let x=p.x*1200,y=base(x,p.z),h=p.h*(12.1+1.64*p.z),w=treeWidth(p,h);
  let m=p.h<(p.kind==='shrub'?1:3)?0:p.h<(p.kind==='shrub'?2.7:8)?1:2;
  layers.push({x,z:p.z,y,h,w,kind:p.kind,v:p.id%5,p,m});
  if(p.h>1)oval(c,x+w*.14,y,w*.39,max(1,w*.034),'#13201b82',-.014)
@@ -258,13 +259,13 @@ function drawLand(S){
  if(kind==='snag'){fallenTree(c,o);continue}
  if(kind==='rock'){stone(c,x,y,w,h,rng(o.i*36632+2));continue}
  if(h<1)continue;
- let pic=sprite(kind,v,m,h*tr.scale*tr.dpr<115);
+ let pic=sprite(kind,v,m,h*tr.scale*tr.dpr<115,damageOf(p));
  if(!p){w=h*1.125}
  let X=x-w*.5,T=y-h*(p?.985:.96875);
  let fade=p?(kind==='shrub'?m===0?(p.h-.64)/.36:(p.h-2.1)/.6:m===0?(p.h-2)/1:(p.h-6)/2):0;
  if(p&&m<2&&fade>0){
   fade=clamp(fade);c.globalAlpha=(1-fade)*(u.focus&&kind!==u.focus?.19:1);c.drawImage(pic,X,T,w,h);
-  c.globalAlpha=fade;pic=sprite(kind,v,m+1,h*tr.scale*tr.dpr<115);
+  c.globalAlpha=fade;pic=sprite(kind,v,m+1,h*tr.scale*tr.dpr<115,damageOf(p));
  }
  if(p&&u.focus&&kind!==u.focus)c.globalAlpha*=.19;
  c.drawImage(pic,X,T,w,h);c.globalAlpha=1;
@@ -350,6 +351,15 @@ function drawPins(c,u,light){
   if(pine){c.moveTo(0,-r*1.21);c.lineTo(-r*1.1,r*.84);c.lineTo(r*1.1,r*.84);c.closePath()}
   else c.arc(0,0,r,0,2*PI);
   c.fillStyle=tone;c.fill();c.shadowBlur=0;c.strokeStyle='white';c.lineWidth=2.1/scale;c.stroke();
+  if(pine&&damageOf(o.p)>0){
+    // Keep the tracked pine visible where another crown has grown in front.
+    const bottom=-r*1.65;
+    for(const [col,width] of [['white',5],['#a63f0a',2.2]]){
+     c.strokeStyle=col;c.lineWidth=width/scale;
+     c.beginPath();c.moveTo(0,bottom-r*2.1);c.lineTo(0,bottom);
+     c.moveTo(-r*.8,bottom-r*.85);c.lineTo(0,bottom);c.lineTo(r*.8,bottom-r*.85);c.stroke()
+    }
+  }
   if(!pine&&year-o.p.age>350)oval(c,0,0,r*.51,r*.51,'white');
   c.restore();
   placed.push({x,y:yy,o})

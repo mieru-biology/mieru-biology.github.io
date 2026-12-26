@@ -76,7 +76,7 @@ var treeSprite = (() => {
     }
     brushes.set(key,c); return c;
   }
-  return function treeSprite(kind,variant,maturity){
+  return function treeSprite(kind,variant,maturity,damage=0){
     const p=kind==='pine', s=kind==='shrub', m=maturity|0, sap=m===0,
       r=seed(27413*(variant+1)+7489*m+(p?151:s?738:69)),
       rn=(l,h)=>l+(h-l)*r(), flip=()=>r()<.5?-1:1,
@@ -273,14 +273,31 @@ var treeSprite = (() => {
         band(l,h,clamp(Math.floor(1.65-l*4+rn(-2.1,2.1)),0,5),u,Math.min(1,u+rn(.017,.09)));
       }
     }
+    // 同じ枝ぶりを保ち、暗くなりやすい下枝から葉を落とす。
+    const loss=seed(74591+variant);
     sprays.sort((a,b)=>a.layer-b.layer||b.y-a.y);
     for(let layer=-1;layer<=1;layer++){
       for(let b of branches)if(b.layer===layer)drawLimb(b);
       for(let o of sprays)if(Math.round(o.layer)===layer){
-        g.save();g.translate(o.x,o.y);g.rotate(o.rot);
+        let density=1;
+        if(p&&damage){
+          const level=clamp((o.y-top)/350,0,1);
+          const threshold=.08+.61*(1-level)+loss()*.51;
+          density=clamp((threshold-damage*.235)*5+.42,0,1);
+          if(!density)continue;
+        }
+        g.save();g.globalAlpha=density;g.translate(o.x,o.y);g.rotate(o.rot);
         g.drawImage(brush(kind,o.v,o.sun,sap),-o.width*.5,-o.height*.5,o.width,o.height);
         g.restore();
       }
+    }
+    if(p&&damage){
+      g.resetTransform();g.globalCompositeOperation='source-atop';
+      const tint=g.createLinearGradient(0,0,0,410);
+      tint.addColorStop(0,'rgba(177,92,27,'+Math.pow(damage/4,1.6)*.75+')');
+      tint.addColorStop(.74,'rgba(134,65,20,'+damage*.21+')');
+      tint.addColorStop(1,'#79402700');
+      g.fillStyle=tint;g.fillRect(0,0,600,660)
     }
     return c;
   };

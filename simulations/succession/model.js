@@ -19,14 +19,14 @@ function simulate(opts = {}) {
   // soil / limit は定着に必要な土壌の範囲 (cm)。いずれも樹種群の違いを表すモデル係数。
   const traits = {
     shrub: { H:4.7, speed:.42, opt:65, min:19, soil:2.6, limit:5.0, radius:1.95, extinction:1.12, life:48, bw:1.1 },
-    pine: { H:21, speed:.57, opt:76, min:18, soil:5.3, limit:8.5, radius:3.8, extinction:1.95, life:142, bw:7.1 },
-    oak: { H:19.5, speed:.30, opt:52, min:1.5, soil:10.5, limit:14, radius:4.2, extinction:3.45, life:350, bw:7.8 }
+    pine: { H:18, speed:.57, opt:76, min:18, soil:5.3, limit:8.5, radius:3.8, extinction:1.95, life:196, bw:7.1 },
+    oak: { H:23, speed:.43, opt:35, min:1.5, soil:10.5, limit:14, radius:4.9, extinction:3.45, life:350, bw:9.3 }
   };
   // 樹冠の重なりを、横方向の葉の分布と受光点より上にある葉の割合で近似。
-  function lightAt(x,h,skip) {
+  function lightAt(x,h,skip,noOak=false) {
     let lai=0;
     for(const p of plants){
-      if(p===skip || h>=p.h) continue;
+      if(p===skip || h>=p.h || (noOak && p.kind==="oak")) continue;
       const dist = Math.abs(x-p.x)*W;
       if(dist>=p.r) continue;
       const vertical = cap((p.h-h)/(.32*p.h));
@@ -34,10 +34,26 @@ function simulate(opts = {}) {
     }
     return 100*Math.exp(-shade*lai);
   }
+  // 樹頂だけでなく、樹冠の上・中・下部それぞれで左右・中央の受光を近似。
+  function crownLight(p,noOak=false){
+    if(p.h<2)return lightAt(p.x,p.h,p,noOak)
+    let light=0;
+    if(!noOak)p.zones=[];
+    for(const h of [.97,.80,.64]){
+      let dx=p.r*(h>.9?.33:.68)/W;
+      let band=0;
+      for(const offset of [-dx,0,dx])band+=lightAt(cap(p.x+offset),p.h*h,p,noOak);
+      if(!noOak)p.zones.push(band/3);
+      light+=band;
+    }
+    return light/9;
+  }
   function size(p) {
     const t=traits[p.kind], u=cap(p.h/t.H);
     p.r = .12+t.radius*Math.pow(u,.70);
-    p.k = t.extinction*Math.min(1,.08+u*1.9);
+    // 光不足が長引くと葉が減り、下層への遮光も弱まる。幹の現存量は維持する。
+    p.decline = p.kind==='pine'&&p.h>5 ? cap(p.stress/(5+p.h*.35)) : 0;
+    p.k = t.extinction*Math.min(1,.08+u*1.9)*(1-.50*p.decline);
     p.mass=t.bw*Math.pow(u,1.9);
   }
   function newborn(type, x,z,shape,span){
@@ -58,9 +74,14 @@ function simulate(opts = {}) {
     light/=N; grassCover/=N; mossCover/=N; shrubCover/=N;
     const biomass={pine:0,shrub:0,oak:0};
     const treeData=plants.map(p=>{
-      p.light=lightAt(p.x,p.h,p);
+      p.top=lightAt(p.x,p.h,p);
+      p.light=p.kind==='shrub'?p.top:crownLight(p);
+      p.open=p.kind==='pine'?crownLight(p,true):p.light;
+      // 成木の樹冠平均に対する衰退の目安。光補償点や樹種固有の実測値ではない。
+      p.need=p.kind==='pine'?18+21*ramp(4,12,p.h):traits[p.kind].min;
+      p.tolerance=(p.kind==='oak'?16:5)+p.h*.35;
       biomass[p.kind]+=p.mass;
-      return {id:p.id,kind:p.kind,x:p.x,z:p.z,h:p.h,age:p.age,light:p.light};
+      return {id:p.id,kind:p.kind,x:p.x,z:p.z,h:p.h,age:p.age,light:p.top,received:p.light,zones:p.zones,withoutOak:p.open,stress:p.stress,decline:p.decline,need:p.need,tolerance:p.tolerance};
     });
     const moss=mossCover*.032, grass=grassCover*.138,
           pine=Math.min(100,biomass.pine), oak=Math.min(100,biomass.oak), shrub=Math.min(100,biomass.shrub);
@@ -97,19 +118,19 @@ function simulate(opts = {}) {
     // 受光と土壌の両方が成長を制限する。光不足の累積や寿命によって枯死する。
     const live=[];
     for(const p of plants){
-      const t=traits[p.kind], lightFactor=ramp(t.min*.58,t.opt,p.light);
+      const t=traits[p.kind], lightFactor=p.kind==='oak'?p.light/(p.light+12):ramp(t.min*.58,t.opt,p.light);
       const water=ramp(t.soil*.35,t.limit,soil+organic*.05);
       const growth=water*ramp(t.min*.75,t.min*1.25,p.light)*(.048+.952*lightFactor);
-      const low = p.light<t.min;
+      const low = p.light<p.need;
       p.age++;
       p.stress=Math.max(0,p.stress+(low?1:-1));
-      if(p.age>=p.life || p.stress>(p.kind==='oak'?16:5)+p.h*.35){
+      if(p.age>=p.life || p.stress>p.tolerance){
         if(p.h>5){
           // 大きな木ほど長く残り、局所的な土壌条件によっても期間が変わる模式例。
           const local=bed[Math.round(p.x*(N-1))].texture;
           const duration=25+Math.round(10*cap((p.h-5)/18)+5*cap((1.25-local)*2));
-          fallen.push({x:p.x,z:p.z,h:p.h,id:p.id,kind:p.kind,age:p.age,mass:p.mass,
-                       since:0,duration,fraction:1,litterInput:0});
+          fallen.push({x:p.x,z:p.z,h:p.h,id:p.id,kind:p.kind,age:p.age,mass:p.mass,decline:p.decline,
+                       cause:p.stress>p.tolerance?"shade":"age",since:0,duration,fraction:1,litterInput:0});
         }else litter+=p.mass*.48;
         continue;
       }
@@ -126,8 +147,9 @@ function simulate(opts = {}) {
       const t=traits[type], sites=type==='shrub'?22:12;
       for(let j=0;j<sites;j++){
         // 発芽の成否によらず同数の乱数を使用。条件を変えても種子の到来と個体差が同じになる。
-        const x=(j+.5+(rand()-.5)*.60)/sites, z=rand(), ticket=rand(), shape=rand(),span=rand();
+        const x=(j+(type==='oak'?.98:.5)+(rand()-.5)*.60)/sites%1, z=rand(), ticket=rand(), shape=rand(),span=rand();
         if(soil<t.soil) continue;
+        if(type!=='shrub'&&plants.some(p=>p.kind!=='shrub'&&Math.abs(x-p.x)*W<1.15))continue;
         const b=bed[Math.round(x*(N-1))];
         const sun=lightAt(x,.15);
         const enough=ramp(t.soil,t.limit,soil*(.8+.2*b.texture));
