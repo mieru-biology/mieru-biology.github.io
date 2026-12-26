@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="水分子がリン脂質二重層に埋まったアクアポリンを通る">
+<title>見える選択的透過性</title>
+<defs>
+  <g id="lipid"><path d="M-2 3v12M2 3v6l1.7 6" stroke-width="1.55"/><circle r="4.2" fill="#ffda91" stroke-width="1.7"/></g>
+  <g id="leaf"><use href="#lipid" x="8"/><use href="#lipid" x="18.3"/><use href="#lipid" x="28.6"/><use href="#lipid" x="38.9"/><use href="#lipid" x="81.1"/><use href="#lipid" x="91.4"/><use href="#lipid" x="101.7"/><use href="#lipid" x="112"/></g>
+  <g id="h2o" stroke-width="1.45"><circle r="4.8" fill="#ff9986"/><circle cx="-4.2" cy="-3" r="2.75" fill="white"/><circle cx="4.2" cy="-3" r="2.75" fill="white"/></g>
+  <g id="channel"><path d="M9 -23C14 -30 21 -24 18 -13C16 -2 18 4 19 16C21 26 12 28 9 21C5 11 4 -12 9 -23Z" fill="#86cfc9"/><path d="M13 -18Q9 -4 13 16" stroke="#d7f5eb" stroke-width="2.5"/></g>
+</defs>
+<g fill="none" stroke="#47765f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <use href="#leaf" y="33"/><use href="#leaf" transform="translate(0 67) scale(1 -1)"/>
+  <use href="#channel" transform="translate(60 50)"/><use href="#channel" transform="translate(60 50) scale(-1 1)"/>
+  <use href="#h2o" x="31" y="16"/><use href="#h2o" x="63" y="13"/><use href="#h2o" x="91" y="20"/>
+  <use href="#h2o" x="60" y="38"/><use href="#h2o" x="60" y="56"/><use href="#h2o" x="56" y="84"/>
+  <path d="M89 78v16m-5 -5 5 5 5 -5" stroke-width="2.3"/>
+</g></svg>
