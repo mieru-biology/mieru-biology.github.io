@@ -31,16 +31,18 @@
     txt('status',status);
     $('status').parentElement.classList.toggle('stopped',!m.enabled||!m.substrate||!g);
     $('gradient').disabled=!m.enabled;
-    const face=view.pitch>1.17||view.focus||!view.labels;
+    const face=Math.abs(view.pitch)>1.17||view.focus||!view.labels;
     $('lowSide').hidden=face;$('highSide').hidden=face;
     txt('lowSide',c.low+(g?'  ·  H⁺が少ない':''));
     txt('highSide',c.high+(g?'  ·  H⁺が多い':''));
-    if(previousStep!==m.atp){
-      previousStep=m.atp;
+    const releasing=m.atp>0&&m.phase<.8;
+    const step=m.atp*2+Number(releasing);
+    if(previousStep!==step){
+      previousStep=step;
       for(let i=0;i<3;i++){
         const phase=m.beta(i);
         txt('shape'+i,['O　開く','L　ゆるく結合','T　強く結合'][phase]);
-        txt('molecule'+i,phase===0?(m.atp?'ATPを放出':'空の部位'):phase===1?'ADP ＋ Pi':'ATPを形成');
+        txt('molecule'+i,phase===0?(releasing?'ATPを放出':'空の部位'):phase===1?'ADP ＋ Pi':'ATPを形成');
       }
     }
     if(active==='motor'||active==='chem'){
@@ -50,7 +52,7 @@
   function measure(){
     const el=panes[active], w=el.clientWidth;
     if(!w)return;
-    const h=active==='chain'?(w<520?340:w<800?320:310):active==='chem'?(w<520?260:240):
+    const h=active==='chain'?(w<520?340:w<800?320:310):active==='chem'?(w<520?338:300):
       active==='channel'?(w<520?355:390):clamp(w*.74,360,480);
     ratio=Math.min(window.devicePixelRatio||1,2);
     if(width!==w||height!==h||el.width!==Math.round(w*ratio)||el.height!==Math.round(h*ratio)){
@@ -82,9 +84,9 @@
     txt('chainNote',mito?
       'NADHから酸素へ電子が渡るときのエネルギーで、H⁺が膜間腔に運ばれます。右側のATP合成酵素を通って、H⁺がマトリックスに戻ります。':
       '光を受けて電子が水からNADP⁺へ渡ります。水の分解と電子伝達により、H⁺がチラコイド内腔にたまり、右側のATP合成酵素を通ってストロマに戻ります。');
-    txt('channelNote','青緑の輪がついたH⁺を追ってみよう。'+c.high+'から入口に入り、cリングに結合してほぼ一周し、別の出口から'+c.low+'に放出されます。');
-    txt('motorNote',view.focus?'β1のすき間が変わる様子を観察しよう。青い部分はアデノシン、黄色い粒はリン酸を表します。':
-      view.pitch>1.17?'F₁側から見ると、中心軸は反時計回りに回ります。αとβは交互に並び、その場にとどまります。':
+    txt('channelNote','オレンジ色の丸2つでcサブユニット1個です。青緑の輪がついたH⁺を追ってみよう。'+c.high+'から入り、cリングの外側に結合してほぼ一周し、別の出口から'+c.low+'に放出されます。');
+    txt('motorNote',view.focus?'水色のαと紫色のβ1の境目に注目しよう。青い2つの環はアデニン、緑の五角形はリボース、黄色い粒はリン酸基を表します。':
+      view.pitch>1.17?'F₁側から見ると、中心軸は反時計回りに回ります。「F₁を透過」で、軸とその周りのα・βの動きを比べよう。':
       'オレンジ色のcリングと中心軸が一緒に回り、紫色のβの形が変わります。ドラッグで回転、ピンチで拡大できます。');
   }
   function update(){dirty=true;sync()}
@@ -131,7 +133,7 @@
   $('zoomIn').onclick=()=>setZoom(view.zoom*1.17);
   $('resetView').onclick=resetView;
   $('topView').onclick=()=>look(0,Math.PI/2,1.12);
-  $('focus').onclick=()=>look(-.47,.055,1,true);
+  $('focus').onclick=()=>look(-.12,.04,1,true);
   const fingers=new Map();let pinch=0;
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};
   canvas.onpointermove=e=>{

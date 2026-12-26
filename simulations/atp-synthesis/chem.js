@@ -1,154 +1,170 @@
-// Follow a single catalytic site. Time, pause and speed come from the common rotor.
-// Phosphate connectivity is shown in a conventional resonance form. This is a
-// net reaction diagram, not a simulation of proton transfer or transition states.
+// Follow the same β1 as the rotor. Connectivity follows RCSB ligand ATP.
+// This net reaction diagram omits charges, stereochemistry and proton transfers.
 (() => {
   'use strict';
-  const clamp = v => Math.min(1, Math.max(0, v));
-  const ease = v => { v=clamp(v); return v*v*(3-2*v); };
-  const font = 'system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", sans-serif';
-  window.drawATPChem = function (c,w,h,s) {
-    if (w < 1 || h < 1) return;
-    const turn = Math.max(0,s.turns), phase = Math.floor(turn*3+1e-9)%3;
-    const t = clamp(turn*3 - Math.floor(turn*3+1e-9));
-    const release = phase===0 && turn>=1 && t<.64;
-    const product = phase===2 || release;
-    const mobile = w < 520, small = w<360;
-    const dark = '#244b40', blue = '#28798c', green = '#007957';
-    const y = h*.516;
-    const baseW = mobile ? Math.min(74,w*.208) : Math.min(200,w*.28);
-    const d = Math.min(75, (w-baseW-14)/9.67);
-    const v = Math.min(40,Math.max(30,d*.94));
-    const x = (w - baseW - 8.2*d)/2 + baseW + .66*d;
-    const radius = Math.min(14,d*.355), pR = radius*1.15;
-    const edge = x-.66*d-baseW;
-    const textSize = mobile ? 12 : 14;
-    const gap = phase===0 ? 1.94 : 1.94-.56*ease(t*1.8);
-    // Pi approaches the terminal oxygen of ADP at the end of L.
-    const react = phase===1 ? ease((t-.70)/.30) : product?1:0;
-    const placement = 5+gap*(1-react);
-    const pg = x+placement*d;
-    const rise = release ? ease(t/.64) : 0;
-    const uptake = phase===0 ? 0 : phase===1 ? ease(t/.52) : 1;
-    const arrive = phase===0 && turn>=1 && !release ? ease((t-.64)/.26) : 1;
-    const opacity = (.16+.84*(release ? 1-ease((t-.30)/.34) : arrive)) * (s.substrate===false ? .63 : 1);
-    function text(str,tx,ty,size,color,weight=600,max=w-10){
-      c.fillStyle=color; c.textAlign='center'; c.textBaseline='middle';
-      c.font=weight+' '+size+'px '+font; c.fillText(str,tx,ty,max);
+  const cap = v => Math.min(1,Math.max(0,v));
+  const ease = v => {v=cap(v);return v*v*(3-2*v)};
+  const font='system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
+  window.drawATPChem = (c,w,h,s) => {
+    if(w<1||h<1)return;
+    const phase=s.beta(0), t=s.phase, release=!phase && s.atp>0 && t<.8;
+    const product=phase===2||release;
+    const small=w<448, fs=w<520?12:14;
+    const teal='#17745e', blue='#246881', green='#007551', ink='#284c43', bond='#536f68';
+    // On phones the 5′–O link turns down so the phosphates have a full row.
+    const u=small?Math.min(24,w/11.5):Math.min(31,w/22);
+    const d=Math.min(small?47:65,(w-(small?54:7.96*u+50))/8);
+    const x=small?(w-8*d)/2:(w+7.96*u-8*d)/2-3;
+    const y=small?h-107:h*.505;
+    const v=Math.min(small?37:43,Math.max(28,.98*d)), r=Math.min(14,.321*d);
+    const progress=release?ease(t/.80):0;
+    const approach=phase===1 ? .46+.54*ease(t/.55) : phase===2?1:
+      .46*ease(s.atp?(t-.8)/.2:t);
+    // All four oxygens on Pi remain visible through L. As T begins,
+    // shorten the newly formed bond and separate the water symbol.
+    const react=phase===1?ease((t-.60)/.40):0;
+    const join=phase===2?ease(t/.18):1;
+    const fade=release?1-ease((t-.43)/.37):!phase&&s.atp?ease((t-.8)/.20):1;
+    const pg=x+(product?5+.77*(1-join):7-.57*approach-.66*react)*d;
+    const start=small?x-15:x-7.69*u, end=x+4*d, edge=x+8*d+r;
+    const shift=(small?8:13)*progress + (product?0:(1-approach)*6);
+    const opacity=(.19+.81*fade)*(s.substrate?1:.63);
+    function text(str,X,Y,size,color,weight=650,max=w-12) {
+      c.fillStyle=color;c.font=weight+' '+size+'px '+font;
+      c.textBaseline='middle';c.textAlign='center';c.fillText(str,X,Y,max);
     }
-    function line(x1,y1,x2,y2,color='#59716a',width=1.9){
-      c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
-      c.strokeStyle=color;c.lineWidth=width;c.stroke();
+    function line(a,b,color=bond,width=1.9){
+      c.strokeStyle=color;c.lineWidth=width;c.beginPath();
+      c.moveTo(...a);c.lineTo(...b);c.stroke();
     }
-    function box(bx,by,bw,bh,r,fill,stroke){
-      r=Math.min(r,bw/2,bh/2);
-      c.beginPath(); c.moveTo(bx+r,by);
-      c.arcTo(bx+bw,by,bx+bw,by+bh,r); c.arcTo(bx+bw,by+bh,bx,by+bh,r);
-      c.arcTo(bx,by+bh,bx,by,r); c.arcTo(bx,by,bx+bw,by,r); c.closePath();
-      c.fillStyle=fill;c.fill(); if(stroke){c.lineWidth=1.1;c.strokeStyle=stroke;c.stroke();}
+    function disc(X,Y,R,fill,stroke,width=1){
+      c.beginPath();c.arc(X,Y,R,0,2*Math.PI);c.fillStyle=fill;c.fill();
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
     }
-    function atom(ax,ay,phosphorus=false,accent=false){
-      const r=phosphorus?pR:radius;
-      const grad=c.createRadialGradient(ax-r*.33,ay-r*.48,0,ax,ay,r);
-      grad.addColorStop(0,phosphorus?'#fff8d7':'#fffafa');
-      grad.addColorStop(1,phosphorus?'#ffd077':'#ffcec3');
-      c.beginPath();c.arc(ax,ay,r,0,Math.PI*2);c.fillStyle=grad;c.fill();
-      c.strokeStyle=accent?green:phosphorus?'#c8892d':'#db897d';
-      c.lineWidth=accent?2:1;c.stroke();
-      text(phosphorus?'P':'O',ax,ay+.15,Math.min(16,Math.max(10,r*1.23)),phosphorus?'#804706':'#913c34',700);
+    function atom(X,Y,symbol,highlight=false,sz=r){
+      const isP=symbol==='P', isH=symbol==='H', R=sz*(isP?1.09:1);
+      const g=c.createRadialGradient(X-R*.3,Y-R*.38,0,X,Y,R);
+      g.addColorStop(0,'#fffef9');
+      g.addColorStop(1,isP?'#ffd379':isH?'#daeffa':'#ffd2c6');
+      disc(X,Y,R,g,highlight?green:isP?'#c98929':isH?'#86b4cf':'#d98375',highlight?2.4:1.1);
+      text(symbol,X,Y+.15,Math.min(isH?12:16,Math.max(10,R*1.24)),isP?'#774308':isH?blue:'#913c34',730);
     }
     function phosphate(px,terminal=false){
-      const dbl=Math.min(2.35,d*.072);
-      for(const dx of [-dbl,dbl])line(px+dx,y-v,px+dx,y,'#627973',1.5);
-      line(px,y,px,y+v);
-      atom(px,y-v);atom(px,y+v);atom(px,y,true,terminal&&product);
+      const b=Math.min(2.3,d*.065);
+      for(const off of [-b,b])line([px+off,y-v],[px+off,y],bond,1.55);
+      line([px,y],[px,y+v]);
+      atom(px,y-v,'O');atom(px,y+v,'O');atom(px,y,'P',terminal&&product);
     }
-    function bracket(from,to,by,label,col){
-      c.beginPath();c.moveTo(from,by-5);c.lineTo(from,by);c.lineTo(to,by);c.lineTo(to,by-5);
-      c.strokeStyle=col;c.lineWidth=1.5;c.stroke();
-      const margin=small?45:62;
-      const labelX=Math.max(margin,Math.min(w-margin,(from+to)*.5));
-      text(label,labelX,by+17,textSize+1,col,700,small?75:w);
+    // Ring heteroatoms are explicit. Unlabelled vertices are carbons.
+    function adenosine(){
+      const pt=(a,b)=>[x+a*u,y+b*u];
+      const C5=small?[x+.48*u,y-53]:pt(-1.51,-.51);
+      const sugar=small?
+        [[2.65,-.80],[2.3,-1.82],[1.22,-1.82],[.87,-.8],[1.76,-.17]].map(([a,b])=>[x+(a+1.02)*u,y-65+b*u]):
+        [[-3.95,.16],[-3.61,1.18],[-2.53,1.18],[-2.18,.16],[-3.07,-.47]].map(([a,b])=>pt(a-.39,b));
+      const [C1,C2,C3,C4,O4]=sugar;
+      const N9=[C1[0]+(small?1:-1)*1.09*u,C1[1]-.28*u];
+      const purine=(a,b)=>[N9[0]+(small?-1:1)*(a-1.817)*u,N9[1]+(b-.809)*u];
+      const hex=[[0,-1],[.866,-.5],[.866,.5],[0,1],[-.866,.5],[-.866,-.5]].map(q=>purine(...q));
+      const pent=[hex[1],purine(1.817,-.809),purine(2.405,0),N9,hex[2]];
+      const size=Math.max(11,Math.min(15,u*.54));
+      function group(p,name,col){
+        c.font='700 '+size+'px '+font;
+        const width=c.measureText(name).width;
+        const dx=(width-c.measureText(name[0]).width)/2;
+        if(name==='NH₂'||name==='OH')p=[p[0]+dx,p[1]];
+        if(name==='H₂C')p=[p[0]-(width-c.measureText('C').width)/2,p[1]];
+        c.fillStyle='#fbfefd';c.fillRect(p[0]-width/2-1.3,p[1]-size*.48,width+2.6,size);
+        text(name,...p,size,col,700);
+      }
+      function ring(nodes,col,fill,doubles){
+        c.fillStyle=fill;c.strokeStyle=col;c.lineWidth=1.8;c.beginPath();
+        nodes.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));
+        c.closePath();c.fill();c.stroke();
+        const center=[0,1].map(i=>nodes.reduce((total,p)=>total+p[i],0)/nodes.length);
+        const inset=p=>p.map((v,i)=>.77*v+.23*center[i]);
+        for(const i of doubles)line(inset(nodes[i]),inset(nodes[(i+1)%nodes.length]),col,1.45);
+      }
+      line([x,y],C5);line(C5,C4);line(C1,N9);
+      ring(sugar,teal,'#d9f3e7',[]);
+      ring(hex,blue,'#deeff8',[1,3,5]);ring(pent,blue,'#deeff8',[1]);
+      const amino=purine(0,-1.98);
+      line(hex[0],amino,blue);group(amino,'NH₂',blue);
+      for(const p of [hex[3],hex[5],pent[1],N9])group(p,'N',blue);
+      group(O4,'O',teal);group(C5,small?'H₂C':'CH₂',teal);
+      for(const p of [C2,C3]){
+        const oh=[p[0]+(p[0]<O4[0]?-.23:.23)*u,p[1]+(small?-1:1)*.85*u];
+        line(p,oh,teal);group(oh,'OH',teal);
+      }
+      const titleY=small?56:h-63;
+      text('アデニン',purine(.54,0)[0],titleY,fs,blue,700);
+      text('リボース',O4[0],titleY,fs,teal,700);
     }
-
-    c.save();c.clearRect(0,0,w,h);c.lineCap='round';c.lineJoin='round';
+    function bracket(a,b,str,color,scale=1){
+      const by=h-39;
+      c.strokeStyle=color;c.lineWidth=1.5;
+      c.beginPath();c.moveTo(a,by-5);c.lineTo(a,by);c.lineTo(b,by);c.lineTo(b,by-5);c.stroke();
+      text(str,(a+b)/2,by+17,fs*scale,color,700,Math.max(1,b-a+8));
+    }
+    c.save();c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
     const bg=c.createLinearGradient(0,0,0,h);
-    bg.addColorStop(0,'#f2f7f5');bg.addColorStop(.45,'#ffffff');bg.addColorStop(1,'#f6f9f8');
+    bg.addColorStop(0,'#f2f8f5');bg.addColorStop(.48,'#fff');bg.addColorStop(1,'#f6f9f8');
     c.fillStyle=bg;c.fillRect(0,0,w,h);
-    const phrase = s.substrate===false ? '基質の供給を停止中' :
-      release ? 'ATPを放出' : phase===0 ? 'ADPと無機リン酸が近づく' :
-      phase===1 ? 'ADPと無機リン酸を取り込む' : '新しい O–P 結合ができる';
-    const state = ['O','L','T'][phase];
-    const headingWidth=small?56:68;
-    box(10,11,headingWidth,27,9,'#eae5f6');
-    text('β1  '+state,10+headingWidth/2,24,textSize,'#5b488a',700);
-    text(phrase,(w+headingWidth+12)*.5,24,textSize+1,phase===2?green:dark,700,w-headingWidth-32);
+    const phrase = !s.substrate?'ADP・無機リン酸の供給停止中':
+      release?'ATPを放出する':!phase?'ADPと無機リン酸が近づく':
+      phase===1?'ADPと無機リン酸が結合部位に入る':'新しい O–P 結合ができる';
+    const tag=small?54:69;
+    c.beginPath();c.roundRect(10,10,tag,27,9);c.fillStyle='#ebe6f8';c.fill();
+    text('β1  '+'OLT'[phase],10+tag*.5,23,fs,'#5b488a',700);
+    text(phrase,(w+tag+13)/2,23,fs+1,phase===2?green:ink,700,w-tag-35);
 
-    // A faint pair of lobes locates the reactants relative to the binding site.
-    const close = release || !phase ? 0 : phase===1 ? uptake*.55 : 1;
-    const left = edge-1, right = Math.min(w-6,x+8.3*d);
-    const pocket = c.createLinearGradient(left,y,right,y);
-    pocket.addColorStop(0,'#e4ddf535');pocket.addColorStop(.57,'#dfd4f672');pocket.addColorStop(1,'#e4ddf535');
-    for(const dir of [-1,1]){
-      const bound=y+dir*(v+radius+9+(1-close)*14);
-      c.beginPath(); c.moveTo(left,bound+dir*6);
-      c.bezierCurveTo(x+1*d,bound+dir*7,x+4*d,bound-dir*8,right,bound+dir*4);
-      c.bezierCurveTo(x+4*d,bound+dir*5,x+1*d,bound+dir*17,left,bound+dir*6);
-      c.fillStyle=pocket;c.fill();
+    // The two edges of the pocket move with the β1 hinge.
+    const left=x+(small?1.2:.12)*d, right=edge, open=s.opening(0);
+    const shade=c.createLinearGradient(left,y,right,y);
+    shade.addColorStop(0,'#bca5de00');shade.addColorStop(.59,'#bca5de76');shade.addColorStop(1,'#bca5de00');
+    for(const sign of [-1,1]){
+      const base=y+sign*(v+r+(small?1:4)+open*(small?3:14));
+      c.fillStyle=shade;c.beginPath();c.moveTo(left,base+sign*6);
+      c.bezierCurveTo(x+d,base+sign*8,end,base-sign*8,right,base+sign*6);
+      c.bezierCurveTo(end,base+sign*5,x+d,base+sign*19,left,base+sign*6);c.fill();
     }
-
-    c.save(); c.globalAlpha=opacity;
-    c.translate(0,-rise*33 - (product?0:1-uptake)*8);
-    // Ribose 5′–O–Pα–O–Pβ–O. The bridge on the ADP side is retained.
-    line(x-.68*d,y,x+4*d,y);
-    if(mobile){
-      const bw=baseW, bh=26;
-      line(edge+bw/2,y-34,edge+bw/2,y);
-      box(edge,y-48,bw,bh,9,'#d7edf3','#9ac7d2');
-      text('アデニン',edge+bw/2,y-35,small?11:12,'#245e6b',700,bw-5);
-      box(edge,y-bh/2,bw,bh,9,'#d6efe6','#8ac3b3');
-      text('リボース',edge+bw/2,y,small?11:12,'#246555',700,bw-5);
-    }else{
-      const bw=(baseW-12)/2;
-      line(edge+bw,y,edge+bw+12,y);
-      for(const i of [0,1]){
-        const bx=edge+i*(bw+12);
-        box(bx,y-18,bw,36,12,i?'#d6efe6':'#d7edf3',i?'#8ac3b3':'#9ac7d2');
-        text(i?'リボース':'アデニン',bx+bw/2,y,14,i?'#246555':'#245e6b',700,bw-5);
-      }
-    }
-    atom(x,y); phosphate(x+d);atom(x+2*d,y);phosphate(x+3*d);
-    line(pg,y,pg+d,y);
-    atom(pg+d,y);
+    c.save();c.globalAlpha=opacity;c.translate(0,-shift);
+    adenosine();
+    line([x,y],[end,y]);atom(x,y,'O');phosphate(x+d);atom(x+2*d,y,'O');phosphate(x+3*d);
+    line([pg,y],[pg+d,y]);atom(pg+d,y,'O');
     if(product){
-      const a=x+4*d;
-      line(a,y,pg,y,'#9ddfc4',Math.min(13,d*.4));
-      line(a,y,pg,y,green,3.6);
-      // Show the product water separately, without implying a stepwise pathway.
+      line([end,y],[pg,y],'#9ce3c5',Math.min(14,d*.39));
+      line([end,y],[pg,y],green,3.6);
       if(!release){
-        const wx=Math.min(w-26,pg+2.18*d), wy=y-(v+9)*(.65+.53*ease(t*1.55));
-        box(wx-21,wy-12,42,24,12,'#e0f1f9','#9bc3d7');
-        text('H',wx-8,wy,textSize,blue,700);
-        text('2',wx,wy+4,textSize*.72,blue,700);
-        text('O',wx+8,wy,textSize,blue,700);
+        // H–O–H is bent. Water is shown separately, without a mechanism.
+        const enter=ease(t/.42), size=Math.min(13,.29*d);
+        c.save();c.globalAlpha*=ease((join-.25)/.75);
+        const wx=x+7.73*d, wy=y-v*(.25+.43*enter);
+        const dx=size*1.85, dy=size*1.43;
+        const oxygen=[wx,wy], hydrogens=[[-dx,dy],[dx,dy]].map(([a,b])=>[wx+a,wy+b]);
+        for(const p of hydrogens){line(oxygen,p,blue);atom(...p,'H',false,size*.76)}
+        atom(...oxygen,'O',false,size);
+        c.globalAlpha*=ease((join-.8)/.2);text('＋',x+6.6*d,y,fs+1,ink);
+        c.restore();
       }
     }else{
-      const plusX=(x+4*d+pg-d)/2;
-      c.save();c.globalAlpha*=1-ease(react/.51);
-      const ox=pg-d+react*.57*d,oy=y-react*1.1*v;
-      line(ox,oy,pg,y);atom(ox,oy);
-      c.globalAlpha*=1-ease(react/.10);
-      text('＋',plusX,y,Math.min(17,d*.54),'#507369',700);
+      c.save();
+      const ox=pg-d, oy=y;
+      line([ox,oy],[pg,y]);atom(ox,oy,'O');
+      c.globalAlpha*=1-ease(react/.4);
+      text('＋',(end+pg-d)*.5,y,fs+1,bond);
       c.restore();
     }
-    atom(x+4*d,y,false,product);phosphate(pg,true);
+    atom(end,y,'O',product);phosphate(pg,true);
     c.restore();
     c.save();c.globalAlpha=opacity;
-    const by=h-39;
-    if(product)bracket(edge,pg+d+radius,by,'ATP',green);
-    else {
-      bracket(edge,x+4*d+radius,by,'ADP',blue);
-      bracket(pg-d-radius+react*d*.82,pg+d+radius,by,small?'無機リン酸 Pi':'無機リン酸（Pi）','#966024');
+    if(product){
+      bracket(start,pg+d+r,'ATP（リン酸基 3個）',green,1.07);
+      if(!release){c.globalAlpha*=ease((join-.25)/.75);bracket(x+7.02*d,x+8.44*d,'水 H₂O',blue)}
+    }else{
+      bracket(start,end+r,'ADP（リン酸基 2個）',blue,1.07);
+      bracket(Math.max(end+r+8,pg-d-r),pg+d+r,small?'無機リン酸 Pi':'無機リン酸（Pi）','#87521a');
     }
-    c.restore(); c.restore();
+    c.restore();c.restore();
   };
 })();

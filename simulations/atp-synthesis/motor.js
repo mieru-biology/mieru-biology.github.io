@@ -1,197 +1,277 @@
-// Orthographic projection of a 3-D multipart ATP synthase. The fixed head is
-// kept in world space; only the central stalk and the c subunits follow phi.
+// All parts share the single rotor coordinate in engine.js. Angles are seen
+// from F1; the ring and central stalk turn together, the head stays in place.
 (() => {
 'use strict';
-const TAU=Math.PI*2;
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const ease=x=>(x=clamp(x,0,1),x*x*(3-2*x));
-const colors={beta:'#9773c6',alpha:'#57afbd',rotor:'#efa442',H:'#ed5748',stator:'#78958e'};
-const shades=new Map();
-function shade(hex,t) {
-  const key=hex+t;
-  if(!shades.has(key)){
-    const ch=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
-    shades.set(key,'#'+ch.map(v=>Math.round(t>=0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0')).join(''));
-  }
-  return shades.get(key);
+const tau=Math.PI*2, sin=Math.sin,cos=Math.cos;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const ease=t=>(t=clamp(t,0,1),t*t*(3-2*t));
+const radial=(angle,r,y)=>[r*cos(angle),y,r*sin(angle)];
+const rotate=([x,y,z],a)=>[x*cos(a)-z*sin(a),y,x*sin(a)+z*cos(a)];
+const surface=window.ATPSurface;
+const lipidHead=document.createElement('canvas');
+lipidHead.width=lipidHead.height=52;
+{
+ const c=lipidHead.getContext('2d'),g=c.createRadialGradient(18,16,1,26,26,24);
+ g.addColorStop(0,'#f0ffff');g.addColorStop(.44,'#93daca');g.addColorStop(.82,'#5eb3a6');g.addColorStop(1,'#408d89');
+ c.beginPath();c.arc(26,26,23,0,tau);c.fillStyle=g;c.fill();c.lineWidth=1.9;c.strokeStyle='#498f88';c.stroke();
 }
-window.drawATPMotor=function(ctx,w,h,s,view){
- const {yaw,pitch,zoom,focus,cut,membrane,labels}=view,mesh=[];
- const C=Math.cos(yaw),S=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
- const top=pitch>1.17,small=w<515,scale= Math.min(w/(focus?3.65:top?5.9:small?5.85:7.5),h/(focus?3.3:6.65))*zoom;
- const cx=w*.5-(focus?.56*scale:0),cy=h*.49+scale*(focus?2.49:1.17)*cp;
- const {n,phi}=s;
-const p=(x,y,z)=>[x,y,z];
-function project(v){let x=v[0],y=v[1],z=v[2],a=x*C-z*S,b=x*S+z*C;return [cx+a*scale,cy-(y*cp-b*sp)*scale,b*cp+y*sp]}
-function vec(angle,r,y){return [Math.cos(angle)*r,y,Math.sin(angle)*r]}
-function add(a,b){return a.map((v,i)=>v+b[i])}
-function mix(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
-function ell(center,axes,color,opacity=1,az=0){
- let pos=project(center),u=[Math.cos(az)*axes[0],0,Math.sin(az)*axes[0]],v=[0,axes[1],0],q=[-Math.sin(az)*axes[2],0,Math.cos(az)*axes[2]];
- // Project the three principal axes of a true ellipsoid. Eigenvectors of
- // the 2×2 projected covariance give the screen silhouette for any camera.
- let xx=0,yy=0,xy=0;
- for(const a of [u,v,q]){const b=project(add(center,a)),dx=b[0]-pos[0],dy=b[1]-pos[1];xx+=dx*dx;yy+=dy*dy;xy+=dx*dy}
- let s=(xx+yy)/2,t=Math.hypot((xx-yy)/2,xy),rx=Math.sqrt(s+t),ry=Math.sqrt(Math.max(.001,s-t)),angle=.5*Math.atan2(2*xy,xx-yy);
- mesh.push({z:pos[2],paint(){ctx.save();ctx.translate(pos[0],pos[1]);ctx.rotate(angle);ctx.scale(rx,ry);ctx.globalAlpha=opacity;
-  let g=ctx.createRadialGradient(-.32,-.40,.06,0,0,1.12);g.addColorStop(0,shade(color,.54));g.addColorStop(.48,color);g.addColorStop(1,shade(color,-.30));ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,TAU);ctx.fill();ctx.strokeStyle=shade(color,-.16);ctx.lineWidth=Math.min(.05,1.15/rx);ctx.stroke();ctx.restore()}})
-}
-const ball=(v,r,col,a=1)=>ell(v,[r,r,r],col,a)
-function rod(a,b,r,col,opacity=1){
- const A=project(a),B=project(b);mesh.push({z:(A[2]+B[2])/2,paint(){ctx.save();ctx.globalAlpha=opacity;ctx.lineCap='round';ctx.lineWidth=2*r*scale;ctx.strokeStyle=shade(col,-.12);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.lineWidth=r*scale*1.4;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(A[0]-.12*r*scale,A[1]-.12*r*scale);ctx.lineTo(B[0]-.12*r*scale,B[1]-.12*r*scale);ctx.stroke();ctx.restore()}})
-}
-function path(points,r,col){for(let j=1;j<points.length;j++)rod(points[j-1],points[j],r,col)}
-function pointOnPath(points,t){let j=clamp(t,0,.99999)*(points.length-1),ix=Math.floor(j);return mix(points[ix],points[ix+1],j-ix)}
- const alpha=cut?.27:1, ring=n===8?1.01:1.15, raw=ring+.22;
- const inPath=[[2.12,-1.72,-.46],[2.07,-.82,-.46],[1.65,-.48,-.38],vec(s.entry,raw,0)];
- const outPath=[vec(s.exit,raw,0),[1.60,.38,.45],[1.97,.86,.56],[2.03,1.31,.60]];
- const subAngle=i=>Math.PI/2+i*TAU/3;
- const sites=[];
+window.drawATPMotor=(ctx,w,h,s,view)=>{
+ const {yaw,pitch,zoom,focus,cut,membrane,labels}=view;
+ const top=pitch>1.17,small=w<515,chl=s.kind==='chl',cp=cos(pitch),sp=sin(pitch);
+ const scale=zoom*(focus?Math.min(w/106,h/(chl?136:126)):top?Math.min(w/204,h/215):Math.min(w/223,h/271));
+ const cx=w*.5-(focus?(2*cos(yaw)-40*sin(yaw)):3)*scale;
+ const cy=h*.5+scale*((focus?(chl?119:115):65)*cp-(focus?40*cos(yaw)+2*sin(yaw):0)*sp);
+ const cam={cx,cy,yaw,cp,sp,scale};
+ function project([x,y,z]){
+   const a=x*cos(yaw)-z*sin(yaw),b=x*sin(yaw)+z*cos(yaw);
+   return [cx+a*scale,cy-(y*cp-b*sp)*scale,b*cp+y*sp];
+ }
+ const shapes=surface.shapes(s.kind),dpr=ctx.canvas.width/w;
+ const font='system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
+ ctx.lineCap=ctx.lineJoin='round';
+ const line=(points,color,width)=>{
+   ctx.beginPath();points.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+ };
+ const disk=(x,y,r,fill,edge,lw=1)=>{
+   ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=fill;ctx.fill();
+   if(edge){ctx.lineWidth=lw;ctx.strokeStyle=edge;ctx.stroke()}
+ };
+ function ball([x,y],r,colors,edge='#ffffffc9'){
+   const g=ctx.createRadialGradient(x-r*.27,y-r*.38,r*.04,x,y,r);
+   g.addColorStop(0,colors[0]);g.addColorStop(.59,colors[1]);g.addColorStop(1,colors[2]);
+   disk(x,y,r,g,edge,.85);
+ }
+ function ion(p,r,mark=true){
+   ball(p,r,['#ffafa2','#f05b48','#c03930']);
+   if(mark&&r>4.2){
+     const [x,y]=p, arm=r*.4;
+     line([[x-arm,y],[x+arm,y]],'white',r*.21);
+     line([[x,y-arm],[x,y+arm]],'white',r*.21);
+   }
+ }
+ // Render a local section of the bilayer. Far leaflets stay visible through
+ // the cutaway. Keep the headgroups out of the active interface as we orbit.
+ function bilayer(){
+   const rows=[],t=s.time,wide=Math.min(204,w*.51/scale+14);
+   const step=9.4;
+   for(let j=-7;j<=7;j++)for(let i=-22;i<=22;i++){
+     const seed=i*13.41+j*65.1;
+     const x=step*(i+(j%2)*.47)+.7*sin(1.6*t+seed);
+     if(Math.abs(x)>wide)continue;
+     const z=j*8.4+1.1*cos(seed+t),side=x*cos(yaw)-z*sin(yaw),depth=x*sin(yaw)+z*cos(yaw);
+     if(Math.hypot(x,z)<(chl?36:31)||Math.hypot((x-(chl?50:43))*.92,z)<31)continue;
+     if(Math.abs(side)>w*.55/scale+12||Math.abs(depth)>83)continue;
+     if(!top&&depth>-3&&Math.abs(side)<(chl?42:35)+Math.max(0,Math.sign(side)*cos(yaw))*30)continue;
+     rows.push({side,depth,seed});
+   }
+   rows.sort((a,b)=>a.depth-b.depth);
+   ctx.save();
+   const a=Math.abs(sp),r=scale*4.5;
+   for(const {side,depth,seed} of rows){
+     const x=cx+side*scale;
+     const offset=cy+depth*scale*sp, near=clamp((depth+54)/90,.065,1);
+     const base=.19+.76*near;
+     if(x<-r*2||x>w+2*r)continue;
+     for(const dir of (sp<0?[1,-1]:[-1,1])){
+       const f=dir*cp,angle=seed*3.13+t*2.23+dir;
+       const y=offset-(f*(21.2+.84*sin(angle))+.78*cos(seed+t))*scale;
+       const bend=1.42*sin(angle*.87);
+       ctx.globalAlpha=top?.23:base*(1-.72*a*a);
+       if(a<.94 && depth> -17){
+         for(let k of [-1,1]){
+           const pts=[[x,y],[x+k*1.65*scale,y+5*f*scale]];
+           for(let l=0;l<=8;l++){
+             const b=l/8,tail=k*2.25+(.47*(l%2?1:-1))+bend*b*b-(k===1?Math.max(0,b-.48)*3.95:0);
+             pts.push([x+tail*scale,y+(6+1.83*l)*scale*f]);
+           }
+           line(pts,'#bf9452',scale*2.05);
+           line(pts,'#f6ce83',scale*1.38);
+           disk(x+k*1.65*scale,y+5*f*scale,1.05*scale,'#efc376','#ba8a48',.45);
+         }
+       }
+       if(!top||dir===1)ctx.drawImage(lipidHead,x-r*1.12,y-r*1.12,r*2.24,r*2.24);
+     }
+   }
+   ctx.restore();
+ }
  if(!focus){
-  // Cut away the viewer-facing central lipids, leaving the rotor exposed.
-  if(membrane){
-   for(let ix=-8;ix<=8;ix++)for(let iz=-4;iz<=4;iz++){
-    const x=ix*.46+(iz%2)*.113,z=iz*.50;
-    if(Math.hypot(x,z)<1.61||x>.6&&x<2.56&&Math.abs(z)<.86) continue;
-    const side=x*C-z*S, depth=x*S+z*C;
-    if(!top&&depth>.2&&Math.abs(side)<(side>0?2.34:1.70))continue;
-    for(const f of [-1,1]){
-      const y=f*.66, op=top?.24:depth>.20?.53:.73;
-      ball(p(x,y,z),.204,f>0?'#79bfae':'#6bb4a5',op);
-      for(const k of [-1,1])rod(p(x+k*.08,y-f*.12,z),p(x+k*.147,f*.07,z+.045*k),.042,'#c6aa68',op);
-    }
-   }
-  }
-  for(let i=0;i<n;i++){
-    const {angle:a,bound}=s.site(i);
-    const col=i===0?'#df711e':i%2?'#fab448':'#f49a35';
-    // c subunit hairpin. Only the outer helix carries the protonation site.
-    for(const j of [-1,1]){
-      const r=ring+j*.103;
-      const b=a+j*.05;
-      ell(vec(b,r,0),[.19,.80,n===8?.307:.215],j>0?col:shade(col,-.12),1,b);
-    }
-    ell(vec(a,ring,.615),[.245,.17,n===8?.27:.19],shade(col,.08),1,a);
-    const v=vec(a,raw,0);
-    if(bound)ball(v,.118,colors.H);
-    else ball(v,.072,'#89451e');
-    if(i===0)ball(vec(a,ring,.785),.093,'#783d20');
-  }
-  ell([0,.62,0],[.67,.26,.67],'#db8032');
-  ell([1.80,0,0],[.62,.81,.71],colors.stator,.61);
-  ell([2.07,.02,-.12],[.39,.74,.51],'#7d9d92',.49);
-  for(const q of [inPath,outPath]) {
-    path(q,.075,'#26796f');
-    if(s.gradient>0&&s.substrate)ball(pointOnPath(q,s.passage),.139,colors.H);
-  }
-  if(!top){
-    for(let i=0;i<5+Math.round(s.gradient*4);i++){
-      const x=((i*1.618%1)-.5)*5.6+.06*Math.cos(s.time+i);
-      const y=-1.23-.39*Math.cos(i*3.82+s.time*.41);
-      ball([x,y,-.3+.3*Math.sin(i*3.5)],.089,colors.H,.83);
-    }
-    for(let j=0;j<3;j++)ball([-2.4+j*1.58,1.05+.18*Math.sin(j+s.time),-.69],.08,colors.H,.70);
-  }
- }
- // Asymmetric orange shaft. The off-axis stripe makes its motion readable.
- const a0=phi+Math.PI/2;
- for(let j=0;j<10;j++){
-   const from=j*.265+.57,to=from+.265;
-   const center=y=>vec(a0,.05+Math.max(0,y-1.45)*.115,y);
-   rod(center(from),center(to),.215,'#e8872a');
-   for(const k of [0,Math.PI]){
-     const helix=y=>add(center(y),vec(a0+k+.66*(y-1),.168,0));
-     rod(helix(from),helix(to),k?.085:.103,k?'#c16a23':'#ffc863');
+   if(membrane)bilayer();
+   if(!top){
+     ctx.save();ctx.globalAlpha=.78*(1-Math.abs(sp)**2);
+     // Particle counts are schematic, with equal density at zero gradient.
+     const span=Math.min(w*.45/scale,161);
+     for(const side of [1,-1]){
+       const n=2+(side<0?Math.round(5*s.gradient):0);
+       for(let i=0;i<n;i++){
+         const f=i*17.7+side*4,x=span*(2*((i+.5)/n)-1)+3*sin(s.time+f);
+         const py=(48+8*cos(i*2.69+s.time*.9))*side;
+         ion([cx+scale*x,cy-scale*py*cp],Math.max(3.6,scale*2.95),false);
+       }
+     }
+     ctx.restore();
    }
  }
- ell(vec(a0,.33,2.49),[.26,.71,.31],'#f48e2c',1,a0);
- ell([0,3.34,0],[.35,.24,.35],colors.rotor);
- ball(vec(a0,.29,3.54),.135,'#ce6317');
- path([[1.91,.55,-.33],[2.11,1.11,-.41],[2.11,2.85,-.41],[1.42,3.55,-.56],[.25,3.64,-.64]],.123,colors.stator);
- ell([.26,3.62,-.64],[.45,.19,.32],colors.stator);
- // Opening a pocket is a continuous hinge motion. The change of shape is
- // especially apparent on beta1 when seen at the default camera angle.
- for(let i=0;i<6;i++){
-    const a=subAngle(i/2), beta=i%2===0, k=i/2;
-    const o=beta?s.opening(k):.03, col=beta?colors.beta:colors.alpha;
-    const opacity=focus&&i!==0?.24:alpha;
-    const loc=(r,y,offset=0)=>add(vec(a,r,y),vec(a+Math.PI/2,offset,0));
-    ell(loc(.84,2.70),[.43,.80,.51],shade(col,-.10),opacity,a);
-    ell(loc(1.04,3.07+.08*o),[.60,.54,.575],col,opacity,a);
-    ell(loc(1.05,3.38+.1*o,-.09),[.44,.30,.42],shade(col,.1),opacity,a+.25);
-    ell(loc(1.16,2.9+.10*o,.24),[.43,.36,.33],shade(col,.04),opacity,a);
-    ell(loc(1.02+.24*o,2.19-.13*o),[.56,.50,.54],shade(col,-.05),opacity,a);
-    ell(loc(1.31+.19*o,2.26-.22*o,-.055),[.38,.32,.44],shade(col,.10),opacity,a);
-    if(!beta)continue;
-    const state=s.beta(k), phase=s.phase;
-    sites.push({k,a,loc,state,o});
-    // Two lips move apart to expose the nucleotide-binding cleft.
-    for(const f of [-1,1]){
-      const jaw=loc(1.46+.075*o,2.606+f*(.13+.216*o),-.06*f);
-      ell(jaw,[.205,.121,.35],shade(col,.30),opacity,a);
-    }
-    if(focus&&i!==0)continue;
-    const release=state===0&&s.atp>0&&phase<.8;
-    if(state!==0||release){
-      const distance=release?ease(phase/.79):0;
-      const approach=state===1?1-ease(phase/.55):0;
-      const r=1.57+o*.05+distance*1.02+approach*.64;
-      const yy=2.60+distance*.51+approach*.21;
-      const op=(1-distance*.85)*(focus&&i!==0?.22:1);
-      const offsets=[-.34,-.07,.135,.34+(state===1?.28:0)];
-      for(let j=0;j<4;j++){
-        const center=loc(r,yy,offsets[j]);
-        if(j>0 && (j!==3||state!==1))rod(loc(r,yy,offsets[j-1]),center,.048,'#98783e',op);
-        ball(center,j?.09:.154,j?'#f6bd45':'#267f98',op);
-      }
-    }
+ function head(){
+   for(let k=0;k<3;k++){
+     if(focus&&k)continue;
+     const a=k*tau/3;
+     surface.draw(shapes.alpha,'#48adbe',cam,a);
+     surface.draw(shapes.beta,'#976ac9',cam,a,s.opening(k));
+   }
  }
- mesh.sort((a,b)=>a.z-b.z);for(const obj of mesh)obj.paint();
- const font='system-ui,"Noto Sans CJK JP",sans-serif';
- const dot=(x,y,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()};
- function tag(str,x,y,ink,fill,size=small?11:13){
-   ctx.font='bold '+size+'px '+font;
-   const width=ctx.measureText(str).width+14;
-   x=clamp(x,width/2+4,w-width/2-4);
-   ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x-width/2,y-11,width,22,7);ctx.fill();
-   ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y);
+ surface.begin(w,h,dpr);
+ if(!focus){
+   for(let i=0;i<s.n;i++){
+     surface.draw(shapes.ring,i===0?'#d96a1e':i%2?'#ffb049':'#f6972f',cam,s.site(i).angle);
+   }
+   surface.draw(shapes.base,'#688d82',cam);
+   surface.draw(shapes.stalk,'#6b9588',cam);
+   surface.draw(shapes.shaft,'#ef8f28',cam,s.phi);
  }
- function call(at,str,x,y,color){
-   const v=project(at);
-   if(v[0]<0||v[0]>w||v[1]<0||v[1]>h)return;
-   ctx.strokeStyle=color+'bc';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(v[0],v[1]);ctx.lineTo(x,y);ctx.stroke();
-   dot(v[0],v[1],2.3,color);
-   tag(str,x,y,color,'#ffffffef');
+ if(cut&&!focus){
+   surface.flush(ctx);
+   if(!top)passage();
+   surface.begin(w,h,dpr);
  }
- if(top){
-   const z=scale*2.08;
-   ctx.beginPath();ctx.arc(cx,cy,z,-.8,-2.37,true);ctx.lineWidth=2.4;ctx.strokeStyle='#af6519';ctx.stroke();
-   const x=cx+z*Math.cos(-2.37),y=cy+z*Math.sin(-2.37);
-   ctx.fillStyle='#af6519';ctx.beginPath();ctx.moveTo(x-3,y+3);ctx.lineTo(x,y-10);ctx.lineTo(x+10,y);ctx.fill();
+ if(!focus)surface.draw(shapes.cap,'#789e94',cam);
+ head();
+ surface.flush(ctx,cut?(focus?.47:.23):1);
+ // The paths terminate at different sites on the outer helix. Unfold the
+ // channel mouths slightly towards the observer when viewed from the side.
+ function passage(){
+   const radius=chl?33:28;
+   const ports=[
+      [[radius+19,-51,-10],[radius+18,-18,-9],[radius+10,-9,-6],radial(s.entry,radius,0)],
+      [radial(s.exit,radius,0),[radius+7,10,12],[radius+14,21,14],[radius+15,45,14]]
+   ];
+   ctx.save();
+   for(let i=0;i<s.n;i++){
+     const site=s.site(i);
+     const p=project(radial(site.angle,radius,0));
+     if(!site.bound||!surface.visible(...p,4.2))continue;
+     ion(p,Math.max(3,scale*3.45));
+   }
+   if(Math.abs(pitch)<1.22&&sin(yaw)>-.68){
+     ctx.globalAlpha=clamp((1.22-Math.abs(pitch))/.42,0,1)*ease((sin(yaw)+.68)/.78);
+     for(const path of ports){
+       const pts=path.map(project),r=Math.max(3,scale*2.6);
+       line(pts,'#276859',2*r+2);line(pts,'#c8ece0',2*r);
+       if(s.rate){
+         const u=s.passage*3,k=Math.min(2,Math.floor(u));
+         ion(pts[k].map((x,j)=>x+(pts[k+1][j]-x)*(u-k)),1.58*r);
+       }
+     }
+   }
+   ctx.restore();
+ }
+ if(!focus&&!top&&!cut)passage();
+ // Project a reduced nucleotide: adenine's fused rings, ribose pentagon,
+ // and a connected phosphate chain. Full connectivity is in the reaction view.
+ function ligand(k){
+   const state=s.beta(k),p=s.phase,a=k*tau/3;
+   const releasing=state===0&&s.atp>0&&p<.8;
+   const product=state===2||releasing;
+   const travel=releasing?ease(p/.80):state===1?1-ease(p/.55):state===2?0:1;
+   const towards=cos(yaw+a)*cp;
+   if(towards<.06||(!focus&&cut))return;
+   const o=s.opening(k);
+   const large=focus?1.24:.94;
+   const lift=focus?52:19;
+   const loc=(x,y,z=0)=>project(rotate([3+x*large+travel*(releasing?14:-6)+o*2,
+       109+y*large+travel*(releasing?lift:-19),42+z+travel*27+o*2.2],a));
+   ctx.save();
+   ctx.globalAlpha=clamp((towards-.06)/.38,0,1)*(releasing?1-ease((p-.47)/.33):
+     state===0?ease(s.atp?(p-.8)/.20:p):1)*(s.substrate?1:.55);
+   const size=scale*large,base='#195776',sugar='#127561';
+   function cycle(pts,color,stroke){
+     const points=pts.map(([x,y])=>loc(x,y));
+     ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+     ctx.fillStyle=color;ctx.fill();ctx.lineWidth=Math.max(.9,size*.66);ctx.strokeStyle=stroke;ctx.stroke();
+   }
+   const points=[[-19.4,3.4],[-17.3,4.6],[-15.2,3.4],[-15.2,1],[-17.3,-.2],[-19.4,1]];
+   const sugarRing=[[-10,-.1],[-8,1.4],[-5.8,-.1],[-6.5,-2.6],[-9.2,-2.6]];
+   const join=state===1?ease((p-.6)/.40):product?1:0;
+   const gap=product?0:(1-join)*5+travel*3;
+   const ps=[loc(0,0),loc(6.8,.5,.5),loc(13.6+gap,-.1+gap*.28,.1+travel)];
+   const width=Math.max(1.2,.89*size);
+   line([loc(-12.8,.2),loc(-10,-.1)],'#184e57',width);
+   line([loc(-5.8,-.1),loc(-4,1.4),loc(-2.8,.25),ps[0],ps[1]],'#76532a',width);
+   cycle(points,'#76d6f3',base);
+   cycle([points[2],[-12.8,4.1],[-11.4,2.2],[-12.8,.2],points[3]],'#92e1f8',base);
+   cycle(sugarRing,'#8deac7',sugar);
+   if(product){
+     line([ps[1],ps[2]],'#c6ffe5',width*1.72);
+     line([ps[1],ps[2]],'#008556',width);
+   }
+   if(focus){
+     for(const x of [-9.2,-6.5]){line([loc(x,-2.6),loc(x,-4.1)],sugar,width*.59)}
+     line([loc(-17.3,4.6),loc(-17.3,6)],base,width*.66);
+     for(let i=0;i<(product?2:1);i++){
+       const mid=ps[i].map((v,j)=>(v+ps[i+1][j])/2);
+       disk(mid[0],mid[1],.88*size,i?'#99f1c9':'#ffe5bd',i?'#076948':'#895326',1.1);
+     }
+   }
+   for(let i=0;i<3;i++){
+     ball(ps[i],Math.max(2.3,2.55*size),['#fffbcd','#ffcc46','#e49317'],i===2&&product?'#006e4b':'#88511d');
+     if(focus&&size>2.2){
+       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#643c12';
+       ctx.font='750 '+Math.min(17,3.05*size)+'px '+font;
+       ctx.fillText('P',ps[i][0],ps[i][1]);
+     }
+   }
+   ctx.restore();
+ }
+ for(let k=0;k<(focus?1:3);k++)ligand(k);
+
+ const side=cos(yaw);
+ function tag(str,x,y,ink,fill='#fffffff2',fs=small?11:13){
+   ctx.font='700 '+fs+'px '+font;
+   const len=ctx.measureText(str).width+14,height=fs+11;
+   x=clamp(x,len/2+4,w-len/2-4);
+   y=clamp(y,height/2+4,h-height/2-4);
+   ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x-len/2,y-height/2,len,height,7);ctx.fill();
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;ctx.fillText(str,x,y);
+ }
+ function call(v,str,x,y,col){
+   const p=project(v);
+   if(p[0]<0||p[0]>w||p[1]<0||p[1]>h)return;
+   const end=[x,y];
+   line([p,end],'#ffffffe3',3.2);line([p,end],col,1);
+   disk(p[0],p[1],2.8,col,'white',.95);tag(str,x,y,col);
+ }
+ if(top&&!focus){
+   const r=Math.min(scale*79,h/2-38,w/2-12);
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(s.phi+yaw);
+   ctx.beginPath();ctx.arc(0,0,r,1.84,.19,true);ctx.strokeStyle='#b26013';ctx.lineWidth=3;ctx.stroke();
+   ctx.rotate(.19);ctx.fillStyle='#b26013';ctx.beginPath();ctx.moveTo(r,-9);
+   ctx.lineTo(r-6,4);ctx.lineTo(r+6,4);ctx.closePath();ctx.fill();
+   ctx.restore();
  }
  if(!labels)return;
  if(focus){
-   const name=['開く','ゆるく結合','強く結合'][s.beta(0)];
-   tag('β1   '+name,w/2,24,'#563886','#eee7f9',14);
-   tag([s.atp&&s.phase<.8?'ATPを放出':'空の部位','ADP ＋ Pi','ATP'][s.beta(0)],w/2,h-23,'#195c58','#ffffffef',14);
- }else if(top) {
-   for(const {k,loc,state} of sites) {
-     const pos=project(loc(1.04,3.15));
-     tag('β'+(k+1)+'  '+'OLT'[state],pos[0],pos[1],'#fff','#5a408d');
+   const state=s.beta(0),opening=['開く','ゆるく結合','強く結合'][state];
+   const mol=state===0?(s.atp&&s.phase<.8?'ATPを放出':'ADPと無機リン酸が近づく'):state===1?'ADP ＋ 無機リン酸':'ATPを形成';
+   tag('β1   '+opening,w/2,22,'#533583','#eee7f9',14);
+   tag(s.substrate?mol:'ADP・無機リン酸の供給停止中',w/2,h-23,'#195c58','#ffffffef',14);
+ }else if(top){
+   for(let k=0;k<3;k++){
+     const p=project(rotate([16,132,31],k*tau/3));
+     tag('β'+(k+1)+'  '+'OLT'[s.beta(k)],p[0],p[1],'white','#573381ee');
    }
-   tag('F₁側から見た回転方向',w/2,21,'#925415','#fff9ef');
+   tag('F₁側から見た回転方向',w/2,19,'#924c11','#fff9ef');
  }else{
-   const pad=small?37:57;
-   call([-.89,3.31,0],'F₁ 頭部',pad,h*.19,'#564285');
-   call(vec(a0,.21,1.225),'中心軸 γ',pad,h*.43,'#995117');
-   call([-.8,-.2,.65],small?'cリング':'F₀  cリング',pad,h*.74,'#995117');
-   call([2.11,2.53,-.41],'固定子',w-pad,h*.22,'#365f56');
-   call([2.05,0,.44],small?'a（固定）':'aサブユニット',w-pad,h*.74,'#355b50');
-   const front=sites.slice().sort((a,b)=>project(b.loc(1,2.6))[2]-project(a.loc(1,2.6))[2])[0];
-   if(project(front.loc(1,2.6))[2]>.3){
-     const t=project(front.loc(1.34,3.23));
-     if(t[1]>30&&t[1]<h-33)tag('β'+(front.k+1)+'   '+'OLT'[front.state],t[0],t[1],'#fff','#61428ee8');
-   }
+   const pad=small?36:57, xFixed=side>0?w-pad:pad, xLoose=w-xFixed;
+   const p=s.n===8?23:30;
+   call(rotate([side>0?-32:32,134,22],-yaw),'F₁ 頭部',xLoose,h*.18,'#5c3a86');
+   call([0,62,0],'中心軸 γ',xLoose,h*.51,'#8d460f');
+   call(rotate([side>0?-p*.64:p*.64,-6,.72*p],-yaw),small?'cリング':'F₀  cリング',xLoose,h*.78,'#94450d');
+   call([65,94,chl?0:13],'固定子',xFixed,h*.31,'#28584b');
+   call([chl?47:43,0,12],small?'a（固定）':'aサブユニット',xFixed,h*.76,'#255549');
+   let i=0;
+   for(let j=1;j<3;j++)if(cos(yaw+j*tau/3-.5)>cos(yaw+i*tau/3-.5))i=j;
+   const b=project(rotate([18,136,39],i*tau/3));
+   if(b[0]>27&&b[0]<w-27&&b[1]>35&&b[1]<h-35)tag('β'+(i+1)+'   '+'OLT'[s.beta(i)],b[0],b[1],'white','#56357eed');
  }
 };
 })();

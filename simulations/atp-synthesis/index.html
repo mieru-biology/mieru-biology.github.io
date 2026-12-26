@@ -23,13 +23,15 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/atp-synthesis/">
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="engine.js?v=2"></script>
-<script defer src="chain.js?v=2"></script>
-<script defer src="motor.js?v=2"></script>
-<script defer src="channel.js?v=2"></script>
-<script defer src="chem.js?v=2"></script>
-<script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="engine.js?v=3"></script>
+<script defer src="chain.js?v=3"></script>
+<script defer src="backbones.js?v=3"></script>
+<script defer src="surface.js?v=3"></script>
+<script defer src="motor.js?v=3"></script>
+<script defer src="channel.js?v=3"></script>
+<script defer src="chem.js?v=3"></script>
+<script defer src="app.js?v=3"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a href="../cell-3d/#animal">3D細胞</a><a href="../../#library">教材一覧</a></nav></header>
@@ -77,7 +79,7 @@
     <canvas id="chem" role="img" aria-label="β1でADPと無機リン酸が結合してATPと水ができ、ATPが放出される。新しい酸素とリンの結合を緑で示す。"></canvas>
     <p class="formula">ADP ＋ 無機リン酸（Pi） → ATP ＋ H₂O</p>
     <p>β1に注目して、緑色の結合を探そう。ADPの末端の酸素（O）と、無機リン酸のリン（P）の間に新しい結合ができます。</p>
-    <p class="hint">リン酸部分の結合を示す模式図です。水素・電荷・Mg²⁺を省略し、二重結合は代表的な位置に示しています。</p>
+    <p class="hint">環の頂点で元素記号がないところは炭素です。水素の一部、電荷、Mg²⁺、立体配置を省き、二重結合は代表的な位置に示しています。</p>
   </div>
   <div class="binding" id="binding" hidden>
     <div class="panelhead"><h3>3つのβの形と働き</h3><span id="angle"></span></div>
@@ -119,6 +121,8 @@
     <p>光合成では、光化学系Ⅱで水から電子が取り出され、酸素とH⁺が生じます。電子はプラストキノン（PQ）、シトクロムb₆f複合体、プラストシアニン（PC）、光化学系Ⅰなどを経て、NADP⁺に渡り、NADPHができます。図では直線的な電子伝達に絞り、一部の運搬体と酵素を省きました。</p>
   </details>
   <details><summary>模型の前提と参考資料</summary>
+    <p>3D模型の輪郭は、ウシ（<a href="https://www.rcsb.org/structure/5ARA">PDB 5ARA</a>）とホウレンソウ（<a href="https://www.rcsb.org/structure/6FKF">PDB 6FKF</a>）のタンパク質の主鎖の位置をもとに、表面をなめらかにして描きました。代表的なαとβを交互に3組、cサブユニットをそれぞれ8個、14個並べています。動きが見えるように、cリングや分子の大きさ、結合部位の開閉を強調しています。</p>
+    <p>膜脂質は、水になじむ頭部と水になじみにくい2本の尾部で表しています。電子伝達系の複合体は形の特徴を残した模式図です。複合体Ⅲとb₆fの赤い矢印は、キノンの働きも含めたH⁺の正味の移動を示します。</p>
     <p>電子伝達系の図では、膜の下側から上側へ戻るH⁺の移動を模式化しました。実際の駆動力には、濃度差と膜電位差の両方が関わります。ここでは濃度差だけで表し、ATPができる側をpH 8.0に固定しています。スライダーは電子伝達系が働いているときに維持する濃度差を設定します。酸素や光を止めると、H⁺の戻りや膜からの漏れによって濃度差がなくなると仮定しています。再開すると設定値まで回復します。設定値が0のときは、濃度差の維持を止め、電子の流れも停止させています。</p>
     <p>粒子数、反応速度、結合の角度・変形、時間は学習用のモデル値です。「H⁺の経路」では、膜の両側に開いた2つの半チャネルを平面上に展開しました。F₀のaサブユニットにある半チャネルの間隔は、cサブユニット1個分として描いています。F₁の触媒部位の変化をO（開く）、L（ゆるく結合）、T（強く結合）の3状態に分け、角度は120°ごとに単純化しました。ADP・Piの供給を切ると回転と合成を止めます。逆回転、暗所での酵素の調節、物質輸送のコストは含みません。</p>
     <ul>
