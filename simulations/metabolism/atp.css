@@ -1,0 +1,186 @@
+#atp {
+  scroll-margin-top:12px;
+  --purple:#65428e;
+  --break:#1c6296;
+  --make:#126a53;
+}
+.atp-header,.atp-actions,.atp-key,.atp-key span { display:flex;align-items:center }
+.atp-header { gap:12px;justify-content:space-between }
+.atp-actions { gap:8px }
+#atp-play { min-width:125px;background:var(--green);color:white;border-color:var(--green) }
+#atp-reset { width:44px;padding:0 }
+#atp-reset svg { width:21px;height:21px }
+#atp-model {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 12% minmax(0,1.48fr) 12% minmax(0,1fr);
+  align-items:stretch;
+  margin:22px 0;
+  line-height:1.5;
+}
+.atp-panel {
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  align-items:center;
+  justify-items:center;
+  padding:16px 5px;
+  border:2px solid transparent;
+  border-radius:14px;
+  gap:7px;
+  text-align:center;
+  color:var(--accent);
+}
+#atp-source { background:#ebf5fc;--accent:var(--break) }
+#atp-target { background:#e7f6ef;--accent:var(--make) }
+#atp-carrier { background:#f6f2fc;--accent:var(--purple) }
+.atp-panel.is-active { border-color:var(--accent) }
+.atp-panel b { font-size:clamp(20px,2vw,25px);letter-spacing:.015em }
+.atp-panel span { font-size:clamp(13px,1.26vw,15px);font-weight:600 }
+.atp-outer svg { width:83%;max-width:160px;overflow:visible }
+#atp-molecule { width:97%;overflow:visible }
+.atp-transfer {
+  position:relative;
+  color:#90500a;
+  align-self:center;
+  font-size:clamp(12px,1.25vw,15px);
+  font-weight:700;
+  height:38px;
+  text-align:center;
+  --strength:0;
+}
+.atp-transfer span { position:absolute;bottom:108%;left:0;right:0 }
+.atp-transfer i {
+  position:absolute;
+  inset:0 9%;
+  background:linear-gradient(to right,#f8d587,#ffb619);
+  clip-path:polygon(0 35%,70% 35%,70% 0,100% 50%,70% 100%,70% 65%,0 65%);
+  opacity:calc(.67 + .33 * var(--strength));
+}
+.atp-transfer svg {
+  position:absolute;
+  height:36px;
+  width:32px;
+  opacity:var(--strength);
+  left:var(--pass,50%);
+  top:50%;
+  transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 4px white) drop-shadow(0 0 5px #ffce30);
+}
+.atp-steps { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px }
+.atp-steps button {
+  --accent:var(--purple);
+  --tint:#f6f2fc;
+  border-radius:9px;
+  color:var(--accent);
+  font-weight:650;
+  padding:8px 3px;
+  position:relative;
+  overflow:hidden;
+}
+.atp-steps button:first-child { --accent:var(--break);--tint:#ebf5fc }
+.atp-steps button:last-child { --accent:var(--make);--tint:#e7f6ef }
+.atp-steps span {
+  display:grid;place-items:center;
+  font:700 13px/1 system-ui,sans-serif;
+  width:22px;height:22px;
+  border-radius:50%;
+  background:var(--tint);
+}
+.atp-steps button[aria-current="step"] { border-color:var(--accent);background:var(--tint) }
+.atp-steps button[aria-current="step"] span { background:var(--accent);color:white }
+.atp-steps button::after {
+  content:"";
+  position:absolute;bottom:0;left:0;
+  background:var(--accent);
+  width:var(--done,0%);
+  height:3px;
+}
+#atp-caption {
+  margin:15px 0;
+  min-height:3.6em;
+  font-size:clamp(16px,1.6vw,18px);
+  line-height:1.8;
+  font-weight:550;
+  text-wrap:pretty;
+  display:flex;
+  align-items:center;
+}
+.atp-key {
+  flex-wrap:wrap;
+  gap:8px 22px;
+  font-size:14px;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+  padding-top:14px;
+}
+.atp-key span { gap:6px }
+.atp-key svg { width:19px;height:22px }
+.atp-key b {
+  display:grid;place-items:center;
+  color:#792543;background:#ffc1cf;border:1px solid #b54a71;
+  width:21px;height:21px;
+  border-radius:50%;font:700 13px/1 system-ui,sans-serif;
+}
+.atp-key a { margin-left:auto;font-weight:650 }
+@media(hover:hover) {
+  #atp-play:hover { background:#0b513e }
+  .atp-steps button:hover { border-color:var(--accent) }
+}
+@media(max-width:900px) {
+  #atp-model { grid-template-columns:minmax(0,1fr) 12.5% minmax(0,1.55fr) 12.5% minmax(0,1fr) }
+  .atp-panel span { font-size:13px }
+  #atp-play { min-width:114px;padding-inline:10px }
+  #atp .lead { font-size:14px }
+}
+@media(max-width:750px) {
+  #atp { padding:16px 14px }
+  .atp-header { display:grid;grid-template-columns:1fr auto;gap:6px 5px }
+  .atp-header>div:first-child { display:contents }
+  #atp-title { font-size:clamp(16px,4.4vw,22px);letter-spacing:0 }
+  .atp-actions { grid-column:2;grid-row:1;gap:5px }
+  #atp .lead { grid-column:1/-1;margin:0;line-height:1.55 }
+  #atp-play,#atp-reset { min-height:40px;padding:6px;gap:4px;font-size:13px }
+  #atp-play { min-width:88px }
+  #atp-reset { width:39px }
+  #atp-model { display:flex;flex-direction:column;margin:13px 0 15px }
+  .atp-panel { padding:7px 8px;border-radius:10px;gap:2px 10px }
+  .atp-outer { grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto }
+  .atp-outer svg { grid-column:2;grid-row:1/3;width:100%;max-width:105px }
+  .atp-panel b { font-size:19px }
+  .atp-panel span { font-size:13px }
+  #atp-carrier { grid-template-rows:auto 64px auto }
+  #atp-molecule { width:100%;max-width:255px }
+  .atp-transfer { height:43px;width:100%;display:grid;place-items:center }
+  .atp-transfer i {
+    inset:4px auto;
+    left:calc(50% - 13px);width:26px;
+    clip-path:polygon(32% 0,68% 0,68% 59%,100% 59%,50% 100%,0 59%,32% 59%);
+    background:linear-gradient(#f8d587,#ffb619);
+  }
+  .atp-transfer span { left:calc(50% + 22px);bottom:auto;right:auto;font-size:12px }
+  .atp-transfer svg { width:22px;height:25px;left:50%;top:var(--pass,50%) }
+  .atp-steps { gap:5px }
+  .atp-steps button { font-size:clamp(12px,3.35vw,14px);padding:5px 1px 7px;gap:4px;flex-direction:column }
+  .atp-steps span { width:19px;height:19px;font-size:12px }
+  #atp-caption { font-size:15px;line-height:1.65;margin:12px 0;min-height:4.95em }
+  .atp-key { gap:9px 14px;font-size:13px;padding-top:10px }
+  .atp-key a { margin-left:0 }
+}
+@media(max-width:525px) {
+  nav { gap:12px }
+  nav .atp-jump { font-size:13px }
+  .atp-key a { flex-basis:100% }
+}
+@media(max-width:374px) {
+  nav { gap:7px }
+  nav .brand { font-size:16px;gap:3px }
+  .brand img { width:33px }
+  #atp { padding-inline:10px }
+  #atp-play { min-width:75px;padding-inline:3px }
+  #atp-play svg { width:12px }
+  #atp-reset { width:33px }
+  .atp-steps button { font-size:11.5px }
+  .atp-panel span { font-size:12px }
+}
+@media print {
+  .atp-actions,.atp-steps,.atp-key a { display:none }
+}

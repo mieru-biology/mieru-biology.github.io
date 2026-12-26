@@ -24,11 +24,14 @@
 <link rel="stylesheet" href="style.css?v=definitions">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="reaction.js"></script>
+<link rel="stylesheet" href="atp.css">
+<script defer src="atp.js"></script>
 </head>
 <body>
 <header>
   <nav aria-label="メインメニュー">
     <a class="brand" href="../../"><img src="../../illustrations/17-home.svg" width="45" height="38" alt="">見える生物学</a>
+    <a class="atp-jump" href="#atp">ATPで見る ↓</a>
     <a class="topic" href="../../topics/metabolism/">代謝・呼吸・光合成</a>
     <a href="../../#library">教材一覧</a>
   </nav>
@@ -139,6 +142,82 @@
     <p class="definition"><strong>異化</strong>とは、複雑な物質をより単純な物質に<strong>分解し</strong>、全体としてエネルギーを放出する化学反応です。</p>
   </section>
   <p class="note">黄色の矢印は、反応全体でのエネルギーの出入りを示します。分子の形や数は模式的に表しています。</p>
+  <section id="atp" class="lesson" aria-labelledby="atp-title">
+    <div class="atp-header">
+      <div>
+        <h2 id="atp-title">ATPで見る同化と異化</h2>
+        <p class="lead">異化で放出されたエネルギーは、どうやって同化に使われる？</p>
+      </div>
+      <div class="atp-actions" hidden>
+        <button type="button" id="atp-play" aria-controls="atp-model atp-caption">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>再生</span>
+        </button>
+        <button type="button" id="atp-reset" aria-label="ATPの図を最初に戻す" title="最初に戻す">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#replay"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="atp-model" role="img" aria-label="異化で放出されたエネルギーの一部を使い、ADPとリン酸からATPを合成する。ATPの加水分解で放出されたエネルギーを同化に使う。">
+      <div id="atp-source" class="atp-panel atp-outer">
+        <b>異化</b>
+        <svg viewBox="0 0 260 156" aria-hidden="true"><use href="#joined"/></svg>
+        <span>複雑な物質を分解</span>
+      </div>
+      <div class="atp-transfer" id="atp-in">
+        <span>エネルギー</span><i></i>
+        <svg viewBox="0 0 25 28" aria-hidden="true"><use href="#bolt"/></svg>
+      </div>
+      <div id="atp-carrier" class="atp-panel">
+        <b id="atp-name">ADP ＋ リン酸</b>
+        <svg id="atp-molecule" viewBox="0 0 352 95" aria-hidden="true">
+          <defs>
+            <radialGradient id="phosphate-fill" cx=".34" cy=".22" r=".8">
+              <stop stop-color="#ffe8eb"/><stop offset=".55" stop-color="#ffb5c5"/><stop offset="1" stop-color="#ed87a1"/>
+            </radialGradient>
+            <linearGradient id="adenosine-fill" x2="0" y2="1">
+              <stop stop-color="#f1eaff"/><stop offset="1" stop-color="#d5c1fa"/>
+            </linearGradient>
+            <g id="phosphate">
+              <circle r="23.5" fill="url(#phosphate-fill)" stroke="#b54a71" stroke-width="1.8"/>
+              <text y="8" fill="#792543" font-size="24" font-weight="750">P</text>
+            </g>
+          </defs>
+          <g id="atp-core" transform="translate(0 48)" text-anchor="middle">
+            <path d="M115 0H218" stroke="#6e607c" stroke-width="7"/>
+            <path id="atp-bond" d="M218 0H279" stroke="#6e607c" stroke-width="7" opacity="0"/>
+            <rect x="5" y="-26" width="119" height="52" rx="15" fill="url(#adenosine-fill)" stroke="#9672c8" stroke-width="2"/>
+            <text x="64.5" y="7" fill="#4a2e78" font-size="19" font-weight="700">アデノシン</text>
+            <use href="#phosphate" x="157"/>
+            <use href="#phosphate" x="218"/>
+            <path id="atp-plus" d="M261 0h22m-11-11v22" stroke="#645675" stroke-width="3.5" stroke-linecap="round"/>
+            <use href="#phosphate" id="atp-free" transform="translate(325 0)"/>
+          </g>
+        </svg>
+        <span id="atp-count">ADPのリン酸は2個</span>
+      </div>
+      <div class="atp-transfer" id="atp-out">
+        <span>エネルギー</span><i></i>
+        <svg viewBox="0 0 25 28" aria-hidden="true"><use href="#bolt"/></svg>
+      </div>
+      <div id="atp-target" class="atp-panel atp-outer">
+        <b>同化</b>
+        <svg viewBox="0 0 260 156" aria-hidden="true"><use href="#separate"/></svg>
+        <span>複雑な物質を合成</span>
+      </div>
+    </div>
+    <div class="atp-steps" role="group" aria-label="場面を選んで再生" hidden>
+      <button type="button"><span>1</span>異化</button>
+      <button type="button"><span>2</span>ATPの合成</button>
+      <button type="button"><span>3</span>ATPの分解</button>
+      <button type="button"><span>4</span>同化</button>
+    </div>
+    <p id="atp-caption" role="status" aria-atomic="true">異化で放出されたエネルギーの一部を使ってATPができます。ATPの分解で放出されたエネルギーが同化に使われます。</p>
+    <div class="atp-key">
+      <span><b>P</b>リン酸</span>
+      <span><svg viewBox="0 0 25 28" aria-hidden="true"><use href="#bolt"/></svg>エネルギーの受け渡し</span>
+      <a href="../atp-synthesis/">ATP合成のしくみを3Dで見る →</a>
+    </div>
+  </section>
   <section class="lesson memory" aria-labelledby="memory-title">
     <h2 id="memory-title">「同」と「異」の覚え方</h2>
     <p class="lead">筋肉のタンパク質を例に考えよう。</p>
