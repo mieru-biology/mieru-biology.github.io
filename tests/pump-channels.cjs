@@ -11,7 +11,7 @@ const PumpCycle=vm.runInNewContext(
   ['model.js','pump-cycle.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8'))
     .join('\n;\n')+'\n;PumpCycle',{Math:math}
 );
-const sim=new PumpCycle(760,406);
+const sim=new PumpCycle(760,438);
 const baseline={naOut:18,naIn:9,kOut:6,kIn:18};
 const depleted={naOut:24,naIn:0,kOut:0,kIn:24};
 const all={pump:true,na:true,k:true};
@@ -31,6 +31,10 @@ function balance(){
     assert.ok(Number.isFinite(p.x)&&Number.isFinite(p.y));
     assert.ok(p.side===-1||p.side===1);
     actual[p.id+(p.side===-1?'Out':'In')]++;
+    if(p.trip){
+      assert.ok(enabled[p.id]&&!p.bound);
+      assert.equal(sim.channels[p.id].trip.p,p);
+    }
   }
   assert.deepEqual(actual,expected);
   assert.deepEqual({...sim.counts},expected);
@@ -39,6 +43,7 @@ function reset(initial,supply,active){
   start={...initial};enabled={...active};
   sim.reset({...start},supply,{...enabled});
   assert.deepEqual({...sim.active},enabled);
+  assert.ok(sim.particles.every(p=>!p.bound));
   assert.deepEqual(counters(),{pump:[0,0,0,0],na:[0,0],k:[0,0]});
   balance();
 }
@@ -48,29 +53,35 @@ function toggle(route,on){
   enabled[route]=on;
   assert.deepEqual({...sim.active},enabled);
   assert.deepEqual(counters(),before);
+  if(route!=='pump'&&!on)assert.ok(!sim.channels[route].trip);
   balance();
 }
-function run(seconds,until=()=>false){
+function run(seconds,until=null){
   const before=counters();
-  for(let t=0;t<seconds*60&&!until();t++){
+  for(let t=0;t<seconds*60;t++){
+    if(until&&until())return;
     sim.step(1/60);
     balance();
     const now=counters();
     for(const route of Object.keys(enabled)){
-      if(!enabled[route])assert.deepEqual(now[route],before[route],route+' moved while off');
+      if(!enabled[route])assert.deepEqual(now[route],before[route],route+' moved while disabled or absent');
     }
   }
+  if(until)assert.ok(until(),'No event: '+until+' in phase '+sim.phase+' ('+sim.blocked+')');
 }
 
-// Isolate each channel and switch it off while an ion is in transit.
+// Removing a protein during passage returns the ion to its original side.
 reset(depleted,true,{pump:false,na:false,k:false});
 run(2);
 for(const id of ['na','k']){
   toggle(id,true);
-  run(8,()=>sim.channels[id].trip);
-  assert.ok(sim.channels[id].trip);
+  run(60,()=>sim.channels[id].trip);
+  const p=sim.channels[id].trip.p,side=p.side;
   toggle(id,false);run(4);
-  toggle(id,true);run(10);
+  assert.equal(p.side,side);
+  assert.ok(!p.trip);
+  toggle(id,true);
+  run(60,()=>sim.channels[id].up+sim.channels[id].down>0);
   const {down,up}=sim.channels[id];
   assert.ok(id==='na'?down>up:up>down);
   toggle(id,false);
@@ -80,28 +91,29 @@ for(const id of ['na','k']){
 reset(depleted,true,{pump:true,na:false,k:false});
 run(3);
 assert.equal(sim.blocked,'na');
-toggle('na',true);run(40,()=>sim.blocked==='k');
+toggle('na',true);run(240,()=>sim.blocked==='k');
 assert.equal(sim.blocked,'k');
 assert.equal(sim.naMoved,3);
-toggle('k',true);run(35,()=>sim.cycles>0);
+toggle('k',true);run(240,()=>sim.cycles>0);
 assert.ok(sim.cycles>0 && sim.kMoved>=2);
 
 // Even without ATP both passive pathways conduct.
 reset(baseline,false,all);
-run(18);
+run(120,()=>['na','k'].every(id=>sim.channels[id].up+sim.channels[id].down>0));
 assert.deepEqual(counters().pump,[0,0,0,0]);
 for(const id of ['na','k'])assert.ok(sim.channels[id].up+sim.channels[id].down>0);
 
 // Pausing a phosphorylated pump must not cancel that cycle or freeze diffusion.
 reset(baseline,true,all);
-run(15,()=>sim.atp===1);
+run(180,()=>sim.atp===1);
 assert.equal(sim.atp,1);
 toggle('pump',false);
 const prior=counters();
-sim.setSize(492,440);run(12);
+sim.setSize(520,480);balance();
+run(120,()=>['na','k'].every(id=>sim.channels[id].up+sim.channels[id].down>prior[id][0]+prior[id][1]));
 for(const id of ['na','k'])assert.notDeepEqual(counters()[id],prior[id]);
-toggle('na',false);sim.setSize(850,406);toggle('pump',true);
-run(22,()=>sim.cycles===1);
+toggle('na',false);sim.setSize(850,438);toggle('pump',true);
+run(180,()=>sim.cycles===1);
 assert.deepEqual(counters().pump,[1,3,2,1]);
 toggle('k',false);toggle('na',true);run(5);
-console.log('PASS: coupled pump and channels, independent switches, starvation recovery, ATP and particle balance');
+console.log('PASS: channel removal and reinsertion, independent transport, starvation recovery, ATP and ion balance');

@@ -8,10 +8,10 @@
   let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   let context,previous=0,updated=0,stillPhase=0;
   const steps=[
-    ['Na⁺の結合','細胞内のNa⁺が3個結合する','細胞内側に開いたポンプに、細胞内のNa⁺が3個結合します。この状態では、Na⁺が結合しやすくなっています。'],
+    ['Na⁺の結合','細胞内のNa⁺が3個結合する','熱運動で細胞内側の入口に来たNa⁺が、1個ずつ結合します。Na⁺が3個そろい、ATPも結合すると、次の反応に進みます。'],
     ['リン酸化','ATPを1分子使い、ポンプが閉じる','ATPの末端のリン酸基（P）がポンプに移り、ADPが離れます。細胞内側が閉じて、Na⁺がポンプの中に閉じ込められます。'],
     ['Na⁺の放出','Na⁺を3個、細胞外へ放出する','ポンプの形が変わり、細胞外側が開きます。Na⁺との親和性が下がり、3個のNa⁺が細胞外へ離れます。'],
-    ['K⁺の結合','細胞外のK⁺が2個結合する','細胞外側に開いたポンプはK⁺が結合しやすい状態です。細胞外のK⁺が2個結合します。'],
+    ['K⁺の結合','細胞外のK⁺が2個結合する','細胞外側に開くとK⁺が結合しやすくなります。熱運動で入口に来たK⁺が1個ずつ結合し、2個そろうと次の反応に進みます。'],
     ['脱リン酸化','ポンプが閉じ、リン酸が離れる','細胞外側が閉じ、K⁺が閉じ込められます。ポンプに結合していたリン酸基が無機リン酸（Pi）として離れます。'],
     ['K⁺の放出','K⁺を2個、細胞内へ放出する','ポンプは再び細胞内側に開きます。K⁺との親和性が下がって2個のK⁺が離れ、次のNa⁺が結合できる状態に戻ります。']
   ];
@@ -62,40 +62,43 @@
     c.save();c.textAlign='center';c.textBaseline='middle';c.font='bold 14px system-ui,sans-serif';
     c.fillStyle='#5d360a';c.fillText(free?'Pi':'P',x,y);c.restore();
   }
-  function energy(c,i,u,hasATP,small=false){
-    const x=small?-39:-42,scale=small?.79:.93,y=small?97:106;
-    if(i===0&&hasATP)moleculeKey(c,true,x,y,scale,true);
-    if(i===1&&u<.36&&hasATP){
-      const t=ease(u/.36);
-      moleculeKey(c,true,x+(-51-x)*t,y+(88-y)*t,scale,true);
-    }
-    if(i===1&&u>=.36){
-      const t=ease((u-.36)/.6);
-      moleculeKey(c,false,-51+(x+51)*t,88+(y-88)*t,scale,true);
-    }
-    if(i===1&&u>=.36){
-      const t=ease((u-.36)/.18);
-      phosphate(c,-51-6*t,88-25*t);
-    }else if(i===2||i===3||(i===4&&u<.57)){
-      phosphate(c,-57,63);
+  // The enlarged stage diagrams show single reaction snapshots. In the
+  // experiment each drawn molecule corresponds to a diffusing particle.
+  function stillEnergy(c,i){
+    if(i===0||i===1)moleculeKey(c,i===0,-39,97,.79,true);
+    if(i>=1&&i<=3)phosphate(c,-57,63);
+    if(i===4)phosphate(c,-99,107,true);
+  }
+  function drawNucleotideParticle(c,a,atp){
+    c.save();
+    c.globalAlpha=a.alpha;
+    c.translate(a.x,a.y);
+    c.rotate(a.angle);
+    moleculeKey(c,atp,36,0,.71,true);
+    c.restore();
+  }
+  function drawEnergy(c){
+    const i=pump.phase,u=pump.u;
+    for(const a of pump.atps)drawNucleotideParticle(c,a,true);
+    for(const a of pump.products)drawNucleotideParticle(c,a,false);
+    if(pump.dock)drawNucleotideParticle(c,pump.dock,true);
+    if(pump.phosphorylated){
+      const t=i===1?ease((u-.36)/.19):1;
+      phosphate(c,-58+t,87-24*t);
     }else if(i===4&&u>=.57){
       const t=ease((u-.57)/.43);
       phosphate(c,-57-42*t,63+44*t,true);
     }
   }
   function drawRoutes(c,w,t){
-    // Leave the two aqueous pores clear of lipids.
+    // Clip only where a channel is present. The lipid rows otherwise continue.
     c.save();c.beginPath();c.rect(-w/2,-90,w,180);
-    for(const id of ['na','k'])c.rect(pump.channelX(id)-40,-80,80,160);
+    for(const id of ['na','k'])if(pump.active[id])c.rect(pump.channelX(id)-40,-80,80,160);
     c.clip('evenodd');membrane(c,w,'pump',t,0);c.restore();
-    for(const ch of Object.values(pump.channels)){
-      const {id,gate}=ch;
+    for(const id of ['na','k']){
+      if(!pump.active[id])continue;
       c.save();c.translate(pump.channelX(id),0);
-      drawProtein(c,id,gate,t);
-      if(!pump.active[id]){
-        strand(c,[[-12,35],[12,35]],'#fffcfa',7);
-        strand(c,[[-12,35],[12,35]],'#504662',4);
-      }
+      drawProtein(c,id,1,t);
       c.restore();
     }
     c.save();
@@ -128,6 +131,7 @@
     const c=context,{w,h,phase:i,u}=pump;
     c.clearRect(-w/2,-h/2,w,h);
     drawRoutes(c,w,pump.time);
+    drawEnergy(c);
     for(const p of pump.particles){
       if(p.bound||p.trip)continue;
       if(p.flash){
@@ -139,16 +143,16 @@
     for(const ch of Object.values(pump.channels))if(ch.trip)drawPassage(c,ch.trip);
     for(const p of pump.cargo){
       if(!p.bound)continue;
-      disk(c,p.x,p.y,10.5,'#ffffffcd');
+      if(pump.binding&&p.entry<1){
+        disk(c,p.x,p.y,13,'#ffffffd9',p.id==='na'?'#288454':'#d54d37',1.1);
+      }else disk(c,p.x,p.y,10.5,'#ffffffcd');
       drawParticle(c,p.id,p.x,p.y,0);
     }
     if(!pump.blocked){
-      if(i===0&&u<.9)arrow(c,24,98,0,-34,'#138250');
       if(i===2&&u>.23)arrow(c,24,-60,0,-36,'#138250');
-      if(i===3&&u<.9)arrow(c,-23,-98,0,35,'#bb3c2c');
       if(i===5&&u>.23)arrow(c,-23,60,0,36,'#bb3c2c');
     }
-    energy(c,i,u,pump.supply);
+
   }
   function fitPump(){
     if(panel.hidden)return;
@@ -173,7 +177,11 @@
       const active=pump.active[id];
       if(button.getAttribute('aria-checked')!==String(active)){
         button.setAttribute('aria-checked',String(active));
-        button.querySelector('b').textContent=active?'ON':'OFF';
+        if(id==='pump')button.querySelector('b').textContent=active?'ON':'OFF';
+        else{
+          text(id+'Presence',active?'あり':'なし');
+          canvas.setAttribute('aria-label','上が細胞外、下が細胞内。中央はNa⁺を3個外へ、K⁺を2個内へ運ぶポンプ。左にNa⁺チャネル'+(pump.active.na?'あり':'なし')+'。右にK⁺チャネル'+(pump.active.k?'あり':'なし')+'。');
+        }
       }
       if(id!=='pump'){
         text(id+'Down',pump.channels[id].down);text(id+'Up',pump.channels[id].up);
@@ -182,20 +190,24 @@
     text('pumpTimer',pump.time.toFixed(1)+' 秒');
     const i=pump.phase,blocked=pump.blocked;
     text('pumpNumber',(i+1)+' / 6');
-    text('pumpStatus',messages[blocked]||(i===5&&pump.u===1?'K⁺を放出して1サイクル完了':steps[i][1]));
+    let status=steps[i][1];
+    if(i===0)status='細胞内のNa⁺が結合　'+pump.boundCount+' / 3 個';
+    if(i===3)status='細胞外のK⁺が結合　'+pump.boundCount+' / 2 個';
+    if(i===1&&pump.u===0)status='ATPが結合するのを待っています';
+    if(i===5&&pump.u===1)status='K⁺を放出して1サイクル完了';
+    text('pumpStatus',messages[blocked]||status);
     $('pumpStatus').classList.toggle('waiting',!!blocked);
-    const channelsOpen=pump.active.na||pump.active.k;
-    $('pumpNext').disabled=!!blocked&&!channelsOpen;
-    text('pumpNext',blocked&&channelsOpen?'1秒進む':'1段階進む');
+    const hasChannel=pump.active.na||pump.active.k;
+    text('pumpNext',blocked?'1秒進む':'1段階進む');
     if($('supply').getAttribute('aria-checked')!==String(pump.supply)){
       $('supply').setAttribute('aria-checked',String(pump.supply));
       $('supply').firstElementChild.textContent=pump.supply?'あり':'なし';
     }
-    let hint='ATP 1分子で、Na⁺を3個外へ、K⁺を2個内へ運びます。';
+    let hint='ATPは細胞内を拡散し、ポンプの細胞内側に結合します。';
     if(!pump.supply)hint=pump.atp>pump.cycles?'すでにATPを使ったので、今のサイクルは続きます。':'ATPがないと、Na⁺が結合してもポンプはリン酸化されません。';
-    if(blocked==='pump')hint=channelsOpen?'ポンプはOFFです。チャネルを通るイオンの動きを観察しましょう。':'3つの経路がすべてOFFです。イオンは膜の両側で動き続けます。';
-    if(blocked==='na')hint=counts.naOut+counts.naIn<3?'Na⁺が全部で3個未満です。初期濃度を上げてみよう。':'Na⁺チャネルから細胞内にNa⁺が入ると、ポンプは再び結合できます。';
-    if(blocked==='k')hint=counts.kOut+counts.kIn<2?'K⁺が全部で2個未満です。初期濃度を上げてみよう。':'K⁺チャネルから細胞外にK⁺が出ると、ポンプは再び結合できます。';
+    if(blocked==='pump')hint=hasChannel?'ポンプはOFFです。チャネルを通るイオンの動きを観察しましょう。':'ポンプはOFFで、チャネルもありません。イオンは膜の両側で動き続けます。';
+    if(blocked==='na')hint=counts.naOut+counts.naIn<3?'Na⁺が全部で3個未満です。初期濃度を上げてみよう。':pump.active.na?'Na⁺チャネルを通って細胞内に入ったNa⁺は、ポンプに結合できます。':'Na⁺チャネルを「あり」にして、細胞内のNa⁺濃度を観察しましょう。';
+    if(blocked==='k')hint=counts.kOut+counts.kIn<2?'K⁺が全部で2個未満です。初期濃度を上げてみよう。':pump.active.k?'K⁺チャネルを通って細胞外に出たK⁺は、ポンプに結合できます。':'K⁺チャネルを「あり」にして、細胞外のK⁺濃度を観察しましょう。';
     text('atpNote',hint);
     tracks.forEach((el,j)=>{el.className=j===i?'on':j<i?'past':''});
     for(const [j,button] of [...$('story').children].entries()){
@@ -248,7 +260,7 @@
       for(const x of [-17,17])drawParticle(c,'k',x,100,0);
       arrow(c,0,38,0,38,'#bd3b2e');
     }
-    energy(c,i,1,true,true);
+    stillEnergy(c,i);
     if(large){
       c.save();c.fillStyle='#235d79';c.font='bold 13px system-ui,sans-serif';c.fillText('細胞外',-165,-116);
       c.fillStyle='#1b614c';c.fillText('細胞内',-165,129);c.restore();
@@ -340,7 +352,6 @@
   for(const [id,button] of Object.entries(switches)){
     button.onclick=()=>{
       pump.setActive(id,!pump.active[id]);
-      if(id!=='pump'&&!playing)pump.channels[id].gate=Number(pump.active[id]);
       update();render();
     };
   }

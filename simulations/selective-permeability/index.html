@@ -19,16 +19,16 @@
 <meta property="og:image:alt" content="リン脂質二重層とアクアポリンを通る水分子の模式図">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える選択的透過性","url":"https://mieru-biology.github.io/simulations/selective-permeability/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}</script>
-<link rel="stylesheet" href="./style.css?v=ions2">
+<link rel="stylesheet" href="./style.css?v=diffusion3">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="./model.js"></script>
 <script defer src="./proteins.js"></script>
-<script defer src="./illustration.js?v=ions2"></script>
-<script defer src="./pump-cycle.js?v=ions2"></script>
-<script defer src="./pump-structure.js?v=ions2"></script>
-<script defer src="./app.js?v=ions2"></script>
-<script defer src="./nucleotide.js?v=ions2"></script>
-<script defer src="./pump.js?v=ions2"></script>
+<script defer src="./illustration.js?v=diffusion3"></script>
+<script defer src="./pump-cycle.js?v=diffusion3"></script>
+<script defer src="./pump-structure.js?v=diffusion3"></script>
+<script defer src="./app.js?v=diffusion3"></script>
+<script defer src="./nucleotide.js?v=diffusion3"></script>
+<script defer src="./pump.js?v=diffusion3"></script>
 </head>
 <body>
 <header><nav aria-label="メインメニュー">
@@ -95,15 +95,15 @@
 <div class="experiment">
   <section class="viewer" aria-label="同じ細胞膜での能動輸送と受動輸送">
     <div class="stage">
-      <canvas id="pumpCanvas" role="img" aria-label="上が細胞外、下が細胞内。左にNa⁺チャネル、中央にNa⁺を3個外へ、K⁺を2個内へ運ぶポンプ、右にK⁺チャネル。"></canvas>
+      <canvas id="pumpCanvas" role="img" aria-label="上が細胞外、下が細胞内。中央はNa⁺を3個外へ、K⁺を2個内へ運ぶポンプ。左にNa⁺チャネルあり。右にK⁺チャネルあり。"></canvas>
       <div class="region out">細胞外 <span><i class="naMark"></i>Na⁺ <b id="currentNaOut"></b></span><span><i class="kMark"></i>K⁺ <b id="currentKOut"></b></span></div>
       <div class="region in">細胞内 <span><i class="naMark"></i>Na⁺ <b id="currentNaIn"></b></span><span><i class="kMark"></i>K⁺ <b id="currentKIn"></b></span></div>
       <span id="pumpTimer"></span>
       <button id="pumpZoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>段階図</button>
     </div>
-    <div class="routeStrip" role="group" aria-label="経路のオン・オフと各方向への累計移動数">
+    <div class="routeStrip" role="group" aria-label="チャネルの有無、ポンプの作動と各方向への累計移動数">
       <div class="pathCard sodium">
-        <button id="routeNa" role="switch" aria-checked="true" aria-label="ナトリウムチャネル"><span>Na⁺チャネル</span><span class="switchState"><i></i><b>ON</b></span></button>
+        <button id="routeNa" role="checkbox" aria-checked="true" aria-label="ナトリウムチャネル" aria-describedby="naPresence"><span>Na⁺チャネル</span><span class="presence"><i aria-hidden="true"></i><b id="naPresence">あり</b></span></button>
         <div class="direction"><span>↓ 内へ <b id="naDown">0</b></span><span>↑ 外へ <b id="naUp">0</b></span></div>
       </div>
       <div class="pathCard exchanger">
@@ -111,7 +111,7 @@
         <div class="direction"><span>Na⁺ ↑ <b id="exported">0</b></span><span>K⁺ ↓ <b id="imported">0</b></span></div>
       </div>
       <div class="pathCard potassium">
-        <button id="routeK" role="switch" aria-checked="true" aria-label="カリウムチャネル"><span>K⁺チャネル</span><span class="switchState"><i></i><b>ON</b></span></button>
+        <button id="routeK" role="checkbox" aria-checked="true" aria-label="カリウムチャネル" aria-describedby="kPresence"><span>K⁺チャネル</span><span class="presence"><i aria-hidden="true"></i><b id="kPresence">あり</b></span></button>
         <div class="direction"><span>↓ 内へ <b id="kDown">0</b></span><span>↑ 外へ <b id="kUp">0</b></span></div>
       </div>
     </div>
@@ -187,12 +187,15 @@
 <li>イオンの移動には濃度差と電位差が関わります。ここでは膜電位を0 mVに固定し、チャネルの選択性を理想化しました。イオンとグルコースが脂質二重層を直接通る確率は極めて低いため、0としています。</li>
 <li>Na⁺を緑の丸、K⁺を赤の三角で示します。イオンと結合部位の形は、種類と個数を見分けるための記号です。実際のポンプではNa⁺とK⁺の結合部位の一部は共通です。</li>
 <li>「ポンプとチャネル」では、左のNa⁺チャネルと右のK⁺チャネルは、それぞれ対応するイオンだけを両方向に通します。膜電位を0 mVに保つため、平均すると高濃度側から低濃度側への移動が多くなります。ATPは使いません。</li>
-<li>各スイッチの下の数はその経路を通った累計個数です。↑は細胞外へ、↓は細胞内へ向かう移動です。細胞内外の濃度には、3つの経路での移動をすべて反映します。</li>
+<li>チャネルを「なし」にすると、その部分はリン脂質二重層だけになります。通過途中のイオンは出発側に戻します。「あり」にすると、その位置にチャネルが加わります。</li>
+<li>各ボタンの下の数はその経路を通った累計個数です。↑は細胞外へ、↓は細胞内へ向かう移動です。細胞内外の濃度には、3つの経路での移動をすべて反映します。</li>
+<li>Na⁺とK⁺は熱運動を続け、対応するチャネルや、適切な側に開いたポンプの入口に来たときに確率的に取り込まれます。同じ初期濃度でも、結合する順番や待ち時間は変わります。</li>
+<li>ATPは細胞内の水溶液中を拡散します。大きく負に帯電しているため、リン脂質二重層を単純拡散ではほとんど通過しません。ATPの供給を「あり」にすると、新しいATPが補われます。図中のATPの個数は濃度を示しません。</li>
 <li>ポンプは通常の向きの能動輸送を示します。ATPの末端から移ったリン酸基をP、離れた無機リン酸をPiで表します。結合できるイオンが不足したときは、チャネルから補われると再び進みます。</li>
-<li>ポンプのOFFでは、結合中のイオンを保持したままその段階で止めます。ATPの供給だけを切ると、すでにリン酸化したポンプは今のサイクルを続けられます。チャネルを閉じたときに通過途中だったイオンは、出発側に戻します。</li>
+<li>ポンプのOFFでは、結合中のイオンを保持したままその段階で止めます。ATPの供給だけを切ると、すでにリン酸化したポンプは今のサイクルを続けられます。</li>
 <li>粒子の大きさ、タンパク質の形、熱運動、通過頻度、時間は観察用の模式表現です。秒数は再生速度1倍での経過時間です。実測の透過係数や分子動力学計算に基づく値ではありません。</li>
 </ul>
-<p>参考資料　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9928/">Cell Membranes</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK26815/">Principles of Membrane Transport</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5743077/">GLUT1の構造変化</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2674102/">Na⁺/K⁺ポンプの輸送サイクル</a> ・ <a href="https://www.ebi.ac.uk/chebi/CHEBI:30616">ATPの構造</a> ・ <a href="https://www.ebi.ac.uk/chebi/CHEBI:456216">ADPの構造</a></p>
+<p>参考資料　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9928/">Cell Membranes</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK26815/">Principles of Membrane Transport</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5743077/">GLUT1の構造変化</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2674102/">Na⁺/K⁺ポンプの輸送サイクル</a> ・ <a href="https://www.ebi.ac.uk/chebi/CHEBI:30616">ATPの構造</a> ・ <a href="https://www.ebi.ac.uk/chebi/CHEBI:456216">ADPの構造</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5877669/">ATPと細胞膜</a></p>
 </details>
 <footer><a href="../../topics/cells/">細胞と生体分子の教材</a><a href="../membrane/3d.html">リン脂質二重層を3Dで見る →</a></footer>
 <noscript>シミュレーションを動かすにはJavaScriptを有効にしてください。</noscript>

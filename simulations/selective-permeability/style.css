@@ -268,7 +268,11 @@ footer a{font-size:12px}
 .pathCard button{width:100%;gap:10px;padding:6px;justify-content:space-evenly}
 .pathCard button[aria-checked=true]{background:var(--bg);color:var(--accent);border-color:var(--edge)}
 .pathCard button[aria-checked=false]{background:#f5f7f6;color:#55645f}
-.switchState,.direction,.cycleStats{display:flex;align-items:center;justify-content:center}
+.presence,.switchState,.direction,.cycleStats{display:flex;align-items:center;justify-content:center}
+.presence{gap:5px;font-size:12px;min-height:19px;white-space:nowrap}
+.presence i{display:grid;place-items:center;width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;background:white}
+[aria-checked=true] .presence i{background:var(--accent);border-color:var(--accent)}
+[aria-checked=true] .presence i:after{content:"";width:5px;height:9px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .switchState{gap:5px;font-size:11px;letter-spacing:.02em}
 .switchState b{min-width:23px}
 .switchState i{width:32px;height:19px;border-radius:12px;background:#788884;display:block;padding:3px}
