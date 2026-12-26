@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://mieru-biology.github.io/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://mieru-biology.github.io/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://mieru-biology.github.io/links.html</loc></url>
   <url><loc>https://mieru-biology.github.io/videos.html</loc></url>
   <url><loc>https://mieru-biology.github.io/simulations/cell-3d/</loc><lastmod>2026-12-21</lastmod></url>
@@ -10,6 +10,7 @@
   <url><loc>https://mieru-biology.github.io/simulations/cell.html</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://mieru-biology.github.io/simulations/dna-atlas/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://mieru-biology.github.io/simulations/immune-cells/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://mieru-biology.github.io/simulations/selective-permeability/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://mieru-biology.github.io/simulations/membrane/2d.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://mieru-biology.github.io/simulations/membrane/3d.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://mieru-biology.github.io/simulations/protist-observe.html</loc><lastmod>2026-12-20</lastmod></url>
@@ -30,7 +31,7 @@
   <url><loc>https://mieru-biology.github.io/simulations/frog/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://mieru-biology.github.io/simulations/animal-behavior/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://mieru-biology.github.io/topics/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://mieru-biology.github.io/topics/cells/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://mieru-biology.github.io/topics/cells/</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://mieru-biology.github.io/topics/metabolism/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://mieru-biology.github.io/topics/genes/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://mieru-biology.github.io/topics/immunity/</loc><lastmod>2026-12-20</lastmod></url>
