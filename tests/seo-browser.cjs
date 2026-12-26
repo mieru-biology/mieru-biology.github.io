@@ -9,8 +9,8 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),3);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),19);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),37);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),20);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),40);
   for(const focus of ['flu','adeno'])assert.equal(await bare.locator('#cards a[href$="#'+focus+'-precise"]').count(),1);
   await bare.getByRole('link',{name:'酵母の出芽と核分裂',exact:true}).click();
   await bare.waitForURL('**/simulations/yeast-budding/');
@@ -22,7 +22,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),cardCount);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['代謝 同化 異化','metabolism'],['選択的透過性 アクアポリン','permeability'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['代謝 同化 異化','metabolism'],['選択的透過性 アクアポリン','permeability'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
@@ -34,8 +34,18 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),0);
   await p.getByRole('button',{name:'すべて',exact:true}).click();
   assert.equal(await p.locator('#cards .item').count(),cardCount);
-  for(const path of ['', 'topics/','topics/cells/','simulations/selective-permeability/','topics/metabolism/','simulations/metabolism/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/endosymbiosis/']){
+  for(const path of ['', 'topics/','topics/cells/','simulations/selective-permeability/','topics/metabolism/','simulations/metabolism/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/']){
    await p.goto(new URL(path,root).href);
+   if(path==='simulations/chemical-evolution/'){
+    assert.equal(await p.locator('#chapters a').count(),5);
+    for(const topic of ['miller','vent','poly','lipid','rna','cell']){
+     await p.locator(topic==='vent'?'#setting a[href="#vent"]':'#tab-'+topic).click();
+     await p.locator('body[data-topic="'+topic+'"] #steps button').last().click();
+     assert.equal(await p.locator('#steps button[aria-current=true]').count(),1);
+     assert.ok(Number(await p.locator('#pos').inputValue())>=2250);
+    }
+    assert.equal(await p.locator('#world').isVisible(),true);
+   }
    if(path==='simulations/metabolism/'){
     assert.equal(await p.locator('.reaction .labels').count(),2);
     await p.locator('#together').click();
