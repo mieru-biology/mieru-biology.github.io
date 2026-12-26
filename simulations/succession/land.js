@@ -141,7 +141,7 @@ function soil(c,S,Y,detail){
  c.restore();
  return depth
 }
-const forest={focus:null,marks:true,pins:[],mode:0,zoom:1,cx:600,cy:225,hits:[],tr:null};
+const forest={falling:1,logs:[],focus:null,marks:true,pins:[],mode:0,zoom:1,cx:600,cy:225,hits:[],tr:null};
 function placeScene(){
  let a=document.querySelector('#scene'),w=a.clientWidth,h=a.clientHeight,dpr=min(2.5,max(1.45,devicePixelRatio));
  if(a.width!==Math.round(w*dpr)||a.height!==Math.round(h*dpr)){a.width=Math.round(w*dpr);a.height=Math.round(h*dpr)}
@@ -162,26 +162,50 @@ function label(c,x,y,t,bg='#133d36e8',fg='#fff'){
  c.fillStyle=bg;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,sz*.48);c.fill();
  c.fillStyle=fg;c.fillText(t,x,y+sz*.04);c.restore()
 }
+function treeWidth(p,h){
+ if(p.kind==='shrub')return h*1.41;
+ // Young broadleaf crowns spread laterally before reaching mature height.
+ return h*(p.kind==='pine'?1.04:1.08+.24*clamp(1-p.h/18));
+}
+function fallAngle(f){
+ const q=clamp((f-.06)/.79);
+ return PI*.5*(q*q*(1.5-.5*q)-.026*Math.sin(PI*clamp((f-.85)/.15)));
+}
+function fallingSprite(c,p,f,h,w){
+ let a=fallAngle(f);
+ c.save();
+ c.rotate(a);
+ // The yielding crown folds against the ground on impact.
+ const k=1-.76*clamp((f-.68)/.24);
+ c.scale(k,1);
+ c.globalAlpha*=1-clamp((f-.81)/.19);
+ c.drawImage(sprite(p.kind,p.id%5,p.h<8?1:2),-w/2,-h*.985,w,h);
+ c.restore()
+}
 function fallenTree(c,o){
- let p=o.dead,r=rng(p.id*917),l=p.h*6,k=1-p.since/19,d=p.h*.49;
- c.save();c.translate(o.x,o.y);c.scale(p.x>.84?-1:p.x<.16?1:(p.id%2?1:-1),1);
- c.globalAlpha=clamp(k*1.7);c.rotate(-.04);c.scale(1,.45+k*.55);
- oval(c,l/2,0,l*.55,5,'#181b12aa');
- for(let i=0;i<8;i++){
- let x=l*(.3+.7*r());curve(c,x,0,x+6,-8,x+12+r()*12,-4-r()*12,1+r(),'#5b4330');
+ let p=o.dead;
+ const dir=p.x>.72?-1:p.x<.28?1:(p.id%2?1:-1);
+ const h=p.h*(13.35+1.87*p.z),l=h*.8,d=4+p.h*.56;
+ const f=p.since===0?forest.falling:1;
+ if(p.since>=p.duration)return;
+ c.save();c.translate(o.x,o.y);c.scale(dir,1);
+ if(f<1)fallingSprite(c,p,f,h,treeWidth(p,h));
+ if(f>.78){
+   c.globalAlpha=clamp((f-.78)/.18);
+   if(p.since<3){
+    // Remnant branches settle by the trunk.
+    c.save();c.translate(0,-d*.25);c.rotate(PI*.5);c.scale(.13,.96);
+    c.globalAlpha*=.48*(1-p.since/3);c.drawImage(sprite(p.kind,p.id%5,p.h<8?1:2),-h*.5,-h*.985,h,h);c.restore()
+   }
+   paintLog(c,l,d,p.since/p.duration,p.id,p.kind,false);
+   forest.logs.push({x:o.x,y:o.y,dir,l,d,p})
  }
- poly(c,[[0,-d],[l,-.3*d-1],[l,0],[0,0]],grad(c,-d,0,'#ae8658','#745337','#342017'));
- for(let j=0;j<17;j++){
- let x=r()*l*.87;curve(c,x,-d*.5,x+8,-d*.6,x+14,-d*.45,.56,r()>.5?'#daa8678c':'#321c15a8')
- }
- oval(c,0,-d*.5,d*.26,d*.5,'#b58e65');oval(c,0,-d*.5,d*.15,d*.35,'#86603e');
- for(let i=0;i<40*(1-k);i++){let x=r()*l;oval(c,x,-d*(.92-.52*x/l),1+r()*6,1+r()*2,r()<.5?'#536d2d':'#6e813a')}
  c.restore()
 }
 function drawLand(S){
  let c=placeScene(),u=forest,tr=u.tr,detail=u.mode===2,light=u.mode===1,Y=detail?198:357,dy=Y-357;
  bg??=sky();c.drawImage(bg,0,dy,1200,385);
- u.hits=[];
+ u.hits=[];u.logs=[];
  let r=rng(47231),cover=clamp((S.grassCover+.55*S.mossCover+S.shrubCover)/100);
  function base(x,z){return Y+profile(x)-357-(1-z)*46}
  // 堆積面
@@ -201,7 +225,7 @@ function drawLand(S){
    if(i%4===0)oval(c,x,y,rr()*13+1,.4+rr()*2,'rgba(255,234,122,'+(.02+.21*light)+')')
  }
  for(let dead of S.fallen){
- let x=dead.x*1200;layers.push({x,y:base(x,dead.z),w:140,z:dead.z,kind:'snag',dead})
+ let x=dead.x*1200;layers.push({x,y:base(x,dead.z),w:dead.h*16,z:dead.z,kind:'snag',dead})
  }
  for(let i=0;i<255;i++){
  let x=r()*1200,z=r(),s=(.35+r()*.8)*(.38+.62*z)*(i%15===0?2.15:1),size=(12+r()*54)*s*(.17+.83*max(0,1-S.soil/12));
@@ -220,7 +244,7 @@ function drawLand(S){
  }
  }
  for(let p of S.plants){
- let x=p.x*1200,y=base(x,p.z),h=p.h*(13.35+1.87*p.z),w=h*(p.kind==='shrub'?1.41:p.kind==='pine'?1.02:.88);
+ let x=p.x*1200,y=base(x,p.z),h=p.h*(13.35+1.87*p.z),w=treeWidth(p,h);
  let m=p.h<(p.kind==='shrub'?1:3)?0:p.h<(p.kind==='shrub'?2.7:8)?1:2;
  layers.push({x,z:p.z,y,h,w,kind:p.kind,v:p.id%5,p,m});
  if(p.h>1)oval(c,x+w*.14,y,w*.39,max(1,w*.034),'#13201b82',-.014)
@@ -260,6 +284,19 @@ function drawLand(S){
   c.restore()
  }
  let depth=soil(c,S,Y,detail);
+ if(depth>5){
+  c.save();cutout(c,Y,0);c.clip();
+  for(const {x,dir,l,p} of u.logs){
+   const t=p.since/p.duration;if(t<=0)continue;
+   const r=rng(43+p.id);
+   c.globalAlpha=clamp(6*(1-t))*.82;
+   for(let i=0;i<110*t;i++){
+    let a=x+dir*l*r(),b=profile(a)+dy+depth*.36*r()*r()*t;
+    oval(c,a,b,1.1+r()*2,.45+r()*.9,i%3?'#372015':'#ca8751',r()-.5)
+   }
+  }
+  c.restore()
+ }
  u.pins=[];
  if(light){
  c.save();c.fillStyle='#102e4066';c.fillRect(0,0,1200,Y);

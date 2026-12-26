@@ -22,7 +22,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える遷移","url":"https://mieru-biology.github.io/simulations/succession/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=decay1">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 </head>
 <body>
@@ -55,6 +55,10 @@
 <button id="speed" class="outline" aria-label="再生速度を変更" title="再生速度を変更">1×</button>
 </div>
 <div id="stages" role="group" aria-label="遷移段階を選択"></div>
+<div id="closeups"><b>拡大観察</b>
+<button id="toCrown" class="outline"><i data-i="leaf"></i>混交林の葉の重なり</button>
+<button id="toLog" class="outline"><i data-i="layers"></i>倒木と分解</button>
+</div>
 </section>
 <section id="cycle" class="panel">
 <div><h2><i data-i="leaf"></i>極相での世代交代</h2><p id="renewal"></p></div>
@@ -77,18 +81,20 @@
 <details id="notes"><summary>モデルの仕組みと参考資料</summary>
 <p>暖温帯の溶岩台地に、周囲から胞子や種子が届くと仮定しました。経過年数、土の厚さ、光の値、樹高などはすべて教材用のモデル値です。実際の遷移は地形、気候、種子の供給やかく乱で変わり、同じ順序で進むとは限りません。</p>
 <h3>土壌と植物の関係</h3><p>岩石の風化や地衣類・コケ植物などによる細かい粒子の捕捉、落葉や枯死体の分解で土壌が発達します。土壌が厚くなると定着できる植物が増え、さらに有機物が供給されます。断面は深さ方向を拡大し、根の形や土の層、表面の落ち葉を模式的に描いています。</p>
+<h3>倒木の分解</h3><p>このモデルでは高さ5 mを超えた木が枯れると倒れ、25〜40年かけて木材が分解されます。分解者の呼吸で炭素の一部は二酸化炭素として大気に戻り、一部は土壌有機物として残ります。計算では、毎年失われた木材の量に応じて土壌有機物の指数を増やします。分解にかかる期間や残存率は教材用の仮定です。実際には樹種や幹の太さ、温度、湿度などで変わります。</p>
 <h3>光をめぐる競争</h3><p>幅55 mの範囲を想定し、高い木の樹冠が重なるほど光が弱まるようにしています。地表の相対照度は、開けた場所を100%とした木本の下の明るさを73地点で平均した値です。草本による遮光は省略しました。光の帯は届く光の強さを表し、太陽の位置や光線の経路は計算していません。</p>
 <p>陽樹は十分な光を得られる広いすき間で定着しやすいと仮定し、地表と左右の明るさを判定に使います。木本は1個体ずつ、草本と地衣類・コケ植物は地表を覆う割合で計算します。木本は、樹冠で受ける光と土壌の発達に応じて毎年成長し、光不足が続いたり寿命を迎えたりすると枯れます。樹形は代表例をもとにした模式図で、背景の山や遠方の植生は計算対象外です。植物の本数は画面外を含む区画全体で数えます。</p>
 <h3>陽樹と陰樹をどう見分ける？</h3><p>陽樹の幼木は成長に強い光を必要とします。陰樹の幼木は弱い光にも耐え、明るくなると成長が速まります。この教材では陽樹の例をアカマツ、陰樹の例をスダジイで表します。樹形や葉の色だけで陽樹と陰樹を分類することはできません。</p>
 <h3>極相でも個体は入れ替わる</h3><p>このモデルの350〜500年は、陰樹が優占し続ける期間を選んで世代交代を観察するための区間です。350年という数値に生態学的な境界があるわけではありません。木が枯れて林冠にすき間ができると、下にあった幼木が成長します。丸い目印の中央が白い木は、350年を過ぎてから定着した陰樹です。</p>
 <h3>グラフと遷移段階</h3><p>現存量は、生きている植物の量を共通の尺度で表した指数です。草本などは被度、木本は個々の高さから推定した量を合計します。草本には林床のシダ類も含め、シダ類が土壌形成に及ぼす効果は省略しています。各群の合計が100になる割合ではありません。土壌中の有機物量は供給と分解の収支を表す別の指数です。植生の名称は被度や現存量から判定し、陽樹と陰樹が高木の現存量のそれぞれ約2割以上を占めるときに「混交林」としています。</p>
-<p>参考資料　<a target="_blank" rel="noopener" href="https://www1.ous.ac.jp/garden/hada/gakunai/vegetation/succession/succession.htm">岡山理科大学「植生遷移」</a>　<a target="_blank" rel="noopener" href="https://msc.tsukuba.ac.jp/wp/wp-content/uploads/2022/02/worksheet_level2ans._20220222.pdf">筑波大学 菅平高原実験所「夏の自然観察会」</a></p></details>
+<p>参考資料　<a target="_blank" rel="noopener" href="https://www1.ous.ac.jp/garden/hada/gakunai/vegetation/succession/succession.htm">岡山理科大学「植生遷移」</a>　<a target="_blank" rel="noopener" href="https://msc.tsukuba.ac.jp/wp/wp-content/uploads/2022/02/worksheet_level2ans._20220222.pdf">筑波大学 菅平高原実験所「夏の自然観察会」</a>　<a target="_blank" rel="noopener" href="https://www.forestry.jp/content/images/2021/10/85.pdf#page=9">日本森林学会「広葉樹二次林の炭素循環研究の最前線」</a></p></details>
 <footer>見える生物学　／　暖温帯の乾性一次遷移</footer>
 </main>
 <dialog id="helpDlg"><div class="dialogHd"><h2>使い方</h2><button data-close aria-label="閉じる"><i data-i="x"></i></button></div>
-<h3>はじめから観察する</h3><p>巻き戻しボタンで裸地（0年）に戻し、再生します。標準速度では1秒で約5年進みます。年数のバーやグラフを動かしたり、段階の絵を押したりして移動できます。</p>
+<h3>はじめから観察する</h3><p>巻き戻しボタンで裸地（0年）に戻し、再生します。標準速度では1秒で約5年進みます。大きな木が倒れるときは、一時的に時間の進み方を遅くしています。年数のバーやグラフを動かしたり、段階の絵を押したりして移動できます。</p>
 <h3>陽樹と陰樹を比べる</h3><p>橙の三角は陽樹、青緑の丸は陰樹です。景観下の樹種名を押すと、その種類を強調します。もう一度押すと元に戻ります。目印を押すと小さな幼木も選べます。景観を左右に動かすと画面外の木も観察できます。</p>
 <h3>景観を詳しく見る</h3><p>植物を押すと、種類や特徴を確認できます。木を選ぶと、樹高と今後10年間の成長も表示します。＋で拡大し、指やマウスで景観を動かせます。倍率の数字を押すと元の表示に戻ります。</p>
+<h3>混交林と倒木を拡大する</h3><p>「混交林の葉の重なり」で陽樹と陰樹を切り替え、重なった枝葉を見比べます。「倒木と分解」では、実際にモデル内で倒れた木を1本選び、倒れる直前から分解までを別の時間軸で再生します。景観に横たわる倒木を押しても観察できます。</p>
 <h3>林床の光と土壌を調べる</h3><p>「光環境」では地表の場所による明るさの違いを、「土壌」では根と土の層を観察できます。「環境設定」で条件を変えると、同じ年の標準条件との違いが分かります。</p>
 <p class="hint">観察の問い　陽樹林の林床では、陽樹と陰樹のどちらの幼木が生き残りやすいでしょうか。</p></dialog>
 <dialog id="env"><div class="dialogHd"><h2><i data-i="sliders"></i>環境設定</h2><button data-close aria-label="閉じる"><i data-i="x"></i></button></div>
@@ -100,6 +106,25 @@
 <div id="table"></div>
 <div class="actions"><button class="outline" id="normal">標準に戻す</button><button class="primary" id="apply">景観に反映</button></div></dialog>
 <dialog id="bio"><div class="dialogHd"><h2><i data-i="leaf"></i>植物の観察</h2><button data-close aria-label="閉じる"><i data-i="x"></i></button></div><div id="specimen"></div><div id="species"></div></dialog>
-<script src="model.js"></script><script src="ground.js"></script><script src="trees.js"></script><script src="land.js"></script><script src="app.js"></script>
+<dialog id="crownDlg" class="observe" aria-labelledby="cTitle">
+<div class="dialogHd"><h2 id="cTitle">混交林の葉の重なり</h2><button data-close aria-label="閉じる"><i data-i="x"></i></button></div>
+<div class="plate"><canvas id="crownView" role="img" width="800" height="488" aria-label="混交林の隣り合う陽樹と陰樹を横から見た拡大図"></canvas><strong id="cYear"></strong></div>
+<div class="seg" id="crownModes"><button>両方</button><button><span class="mark tri"></span>陽樹</button><button><span class="mark dot"></span>陰樹</button></div>
+<label class="checkOverlap"><input type="checkbox" id="overlap" checked>重なりを赤紫で示す</label>
+<p id="heights"></p>
+<p>同じ場所を横から見ると、手前の葉の奥にも別の木の葉が見えます。表示を切り替え、どちらの枝から伸びた葉か確かめてみよう。</p>
+<p class="note">選んだ2本だけを表示しています。赤紫は横から見て重なる部分で、葉どうしが接触しているとは限りません。</p>
+<button class="primary" id="followPine">このアカマツが倒れる様子を見る</button>
+</dialog>
+<dialog id="rotDlg" class="observe" aria-labelledby="dTitle">
+<div class="dialogHd"><h2 id="dTitle">倒木と分解</h2><button data-close aria-label="閉じる"><i data-i="x"></i></button></div>
+<div class="plate"><canvas id="rotView" width="800" height="420" role="img" aria-label="立木が倒れ、木材が崩れ、土壌の有機物になる様子"></canvas><strong id="rotSince"></strong></div>
+<div class="rotTime"><button id="rotPlay" class="primary" aria-label="再生"></button><input type="range" id="rotSlider" min="0" max="1000" value="0" aria-label="倒木の分解過程"><button id="rotReset" class="bare" aria-label="倒れる前に戻す"><i data-i="reset"></i></button></div>
+<div id="rotSteps" class="seg"><button>倒れる</button><button>菌類の働き</button><button>木材が崩れる</button><button>土に混ざる</button></div>
+<div class="rotStats"><span id="rotName"></span><b id="rotFraction"></b></div>
+<p id="rotText"></p>
+<p class="note" id="rotNote"></p>
+</dialog>
+<script src="model.js?v=decay1"></script><script src="ground.js"></script><script src="trees.js"></script><script src="wood.js"></script><script src="land.js?v=decay1"></script><script src="observation.js"></script><script src="app.js?v=decay1"></script>
 </body>
 </html>

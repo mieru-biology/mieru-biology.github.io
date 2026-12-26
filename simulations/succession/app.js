@@ -19,7 +19,7 @@ const story=[
 '薄い土壌にススキなどの草本が根を張ります。枯れた葉や根が有機物を供給し、木本も定着できる土壌へと変わります。',
 '土壌が発達し、低木が広がります。葉の下は暗くなりますが、光が届くすき間では成長の速い陽樹が伸びてきます。',
 'アカマツなどの陽樹が林冠をつくります。暗い林床では陽樹の幼木が育ちにくく、弱い光にも耐える陰樹の幼木が残りやすくなります。',
-'陽樹が枯れて林冠にすき間ができると、下で育っていた陰樹に光が届きます。陰樹が高さを増し、陽樹とともに林冠をつくります。',
+'陽樹が枯れて林冠にすき間ができると、下で育っていた陰樹に光が届きます。陰樹が伸びて、陽樹と陰樹の枝葉が重なる場所ができます。',
 'スダジイなどの陰樹が優占します。暗い林床で生き残った幼木が、上の木が枯れて光が届いたときに成長し、世代交代が続きます。'
 ];
 const series=new Map();
@@ -36,6 +36,7 @@ function timeline(){
  let years=rows.map((q,j)=>q.stage===i?j:null).filter(a=>a!==null);
  return years[Math.round((years.length-1)*[0,.62,.55,.56,.38,.46,.21][i])]??0;
  });
+ positions[5]=mixedExample(rows).year;
  many('#stages button').forEach((b,i)=>b.title=positions[i]+'年後の'+stages[i]+'へ移動')
 }
 function miniature(i,ca){
@@ -57,7 +58,7 @@ function miniature(i,ca){
 }
 stages.forEach((a,i)=>{
  let b=document.createElement('button'),ca=document.createElement('canvas');
- ca.setAttribute('aria-hidden','true');miniature(i,ca);b.append(ca,document.createTextNode(a));b.onclick=()=>seek(positions[i]);el('stages').append(b);
+ ca.setAttribute('aria-hidden','true');miniature(i,ca);b.append(ca,document.createTextNode(a));b.onclick=()=>i===5?goMixed():seek(positions[i]);el('stages').append(b);
 });
 for(let i=0;i<=10;i++)el('ticks').innerHTML+='<span style="left:'+10*i+'%">'+(i*50)+(i===10?'年':'')+'</span>';
 function format(x){return x.toFixed(1)}
@@ -76,12 +77,27 @@ function setPlaying(v){
  el('play').innerHTML=ico(v?'pause':'play')+'<span>'+(v?'一時停止':'再生')+'</span>';
  el('play').setAttribute('aria-label',v?'一時停止':'再生');
 }
-function seek(t){setPlaying(false);year=clamp(Math.round(t),0,500);render()}
+function seek(t){forest.falling=1;setPlaying(false);year=clamp(Math.round(t),0,500);render()}
 let last=0,acc=0,frame=0;
 function tick(now){
  if(!playing)return;
- acc+=min(250,now-last)*speed*.005;last=now;
- if(acc>=1){year=min(500,year+Math.floor(acc));acc%=1;render();if(year>=500){setPlaying(false);return}}
+ const elapsed=min(250,now-last);last=now;
+ if(forest.falling<1){
+  forest.falling=clamp(forest.falling+elapsed*Math.sqrt(speed)/1230);
+  drawLand(rows[year])
+ }else{
+  acc+=elapsed*speed*.005;
+  if(acc>=1){
+   while(acc>=1&&year<500){
+    ++year;--acc;
+    if(year<500&&rows[year].fallen.some(p=>!p.since&&p.kind!=='shrub'&&
+      p.x*1200>forest.tr.left&&p.x*1200<forest.tr.left+forest.tr.rw)){
+       forest.falling=0;acc=0;break
+    }
+   }
+   render();if(year>=500){setPlaying(false);return}
+  }
+ }
  frame=requestAnimationFrame(tick)
 }
 el('play').onclick=()=>{
@@ -136,6 +152,10 @@ field.onpointerup=e=>{
  let r=field.getBoundingClientRect(),t=forest.tr,x=(e.clientX-r.left)/t.scale+t.left,y=(e.clientY-r.top)/t.scale+t.top;
  let nearest=forest.pins.map(t=>({t,d:Math.hypot(t.x-x,t.y-y)*forest.tr.scale})).sort((a,b)=>a.d-b.d)[0];
  if(nearest&&nearest.d<15){const q=nearest.t.o;showPlant(q.kind,q.p,q.v,q.m);return}
+ for(let o of [...forest.logs].reverse()){
+  let d=(x-o.x)*o.dir;
+  if(d>=0&&d<o.l&&abs(y-o.y+o.d*.37)<max(o.d*.7,8/t.scale)){openLog(o.p,year-o.p.since);return}
+ }
  let candidate=null;
  for(let o of [...forest.hits].reverse()){
   let u=(x-o.X)/o.w,v=(y-o.T)/o.h;
@@ -239,7 +259,7 @@ function compare(){
 el('settings').onclick=()=>{setPlaying(false);ta=A;tb=B;compare();el('env').showModal()};
 many('#weather button').forEach((a,j)=>a.onclick=()=>{ta=j;compare()});many('#shade button').forEach((a,j)=>a.onclick=()=>{tb=j;compare()});
 el('normal').onclick=()=>{ta=tb=1;compare()};
-el('apply').onclick=()=>{A=ta;B=tb;rows=getRun(A,B);timeline();el('env').close();el('changed').hidden=A===1&&B===1;render()};
+el('apply').onclick=()=>{A=ta;B=tb;rows=getRun(A,B);timeline();el('env').close();el('changed').hidden=A===1&&B===1;forest.falling=1;render()};
 for(let k of ['pine','oak']){
  el(k).onclick=()=>{
   forest.focus=forest.focus===k?null:k;
@@ -265,5 +285,6 @@ function updateKey(s){
  }
 }
 timeline();legend();setPlaying(false);zoom(1);render();
+initObservation();
 new ResizeObserver(()=>{drawLand(rows[year]);chart()}).observe(el('land'));
 new ResizeObserver(chart).observe(plot);

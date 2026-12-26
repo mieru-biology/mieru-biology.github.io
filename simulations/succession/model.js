@@ -83,8 +83,18 @@ function simulate(opts = {}) {
       b.fern=cap(b.fern+.10*(shadeHerbs-b.fern));
       b.grass=cap(b.grass+(.075+.32*b.grass)*(cg-b.grass));
     }
+    // 倒木は落葉と区別し、毎年崩れた分だけを移す。fraction は元の木に対する残存割合。
+    // 分解分の一部は土壌有機物に、残りは分解者の呼吸による CO₂ 放出などに回ると簡略化。
+    // 0.48 は有機物指数への換算係数で、実測した炭素の移行率ではない。
+    fallen=fallen.filter(t=>t.since<t.duration);
+    for(const t of fallen){
+      const previous=t.fraction;
+      t.since++;
+      t.fraction=Math.pow(1-t.since/t.duration,1.5);
+      t.litterInput=(previous-t.fraction)*t.mass*.48;
+      litter+=t.litterInput;
+    }
     // 受光と土壌の両方が成長を制限する。光不足の累積や寿命によって枯死する。
-    fallen=fallen.filter(t=>++t.since<=17);
     const live=[];
     for(const p of plants){
       const t=traits[p.kind], lightFactor=ramp(t.min*.58,t.opt,p.light);
@@ -94,8 +104,13 @@ function simulate(opts = {}) {
       p.age++;
       p.stress=Math.max(0,p.stress+(low?1:-1));
       if(p.age>=p.life || p.stress>(p.kind==='oak'?16:5)+p.h*.35){
-        if(p.h>5)fallen.push({x:p.x,z:p.z,h:p.h,id:p.id,since:0});
-        litter+=p.mass*.48;
+        if(p.h>5){
+          // 大きな木ほど長く残り、局所的な土壌条件によっても期間が変わる模式例。
+          const local=bed[Math.round(p.x*(N-1))].texture;
+          const duration=25+Math.round(10*cap((p.h-5)/18)+5*cap((1.25-local)*2));
+          fallen.push({x:p.x,z:p.z,h:p.h,id:p.id,kind:p.kind,age:p.age,mass:p.mass,
+                       since:0,duration,fraction:1,litterInput:0});
+        }else litter+=p.mass*.48;
         continue;
       }
       p.h+=t.speed*p.vigor*growth*(1-p.h/(t.H*p.vigor));

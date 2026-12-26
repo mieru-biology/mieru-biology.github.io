@@ -186,3 +186,43 @@ a.brand{text-decoration:none}
  #modeInfo{font-size:.69rem;letter-spacing:-.02em}
  #modeInfo .ring{margin-right:3px}
 }
+#closeups{border-top:1px solid #e6ece8;display:flex;align-items:center;justify-content:center;gap:12px;padding:11px 15px;background:#f9fcfa}
+#closeups b{color:#405e54;font-size:.9rem;margin-right:5px}
+#closeups button{background:white;color:#09644f}
+#closeups button:hover{background:#e1f2e9}
+dialog.observe{width:min(740px,95vw);padding:20px 24px;overscroll-behavior:contain}
+.observe .plate{position:relative;overflow:hidden;border-radius:12px;background:#eef6ed}
+.plate strong{position:absolute;left:12px;top:12px;font-size:1rem;border-radius:8px;padding:5px 11px;line-height:1.4;background:#fffe;color:#1a4035;box-shadow:0 1px 4px #2743281c}
+.observe .seg{margin:12px 0 9px}.observe .seg button{gap:7px;min-width:0}
+.checkOverlap{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.94rem;color:#812d62;cursor:pointer}
+.checkOverlap input{accent-color:#a13b7b;width:18px;height:18px}
+.observe p{line-height:1.65;margin:8px 0 0}.observe p.note{font-size:.82rem}
+.rotTime{display:flex;align-items:center;gap:10px;margin-top:12px}
+.rotTime input{flex:1;min-width:0;margin:0;cursor:pointer}
+#rotPlay{min-width:47px;padding:8px 12px}
+.rotStats,#heights{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap;padding-top:7px;font-size:.92rem}
+.rotStats b{color:#7e461c}
+#heights span{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:610px){
+ #closeups{gap:6px;padding:8px 5px}#closeups b{display:none}
+ #closeups button{font-size:.82rem;padding:7px 8px;gap:4px}
+ #closeups i svg{height:16px;width:16px}
+ dialog.observe{padding:13px}
+ #rotSteps button{font-size:.77rem;padding:6px 1px}
+ #rotSteps button:nth-child(3){flex:1.3}
+ #rotSteps button:first-child{flex:.7}
+ .observe .plate strong{font-size:.79rem;left:7px;top:6px;padding:4px 7px}
+ #heights,.rotStats{font-size:.8rem}
+}
+@media(max-width:370px){#closeups button{font-size:.75rem}#rotSteps button{font-size:.69rem}}
+@media(max-height:540px){.big #closeups{display:none}}
+#followPine:not([hidden]){display:flex;margin:13px auto 2px;white-space:normal}
+#followPine[hidden]{display:none}
+#rotText{min-height:3.4em}
+.rotStats{min-height:40px}
+@media(max-width:520px){
+ #rotText{min-height:5em}
+ .rotStats{min-height:52px}
+ #followPine{font-size:.82rem;padding-inline:9px}
+}
+@media(max-width:375px){#rotText{min-height:6.6em}.rotStats{align-items:start;flex-direction:column;gap:0}}
