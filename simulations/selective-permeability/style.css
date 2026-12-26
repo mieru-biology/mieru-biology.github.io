@@ -165,7 +165,6 @@ footer a{font-size:12px}
 #pumpTimer,#pumpZoom{position:absolute;right:15px;color:#45677a;font-size:13px;font-weight:600}
 #pumpTimer{top:16px}
 #pumpZoom{bottom:10px;min-height:36px;padding:5px 10px;color:var(--ink);background:#ffffffd9}
-#pumpView .stage{min-height:clamp(375px,30vw,432px)}
 .nowPhase{padding:14px 20px 1px;border-top:1px solid var(--line)}
 .phaseTrack{display:flex;gap:5px;margin-bottom:11px}
 .phaseTrack i{height:5px;background:#e0ebe5;flex:1;border-radius:4px}
@@ -177,7 +176,6 @@ footer a{font-size:12px}
 #pumpView .toolbar{border:0;padding:13px 20px 16px;gap:7px}
 #pumpRun{min-width:104px}
 #pumpNext:disabled{opacity:.5;cursor:default}
-#pumpView .results{grid-template-columns:repeat(4,1fr)}
 #pumpView .settings .paths{display:grid;gap:13px}
 #pumpView .settings p{font-size:13px;line-height:1.7;color:var(--muted)}
 #supply{gap:8px;padding:4px 1px;border:0;background:none;min-height:34px}
@@ -232,7 +230,6 @@ footer a{font-size:12px}
   #pumpView .region span{font-size:12px;gap:4px}
   #pumpView .region b{font-size:16px}
   #pumpView .region i{width:13px;height:13px}
-  #pumpView .stage{min-height:clamp(318px,87vw,373px)}
   #pumpTimer{right:10px;top:10px;font-size:12px}
   #pumpZoom{right:7px;bottom:4px;min-height:31px;padding:3px 8px;font-size:12px;gap:3px}
   .nowPhase{padding:11px 12px 0}
@@ -242,8 +239,6 @@ footer a{font-size:12px}
   #pumpView .toolbar{padding:11px 10px;gap:5px}
   #pumpView .toolbar button{gap:4px;font-size:13px;padding:6px 8px;min-height:39px}
   #pumpRun{min-width:90px}
-  #pumpView .results{font-size:11px}
-  #pumpView .results strong{font-size:18px}
   #pumpView .settings .paths{gap:9px}
   #pumpView .settings .levels{gap:12px}
   #naOut,#naIn,#kOut,#kIn{min-height:32px}
@@ -257,11 +252,87 @@ footer a{font-size:12px}
   .legend{gap:8px}
   #pumpView .toolbar button{font-size:12px;padding:5px 6px}
   #pumpRun{min-width:78px}
-  #pumpView .results{font-size:10px}
   #pumpView .region{gap:7px;left:8px}
   #pumpTimer{font-size:11px}
   #pumpSpeed{padding:5px 2px;font-size:12px}
   .phaseLine{font-size:12px}
   .stillTools button{padding:5px}
   .transportModes button{font-size:13px}
+}
+/* Each column is directly below its membrane protein. */
+.routeStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.pathCard{padding:10px 12px 9px;text-align:center;--accent:#805014;--edge:#e7c679;--bg:#fff8e4}
+.sodium{--accent:#674895;--edge:#ccbbe6;--bg:#f6f1fe}
+.potassium{--accent:#35589e;--edge:#bbccef;--bg:#eef4ff}
+.pathCard+.pathCard{border-left:1px solid var(--line)}
+.pathCard button{width:100%;gap:10px;padding:6px;justify-content:space-evenly}
+.pathCard button[aria-checked=true]{background:var(--bg);color:var(--accent);border-color:var(--edge)}
+.pathCard button[aria-checked=false]{background:#f5f7f6;color:#55645f}
+.switchState,.direction,.cycleStats{display:flex;align-items:center;justify-content:center}
+.switchState{gap:5px;font-size:11px;letter-spacing:.02em}
+.switchState b{min-width:23px}
+.switchState i{width:32px;height:19px;border-radius:12px;background:#788884;display:block;padding:3px}
+.switchState i:before{display:block;background:white;content:'';width:13px;height:13px;border-radius:50%;transition:transform .15s}
+[aria-checked=true] .switchState i{background:var(--accent)}
+[aria-checked=true] .switchState i:before{transform:translateX(13px)}
+.direction{gap:22px;font-size:13px;line-height:1.45;margin-top:6px;color:var(--muted)}
+.direction b,.cycleStats b{color:var(--ink);font-size:17px}
+.cycleStats{gap:17px;justify-content:flex-start;font-size:13px;color:var(--muted);margin:0 0 6px;line-height:1.4}
+.cycleStats strong{color:var(--ink);font-size:15px;margin-right:auto}
+#pumpView .nowPhase{border:none}
+#openATP{width:100%;padding:5px 8px;gap:6px;border-color:#e4d7b7;color:#724511;background:#fffcf3;font-size:13px}
+#openATP svg{width:16px}
+#atpIcon{width:83px;height:32px}
+#atpDetail{width:min(800px,96vw)}
+.moleculeTools{display:flex;gap:8px;align-items:center;padding:0 18px 14px}
+.moleculeTools button{min-width:75px}
+#allAtoms{margin-left:10px}
+#enlargeATP{margin-left:auto}
+.formulaBox{background:#fcfdfa;border-block:1px solid var(--line);overflow:auto;overscroll-behavior-inline:contain}
+#formula{display:block;aspect-ratio:760/440;width:100%;height:auto}
+.formulaBox.large #formula{width:max(145%,630px)}
+.chemNote{font-size:12px;color:var(--muted)}
+#atpDetail .body{padding-top:12px}
+#atpDetail p{line-height:1.6}
+#pumpView .stage{min-height:clamp(345px,29vw,418px)}
+@media(max-width:1120px){
+  .pathCard{padding:8px}
+  .pathCard button{gap:5px;font-size:13px}
+  .direction{gap:12px;font-size:12px}
+  #atpIcon{width:70px;height:27px}
+}
+@media(max-width:760px),(min-width:901px) and (max-width:1020px){
+  .pathCard{padding:7px 5px}
+  .pathCard button{font-size:12px;padding:5px 1px}
+  .switchState{gap:3px;font-size:10px}
+  .direction{gap:9px}
+  .direction b{font-size:15px}
+  #pumpView .stage{min-height:clamp(292px,81vw,366px)}
+  #pumpView .settings .paths{gap:9px}
+}
+@media(max-width:545px){
+  .pathCard button{flex-direction:column;gap:4px;line-height:1.4;font-size:12px}
+  .direction{gap:6px;white-space:nowrap;font-size:10.5px;margin-top:4px}
+  .direction b{font-size:14px}
+  .pathCard{padding:6px 3px 5px}
+  .cycleStats{font-size:12px;gap:12px}
+  .cycleStats b{font-size:15px}
+  .cycleStats strong{font-size:13px}
+  .switchState{gap:5px;font-size:11px}
+  #pumpView .nowPhase{padding-top:9px}
+  #pumpView .phaseTrack{margin-bottom:6px}
+  #atpDetail .dialogHead{padding:10px 12px}
+  #atpDetail h2{font-size:15px}
+  .moleculeTools{padding:0 10px 10px;gap:5px}
+  .moleculeTools button{min-width:0;flex:1;font-size:13px;padding:6px 3px}
+  #allAtoms{flex:2;margin-left:0}
+  #pumpView .toolbar{padding-top:9px}
+}
+@media(max-width:365px){
+  .pathCard button{font-size:11px}
+  .direction{font-size:9.5px;gap:4px}
+  .direction b{font-size:12px}
+  .cycleStats{font-size:11px;gap:8px}
+  .cycleStats strong{font-size:12px}
+  #pumpTitle{font-size:16px}
 }

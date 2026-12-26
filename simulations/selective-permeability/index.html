@@ -19,15 +19,16 @@
 <meta property="og:image:alt" content="リン脂質二重層とアクアポリンを通る水分子の模式図">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える選択的透過性","url":"https://mieru-biology.github.io/simulations/selective-permeability/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}</script>
-<link rel="stylesheet" href="./style.css?v=pump1">
+<link rel="stylesheet" href="./style.css?v=ions2">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="./model.js"></script>
 <script defer src="./proteins.js"></script>
-<script defer src="./illustration.js?v=pump1"></script>
-<script defer src="./pump-cycle.js"></script>
-<script defer src="./pump-structure.js"></script>
-<script defer src="./app.js?v=pump1"></script>
-<script defer src="./pump.js"></script>
+<script defer src="./illustration.js?v=ions2"></script>
+<script defer src="./pump-cycle.js?v=ions2"></script>
+<script defer src="./pump-structure.js?v=ions2"></script>
+<script defer src="./app.js?v=ions2"></script>
+<script defer src="./nucleotide.js?v=ions2"></script>
+<script defer src="./pump.js?v=ions2"></script>
 </head>
 <body>
 <header><nav aria-label="メインメニュー">
@@ -39,7 +40,7 @@
 <div><h1>見える選択的透過性</h1><p id="lessonQuestion">どの物質が、細胞膜のどこを通るだろう？</p></div>
 <div role="group" aria-label="観察する輸送のしくみ" class="transportModes">
 <button id="modePassive" aria-pressed="true">受動輸送</button>
-<button id="modePump" aria-pressed="false">Na⁺/K⁺ポンプ</button>
+<button id="modePump" aria-pressed="false">ポンプとチャネル</button>
 </div>
 </div>
 <div id="passiveView">
@@ -88,19 +89,34 @@
 </div>
 <section id="pumpView" hidden aria-labelledby="pumpTitle">
 <div class="pumpHeading">
-  <h2 id="pumpTitle">ナトリウムポンプ <small>Na⁺/K⁺-ATPase</small></h2>
+  <h2 id="pumpTitle">ナトリウムポンプとイオンチャネル</h2>
   <div class="legend"><span><i class="naMark"></i>Na⁺ ナトリウムイオン</span><span><i class="kMark"></i>K⁺ カリウムイオン</span></div>
 </div>
 <div class="experiment">
-  <section class="viewer" aria-label="ナトリウムポンプによる能動輸送">
+  <section class="viewer" aria-label="同じ細胞膜での能動輸送と受動輸送">
     <div class="stage">
-      <canvas id="pumpCanvas" role="img" aria-label="上が細胞外、下が細胞内。ポンプがNa⁺を3個外へ、次にK⁺を2個内へ運ぶアニメーション"></canvas>
+      <canvas id="pumpCanvas" role="img" aria-label="上が細胞外、下が細胞内。左にNa⁺チャネル、中央にNa⁺を3個外へ、K⁺を2個内へ運ぶポンプ、右にK⁺チャネル。"></canvas>
       <div class="region out">細胞外 <span><i class="naMark"></i>Na⁺ <b id="currentNaOut"></b></span><span><i class="kMark"></i>K⁺ <b id="currentKOut"></b></span></div>
       <div class="region in">細胞内 <span><i class="naMark"></i>Na⁺ <b id="currentNaIn"></b></span><span><i class="kMark"></i>K⁺ <b id="currentKIn"></b></span></div>
       <span id="pumpTimer"></span>
       <button id="pumpZoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>段階図</button>
     </div>
+    <div class="routeStrip" role="group" aria-label="経路のオン・オフと各方向への累計移動数">
+      <div class="pathCard sodium">
+        <button id="routeNa" role="switch" aria-checked="true" aria-label="ナトリウムチャネル"><span>Na⁺チャネル</span><span class="switchState"><i></i><b>ON</b></span></button>
+        <div class="direction"><span>↓ 内へ <b id="naDown">0</b></span><span>↑ 外へ <b id="naUp">0</b></span></div>
+      </div>
+      <div class="pathCard exchanger">
+        <button id="routePump" role="switch" aria-checked="true" aria-label="ナトリウムポンプ"><span>Na⁺/K⁺ポンプ</span><span class="switchState"><i></i><b>ON</b></span></button>
+        <div class="direction"><span>Na⁺ ↑ <b id="exported">0</b></span><span>K⁺ ↓ <b id="imported">0</b></span></div>
+      </div>
+      <div class="pathCard potassium">
+        <button id="routeK" role="switch" aria-checked="true" aria-label="カリウムチャネル"><span>K⁺チャネル</span><span class="switchState"><i></i><b>ON</b></span></button>
+        <div class="direction"><span>↓ 内へ <b id="kDown">0</b></span><span>↑ 外へ <b id="kUp">0</b></span></div>
+      </div>
+    </div>
     <div class="nowPhase">
+      <div class="cycleStats"><strong>ポンプの動き</strong><span>ATP消費 <b id="used">0</b> 分子</span><span>完了 <b id="turns">0</b> 回</span></div>
       <div class="phaseTrack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="phaseLine"><small id="pumpNumber"></small><b id="pumpStatus" role="status"></b></div>
     </div>
@@ -110,12 +126,6 @@
       <button id="pumpRestart" title="同じ初期条件でやり直す" aria-label="ポンプの実験をやり直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .9 7"/></svg><span>やり直す</span></button>
       <label class="speed"><span>再生速度</span><select id="pumpSpeed" aria-label="ポンプの再生速度"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select></label>
     </div>
-    <div class="results" aria-label="開始からの累計">
-      <div><span>ATP消費</span><strong id="used">0</strong> 分子</div>
-      <div><span>Na⁺ を外へ</span><strong id="exported">0</strong> 個</div>
-      <div><span>K⁺ を内へ</span><strong id="imported">0</strong> 個</div>
-      <div><span>完了サイクル</span><strong id="turns">0</strong> 回</div>
-    </div>
   </section>
   <aside class="settings" aria-label="ポンプの実験条件">
     <section class="paths">
@@ -124,6 +134,7 @@
         <button id="supply" role="switch" aria-checked="true" aria-label="ATPの供給"><span>あり</span><i></i></button>
       </div>
       <p id="atpNote"></p>
+      <button id="openATP" aria-haspopup="dialog"><canvas id="atpIcon" aria-hidden="true"></canvas><span>ATP・ADPの構造</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg></button>
       <label class="single"><input type="checkbox" id="singleCycle"> 1サイクルごとに一時停止</label>
     </section>
     <section class="levels">
@@ -146,9 +157,21 @@
 <section class="cycleGallery">
   <h2>ポンプの1サイクル <small>各図を押して拡大</small></h2>
   <div id="story"></div>
-  <p>Na⁺を3個外へ、K⁺を2個内へ運ぶと、差し引きで正電荷1個分が細胞外へ移動します。</p>
+  <p>ナトリウムポンプ（Na⁺/K⁺-ATPase）は、1サイクルでNa⁺を3個外へ、K⁺を2個内へ運びます。ポンプだけで見ると、差し引きで正電荷1個分が細胞外へ移動します。</p>
 </section>
 </section>
+<dialog id="atpDetail" aria-labelledby="atpTitle">
+  <div class="dialogHead"><h2 id="atpTitle">ATPとADPの分子構造</h2><button id="closeATP">閉じる</button></div>
+  <div class="moleculeTools" role="group" aria-label="分子構造の表示">
+    <button id="seeATP" aria-pressed="true">ATP</button><button id="seeADP" aria-pressed="false">ADP</button>
+    <button id="allAtoms" aria-pressed="true">全原子を表示</button>
+    <button id="enlargeATP" aria-pressed="false">拡大</button>
+  </div>
+  <div class="formulaBox" tabindex="0" aria-label="構造式。拡大時は左右にスクロールできます"><canvas id="formula" aria-label="ATPの構造式" role="img"></canvas></div>
+  <div class="body"><h3 id="nucleotideName"></h3><p id="nucleotideInfo"></p>
+    <p class="chemNote" id="formulaNote"></p>
+  </div>
+</dialog>
 <dialog id="pumpDetail" aria-labelledby="pumpDetailTitle">
   <div class="dialogHead"><h2 id="pumpDetailTitle">ポンプの1サイクル</h2><button id="closePump">閉じる</button></div>
   <canvas id="still" role="img"></canvas>
@@ -163,10 +186,13 @@
 <li>グルコースの粒子は環状構造を示し、水素原子を省略しています。赤は酸素原子、灰色は炭素原子、白は水素原子です。</li>
 <li>イオンの移動には濃度差と電位差が関わります。ここでは膜電位を0 mVに固定し、チャネルの選択性を理想化しました。イオンとグルコースが脂質二重層を直接通る確率は極めて低いため、0としています。</li>
 <li>Na⁺を緑の丸、K⁺を赤の三角で示します。イオンと結合部位の形は、種類と個数を見分けるための記号です。実際のポンプではNa⁺とK⁺の結合部位の一部は共通です。</li>
-<li>ポンプでは、ATPの加水分解で進む通常の向きの能動輸送を扱います。結合したリン酸基をP、離れた無機リン酸をPiで示します。チャネルなどを通る別の流れは省いているため、運ぶイオンが不足するとその段階で止まります。</li>
+<li>「ポンプとチャネル」では、左のNa⁺チャネルと右のK⁺チャネルは、それぞれ対応するイオンだけを両方向に通します。膜電位を0 mVに保つため、平均すると高濃度側から低濃度側への移動が多くなります。ATPは使いません。</li>
+<li>各スイッチの下の数はその経路を通った累計個数です。↑は細胞外へ、↓は細胞内へ向かう移動です。細胞内外の濃度には、3つの経路での移動をすべて反映します。</li>
+<li>ポンプは通常の向きの能動輸送を示します。ATPの末端から移ったリン酸基をP、離れた無機リン酸をPiで表します。結合できるイオンが不足したときは、チャネルから補われると再び進みます。</li>
+<li>ポンプのOFFでは、結合中のイオンを保持したままその段階で止めます。ATPの供給だけを切ると、すでにリン酸化したポンプは今のサイクルを続けられます。チャネルを閉じたときに通過途中だったイオンは、出発側に戻します。</li>
 <li>粒子の大きさ、タンパク質の形、熱運動、通過頻度、時間は観察用の模式表現です。秒数は再生速度1倍での経過時間です。実測の透過係数や分子動力学計算に基づく値ではありません。</li>
 </ul>
-<p>参考資料　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9928/">Cell Membranes</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK26815/">Principles of Membrane Transport</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5743077/">GLUT1の構造変化</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2674102/">Na⁺/K⁺ポンプの輸送サイクル</a></p>
+<p>参考資料　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9928/">Cell Membranes</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK26815/">Principles of Membrane Transport</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5743077/">GLUT1の構造変化</a> ・ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2674102/">Na⁺/K⁺ポンプの輸送サイクル</a> ・ <a href="https://www.ebi.ac.uk/chebi/CHEBI:30616">ATPの構造</a> ・ <a href="https://www.ebi.ac.uk/chebi/CHEBI:456216">ADPの構造</a></p>
 </details>
 <footer><a href="../../topics/cells/">細胞と生体分子の教材</a><a href="../membrane/3d.html">リン脂質二重層を3Dで見る →</a></footer>
 <noscript>シミュレーションを動かすにはJavaScriptを有効にしてください。</noscript>
