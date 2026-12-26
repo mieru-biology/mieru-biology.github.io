@@ -1413,6 +1413,87 @@ function label(g,text,x,y,size,align='left',color='#466973'){
 ;
 // Stochastic classroom model. All motion is integrated in scene coordinates.
 // No bacterium receives a preassigned phagocyte or a scheduled capture.
+// Qualitative examples only. Antigen identity is NOT the input to the NK
+// decision. "preserved" illustrates infection with a different surface response.
+function nkProfile(progress,preserved=false){
+ const change=sm(.39,.97,progress);
+ const inhibition=.9-(preserved?.025:.59)*change;
+ const activation=.08+(preserved?.18:.87)*change;
+ return {inhibition,activation,attack:activation>.53&&activation>inhibition};
+}
+// Reuse the same outward-facing symbols from tissue scale to the molecular view.
+// One transmembrane stem, a side domain and the peptide-binding platform.
+function surfaceMolecule(g,x,y,height,angle,kind,fine=height>=14){
+ if(height<=0)return;
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(height/100,height/100);
+ g.lineCap=g.lineJoin='round';
+ const stress=kind==='stress',foreign=kind==='viral';
+ const edge=stress?'#99480c':'#22548b',base=stress?'#f99829':'#599bd7';
+ const gloss=stress?'#ffe3a2':'#c7ecff';
+ function coat(line=3.2){
+  g.fillStyle=grad(g.createLinearGradient(-28,-12,32,-6),[0,gloss],[.34,base],[1,edge]);
+  g.fill();g.strokeStyle=edge;g.lineWidth=line;g.stroke()
+ }
+ g.strokeStyle=edge;g.lineWidth=fine?15:22;g.beginPath();g.moveTo(0,8);g.lineTo(0,-48);g.stroke();
+ if(fine){g.strokeStyle=gloss;g.lineWidth=5;g.stroke()}
+ if(stress){
+  g.beginPath();g.moveTo(-9,-96);g.quadraticCurveTo(0,-106,9,-96);g.lineTo(35,-66);g.quadraticCurveTo(42,-56,30,-47);g.lineTo(10,-29);g.quadraticCurveTo(0,-22,-10,-29);g.lineTo(-30,-47);g.quadraticCurveTo(-42,-56,-35,-66);g.closePath();coat(fine?4:11);
+  g.fillStyle='#fff2c4';g.beginPath();g.ellipse(-7,-72,6,12,.7,0,TAU);g.fill();g.restore();return
+ }
+ if(fine){
+  for(const s of [-1,1]){g.beginPath();g.ellipse(14*s,s===1?-41:-39,14.6,s===1?21:24,-s*.27,0,TAU);coat()}
+ }
+ g.beginPath();g.moveTo(-42,-83);g.bezierCurveTo(-37,-94,-24,-76,0,-76);
+ g.bezierCurveTo(24,-76,37,-94,42,-83);g.bezierCurveTo(50,-58,30,-54,11,-54);
+ g.bezierCurveTo(-14,-51,-49,-53,-42,-83);g.closePath();coat(fine?3.5:11);
+ // Self fragments are a straight chain. The example viral peptide bends up.
+ const col=foreign?'#ca176d':'#007970',glint=foreign?'#ff92b6':'#60edcf';
+ const contour=foreign?'#891246':'#005d58';
+ if(fine){
+  for(let i=-3;i<=3;i++){
+   const a=10.9*i,b=-87-i*i*.48-(foreign?max(0,2-abs(i))*6.7:0);
+   disk(g,a,b,7.4,contour);disk(g,a,b,5.95,col);disk(g,a-1.4,b-2.1,2.85,glint)
+  }
+ }else{
+  g.beginPath();g.moveTo(-34,-91);g.lineTo(0,foreign?-113:-91);g.lineTo(34,-91);
+  g.lineWidth=51;g.strokeStyle='#fffafa';g.stroke();g.lineWidth=35;g.strokeStyle=col;g.stroke()
+ }
+ g.restore()
+}
+function tissueMarkers(g,radius,seed,t,progress,death,diameter,style){
+ if(death>.45||diameter<38)return;
+ const profile=nkProfile(progress,style==='preserved');
+ const reduction=unit((.9-profile.inhibition)/.59);
+ const height=min(93,max(55,6350/diameter));
+ g.save();g.globalAlpha*=1-sm(.015,.45,death);
+ // Seven representative complexes, only a few symbols per cell. Replace
+ // *whole complexes*, never exchange a peptide on a cell-surface MHC.
+ for(let j=0;j<7;j++){
+  const a=-PI*.5+j*TAU/7+.094*sin(seed*3+j*7)+.04*sin(.8*t+seed+j);
+  const r=radius(a)-3;
+  const x=r*cos(a)*1.026,y=r*sin(a)*.956;
+  const show=(type,alpha,scale=1)=>{
+   if(alpha<.01)return;
+   g.save();g.globalAlpha*=alpha;surfaceMolecule(g,x,y,height*scale,a+PI/2,type,diameter>=167);g.restore()
+  };
+  if(j===0||j===4){
+   const replace=sm(j?.42:.24,j?.69:.55,progress);
+   show('self',1-replace);show('viral',replace,1.04)
+  }else if(j===1||j===3||j===6)show('self',1-sm(.04,.96,reduction));
+  else show('self',1)
+ }
+ if(profile.activation>.26){
+  for(const j of [1,3,6]){
+   const appear=sm(.29+.05*(j%3),.92,profile.activation);
+   const a=-PI*.5+(j+.13)*TAU/7+.042*cos(.76*t+j+seed);
+   const r=radius(a)-3;
+   g.save();g.globalAlpha*=appear;
+   surfaceMolecule(g,r*cos(a)*1.026,r*sin(a)*.956,height*1.06*appear,a+PI/2,'stress');g.restore()
+  }
+ }
+ g.restore()
+}
+
 // Circulating leukocytes and infected tissue. All four painters use the caller's
 // coordinate system and opacity, including in the enlarged observation panels.
 const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
@@ -1565,7 +1646,7 @@ const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
   else{g.scale(r*.01,r*.01);virionShape(g,tier>0)}
   g.restore()
  }
- function host(g,x,y,size,t=0,infection=0,death=0,seed=0){
+ function host(g,x,y,size,t=0,infection=0,death=0,seed=0,style='typical'){
   if(!(size>0))return;
   const m=smooth(.04,.81,infection),d=smooth(.02,.94,death),pinch=smooth(.12,.69,death);
   const shrivel=1-.64*d,rot=seed*2.4,rnd=rng(round(129031+seed*301.41));
@@ -1584,11 +1665,14 @@ const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
    g.restore()
   }
   g.scale(shrivel,shrivel);
-  const p=contour(62,a=>{
+  const radius=a=>{
    const b=a+rot;
    const r=438+27*sin(3*b+.06*t)+15*cos(5*b+.15*sin(.6*t))+8*sin(7*b-.6*t)
     +9*cos(2*b+.21*t)+pinch*(32*cos(8*b+rot+t*.4)+12*sin(13*b));
-   return [r*cos(a)*1.026,r*sin(a)*.956]
+   return r
+  };
+  const p=contour(62,a=>{
+   const r=radius(a);return [r*cos(a)*1.026,r*sin(a)*.956]
   });
   shell(g,p,color('fff2db','ffdded',m),color('ffcfad','eeabd1',m),color('f1a789','d78ebb',m),color('c17964','a14986',m));
   g.save();g.clip(p);
@@ -1606,7 +1690,9 @@ const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
     virion(g,r*cos(a),r*sin(a),k*(40+15*rnd()),t+i*3.71)
    }
   }
-  g.restore();g.restore()
+  g.restore();
+  tissueMarkers(g,radius,seed,t,infection,death,size,style);
+  g.restore()
  }
  return {drawMonocyte:monocyte,drawNK:nk,drawVirion:virion,drawHost:host};
 })();
@@ -2589,8 +2675,8 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
 }
 
 // Free particles diffuse with a small fluid drift. There are no self-propelled
-// virions and no conversion of free particles into NK targets. The contact
-// clock starts only after an infected cell and an NK cell meet.
+// virions and no conversion of free particles into NK targets. NK contact
+// permits receptor sampling, which does not by itself trigger degranulation.
 function lyticContact(g,x,y,s,X,Y,d,time){
  const a=Math.atan2(Y-y,X-x),distance=hypot(Y-y,X-x);
  const tx=max(.42*s,distance-.4*d);
@@ -2644,17 +2730,25 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
     p.y=p.y<pt?p.y*top/pt:p.y<pb?top+(p.y-pt)*(bot-top)/(pb-pt):bot+(p.y-pb)*depth/pd
    }
   }
-  layout();sky=makeCanvas(canvas.width,canvas.height);ground=makeCanvas(canvas.width,canvas.height);
+  layout();
+  if(nk?.target&&nk.contact>=0)Object.assign(nk,contactSpot(nk.target));
+  sky=makeCanvas(canvas.width,canvas.height);ground=makeCanvas(canvas.width,canvas.height);
   painted=-1;paintBase()
  }
  function reset(){
   episode=elapsed=now=gap=flow=added=intercepted=dead=taken=cleansed=0;cut=false;
   sealedAt=lastClear=lastUptake=-100;enteredAt=firstInfection=-1;painted=-1;particles=[];
-  hosts=Array.from({length:5},(_,i)=>({i,k:1,infectedAt:-1,hitAt:-1,diedAt:-1,absorbed:0,removed:false,regrow:-100}));
-  nk={k:2,x:.545*W,y:bot+.765*depth,angle:-PI/2,contact:-1,target:null,rest:0};
+  hosts=Array.from({length:5},(_,i)=>({i,k:1,infectedAt:-1,hitAt:-1,diedAt:-1,absorbed:0,removed:false,regrow:-100,checkedAt:-100}));
+  nk={k:2,x:.545*W,y:bot+.765*depth,angle:-PI/2,contact:-1,target:null,rest:0,
+    phase:'patrol',profile:null,releaseAt:-1,activationAt:-1,nextCheck:0,lastSpared:-100,sparedCount:0};
   macs=[.245,.795].map((x,i)=>({k:0,x:x*W,y:bot+depth*.75,i,variant:i,rot:0,cycle:i*2,flow:0,motion:0,drive:.14,
     cargo:[],target:null,corpse:null,engulf:0}));
-  team=[...macs,nk,...hosts];layout();add()
+  team=[...macs,nk,...hosts];layout();
+  // Start near a normal cell so even an immediate injury shows a first
+  // inhibitory encounter before particles traverse the damaged barrier.
+  const start=contactSpot(hosts[2]);
+  nk.x=start.x+.085*D;nk.y=start.y+.184*D;
+  add()
  }
  function add(){
   for(let i=0;i<20;i++){
@@ -2670,7 +2764,7 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
   cut=true;elapsed=0;episode++;enteredAt=-1;
   for(const p of particles)if(!p.zone)p.depart=between(.08,8.4);
   if(episode>1)for(const h of hosts)if(h.removed){
-   h.infectedAt=h.hitAt=h.diedAt=-1;h.removed=false;h.absorbed=0;h.regrow=now
+   h.infectedAt=h.hitAt=h.diedAt=-1;h.removed=false;h.absorbed=0;h.regrow=now;h.checkedAt=-100
   }
  }
  function counts(){
@@ -2731,26 +2825,72 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
   q.x+=k*(x-q.x);q.y+=k*(y-q.y);
   return dist-v*dt<=1
  }
+ function infectionProgress(h){
+  return h.infectedAt<0?0:.09+.91*sm(.11,3.9,now-h.infectedAt)
+ }
+ function contactSpot(h){
+  const a=h.i===2?.10:abs(h.i-2)===1?(h.i-2)*.38:0;
+  const d=.458*h.s+.444*nk.s;
+  return {x:h.x+sin(a)*d,y:h.y+cos(a)*d}
+ }
+ function sampleCandidate(){
+  // Tissue stress biases the patrol. Receptor signals are evaluated only
+  // after a physical contact, including when a healthy neighbour is sampled.
+  let choice=null,best=-Infinity;
+  for(const h of hosts){
+   if(h.removed||h.hitAt>=0||h.diedAt>=0||now-h.regrow<1.4)continue;
+   const stress=infectionProgress(h);
+   if(stress<.61&&(now<nk.nextCheck||now-h.checkedAt<7))continue;
+   const d=hypot(nk.x-h.x,nk.y-h.y)/W;
+   const score=3.4*stress-d-.06*abs(2-h.i)+.01*min(8,now-h.checkedAt);
+   if(score>best){choice=h;best=score}
+  }
+  return choice
+ }
+ function separate(){
+  const n=nk;
+  n.target.checkedAt=now;
+  n.target=null;n.profile=null;n.phase='patrol';
+  n.contact=n.releaseAt=n.activationAt=-1;n.rest=now+.56;n.nextCheck=now+4.3
+ }
  function patrol(dt){
   const n=nk;
   if(!n.target&&now>n.rest){
-   const available=hosts.filter(h=>h.infectedAt>=0&&h.hitAt<0&&now-h.infectedAt>3.3);
-   n.target=available.sort((a,b)=>a.infectedAt-b.infectedAt)[0]||null
+   n.target=sampleCandidate();
+   if(n.target)n.phase='approach'
   }
   const h=n.target;
   if(!h){
    const x=W*(.51+.162*sin(now*.49)),y=bot+depth*(.683+.06*cos(.93*now));
    move(n,x,y,max(D*.66,W*.087),dt);n.angle=-PI*.5+.33*sin(now*.94);return
   }
-  const a=h.i===2?.10:(h.i-2)*.47;
-  const x=h.x+sin(a)*(.458*h.s+.444*n.s),y=h.y+cos(a)*(.458*h.s+.444*n.s);
-  const contact=move(n,x,y,max(D*.79,W*.098),dt);
+  const {x,y}=contactSpot(h);
+  const contact=move(n,x,y,max(D*.85,W*.116),dt);
   n.angle=Math.atan2(h.y-n.y,h.x-n.x);
-  if(contact&&n.contact<0)n.contact=now;
-  if(n.contact>=0){
-   const t=now-n.contact;
-   if(t>=1.88&&h.hitAt<0)h.hitAt=now;
-   if(t>3.23){n.recent=h;n.target=null;n.contact=-1;n.rest=now+.56}
+  if(!contact)return;
+  if(n.contact<0){n.phase='checking';n.contact=now}
+  const infection=infectionProgress(h),t=now-n.contact;
+  n.profile=nkProfile(infection);
+  if(n.phase==='checking'){
+   if(n.profile.attack&&infection>0){
+    if(n.activationAt<0)n.activationAt=now;
+    if(now-n.activationAt>=.72){n.phase='attacking';n.releaseAt=now}
+   }else{
+    n.activationAt=-1;
+    if(t>=(infection>0?1.08:.38)){
+     n.phase='inhibited';
+     if(!infection){n.lastSpared=now;n.sparedCount++}
+    }
+   }
+  }
+  if(n.phase==='inhibited'){
+   if(t>=1.62)separate();
+   return
+  }
+  if(n.phase==='attacking'){
+   const release=now-n.releaseAt;
+   if(release>=1.69&&h.hitAt<0)h.hitAt=now;
+   if(release>3.15)separate()
   }
  }
  function scavenge(m,dt){
@@ -2856,7 +2996,6 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
    painter.label(b,'傷口',x,cy,fs,'left','#ac3529')
   }
  }
-
  function drawMacro(m,x,y,d){
   painter.cell(g,m,x,y,d);
   for(const c of m.cargo){
@@ -2877,7 +3016,7 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
  function host(h,x,y,d){
   if(h.removed)return;
   const t=now-h.infectedAt;
-  const inf=h.infectedAt<0?0:.09+.91*sm(.11,3.9,t);
+  const inf=infectionProgress(h);
   const death=h.hitAt<0?0:sm(.08,2.76,now-h.hitAt);
   drawHost(g,x,y,d*sm(0,1.4,now-h.regrow),now,inf,death,h.i);
   if(h.infectedAt>=0&&t<1.5){
@@ -2887,18 +3026,19 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
   }
  }
  function killer(x,y,d,X,Y,diam){
-  const t=nk.contact<0?0:now-nk.contact;
+  const t=nk.phase==='attacking'?now-nk.releaseAt:0;
   drawNK(g,x,y,d,now,nk.angle,sm(0,.8,t)*(1-sm(2.6,3.22,t)));
   if(nk.target&&t>0)lyticContact(g,x,y,d,X,Y,diam,t)
  }
  function zoom(q){
-  const cx=W/2,cy=H/2,d=min(W*.69,max(45,(H-94)*.77));
+  const room=H-(H<320?88:150);
+  const cx=W/2,cy=H/2+(H>=320?13:0),d=min(W*.69,max(45,room*.83));
   g.fillStyle=grad(g.createLinearGradient(0,0,0,H),[0,'#eef7fd'],[1,'#fff1ea']);g.fillRect(0,0,W,H);
   if(q.k===0){drawMacro(q,cx,cy,d);return}
-  const h=q===nk?(nk.target||(nk.recent&&now-nk.recent.hitAt<2.85?nk.recent:null)):q;
+  const h=q===nk?nk.target:q;
   if(!h)return killer(cx,cy,d);
-  if(nk.target===h||q===nk&&h===nk.recent){
-   const z=min((H-87)/max(1,abs(h.y-nk.y)+D),W*.92/(abs(h.x-nk.x)+D),d/D*.77);
+  if(nk.target===h){
+   const z=min(room/max(1,abs(h.y-nk.y)+D),W*.92/(abs(h.x-nk.x)+D),d/D*.77);
    const x=(nk.x-h.x)*z*.5,y=(nk.y-h.y)*z*.5;
    host(h,cx-x,cy-y,h.s*z);killer(cx+x,cy+y,nk.s*z,cx-x,cy-y,h.s*z)
   }else host(h,cx,cy,d)
@@ -2930,10 +3070,11 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
   killer(nk.x,nk.y,nk.s,nk.target?.x,nk.target?.y,nk.target?.s);
   for(const p of particles)drawVirion(g,p.x,p.y,p.r*R,p.phase+now*.54);
   if(!labels)return;
-  const who=nk.target||hosts.find(h=>h.infectedAt>=0&&!h.removed&&h.diedAt<0);
-  const h=who||hosts[2];
-  if(who||!h.removed&&h.infectedAt<0)tag(!who?'体の細胞':h.hitAt>=0?'細胞死へ':'感染細胞',h.x,h.y-.5*h.s-fs*.8,who?'#97235d':'#85442d');
-  tag('NK細胞',nk.x,nk.y+nk.s*.52+fs*.79,'#086186');
+  const h=nk.target||hosts.find(q=>q.infectedAt>=0&&!q.removed&&q.diedAt<0)||hosts[2];
+  const healthy=h.infectedAt<0;
+  if(!h.removed&&h.diedAt<0)tag(healthy?'健康な細胞':h.hitAt>=0?'細胞死へ':'感染細胞',h.x,h.y-.55*h.s-fs*.85,healthy?'#85442d':'#97235d');
+  const action=nk.phase==='inhibited'?'NK細胞・攻撃せず':nk.phase==='attacking'?'NK細胞・攻撃中':'NK細胞';
+  tag(action,nk.x,nk.y+nk.s*.52+fs*.79,nk.phase==='attacking'?'#a84909':'#086186');
   const collecting=macs.find(m=>m.engulf);
   if(collecting&&W>450)tag('死細胞の処理',collecting.x,collecting.y+collecting.s*.48+fs,'#8a5916');
   if(!cut&&episode)painter.label(g,'傷口が閉じた',W*.5,(top+bot)/2,fs,'center','#985646')
@@ -2949,7 +3090,143 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
  return {step,draw,injure,add,counts,reset,resize,info,hit}
 }
 
-function drawLesson6(g,painter,k,t){
+// Close-ups show two apposed membranes in section. Each panel is 432 x 418.
+function drawRecognition(g,painter,scene,t,preserved){
+ const label=(txt,x,y,size,col)=>painter.label(g,txt,x,y,size,'center',col);
+ const ink='#243f5b',blue='#1b518e',amber='#933e0a',violet='#644496';
+ function edge(y,up,kind){
+  const colors={
+   host:['#fff0dd','#fdc99e','#ba6c54'],infected:['#fff0f1','#f0b9d8','#ad5183'],
+   nk:['#defaff','#83d8ee','#207fa2'],ctl:['#f2ecff','#ceb9f7','#7253ac']
+  }[kind];
+  g.save();g.translate(0,y);g.scale(1,up?-1:1);
+  g.fillStyle=grad(g.createLinearGradient(0,0,0,118),[0,colors[1]],[1,colors[0]]);
+  g.fillRect(-1,0,435,245);
+  g.fillStyle=colors[2]+'45';g.fillRect(0,-6,432,13);
+  g.strokeStyle=colors[2];g.lineWidth=1.7;
+  for(let i=0;i<35;i++){
+   const x=i*13+2.4*sin(t*1.4+i*.58);
+   for(const sign of [-1,1]){
+    g.beginPath();g.moveTo(x,6*sign);g.lineTo(x-2,1*sign);g.moveTo(x+2,6*sign);g.lineTo(x+3,1*sign);g.stroke();
+    disk(g,x,sign*7,5.25,colors[2]);disk(g,x,sign*7,4.1,colors[0]);disk(g,x-1,sign*7-1,2.25,colors[1])
+   }
+  }
+  g.restore()
+ }
+ function receptor(x,y,len,type){
+  const act=type==='activate',ctl=type==='tcr',dark=act?'#9a480b':ctl?'#694497':'#1b569e';
+  const light=act?'#ffb144':ctl?'#b89ade':'#65bde6';
+  g.save();g.translate(x,y);g.scale(len/100,len/100);g.lineCap='round';g.lineJoin='round';
+  const arm=(x1,y1,x2,y2,w)=>{
+   g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);
+   for(const [c,s] of [[dark,w],[light,w-5]]){g.lineWidth=s;g.strokeStyle=c;g.stroke()}
+   g.beginPath();g.moveTo(x1-w*.15,y1);g.lineTo(x2-w*.15,y2);g.lineWidth=w*.13;g.strokeStyle='#ffffff9e';g.stroke()
+  };
+  if(ctl){
+   for(const side of [-1,1]){
+    arm(side*10,-13,side*10,29,12);arm(side*11,32,side*13,49,25);
+    arm(side*14,70,side*17,86,31)
+   }
+  }else if(act){
+   arm(0,-16,0,50,14);arm(0,45,0,71,23);
+   arm(-2,79,-24,110,18);arm(2,79,24,110,18)
+  }else{
+   // An inhibitory receptor contacting the side of the class I complex.
+   arm(18,-16,18,41,14);arm(19,38,26,67,23);arm(30,78,39,107,22)
+  }
+  g.restore()
+ }
+ function guide(x1,y1,x2,y2,color){
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineWidth=2.7;g.strokeStyle=color;g.stroke();
+  disk(g,x2,y2,4.6,color)
+ }
+ function mhcPanel(right){
+  const title=right?'感染細胞':'健康な細胞',body=right?'infected':'host';
+  const color=right?'#992657':'#82421e',pep=right?'ウイルス由来の断片':'自己由来の断片',pc=right?'#ab1359':'#006963';
+  const z=sm(3.12,4.48,t);
+  if(z<1){
+   g.save();g.globalAlpha=1-sm(3.3,4.22,t);
+   const sz=238+500*z,cy=216+.485*500*z;
+   drawHost(g,216,cy,sz,t,right?1:0,0,0,'preserved');
+   const reach=cy-sz*.48;
+   g.strokeStyle=pc;g.lineWidth=3;g.setLineDash([7,5]);
+   g.beginPath();g.arc(216,reach,30+5*sin(2*t)+109*z,0,TAU);g.stroke();g.setLineDash([]);
+   label(pep,216,34,30,pc);
+   label(title,216,380,31,color);g.restore()
+  }
+  if(!z)return;
+  g.save();g.globalAlpha=sm(3.42,4.35,t);
+  const join=right?sm(7.65,9.85,t):0;
+  const base=293+1.7*sin(.9*t),x=216+4*sin(.9*t),end=base-117;
+  edge(base,false,body);
+  if(join>0){
+   const y=end-114-208*(1-join);
+   edge(y,true,'ctl');receptor(x,y,111,'tcr');
+   label('キラーT細胞',216,y-38,28,violet)
+  }
+  for(const p of [46,398])surfaceMolecule(g,p+4*sin(.68*t+p),base,63,0,'self',true);
+  surfaceMolecule(g,x,base,117,0,right?'viral':'self',true);
+  if(join<.28){
+   g.save();g.globalAlpha*=1-sm(.005,.25,join);
+   label(pep,216,79,31,pc);guide(216,108,x,right?end-8:end+8,pc);g.restore()
+  }
+  if(join>.93){
+   g.save();g.globalAlpha*=sm(.93,1,join);
+   label('受容体',340,122,25,violet);guide(301,135,x+28,149,violet);g.restore()
+  }
+  label('MHCⅠ',323,213,25,blue);guide(281,214,x+42,214,blue);
+  label(title,216,342,31,color);
+  label(right?(join>.94?'この組み合わせを認識':'ウイルス由来も提示'):'自分の断片を提示',216,386,26,pc);
+  g.restore()
+ }
+ function signalPanel(right){
+  const stressed=right&&!preserved;
+  const high=nkProfile(right?1:0,preserved).attack,decision=t>=6.95;
+  const contact=sm(.15,3.32,t);
+  const by=285+1.6*cos(1.15*t),top=by-179-(1-contact)*54;
+  edge(by,false,right?'infected':'host');edge(top,true,'nk');
+  for(const [i,base] of [53,156,258,365].entries()){
+   const sx=base+3*sin(t*.92+i),act=i%2===1;
+   const bound=act?stressed:!(stressed&&i===2);
+   const mx=sx+(i%2?1:-1)*22*(1-contact),hue=act?'#d05b06':'#1662ac';
+   if(bound)surfaceMolecule(g,sx,by,89,0,act?'stress':right&&i===0?'viral':'self',true);
+   receptor(mx,top,act?92:96,act?'activate':'inhibit');
+   if(bound&&t>3.18){
+    const alpha=sm(3.18,3.57,t);
+    g.save();g.globalAlpha=alpha;
+    const x=sx+(act?0:33),y=by-80;
+    const k=(t-3.18)%1.43/1.43;
+    g.strokeStyle=hue;g.lineWidth=3.4*(1-k)+1.5;g.globalAlpha*=1-k;g.beginPath();g.arc(x,y,17+k*20,0,TAU);g.stroke();
+    g.globalAlpha=alpha*sm(0,.14,k)*(1-sm(.79,1,k));
+    const xx=sx+(act?0:18),yy=mix(top+77,top-47,k);
+    disk(g,xx,yy,13,'#fffffff4');disk(g,xx,yy,11,hue);
+    g.beginPath();g.moveTo(xx-6,yy);g.lineTo(xx+6,yy);
+    if(act){g.moveTo(xx,yy-6);g.lineTo(xx,yy+6)}
+    g.lineCap='round';g.strokeStyle='white';g.lineWidth=3.4;g.stroke();
+    g.restore()
+   }
+  }
+  if(t<3.26)label('NK細胞',216,max(19,top*.38),25,ink);
+  else{
+   label(high?'活性化が優位':'抑制が優位',216,27,30,high?amber:blue);
+   label(!decision?'NK細胞':high?'攻撃する':'攻撃しない',216,64,26,ink)
+  }
+  label(right?'感染細胞':'健康な細胞',216,330,30,right?'#922354':'#804322');
+  if(stressed){surfaceMolecule(g,57,399,41,0,'stress');label('ストレス分子が増える',246,380,27,amber)}
+  else{surfaceMolecule(g,82,399,41,0,'self');label('MHCⅠが多い',245,380,27,blue)}
+ }
+ g.save();
+ g.fillStyle=grad(g.createLinearGradient(0,0,0,418),[0,'#f4fcff'],[.5,'#fffefd'],[1,'#fff6f4']);g.fillRect(0,0,864,418);
+ for(const i of [0,1]){
+  g.save();g.translate(432*i,0);g.beginPath();g.rect(0,0,432,418);g.clip();
+  if(scene===9)mhcPanel(i);else signalPanel(i);
+  g.restore()
+ }
+ g.fillStyle='#a6bbc9';g.fillRect(430,0,4,418);g.restore()
+}
+
+function drawLesson6(g,painter,k,t,preserved=false){
+ if(k===9||k===10)return drawRecognition(g,painter,k,t,preserved);
  const W=864,H=418;
  const note=(str,x,y,col='#354f65',sz=26)=>painter.label(g,str,x,y,sz,'center',col);
  const mac={k:0,rot:0,variant:0,drive:.25,motion:t,cycle:t*3.17,flow:-PI/2,entry:false};
@@ -3004,7 +3281,7 @@ function drawLesson6(g,painter,k,t){
   lyticContact(g,x,y,sz,target,206,diam,t-3);
   note('NK細胞',min(316,x),48,'#09577e',27);
   note(t<6?'感染細胞':t<9?'アポトーシス':'死んだ細胞の断片',618,48,'#922657',27);
-  const detail=t<2.85?'感染細胞に近づく':t<3.95?'細胞表面の変化を認識':t<6.26?'接触した面に顆粒の中身を放出':t<9.26?'NK細胞が離れ、感染細胞が縮む':'感染細胞が死に、ウイルスの増殖が止まる';
+  const detail=t<2.85?'感染細胞に近づく':t<3.95?'活性化の信号が抑制を上回る':t<6.26?'接触した面に顆粒の中身を放出':t<9.26?'NK細胞が離れ、感染細胞が縮む':'感染細胞が死に、ウイルスの増殖が止まる';
   note(detail,432,378,'#493267',26)
  }
  g.restore()
@@ -3013,16 +3290,18 @@ function drawLesson6(g,painter,k,t){
 const scenes5=[
  ['血管から出る','好中球が血管の外へ','血流に乗る好中球の一部が、炎症の起きた場所で血管壁に沿って転がり、接着します。形を変えて内皮細胞の間を通り抜け、組織に出ます。',8],
  ['リンパ管へ','樹状細胞が抗原を運ぶ','ピンク色の印は、細菌に由来する抗原の断片です。樹状細胞は断片を表面に載せたままリンパ管に入り、リンパ節へ向かいます。',8.7],
- ['抗原提示','リンパ節での抗原提示','樹状細胞の表面で、MHC分子が抗原の断片を支えています。対応する受容体をもつT細胞が、この組み合わせを認識します。',6.5],
+ ['樹状細胞の提示','リンパ節での抗原提示','ここでは、樹状細胞が取り込んだ細菌に由来する断片を、MHCクラスⅡに載せて示します。対応するヘルパーT細胞が、断片とMHCクラスⅡの組み合わせを認識します。',6.5],
  ['好中球の死','食作用を終えた好中球','好中球は活性酸素や酵素などを使って細菌を殺し、分解します。殺菌の過程で自身が傷つく場合もあります。ここでは核が凝縮し、細胞が縮むアポトーシスの一例を示します。',10],
  ['死細胞の処理','マクロファージによる除去','黄色のマクロファージが仮足を伸ばして、死んだ好中球を包み込み、分解します。この働きは炎症が治まるのを助けます。',8],
  ['膿の形成','膿（うみ）に含まれるもの','死んだ好中球や壊れた組織のかけらなどが、体液とともに集まったものが膿です。死んだ好中球のすべてが膿になるわけではありません。',7.6],
  ['単球の分化','単球からマクロファージへ','血液中の単球の一部が組織に入り、マクロファージに分化します。組織には傷ができる前から暮らしているマクロファージもいます。',11],
  ['ウイルス感染','細胞外の粒子と細胞内での増殖','左ではマクロファージが細胞外のウイルス粒子を取り込みます。右ではウイルスが感染し、細胞の仕組みを利用して増えます。細胞内にいる間は、外から粒子だけを食作用で取り除くことはできません。',10],
- ['NK細胞の攻撃','NK細胞が感染細胞を攻撃','NK細胞は細胞表面から受け取る信号の組み合わせで攻撃するかを決めます。接触面にパーフォリンやグランザイムを放出し、感染細胞にアポトーシス（細胞死）を起こさせます。',12]
+ ['NK細胞の攻撃','NK細胞が感染細胞を攻撃','NK細胞は細胞表面から受け取る信号の組み合わせで攻撃するかを決めます。接触面にパーフォリンやグランザイムを放出し、感染細胞にアポトーシス（細胞死）を起こさせます。',12],
+ ['MHCクラスⅠ','体の細胞も抗原を提示する','ほとんどの有核細胞は、MHCクラスⅠ（青）に自己由来の断片（青緑）を載せて提示します。感染するとウイルス由来の断片（ピンク）も提示され、その断片とMHCの組み合わせを、対応するキラーT細胞が認識します。',12],
+ ['NK細胞の認識','NK細胞は何を認識する？','青の受容体はMHCクラスⅠから抑制の信号（−）を、橙の受容体はストレス分子から活性化の信号（＋）を伝えます。右はMHCクラスⅠが減り、ストレス分子が増えて攻撃に至る例です。',12]
 ];
-function drawLesson5(g,painter,k,t){
- if(k>=6)return drawLesson6(g,painter,k,t);
+function drawLesson5(g,painter,k,t,preserved=false){
+ if(k>=6)return drawLesson6(g,painter,k,t,preserved);
  const W=864,H=418;
  const cell=(kind,variant=0)=>({k:kind,rot:0,variant,drive:.26,motion:t,cycle:t*3.17,flow:0,entry:false});
  const q=cell(1,2),dc=cell(2),mac=cell(0);
@@ -3109,10 +3388,10 @@ function miniIcon(name){
  const c=mk(96,96),g=c.getContext('2d');
  if(name==='単球')drawMonocyte(g,48,48,93,1,0);
  if(name==='NK細胞')drawNK(g,48,48,93,1);
- if(name==='体の細胞')drawHost(g,48,48,93,1,.84);
+ if(name==='体の細胞')drawHost(g,48,48,88,1);
  return c.toDataURL()
 }
-function mode(next,initial=false){
+function mode(next,initial=false,keepHash=false){
  if(!initial&&next===viral)return;
  viral=next;
  const saved=initial?!matchMedia('(prefers-reduced-motion: reduce)').matches:running;
@@ -3122,7 +3401,7 @@ function mode(next,initial=false){
  $('numbers').setAttribute('aria-label',viral?'ウイルス粒子と感染した細胞の数':'細菌の数');
  order.forEach((id,i)=>{$(id).parentElement.firstChild.nodeValue=labels[i]});
  $('scene').setAttribute('aria-label',viral?'ウイルス感染と自然免疫':'傷口の細菌と自然免疫');
- surfaceCanvas.setAttribute('aria-label',viral?'ウイルスの侵入、食細胞の取り込み、細胞内での増殖、NK細胞による感染細胞の攻撃':'細菌の侵入、炎症、好中球の遊走、単球の分化、抗原提示、死細胞の処理と膿の形成');
+ surfaceCanvas.setAttribute('aria-label',viral?'ウイルスの侵入、食細胞の取り込み、細胞内での増殖、健康な細胞と感染細胞の抗原提示、NK細胞の認識と攻撃':'細菌の侵入、炎症、好中球の遊走、単球の分化、抗原提示、死細胞の処理と膿の形成');
  const label=viral?'ウイルスを追加':'さらに細菌を追加';
  $('addName').textContent=label;$('add').setAttribute('aria-label',label+'（20個）');
  legend.replaceChildren();legendKind='';
@@ -3138,7 +3417,7 @@ function mode(next,initial=false){
  surfaceCanvas.width=rect.width;surfaceCanvas.height=rect.height;
  sim=(viral?createViralDefense:createDefense)({canvas:surfaceCanvas,images:images6,makeCanvas:mk});
  feedbackUntil=0;focusIndex=-1;$('focus').hidden=$('zoomNote').hidden=true;
- if(!initial&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search+(viral?'#virus':'#bacteria'));
+ if(!initial&&!keepHash&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search+(viral?'#virus':'#bacteria'));
  resize();play(saved)
 }
 function iconIndex(q){return !q?-1:!viral&&q.monocyte?3:q.k}
@@ -3151,11 +3430,13 @@ function legendFocus(q){
 function describeVirus(s,u){
  const h=u.nk.target;
  if(u.now<feedbackUntil)return message('ウイルスを20個追加',u.cut?'体外に加え、計'+s.total+'個になりました。':'傷口が閉じている間、粒子は体外にとどまります。');
- if(!u.episode)return message('ウイルスと自然免疫','「ケガをした！」を押し、紫色の粒子が入った細胞を追ってみましょう。');
+ if(h&&u.nk.phase==='inhibited')return message('抑制が優位','NK細胞は攻撃せずに離れます。青いMHCクラスⅠに注目しましょう。');
+ if(!u.episode)return message('健康な細胞の表面','青緑の印は自分のタンパク質の断片です。ケガの前後で比べましょう。');
  if(u.cut&&u.enteredAt<0)return message('傷口からの侵入',s.outside?'ウイルス粒子が周囲の液体とともに移動します。':'「ウイルスを追加」で粒子を増やせます。');
- if(h&&u.nk.contact>=0){
-  const t=u.now-u.nk.contact;
-  if(t<.86)return message('感染細胞を認識','NK細胞が細胞表面の変化を感知します。');
+ if(h&&u.nk.phase==='checking')return message('NK細胞の認識','細胞表面の分子から、抑制や活性化の信号を受け取ります。');
+ if(h&&u.nk.phase==='attacking'){
+  const t=u.now-u.nk.releaseAt;
+  if(t<.9)return message('活性化が優位','この例ではMHCクラスⅠが減り、橙色のストレス分子が増えます。');
   if(t<2.32)return message('NK細胞の攻撃','接触面にパーフォリンやグランザイムを放出します。');
   return message('アポトーシス','攻撃された感染細胞が縮み始めます。')
  }
@@ -3163,8 +3444,8 @@ function describeVirus(s,u){
  if(u.firstInfection>=0&&u.now-u.firstInfection<2.45)return message('ウイルス感染','感染した細胞がピンク色に変わります。');
  if(u.now-u.lastUptake<1.26||u.firstInfection<0&&u.particles.some(p=>p.zone===2))
   return message('細胞外の粒子','マクロファージは細胞外のウイルス粒子を取り込めます。');
- if(h)return message('NK細胞が接近','「NK細胞」を押して、攻撃の相手を拡大しましょう。');
- if(s.eating)return message('細胞内で増殖','細胞の中に入ると、食細胞は外から粒子だけを取り除けません。');
+ if(h&&h.infectedAt>=0)return message('NK細胞が接近','「NKの認識」で、健康な細胞と感染細胞を比べられます。');
+ if(s.eating)return message('ウイルス由来の断片','細胞の表面にピンクの断片も現れます。「抗原提示」で拡大できます。');
  if(u.macs.some(m=>m.corpse)||u.now-u.lastClear<1.36)return message('死細胞の処理','マクロファージが死んだ細胞の断片を片付けます。');
  if(u.cut&&u.elapsed>27)return message('傷口が閉じる','角質層のすき間が狭くなっています。');
  if(!u.cut&&u.now-u.sealedAt<2.72)return message('傷口が閉じました','体外の粒子は皮膚に遮られます。');
@@ -3173,10 +3454,21 @@ function describeVirus(s,u){
 }
 function viralZoom(q){
  if(q.k===0)return ['マクロファージ',q.corpse?'死んだ細胞の断片を包み込んで分解します。':'細胞外にあるウイルス粒子を取り込むことができます。'];
- if(q.k===2)return ['NK細胞',!q.target&&q.recent&&sim.info().now-q.recent.hitAt<2.85?'NK細胞が離れ、感染細胞が縮みながら死んでいきます。':!q.target?'組織を巡回し、細胞表面の変化を調べます。':q.contact<0?'感染細胞に近づきます。':'感染細胞に接触し、顆粒の中身を放出して細胞死を誘導します。'];
- if(q.infectedAt<0)return ['体の細胞','この細胞ではウイルスは増えていません。'];
+ if(q.k===2){
+  const contact=q.target?.infectedAt<0?'健康な細胞':'感染細胞';
+  const explanation={
+   patrol:'周囲の細胞に触れて、表面の分子を調べます。',
+   approach:contact+'に近づいています。',
+   checking:'抑制と活性化の信号を受け取ります。',
+   inhibited:'抑制の信号が強く、攻撃せずに離れます。',
+   attacking:'活性化の信号が強く、顆粒の中身を放出して細胞死を誘導します。'
+  };
+  return ['NK細胞',explanation[q.phase]]
+ }
+ if(q.infectedAt<0)return ['健康な細胞','青いMHCクラスⅠに、自分のタンパク質の断片が載っています。'];
  if(q.hitAt>=0)return ['アポトーシス','核が凝縮し、細胞が小さな断片に分かれていきます。'];
- return ['感染細胞','ウイルスは感染した細胞の仕組みを利用して増えます。']
+ if(sim.info().now-q.infectedAt<1.4)return ['感染細胞','ウイルスが入り、細胞内で増え始めます。'];
+ return ['感染細胞','自己由来の断片に加え、ウイルス由来の断片も提示します。']
 }
 
 function tell(s,u){
@@ -3224,6 +3516,7 @@ function render(){
   return showZoom(follow)
  }
  if(q?.trip===4&&q!==u.carrier)return showZoom(-1);
+ $('markerKey').hidden=!(viral&&q&&(q.k===1||q.k===2&&q.target));
  sim.draw(focusIndex);
  for(const key of order)write($(key),String(s[key]));
  setWound(u.cut,u);tell(s,u);
@@ -3302,17 +3595,29 @@ function playLesson(play){
 }
 function lessonFrame(){
  const art=$('episodeArt').getContext('2d');
- drawLesson5(art,lessonPainter,lessonIndex,lessonTime);
+ drawLesson5(art,lessonPainter,lessonIndex,lessonTime,preserveMHC);
  $('lessonRange').value=String(lessonTime)
+}
+let preserveMHC=false;
+function showSignalCase(value){
+ preserveMHC=value;
+ $('lowerMhc').setAttribute('aria-pressed',String(!value));
+ $('keepMhc').setAttribute('aria-pressed',String(value));
+ write($('episodeNote'),value?'右の感染細胞は、ウイルス由来の断片（ピンク）を提示しています。この例ではMHCクラスⅠが保たれ、ストレス分子は少なく、抑制の信号（−）が優位でNK細胞は攻撃しません。':scenes5[10][2]);
+ lessonFrame()
 }
 function openLesson(i){
  lessonIndex=i;lessonTime=0;
+ $('cases').hidden=i!==10;
+ if(i===10)showSignalCase(false);
+ $('episodeArt').setAttribute('aria-label',scenes5[i][1]+'の拡大アニメーション');
  const [label,title,note,length]=scenes5[i];
  write($('episodeTitle'),title);write($('episodeNote'),note);
  $('lessonRange').max=String(length);
  [...$('sceneTabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  playLesson(!matchMedia('(prefers-reduced-motion: reduce)').matches);
- lessonFrame();if(!lessonBox.open)lessonBox.showModal()
+ lessonFrame();if(!lessonBox.open)lessonBox.showModal();
+ lessonBox.scrollTop=0
 }
 function lessonTick(ms){
  if(!lessonPlaying||document.hidden){lessonStart=ms;return}
@@ -3328,6 +3633,10 @@ function wireLessons(images){
   b.onclick=()=>openLesson(i);$('sceneTabs').append(b)
  });
  $('openLessons').onclick=()=>openLesson(viral?7:0);
+ $('seeMhc').onclick=()=>openLesson(9);
+ $('seeRecognition').onclick=()=>openLesson(10);
+ $('lowerMhc').onclick=()=>showSignalCase(false);
+ $('keepMhc').onclick=()=>showSignalCase(true);
  $('lessonClose').onclick=()=>lessonBox.close();
  $('lessonPlay').onclick=()=>playLesson(!lessonPlaying);
  $('lessonRange').oninput=(e)=>{playLesson(false);lessonTime=+e.target.value;lessonFrame()};
@@ -3352,6 +3661,23 @@ function hit(ev){
  return sim.hit(ev.clientX-r.left,ev.clientY-r.top)
 }
 function initUI(){
+ for(const [id,kind] of [['selfIcon','self'],['foreignIcon','viral'],['stressIcon','stress']]){
+  surfaceMolecule($(id).getContext('2d'),32,56,48,0,kind)
+ }
+ for(const id of ['seeMhc','seeRecognition']){
+  const g=$(id).querySelector('canvas').getContext('2d');
+  surfaceMolecule(g,22,54,42,-.035,'self');
+  surfaceMolecule(g,66,54,42,.035,id==='seeMhc'?'viral':'stress');
+  $(id).disabled=false
+ }
+ document.querySelectorAll('.mieru-study a[href="#mhc"],.mieru-study a[href="#recognition"]').forEach(link=>{
+  link.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();mode(true);
+   $('app').scrollIntoView();
+   openLesson(link.hash==='#mhc'?9:10)
+  }
+ });
  $('tryVirus').onclick=e=>{e.preventDefault();mode(true);$('app').scrollIntoView();$('modeVirus').focus({preventScroll:true})};
  $('modeBacteria').onclick=()=>mode(false);
  $('modeVirus').onclick=()=>mode(true);
@@ -3418,10 +3744,16 @@ async function init(){
  }));
  images6=images;
  wireLessons(images);initUI();
- mode(location.hash==='#virus'||location.hash==='#nk',true);
- if(location.hash==='#scenes')openLesson(0);
- if(location.hash==='#nk')openLesson(8);
- if(location.hash==='#monocyte')openLesson(6);
+ const lessons=new Map([['#scenes',0],['#monocyte',6],['#nk',8],['#mhc',9],['#recognition',10]]);
+ function selectHash(initial){
+  const k=lessons.get(location.hash);
+  if(!initial&&!lessons.has(location.hash)&&!['#virus','#bacteria'].includes(location.hash))return;
+  if(lessonBox.open)lessonBox.close();
+  mode(location.hash==='#virus'||k>=8,initial,true);
+  if(k!==undefined)openLesson(k)
+ }
+ selectHash(true);
+ window.addEventListener('hashchange',()=>selectHash(false));
  new ResizeObserver(resize).observe(scene);
  $('loading').hidden=true;
  requestAnimationFrame(tick);
