@@ -3090,21 +3090,22 @@ function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
  return {step,draw,injure,add,counts,reset,resize,info,hit}
 }
 
-// Close-ups show two apposed membranes in section. Each panel is 432 x 418.
-function drawRecognition(g,painter,scene,t,preserved){
+// Membrane close-ups. The NK viewer shows one target across the full field.
+function nkStage(t){return t<2.5?0:t<5.7?1:2}
+function drawRecognition(g,painter,scene,t,caseName){
  const label=(txt,x,y,size,col)=>painter.label(g,txt,x,y,size,'center',col);
  const ink='#243f5b',blue='#1b518e',amber='#933e0a',violet='#644496';
- function edge(y,up,kind){
+ function edge(y,up,kind,w=432){
   const colors={
    host:['#fff0dd','#fdc99e','#ba6c54'],infected:['#fff0f1','#f0b9d8','#ad5183'],
    nk:['#defaff','#83d8ee','#207fa2'],ctl:['#f2ecff','#ceb9f7','#7253ac']
   }[kind];
   g.save();g.translate(0,y);g.scale(1,up?-1:1);
   g.fillStyle=grad(g.createLinearGradient(0,0,0,118),[0,colors[1]],[1,colors[0]]);
-  g.fillRect(-1,0,435,245);
-  g.fillStyle=colors[2]+'45';g.fillRect(0,-6,432,13);
+  g.fillRect(-1,0,w+3,245);
+  g.fillStyle=colors[2]+'45';g.fillRect(0,-6,w,13);
   g.strokeStyle=colors[2];g.lineWidth=1.7;
-  for(let i=0;i<35;i++){
+  for(let i=0;i<w/13+1;i++){
    const x=i*13+2.4*sin(t*1.4+i*.58);
    for(const sign of [-1,1]){
     g.beginPath();g.moveTo(x,6*sign);g.lineTo(x-2,1*sign);g.moveTo(x+2,6*sign);g.lineTo(x+3,1*sign);g.stroke();
@@ -3179,54 +3180,66 @@ function drawRecognition(g,painter,scene,t,preserved){
   label(right?(join>.94?'この組み合わせを認識':'ウイルス由来も提示'):'自分の断片を提示',216,386,26,pc);
   g.restore()
  }
- function signalPanel(right){
-  const stressed=right&&!preserved;
-  const high=nkProfile(right?1:0,preserved).attack,decision=t>=6.95;
-  const contact=sm(.15,3.32,t);
-  const by=285+1.6*cos(1.15*t),top=by-179-(1-contact)*54;
-  edge(by,false,right?'infected':'host');edge(top,true,'nk');
-  for(const [i,base] of [53,156,258,365].entries()){
-   const sx=base+3*sin(t*.92+i),act=i%2===1;
-   const bound=act?stressed:!(stressed&&i===2);
-   const mx=sx+(i%2?1:-1)*22*(1-contact),hue=act?'#d05b06':'#1662ac';
-   if(bound)surfaceMolecule(g,sx,by,89,0,act?'stress':right&&i===0?'viral':'self',true);
-   receptor(mx,top,act?92:96,act?'activate':'inhibit');
-   if(bound&&t>3.18){
-    const alpha=sm(3.18,3.57,t);
-    g.save();g.globalAlpha=alpha;
-    const x=sx+(act?0:33),y=by-80;
-    const k=(t-3.18)%1.43/1.43;
-    g.strokeStyle=hue;g.lineWidth=3.4*(1-k)+1.5;g.globalAlpha*=1-k;g.beginPath();g.arc(x,y,17+k*20,0,TAU);g.stroke();
-    g.globalAlpha=alpha*sm(0,.14,k)*(1-sm(.79,1,k));
-    const xx=sx+(act?0:18),yy=mix(top+77,top-47,k);
-    disk(g,xx,yy,13,'#fffffff4');disk(g,xx,yy,11,hue);
-    g.beginPath();g.moveTo(xx-6,yy);g.lineTo(xx+6,yy);
-    if(act){g.moveTo(xx,yy-6);g.lineTo(xx,yy+6)}
-    g.lineCap='round';g.strokeStyle='white';g.lineWidth=3.4;g.stroke();
-    g.restore()
-   }
+ // One target per run. The positions of the receptors never swap between
+ // examples; the less prominent group stays visible as a spatial reference.
+ function signalPanel(kind){
+  const infected=kind==='reduced'||kind==='preserved';
+  const high=nkProfile(infected?1:0,kind==='preserved').attack;
+  const stage=nkStage(t);
+  const contact=sm(.32,2.52,t),top=69+53*contact,by=327;
+  const accent=high?amber:blue,action=high?'攻撃する':'攻撃しない';
+  const signal=high?'活性化の信号':'抑制の信号';
+  edge(by,false,infected?'infected':'host',864);edge(top,true,'nk',864);
+  const pulse=(a,x,y)=>{
+   const u=(t-2.5-a*.35)/1.47;
+   if(u<=0||u>=2)return;
+   const v=u%1;
+   g.save();g.globalAlpha=sm(0,.15,v)*(1-sm(.8,1,v));
+   const yy=mix(y,top-36,v);
+   const hue=high?'#bb4f04':'#0a5297';
+   disk(g,x,yy,21.5,'#ffffffef');disk(g,x,yy,17.5,hue);
+   g.beginPath();g.moveTo(x-9,yy);g.lineTo(x+9,yy);
+   if(high){g.moveTo(x,yy-9);g.lineTo(x,yy+9)}
+   g.lineWidth=5;g.strokeStyle='#fff';g.lineCap='round';g.stroke();g.restore()
+  };
+  for(const [i,x] of [84,227,632,774].entries()){
+   const act=i>=2,main=act===high;
+   const bound=act?high:(!high||i===0);
+   const align=(act?-1:1)*20*(1-contact);
+   g.save();
+   if(!main)g.globalAlpha=bound?.55:.18;
+   if(bound)surfaceMolecule(g,x,by,101,0,act?'stress':infected&&i===0?'viral':'self',true);
+   receptor(x+align,top,act?105:111,act?'activate':'inhibit');
+   if(bound&&main&&stage===1)pulse(i%2,x+(act?0:20),top+94);
+   g.restore()
   }
-  if(t<3.26)label('NK細胞',216,max(19,top*.38),25,ink);
-  else{
-   label(high?'活性化が優位':'抑制が優位',216,27,30,high?amber:blue);
-   label(!decision?'NK細胞':high?'攻撃する':'攻撃しない',216,64,26,ink)
+  label('NK細胞',432,top*.47,41,ink);
+  label(infected?'感染細胞':'健康な細胞',432,376,41,infected?'#91285c':'#82421e');
+  if(stage===0){
+   label(high?'ストレス分子':'MHCクラスⅠ',443,238,37,accent);
+   if(high)guide(545,261,597,265,amber);
+   else guide(339,260,268,259,blue)
+  }else if(stage===1){
+   label(signal,441,220,37,accent);
+   const x=high?602:283;
+   guide(high?555:332,191,x,175,accent)
+  }else{
+   label(high?'活性化が優位':'抑制が優位',438,187,34,accent);
+   label(action,438,250,46,ink)
   }
-  label(right?'感染細胞':'健康な細胞',216,330,30,right?'#922354':'#804322');
-  if(stressed){surfaceMolecule(g,57,399,41,0,'stress');label('ストレス分子が増える',246,380,27,amber)}
-  else{surfaceMolecule(g,82,399,41,0,'self');label('MHCⅠが多い',245,380,27,blue)}
  }
  g.save();
  g.fillStyle=grad(g.createLinearGradient(0,0,0,418),[0,'#f4fcff'],[.5,'#fffefd'],[1,'#fff6f4']);g.fillRect(0,0,864,418);
+ if(scene===10){signalPanel(caseName);g.restore();return}
  for(const i of [0,1]){
   g.save();g.translate(432*i,0);g.beginPath();g.rect(0,0,432,418);g.clip();
-  if(scene===9)mhcPanel(i);else signalPanel(i);
-  g.restore()
+  mhcPanel(i);g.restore()
  }
  g.fillStyle='#a6bbc9';g.fillRect(430,0,4,418);g.restore()
 }
 
-function drawLesson6(g,painter,k,t,preserved=false){
- if(k===9||k===10)return drawRecognition(g,painter,k,t,preserved);
+function drawLesson6(g,painter,k,t,caseName='healthy'){
+ if(k===9||k===10)return drawRecognition(g,painter,k,t,caseName);
  const W=864,H=418;
  const note=(str,x,y,col='#354f65',sz=26)=>painter.label(g,str,x,y,sz,'center',col);
  const mac={k:0,rot:0,variant:0,drive:.25,motion:t,cycle:t*3.17,flow:-PI/2,entry:false};
@@ -3298,10 +3311,10 @@ const scenes5=[
  ['ウイルス感染','細胞外の粒子と細胞内での増殖','左ではマクロファージが細胞外のウイルス粒子を取り込みます。右ではウイルスが感染し、細胞の仕組みを利用して増えます。細胞内にいる間は、外から粒子だけを食作用で取り除くことはできません。',10],
  ['NK細胞の攻撃','NK細胞が感染細胞を攻撃','NK細胞は細胞表面から受け取る信号の組み合わせで攻撃するかを決めます。接触面にパーフォリンやグランザイムを放出し、感染細胞にアポトーシス（細胞死）を起こさせます。',12],
  ['MHCクラスⅠ','体の細胞も抗原を提示する','ほとんどの有核細胞は、MHCクラスⅠ（青）に自己由来の断片（青緑）を載せて提示します。感染するとウイルス由来の断片（ピンク）も提示され、その断片とMHCの組み合わせを、対応するキラーT細胞が認識します。',12],
- ['NK細胞の認識','NK細胞は何を認識する？','青の受容体はMHCクラスⅠから抑制の信号（−）を、橙の受容体はストレス分子から活性化の信号（＋）を伝えます。右はMHCクラスⅠが減り、ストレス分子が増えて攻撃に至る例です。',12]
+ ['NK細胞の認識','NK細胞は何を認識する？','健康な細胞の表面にあるMHCクラスⅠに注目しましょう。',9]
 ];
-function drawLesson5(g,painter,k,t,preserved=false){
- if(k>=6)return drawLesson6(g,painter,k,t,preserved);
+function drawLesson5(g,painter,k,t,caseName='healthy'){
+ if(k>=6)return drawLesson6(g,painter,k,t,caseName);
  const W=864,H=418;
  const cell=(kind,variant=0)=>({k:kind,rot:0,variant,drive:.26,motion:t,cycle:t*3.17,flow:0,entry:false});
  const q=cell(1,2),dc=cell(2),mac=cell(0);
@@ -3444,7 +3457,7 @@ function describeVirus(s,u){
  if(u.firstInfection>=0&&u.now-u.firstInfection<2.45)return message('ウイルス感染','感染した細胞がピンク色に変わります。');
  if(u.now-u.lastUptake<1.26||u.firstInfection<0&&u.particles.some(p=>p.zone===2))
   return message('細胞外の粒子','マクロファージは細胞外のウイルス粒子を取り込めます。');
- if(h&&h.infectedAt>=0)return message('NK細胞が接近','「NKの認識」で、健康な細胞と感染細胞を比べられます。');
+ if(h&&h.infectedAt>=0)return message('NK細胞が接近','「NKの認識」で、細胞を一つずつ観察できます。');
  if(s.eating)return message('ウイルス由来の断片','細胞の表面にピンクの断片も現れます。「抗原提示」で拡大できます。');
  if(u.macs.some(m=>m.corpse)||u.now-u.lastClear<1.36)return message('死細胞の処理','マクロファージが死んだ細胞の断片を片付けます。');
  if(u.cut&&u.elapsed>27)return message('傷口が閉じる','角質層のすき間が狭くなっています。');
@@ -3588,31 +3601,59 @@ function setWound(cut,u){
 }
 const lessonBox=$('lesson');
 let lessonPainter,lessonPlaying=true,lessonIndex=0,lessonTime=0,lessonStart=0;
+const nkCases=[
+ {id:'healthy',title:'健康な細胞',next:'感染細胞を見る',notes:[
+  '青い分子がMHCクラスⅠです。',
+  '青い受容体が結合し、攻撃を抑える信号（−）を伝えます。',
+  '抑制の信号が強いため、NK細胞はこの細胞を攻撃しません。']},
+ {id:'reduced',title:'感染細胞（MHCⅠが減る例）',next:'別の感染例を見る',notes:[
+  'この例では、橙色のストレス分子が増えています。',
+  '橙色の受容体が結合し、活性化の信号（＋）を伝えます。',
+  '活性化の信号が抑制の信号を上回り、NK細胞はこの感染細胞を攻撃します。']},
+ {id:'preserved',title:'感染細胞（MHCⅠを保つ例）',next:'健康な細胞に戻る',notes:[
+  '感染後もMHCクラスⅠが保たれ、ストレス分子は少ない例です。',
+  'ウイルス由来の断片（ピンク）があっても、抑制の信号（−）が伝わります。',
+  '感染していても、この例では抑制の信号が強く、NK細胞は攻撃しません。']}
+];
+let nkIndex=0;
 function playLesson(play){
+ if(play&&lessonIndex===10&&lessonTime>=scenes5[10][3])lessonTime=0;
  lessonPlaying=play;
  write($('lessonPlay'),play?'一時停止':'再生');
  lessonStart=performance.now()
 }
 function lessonFrame(){
- const art=$('episodeArt').getContext('2d');
- drawLesson5(art,lessonPainter,lessonIndex,lessonTime,preserveMHC);
+ const art=$('episodeArt').getContext('2d'),example=nkCases[nkIndex];
+ drawLesson5(art,lessonPainter,lessonIndex,lessonTime,example.id);
+ if(lessonIndex===10)write($('episodeNote'),example.notes[nkStage(lessonTime)]);
  $('lessonRange').value=String(lessonTime)
 }
-let preserveMHC=false;
-function showSignalCase(value){
- preserveMHC=value;
- $('lowerMhc').setAttribute('aria-pressed',String(!value));
- $('keepMhc').setAttribute('aria-pressed',String(value));
- write($('episodeNote'),value?'右の感染細胞は、ウイルス由来の断片（ピンク）を提示しています。この例ではMHCクラスⅠが保たれ、ストレス分子は少なく、抑制の信号（−）が優位でNK細胞は攻撃しません。':scenes5[10][2]);
- lessonFrame()
+function showLessonMenu(expanded){
+ $('sceneTabs').hidden=!expanded;
+ $('nkMenu').setAttribute('aria-expanded',String(expanded));
+ write($('nkMenu'),expanded?'一覧を閉じる':'場面一覧')
 }
-function openLesson(i){
+function openLesson(i,caseIndex=0){
  lessonIndex=i;lessonTime=0;
- $('cases').hidden=i!==10;
- if(i===10)showSignalCase(false);
- $('episodeArt').setAttribute('aria-label',scenes5[i][1]+'の拡大アニメーション');
+ const nk=i===10;
+ nkIndex=nk?caseIndex:0;
  const [label,title,note,length]=scenes5[i];
- write($('episodeTitle'),title);write($('episodeNote'),note);
+ write($('episodeTitle'),title);
+ $('nkMenu').hidden=$('nkHead').hidden=$('nkNav').hidden=!nk;
+ showLessonMenu(!nk);
+ if(nk){
+  const example=nkCases[nkIndex];
+  lessonBox.dataset.nk=example.id;
+  write($('nkCount'),(nkIndex+1)+' / '+nkCases.length);
+  write($('nkTarget'),example.title);
+  $('nkPrev').disabled=nkIndex===0;
+  write($('nkNext'),example.next);
+  $('episodeArt').setAttribute('aria-label','NK細胞と'+example.title+'の接触面')
+ }else{
+  delete lessonBox.dataset.nk;
+  write($('episodeNote'),note);
+  $('episodeArt').setAttribute('aria-label',title+'の拡大アニメーション')
+ }
  $('lessonRange').max=String(length);
  [...$('sceneTabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
  playLesson(!matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -3620,10 +3661,15 @@ function openLesson(i){
  lessonBox.scrollTop=0
 }
 function lessonTick(ms){
- if(!lessonPlaying||document.hidden){lessonStart=ms;return}
+ if(!lessonPlaying||document.hidden||(lessonIndex===10&&!$('sceneTabs').hidden)){lessonStart=ms;return}
  const delta=ms-lessonStart;if(delta<31)return;
  lessonStart=ms;
- lessonTime=(lessonTime+min(.12,delta*.001))%scenes5[lessonIndex][3];
+ const length=scenes5[lessonIndex][3];
+ lessonTime+=min(.12,delta*.001);
+ if(lessonTime>=length){
+  if(lessonIndex===10){lessonTime=length;playLesson(false)}
+  else lessonTime%=length
+ }
  lessonFrame()
 }
 function wireLessons(images){
@@ -3635,8 +3681,13 @@ function wireLessons(images){
  $('openLessons').onclick=()=>openLesson(viral?7:0);
  $('seeMhc').onclick=()=>openLesson(9);
  $('seeRecognition').onclick=()=>openLesson(10);
- $('lowerMhc').onclick=()=>showSignalCase(false);
- $('keepMhc').onclick=()=>showSignalCase(true);
+ $('nkNext').onclick=()=>openLesson(10,(nkIndex+1)%nkCases.length);
+ $('nkPrev').onclick=()=>openLesson(10,max(0,nkIndex-1));
+ $('nkMenu').onclick=()=>{
+  showLessonMenu($('sceneTabs').hidden);
+  write($('episodeTitle'),$('sceneTabs').hidden?scenes5[10][1]:'場面を選択');
+  lessonBox.scrollTop=0
+ };
  $('lessonClose').onclick=()=>lessonBox.close();
  $('lessonPlay').onclick=()=>playLesson(!lessonPlaying);
  $('lessonRange').oninput=(e)=>{playLesson(false);lessonTime=+e.target.value;lessonFrame()};

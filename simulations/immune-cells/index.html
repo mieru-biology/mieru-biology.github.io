@@ -292,11 +292,6 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 #sceneTabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 #sceneTabs button{grid-column:span 2;padding-block:6px}
 #sceneTabs button:nth-child(n+10){grid-column:span 3}
-#cases{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 10px;font-size:14px}
-#cases span{margin-right:8px}
-#cases button{flex:0 1 35%;background:#fff;border:1px solid #c5d7e7;padding:6px;border-radius:9px}
-#cases button[aria-pressed=true]{background:#e8f3ff;border-color:#3370a3;color:#164f80}
-#cases #lowerMhc[aria-pressed=true]{background:#fff2e1;border-color:#ba6b28;color:#8d460f}
 #lesson{scrollbar-gutter:stable}
 #lesson .replayBar{margin:9px 0}
 #episodeNote{line-height:1.55}
@@ -311,9 +306,6 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 @media(max-width:720px){
  #markerKey{top:54px;font-size:clamp(10.5px,3vw,13px);gap:2%}
  #markerKey canvas{width:20px;height:20px}
- #cases{font-size:13px}
- #cases button{flex:1}
- #cases span{display:none}
  #episodeNote{min-height:0;font-size:14px}
 }
 @media(max-width:670px) and (min-height:511px){
@@ -338,9 +330,6 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
  #sceneTabs button{min-height:23px;padding-block:4px}
  #lesson #episodeNote{grid-column:2;grid-row:2/6;margin:132px 0 0;align-self:start;font-size:12px;line-height:1.5}
  #lesson .replayBar{margin:5px 0}
- #cases{grid-column:1;grid-row:4;align-self:start;margin:0;font-size:12px}
- #cases span{display:none}
- #cases button{flex:1;padding:4px 1px}
 }
 @media(max-height:510px) and (max-width:700px){
  #lesson #episodeNote{grid-column:1/-1;grid-row:5;margin:6px 0 0}
@@ -378,7 +367,6 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
  #lesson #episodeNote{font-size:13px}
 }
 @media(max-height:510px){
- #cases button{min-height:30px}
 }
 @media(max-height:680px) and (min-height:511px){
  #lesson #episodeArt{max-height:38dvh}
@@ -391,6 +379,57 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 @container (max-height:319px){#markerKey{display:none}}
 .immersive #inspect{display:none}
 
+/* Keep the same diagram and controls in place as the learner changes target. */
+#lesson[data-nk][open]{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
+ grid-template-areas:"heading" "choices" "target" "art" "note" "replay" "step";
+ align-items:center;scrollbar-gutter:auto
+}
+#lesson[data-nk] .dialogHead{grid-area:heading;margin-bottom:8px}
+#lesson[data-nk] #episodeTitle{margin-right:auto}
+#nkMenu{font-size:14px;min-height:36px;padding:0 10px;color:#35616a;background:#f1f6f6}
+#nkMenu[aria-expanded=true]{background:#e3efef}
+#lesson[data-nk] #sceneTabs{grid-area:choices;margin:0 0 10px}
+#nkHead{grid-area:target;display:flex;gap:10px;align-items:center;font-size:18px;font-weight:700;margin:3px 0 10px}
+#nkCount{background:#f7ecf3;color:#7c3460;border-radius:7px;font-size:14px;padding:4px 10px;white-space:nowrap}
+#lesson[data-nk] #episodeArt{display:block;grid-area:art;max-height:49dvh;object-fit:contain;align-self:center}
+#lesson[data-nk] #episodeNote{grid-area:note;align-self:start;min-height:3.2em;margin:12px 0 0;font-size:17px;line-height:1.6}
+#lesson[data-nk] .replayBar{grid-area:replay;margin:10px 0 15px}
+#lesson[data-nk] .replayBar button{min-height:38px}
+#nkNav{grid-area:step;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+#nkNav button{min-height:44px;font-size:16px;border-radius:11px;padding:0 16px}
+#nkPrev{border:1px solid #ccdedd}
+#nkPrev:before{content:"‹";font-size:22px;line-height:1}
+#nkNext{background:#873765;color:#fff;min-width:13em}
+#nkNext:after{content:"›";font-size:22px;line-height:1}
+#nkNext:hover{background:#70274f}
+@media(max-width:720px){
+ #lesson[data-nk] #episodeTitle{font-size:clamp(14px,4.3vw,18px)}
+ #nkMenu{padding:0 7px;font-size:12px}
+ #nkHead{font-size:16px;gap:8px}
+ #nkCount{font-size:13px;padding:3px 8px}
+ #lesson[data-nk] #episodeNote{font-size:15px;min-height:4.8em;margin-top:9px}
+ #nkNav button{font-size:15px;padding-inline:12px}
+ #nkNext{flex:1;min-width:0}
+ #lesson[data-nk] .replayBar{margin:6px 0 12px}
+}
+@media(max-height:510px) and (min-width:540px){
+ #lesson[data-nk][open]{grid-template-columns:52% minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;
+ grid-template-areas:"heading heading" "choices choices" "art target" "art note" "replay step";column-gap:14px}
+ #lesson[data-nk] .dialogHead{margin:0 0 4px}
+ #lesson[data-nk] #episodeArt{max-height:55dvh}
+ #lesson[data-nk] #episodeNote{margin:0;font-size:clamp(13px,1.85vw,16px);min-height:0;line-height:1.55}
+ #nkHead{font-size:clamp(12px,1.8vw,16px);gap:6px;margin:5px 0 8px}
+ #nkCount{font-size:12px;padding:3px 6px}
+ #nkNav{gap:6px}
+ #nkNav button{padding:0 7px;font-size:clamp(12px,1.7vw,15px);min-height:38px}
+ #nkNext{flex:1;min-width:0}
+ #lesson[data-nk] .replayBar{margin:5px 0}
+}
+#lesson[data-nk] #sceneTabs:not([hidden]) ~ *{display:none!important}
+#lesson[data-nk] #sceneTabs button{min-height:clamp(32px,7dvh,46px)}
+/* Initial dialog focus is on its (non-interactive) heading. */
+#episodeTitle:focus{outline:none}
 </style>
 </head>
 <body>
@@ -462,14 +501,13 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 </div>
 </footer>
 <dialog id="lesson" aria-labelledby="episodeTitle">
-<div class="dialogHead"><h2 id="episodeTitle"></h2><button id="lessonClose" aria-label="場面別の観察を閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<div class="dialogHead"><h2 id="episodeTitle" tabindex="-1" autofocus></h2><button id="nkMenu" aria-expanded="false" aria-controls="sceneTabs" hidden>場面一覧</button><button id="lessonClose" aria-label="場面別の観察を閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
 <div id="sceneTabs" role="group" aria-label="場面を選択"></div>
+<div id="nkHead" hidden><span id="nkCount"></span><span id="nkTarget"></span></div>
 <canvas width="864" height="418" id="episodeArt" aria-label="選んだ場面の拡大アニメーション"></canvas>
 <div class="replayBar"><button id="lessonPlay">一時停止</button><input id="lessonRange" type="range" min="0" max="10" step="0.01" value="0" aria-label="場面の再生位置"><button id="lessonAgain">最初から</button></div>
-<div id="cases" role="group" aria-label="感染細胞の2つの例" hidden><span>感染細胞を比較</span>
-<button type="button" id="lowerMhc" aria-pressed="true">MHCⅠが減る例</button>
-<button type="button" id="keepMhc" aria-pressed="false">MHCⅠを保つ例</button></div>
-<p id="episodeNote" aria-live="polite"></p>
+<p id="episodeNote" aria-live="polite" aria-atomic="true"></p>
+<div id="nkNav" hidden><button id="nkPrev">前へ</button><button id="nkNext">感染細胞を見る</button></div>
 </dialog>
 <dialog id="guide" aria-labelledby="helpTitle">
 <div class="dialogHead"><h2 id="helpTitle">傷口で何が起こる？</h2><button aria-label="閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
@@ -488,7 +526,7 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 <p>核のある細胞のほとんどは、普段から自分のタンパク質の断片（ペプチド）をMHCクラスⅠ分子に載せて、表面に示しています。ウイルスに感染すると、ウイルスのタンパク質に由来する断片も提示されます。「抗原提示」を押すと、断片とMHCクラスⅠの組み合わせを、対応するキラーT細胞（細胞傷害性T細胞）の受容体が認識する様子を観察できます。</p>
 <h3>NK細胞はなぜ健康な細胞を攻撃しない？</h3>
 <p>健康な細胞のMHCクラスⅠがNK細胞の抑制性受容体に結合すると、攻撃を抑える信号が伝わります。一方、細胞がストレスを受けると、NK細胞を活性化する分子が増えることがあります。ここでは「ストレス分子」と呼びます。</p>
-<p>「NKの認識」では、感染細胞の表面が異なる2つの例を切り替えられます。どちらにもピンクの断片があります。青い抑制性受容体と橙色の活性化受容体に注目しましょう。感染によって必ずMHCクラスⅠが減るわけではなく、MHCクラスⅠの量だけで攻撃が決まるわけでもありません。</p>
+<p>「NKの認識」では、まず健康な細胞を観察します。判定が出ると再生が止まります。「感染細胞を見る」で次の例に進みます。青い抑制性受容体と橙色の活性化受容体のうち、どちらの信号が強いかに注目しましょう。感染によって必ずMHCクラスⅠが減るわけではなく、MHCクラスⅠの量だけで攻撃が決まるわけでもありません。</p>
 <p>「NK細胞の攻撃」では、NK細胞が顆粒の中身を放出し、感染細胞にアポトーシスを起こさせる一例を描いています。キラーT細胞とNK細胞の場面は、それぞれの認識の違いを比べる独立した例です。</p>
 <h3>樹状細胞が運ぶものは？</h3>
 <p>取り込んだ細菌のたんぱく質に由来する抗原の断片を、ピンク色の印で表しています。樹状細胞は抗原の断片をMHC分子に載せてリンパ管を移動し、リンパ節でT細胞に抗原を提示します。</p>
@@ -502,5 +540,5 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 <p class="small">参考資料　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4188125/" target="_blank" rel="noopener">マクロファージとサイトカイン</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556083/" target="_blank" rel="noopener">好中球の移動</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5371643/" target="_blank" rel="noopener">好中球の核</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556043/" target="_blank" rel="noopener">食作用</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/17850487/" target="_blank" rel="noopener">樹状細胞</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6741525/" target="_blank" rel="noopener">内皮細胞の接合</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK27118/" target="_blank" rel="noopener">抗原提示</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/12935311/" target="_blank" rel="noopener">好中球の死と除去</a> ／ <a href="https://my.clevelandclinic.org/health/symptoms/pus" target="_blank" rel="noopener">膿</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9061066/" target="_blank" rel="noopener">単球と創傷治癒</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4935958/" target="_blank" rel="noopener">ウイルス粒子の取り込み</a> ／ <a href="https://www.immunology.org/public-information/bitesized-immunology/cells/natural-killer-cells" target="_blank" rel="noopener">NK細胞の働き</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6466310/" target="_blank" rel="noopener">ウイルスとNK細胞</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK26926/" target="_blank" rel="noopener">自己由来の断片とMHC</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK27098/" target="_blank" rel="noopener">T細胞による抗原認識</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11114938/" target="_blank" rel="noopener">NK細胞の活性化と抑制</a></p>
 </dialog>
 </div>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>自然免疫ではマクロファージや好中球が異物を取り込み、炎症に伴って血管の状態や白血球の移動が変化します。樹状細胞による抗原提示は獲得免疫へのつながりを考える手がかりになります。</p><p class="mieru-question"><strong>観察・考察：</strong>血管内を流れる好中球や単球は、傷ができた後、どこで動き方を変えるだろうか。次に<a href="#virus" id="tryVirus">ウイルス</a>に切り替え、マクロファージが取り込むものとNK細胞が攻撃するものを比べよう。</p><p>「<a href="#mhc">MHCクラスⅠ</a>」で、キラーT細胞の受容体が結合する場所を確かめよう。次に「<a href="#recognition">NK細胞の認識</a>」で感染細胞の例を切り替えよう。どちらもウイルス由来の断片を提示しているのに、NK細胞の反応が異なるのはなぜだろう？</p><h3>関連教材</h3><ul><li><a href="../virus-structure/">ウイルスの構造を3Dで比較</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
-<script src="app.js?v=immune7"></script></body></html>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>自然免疫ではマクロファージや好中球が異物を取り込み、炎症に伴って血管の状態や白血球の移動が変化します。樹状細胞による抗原提示は獲得免疫へのつながりを考える手がかりになります。</p><p class="mieru-question"><strong>観察・考察：</strong>血管内を流れる好中球や単球は、傷ができた後、どこで動き方を変えるだろうか。次に<a href="#virus" id="tryVirus">ウイルス</a>に切り替え、マクロファージが取り込むものとNK細胞が攻撃するものを比べよう。</p><p>「<a href="#mhc">MHCクラスⅠ</a>」で、キラーT細胞の受容体が結合する場所を確かめよう。次に「<a href="#recognition">NK細胞の認識</a>」で、健康な細胞に続いて感染細胞を一例ずつ観察しよう。感染細胞の2例はどちらもウイルス由来の断片を提示しているのに、NK細胞の反応が異なるのはなぜだろう？</p><h3>関連教材</h3><ul><li><a href="../virus-structure/">ウイルスの構造を3Dで比較</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
+<script src="app.js?v=immune8"></script></body></html>
