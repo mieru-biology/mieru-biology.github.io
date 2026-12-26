@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える同化と異化","url":"https://mieru-biology.github.io/simulations/metabolism/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"アニメーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=definitions">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="reaction.js"></script>
 </head>
@@ -111,6 +111,7 @@
       </div>
       <div class="labels"><span>単純な分子</span><b>結合する</b><span>複雑な分子</span></div>
     </div>
+    <p class="definition"><strong>同化</strong>とは、エネルギーを使い、単純な物質からより複雑な物質を<strong>合成する</strong>化学反応です。</p>
   </section>
   <section class="reaction" id="catabolism" aria-labelledby="cat-title">
     <div class="key">
@@ -135,8 +136,47 @@
       </div>
       <div class="labels"><span>複雑な分子</span><b>分解する</b><span>単純な分子</span></div>
     </div>
+    <p class="definition"><strong>異化</strong>とは、複雑な物質をより単純な物質に<strong>分解し</strong>、全体としてエネルギーを放出する化学反応です。</p>
   </section>
   <p class="note">黄色の矢印は、反応全体でのエネルギーの出入りを示します。分子の形や数は模式的に表しています。</p>
+  <section class="lesson memory" aria-labelledby="memory-title">
+    <h2 id="memory-title">「同」と「異」の覚え方</h2>
+    <p class="lead">筋肉のタンパク質を例に考えよう。</p>
+    <div class="pair">
+      <div class="pair-item">
+        <div class="small-model" role="img" aria-label="アミノ酸がつながってタンパク質になる模式図">
+          <svg viewBox="0 0 260 156"><use href="#separate"/></svg><i></i>
+          <svg viewBox="0 0 260 156"><use href="#joined"/></svg>
+        </div>
+        <p><b>同化</b>アミノ酸から、筋肉にあるのと<em>同じ</em>タンパク質をつくる。</p>
+      </div>
+      <div class="pair-item">
+        <div class="small-model" role="img" aria-label="タンパク質がアミノ酸に分解される模式図">
+          <svg viewBox="0 0 260 156"><use href="#joined"/></svg><i></i>
+          <svg viewBox="0 0 260 156"><use href="#separate"/></svg>
+        </div>
+        <p><b>異化</b>筋肉のタンパク質を、もとの分子とは<em>異なる</em>小さな分子（アミノ酸）に分解する。</p>
+      </div>
+    </div>
+    <p class="takeaway">水やアミノ酸も体の成分です。同化と異化は、物質を合成するか、分解するかで区別します。</p>
+  </section>
+  <section class="lesson balance" aria-labelledby="energy-title">
+    <h2 id="energy-title">複雑な分子ほどエネルギーが多い？</h2>
+    <div class="compare">
+      <figure aria-label="酸素を使う呼吸では、ブドウ糖と酸素のほうが二酸化炭素と水よりも、利用できる化学エネルギーが多い。">
+        <figcaption>呼吸の前後で比べる化学エネルギー</figcaption>
+        <div class="level"><span>多い</span><b>ブドウ糖 ＋ 酸素</b></div>
+        <div class="release"><span>呼吸</span><i></i><strong>エネルギーを<wbr>放出</strong></div>
+        <div class="level"><span>少ない</span><b>二酸化炭素 ＋ 水</b></div>
+      </figure>
+      <div class="explain">
+        <p><strong>ブドウ糖のような複雑な有機物には、化学エネルギーが豊富に蓄えられています。</strong></p>
+        <p>植物は光合成で、光のエネルギーを使って二酸化炭素と水から糖をつくります。</p>
+        <p>呼吸でブドウ糖が酸素と反応し、二酸化炭素と水になると、エネルギーが放出されます。細胞はその一部を使ってATPをつくります。</p>
+      </div>
+    </div>
+    <p class="takeaway">取り出せるエネルギーの量は、<strong>分子の複雑さだけでは決まりません。</strong>反応の前と後で、物質の組み合わせを比べましょう。</p>
+  </section>
 </main>
 <footer><a href="../../topics/metabolism/">代謝・呼吸・光合成の教材へ</a><a href="../atp-synthesis/">見えるATP合成 →</a></footer>
 </body>

@@ -236,3 +236,108 @@ footer { justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-top:25
   .start,.end,.arrow { opacity:1 !important;transform:none }
   .flow { height:var(--shaft) !important }
 }
+/* Keep the definition attached to the diagram, outside its animated track. */
+.key { grid-row:span 2 }
+.definition {
+  margin-inline:4%;
+  padding:12px 0 15px;
+  border-top:1px solid var(--divider);
+  font-size:clamp(15px,1.42vw,17px);
+  line-height:1.75;
+}
+.definition strong { color:var(--tone);white-space:nowrap }
+.definition,.lesson p,.lesson h2 { text-wrap:pretty }
+.lesson {
+  margin-top:22px;
+  padding:24px 30px;
+  border:1px solid var(--line);
+  background:#fff;
+  border-radius:18px;
+  line-height:1.8;
+}
+.lesson h2 { font-size:clamp(20px,2.1vw,25px);letter-spacing:.02em }
+.lead { margin-top:5px;color:var(--muted) }
+.pair,.compare {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:16px 0 20px;
+  gap:0 42px;
+}
+.pair-item { --accent:#126a53;--tint:#dcf6e9 }
+.pair-item + .pair-item { --accent:#1c6296;--tint:#deeffe }
+.pair-item b { color:var(--accent);margin-right:.75em;font-size:1.1em }
+.pair-item em {
+  color:var(--accent);
+  font-style:normal;
+  font-weight:750;
+  background:linear-gradient(transparent 59%,var(--tint) 59%);
+  padding:0 2px;
+}
+.small-model { display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px }
+.small-model svg { width:23%;max-width:108px }
+.small-model i {
+  display:block;
+  width:15%;
+  height:19px;
+  background:var(--accent);
+  clip-path:polygon(0 38%,calc(100% - 14px) 38%,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,calc(100% - 14px) 62%,0 62%);
+}
+.takeaway { border-top:1px solid var(--line);padding-top:13px;color:#415e54;font-size:15px }
+.takeaway strong { color:var(--ink) }
+.compare { grid-template-columns:42% 1fr;align-items:center;gap:30px;margin-top:20px }
+figure {
+  margin:0;
+  text-align:center;
+  background:#f7f9f6;
+  padding:15px 17px 18px;
+  border:1px solid #e0e9e2;
+  border-radius:12px;
+  font-size:15px;
+}
+figcaption { margin-bottom:12px;font-weight:650 }
+.level,.release { display:flex;align-items:center;position:relative;justify-content:center }
+.level { border-block-end:2px solid #879f95;line-height:1.6;padding:4px 0 }
+.level span { position:absolute;left:0;color:var(--muted);font-size:13px }
+.level b { font-size:18px }
+.release { margin:6px 0 0;gap:11px;font-size:14px;line-height:1.5 }
+.release i {
+  height:56px;
+  width:32px;
+  background:#ffbd30;
+  clip-path:polygon(30% 0,70% 0,70% 65%,100% 65%,50% 100%,0 65%,30% 65%);
+}
+.release span,.release strong { position:absolute;max-width:43%;font-weight:700 }
+.release span { right:58%;color:#1c6296 }
+.release strong { left:58%;color:#925208;text-align:left }
+.explain p + p { margin-top:9px }
+@media (min-width:751px) and (max-width:960px) {
+  .compare { grid-template-columns:45% 1fr;gap:19px }
+  .lesson { padding:20px }
+  .pair { column-gap:28px }
+  .release strong { font-size:13px }
+  figure { padding-inline:12px }
+}
+@media (max-width:750px) {
+  .definition { margin:0 14px;font-size:14px;line-height:1.65;padding:9px 0 11px }
+  .lesson { margin-top:16px;padding:17px 16px;border-radius:15px;font-size:15px;line-height:1.7 }
+  .pair,.compare { grid-template-columns:1fr;gap:18px;margin:13px 0 15px }
+  .pair-item { display:flex;align-items:center;gap:14px }
+  .small-model { flex:0 0 26%;flex-direction:column;gap:4px;margin:0 }
+  .small-model svg { width:80%;max-width:70px }
+  .small-model i { width:17px;height:19px;clip-path:polygon(36% 0,64% 0,64% 54%,100% 54%,50% 100%,0 54%,36% 54%) }
+  .takeaway { font-size:14px;padding-top:10px }
+  figure { font-size:14px;padding:12px }
+  .level b { font-size:16px }
+  .release { font-size:13px }
+}
+@media (max-width:420px) {
+  .lesson h2 { font-size:clamp(16px,4.75vw,20px);letter-spacing:0 }
+  .release strong { max-width:42%;word-break:keep-all }
+  .level span { font-size:12px }
+  .definition { font-size:13.5px }
+  .small-model svg { width:77% }
+}
+@media print {
+  .lesson,figure { break-inside:avoid }
+  .lesson h2 { font-size:18px }
+}
