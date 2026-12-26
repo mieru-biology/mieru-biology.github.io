@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="単純な分子から複雑な分子への同化と、複雑な分子から単純な分子への異化">
+<title>見える同化と異化</title>
+<g stroke="#47765f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M61 7 50 22h9l-2 11 13-17h-9l3-9Z" fill="#ffcf54" stroke="#95622a"/>
+  <path d="M43 45h33m-7-6 7 6-7 6" stroke="#248368" stroke-width="3"/>
+  <path d="M76 62H43m7-6-7 6 7 6" stroke="#377ba4" stroke-width="3"/>
+  <circle cx="12" cy="26" r="7.5" fill="#75d4c2"/>
+  <circle cx="30" cy="42" r="7.5" fill="#9dd7f5"/>
+  <circle cx="10" cy="54" r="7.5" fill="#c8afe9"/>
+  <circle cx="29" cy="67" r="7.5" fill="#ffa794"/>
+  <circle cx="13" cy="83" r="7.5" fill="#b9e493"/>
+  <path d="M91 20 107 37 90 54 107 71 91 88" stroke-width="5"/>
+  <circle cx="91" cy="20" r="7.5" fill="#75d4c2"/>
+  <circle cx="107" cy="37" r="7.5" fill="#9dd7f5"/>
+  <circle cx="90" cy="54" r="7.5" fill="#c8afe9"/>
+  <circle cx="107" cy="71" r="7.5" fill="#ffa794"/>
+  <circle cx="91" cy="88" r="7.5" fill="#b9e493"/>
+</g>
+</svg>

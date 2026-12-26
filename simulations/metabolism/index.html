@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見える同化と異化｜代謝とエネルギー｜見える生物学</title>
+<meta name="description" content="同化ではエネルギーを使って単純な分子から複雑な分子をつくり、異化では複雑な分子を分解する過程でエネルギーが放出されます。生物基礎の代謝を、動く概念図で比べてみよう。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/metabolism/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="見える同化と異化｜代謝とエネルギー｜見える生物学">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/metabolism/">
+<meta property="og:description" content="分子が結合するとき、分解されるとき。動く概念図で、同化と異化のエネルギーの出入りを比べよう。">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-metabolism.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="同化と異化での分子の変化とエネルギーの出入りを比べる概念図">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える同化と異化","url":"https://mieru-biology.github.io/simulations/metabolism/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"アニメーション","inLanguage":"ja","isAccessibleForFree":true}
+</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="reaction.js"></script>
+</head>
+<body>
+<header>
+  <nav aria-label="メインメニュー">
+    <a class="brand" href="../../"><img src="../../illustrations/17-home.svg" width="45" height="38" alt="">見える生物学</a>
+    <a class="topic" href="../../topics/metabolism/">代謝・呼吸・光合成</a>
+    <a href="../../#library">教材一覧</a>
+  </nav>
+</header>
+<!-- Both diagrams use the same five parts, even with scripts disabled. -->
+<svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="turquoise" cx=".3" cy=".24" r=".8">
+      <stop stop-color="#c0f8ea"/><stop offset=".44" stop-color="#61d4be"/><stop offset=".84" stop-color="#26a58e"/><stop offset="1" stop-color="#168673"/>
+    </radialGradient>
+    <radialGradient id="blue" cx=".3" cy=".24" r=".8">
+      <stop stop-color="#d5efff"/><stop offset=".44" stop-color="#85ccfa"/><stop offset=".84" stop-color="#4c9fd9"/><stop offset="1" stop-color="#3376b2"/>
+    </radialGradient>
+    <radialGradient id="lilac" cx=".3" cy=".24" r=".8">
+      <stop stop-color="#eee5ff"/><stop offset=".44" stop-color="#c6acf7"/><stop offset=".84" stop-color="#9b7bd9"/><stop offset="1" stop-color="#805eb2"/>
+    </radialGradient>
+    <radialGradient id="pink" cx=".3" cy=".24" r=".8">
+      <stop stop-color="#ffdfd9"/><stop offset=".44" stop-color="#ffab9d"/><stop offset=".84" stop-color="#ed7a6e"/><stop offset="1" stop-color="#c65c56"/>
+    </radialGradient>
+    <radialGradient id="lime" cx=".3" cy=".24" r=".8">
+      <stop stop-color="#efffce"/><stop offset=".44" stop-color="#b5e58b"/><stop offset=".84" stop-color="#80bd5f"/><stop offset="1" stop-color="#5a9f48"/>
+    </radialGradient>
+    <g id="ball">
+      <circle r="23" stroke="#214d53" stroke-opacity=".27" stroke-width="1.5"/>
+      <ellipse cx="-8" cy="-12" rx="6.5" ry="3.8" transform="rotate(-30 -8 -12)" fill="#fff" opacity=".5"/>
+    </g>
+    <g id="separate">
+      <use href="#ball" fill="url(#turquoise)" x="35" y="83"/>
+      <use href="#ball" fill="url(#blue)" x="103" y="33"/>
+      <use href="#ball" fill="url(#lilac)" x="119" y="124"/>
+      <use href="#ball" fill="url(#pink)" x="200" y="108"/>
+      <use href="#ball" fill="url(#lime)" x="219" y="33"/>
+    </g>
+    <g id="joined">
+      <g fill="none" stroke="#506773" stroke-width="14" stroke-linejoin="round">
+        <path d="M28 96 79 60 130 96 181 60 232 96"/>
+        <path d="M28 94 79 58 130 94 181 58 232 94" stroke="#91a6ad" stroke-width="6"/>
+      </g>
+      <use href="#ball" fill="url(#turquoise)" x="28" y="96"/>
+      <use href="#ball" fill="url(#blue)" x="79" y="60"/>
+      <use href="#ball" fill="url(#lilac)" x="130" y="96"/>
+      <use href="#ball" fill="url(#pink)" x="181" y="60"/>
+      <use href="#ball" fill="url(#lime)" x="232" y="96"/>
+    </g>
+    <path id="bolt" d="M14 1 3 15h8L9 27l13-16h-8l3-10Z" fill="#ffca37" stroke="#b16b00" stroke-width="1.45" stroke-linejoin="round"/>
+    <path id="play" d="M5 3.5q0-2 1.8-1l14 8.5q1.8 1 0 2l-14 8.5Q5 22.5 5 20.5Z"/>
+    <path id="pause" d="M5 3h5v18H5zm9 0h5v18h-5z"/>
+    <path id="replay" d="M4 10a8.25 8.25 0 1 1 1.4 7M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+</svg>
+<main>
+  <div class="intro">
+    <div>
+      <h1>見える同化と異化</h1>
+      <p>生物の体内で起こる化学反応をまとめて<strong>代謝</strong>といいます。</p>
+    </div>
+    <div class="controls" hidden>
+      <button id="together" type="button" aria-controls="anabolism catabolism"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>同時に再生</span></button>
+      <button id="reset" type="button" aria-label="最初の図に戻す" title="最初の図に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#replay"/></svg></button>
+    </div>
+  </div>
+  <section class="reaction" id="anabolism" aria-labelledby="ana-title">
+    <div class="key">
+      <h2 id="ana-title">同化<span>どうか</span></h2>
+      <p class="example">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M7 24C-1 7 19 10 28 3c1 16-7 27-21 21Z" fill="#9bdb9f" stroke="#32835a" stroke-width="1.8"/>
+          <path d="M3 29 22 11M12 20l.7-6.3M15 17l6-.2" fill="none" stroke="#27754e" stroke-linecap="round" stroke-width="1.8"/>
+        </svg>例　光合成
+      </p>
+      <button class="single" type="button" aria-controls="build" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>再生</span></button>
+    </div>
+    <div class="diagram" id="build" role="img" aria-label="同化ではエネルギーを使い、複数の単純な分子を結合させて、複雑な分子をつくる。">
+      <div class="energy"><svg viewBox="0 0 25 28" aria-hidden="true"><use href="#bolt"/></svg>エネルギーを使う</div>
+      <div class="flow"><i></i></div>
+      <div class="track">
+        <svg class="molecule start" viewBox="0 0 260 156"><use href="#separate"/></svg>
+        <div class="arrow"></div>
+        <svg class="molecule end" viewBox="0 0 260 156"><use href="#joined"/></svg>
+      </div>
+      <div class="labels"><span>単純な分子</span><b>結合する</b><span>複雑な分子</span></div>
+    </div>
+  </section>
+  <section class="reaction" id="catabolism" aria-labelledby="cat-title">
+    <div class="key">
+      <h2 id="cat-title">異化<span>いか</span></h2>
+      <p class="example">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <g transform="rotate(-27 16 16)" stroke="#377aa5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="16" cy="16" rx="14.5" ry="8.7" fill="#a7d8f2"/>
+            <path fill="#eefaff" d="M5 16Q5 13 8 12L10 17Q11 18 11 16L12 10Q15 9 16 10L16 16Q17 18 18 15L20 10Q23 10 23 12L22 16Q22 18 24 16L26 14Q30 21 21 21L20 18Q19 17 18 22H14L13 19Q12 18 11 21Q6 20 5 16Z"/>
+          </g>
+        </svg>例　呼吸
+      </p>
+      <button class="single" type="button" aria-controls="breakdown" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span>再生</span></button>
+    </div>
+    <div class="diagram" id="breakdown" role="img" aria-label="異化では複雑な分子を単純な分子に分解する過程で、エネルギーが放出される。">
+      <div class="energy"><svg viewBox="0 0 25 28" aria-hidden="true"><use href="#bolt"/></svg>エネルギーを放出する</div>
+      <div class="flow"><i></i></div>
+      <div class="track">
+        <svg class="molecule start" viewBox="0 0 260 156"><use href="#joined"/></svg>
+        <div class="arrow"></div>
+        <svg class="molecule end" viewBox="0 0 260 156"><use href="#separate"/></svg>
+      </div>
+      <div class="labels"><span>複雑な分子</span><b>分解する</b><span>単純な分子</span></div>
+    </div>
+  </section>
+  <p class="note">黄色の矢印は、反応全体でのエネルギーの出入りを示します。分子の形や数は模式的に表しています。</p>
+</main>
+<footer><a href="../../topics/metabolism/">代謝・呼吸・光合成の教材へ</a><a href="../atp-synthesis/">見えるATP合成 →</a></footer>
+</body>
+</html>
