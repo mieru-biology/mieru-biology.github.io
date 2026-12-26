@@ -173,16 +173,28 @@ async function run(){
     assert.equal(await page.locator('#total').innerText(),'20')
     await page.locator('#openLessons').click()
     const tabs=page.locator('#sceneTabs button')
-    assert.equal(await tabs.count(),6)
+    assert.equal(await tabs.count(),9)
     const titles=new Set()
-    for(let i=0;i<6;i++){
+    for(let i=0;i<9;i++){
      await tabs.nth(i).click()
      assert.equal(await tabs.nth(i).getAttribute('aria-pressed'),'true')
      titles.add(await page.locator('#episodeTitle').innerText())
     }
-    assert.equal(titles.size,6)
+    assert.equal(titles.size,9)
+    for(const title of ['単球からマクロファージへ','細胞外の粒子と細胞内での増殖','NK細胞が感染細胞を攻撃'])assert.ok(titles.has(title))
     await page.locator('#lessonClose').click()
     assert.equal(await page.locator('#lesson').isVisible(),false)
+    await page.locator('#modeVirus').click()
+    assert.equal(await page.locator('#modeVirus').getAttribute('aria-pressed'),'true')
+    await page.locator('#injure').click()
+    await page.locator('#add').click()
+    assert.equal(await page.locator('#total').innerText(),'40')
+    await page.getByRole('button',{name:'NK細胞を拡大'}).click()
+    assert.equal(await page.locator('#zoomName').innerText(),'NK細胞')
+    await page.locator('#closeZoom').click()
+    await page.locator('#modeBacteria').click()
+    assert.equal(await page.locator('#total').innerText(),'20')
+    assert.equal(await page.getByRole('button',{name:'単球を拡大'}).count(),1)
    }
    if(path.endsWith('membrane/2d.html')){
     await page.locator('#play').click();assert.match(await page.locator('#play').innerText(),/再生/)

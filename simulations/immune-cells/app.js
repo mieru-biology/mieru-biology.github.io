@@ -1413,6 +1413,204 @@ function label(g,text,x,y,size,align='left',color='#466973'){
 ;
 // Stochastic classroom model. All motion is integrated in scene coordinates.
 // No bacterium receives a preassigned phagocyte or a scheduled capture.
+// Circulating leukocytes and infected tissue. All four painters use the caller's
+// coordinate system and opacity, including in the enlarged observation panels.
+const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
+ const {sin,cos,PI,max,min,round,exp,sqrt}=Math,full=PI*2;
+ const mix=(a,b,p)=>a+(b-a)*p;
+ function smooth(a,b,v){const k=min(1,max(0,(v-a)/(b-a)));return k*k*(3-2*k)}
+ const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function color(a,b,p){
+  const x=parseInt(a,16),y=parseInt(b,16);
+  return 'rgb('+[16,8,0].map(i=>round(mix(x>>i&255,y>>i&255,p))).join(',')+')'
+ }
+ function gradient(gr,...s){for(const [v,c] of s)gr.addColorStop(v,c);return gr}
+ function circle(g,x,y,r,col){g.beginPath();g.arc(x,y,r,0,full);g.fillStyle=col;g.fill()}
+ function line(g,p,width,col){g.strokeStyle=col;g.lineWidth=width;g.stroke(p)}
+ function contour(n,point){
+  const p=new Path2D();let x,y;
+  for(let j=-1;j<=n;j++){
+   const [a,b]=point(full*j/n);
+   if(!j)p.moveTo((a+x)/2,(b+y)/2);
+   else if(j>0)p.quadraticCurveTo(x,y,(a+x)/2,(b+y)/2);
+   x=a;y=b
+  }
+  p.closePath();return p
+ }
+ function buffer(g,s){
+  if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(s,s);
+  if(typeof document!=='undefined'){const a=document.createElement('canvas');a.width=a.height=s;return a}
+  try{return new g.canvas.constructor(s,s)}catch{return null}
+ }
+ let grain;
+ function texture(g,p,w=1060,opacity=.17){
+  if(!grain){
+   grain=buffer(g,256);if(!grain)return;
+   const b=grain.getContext('2d'),n=rng(7254);
+   for(let i=0;i<3600;i++){
+    const r=.35+(i%4?1.45:6)*n();
+    circle(b,256*n(),256*n(),r,i%2?'#ffffff6b':'#41196030')
+   }
+  }
+  g.save();g.clip(p);g.globalAlpha*=opacity;g.drawImage(grain,-w/2,-w/2,w,w);g.restore()
+ }
+ function shell(g,p,high,base,rim,edge,r=448){
+  g.save();g.lineJoin='round';
+  g.fillStyle=gradient(g.createRadialGradient(-r*.32,-r*.50,0,0,0,r*1.07),
+    [0,high],[.57,base],[1,rim]);
+  g.fill(p);texture(g,p,r*2.56,.11);
+  g.clip(p);
+  line(g,p,r*.16,'#5e36450b');line(g,p,r*.095,'#ffffff45');
+  const lighting=gradient(g.createLinearGradient(0,-r,0,r),[0,'#ffffffd9'],[.56,'#ffffff78'],[1,'#44246627']);
+  line(g,p,r*.055,lighting);line(g,p,r*.025,edge);
+  g.restore();line(g,p,r*.008,edge)
+ }
+ function nuclear(g,p,r,condense=0){
+  const a=condense;
+  g.save();g.lineJoin='round';
+  g.fillStyle=gradient(g.createRadialGradient(-r*.31,-r*.47,1,0,0,r*1.1),
+   [0,color('d183d0','9651ac',a)],[.65,color('ac52af','672b82',a)],[1,color('793298','45205e',a)]);
+  line(g,p,r*.13,'#7944961a');g.fill(p);
+  texture(g,p,2.66*r,.33);
+  g.clip(p);
+  line(g,p,r*.13,'#72287422');line(g,p,r*.048,'#6c2a764d');
+  line(g,p,r*.021,'#fff6ff59');g.restore()
+ }
+ function monocyte(g,x,y,size,t=0,progress=0,rotation=0,waist=null){
+  if(!(size>0))return;
+  g.save();g.translate(x,y);g.rotate(rotation);g.scale(size/1000,size/1000);
+  const m=smooth(0,1,progress);
+  const narrow=(y)=>waist==null?1:1-.47*exp(-(((waist*1000-y)/152)**2));
+  const p=contour(88,a=>{
+   const u=sin(3*a+t*1.7)*14+sin(5*a-2*t)*10+cos(8*a+t*2.5)*8+cos(16*a-t*2)*5;
+   const arms=(1+cos(9*a+.66*cos(a*4+t)))*.5;
+   const r=433+u+m*(24*cos(3*a+t*1.8)-34+arms**1.4*(70+52*sin(5*a+t*2.2)));
+   const hy=r*sin(a)*(waist==null?1:1+.21*exp(-((waist*2)**2)));
+   return [r*cos(a)*narrow(hy),hy]
+  });
+  shell(g,p,color('e2f1ff','fff3c7',m),color('b9d3ed','ffeaab',m),color('84add8','ffcf6a',m),color('476d9d','b7893e',m));
+  g.translate(-20-45*m+8*sin(t*1.4),7*cos(t*1.8));g.rotate(-.24+.22*m+.058*sin(t*.78));
+  const h=mix(1,.76,m);
+  g.scale(h*narrow(0),h);
+  const n=new Path2D();
+  n.moveTo(142,-258);n.bezierCurveTo(267,-184,132,-93,66,-57);
+  n.bezierCurveTo(-17,-13,16,72,96,115);n.bezierCurveTo(225,187,154,293,25,290);
+  n.bezierCurveTo(-146,284,-252,182,-252,15);n.bezierCurveTo(-257,-217,-52,-346,142,-258);
+  n.closePath();nuclear(g,n,283);
+  g.restore()
+ }
+ // An NK cell polarises its cytotoxic granules toward the contact face.
+ function nk(g,x,y,size,t=0,angle=0,attack=0){
+  if(!(size>0))return;
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(size/1000,size/1000);
+  const m=smooth(0,.93,attack);
+  const p=contour(84,a=>{
+   const r=445+12*sin(3*a+t*1.9)+11*cos(6*a-t*1.1)+6*sin(12*a+t*2.7)
+     +11*cos(2*a+.7*sin(t*1.18))+13*cos(a-t*1.4)+6*sin(18*a-.97*t);
+   const u=r*cos(a),v=r*sin(a),front=smooth(.60,.92,cos(a))*m;
+   return [mix(u,439+.00058*v*v,front),v*(1-.045*m)]
+  });
+  shell(g,p,'#cbfbfd','#7ddce9','#40a4cc','#235f91');
+  g.save();g.translate(-65-33*m+5*cos(t),-9+5*sin(t*.85));
+  const n=contour(64,a=>{
+   const r=292+9*cos(4*a-.61)+8*sin(3*a)+6*sin(6*a)-64*smooth(.78,.99,cos(a+.24));
+   return [r*cos(a)*.925,r*sin(a)*1.024]
+  });
+  nuclear(g,n,305,.26);g.restore();
+  const n1=rng(9248);
+  for(let i=0;i<12;i++){
+   const a=(i-5.5)*.278+.045*sin(t*1.31+i*2.3),r=278+80*n1()+6*cos(t*1.6+.45*i);
+   const x1=mix(r*cos(a),((i%2)?363:287)-9*cos(i*1.81+t*2),m),
+         y1=mix(r*sin(a),(i-5.5)*35+5*sin(i+t*2),m),s=18+n1()*14;
+   circle(g,x1,y1,s*1.18,'#52689559');
+   circle(g,x1,y1,s,gradient(g.createRadialGradient(x1-s*.29,y1-s*.3,.1,x1,y1,s),
+    [0,'#ffd6e7'],[.42,'#ed66a3'],[1,'#99245f']))
+  }
+  g.restore()
+ }
+ // Build compact, antialiased sprites once. Rotate the actual particles,
+ // leaving the host cell membrane and the individual particles independent.
+ const virusImages=[];
+ function virionShape(g,detail){
+  g.lineCap='round';g.lineJoin='round';
+  const count=detail?13:8;
+  for(let k=0;k<count;k++){
+   const a=k*full/count+.035*sin(k*4),c=cos(a),s=sin(a);
+   g.beginPath();g.moveTo(56*c,56*s);g.lineTo(87*c,87*s);
+   g.lineWidth=detail?7:11;g.strokeStyle='#8f2064';g.stroke();
+   circle(g,89*c,89*s,detail?8.8:11,'#8a175a');
+   if(detail)circle(g,89*c-1.2,89*s-1.8,5,'#f677b5')
+  }
+  circle(g,0,0,70,'#881557');
+  circle(g,0,0,63,gradient(g.createRadialGradient(-23,-27,3,0,0,66),
+     [0,'#ffbcdd'],[.5,'#f45e9c'],[.82,'#ca337d'],[1,'#ff8ab3']));
+  if(detail){
+   const p=contour(6,a=>[49*cos(a),49*sin(a)]);
+   g.fillStyle='#91206c';g.fill(p);line(g,p,3.6,'#ffd4eb');
+   p.closePath();
+   g.beginPath();g.moveTo(-24,-4);g.bezierCurveTo(-8,-48,18,6,-1,15);
+   g.bezierCurveTo(-19,24,-18,-19,7,-12);g.bezierCurveTo(21,-8,24,6,18,14);
+   g.strokeStyle='#ffbed9';g.lineWidth=6;g.stroke()
+  }else circle(g,1,3,30,'#921661')
+ }
+ function virion(g,x,y,r,t=0){
+  if(!(r>.1))return;
+  const tier=r<15?0:r<44?1:2,s=[28,88,256][tier];
+  if(!virusImages[tier]){
+   const img=buffer(g,s);
+   if(img){const ctx=img.getContext('2d');ctx.translate(s/2,s/2);ctx.scale(s/208,s/208);virionShape(ctx,tier>0);virusImages[tier]=img}
+  }
+  g.save();g.translate(x,y);g.rotate(t*.68);
+  if(virusImages[tier]){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';g.drawImage(virusImages[tier],-r,-r,r*2,r*2)}
+  else{g.scale(r*.01,r*.01);virionShape(g,tier>0)}
+  g.restore()
+ }
+ function host(g,x,y,size,t=0,infection=0,death=0,seed=0){
+  if(!(size>0))return;
+  const m=smooth(.04,.81,infection),d=smooth(.02,.94,death),pinch=smooth(.12,.69,death);
+  const shrivel=1-.64*d,rot=seed*2.4,rnd=rng(round(129031+seed*301.41));
+  g.save();g.translate(x,y);g.scale(size/1000,size/1000);
+  const bleb=(i)=>smooth(.13+.034*i,.52+.028*i,death);
+  for(let i=0;i<7&&death>.13;i++){
+   const a=i*full/7+.16*cos(i*2.9)+rot,k=bleb(i);
+   if(!k)continue;
+   const r=(73+23*sin(i*1.72+rot))*k;
+   const reach=mix(375*shrivel,314+37*cos(i*2.1),smooth(.44+.03*i,.93+.01*i,death));
+   const px=reach*cos(a),py=reach*sin(a);
+   g.save();g.translate(px,py);
+   const q=contour(18,b=>[r*cos(b),r*.91*sin(b)]);
+   shell(g,q,'#f8daed','#e6b7d3','#d895c2','#a76594',r);
+   if(i%2===0)circle(g,-.13*r,.1*r,.43*r,'#7b3b8d');
+   g.restore()
+  }
+  g.scale(shrivel,shrivel);
+  const p=contour(62,a=>{
+   const b=a+rot;
+   const r=438+27*sin(3*b+.06*t)+15*cos(5*b+.15*sin(.6*t))+8*sin(7*b-.6*t)
+    +9*cos(2*b+.21*t)+pinch*(32*cos(8*b+rot+t*.4)+12*sin(13*b));
+   return [r*cos(a)*1.026,r*sin(a)*.956]
+  });
+  shell(g,p,color('fff2db','ffdded',m),color('ffcfad','eeabd1',m),color('f1a789','d78ebb',m),color('c17964','a14986',m));
+  g.save();g.clip(p);
+  g.save();g.translate(-30+cos(rot)*27,18*sin(rot));g.rotate(.17+.47*cos(rot));
+  g.scale(1-.35*pinch,1-.40*pinch);
+  const nucleus=contour(34,a=>{
+   const r=1+.029*sin(3*a+rot)+.013*cos(5*a+rot)+.14*pinch*cos(4*a);
+   return [r*176*cos(a),r*150*sin(a)]
+  });
+  nuclear(g,nucleus,169,pinch);g.restore();
+  if(infection>.12){
+   for(let i=0;i<13;i++){
+    const k=smooth(.12+i*.057,.29+i*.057,infection)*(1-smooth(.06,.72,death));if(!k)continue;
+    const a=rot+i*2.40+.044*sin(1.27*t+2*i),r=263+74*rnd()+15*cos(t*1.5+i);
+    virion(g,r*cos(a),r*sin(a),k*(40+15*rnd()),t+i*3.71)
+   }
+  }
+  g.restore();g.restore()
+ }
+ return {drawMonocyte:monocyte,drawNK:nk,drawVirion:virion,drawHost:host};
+})();
+
 function createDefense({canvas,images,makeCanvas,seed,scale=1}){
  const g=canvas.getContext('2d'), painter=makeCellRenderer(makeCanvas,images);
  const random=noise(seed==null?Math.random()*4294967295:seed);
@@ -1431,7 +1629,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
  function startSignal(mac){
   trigger=now;lastStim=now;release=0;secreted=0;
   hotX=mac.x/W;hotY=mac.y/H;
-  arrive=now+4.81;
+  arrive=now+2.26;
   for(let i=0;i<9;i++)emit(mac,TAU*(i+.42*molecules())/9);
  }
  function emit(mac,a){
@@ -1444,7 +1642,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
     life:2.25+molecules()*1.64,wave:molecules()*TAU,s:.69+.55*molecules(),owner:mac});
  }
  function signalStep(dt){
-  const macs=team.filter(c=>c.k===0);
+  const macs=team.filter(c=>c.k===0&&!c.monocyte&&tissue(c));
   let m=macs[0],live=0,detected=false;
   for(const c of macs)c.sensing=!!c.meal;
   for(const b of bacteria){
@@ -1524,10 +1722,14 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   disk(g,left+sz*.95,y,sz*.39,'#c84800');disk(g,left+sz*.95,y,sz*.30,'#ff8b0f');
   painter.label(g,'サイトカイン',left+sz*1.53,y,sz,'left','#9d4208');g.restore()
  }
- function drawCirculation(){
+ function drawCirculation(close=false){
   const vh=vesselHeight(),u=bound(min(W*.032,H*.031),11,17);
   drawVenule(g,W,H,vh,inflamed,flowTime,makeCanvas,openGates());
+  if(close)return;
+  for(const c of team)if(c.rolling&&c.x>-c.s*.6&&c.x<W+c.s*.6)drawCell(c,c.x,c.y,1);
   const left=bound(W*.021,9,30);
+  g.save();g.fillStyle='#fff6f0e3';g.beginPath();
+  g.roundRect(left-4,H-vh*.385-u*.72,u*3+8,u*1.44,4);g.fill();g.restore();
   painter.label(g,'血管内',left,H-vh*.385,u,'left','#8f3440');
  }
  // Time is compressed. The skin barrier is independent of the progress of
@@ -1536,7 +1738,9 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
  let sealedAt=-100,episode=0,carrier=null,traveler=null,nodeAt=-1,leavingAt=-1;
  let lastExit=-1,deathCount=0,cleared=0,pus=null,clearedAt=-100,lastDeath=-100;
  let openedAt=-100,deadNext=-100,serial=0,entered=0,delivered=0,orderN=0;
+ let mono=null,monoStart=-100,monoEnd=-100,monoEpisode=-1;
  function newTissue(){
+  mono=null;monoStart=monoEnd=-100;monoEpisode=-1;
   sealedAt=-100;episode=serial=deathCount=cleared=entered=delivered=orderN=0;
   carrier=traveler=pus=null;nodeAt=leavingAt=lastExit=-1;
   openedAt=deadNext=clearedAt=lastDeath=-100
@@ -1550,25 +1754,83 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   }
   return list
  }
+ // Five circulating leukocytes share one flow field. A recruited cell
+ // leaves the stream at its actual position; the next one enters upstream.
+ function span(){return W+min(W*.29,max(43,H*.144))}
+ function bloodRate(){return max(W*.135,venuleLayout(W,H).u*1.32)*(.85+inflamed*.62)}
+ function bloodSize(c){return min(vesselHeight()*(c.monocyte?.68:.629),span()*.168)*(.976+.032*cos(c.phase))}
+ function flowCell(k,orbit){
+  const c=addCell(k,0,H,true);
+  c.orbit=orbit;c.rolling=true;c.monocyte=k===0;c.maturation=0;
+  c.factor=c.monocyte?.94:c.factor;
+  migrate(c,0);
+  return c
+ }
+ function recruit(isMono){
+  const rate=bloodRate(),vh=vesselHeight(),wall=venuleLayout(W,H);
+  const ideal=isMono?.42:[.48,.26,.62,.37,.58,.33,.45][orderN%7];
+  let pick=null,exit=0,score=Infinity;
+  for(const c of team){
+   if(!c.rolling||c.monocyte!==isMono||c.x<min(.19*W,58)||c.x>W*.79)continue;
+   for(const j of wall.exits){
+    const ahead=j.x-c.x;
+    if(ahead<.11*rate||ahead>1.0*rate||j.x>W*.825||j.x<min(W*.23,90))continue;
+    if(team.some(q=>q.entry&&!q.rolling&&(abs(j.x-junction(q))<vh*.65||abs(q.x-c.x)<vh*.56&&q.entryTime<1.5)))continue;
+    const rank=abs(ahead-.49*rate)+.34*abs(j.x-ideal*W);
+    if(rank<score){score=rank;pick=c;exit=j.x}
+   }
+  }
+  if(!pick)return false;
+  const c=pick;
+  c.from=c.x/W;c.port=exit/W;c.rolling=false;
+  c.entryTime=-.57;c.rollRot=c.rot;c.startY=(c.y-H+vh)/vh;
+  c.rollSize=c.s/vh;c.rollDuration=1.22;
+  if(isMono){mono=c;monoStart=now;monoEnd=-100;monoEpisode=episode}
+  else {if(orderN===0)openedAt=now;orderN++}
+  flowCell(c.k,c.orbit-1);
+  return true
+ }
  function migrate(c,dt){
   const wall=H-vesselHeight(),vh=vesselHeight();
-  if(c.rolling&&trigger>=0&&now-trigger>2.4&&inflamed>.35){
-   c.rolling=false;c.port=bound(c.x/W,.33,.60);c.from=c.x/W;openedAt=now
-  }
   if(c.rolling){
-   c.rot=.1*sin(c.motion*.94);c.x=W*(.47+.056*sin(.33*now+c.phase*.3));
-   c.y=wall+vh*.592;c.s=vh*.687;c.flow=0;c.drive=.13;return
+   const path=span();
+   c.orbit+=dt*bloodRate()/path;
+   if(c.orbit>=1)c.orbit-=1;
+   c.x=c.orbit*path-(path-W)*.5;
+   c.rot=.39*sin(c.motion*.79+c.phase);
+   c.y=wall+vh*(.607+.022*sin(c.motion*1.41+c.phase)+.75*venuleLayout(W,H).wave(c.x));
+   c.s=bloodSize(c);c.flow=PI*.5;c.drive=.088;
+   // Passing cells stay in the lumen as they pass behind an adherent cell.
+   for(const q of team)if(q.entry&&!q.rolling){
+    const shift=(1-sm(.15,.82,abs(q.x-c.x)/vh))*(1-sm(.63,1.67,q.entryTime));
+    c.y=mix(c.y,wall+vh*.795,shift);c.s*=1-.405*shift
+   }
+   return
   }
   const a=c.entryTime+=dt;
-  const rise=sm(.84,2.81,a),arrest=sm(0,.64,a),full=diameter(c);
+  const rise=sm(.84,2.81,a),roll=unit((a+.57)/c.rollDuration),arrest=1-(1-roll)**2;
+  const full=diameter(c)*(c.monocyte?.766:1);
   c.x=mix(W*c.from,junction(c),arrest);
-  c.s=mix(min(vh*.68,full*.81),full,sm(.98,2.56,a));
-  c.y=wall+vh*(.598-.128*arrest)*(1-rise)-rise*(full*.565+3);
+  c.s=mix(vh*c.rollSize,full,sm(.98,2.56,a));
+  c.y=wall+vh*mix(c.startY,.487,arrest)*(1-rise)-rise*(full*.565+3);
   c.waist=(wall+vh*.095-c.y)/c.s;c.flow=0;
-  c.drive=.16+.75*sin(PI*rise);c.rot=0;
+  c.drive=.16+.75*sin(PI*rise);c.rot=c.rollRot*(1-arrest);
   if(a>=3.19){
-   c.entry=false;lastExit=now;c.emergedAt=now;
+   c.entry=false;c.emergedAt=now;
+   if(!c.monocyte)lastExit=now;
    c.homeY=wall-c.s*between(.6,1.15);c.homeX=(.14+.54*((c.variant+2)*.618%1))*W
+  }
+ }
+ function differentiate(c,dt){
+  const age=now-c.emergedAt;
+  c.maturation=sm(.26,3.88,age);
+  c.s=diameter(c)*mix(.766,1,c.maturation);
+  c.y-=dt*base*.071;c.x+=dt*base*.033*sin(c.cycle);
+  c.rot=.098*sin(age*1.27);c.flow=c.rot;
+  c.drive=.24+.21*c.maturation;
+  if(c.maturation===1){
+   c.monocyte=false;c.derived=true;monoEnd=now;
+   c.homeX=c.x;c.homeY=c.y;
   }
  }
  function tissue(c){return !c.entry&&!c.gone&&!c.trip&&!c.death}
@@ -1622,7 +1884,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   if(c.collected)return;
   let best=null,distance=Infinity;
   for(const m of team){
-   if(m.k!==0||m.corpse||m.meal||!tissue(m))continue;
+   if(m.k!==0||m.monocyte||m.corpse||m.meal||!tissue(m))continue;
    const d=hypot(m.x-c.x,m.y-c.y)+(m.target?base*.41:0);
    if(d<distance){distance=d;best=m}
   }
@@ -1656,17 +1918,16 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    if(b.zone===2)free++;
    if(b.zone===2||b.zone===1||(b.zone===0&&cut&&elapsed<26))pending++
   }
-  for(const c of team)if(c.k===1&&!c.gone&&!c.death){
+  for(const c of team)if(c.k===1&&!c.rolling&&!c.gone&&!c.death){
    neus++;if(c.entry)waiting++;
    if(c.n>0&&!c.meal&&!c.entry&&now-c.firstMeal>.87)candidates.push(c)
   }
-  if(trigger>=0&&inflamed>.54&&release>.23&&now>arrive&&pending>1){
+  if(trigger>=0&&inflamed>.35&&release>.16){
    const quota=min(10,4+floor(max(0,pending-8)/9));
-   if(neus<quota&&waiting<3){
-    const j=orderN++,frac=[.277,.628,.402,.158,.714,.32,.58,.456][j%8];
-    const c=addCell(1,W*frac,H-vesselHeight()*.405,true);
-    c.port=frac;c.from=frac-.043;c.x=W*c.from;c.rot=0;c.s=vesselHeight()*.68;
-    arrive=now+between(1.85,2.25);
+   const needMono=monoEpisode!==episode&&now-trigger>6.85&&(!mono||mono.derived);
+   if(needMono)recruit(true);
+   if(!needMono&&now>arrive&&pending>1&&neus<quota&&waiting<3&&recruit(false)){
+    arrive=now+between(1.79,2.21)
    }
   }
   if(!traveler&&episode>0&&(!carrier||carrier.episode!==episode)){
@@ -1719,7 +1980,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   painted=-1;paintBase()
  }
  function diameter(c){
-  const crowd=max(0,team.filter(q=>!q.gone&&!q.death&&!q.trip).length-5);
+  const crowd=max(0,team.filter(q=>!q.gone&&!q.death&&!q.trip&&!q.rolling).length-5);
   const small=W/H<1.15;
   return base*[1,.806,1.065][c.k]*c.factor*(1/sqrt(1+(small?.171:.087)*crowd));
  }
@@ -1738,11 +1999,11 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   bacteria=[];team=[];painted=-1;
   const depth=limitY()-bot,phone=W/H<1.1;
   addCell(0,W*(phone?.315:.349),bot+depth*(phone?.264:.394));
-  const first=addCell(1,W*.53,H-vesselHeight()*.405);
-  first.entry=first.rolling=true;first.rot=0;migrate(first,0);
+  flowCell(1,.48);
   addCell(2,W*(phone?.684:.604),bot+depth*(phone?.287:.416));
   const m=addCell(0,W*(phone?.196:.133),bot+depth*(phone?.716:.664));m.factor=.91;
   const d=addCell(2,W*(phone?.512:.873),bot+depth*(phone?.706:.253));d.factor=.84;
+  for(let j=1;j<=4;j++)flowCell(j===2?0:1,(.48+.2*j)%1);
   add();
  }
  function add(){
@@ -1762,10 +2023,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
  function injure(){
   if(cut)return;
   cut=true;elapsed=0;episode++;enteredAt=-1;arrive=now+4.8;
-  if(!team.some(q=>q.entry&&!q.gone)){
-   const r=addCell(1,.458*W,H-vesselHeight()*.4,true);
-   r.rolling=true;r.rot=0;migrate(r,0)
-  }
+  orderN=0;
   const dc=team.filter(c=>c.k===2&&!c.gone&&!c.trip);
   if(dc.length<2){
    const n=addCell(2,W*.612,bot+(limitY()-bot)*.29);n.factor=.93
@@ -1868,7 +2126,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   const options=[];
   for(const b of bacteria)b.claim=null;
   for(const c of team){
-   if(!tissue(c)||c.corpse||c.meal||c.rest>0)continue;
+   if(!tissue(c)||c.monocyte||c.corpse||c.meal||c.rest>0)continue;
    for(const b of bacteria){
     if(b.zone!==2||b.life<b.free)continue;
     const d=hypot(b.x-c.x,b.y-c.y)-c.s*profiles[c.k].contact;
@@ -1899,6 +2157,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   c.motion+=dt*(c.active?1.19:.96)*c.turn;
   c.s=mix(size,diameter(c),1-Math.exp(-dt*1.8));
   if(c.entry){migrate(c,dt);return}
+  if(c.monocyte){differentiate(c,dt);return}
   if(c.corpse){clearBody(c,dt);return}
   const desired=c.target?1:c.meal?(c.a<12?.16:.57):.37;
   c.drive=mix(c.drive,desired,1-Math.exp(-dt*5.8));
@@ -2086,6 +2345,14 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
  }
  function drawCell(q,x,y,scale){
   const size=q.s*scale;
+  if(q.monocyte){
+   const fade=sm(.74,1,q.maturation);
+   g.save();g.globalAlpha*=1-fade;
+   drawMonocyte(g,x,y,size,q.motion,q.maturation,q.rot,q.entry&&!q.rolling?q.waist:null);
+   g.restore();
+   if(fade>0){g.save();g.globalAlpha*=fade;painter.cell(g,q,x,y,size);g.restore()}
+   return
+  }
   if(q.death){
    const p=q.pressure||0;
    if(p<.45){
@@ -2123,9 +2390,11 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   g.fillRect(-1,-1,2,2);g.restore()
  }
  function captionSize(){return bound(min(H*.031,W*.034),11,17)}
+ const paintedLabels=[];
  function badge(msg,x,y,fg,fs=captionSize(),dot=null){
   const w=(msg.length+.96+(dot?.86:0))*fs,h=fs*1.68;
   x=bound(x,w*.5+3,W-w*.5-3);y=bound(y,h*.5+2,H-h*.5-2);
+  paintedLabels.push({x,y,w,h});
   g.save();
   g.fillStyle='#fffefaf2';g.strokeStyle=fg+'70';g.lineWidth=1;
   g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,.45*h);g.fill();g.stroke();
@@ -2172,8 +2441,13 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    const vX=c.entry?c.x:bound(c.x,0,W*.965);
    g.save();
    g.translate(cx,cy);g.scale(a,a);g.translate(-vX,-c.y);
-   g.beginPath();g.rect(0,0,W,H);g.clip();
-   if(c.entry)drawCirculation();
+   // Continue the visible lumen across the edges when following a cell.
+   const left=c.rolling?Math.min(0,Math.floor((vX-cx/a)/W)):0;
+   const right=c.rolling?Math.max(0,Math.floor((vX+cx/a)/W)):0;
+   g.beginPath();g.rect(left*W,0,(1+right-left)*W,H);g.clip();
+   if(c.entry){
+    for(let j=left;j<=right;j++){g.save();g.translate(j*W,0);drawCirculation(true);g.restore()}
+   }
    else drawLymph();
    drawCell(c,c.x,c.y,1);
    g.restore();
@@ -2203,6 +2477,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   drawPus(g,W*.50,H*.50,min(W*.62,(H-100)*1.23),pus.amount,now)
  }
  function draw(focus=-1,labels=true){
+  paintedLabels.length=0;
   if(focus===-2&&pus){observePus();return}
   const chosen=team[focus];
   if(chosen&&(!chosen.gone||chosen.trip===4)){
@@ -2217,7 +2492,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   for(const c of team)if(tissue(c))shadow(c.x,c.y,c.s,c.s);
   for(const b of bacteria)if(b.zone<2)painter.bacterium(g,b.x,b.y,R*b.r,b.angle);
   for(const c of team)if(tissue(c)&&!c.corpse)drawCell(c,c.x,c.y,1);
-  for(const c of team)if(c.entry&&!c.gone)drawCell(c,c.x,c.y,1);
+  for(const c of team)if(c.entry&&!c.rolling&&!c.gone)drawCell(c,c.x,c.y,1);
   for(const b of bacteria)if(b.zone===2)painter.bacterium(g,b.x,b.y,R*b.r,b.angle);
   for(const c of team)if(c.death&&!c.gone&&!c.collected?.engulf){
    g.save();if(c.fate==='pus')g.globalAlpha*=1-sm(2.81,5.12,now-c.diedAt);
@@ -2241,8 +2516,8 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    const offset=(py-base*.25>bot+fs*2)?-1:1;
    badge('膿（うみ）',px,py+offset*(base*.215+fs*.7),'#885715',fs);
   }
-  const active=team.find(c=>c.entry&&!c.rolling&&c.entryTime<2.81);
-  if(active&&now-openedAt<7.8){
+  const active=team.find(c=>c.entry&&!c.rolling&&!c.monocyte&&c.entryTime<2.81);
+  if(active&&now-openedAt<7.8&&(!mono||!mono.entry)){
    const x=junction(active),v=H-vesselHeight(),y=H-vesselHeight()*.36;
    const sign=x>W*.63?-1:1;
    const tx=x+sign*(fs*5.37+vesselHeight()*.41);
@@ -2264,6 +2539,31 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    const y=clearing.y+dy*(clearing.s*.48+fs*.78);
    if(clearOfPus(clearing.x,y))badge('死細胞の処理',clearing.x,y,'#815313',fs)
   }
+  if(mono&&(mono.monocyte||now-monoEnd<2)){
+   const m=mono;
+   const msg=m.entry?'単球':m.monocyte?'単球が分化中':'単球由来のマクロファージ';
+   const tint=m.monocyte?'#3c5486':'#845106';
+   const size=fs*(W<480&&m.derived?.93:1),hw=(msg.length*.5+.65)*size;
+   const yy=bound(m.y-(m.s*.54+fs*1.22),bot+fs,limitY()-fs);
+   const axis=m.x<W*.5?1:-1;
+   let xx=m.x,cost=Infinity;
+   // Keep the leader clear of the other annotations and nearby nuclei.
+   for(const offset of [0,-.55,.55,-1,1,-1.6,1.6]){
+    const x=bound(m.x+axis*offset*hw,hw+3,W-hw-3);
+    let weight=abs(offset)*1.4;
+    for(const label of paintedLabels){
+     if(abs(label.y-yy)<(label.h+size*1.68)/2+2 && abs(label.x-x)<label.w/2+hw+1)weight+=100;
+    }
+    for(const q of team)if(!q.gone&&!q.entry&&q!==m){
+     const d=hypot(max(0,abs(x-q.x)-hw),max(0,abs(yy-q.y)-size*.84));
+     weight+=max(0,.36-d/q.s)*9
+    }
+    if(weight<cost){xx=x;cost=weight}
+   }
+   const dir=Math.atan2(yy-m.y,xx-m.x);
+   g.save();g.beginPath();g.moveTo(xx,yy);g.lineTo(m.x+cos(dir)*m.s*.39,m.y+sin(dir)*m.s*.39);g.lineWidth=1.4;g.strokeStyle=tint;g.stroke();g.restore();
+   badge(msg,xx,yy,tint,size);
+  }
   if(carrier&&carrier.trip===4&&nodeAt>=0){
    const {x,y,w,h}=nodeRect();
    if(now-nodeAt<7.5||!bacteria.some(b=>b.zone<2))presentation(x,y,w,h,false);
@@ -2283,23 +2583,446 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    const d=hypot(x-c.x,y-c.y)/c.s;if(d<best){best=d;result=i}});
   return result
  }
- function info(){return {team,bacteria,cut,elapsed,now,gap,top,bot,R,W,H,enteredAt,trigger,release,inflamed,signals,vh:vesselHeight(),age:trigger<0?-1:now-trigger,episode,sealedAt,carrier,traveler,nodeAt,leavingAt,lastExit,deathCount,cleared,pus,clearedAt,lastDeath,openedAt,entered,delivered,closeTime,openings:openGates(),lymph:lymph()}}
+ function info(){return {team,mono,monoStart,monoEnd,bacteria,cut,elapsed,now,gap,top,bot,R,W,H,enteredAt,trigger,release,inflamed,signals,vh:vesselHeight(),age:trigger<0?-1:now-trigger,episode,sealedAt,carrier,traveler,nodeAt,leavingAt,lastExit,deathCount,cleared,pus,clearedAt,lastDeath,openedAt,entered,delivered,closeTime,openings:openGates(),lymph:lymph()}}
  resize(canvas.width/scale,canvas.height/scale,scale);reset();
  return {step,draw,injure,add,counts,reset,resize,info,hit};
 }
 
-;
-// Repeatable, deliberately slowed views of the individual mechanisms.
-// This canvas has an independent clock. Looking at it never advances the live population.
+// Free particles diffuse with a small fluid drift. There are no self-propelled
+// virions and no conversion of free particles into NK targets. The contact
+// clock starts only after an infected cell and an NK cell meet.
+function lyticContact(g,x,y,s,X,Y,d,time){
+ const a=Math.atan2(Y-y,X-x),distance=hypot(Y-y,X-x);
+ const tx=max(.42*s,distance-.4*d);
+ g.save();g.translate(x,y);g.rotate(a);
+ const alpha=sm(.28,.95,time)*(1-sm(2.44,3.12,time));
+ if(alpha>0){
+  g.globalAlpha*=alpha;
+  g.strokeStyle='#ffe4a4';g.lineWidth=s*.056;g.lineCap='round';
+  g.beginPath();g.moveTo(.415*s,-.132*s);g.quadraticCurveTo(.49*s,0,.415*s,.132*s);g.stroke();
+  for(let j=0;j<12;j++){
+   const p=unit((time-.55-j*.12)/.83);
+   if(p<=0||p>=1)continue;
+   const xx=mix(.27*s,tx+.125*d,p),yy=(j%4-1.5)*.067*s*(.9+.25*cos(5*p+j));
+   disk(g,xx,yy,max(2,s*.032),j%2?'#ef4d78':'#ffb326');g.strokeStyle='#fff5da';g.lineWidth=max(.7,s*.008);g.stroke()
+  }
+ }
+ g.restore()
+}
+function createViralDefense({canvas,images,makeCanvas,seed,scale=1}){
+ const g=canvas.getContext('2d'), painter=makeCellRenderer(makeCanvas,images);
+ const random=noise(seed==null?Math.random()*4294967295:seed);
+ const between=(a,b)=>mix(a,b,random()),bound=(x,a,b)=>min(b,max(a,x));
+ let W,H,dpr,sky,ground,painted=-1,top,bot,slit,gap=0,R,vh,depth,D,now=0;
+ let episode=0,cut=false,elapsed=0,sealedAt=-100,enteredAt=-1,flow=0;
+ let added=0,intercepted=0,dead=0,taken=0,cleansed=0,firstInfection=-1,lastUptake=-100,lastClear=-100;
+ let team=[],hosts=[],particles=[],macs=[],nk;
+ const closeTime=30;
+ function layout(){
+  for(const h of hosts){
+   h.x=W*(.5+.186*(h.i-2));h.y=bot+depth*(.26+.058*abs(h.i-2))+.014*D*sin(now*.87+h.i);
+   h.s=D*(.96+.04*cos(4*h.i));
+  }
+  for(const q of macs)q.s=1.04*D;
+  if(nk)nk.s=.81*D
+ }
+ function resize(w,h,d=1){
+  const pw=W,ph=H,pt=top,pb=bot,pd=depth;
+  W=max(180,w);H=max(140,h);dpr=d;
+  canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
+  g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';
+  top=H*(W/H<1.13?.194:.177);
+  bot=top+min(98,max(26,H*(W/H<1.13?.108:.129)));
+  vh=min(86,max(26,H*.113));depth=H-bot-vh;
+  D=min(.168*W,.389*depth);R=bound(min(W*.019,H*.0155),4.1,11.7);
+  slit=min(W*.207,max(W*.084,(bot-top)*1.7));
+  gap=cut?slit*sm(.04,.89,elapsed)*(1-sm(27,30,elapsed)):0;
+  if(pw){
+   for(const p of [...particles,...macs,nk]){
+    if(!p)continue;
+    p.x*=W/pw;
+    p.y=p.y<pt?p.y*top/pt:p.y<pb?top+(p.y-pt)*(bot-top)/(pb-pt):bot+(p.y-pb)*depth/pd
+   }
+  }
+  layout();sky=makeCanvas(canvas.width,canvas.height);ground=makeCanvas(canvas.width,canvas.height);
+  painted=-1;paintBase()
+ }
+ function reset(){
+  episode=elapsed=now=gap=flow=added=intercepted=dead=taken=cleansed=0;cut=false;
+  sealedAt=lastClear=lastUptake=-100;enteredAt=firstInfection=-1;painted=-1;particles=[];
+  hosts=Array.from({length:5},(_,i)=>({i,k:1,infectedAt:-1,hitAt:-1,diedAt:-1,absorbed:0,removed:false,regrow:-100}));
+  nk={k:2,x:.545*W,y:bot+.765*depth,angle:-PI/2,contact:-1,target:null,rest:0};
+  macs=[.245,.795].map((x,i)=>({k:0,x:x*W,y:bot+depth*.75,i,variant:i,rot:0,cycle:i*2,flow:0,motion:0,drive:.14,
+    cargo:[],target:null,corpse:null,engulf:0}));
+  team=[...macs,nk,...hosts];layout();add()
+ }
+ function add(){
+  for(let i=0;i<20;i++){
+   const n=W<510?5:10;
+   particles.push({x:48+(W-50-R*1.5)*((i%n)+between(.12,.88))/n,
+    y:R*1.2+(top-R*2.4)*(floor(i/n)+between(.12,.88))/(20/n),r:between(.85,1.1),
+    zone:0,lane:between(-.4,.4),vx:0,vy:0,depart:elapsed+between(.1,8.5),phase:between(0,7),age:0})
+  }
+  added+=20
+ }
+ function injure(){
+  if(cut)return;
+  cut=true;elapsed=0;episode++;enteredAt=-1;
+  for(const p of particles)if(!p.zone)p.depart=between(.08,8.4);
+  if(episode>1)for(const h of hosts)if(h.removed){
+   h.infectedAt=h.hitAt=h.diedAt=-1;h.removed=false;h.absorbed=0;h.regrow=now
+  }
+ }
+ function counts(){
+  return {total:added,outside:particles.filter(p=>p.zone<2).length,inside:intercepted,
+   eating:hosts.filter(h=>h.infectedAt>=0&&h.diedAt<0).length,done:dead}
+ }
+ function infectOrPass(p){
+  for(const h of hosts){
+   if(h.removed||h.absorbed>=4||h.diedAt>=0||h.hitAt>=0||abs(h.i-2)===2)continue;
+   if(hypot(p.x-h.x,p.y-h.y)>h.s*.458+p.r*R*.48)continue;
+   if(h.infectedAt<0){
+    h.infectedAt=now;h.entryAngle=Math.atan2(p.y-h.y,p.x-h.x);
+    if(firstInfection<0)firstInfection=now
+   }
+   h.absorbed++;taken++;return true
+  }
+  return false
+ }
+ function diffuse(p,dt){
+  const pad=p.r*R,center=.5*W;
+  const jitter=R*26*sqrt(dt);
+  p.vx=p.vx*(1-8*dt)+between(-1,1)*jitter;p.vy=p.vy*(1-8*dt)+between(-1,1)*jitter;
+  const dx=p.vx*dt,dy=p.vy*dt;
+  if(!p.zone){
+   const f=cut&&elapsed<26?sm(p.depart-.4,p.depart+.85,elapsed):0;
+   const ax=center+gap*p.lane-p.x,ay=top+1.4*pad-p.y;
+   const v=f*min(3.3,W*.15/max(1,hypot(ax,ay)));
+   p.x=bound(p.x+dx+dt*v*ax,45+pad,W-pad);p.y=max(pad,p.y+dy+dt*v*ay);
+   if(p.y>=top-pad){
+    if(cut&&elapsed<26&&abs(p.x-center)<gap*.5-pad)p.zone=1;
+    else p.y=top-pad
+   }
+  }else if(p.zone===1){
+   p.x=bound(p.x+.47*dx,center-gap*.5+pad,center+gap*.5-pad);
+   p.y+=max((bot-top)*.74,(bot+pad-p.y)/max(.03,27-elapsed))*dt+.32*dy;
+   if(p.y>=bot+pad){
+    p.zone=2;p.y=bot+pad;
+    if(enteredAt<0)enteredAt=now;
+    p.spread=p.lane*W*.56+between(-1,1)*.057*W;
+   }
+  }else{
+   p.age+=dt;
+   const drift=1-sm(.25,1.55,p.age);
+   p.x=bound(p.x+dx+dt*drift*p.spread,pad,W-pad);
+   p.y=bound(p.y+dy+dt*depth*(.27*drift+.044),bot+pad,bot+depth-pad);
+   // At contact the two possible sinks are uptake by a scavenger or entry
+   // into a susceptible host. Free particles are not all equally infectious.
+   for(const m of macs)if(!m.corpse&&hypot(m.x-p.x,m.y-p.y)<.416*m.s+pad*.4){
+     m.cargo.push({t:now,a:Math.atan2(p.y-m.y,p.x-m.x)});lastUptake=now;
+     intercepted++;return false
+   }
+   if(infectOrPass(p))return false
+  }
+  return true
+ }
+ function move(q,x,y,v,dt){
+  const dist=hypot(x-q.x,y-q.y),k=min(1,v*dt/max(.001,dist));
+  q.x+=k*(x-q.x);q.y+=k*(y-q.y);
+  return dist-v*dt<=1
+ }
+ function patrol(dt){
+  const n=nk;
+  if(!n.target&&now>n.rest){
+   const available=hosts.filter(h=>h.infectedAt>=0&&h.hitAt<0&&now-h.infectedAt>3.3);
+   n.target=available.sort((a,b)=>a.infectedAt-b.infectedAt)[0]||null
+  }
+  const h=n.target;
+  if(!h){
+   const x=W*(.51+.162*sin(now*.49)),y=bot+depth*(.683+.06*cos(.93*now));
+   move(n,x,y,max(D*.66,W*.087),dt);n.angle=-PI*.5+.33*sin(now*.94);return
+  }
+  const a=h.i===2?.10:(h.i-2)*.47;
+  const x=h.x+sin(a)*(.458*h.s+.444*n.s),y=h.y+cos(a)*(.458*h.s+.444*n.s);
+  const contact=move(n,x,y,max(D*.79,W*.098),dt);
+  n.angle=Math.atan2(h.y-n.y,h.x-n.x);
+  if(contact&&n.contact<0)n.contact=now;
+  if(n.contact>=0){
+   const t=now-n.contact;
+   if(t>=1.88&&h.hitAt<0)h.hitAt=now;
+   if(t>3.23){n.recent=h;n.target=null;n.contact=-1;n.rest=now+.56}
+  }
+ }
+ function scavenge(m,dt){
+  m.cycle+=3.5*dt;m.motion=now+3*m.i;m.cargo=m.cargo.filter(c=>now-c.t<2.35);
+  const other=macs[1-m.i];
+  if(!m.corpse){
+   m.corpse=hosts.find(h=>!h.removed&&h.diedAt>=0&&now-h.diedAt>.65&&other.corpse!==h&&
+    (m.i? h.i>=2:h.i<=2))||null
+  }
+  if(m.corpse){
+   const h=m.corpse,dx=h.x-m.x,dy=h.y-m.y,a=Math.atan2(dy,dx);
+   if(!m.engulf){
+    const d=hypot(dx,dy),f=max(0,d-m.s*.41);
+    m.rot=a+PI/2;m.flow=a;m.drive=.52;
+    if(move(m,m.x+cos(a)*f,m.y+sin(a)*f,max(W*.089,D*.69),dt))m.engulf=.001
+   }else if((m.engulf+=dt*1.27)>4.42){
+    h.removed=true;m.engulf=0;m.corpse=null;lastClear=now;cleansed++
+   }
+   return
+  }
+  let best=Infinity,b=null;
+  for(const p of particles)if(p.zone===2){
+   const d=hypot(m.x-p.x,m.y-p.y)+(m.i?p.x<W*.5:p.x>W*.5)*.14*W;
+   if(d<best&&other.target!==p){best=d;b=p}
+  }
+  const x=b?b.x:W*((m.i?.795:.215)+.075*sin(now*.65+3*m.i));
+  const y=b?b.y:bot+depth*(.68+.071*sin(now*.84+2*m.i));
+  const a=Math.atan2(y-m.y,x-m.x);
+  m.rot+=Math.atan2(sin(a+PI/2-m.rot),cos(a+PI/2-m.rot))*dt*3.2;
+  m.flow=a;m.drive=b?.64:.28;m.target=b;
+  move(m,x,y,b?max(D*.55,W*.061):max(D*.32,W*.044),dt);
+  for(const q of [nk,other,...hosts]){
+   if(q.removed||q.diedAt>=0)continue;
+   const d=hypot(q.x-m.x,q.y-m.y)||.01,sep=(q.s+m.s)*.428;
+   if(d<sep){
+    const shift=min((sep-d)*dt*14,D*.9*dt);
+    m.x+=(m.x-q.x)/d*shift;m.y+=(m.y-q.y)/d*shift
+   }
+  }
+  m.x=bound(m.x,m.s*.47,W-m.s*.47);m.y=bound(m.y,bot+m.s*.424,bot+depth-.442*m.s)
+ }
+ function tick(dt){
+  now+=dt;flow+=dt*.85;layout();
+  if(cut){
+   elapsed+=dt;gap=slit*sm(.04,.89,elapsed)*(1-sm(27,closeTime,elapsed));
+   if(elapsed>=closeTime){cut=false;sealedAt=now;gap=0;elapsed=closeTime}
+  }
+  particles=particles.filter(p=>diffuse(p,dt));
+  patrol(dt);
+  for(const h of hosts)if(h.hitAt>=0&&h.diedAt<0&&now-h.hitAt>2.24){h.diedAt=now;dead++}
+  for(const m of macs)scavenge(m,dt)
+ }
+ function step(dt){const n=Math.ceil(dt*36);for(let i=0;i<n;i++)tick(dt/n)}
+ // Shared skin drawing inserted at build time.
+ function paintBase(){
+  const b=sky.getContext('2d'),rng=noise(188);
+  b.setTransform(dpr,0,0,dpr,0,0);
+  b.fillStyle=grad(b.createLinearGradient(0,0,0,H),[0,'#e7eafb'],[top/H,'#f4f4ff'],[bot/H,'#ffdfdd'],[.54,'#fff4ed'],[.77,'#fff7f1'],[1,'#ffe0db']);
+  b.fillRect(0,0,W,H);
+  for(let i=0;i<36;i++){
+   const r=H*(.06+rng()*.23),x=rng()*W,y=bot+rng()*H;
+   b.fillStyle=grad(b.createRadialGradient(x,y,0,x,y,r),[0,i%2?'#ffffffba':'#ffdbc845'],[1,'#fff7f200']);b.fillRect(x-r,y-r,2*r,2*r);
+  }
+  for(let side of [-1,1]){
+   b.save();b.translate(side>0?0:W,0);b.scale(side,1);
+   for(let j=0;j<10;j++){
+    const a=rng()*W*.24,y=bot+H*(.12+rng()*.66);
+    b.lineWidth=.8+rng()*3.2;b.strokeStyle=j%3?'#eeac8e25':'#ffffffcd';
+    b.beginPath();b.moveTo(-20,y);b.bezierCurveTo(55+a,y-H*.19,0,y+H*.13,a+W*.18,H+10);b.stroke()
+   }
+   b.restore()
+  }
+  for(let i=0;i<W*H/925;i++){
+   const x=rng()*W,y=rng()*H;
+   disk(b,x,y,.45+rng()*1.42,y>top?'#cf794a1d':'#4d93a124')
+  }
+  for(let j=0;j<65;j++){
+   const x=rng()*W,y=rng()*H,r=rng()*15+3;
+   b.fillStyle=grad(b.createRadialGradient(x,y,0,x,y,r),[0,'#ffffffa6'],[.86,'#ffffff55'],[1,'#ffffff00']);b.fillRect(x-r,y-r,2*r,2*r)
+  }
+ }
+ function backdrop(){
+  if(painted===gap)return;
+  painted=gap;
+  const b=ground.getContext('2d');
+  b.setTransform(1,0,0,1,0,0);b.drawImage(sky,0,0);
+  b.setTransform(dpr,0,0,dpr,0,0);
+  if(gap>0){
+   const rr=min(W*.31,slit*1.32);
+   b.fillStyle=grad(b.createRadialGradient(W/2,bot,0,W/2,bot,rr),[0,'#ef947428'],[1,'#ffc2ae00']);
+   b.save();b.globalAlpha=unit(gap/slit);b.fillRect(W*.5-rr,top,2*rr,2*rr);b.restore()
+  }
+  drawSkin(b,W,top,bot,gap);
+  const size=bound(min(W*.026,H*.034),12,19),x=bound(W*.021,9,38);
+  painter.label(b,'体外',x,top*.5,size,'left','#37617a');
+  painter.label(b,'体内',x,bot+size*1.3,size,'left','#935b48');
+  const fs=bound(size*.91,11.5,17),cy=top+(bot-top)*.213;
+  b.fillStyle='#fffaf0de';b.beginPath();b.roundRect(x-5,cy-fs*.76,fs*3+11,fs*1.54,5);b.fill();
+  painter.label(b,'角質層',x,cy,fs,'left','#8a492d');
+  if(gap>.61*slit){
+   let x=W/2+gap*.5+fs*.58;
+   b.fillStyle='#fff7edd9';b.beginPath();b.roundRect(x-3,cy-fs*.76,fs*2+7,fs*1.54,5);b.fill();
+   painter.label(b,'傷口',x,cy,fs,'left','#ac3529')
+  }
+ }
+
+ function drawMacro(m,x,y,d){
+  painter.cell(g,m,x,y,d);
+  for(const c of m.cargo){
+   const t=now-c.t,k=sm(0,1.16,t),r=d*(.421-.252*k);
+   const px=x+r*cos(c.a),py=y+r*sin(c.a);
+   g.save();g.globalAlpha*=1-sm(1.37,2.35,t);
+   disk(g,px,py,d*.091,'#fff8e3');g.lineWidth=max(1,d*.005);g.strokeStyle='#aa7c41';g.stroke();
+   drawVirion(g,px,py,.076*d*(1-sm(1.12,2.33,t)),t);g.restore()
+  }
+  if(m.engulf){
+   const a=m.engulf,k=sm(1.48,3.16,a);
+   g.save();g.globalAlpha*=1-sm(2.76,4.18,a);
+   const theta=m.rot-PI*.5,dx=.41-.28*k;
+   drawHost(g,x+cos(theta)*d*dx,y+sin(theta)*d*dx,d*(.87-.5*k),now,1,1,m.corpse.i);
+   g.restore()
+  }
+ }
+ function host(h,x,y,d){
+  if(h.removed)return;
+  const t=now-h.infectedAt;
+  const inf=h.infectedAt<0?0:.09+.91*sm(.11,3.9,t);
+  const death=h.hitAt<0?0:sm(.08,2.76,now-h.hitAt);
+  drawHost(g,x,y,d*sm(0,1.4,now-h.regrow),now,inf,death,h.i);
+  if(h.infectedAt>=0&&t<1.5){
+   const a=h.entryAngle,r=d*mix(.45,.24,sm(0,1.41,t));
+   g.save();g.globalAlpha*=1-sm(.8,1.47,t);
+   drawVirion(g,x+cos(a)*r,y+sin(a)*r,.081*d,now);g.restore()
+  }
+ }
+ function killer(x,y,d,X,Y,diam){
+  const t=nk.contact<0?0:now-nk.contact;
+  drawNK(g,x,y,d,now,nk.angle,sm(0,.8,t)*(1-sm(2.6,3.22,t)));
+  if(nk.target&&t>0)lyticContact(g,x,y,d,X,Y,diam,t)
+ }
+ function zoom(q){
+  const cx=W/2,cy=H/2,d=min(W*.69,max(45,(H-94)*.77));
+  g.fillStyle=grad(g.createLinearGradient(0,0,0,H),[0,'#eef7fd'],[1,'#fff1ea']);g.fillRect(0,0,W,H);
+  if(q.k===0){drawMacro(q,cx,cy,d);return}
+  const h=q===nk?(nk.target||(nk.recent&&now-nk.recent.hitAt<2.85?nk.recent:null)):q;
+  if(!h)return killer(cx,cy,d);
+  if(nk.target===h||q===nk&&h===nk.recent){
+   const z=min((H-87)/max(1,abs(h.y-nk.y)+D),W*.92/(abs(h.x-nk.x)+D),d/D*.77);
+   const x=(nk.x-h.x)*z*.5,y=(nk.y-h.y)*z*.5;
+   host(h,cx-x,cy-y,h.s*z);killer(cx+x,cy+y,nk.s*z,cx-x,cy-y,h.s*z)
+  }else host(h,cx,cy,d)
+ }
+ function tag(txt,x,y,color){
+  const fs=bound(min(H*.030,W*.032),11,16);
+  g.save();g.font='600 '+fs+'px "Noto Sans CJK JP",sans-serif';
+  const w=g.measureText(txt).width+fs*1.1;
+  x=bound(x,w/2+4,W-w/2-4);y=bound(y,bot+fs,H-vh-fs);
+  g.beginPath();g.roundRect(x-w/2,y-fs*.83,w,fs*1.66,fs*.68);
+  g.fillStyle='#ffffffef';g.fill();g.strokeStyle=color+'55';g.lineWidth=1;g.stroke();
+  painter.label(g,txt,x,y,fs,'center',color);g.restore()
+ }
+ function draw(focus=-1,labels=true){
+  if(team[focus]&&!team[focus].removed)return zoom(team[focus]);
+  backdrop();g.drawImage(ground,0,0,W,H);
+  drawVenule(g,W,H,vh,0,flow,makeCanvas);
+  const u=venuleLayout(W,H).u;
+  for(let j=0;j<3;j++){
+   const x=((W+vh)*(j+.32)/3+flow*u*1.34)%(W+vh)-vh*.5;
+   const y=H-vh*(.41+.028*sin(now*1.7+j));
+   if(j===2)drawMonocyte(g,x,y,vh*.61,now,0,now*.39);
+   else painter.cell(g,{k:1,variant:j+1,drive:.09,rot:now*.41+j,motion:now+j,flow:0,cycle:now},x,y,vh*.642)
+  }
+  const fs=bound(min(H*.031,W*.033),11,17);
+  painter.label(g,'血管内',bound(W*.021,9,30),H-vh*.385,fs,'left','#8f3440');
+  for(const h of hosts)if(!macs.some(m=>m.corpse===h&&m.engulf))host(h,h.x,h.y,h.s);
+  for(const m of macs)drawMacro(m,m.x,m.y,m.s);
+  killer(nk.x,nk.y,nk.s,nk.target?.x,nk.target?.y,nk.target?.s);
+  for(const p of particles)drawVirion(g,p.x,p.y,p.r*R,p.phase+now*.54);
+  if(!labels)return;
+  const who=nk.target||hosts.find(h=>h.infectedAt>=0&&!h.removed&&h.diedAt<0);
+  const h=who||hosts[2];
+  if(who||!h.removed&&h.infectedAt<0)tag(!who?'体の細胞':h.hitAt>=0?'細胞死へ':'感染細胞',h.x,h.y-.5*h.s-fs*.8,who?'#97235d':'#85442d');
+  tag('NK細胞',nk.x,nk.y+nk.s*.52+fs*.79,'#086186');
+  const collecting=macs.find(m=>m.engulf);
+  if(collecting&&W>450)tag('死細胞の処理',collecting.x,collecting.y+collecting.s*.48+fs,'#8a5916');
+  if(!cut&&episode)painter.label(g,'傷口が閉じた',W*.5,(top+bot)/2,fs,'center','#985646')
+ }
+ function hit(x,y){
+  let found=-1,d=.59;
+  team.forEach((q,i)=>{const r=hypot(q.x-x,q.y-y)/q.s;if(!q.removed&&r<d){d=r;found=i}});
+  return found
+ }
+ function info(){return {viral:true,team,hosts,nk,macs,particles,W,H,R,now,cut,elapsed,gap,episode,top,bot,closeTime,enteredAt,
+  sealedAt,added,taken,dead,intercepted,firstInfection,lastUptake,lastClear,cleansed}}
+ resize(canvas.width/scale,canvas.height/scale,scale);reset();
+ return {step,draw,injure,add,counts,reset,resize,info,hit}
+}
+
+function drawLesson6(g,painter,k,t){
+ const W=864,H=418;
+ const note=(str,x,y,col='#354f65',sz=26)=>painter.label(g,str,x,y,sz,'center',col);
+ const mac={k:0,rot:0,variant:0,drive:.25,motion:t,cycle:t*3.17,flow:-PI/2,entry:false};
+ g.save();g.fillStyle=grad(g.createLinearGradient(0,0,0,H),[0,'#fff9f3'],[1,k===6?'#ffe4de':'#f7e6ef']);g.fillRect(0,0,W,H);
+ if(k===6){
+  const v=135,y=H-v,x=venuleJunction(W,H,W*.47);
+  const stop=1-Math.pow(1-unit(t/2.8),1.54),exit=sm(3,6,t),progress=sm(6.05,9.94,t);
+  const cy=y+v*.59-16*stop-208*exit;
+  const cx=mix(85,x,stop)+99*sm(5.75,10.84,t);
+  const s=87+38*exit+81*progress;
+  const gate=sm(2.26,3.64,t)*(1-sm(4.9,6.15,t));
+  drawVenule(g,W,H,v,1,t,mk,[{x,half:36*gate}]);
+  const fade=sm(.67,1,progress);
+  if(fade<1){
+   g.save();g.globalAlpha=1-fade;drawMonocyte(g,cx,cy,s,t,progress,0,gate>.01?(y+v*.095-cy)/s:null);g.restore()
+  }
+  if(fade>0){
+   g.save();g.globalAlpha=fade;mac.rot=.69;mac.flow=.69;painter.cell(g,mac,cx,cy,s);g.restore()
+  }
+  note('血管内',90,389,'#792b3c',23);
+  note('組織',67,46,'#844639',24);
+  const title=t<2.36?'血流に乗る単球':t<3.2?'血管壁に接着':t<5.5?'内皮細胞の間を通過':t<6.85?'組織に入った単球':t<9.4?'分化する単球':'マクロファージ';
+  note(title,t<5.5?W*.49:W*.25,t<5.5?101:151,t<8.65?'#2d548e':'#865109',29);
+  if(t<5.5){g.save();g.setLineDash([4,6]);g.lineWidth=2.6;g.strokeStyle='#507398';g.beginPath();g.moveTo(W*.49,125);g.lineTo(max(25,cx),cy-s*.54);g.stroke();g.restore()}
+ }else if(k===7){
+  g.strokeStyle='#d0b7ba';g.setLineDash([5,7]);g.lineWidth=2;g.beginPath();g.moveTo(432,32);g.lineTo(432,386);g.stroke();g.setLineDash([]);
+  note('マクロファージ',215,40,'#825116');note('体の細胞',648,40,'#883a50');
+  const a=sm(0,3.45,t),b=sm(3.15,5.74,t),z=sm(5.6,8.2,t);
+  mac.rot=PI*.5;mac.flow=PI*.5;
+  painter.cell(g,mac,177,209,240);
+  const xx=378-102*a-62*b, yy=185+21*a-49*b;
+  if(b>0){
+   g.save();g.globalAlpha=b*(1-sm(7.55,9.14,t));
+   disk(g,xx,yy,25,'#fff9df');g.lineWidth=2.5;g.strokeStyle='#b6824a';g.stroke();g.restore()
+  }
+  if(z<1)drawVirion(g,xx,yy,21*(1-z),t);
+  if(z>.02&&t<9){
+   g.save();g.globalAlpha=1-sm(7.61,9,t);
+   for(let i=0;i<8;i++)disk(g,xx+15*z*cos(2.4*i),yy+14*z*sin(2.4*i),3.4,'#d34e85');g.restore()
+  }
+  drawHost(g,681,209,255,t,sm(3.7,9.1,t),0,2);
+  if(t<5.82){
+   g.save();g.globalAlpha=1-sm(4.45,5.82,t);drawVirion(g,477+98*a+44*b,223-12*a+24*b,21-8*b,t);g.restore()
+  }
+  note(t<3.1?'細胞外の粒子':t<5.96?'取り込み':'粒子を分解',216,373,'#87551c');
+  note(t<3.1?'細胞外の粒子':t<5.96?'感染が成立':'細胞内で増殖',648,373,'#98205b')
+ }else{
+  const x=133+238*sm(.12,3.02,t)-148*sm(6.31,9.07,t),y=206+8*sin(1.75*t)*(1-sm(1,3,t));
+  const target=588,diam=265,sz=218;
+  drawHost(g,target,206,diam,t,1,sm(5.65,9.97,t),2);
+  drawNK(g,x,y,sz,t,0,sm(2.95,4.05,t)*(1-sm(5.8,6.39,t)));
+  lyticContact(g,x,y,sz,target,206,diam,t-3);
+  note('NK細胞',min(316,x),48,'#09577e',27);
+  note(t<6?'感染細胞':t<9?'アポトーシス':'死んだ細胞の断片',618,48,'#922657',27);
+  const detail=t<2.85?'感染細胞に近づく':t<3.95?'細胞表面の変化を認識':t<6.26?'接触した面に顆粒の中身を放出':t<9.26?'NK細胞が離れ、感染細胞が縮む':'感染細胞が死に、ウイルスの増殖が止まる';
+  note(detail,432,378,'#493267',26)
+ }
+ g.restore()
+}
+
 const scenes5=[
- ['血管から出る','好中球が血管の外へ','炎症が起こると、好中球が血管の壁にくっつきます。隣り合う内皮細胞が離れたところを、好中球が形を変えて通り抜けます。',8],
+ ['血管から出る','好中球が血管の外へ','血流に乗る好中球の一部が、炎症の起きた場所で血管壁に沿って転がり、接着します。形を変えて内皮細胞の間を通り抜け、組織に出ます。',8],
  ['リンパ管へ','樹状細胞が抗原を運ぶ','ピンク色の印は、細菌に由来する抗原の断片です。樹状細胞は断片を表面に載せたままリンパ管に入り、リンパ節へ向かいます。',8.7],
  ['抗原提示','リンパ節での抗原提示','樹状細胞の表面で、MHC分子が抗原の断片を支えています。対応する受容体をもつT細胞が、この組み合わせを認識します。',6.5],
  ['好中球の死','食作用を終えた好中球','好中球は活性酸素や酵素などを使って細菌を殺し、分解します。殺菌の過程で自身が傷つく場合もあります。ここでは核が凝縮し、細胞が縮むアポトーシスの一例を示します。',10],
  ['死細胞の処理','マクロファージによる除去','黄色のマクロファージが仮足を伸ばして、死んだ好中球を包み込み、分解します。この働きは炎症が治まるのを助けます。',8],
- ['膿の形成','膿（うみ）に含まれるもの','死んだ好中球や壊れた組織のかけらなどが、体液とともに集まったものが膿です。死んだ好中球のすべてが膿になるわけではありません。',7.6]
+ ['膿の形成','膿（うみ）に含まれるもの','死んだ好中球や壊れた組織のかけらなどが、体液とともに集まったものが膿です。死んだ好中球のすべてが膿になるわけではありません。',7.6],
+ ['単球の分化','単球からマクロファージへ','血液中の単球の一部が組織に入り、マクロファージに分化します。組織には傷ができる前から暮らしているマクロファージもいます。',11],
+ ['ウイルス感染','細胞外の粒子と細胞内での増殖','左ではマクロファージが細胞外のウイルス粒子を取り込みます。右ではウイルスが感染し、細胞の仕組みを利用して増えます。細胞内にいる間は、外から粒子だけを食作用で取り除くことはできません。',10],
+ ['NK細胞の攻撃','NK細胞が感染細胞を攻撃','NK細胞は細胞表面から受け取る信号の組み合わせで攻撃するかを決めます。接触面にパーフォリンやグランザイムを放出し、感染細胞にアポトーシス（細胞死）を起こさせます。',12]
 ];
 function drawLesson5(g,painter,k,t){
+ if(k>=6)return drawLesson6(g,painter,k,t);
  const W=864,H=418;
  const cell=(kind,variant=0)=>({k:kind,rot:0,variant,drive:.26,motion:t,cycle:t*3.17,flow:0,entry:false});
  const q=cell(1,2),dc=cell(2),mac=cell(0);
@@ -2310,7 +3033,7 @@ function drawLesson5(g,painter,k,t){
  if(k===0){
   const v=123+64*change,wall=H-v,shift=sm(2.75,6.76,t),x=venuleJunction(W,H,430);
   const open=sm(1.42,2.82,t)*(1-sm(5.55,7.14,t));
-  const s=mix(98,181,sm(3,6.28,t)),cx=mix(x-126,x,sm(0,2.38,t)),y=wall+v*(.57-.12*sm(1.87,3.55,t))-shift*(v*.45+110);
+  const s=mix(98,181,sm(3,6.28,t)),cx=mix(86,x,1-Math.pow(1-unit(t/2.38),1.75)),y=wall+v*(.57-.12*sm(1.87,3.55,t))-shift*(v*.45+110);
   g.fillStyle='rgba(243,106,92,'+(.154*change)+')';g.fillRect(0,0,W,wall);
   drawVenule(g,W,H,v,change,t,mk,[{x,half:52*open}]);
   q.entry=true;q.waist=(wall+v*.105-y)/s;q.drive=.17+.66*open;
@@ -2381,16 +3104,95 @@ function message(title,text){
  heading.style.color=title==='サイトカインの分泌'?'#ac4702':title==='炎症'?'#b33e35':'';
  write(heading,title);write($('caption').lastElementChild,text);
 }
+let viral=false,images6,legendKind='';
+function miniIcon(name){
+ const c=mk(96,96),g=c.getContext('2d');
+ if(name==='単球')drawMonocyte(g,48,48,93,1,0);
+ if(name==='NK細胞')drawNK(g,48,48,93,1);
+ if(name==='体の細胞')drawHost(g,48,48,93,1,.84);
+ return c.toDataURL()
+}
+function mode(next,initial=false){
+ if(!initial&&next===viral)return;
+ viral=next;
+ const saved=initial?!matchMedia('(prefers-reduced-motion: reduce)').matches:running;
+ $('app').classList.toggle('viral',viral);
+ $('modeBacteria').setAttribute('aria-pressed',String(!viral));$('modeVirus').setAttribute('aria-pressed',String(viral));
+ const labels=viral?['投入粒子','体外粒子','取り込み','感染細胞','細胞死']:['細菌の総数','体外','体内','食作用中','分解済み'];
+ $('numbers').setAttribute('aria-label',viral?'ウイルス粒子と感染した細胞の数':'細菌の数');
+ order.forEach((id,i)=>{$(id).parentElement.firstChild.nodeValue=labels[i]});
+ $('scene').setAttribute('aria-label',viral?'ウイルス感染と自然免疫':'傷口の細菌と自然免疫');
+ surfaceCanvas.setAttribute('aria-label',viral?'ウイルスの侵入、食細胞の取り込み、細胞内での増殖、NK細胞による感染細胞の攻撃':'細菌の侵入、炎症、好中球の遊走、単球の分化、抗原提示、死細胞の処理と膿の形成');
+ const label=viral?'ウイルスを追加':'さらに細菌を追加';
+ $('addName').textContent=label;$('add').setAttribute('aria-label',label+'（20個）');
+ legend.replaceChildren();legendKind='';
+ const names=viral?['マクロファージ','体の細胞','NK細胞']:['マクロファージ','好中球','樹状細胞','単球'];
+ names.forEach((name,i)=>{
+  const btn=document.createElement('button'),img=document.createElement('img');
+  img.alt='';img.src=(!viral&&i<3||!i)?sourceFiles[i][0]:miniIcon(name);
+  btn.innerHTML='<span>'+name+'</span><svg class="ico"><use href="#i-zoom"/></svg>';
+  btn.prepend(img);btn.setAttribute('aria-label',name+'を拡大');btn.setAttribute('aria-pressed','false');
+  btn.onclick=()=>choose(i);legend.append(btn)
+ });
+ const rect=scene.getBoundingClientRect();
+ surfaceCanvas.width=rect.width;surfaceCanvas.height=rect.height;
+ sim=(viral?createViralDefense:createDefense)({canvas:surfaceCanvas,images:images6,makeCanvas:mk});
+ feedbackUntil=0;focusIndex=-1;$('focus').hidden=$('zoomNote').hidden=true;
+ if(!initial&&location.protocol!=='file:')history.replaceState(null,'',location.pathname+location.search+(viral?'#virus':'#bacteria'));
+ resize();play(saved)
+}
+function iconIndex(q){return !q?-1:!viral&&q.monocyte?3:q.k}
+function legendFocus(q){
+ const selected=iconIndex(q);
+ if(selected===legendKind)return;
+ legendKind=selected;
+ [...legend.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)))
+}
+function describeVirus(s,u){
+ const h=u.nk.target;
+ if(u.now<feedbackUntil)return message('ウイルスを20個追加',u.cut?'体外に加え、計'+s.total+'個になりました。':'傷口が閉じている間、粒子は体外にとどまります。');
+ if(!u.episode)return message('ウイルスと自然免疫','「ケガをした！」を押し、紫色の粒子が入った細胞を追ってみましょう。');
+ if(u.cut&&u.enteredAt<0)return message('傷口からの侵入',s.outside?'ウイルス粒子が周囲の液体とともに移動します。':'「ウイルスを追加」で粒子を増やせます。');
+ if(h&&u.nk.contact>=0){
+  const t=u.now-u.nk.contact;
+  if(t<.86)return message('感染細胞を認識','NK細胞が細胞表面の変化を感知します。');
+  if(t<2.32)return message('NK細胞の攻撃','接触面にパーフォリンやグランザイムを放出します。');
+  return message('アポトーシス','攻撃された感染細胞が縮み始めます。')
+ }
+ if(u.hosts.some(q=>q.hitAt>=0&&u.now-q.hitAt<3.2))return message('感染細胞の死','感染細胞が死ぬと、その中での増殖が止まります。');
+ if(u.firstInfection>=0&&u.now-u.firstInfection<2.45)return message('ウイルス感染','感染した細胞がピンク色に変わります。');
+ if(u.now-u.lastUptake<1.26||u.firstInfection<0&&u.particles.some(p=>p.zone===2))
+  return message('細胞外の粒子','マクロファージは細胞外のウイルス粒子を取り込めます。');
+ if(h)return message('NK細胞が接近','「NK細胞」を押して、攻撃の相手を拡大しましょう。');
+ if(s.eating)return message('細胞内で増殖','細胞の中に入ると、食細胞は外から粒子だけを取り除けません。');
+ if(u.macs.some(m=>m.corpse)||u.now-u.lastClear<1.36)return message('死細胞の処理','マクロファージが死んだ細胞の断片を片付けます。');
+ if(u.cut&&u.elapsed>27)return message('傷口が閉じる','角質層のすき間が狭くなっています。');
+ if(!u.cut&&u.now-u.sealedAt<2.72)return message('傷口が閉じました','体外の粒子は皮膚に遮られます。');
+ if(s.done)return message('NK細胞が攻撃した相手','感染した細胞が標的です。「場面別」で見直せます。');
+ return message('自然免疫','細胞の外にあるウイルス粒子に注目しましょう。')
+}
+function viralZoom(q){
+ if(q.k===0)return ['マクロファージ',q.corpse?'死んだ細胞の断片を包み込んで分解します。':'細胞外にあるウイルス粒子を取り込むことができます。'];
+ if(q.k===2)return ['NK細胞',!q.target&&q.recent&&sim.info().now-q.recent.hitAt<2.85?'NK細胞が離れ、感染細胞が縮みながら死んでいきます。':!q.target?'組織を巡回し、細胞表面の変化を調べます。':q.contact<0?'感染細胞に近づきます。':'感染細胞に接触し、顆粒の中身を放出して細胞死を誘導します。'];
+ if(q.infectedAt<0)return ['体の細胞','この細胞ではウイルスは増えていません。'];
+ if(q.hitAt>=0)return ['アポトーシス','核が凝縮し、細胞が小さな断片に分かれていきます。'];
+ return ['感染細胞','ウイルスは感染した細胞の仕組みを利用して増えます。']
+}
+
 function tell(s,u){
+ if(u.viral)return describeVirus(s,u);
  const dt=u.now-u.sealedAt,age=u.age;
  if(u.now<feedbackUntil)return message('細菌を20個追加',u.cut?'体外に加え、合計'+s.total+'個になりました。':'傷口が閉じている間は、細菌は体外にとどまります。');
- if(!u.episode)return message('皮膚のバリア','角質層が細菌の侵入を防いでいます。');
+ if(!u.episode)return message('皮膚のバリア','角質層が細菌を遮り、好中球と単球は血管内を流れています。');
  if(!u.cut&&dt<2.74)return message('傷口が閉じました','体内では食細胞の働きが続きます。');
  if(u.cut&&u.elapsed>27)return message('傷口が閉じる','角質層のすき間が狭くなっています。');
  if(u.cut&&u.enteredAt<0&&!s.inside&&!s.eating)return message('傷口が開きました',s.outside?'細菌はどこから体内に入るでしょうか。':'「さらに細菌を追加」で体外に細菌を増やせます。');
  if(age>=0&&age<2.38)return message('サイトカインの分泌','マクロファージからオレンジ色の粒が広がります。');
  if(age>=0&&age<3.97)return message('炎症','血管が広がり、内皮細胞の間が開きます。');
- if(age>=0&&age<6.45)return message('好中球の移動','内皮細胞のすき間から組織に出ます。');
+ if(age>=0&&age<6.45)return message('好中球の移動','血管の壁に沿って転がり、接着して組織へ出ます。');
+ if(u.mono&&u.now-u.monoStart<2.4)return message('単球の移動','青紫色の単球も血管壁に接着し、組織に出ます。');
+ if(u.mono?.monocyte&&!u.mono.entry&&u.now-u.mono.emergedAt<3.3)return message('単球の分化','組織に入った単球が黄色いマクロファージに変化します。');
+ if(u.now-u.monoEnd<1.93)return message('新しいマクロファージ','単球から分化した細胞も食作用に加わります。');
  if(u.traveler&&u.now-u.leavingAt<5.42)return message('抗原を運ぶ樹状細胞','ピンク色の印は、細菌の抗原の断片です。');
  if(u.traveler&&u.now-u.leavingAt<8.3)return message('リンパ管へ','樹状細胞が抗原の断片を表面に載せて進みます。');
  if(u.nodeAt>=0&&u.now-u.nodeAt<3.43)return message('リンパ節での抗原提示','右上を押すと、T細胞との接触を拡大できます。');
@@ -2411,6 +3213,12 @@ function render(){
  if(!sim)return;
  const s=sim.counts(),u=sim.info();
  let q=u.team[focusIndex];
+ if(q?.removed)return showZoom(-1);
+ if(!viral&&q?.rolling){
+  const picked=q.monocyte?u.mono:u.team.find(c=>c.k===1&&c.entry&&!c.rolling);
+  if(picked&&picked.entry&&!picked.rolling){q=picked;focusIndex=u.team.indexOf(q)}
+ }
+ legendFocus(q);
  if(q&&q.death&&(q.gone||q.collected?.engulf)){
   const follow=q.fate==='pus'?-2:u.team.indexOf(q.collected);
   return showZoom(follow)
@@ -2419,11 +3227,17 @@ function render(){
  sim.draw(focusIndex);
  for(const key of order)write($(key),String(s[key]));
  setWound(u.cut,u);tell(s,u);
- if(focusIndex===-2){
+ if(q&&viral){
+  const [name,desc]=viralZoom(q);
+  write($('zoomName'),name);write($('zoomNote'),desc)
+ }else if(q?.monocyte){
+  write($('zoomName'),q.entry?'単球':'単球の分化');
+  write($('zoomNote'),q.rolling?'単球は血流に乗って血管内を循環します。':q.entry?'血管の壁に接着し、内皮細胞の間から組織に出ます。':'組織でマクロファージに分化し、形や働きが変化します。')
+ }else if(focusIndex===-2){
   write($('zoomName'),'膿（うみ）');
   write($('zoomNote'),'死んだ好中球や組織のかけらなどが、体液とともに集まっています。');
  }else if(q){
-  write($('zoomName'),q.trip===4?'リンパ節での抗原提示':q.death?'好中球の死':profiles[q.k].name);
+  write($('zoomName'),q.trip===4?'リンパ節での抗原提示':q.death?'好中球の死':q.derived?'単球由来のマクロファージ':profiles[q.k].name);
   const note=q.death?'役目を終えた好中球の核が凝縮し、細胞が縮みます。':
    q.corpse?(q.engulf?'死んだ好中球を包み込んで分解します。':'死んだ好中球に近づきます。'):
    q.trip===4?'樹状細胞が示す抗原の断片を、T細胞が認識します。':
@@ -2438,19 +3252,26 @@ function render(){
 function showZoom(index){
  const q=sim.info().team[index];focusIndex=q?index:index===-2&&sim.info().pus?-2:-1;
  $('focus').hidden=$('zoomNote').hidden=focusIndex===-1;
- [...legend.children].forEach((el,i)=>el.setAttribute('aria-pressed',q&&i===q.k?'true':'false'));
+ legendFocus(q);
  render()
 }
 function choose(k){
- const {team}=sim.info();
- if(team[focusIndex]?.k===k){showZoom(-1);return}
- let best=-1,idx=-1;
+ const u=sim.info(),team=u.team;
+ if(iconIndex(team[focusIndex])===k){showZoom(-1);return}
+ if(viral){
+  const q=k===0?u.macs.find(m=>m.corpse||m.cargo.length)||u.macs[0]:k===2?u.nk:
+   u.nk.target||u.hosts.find(h=>h.infectedAt>=0&&!h.removed&&h.diedAt<0)||u.hosts.find(h=>!h.removed);
+  return showZoom(team.indexOf(q))
+ }
+ if(k===3&&u.mono&&u.mono.monocyte)return showZoom(team.indexOf(u.mono));
+ let best=-100,idx=-1;
  team.forEach((q,i)=>{
-  if(q.k!==k||q.gone||q.collected?.engulf)return;
-  const score=q.trip?22:q.corpse?19:q.entry&&!q.rolling?18:q.death===1?15:q.meal?10-q.a*.17:q.target?2:0;
+  if(iconIndex(q)!==k||q.gone||q.collected?.engulf)return;
+  if(q.rolling&&(q.x<-q.s*.35||q.x>u.W+q.s*.35))return;
+  const score=q.trip?22:q.corpse?19:q.entry&&!q.rolling?18:q.death===1?15:q.meal?10-q.a*.17:q.target?2:q.rolling?-.1-abs(q.x/u.W-.5):0;
   if(score>best){idx=i;best=score}
  });
- if(idx===-1&&k===1)return openLesson(0);
+ if(idx===-1&&(k===1||k===3))return openLesson(k===1?0:6);
  showZoom(idx)
 }
 function play(flag){
@@ -2506,7 +3327,7 @@ function wireLessons(images){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>openLesson(i);$('sceneTabs').append(b)
  });
- $('openLessons').onclick=()=>openLesson(0);
+ $('openLessons').onclick=()=>openLesson(viral?7:0);
  $('lessonClose').onclick=()=>lessonBox.close();
  $('lessonPlay').onclick=()=>playLesson(!lessonPlaying);
  $('lessonRange').oninput=(e)=>{playLesson(false);lessonTime=+e.target.value;lessonFrame()};
@@ -2531,6 +3352,10 @@ function hit(ev){
  return sim.hit(ev.clientX-r.left,ev.clientY-r.top)
 }
 function initUI(){
+ $('tryVirus').onclick=e=>{e.preventDefault();mode(true);$('app').scrollIntoView();$('modeVirus').focus({preventScroll:true})};
+ $('modeBacteria').onclick=()=>mode(false);
+ $('modeVirus').onclick=()=>mode(true);
+ $('modeBacteria').disabled=$('modeVirus').disabled=false;
  $('play').onclick=()=>play(!running);
  $('speed').onclick=changeSpeed;
  $('reset').onclick=()=>{
@@ -2586,23 +3411,19 @@ function initUI(){
 async function init(){
  const images=await Promise.all(sourceFiles.map(async ([src,pic],k)=>{
   const image=new Image();image.src=src;
-  const el=document.createElement('button');el.setAttribute('aria-label',profiles[k].name+'を拡大');
-  el.setAttribute('aria-pressed','false');
-  el.innerHTML='<img alt="" src="'+src+'"><span>'+profiles[k].name+'</span><svg class="ico"><use href="#i-zoom"/></svg>';
-  el.onclick=()=>choose(k);legend.append(el);
   const fig=document.createElement('figure');
   fig.innerHTML='<img alt="'+profiles[k].name+'が細菌を取り込む様子" src="'+pic+'"><figcaption>'+profiles[k].name+'</figcaption>';
   $('samples').append(fig);
   await image.decode();return image
  }));
- const rect=scene.getBoundingClientRect();
- surfaceCanvas.width=rect.width;surfaceCanvas.height=rect.height;
- sim=createDefense({canvas:surfaceCanvas,images,makeCanvas:mk});
- wireLessons(images);initUI();resize();
+ images6=images;
+ wireLessons(images);initUI();
+ mode(location.hash==='#virus'||location.hash==='#nk',true);
  if(location.hash==='#scenes')openLesson(0);
+ if(location.hash==='#nk')openLesson(8);
+ if(location.hash==='#monocyte')openLesson(6);
  new ResizeObserver(resize).observe(scene);
  $('loading').hidden=true;
- play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
  requestAnimationFrame(tick);
 }
 init().catch(e=>{console.error(e);$('loading').hidden=false;write($('loading'),'読み込みが完了しませんでした。Safari や Chrome で開き直してください。')})

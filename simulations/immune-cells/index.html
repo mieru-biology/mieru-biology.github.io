@@ -6,11 +6,11 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f9fdfc">
-<title>自然免疫・食作用シミュレーション｜食細胞と炎症｜見える生物学</title>
+<title>自然免疫・食作用シミュレーション｜細菌とウイルス・NK細胞｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="皮膚に傷ができると、細菌はどこから入り、食細胞はどう動くのか。マクロファージ、好中球、樹状細胞の食作用や炎症、リンパ節での抗原提示を観察できる高校生物のシミュレーションです。">
-<meta property="og:title" content="自然免疫・食作用シミュレーション｜食細胞と炎症｜見える生物学">
-<meta property="og:description" content="皮膚に傷ができると、細菌はどこから入り、食細胞はどう動くのか。マクロファージ、好中球、樹状細胞の食作用や炎症、リンパ節での抗原提示を観察できる高校生物のシミュレーションです。">
+<meta name="description" content="細菌とウイルスが傷口から入ったときの自然免疫を比較できます。血流に乗る好中球、単球からマクロファージへの分化、食作用、樹状細胞の抗原提示、NK細胞による感染細胞の攻撃を観察する高校生物の教材です。">
+<meta property="og:title" content="自然免疫・食作用シミュレーション｜細菌とウイルス・NK細胞｜見える生物学">
+<meta property="og:description" content="細菌とウイルスが傷口から入ったときの自然免疫を比較できます。血流に乗る好中球、単球からマクロファージへの分化、食作用、樹状細胞の抗原提示、NK細胞による感染細胞の攻撃を観察する高校生物の教材です。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -167,6 +167,114 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 @media(max-width:360px){.back-to-library #icon{width:18px}.headtools #help{padding-inline:1px}header{padding-inline:2%}.brand{gap:4px}}
 @media(max-width:700px) and (max-height:510px){.back-to-library{min-width:28px;min-height:33px;justify-content:center}.back-to-library:before{width:9px;height:9px}}
 @media(min-width:501px) and (max-width:570px) and (max-height:510px){#openLessons .ico{display:none}.headtools #help{padding-inline:1px}.brand{gap:0}}
+#pathogen{display:flex;gap:3px;background:#edf4f4;padding:4px;border:1px solid #deebeb;border-radius:15px}
+#pathogen button{height:36px;font-size:15px;line-height:1.1;gap:6px;padding:0 13px;border-radius:11px;color:#4a636f}
+#pathogen svg{width:22px;height:22px}
+#pathogen button[aria-pressed=true]{color:white;background:#007b72;box-shadow:0 2px 4px #18344218}
+#pathogen #modeVirus[aria-pressed=true],.viral #add{background:#83346b}
+.viral #add{box-shadow:0 3px 0 #5e2449}
+.viral #eating,.viral #caption strong{color:#993058}
+.viral #inside{color:#966824}
+.viral #done{color:#165b85}
+.viral #numbers .counter:nth-of-type(4){border-left:2px solid #c3ced8}
+.viral #add .ico{display:none}
+#legend{gap:clamp(5px,1.6vw,36px)}
+#legend button:last-child img{width:31px;height:31px}
+#legend button{min-width:0}
+#legend button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #70b6ae}
+#lesson{max-height:94vh;max-height:94dvh;overscroll-behavior:contain}
+#sceneTabs button:nth-child(n+8):not([aria-pressed=true]){background:#fcf5fa;color:#73335e;border-color:#ebd2e2}
+#sceneTabs button:nth-child(n+8)[aria-pressed=true]{background:#873765;border-color:#873765}
+#guide h2{font-size:20px}
+#guide .dialogHead{position:sticky;top:-24px;background:#fff;padding-block:5px;z-index:3}
+#modeHint{display:none}
+@media(max-width:1240px){
+ header{padding-inline:1.8%;gap:10px}.headtools #help span{display:none}
+ #pathogen button{padding-inline:9px;font-size:14px}
+ #numbers .counter{font-size:13px;min-width:65px}
+ .brand h1{font-size:20px}
+}
+@media(max-width:1020px) and (min-height:511px){
+ header{flex-wrap:wrap;row-gap:7px;padding:calc(6px + env(safe-area-inset-top)) 2.4% 9px}
+ #numbers{flex:1 0 100%;max-width:none;order:3;padding-top:7px;border-top:1px solid #ebefef}
+ #numbers .counter{min-width:0;gap:3px}
+ #numbers .counter b{font-size:21px}
+ #legend button{padding-inline:4px;gap:4px}
+ .headtools #help span{display:inline}
+}
+@media(max-width:782px){
+ .headtools #help span,#legend .ico{display:none}
+ #legend{justify-content:space-evenly;gap:0}
+ #legend button{font-size:14px;padding-inline:3px;gap:3px}
+ #legend img,#legend button:nth-child(2) img,#legend button:last-child img{width:26px;height:26px}
+}
+@media(max-width:622px) and (min-height:511px){
+ #pathogen{order:2;flex:1 0 100%;padding:3px;border-radius:12px}
+ #pathogen button{flex:1;height:30px;border-radius:9px}
+ #numbers{padding-top:0;border:none}
+ #numbers .counter{font-size:12px}
+ #numbers .counter b{font-size:19px}
+ header{row-gap:6px;padding-bottom:7px}
+ #legend button{height:43px;font-size:13px;padding-inline:2px}
+ #guide .dialogHead{top:-20px}
+ #caption{min-height:58px}
+ .brand h1{font-size:18px}
+}
+@media(max-width:490px) and (min-height:511px){
+ #legend button{flex-direction:column;height:53px;gap:1px;letter-spacing:0;padding:2px 4px;line-height:1.24}
+ #legend img,#legend button:nth-child(2) img,#legend button:last-child img{width:28px;height:28px}
+ #lesson{padding-inline:10px}
+ #sceneTabs button{font-size:clamp(11px,3.45vw,14px)}
+ #episodeNote{font-size:14px;min-height:6.6em}
+}
+@media(max-width:375px){
+ .brand h1{font-size:16px}
+ #numbers .counter{font-size:11px}
+ #legend button{font-size:12px}
+ #injure:disabled{font-size:12px}
+ .actions button{font-size:13px;gap:2px;padding-inline:5px}
+ .actions{gap:6px}
+}
+@media(max-height:510px){
+ #lesson[open]{grid-template-columns:52% 1fr;align-content:start;column-gap:12px}
+ #sceneTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #sceneTabs button{font-size:clamp(10px,1.52vw,13px);padding-inline:0;min-height:28px}
+ #episodeNote{grid-column:2;grid-row:2/4;align-self:start;margin-top:108px}
+ #episodeArt{align-self:start}
+ #lesson .dialogHead{margin-bottom:3px}
+ #pathogen{padding:2px;gap:1px;border-radius:10px}
+ #pathogen button{font-size:12px;height:29px;padding-inline:7px;gap:3px;border-radius:8px}
+ #pathogen svg{width:16px;height:16px}
+ header{padding:4px 1%;gap:6px}
+ #numbers .counter{font-size:11px;min-width:0}
+ .brand h1{font-size:15px}
+ #legend button{height:33px;font-size:13px}
+ #legend img,#legend button:nth-child(2) img,#legend button:last-child img{width:23px;height:23px}
+ #caption{font-size:11px}
+ #caption strong{font-size:12px}
+ #add .ico,#injure .ico{display:none}
+}
+@media(max-height:510px) and (max-width:795px){
+ #pathogen svg,#icon{display:none}
+ #numbers .counter{font-size:10px}
+ .brand h1{font-size:14px}
+ #pathogen button{padding-inline:6px}
+ .headtools #help{padding-inline:1px;min-width:26px}
+}
+@media(max-height:510px) and (max-width:678px){
+ header{flex-wrap:wrap;padding:2px 1%;gap:3px}
+ #numbers{order:4;flex-basis:100%;max-width:none}
+ #sceneTabs button{font-size:10px;white-space:normal;line-height:1.15}
+ #episodeNote{grid-row:4;grid-column:1/-1;margin-top:7px}
+ #legend button{font-size:12px}
+}
+/* Keep the tissue at a stable height as the explanations change. */
+@media(min-width:921px) and (min-height:511px){#caption{min-height:4.65em}}
+@media(min-width:621px) and (max-width:920px) and (min-height:511px){#caption{min-height:43px}}
+@media(max-width:390px) and (min-height:511px){#caption{min-height:77px}}
+@media(max-height:510px) and (min-width:701px) and (max-width:930px){#caption{min-height:52px}}
+@media(max-width:678px) and (max-height:510px){#legend button{padding-inline:1px}#legend img,#legend button:nth-child(2) img,#legend button:last-child img{width:19px;height:19px}}
+@media(max-width:375px) and (max-height:510px){#legend img,#legend button:nth-child(2) img,#legend button:last-child img{display:none}}
 </style>
 </head>
 <body>
@@ -189,6 +297,10 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 
 <div class="brand"><a class="back-to-library" href="../../#library" aria-label="見える生物学の教材一覧に戻る" title="教材一覧に戻る"><img id="icon" src="../../illustrations/17-home.svg" width="47" height="39" alt=""></a>
 <h1>見える免疫細胞</h1></div>
+<div role="group" aria-label="侵入する病原体を選択" id="pathogen">
+<button id="modeBacteria" aria-pressed="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-40 12 12)"><rect x="2" y="7" width="20" height="10" rx="5" fill="#52c9ae" stroke="currentColor" stroke-width="1.4"/><path d="M6 11q3-2 7-1M16 14h1" fill="none" stroke="#eafff9" stroke-width="2" stroke-linecap="round"/></g></svg>細菌</button>
+<button id="modeVirus" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.2" fill="#d1639e"/><circle cx="12" cy="12" r="3" fill="#fff2f8"/><path d="M12 1.5V5m0 14v3.5M1.5 12H5m14 0h3.5M4.5 4.5 7 7m10 10 2.5 2.5m0-15L17 7M7 17l-2.5 2.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>ウイルス</button>
+</div>
 <div id="numbers" aria-label="細菌の数">
 <div class="counter">細菌の総数<b id="total">20</b></div>
 <div class="counter">体外<b id="outside">20</b></div>
@@ -209,12 +321,12 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 <button id="closeZoom"><svg class="ico"><use href="#i-close"/></svg>全体に戻る</button></div>
 <p id="zoomNote" hidden></p>
 </main>
-<div id="legend" role="group" aria-label="拡大したい食細胞を選択"></div>
+<div id="legend" role="group" aria-label="拡大したい細胞を選択"></div>
 <footer>
 <div class="controls">
 <div class="actions">
 <button id="injure" disabled><svg class="ico"><use href="#i-bandage"/></svg><span>ケガをした！</span></button>
-<button id="add" aria-label="さらに細菌を追加（20個）" disabled><svg class="ico"><use href="#i-start"/></svg>さらに細菌を追加<b>+20</b></button>
+<button id="add" aria-label="さらに細菌を追加（20個）" disabled><svg class="ico"><use href="#i-start"/></svg><span id="addName">さらに細菌を追加</span><b>+20</b></button>
 </div>
 <div id="caption" role="status"><strong>皮膚のバリア</strong><span>角質層が細菌の侵入を防いでいます。</span></div>
 <div class="tools">
@@ -233,21 +345,29 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 </dialog>
 <dialog id="guide" aria-labelledby="helpTitle">
 <div class="dialogHead"><h2 id="helpTitle">傷口で何が起こる？</h2><button aria-label="閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
-<p>「ケガをした！」を押すと、傷口から青緑色の細菌が入ります。傷口はこの教材の時計で30秒後に閉じます。「さらに細菌を追加」で体外の細菌を20個ずつ増やし、傷口が開いているときと閉じた後を比べてみましょう。</p>
+<p>「細菌」か「ウイルス」を選び、「ケガをした！」を押します。傷口は教材内の30秒後に閉じます。病原体は体外に20個ずつ追加できます。種類を切り替えると、初めから観察できます。</p>
 <h3>観察したい場面を選ぶ</h3>
-<p>「場面別」を開くと、全体の動きが一時停止します。6つの場面を拡大して繰り返し観察できます。下のスライダーを動かすと、好きな位置で止められます。</p>
+<p>「場面別」を開くと、全体の動きが一時停止します。9つの場面を拡大して繰り返し観察できます。下のスライダーを動かすと、好きな位置で止められます。</p>
 <div id="samples"></div>
 <p>全体の画面では、細胞か名前を押すと拡大できます。右上に現れるリンパ節や、膿の部分も押してみましょう。「1×」を1回押すと半分の速さになります。</p>
 <h3>炎症が起きると血管はどう変わる？</h3>
 <p>細菌を感知したマクロファージは、オレンジ色の粒で示したサイトカインを分泌します。さまざまな物質の働きで血管が広がり、血流が増えて傷の周りが赤く見えます。血管の壁に付着した好中球が、内皮細胞の間を通って組織へ出る様子を観察しましょう。</p>
+<h3>単球はどこで変化する？</h3>
+<p>普段は好中球も単球も血管内を流れています。炎症が起きると、その一部が血管の壁に沿って転がり、接着して組織へ出ます。青紫色の単球が組織で黄色いマクロファージに分化する様子と、初めから組織にいたマクロファージの動きを見比べましょう。</p>
+<h3>ウイルスが細胞内に入ると？</h3>
+<p>マクロファージは細胞外のウイルス粒子も取り込めます。ウイルスが細胞の中で増え始めると、外から食作用で粒子だけを取り除くことはできません。水色のNK細胞（ナチュラルキラー細胞）が攻撃する相手に注目しましょう。</p>
+<p>NK細胞は、細胞表面から受け取る活性化と抑制の信号のバランスで攻撃するかを決めます。「場面別」の「NK細胞の攻撃」では、接触面で顆粒の中身を放出し、感染細胞がアポトーシスを起こす一例を描きました。</p>
 <h3>樹状細胞が運ぶものは？</h3>
 <p>取り込んだ細菌のたんぱく質に由来する抗原の断片を、ピンク色の印で表しています。樹状細胞は抗原の断片をMHC分子に載せてリンパ管を移動し、リンパ節でT細胞に抗原を提示します。</p>
 <h3>細菌を分解した好中球はどうなる？</h3>
 <p>好中球は活性酸素や酵素などを使って細菌を殺し、分解します。この過程で好中球自身が傷つくこともあります。食作用の後にアポトーシスと呼ばれる細胞死が進むことがあり、死んだ好中球はマクロファージに取り込まれます。死んだ好中球や組織の残骸などが体液とともにたまると、膿になります。</p>
-<p class="small">「体外」には傷口を通過中の細菌を、「体内」には侵入してまだ捕まっていない細菌を数えます。「食作用中」は取り込み始めてから分解が終わるまでの細菌の数です。</p>
+<h3>画面上の数の読み方</h3>
+<p class="small">ウイルスでは、左の3項目は粒子の数です。「投入粒子」は最初の20個と追加分の合計、「体外粒子」は傷口を通過中のものを含み、「取り込み」はマクロファージが取り込んだ累計です。右の2項目は細胞の数で、「感染細胞」は現在感染している生きた細胞、「細胞死」はNK細胞の攻撃で死んだ細胞の累計です。</p>
+<p class="small">比較のため傷口から侵入する例を描いています。感染経路や取り込みやすさはウイルスの種類などによって異なります。粒子を拡大し、感染しうる細胞や細胞当たりの侵入粒子数を限っています。細胞内の粒子は増殖を表す記号です。再びケガをしたときは、除去された細胞の場所に新しい細胞を表示します。</p>
+<p class="small">細菌では「体外」には傷口を通過中の細菌を、「体内」には侵入してまだ捕まっていない細菌を数えます。「食作用中」は取り込み始めてから分解が終わるまでの細菌の数です。</p>
 <p class="small">授業用の模式図です。細胞の色や大きさ、数、皮膚や血管の構造を簡略化し、異なる時間スケールで起きる反応を重ねています。傷が閉じるまでの30秒は教材上の設定です。オレンジ色の粒はケモカインを含む複数のサイトカインをまとめた表現です。実際にはほかの細胞も炎症に関わり、すべての細菌が侵入したり、必ず分解されたりするとは限りません。</p>
-<p class="small">参考資料　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4188125/" target="_blank" rel="noopener">マクロファージとサイトカイン</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556083/" target="_blank" rel="noopener">好中球の移動</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5371643/" target="_blank" rel="noopener">好中球の核</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556043/" target="_blank" rel="noopener">食作用</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/17850487/" target="_blank" rel="noopener">樹状細胞</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6741525/" target="_blank" rel="noopener">内皮細胞の接合</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK27118/" target="_blank" rel="noopener">抗原提示</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/12935311/" target="_blank" rel="noopener">好中球の死と除去</a> ／ <a href="https://my.clevelandclinic.org/health/symptoms/pus" target="_blank" rel="noopener">膿</a></p>
+<p class="small">参考資料　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4188125/" target="_blank" rel="noopener">マクロファージとサイトカイン</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556083/" target="_blank" rel="noopener">好中球の移動</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5371643/" target="_blank" rel="noopener">好中球の核</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK556043/" target="_blank" rel="noopener">食作用</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/17850487/" target="_blank" rel="noopener">樹状細胞</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6741525/" target="_blank" rel="noopener">内皮細胞の接合</a> ／ <a href="https://www.ncbi.nlm.nih.gov/books/NBK27118/" target="_blank" rel="noopener">抗原提示</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/12935311/" target="_blank" rel="noopener">好中球の死と除去</a> ／ <a href="https://my.clevelandclinic.org/health/symptoms/pus" target="_blank" rel="noopener">膿</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9061066/" target="_blank" rel="noopener">単球と創傷治癒</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4935958/" target="_blank" rel="noopener">ウイルス粒子の取り込み</a> ／ <a href="https://www.immunology.org/public-information/bitesized-immunology/cells/natural-killer-cells" target="_blank" rel="noopener">NK細胞の働き</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6466310/" target="_blank" rel="noopener">ウイルスとNK細胞</a></p>
 </dialog>
 </div>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>自然免疫ではマクロファージや好中球が異物を取り込み、炎症に伴って血管の状態や白血球の移動が変化します。樹状細胞による抗原提示は獲得免疫へのつながりを考える手がかりになります。</p><p class="mieru-question"><strong>観察・考察：</strong>傷口が開く前後で、細菌の数や食細胞の移動がどう異なるかを観察しよう。</p><h3>関連教材</h3><ul><li><a href="../virus-structure/">ウイルスの構造を3Dで比較</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
-<script src="app.js"></script></body></html>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>自然免疫ではマクロファージや好中球が異物を取り込み、炎症に伴って血管の状態や白血球の移動が変化します。樹状細胞による抗原提示は獲得免疫へのつながりを考える手がかりになります。</p><p class="mieru-question"><strong>観察・考察：</strong>血管内を流れる好中球や単球は、傷ができた後、どこで動き方を変えるだろうか。次に<a href="#virus" id="tryVirus">ウイルス</a>に切り替え、マクロファージが取り込むものとNK細胞が攻撃するものを比べよう。</p><h3>関連教材</h3><ul><li><a href="../virus-structure/">ウイルスの構造を3Dで比較</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
+<script src="app.js?v=immune6"></script></body></html>
