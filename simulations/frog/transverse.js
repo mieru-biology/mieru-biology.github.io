@@ -1,77 +1,10 @@
-// Histological details are drawn in the coordinate system of the cross-section.
-// Every tissue outline is sampled from the current 3D surface in larva.js.
-function drawFrogSection(ctx,section,center,scale,width,height,showLabels,focus,legend){
- const {data,paint,tube,labels,nephric}=section;
- const rx=scale*section.width,ry=scale*section.height;
- const [cx,cy]=center,narrow=width<580;
- const color={
-  skin:['#f6d4b5','#804f3d','#94d9f6','#297bac'],
-  nerve:['#987184','#543852','#387bc6','#103f83'],
-  yolk:['#f9da90','#996136','#ffdb76','#ac6828'],
-  somite:['#e8a285','#964c39','#ff9780','#b4413c'],
-  rod:['#b85e55','#7c3737','#ca4b57','#942641'],
-  kidney:['#d87565','#893334','#ed6291','#a21f56'],
-  lateral:['#df927f','#9f4a41','#f88974','#a0393a'],
-  visceral:['#df927f','#9f4a41','#f88974','#a0393a']
- };
- const groups={rod:'脊索',somite:'体節',kidney:'腎節',lateral:'側板',visceral:'側板'};
- const active=nephric&&focus;
- const half=points=>points.slice(0,points.length/2);
- const path=(points,closed=true)=>{
-   const p=new Path2D();
-   if(!points.length)return p;
-   p.moveTo(...points[0]);for(let i=1;i<points.length;i++)p.lineTo(...points[i]);
-   if(closed)p.closePath();
-   return p;
- };
- ctx.save();ctx.translate(cx,cy);ctx.scale(rx,ry);
- ctx.lineJoin='round';ctx.lineCap='round';
- // Close the body at the dorsal lip, preserving the U-shaped opening.
- const border=half(data.skin);
- if(!tube)border.push(...half(data.nerve).reverse());
- ctx.fillStyle='#fff9ed';ctx.fill(path(border));
- function cavity(points){
-   if(!points.length)return;
-   const g=ctx.createLinearGradient(-.01,Math.min(...points.map(p=>p[1])),0,Math.max(...points.map(p=>p[1])));
-   g.addColorStop(0,'#b9d2db');g.addColorStop(.42,'#edfaf9');g.addColorStop(1,'#ffffff');
-   ctx.fillStyle=g;ctx.fill(path(points));
- }
- cavity(data.yolk.slice(data.yolk.length/2));
- if(tube)cavity(half(data.nerve));
- if(section.split>0)cavity([...data.lateral.slice(data.lateral.length/2),...half(data.visceral)]);
- const highlights=[];
- function tissue(name,pts,loop=false){
-   if(!pts.length)return;
-   const p=path(pts);
-   const ink=color[name],selected=active&&groups[name]===focus;
-   ctx.fillStyle=ink[paint?2:0];ctx.fill(p,'evenodd');
-   ctx.save();ctx.clip(p,'evenodd');
-   drawSectionCells(ctx,name,pts,Math.min(rx,ry));
-   if(active&&!selected){ctx.fillStyle='rgba(255,251,244,.43)';ctx.fillRect(-2,-2,4,4)}
-   ctx.restore();
-   const outline=loop?[path(half(pts)),path(pts.slice(pts.length/2))]:[p];
-   ctx.lineWidth=.003+.68/rx;ctx.strokeStyle=ink[paint?3:1];
-   for(let line of outline)ctx.stroke(line);
-   if(selected)highlights.push(...outline);
- }
- tissue('yolk',data.yolk,true);
- if(section.split<.002){
-   tissue('lateral',[...half(data.lateral),...data.visceral.slice(data.visceral.length/2)]);
- }else{
-   tissue('visceral',data.visceral);
-   tissue('lateral',data.lateral);
- }
- for(const pts of data.somite)tissue('somite',pts);
- if(section.late>.055)for(const pts of data.kidney)tissue('kidney',pts);
- tissue('rod',data.rod);
- tissue('nerve',data.nerve,tube);
- tissue('skin',data.skin,tube);
- for(let line of highlights){
-   ctx.lineWidth=4/rx;ctx.strokeStyle='#fff8d9';ctx.stroke(line);
-   ctx.lineWidth=2.2/rx;ctx.strokeStyle='#07614d';ctx.stroke(line);
- }
- ctx.restore();
- if(!showLabels)return;
+// Only annotations use the HUD. Anchor each leader in world space
+// and project it with the same camera that renders the section.
+function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
+ const {labels,center,sign}=section;
+ const rx=scale*section.width;
+ const [cx]=project(...center),narrow=width<580;
+ const anchor=(u,v)=>project(center[0],center[1]-section.height*v,center[2]-sign*section.width*u);
  const compact=width<740,fs=narrow?12:compact?13:15;
  ctx.font='600 '+fs+'px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
  const smallHeight=height<360;
@@ -95,7 +28,7 @@ function drawFrogSection(ctx,section,center,scale,width,height,showLabels,focus,
      else yMin=Math.max(top,Math.min(legendBottom+h/2,bottom-(items.length-1)*(h+6)));
    }
    for(let i=0,prev=yMin-h-5;i<items.length;i++){
-     const [s,u,v,,slot]=items[i],tx=cx+rx*u,ty=cy+ry*v;
+     const [s,u,v,,slot]=items[i],[tx,ty]=anchor(u,v);
      if(tx<0||tx>width||ty<0||ty>height)continue;
      let ly=Math.max(prev+h+5,Math.min(bottom-(items.length-i-1)*(h+5),yMin+(bottom-yMin)*slot));
      const w=ctx.measureText(s).width+pad*2;
@@ -103,7 +36,7 @@ function drawFrogSection(ctx,section,center,scale,width,height,showLabels,focus,
      if(side>0&&lx+w>magL-4&&Math.abs(ly-height/2)<mag.height/2+h/2+4){
        lx=magL-w-5;
      }
-     prev=ly;bubbles.push({s,tx,ty,ly,lx,w,side,selected:active&&focus===s});
+     prev=ly;bubbles.push({s,tx,ty,ly,lx,w,side,selected:focus===s});
    }
  }
  for(const b of bubbles){

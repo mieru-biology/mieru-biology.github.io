@@ -7,7 +7,7 @@ function makeLarva(){
   smooth=(x,a=0,b=1)=>{let s=cl((x-a)/(b-a));return s*s*(3-2*s)},
   gauss=(x,c,w)=>exp(-(((x-c)/w)**2)),C=h=>new T.Color(h);
  const solids=[],decor=[];
- let t,plate,fold,sealed,late,bud,larva,clock,paint,ray,cut,clip,eye;
+ let t,plate,fold,sealed,late,bud,larva,clock,paint,ray,cut,clip,eye,focus;
  const brown=C(0x49362b),cream=C(0xf4dea2),amber=C(0xb88852),blue=C(0x58addd),navy=C(0x21549b);
  // Intersect triangles, then tile the interior of their projected section
  // by even–odd fill. The neural lumen and digestive cavity stay open.
@@ -59,33 +59,54 @@ function makeLarva(){
  function tissue(n,m,detail=false,fin=false){
    const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((n+1)*m*3),3),ids=[];
    g.setAttribute('position',p);
-   if(detail)g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.array.length),3));
+   g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.array.length),3));
    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
      let a=i*m+j,b=i*m+(j+1)%m;ids.push(a,a+m,b,b,a+m,b+m);
    }
    for(let j=2;j<m;j++)ids.push(0,j-1,j,n*m,n*m+j,n*m+j-1);
    g.setIndex(ids);
-   const mat=new T.MeshPhongMaterial({side:T.DoubleSide,shininess:27,specular:0x39312c,vertexColors:detail});
+   const mat=new T.MeshPhongMaterial({side:T.DoubleSide,shininess:27,specular:0x39312c,vertexColors:true});
    mat.userData.grain=detail&&!fin;
    let o={mesh:mesh(g,mat),cap:mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide})),n,m,fin,detail};
+   o.flat=o.cap.geometry;o.plain=o.cap.material;
    solids.push(o);return o;
  }
  function draw(o,base,face,alpha,at){
    const {mesh,cap,m,n,detail}=o,mat=mesh.material,g=mesh.geometry,P=g.attributes.position,col=g.attributes.color;
    mesh.visible=alpha>0;cap.visible=false;
    if(!mesh.visible)return;
-   mat.color.set(base);cap.material.color.set(face);mat.clippingPlanes=cut?[clip]:[];
+   mat.color.set(base);o.plain.color.set(face);mat.clippingPlanes=cut?[clip]:[];
+   mat.emissive.set(0);
+   if(focus){
+     if(o.organ===focus){
+       mat.color.set(0xe72a38);mat.emissive.set(0x5a0015);
+       o.plain.color.set(0xff364d);
+     }else{
+       mat.color.multiplyScalar(.58);
+       o.plain.color.multiplyScalar(.58);
+     }
+   }
    mat.transparent=alpha<1;mat.opacity=alpha;mat.depthWrite=!mat.transparent;
    mesh.renderOrder=o.fin?4:alpha<1?3:1;
+   const transverse=isTransverse()&&!o.fin;
    for(let i=0,k=0;i<=n;i++){
      const f=at((1-cos(pi*i/n))*.5,i);
      for(let j=0;j<m;j++,k++){
        const [x,y,z,c]=f(j,j/m);P.setXYZ(k,x,y,z);
-       if(detail)col.setXYZ(k,c.r,c.g,c.b);
+       // Approximate ambient occlusion on the walls behind the cut.
+       // The outer epidermis and exposed neural plate still receive light.
+       let light=1;
+       if(transverse&&!(o===skin&&j<m/2)){
+         const depth=Math.max(0,clip.constant+clip.normal.x*x);
+         const strength=o===nerve&&j<m/2?.28+.60*sealed:o===yolk&&j>=m/2?.92:.76;
+         light=1-strength*(1-exp(-depth*8));
+       }
+       if(detail)col.setXYZ(k,c.r*light,c.g*light,c.b*light);
+       else col.setXYZ(k,light,light,light);
      }
    }
-   P.needsUpdate=true;if(detail)col.needsUpdate=true;g.computeVertexNormals();
-   if(cut&&!o.fin&&!isTransverse())capSection(o);
+   P.needsUpdate=col.needsUpdate=true;g.computeVertexNormals();
+   if(cut&&!o.fin)cutFace(o);
  }
  // At a given axial position, specify height, width, dorsal curvature and
  // lateral undulation. Normalized head, yolk mass and tail change separately.
@@ -152,6 +173,38 @@ function makeLarva(){
   somitic=[tissue(94,32),tissue(94,32)],kidneys=[tissue(50,32),tissue(50,32)],
   flank=tissue(56,100),visceral=tissue(56,100),fins=[tissue(48,16,true,true),tissue(48,16,true,true)];
  const internal=[rod,yolk,flank,visceral,...somitic,...kidneys];
+ rod.organ='脊索';
+ for(const o of somitic)o.organ='体節';
+ for(const o of kidneys)o.organ='腎節';
+ flank.organ=visceral.organ='側板';
+ function isTransverse(){return cut&&abs(clip.normal.x)>.999995&&t>=11.65&&t<=14.76}
+ function sliceX(){return -clip.constant/clip.normal.x}
+ function intersects(o,x){
+   const p=o.mesh.geometry.attributes.position;
+   return x>=p.getX(0)&&x<=p.getX(o.n*o.m);
+ }
+ // In a transverse section each longitudinal edge crosses the plane once.
+ // Interpolate the two neighbouring rings in world space, even after a drag.
+ function cutFace(o){
+   const cap=o.cap;
+   if(!isTransverse()){
+     cap.geometry=o.flat;cap.material=o.plain;capSection(o);return;
+   }
+   const x=sliceX(),p=o.mesh.geometry.attributes.position,{m,n}=o;
+   if(!intersects(o,x)){cap.visible=false;return}
+   let i=0;
+   while(i<n-1&&p.getX((i+1)*m)<x)i++;
+   const a=i*m,b=a+m,s=cl((x-p.getX(a))/(p.getX(b)-p.getX(a))),ring=[];
+   for(let j=0;j<m;j++)ring.push([mix(p.getY(a+j),p.getY(b+j),s),mix(p.getZ(a+j),p.getZ(b+j),s)]);
+   if(!o.relief)o.relief=makeSectionSurface();
+   const kind=o===skin?'skin':o===nerve?'nerve':o===yolk?'yolk':o===flank||o===visceral?'plate':
+     o===rod?'rod':kidneys.includes(o)?'kidney':'somite';
+   o.relief.update(kind,x,ring,-Math.sign(clip.normal.x));
+   cap.geometry=o.relief.geometry;cap.material=o.relief.material;
+   cap.material.color.copy(o.plain.color);
+   cap.material.emissive.copy(o.mesh.material.emissive);
+   cap.visible=cap.geometry.drawRange.count>0;
+ }
  // Rounded contours for the presumptive somitic bands and the paired
  // intermediate mesoderm. Coordinates are [lateral distance, dorsal height].
  const band=[[.128,.61],[.175,.736],[.314,.786],[.484,.693],[.633,.529],[.749,.323],[.799,.138],[.741,.177],[.628,.282],[.47,.388],[.286,.429],[.161,.484]];
@@ -410,8 +463,13 @@ function makeLarva(){
  function update(time,opt,sec){
    t=time;plate=smooth(t,11,12);fold=smooth(t,12,13);sealed=smooth(t,13,14);late=smooth(t,14.01,14.5);bud=smooth(t,14.42,15);larva=smooth(t,15,16);clock=sec;
    paint=opt.color;ray=opt.mode==='xray';cut=opt.mode==='cut';clip=opt.plane;eye=opt.eye;
-   const key=[t,paint,opt.mode].join('/');
+   focus=opt.focus&&isTransverse()?opt.focus:'';
+   if(focus){
+     const q=.5+.5*sliceX()/profile(1).x;
+     if((focus==='腎節'&&nephricScale(q)<=.2)||(focus==='体節'&&(q<=.18||q>=.22+.55*sealed)))focus='';
+   }
    const viewKey=cut?[clip.constant,...clip.normal.toArray()].join('/'):'';
+   const key=[t,paint,opt.mode,focus,isTransverse()?viewKey:''].join('/');
    const motion=larva>0&&lastClock!==clock;
    if(cached!==key){
      body();membranes();animal();cached=key;
@@ -426,16 +484,13 @@ function makeLarva(){
        if(t===16)solids.forEach(swim);else{body();membranes()}
        animal();
      }
-     if(cut&&!isTransverse()&&(viewKey!==frameKey||motion))for(const o of solids)if(o.mesh.visible&&!o.fin){
-       o.mesh.material.clippingPlanes=[clip];capSection(o);
+     if(cut&&(viewKey!==frameKey||motion))for(const o of solids)if(o.mesh.visible&&!o.fin){
+       o.mesh.material.clippingPlanes=[clip];cutFace(o);
      }
    }
    lastClock=clock;frameKey=viewKey;
    return tags();
  }
- // Sample the very same axial rings that form the 3D meshes. Only an
- // orthogonal transverse view gets a histological overlay. Oblique cuts keep
- // the triangulated caps, so the model can be rotated at any time.
  function dorsalMap(){
    const body=[],folds=[];
    for(let i=0;i<=64;i++){
@@ -445,27 +500,10 @@ function makeLarva(){
    }
    return {body,folds};
  }
- function isTransverse(){return cut&&abs(eye.x)>=.999995&&t>=11.65&&t<=14.76}
  function crossSection(){
    if(!isTransverse())return null;
-   const x=clip.constant/eye.x,q=.5+.5*x/profile(1).x,r=profile(q);
-   const sign=Math.sign(eye.x);
-   function ring(o){
-     if(!o.mesh.visible)return [];
-     const p=o.mesh.geometry.attributes.position,{m,n}=o;
-     if(x<p.getX(0)||x>p.getX(n*m))return [];
-     let i=0;
-     while(i<n-1&&p.getX((i+1)*m)<x)i++;
-     const a=i*m,b=a+m,s=cl((x-p.getX(a))/(p.getX(b)-p.getX(a)));
-     const out=[];
-     for(let j=0;j<m;j++){
-       const y=mix(p.getY(a+j),p.getY(b+j),s),z=mix(p.getZ(a+j),p.getZ(b+j),s);
-       out.push([-sign*(z-r.z)/r.w,(r.y-y)/r.h]);
-     }
-     return out;
-   }
-   const data={skin:ring(skin),nerve:ring(nerve),rod:ring(rod),yolk:ring(yolk),
-     lateral:ring(flank),visceral:ring(visceral),somite:somitic.map(ring),kidney:kidneys.map(ring)};
+   const x=sliceX(),q=.5+.5*x/profile(1).x,r=profile(q);
+   const sign=-Math.sign(clip.normal.x);
    const a=1.76,nephric=nephricScale(q)>.2;
    const hasSomites=t>13.72&&q<.22+.55*sealed&&q>.18;
    const split=gap(r,a);
@@ -479,16 +517,16 @@ function makeLarva(){
    if(!tube&&t>=12.27){
      const [y,z]=neural(r,1,.36);add('神経ひだ',z,y,1,.065);
    }else add(tube?'表皮':'外胚葉',.67,.686,1,.098);
-   if(q>.155&&data.rod.length)add('脊索',0,rodHeight(r),-1,.278);
-   if(data.somite[0].length&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
+   if(q>.155&&intersects(rod,x))add('脊索',0,rodHeight(r),-1,.278);
+   if(intersects(somitic[0],x)&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
    if(nephric)add('腎節',.482,.295,1,.409);
-   if(data.yolk.length){
+   if(intersects(yolk,x)){
      add('原腸腔',0,.143+.057*sealed,-1,.49);
      add('内胚葉',-.333,-.319,-1,.788);
    }
    if(hasSomites)add('側板',.88*sin(a),.88*cos(a),1,.68);
    if(split>.045)add('体腔',(.857-.5*split)*sin(2.22),(.857-.5*split)*cos(2.22),1,.861);
-   return {data,labels,center:[x,r.y,r.z],height:r.h,width:r.w,paint,tube,late,split,nephric,q,dorsalMap};
+   return {sign,labels,center:[x,r.y,r.z],height:r.h,width:r.w,dorsalMap};
  }
- return {root,update,crossSection};
+ return {root,update,crossSection,hasFocus:()=>!!focus};
 }

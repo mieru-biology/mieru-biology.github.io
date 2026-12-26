@@ -68,7 +68,8 @@ const tissueNotes={
  '腎節':'体節と側板の間にある中間中胚葉です。胴の前方では、その一部から幼生の腎臓である前腎ができます。',
  '側板':'体壁側と内臓側の二層に分かれます。間のすき間が体腔です。内胚葉に囲まれた原腸腔と見比べましょう。'
 };
-let focus='',neuralRun=false;
+let focus='',neuralRun=false,freeCut=false;
+const neuralStage=at=>at>=11.65&&at<=14.76;
 function pickTissue(value){
  focus=value;
  for(const b of $$('[data-organ]'))b.setAttribute('aria-pressed',b.dataset.organ===value);
@@ -93,7 +94,7 @@ const models=[makeCleavage(),makeGastrula(),makeLarva()];
 for(let m of models)scene.add(m.root);
 const chapterEls=steps.map(i=>{
  const [short,cat,name]=chapterAt(i);
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=12&&i<=14.5?'?v=neurula1':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=12&&i<=14.5?'?v=neurula2':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
  b.dataset.step=i;b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
 const dots=steps.map(i=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
@@ -117,6 +118,9 @@ function defaultMode(at){
 }
 function setMode(m,action=false){
  mode=m;if(action)manual=true;
+ // The upper cut control follows the camera. The neurula preset fixes
+ // the section in the embryo so a drag can reveal the intact far side.
+ freeCut=action&&m==='cut';
  for(let b of $$('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
  $('depthRow').hidden=mode!=='cut';$('depth').value=0;
  if(action&&t>7){let [a,b]=natural(t);turn(a,b);autoCamera=true}
@@ -180,11 +184,11 @@ function natural(time){
    return [.30+.16*top,.125+.52*top];
  }
  if(time<=11.2)return mode==='cut'?[0,0]:[.05,.17-1.26*smooth((time-8)/2.1)];
- if(mode==='cut')return [Math.PI/2,0];
+ if(mode==='cut')return neuralStage(time)&&!freeCut?[Math.PI/2+.54,.155]:[Math.PI/2,0];
  return [0,1.31-1.185*smooth((time-13.8)/1.2)];
 }
 function recenter(){
- manual=false;switchAuto();zoom=1;$('depth').value=0;
+ manual=false;freeCut=false;switchAuto();zoom=1;$('depth').value=0;
  turn(...natural(t));autoCamera=true;
 }
 function seek(at,jump=false){
@@ -205,7 +209,7 @@ function turn(a,b){
 }
 function focusCamera(i){
  if(t>11.2){
-  if(i===2){ setMode('cut',true);turn(Math.PI/2,0); }
+  if(i===2){ setMode('cut',true);freeCut=false;turn(Math.PI/2,0); }
   else{if(mode==='cut')setMode('outer',true);turn(0,i===0?Math.PI/2-.0001:0)}
  }else{
   if(i!==1&&mode==='cut')setMode('outer',true);
@@ -216,7 +220,7 @@ function magnify(by){zoom=clamp(zoom*by,.63,3.2);dirty=true}
 $('play').onclick=()=>setPlay(!playing);
 $('neuralPlay').onclick=()=>{
  if(neuralRun){setPlay(!playing);return}
- setRotate(false);manual=false;zoom=1;autoCamera=true;
+ setRotate(false);manual=false;freeCut=false;zoom=1;autoCamera=true;
  $('depth').value=0;seek(12,true);neuralRun=true;setPlay(true);
 };
 $('prev').onclick=()=>seek(steps.filter(x=>x<t-.0001).pop()??0,true);
@@ -225,7 +229,9 @@ $$('[data-organ]').forEach(btn=>btn.onclick=()=>{
  const value=btn.dataset.organ;
  if(focus===value){pickTissue('');return}
  neuralRun=false;setPlay(false);t=14.5;zoom=1;setRotate(false);
- setMode('cut');viewTween=null;manual=false;autoCamera=true;heading=Math.PI/2;tilt=0;
+ const keepAngle=mode==='cut'&&!freeCut&&eye.x>.5;
+ setMode('cut');viewTween=null;manual=false;autoCamera=true;
+ if(!keepAngle)[heading,tilt]=natural(t);
  pickTissue(value);showText();
 });
 $('rewind').onclick=()=>{autoCamera=true;manual=false;setRotate(false);zoom=1;seek(0,true);setPlay(true)};
@@ -275,11 +281,9 @@ function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
  const section=t>11&&models[2].crossSection();
  $('sectionMap').hidden=!section;
- if(section&&focus&&!section.nephric)pickTissue('');
- if(!section&&focus)pickTissue('');
  if(section){
    drawSectionLocator($('sectionMap').querySelector('canvas'),section);
-   drawFrogSection(ctx,section,project(...section.center),scale,W,H,opt.labels,focus,$('legend'));
+   if(opt.labels&&eye.x*section.sign>.25)drawSectionLabels(ctx,section,project,scale,W,H,focus,$('legend'));
    return;
  }
  let narrow=W<550,small=W<700;
@@ -352,27 +356,37 @@ function draw(){
  eye.set(Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),Math.cos(heading)*Math.cos(tilt));
  const frame=Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26);
  scale=frame*zoom*(1-.18*smooth((t-14.5)/1.5)*(W/H<1.27?1:0)+.34*smooth((t-12)/2)*smooth((Math.abs(eye.x)-.73)/.23)*(mode==="cut"?1:0))*(.895+.105*smooth(t/.6))*(1-.078*(W<=580&&!$('legend').hidden));
- const straight=mode==='cut'&&t>=11.65&&t<=14.76&&Math.abs(eye.x)>.999995;
- if(straight){
+ const fixed=mode==='cut'&&neuralStage(t)&&!freeCut;
+ if(fixed){
   const small=W<=580,extra=small&&!$('legend').hidden?27:0;
   const radius=Math.min((H-(small?114:148)-extra)*.45,(W-(small?135:220))*.496);
   const unit=.895-.094*smooth(t-12)-.12*smooth(t-13)-.029*smooth((t-14.01)/.49);
-  scale=zoom*Math.max(65,radius)/(unit*(1+.075*smooth(t-12)+.116*smooth(t-13)));
+  const side=Math.hypot(eye.y,eye.z);
+  const sideFit=1+smooth((side-.55)/.45)*(.14+.35*smooth((t-12)/2));
+  scale=zoom*Math.max(65,radius)/(unit*(1+.075*smooth(t-12)+.116*smooth(t-13))*sideFit);
  }
- camera.left=-W/2/scale;camera.right=-camera.left;camera.top=H/2/scale;camera.bottom=-camera.top;camera.updateProjectionMatrix();
+ camera.left=-W/2/scale;camera.right=-camera.left;camera.top=H/2/scale;camera.bottom=-camera.top;
+ if(fixed){
+  // Allow room for the rounded half of the embryo behind the section.
+  const offset=-Math.cos(heading)*(.115+.23*smooth((t-12)/2));
+  camera.left+=offset;camera.right+=offset;
+ }
+ camera.updateProjectionMatrix();
 
  camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld();
- plane.normal.copy(eye).negate();plane.constant=+$('depth').value/100;
- let opt={mode,plane,eye,color:$('color').checked&&t>=4,nuclei:$('nuclei').checked&&t>=1&&t<=11,axes:$('axes').checked,division:$('division').checked&&t>=1&&t<=7,labels:$('labels').checked};
+ if(fixed)plane.normal.set(-1,0,0);
+ else plane.normal.copy(eye).negate();
+ plane.constant=+$('depth').value/100;
+ if(focus&&(!fixed&&Math.abs(plane.normal.x)<.999995||mode!=='cut'))pickTissue('');
+ let opt={mode,plane,eye,focus,color:$('color').checked&&t>=4,nuclei:$('nuclei').checked&&t>=1&&t<=11,axes:$('axes').checked,division:$('division').checked&&t>=1&&t<=7,labels:$('labels').checked};
  let m=t<=7?0:t<=11?1:2;
  let alpha=t>7&&t<7.15?smooth((t-7)/.15):t>11&&t<11.17?smooth((t-11)/.17):1;
  function render(i,tt){
   models.forEach((o,j)=>o.root.visible=j===i);
   let names=models[i].update(tt,opt,clock);
-  // A true section has no projected tissue behind it. Keep pointer events
-  // active on the 3D canvas so dragging smoothly returns to an oblique cut.
-  if(straight){view.style.opacity=0}
-  else{if(!softEdge.hidden||view.style.opacity!=='1')view.style.opacity=alpha;renderer.render(scene,camera)}
+  if(i===2&&focus&&!models[2].hasFocus())pickTissue('');
+  view.style.opacity=alpha;
+  renderer.render(scene,camera);
   return names;
  }
  if(alpha<1){

@@ -114,6 +114,17 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    assert.equal(await p.locator('#stageName').textContent(),stage);
    if(stage==='神経管の形成')assert.equal(await p.locator('[data-mode="cut"]').getAttribute('aria-pressed'),'true');
   }
+  // The 3D canvas must stay visible head-on. With labels off there
+  // must be no painted anatomy on the transparent annotation layer.
+  await p.locator('[data-step="14.5"]').click();
+  await p.locator('[data-cam="2"]').click();
+  await p.locator('[data-cam="2"][aria-pressed="true"]').waitFor();
+  await p.locator('#labels').evaluate(box=>{if(box.checked)box.click()});
+  await p.waitForFunction(()=>{
+    const hud=document.querySelector('#notes');
+    return getComputedStyle(document.querySelector('#view')).opacity==='1' &&
+      !hud.getContext('2d').getImageData(0,0,hud.width,hud.height).data.some(v=>v!==0);
+  });
   await p.locator('#rewind').click();
   await p.waitForFunction(()=>Number(document.querySelector('#time').value)>.04 && Number(document.querySelector('#time').value)<1);
   await p.locator('#play').click();
