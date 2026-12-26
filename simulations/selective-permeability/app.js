@@ -37,6 +37,7 @@ function setupChoices(){
 }
 function fit(){
   const rect=world.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
   const h=406,w=Math.max(372,rect.width/rect.height*h);
   sim.setSize(w,h);
   ctx=fitCanvas(world,w,h);
@@ -125,7 +126,7 @@ $('equal').onclick=()=>{
   $('outside').value=$('inside').value=mean||15;reset();
 };
 function animate(now){
-  if(!document.hidden&&running&&!detail.open){
+  if(!document.hidden&&running&&!detail.open&&!$('passiveView').hidden){
     const dt=lastTime?Math.min(.1,(now-lastTime)/1000):0;
     if(dt>=1/62||!lastTime){
       lastTime=now;

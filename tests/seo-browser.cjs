@@ -10,7 +10,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),3);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),18);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),35);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),36);
   for(const focus of ['flu','adeno'])assert.equal(await bare.locator('#cards a[href$="#'+focus+'-precise"]').count(),1);
   await bare.getByRole('link',{name:'酵母の出芽と核分裂',exact:true}).click();
   await bare.waitForURL('**/simulations/yeast-budding/');
@@ -22,7 +22,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),cardCount);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['選択的透過性 アクアポリン','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['選択的透過性 アクアポリン','permeability'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }

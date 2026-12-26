@@ -18,18 +18,26 @@ const colors={
   O:['#ffc9b6','#f26354','#c33437','#973039'],
   C:['#bbc9d5','#53697e','#273b51','#24344b'],
   H:['#ffffff','#ffffff','#c4e0ec','#7595a5'],
-  na:['#ebd6ff','#a674d9','#7948af','#55367c'],
-  k:['#cbdcff','#5785de','#3054af','#21448e'],
+  na:['#d6ffb8','#67dc80','#21ac62','#12633e'],
+  k:['#ffb9a5','#ff7863','#db3f32','#9b302a'],
   head:['#e7fffc','#71cec9','#369895','#227474'],
   linker:['#fff6cb','#ffda8d','#d8a04e','#ad7834']
 };
 function molecule(c,id,angle=0){
   c.save();c.lineJoin=c.lineCap='round';
   if(id==='na'||id==='k'){
-    const r=id==='na'?8.4:9.5;
-    bead(c,0,0,r,colors[id]);
-    c.strokeStyle='white';c.lineWidth=1.8;
-    c.beginPath();c.moveTo(-3.6,0);c.lineTo(3.6,0);c.moveTo(0,-3.6);c.lineTo(0,3.6);c.stroke();
+    if(id==='na'){
+      bead(c,0,0,9.1,colors.na);
+      c.strokeStyle='#103e28';
+    }else{
+      const g=c.createLinearGradient(-4,-10,4,9);
+      colors.k.slice(0,3).forEach((col,i)=>g.addColorStop(i/2,col));
+      c.beginPath();c.moveTo(0,-11.1);c.lineTo(10.5,8.7);c.lineTo(-10.5,8.7);c.closePath();
+      c.fillStyle=g;c.fill();c.strokeStyle=colors.k[3];c.lineWidth=1.3;c.stroke();
+      c.translate(0,1.3);c.strokeStyle='white';
+    }
+    c.lineWidth=1.9;
+    c.beginPath();c.moveTo(-3.3,0);c.lineTo(3.3,0);c.moveTo(0,-3.3);c.lineTo(0,3.3);c.stroke();
   }else{
     c.rotate(angle);
     if(id==='water'){
@@ -91,7 +99,7 @@ function lipid(c,bend=0){
 }
 const lipidSprites=Array.from({length:5},(_,i)=>sprite(32,60,3,c=>{c.translate(0,-18);lipid(c,i-1)}));
 function membrane(c,w,kind,t,gate){
-  const clear=widthOf(kind);
+  const clear=kind==='pump'?74:widthOf(kind);
   c.save();
   for(const s of [-1,1]){
     const fill=c.createLinearGradient(0,-49,0,49);
@@ -114,7 +122,7 @@ function membrane(c,w,kind,t,gate){
       }
     }
   }
-  if(clear)drawProtein(c,kind,gate,t);
+  if(clear&&kind!=='pump')drawProtein(c,kind,gate,t);
   c.restore();
 }
 function renderWorld(c,sim){

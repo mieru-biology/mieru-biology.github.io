@@ -140,3 +140,128 @@ footer a{font-size:12px}
   #substances canvas{width:22px;height:20px}
   #steps button{min-width:44px;padding:6px 2px;font-size:12px}
 }
+/* Transport modes and sodium-potassium pump */
+.intro{justify-content:space-between;align-items:center;gap:12px}
+.intro p{margin-top:5px}
+.transportModes{display:flex;background:#e1eee6;border-radius:13px;gap:3px;padding:4px}
+.transportModes button{border:0;background:none;box-shadow:none;color:#3b604e;min-width:126px;padding:9px 17px}
+.transportModes button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 4px #22594212}
+.pumpHeading,.atpRow,.phaseLine,.stillTools,.legend,.legend span,#pumpView .region span,.single,.ionControls h3{display:flex;align-items:center;gap:8px}
+.pumpHeading,.atpRow,.stillTools{justify-content:space-between}
+.pumpHeading{margin:2px 1px 15px;flex-wrap:wrap}
+.pumpHeading h2{font-size:20px}
+.pumpHeading h2 small{font-size:14px}
+.legend{gap:18px;font-size:14px;font-weight:650}
+.naMark,.kMark{display:inline-block;width:15px;height:15px;flex-shrink:0}
+.naMark{border-radius:50%;background:radial-gradient(circle at 30% 26%,#bcffb3,#4dd576 50%,#22aa60);border:1.3px solid #116337}
+.kMark{position:relative;background:#a23126;clip-path:polygon(50% 0,100% 100%,0 100%);width:17px;height:16px}
+.kMark:after{content:"";position:absolute;inset:2.2px 2px 1.5px;background:linear-gradient(130deg,#ffaf99,#ed4638);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#pumpCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#pumpView .region{gap:16px}
+#pumpView .region span{gap:5px;font-size:14px;color:var(--ink)}
+#currentNaOut,#currentNaIn,#exported{color:#137346}
+#currentKOut,#currentKIn,#imported{color:#b0392b}
+#used{color:#935812}
+#pumpTimer,#pumpZoom{position:absolute;right:15px;color:#45677a;font-size:13px;font-weight:600}
+#pumpTimer{top:16px}
+#pumpZoom{bottom:10px;min-height:36px;padding:5px 10px;color:var(--ink);background:#ffffffd9}
+#pumpView .stage{min-height:clamp(375px,30vw,432px)}
+.nowPhase{padding:14px 20px 1px;border-top:1px solid var(--line)}
+.phaseTrack{display:flex;gap:5px;margin-bottom:11px}
+.phaseTrack i{height:5px;background:#e0ebe5;flex:1;border-radius:4px}
+.phaseTrack i.past{background:#95cbb3}
+.phaseTrack i.on{background:#14765a}
+.phaseLine{gap:13px;font-size:16px}
+#pumpNumber{margin:0;font-weight:700;font-size:14px;color:#14664f}
+#pumpStatus.waiting{color:#904811}
+#pumpView .toolbar{border:0;padding:13px 20px 16px;gap:7px}
+#pumpRun{min-width:104px}
+#pumpNext:disabled{opacity:.5;cursor:default}
+#pumpView .results{grid-template-columns:repeat(4,1fr)}
+#pumpView .settings .paths{display:grid;gap:13px}
+#pumpView .settings p{font-size:13px;line-height:1.7;color:var(--muted)}
+#supply{gap:8px;padding:4px 1px;border:0;background:none;min-height:34px}
+#supply i{position:relative;width:45px;height:26px;background:#75837b;border-radius:999px}
+#supply i::after{content:"";border-radius:50%;background:white;width:20px;height:20px;position:absolute;left:3px;top:3px}
+#supply[aria-checked=true] i{background:#137956}
+#supply[aria-checked=true] i::after{left:22px}
+.single{font-size:14px;cursor:pointer}
+.single input{width:17px;height:17px;accent-color:var(--green);margin:0}
+.ionControls{display:grid;gap:5px}
+.ionControls h3{font-size:16px;gap:6px}
+.ionControls h3 small{margin-left:0}
+.ionControls.k{border-top:1px solid #e7eee8;padding-top:13px}
+.ionControls.na .slider{--zone:#17804f}
+.ionControls.k .slider{--zone:#c34838}
+.ionControls .slider label{color:#344f46}
+.cycleGallery{background:#fff;border:1px solid var(--line);border-radius:16px;margin:16px 0 0;padding:18px 20px}
+#story{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:13px 0}
+#story button{padding:0 0 8px;display:flex;flex-direction:column;overflow:hidden;width:100%}
+#story button[aria-current=step]{box-shadow:0 0 0 1px #158463;background:#eaf7ef;border-color:#158463}
+#story canvas{display:block;width:100%;aspect-ratio:280/246;height:auto;background:linear-gradient(#edf9ff,#dbf1fc 48%,#d9f4e8 52%,#f0faf4)}
+.cycleGallery p{font-size:14px}
+#still{width:100%;height:auto;aspect-ratio:360/284;display:block;background:linear-gradient(#e7f6ff,#e6f8ef)}
+#pumpDetail{width:min(520px,96vw)}
+#pumpDetail .body p{min-height:5.5em}
+.stillTools{margin-top:15px}
+.stillTools button{font-size:13px}
+@media(max-width:1070px){
+  #pumpRestart span{display:none}
+  #pumpView .toolbar .speed span{display:none}
+  .transportModes button{min-width:110px;padding:7px 13px}
+}
+@media(max-width:900px){
+  #pumpView .settings{grid-template-columns:2fr 3fr}
+  #pumpView .settings .paths{align-content:start}
+  #pumpView .settings .levels{gap:9px}
+  #story{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .legend{gap:13px;font-size:13px}
+  .pumpHeading h2{font-size:18px}
+  .intro p{font-size:14px}
+}
+@media(max-width:710px){
+  .transportModes{margin:12px 0 0;width:100%;padding:3px}
+  .transportModes button{flex:1;min-width:0;min-height:38px}
+  .intro{display:block}
+  .pumpHeading{margin:12px 0 10px;gap:5px}
+  .pumpHeading h2{font-size:17px}
+  .pumpHeading h2 small{font-size:12px}
+  .legend{font-size:12px;gap:10px}
+  .legend span{gap:5px}
+  #pumpView .region{font-size:13px;gap:9px}
+  #pumpView .region span{font-size:12px;gap:4px}
+  #pumpView .region b{font-size:16px}
+  #pumpView .region i{width:13px;height:13px}
+  #pumpView .stage{min-height:clamp(318px,87vw,373px)}
+  #pumpTimer{right:10px;top:10px;font-size:12px}
+  #pumpZoom{right:7px;bottom:4px;min-height:31px;padding:3px 8px;font-size:12px;gap:3px}
+  .nowPhase{padding:11px 12px 0}
+  .phaseTrack{margin-bottom:8px}
+  .phaseLine{font-size:14px;gap:8px}
+  #pumpNumber{font-size:13px;flex-shrink:0}
+  #pumpView .toolbar{padding:11px 10px;gap:5px}
+  #pumpView .toolbar button{gap:4px;font-size:13px;padding:6px 8px;min-height:39px}
+  #pumpRun{min-width:90px}
+  #pumpView .results{font-size:11px}
+  #pumpView .results strong{font-size:18px}
+  #pumpView .settings .paths{gap:9px}
+  #pumpView .settings .levels{gap:12px}
+  #naOut,#naIn,#kOut,#kIn{min-height:32px}
+  .cycleGallery{padding:14px 12px}
+  #story{gap:7px}
+  #story button{font-size:12px;gap:5px}
+  #pumpDetail .body{padding:12px}
+}
+@media(max-width:375px){
+  .legend,.intro p{font-size:11.5px}
+  .legend{gap:8px}
+  #pumpView .toolbar button{font-size:12px;padding:5px 6px}
+  #pumpRun{min-width:78px}
+  #pumpView .results{font-size:10px}
+  #pumpView .region{gap:7px;left:8px}
+  #pumpTimer{font-size:11px}
+  #pumpSpeed{padding:5px 2px;font-size:12px}
+  .phaseLine{font-size:12px}
+  .stillTools button{padding:5px}
+  .transportModes button{font-size:13px}
+}
