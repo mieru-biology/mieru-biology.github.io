@@ -52,8 +52,8 @@ const motion=[
  ['原腸の拡大','原口の縁から細胞が内側へ回り込みます。外側の細胞層は植物極側へと広がります。'],
  ['原口の縮小','卵黄の多い細胞が胚の中に取り込まれます。原腸と胞胚腔の大きさを比べてみましょう。'],
  ['神経板の広がり','ここからは背側に注目します。脊索などからの働きかけで、外胚葉の一部が神経組織になります。'],
- ['神経板の折れ曲がり','神経板の左右が盛り上がります。神経溝が深くなっていく様子を観察しましょう。'],
- ['神経ひだの接近','左右のひだが背側の中央で出会い、神経管が表皮から分かれていきます。'],
+ ['神経板の折れ曲がり','神経板の中央がくぼみ、<strong>神経溝</strong>が深くなります。左右で盛り上がる<strong>神経ひだ</strong>に注目しましょう。'],
+ ['神経ひだの接近','左右の<strong>神経ひだ</strong>が内側に曲がり、背側の中央に近づきます。溝の内側の面を目で追ってみましょう。'],
  ['尾芽の形成','頭尾方向に胚が伸び、尾になる部分が後方へ突き出します。'],
  ['幼生への発達','ふ化を経て尾が伸び、泳ぐための筋肉やひれが発達します。']
 ];
@@ -94,7 +94,7 @@ const models=[makeCleavage(),makeGastrula(),makeLarva()];
 for(let m of models)scene.add(m.root);
 const chapterEls=steps.map(i=>{
  const [short,cat,name]=chapterAt(i);
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=12&&i<=14.5?'?v=neurula2':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=12&&i<=14.5?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
  b.dataset.step=i;b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
 const dots=steps.map(i=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
@@ -147,7 +147,7 @@ function showText(){
  let prose=on?motion[idx][1]:stage[3];
  if(detailed){name=advanced[2];kind=advanced[1];prose=advanced[3]}
  else if(t>14.04&&t<14.38){kind='神経胚後期';name='中胚葉の分化が進む';prose='体節の腹側に、前腎のもとになる部分が見え始めます。側板の中にもすき間ができます。'}
- else if(t>=13.72&&t<13.91){kind='神経胚';name='神経管の閉鎖';prose='胴部では左右の神経ひだが合わさり、神経管が表皮から離れます。頭側の開口部もやがて閉じます。'}
+ else if(t>=13.76&&t<13.91){kind='神経胚';name='神経管の閉鎖';prose='左右の神経ひだが合わさると、溝の内側が<strong>神経管</strong>の内面になります。管は表皮から分かれていきます。'}
  if(lastText!==name){
   $('stageName').textContent=miniTitle.textContent=name;$('kind').textContent=kind;
   $('description').innerHTML=prose;lastText=name;
@@ -220,8 +220,12 @@ function magnify(by){zoom=clamp(zoom*by,.63,3.2);dirty=true}
 $('play').onclick=()=>setPlay(!playing);
 $('neuralPlay').onclick=()=>{
  if(neuralRun){setPlay(!playing);return}
- setRotate(false);manual=false;freeCut=false;zoom=1;autoCamera=true;
- $('depth').value=0;seek(12,true);neuralRun=true;setPlay(true);
+ // Keep a chosen transverse angle for a close look at the moving folds.
+ const keepView=mode==='cut'&&eye.x>.6&&(!freeCut||eye.x>.999);
+ setRotate(false);manual=false;freeCut=false;viewTween=null;
+ autoCamera=!keepView||(autoCamera&&eye.x<.999);
+ if(!keepView){zoom=1;$('depth').value=0}
+ seek(12,true);neuralRun=true;setPlay(true);
 };
 $('prev').onclick=()=>seek(steps.filter(x=>x<t-.0001).pop()??0,true);
 $('next').onclick=()=>seek(steps.find(x=>x>t+.0001)??limit,true);
@@ -279,7 +283,7 @@ function project(x,y,z){
 }
 function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
- const section=t>11&&models[2].crossSection();
+ const section=t>11&&models[2].crossSection(playing);
  $('sectionMap').hidden=!section;
  if(section){
    drawSectionLocator($('sectionMap').querySelector('canvas'),section);
@@ -403,15 +407,22 @@ function draw(){
  b.setAttribute('aria-pressed',sel);
  }
 }
+function stageDuration(at){
+ // Give the folding and fusion time to read at the normal playback rate.
+ // Vary the pace continuously through both stage boundaries.
+ if(at>=12&&at<14)return 5.1+1.3*smooth((at-12)/.95)+3.2*smooth((at-13.3)/.7);
+ return at<1?4.75:at<4?3.7:at<6?5.5:at<8?4.6:at<11?5.45:at>=14&&at<15?9.6:5.1;
+}
 function loop(now){
  requestAnimationFrame(loop);
  if(document.hidden||!W||!H)return;
  let idle=!playing&&!rotating&&!viewTween&&!dirty;
  if(idle&&(t>=1&&t<=15||matchMedia('(prefers-reduced-motion: reduce)').matches||$('modal').open))return;
- if(!dirty&&now-lastFrame<(idle?software?120:48:software?34:15))return;
+ const frameGap=software?(neuralStage(t)?31:34):15;
+ if(!dirty&&now-lastFrame<(idle?software?120:48:frameGap))return;
  let dt=prevStamp?Math.min(.21,(now-prevStamp)/1000):0;prevStamp=lastFrame=now;clock+=dt;
  if(playing){
-  t=Math.min(limit,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:t>=14&&t<15?9.6:5.1));
+  t=Math.min(limit,t+dt*Number($('rate').value)/stageDuration(t));
   switchAuto();
   if(autoCamera&&!viewTween){
    let [a,b]=natural(t),d=1-Math.exp(-5*dt);
@@ -430,7 +441,7 @@ if((t===5&&displayQuery.get('view')==='vegetal')||(t===8&&displayQuery.get('pain
  $('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
 }
 if(t>=11.65){
- if(displayQuery.get('view')==='cut'){setMode('cut');heading=Math.PI/2;tilt=0}
+ if(displayQuery.get('view')==='cut'){setMode('cut');heading=Math.PI/2;tilt=0;autoCamera=false}
  if(displayQuery.get('view')==='dorsal'){setMode('outer');heading=0;tilt=Math.PI/2-.0001;manual=true;autoCamera=false}
  if(displayQuery.get('paint')==='1'){$('color').checked=true;showText()}
  if(t===14.5&&displayQuery.get('focus')==='kidney')pickTissue('腎節');

@@ -56,26 +56,52 @@ function makeLarva(){
    const o=new T.Mesh(g,m);o.frustumCulled=false;root.add(o);return o;
  }
  // Ring loft. Each sample gives a point and optional local colour.
- function tissue(n,m,detail=false,fin=false){
+ function loft(n,m,cutEnd=false){
    const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((n+1)*m*3),3),ids=[];
    g.setAttribute('position',p);
    g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.array.length),3));
    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
      let a=i*m+j,b=i*m+(j+1)%m;ids.push(a,a+m,b,b,a+m,b+m);
    }
-   for(let j=2;j<m;j++)ids.push(0,j-1,j,n*m,n*m+j,n*m+j-1);
+   // The clipped loft ends on the cellular mesh. A triangle fan here
+   // would bridge the lumen and distort the normals at the exposed lip.
+   if(!cutEnd)for(let j=2;j<m;j++)ids.push(0,j-1,j,n*m,n*m+j,n*m+j-1);
    g.setIndex(ids);
+   return g;
+ }
+ function tissue(n,m,detail=false,fin=false){
+   const g=loft(n,m);
    const mat=new T.MeshPhongMaterial({side:T.DoubleSide,shininess:27,specular:0x39312c,vertexColors:true});
    mat.userData.grain=detail&&!fin;
    let o={mesh:mesh(g,mat),cap:mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide})),n,m,fin,detail};
-   o.flat=o.cap.geometry;o.plain=o.cap.material;
+   o.whole=g;o.fullN=n;o.flat=o.cap.geometry;o.plain=o.cap.material;
    solids.push(o);return o;
  }
  function draw(o,base,face,alpha,at){
-   const {mesh,cap,m,n,detail}=o,mat=mesh.material,g=mesh.geometry,P=g.attributes.position,col=g.attributes.color;
-   mesh.visible=alpha>0;cap.visible=false;
+   const {mesh,cap,m,detail}=o,mat=mesh.material;
+   mesh.visible=alpha>0;cap.visible=false;o.edge=-1;
    if(!mesh.visible)return;
-   mat.color.set(base);o.plain.color.set(face);mat.clippingPlanes=cut?[clip]:[];
+   const transverse=isTransverse()&&!o.fin;
+   let start=0,stop=1;
+   o.n=o.fullN;mesh.geometry=o.whole;
+   if(transverse){
+     // x is affine in q for every axial loft. Generate only the retained
+     // part, ending on the exact cutting ring. Keep every circumferential
+     // sample, including the columns turning into the neural tube.
+     const x=sliceX(),left=clip.normal.x<0;
+     const x0=at(0,0)(0,0)[0],x1=at(1,o.n)(0,0)[0];
+     if(left?x<=x0:x>=x1){mesh.visible=false;return}
+     if(x>x0&&x<x1){
+       const q=(x-x0)/(x1-x0);
+       if(left)stop=q;else start=q;
+       o.n=detail?24:somitic.includes(o)?28:16;
+       o.edge=left?o.n:0;
+       if(!o.section)o.section=loft(o.n,m,true);
+       mesh.geometry=o.section;
+     }
+   }
+   const n=o.n,g=mesh.geometry,P=g.attributes.position,col=g.attributes.color;
+   mat.color.set(base);o.plain.color.set(face);mat.clippingPlanes=cut&&!transverse?[clip]:[];
    mat.emissive.set(0);
    if(focus){
      if(o.organ===focus){
@@ -88,19 +114,18 @@ function makeLarva(){
    }
    mat.transparent=alpha<1;mat.opacity=alpha;mat.depthWrite=!mat.transparent;
    mesh.renderOrder=o.fin?4:alpha<1?3:1;
-   const transverse=isTransverse()&&!o.fin;
    for(let i=0,k=0;i<=n;i++){
-     const f=at((1-cos(pi*i/n))*.5,i);
+     const u=i/n;
+     const q=o.edge<0?(1-cos(pi*u))*.5:
+       o.edge?stop*(1-cos(pi*u*.5)):start+(1-start)*sin(pi*u*.5);
+     const f=at(q,i);
+     let attenuation=0;
      for(let j=0;j<m;j++,k++){
        const [x,y,z,c]=f(j,j/m);P.setXYZ(k,x,y,z);
-       // Approximate ambient occlusion on the walls behind the cut.
-       // The outer epidermis and exposed neural plate still receive light.
-       let light=1;
-       if(transverse&&!(o===skin&&j<m/2)){
-         const depth=Math.max(0,clip.constant+clip.normal.x*x);
-         const strength=o===nerve&&j<m/2?.28+.60*sealed:o===yolk&&j>=m/2?.92:.76;
-         light=1-strength*(1-exp(-depth*8));
-       }
+       // All points in this ring are equally far behind the cut.
+       if(!j&&transverse)attenuation=1-exp(-8*Math.max(0,clip.constant+clip.normal.x*x));
+       const strength=j<m/2?(o===skin?0:o===nerve?.28+.60*sealed:.76):o===yolk?.92:.76;
+       const light=1-strength*attenuation;
        if(detail)col.setXYZ(k,c.r*light,c.g*light,c.b*light);
        else col.setXYZ(k,light,light,light);
      }
@@ -127,47 +152,62 @@ function makeLarva(){
    y=mix(y,.049-.08*gut+.046*gauss(q,0,.15)+.019*sin(8*q),larva);
    const z=wave(q,clock);
    let dev=smooth(q,.005,.104)*smooth(q,.998,.92),anterior=gauss(q,.229,.172);
-   const f=smooth(t,12,13),close=smooth(t,13.26-.26*q,14-.36*q);
+   // The groove is still deepening when its lips begin to roll inward.
+   // Each axial level reaches contact at a slightly different time.
+   const contact=13.92-.32*q;
+   const f=smooth(t,12,13.13),close=smooth(t,12.87-.12*q,contact);
+   const angle=1.46*f+(pi-1.46)*close;
+   const settle=smooth(t,13.28-.13*q,14-.04*q);
+   const separate=smooth(t,contact-.05,14.04-.11*q);
    const wide=.315+.35*anterior+.09*(1-q);
-   return {q,x,w,h,y,z,dev,anterior,f,close,wide};
+   return {q,x,w,h,y,z,dev,anterior,f,close,wide,angle,settle,separate,contact};
  }
  function point(r,y,z){return [r.x,r.y+y*r.h,r.z+z*r.w]}
- // The apical and basal faces of the neural sheet bend together. Earlier
- // posterior closure gives a zipper front progressing toward the head.
+ // A fixed material coordinate b moves continuously from plate to lumen.
+ // Rotate the apical-to-basal columns as the sheet curls. At contact the
+ // two edges meet on the midline and the enclosed lumen stays open.
  function neural(r,b,d=0){
-   const {wide,f,close,anterior,dev}=r;
-   const theta=b*pi,mature=bud*.56+larva*.19;
-   // The apical face remains continuous from the exposed plate into the lumen.
+   const {wide,f,close,anterior,dev,angle,settle}=r;
+   const theta=b*angle,mature=bud*.56+larva*.19;
    const flat=1-.39*wide*wide-.017*(1-b*b);
    const py=mix(1-.46*(wide*b)**2,flat,plate);
-   const k=1.86*b,thickness=.128;
-   let y=mix(py,.757+.274*(1-cos(k)),f)-d*thickness*mix(1,cos(k),f);
-   let z=mix(wide*b,(.178*b+.073*sin(k))*(.79+.62*anterior),f)+d*thickness*f*sin(k);
    const tubeY=.852-.087*bud-.012*larva;
-   const ry=(.111+.019*anterior)*(1-mature*.56)+d*(.113-.038*mature);
-   const rz=(.071+.067*anterior)*(1-mature*.46)+d*(.114-.043*mature);
-   y=mix(y,tubeY-ry*cos(theta),close);
-   z=mix(z,rz*sin(theta),close);
+   const ry=(.111+.019*anterior)*(1-mature*.56);
+   const rz=(.071+.067*anterior)*(1-mature*.46);
+   const floor=mix(.757,tubeY-ry,close);
+   const rise=mix(.335,2*ry,settle);
+   // The half-angle identity avoids cancellation at the flat plate.
+   const arc=angle<1e-5?b:sin(theta*.5)/sin(angle*.5);
+   const span=mix(mix(wide,.323+.46*anterior,f),pi*rz,close);
+   const y=mix(py,floor+rise*arc*arc,f)-d*mix(.128,.113-.038*mature,close)*cos(theta);
+   const z=span*(angle<1e-5?b:sin(theta)/angle)+d*mix(.128,.114-.043*mature,close)*sin(theta);
    return [mix(1,y,dev),z*dev];
  }
  function surface(r,b,d){
-   const {close}=r,heal=smooth(close,.945,.999);
+   const {close,angle,separate}=r;
    const lift=close*r.dev*(.216-.14*bud-.038*larva);
    const mag=1-.081*d;
    let rim=d?r.inner:r.outer;
    if(!rim){
-     let [y,z]=neural(r,1,d);
-     // The skin joins the basal edge of the neural folds while the plate bends.
-     y-=d*(1-heal)*.089*r.f;z+=d*(1-heal)*.012*r.f;
-     z=Math.max(0,z-.0021*r.dev);
-     y=mix(y,mag+lift,heal);z*=1-heal;
+     // Follow the turning fold from its apical tip to its outer shoulder.
+     // The paired epidermal edges seal over the tube, then gently separate
+     // from it without a last-frame change in the dorsal contour.
+     const [ay,az]=neural(r,1,0),[by,bz]=neural(r,1,1);
+     const roll=smooth(angle,.26,1.72);
+     const attach=d?.632+.368*roll:roll;
+     let y=mix(ay,by,attach)+(1-d)*.081*roll*r.dev;
+     let z=mix(az,bz,attach);
+     y=mix(y,mag+lift,separate);z*=1-separate;
      const a=Math.atan2(z,y);
      rim={a,delta:Math.hypot(z,y)-mag-lift*gauss(a,0,.374)};
      if(d)r.inner=rim;else r.outer=rim;
    }
-   const phi=pi-(pi-rim.a)*abs(b);
+   const u=1-abs(b),round=fold*(1-close)*(1-bud);
+   // Keep samples near the crest and round the epidermal lip as it turns.
+   const phi=rim.a+(pi-rim.a)*u*(1-.61*round*exp(-7*u));
    const radius=mag+lift*gauss(phi,0,.374)+rim.delta*gauss(phi-rim.a,0,.235);
-   return [radius*cos(phi),Math.sign(b)*radius*sin(phi)];
+   const bevel=(1-d)*.038*r.dev*round*smooth(angle,.7,1.54)*gauss(u,0,.022);
+   return [radius*cos(phi)-bevel,Math.sign(b)*(radius*sin(phi)-.43*bevel)];
  }
  const skin=tissue(86,140,true),nerve=tissue(86,86,true),rod=tissue(58,32),yolk=tissue(64,112,true),
   somitic=[tissue(94,32),tissue(94,32)],kidneys=[tissue(50,32),tissue(50,32)],
@@ -179,23 +219,14 @@ function makeLarva(){
  flank.organ=visceral.organ='側板';
  function isTransverse(){return cut&&abs(clip.normal.x)>.999995&&t>=11.65&&t<=14.76}
  function sliceX(){return -clip.constant/clip.normal.x}
- function intersects(o,x){
-   const p=o.mesh.geometry.attributes.position;
-   return x>=p.getX(0)&&x<=p.getX(o.n*o.m);
- }
- // In a transverse section each longitudinal edge crosses the plane once.
- // Interpolate the two neighbouring rings in world space, even after a drag.
  function cutFace(o){
    const cap=o.cap;
    if(!isTransverse()){
      cap.geometry=o.flat;cap.material=o.plain;capSection(o);return;
    }
-   const x=sliceX(),p=o.mesh.geometry.attributes.position,{m,n}=o;
-   if(!intersects(o,x)){cap.visible=false;return}
-   let i=0;
-   while(i<n-1&&p.getX((i+1)*m)<x)i++;
-   const a=i*m,b=a+m,s=cl((x-p.getX(a))/(p.getX(b)-p.getX(a))),ring=[];
-   for(let j=0;j<m;j++)ring.push([mix(p.getY(a+j),p.getY(b+j),s),mix(p.getZ(a+j),p.getZ(b+j),s)]);
+   if(o.edge<0){cap.visible=false;return}
+   const x=sliceX(),p=o.mesh.geometry.attributes.position,{m}=o,ring=[];
+   for(let j=o.edge*m;j<(o.edge+1)*m;j++)ring.push([p.getY(j),p.getZ(j)]);
    if(!o.relief)o.relief=makeSectionSurface();
    const kind=o===skin?'skin':o===nerve?'nerve':o===yolk?'yolk':o===flank||o===visceral?'plate':
      o===rod?'rod':kidneys.includes(o)?'kidney':'somite';
@@ -216,6 +247,9 @@ function makeLarva(){
    const a=get(-1),p=get(0),q=get(1),z=get(2);
    return p.map((m,i)=>m+.5*v*(q[i]-a[i]+v*(2*a[i]-5*m+4*q[i]-z[i]+v*(3*(m-q[i])+z[i]-a[i]))));
  }
+ const sampleContour=(knots,m)=>Array.from({length:m},(_,i)=>contour(knots,i/m));
+ const bands=sampleContour(band,somitic[0].m),blocks=sampleContour(block,somitic[0].m),
+   nephricRim=sampleContour(nephric,kidneys[0].m);
  function axialLevel(q){return q-.094*bud-.085*larva}
  function nephricScale(q){
    // The anterior trunk thickens first. Avoid extending a pair of
@@ -240,7 +274,7 @@ function makeLarva(){
    draw(skin,0xffffff,paint?0x7ecdf1:0xf2ceb1,ray?.105:1,(q,i)=>{
     const r=profile(q);
     return (j)=>{
-     let [d,b]=ribbon(j,skin.m),[y,z]=surface(r,b,d);
+     const [d,b]=ribbon(j,skin.m),[y,z]=surface(r,b,d);
      const frac=(j*123.782+i*873.937+21*sin(i*7+j))%1;
      const pigment=smooth(y,-.80+.26*plate,.27+.20*larva);
      let c=cream.clone().lerp(brown,pigment);
@@ -248,9 +282,13 @@ function makeLarva(){
      c.lerp(dark,larva*gauss(y,.23,.19)*.77);
      c.lerp(inner,.78*d);
      if(paint)c.copy(blue).multiplyScalar((.9+.13*y)+.22*d);
-     const segment=.5+.5*cos(2*pi*(q*22-1.55*abs(y-.37)));
-     const muscle=smooth(q,.17,.34)*smooth(q,1,.94)*gauss(y,.30,.42)*bud;
-     c.multiplyScalar(.855+.218*frac+.058*sin(i*2+j*11)+muscle*(.35-1.01*segment**3));
+     let modulation=.855+.218*frac+.058*sin(i*2+j*11);
+     if(bud){
+       const segment=.5+.5*cos(2*pi*(q*22-1.55*abs(y-.37)));
+       const muscle=smooth(q,.17,.34)*smooth(q,1,.94)*gauss(y,.30,.42)*bud;
+       modulation+=muscle*(.35-1.01*segment**3);
+     }
+     c.multiplyScalar(modulation);
      return [...point(r,y,z),c];
     };
    });
@@ -259,7 +297,7 @@ function makeLarva(){
    draw(nerve,0xffffff,paint?0x1e60ac:0x7f6457,1,q=>{
      const r=profile(q);
      return j=>{
-       let [d,b]=ribbon(j,nerve.m),[y,z]=neural(r,b,d);
+       const [d,b]=ribbon(j,nerve.m),[y,z]=neural(r,b,d);
        let c=nerveTone.clone();
        c.lerp(nerveLight,.41*d+.37*fold*abs(b)**4);
        c.multiplyScalar(.95+.045*cos(64*b)-.51*fold*(1-r.close)*gauss(b,0,.114));
@@ -282,16 +320,17 @@ function makeLarva(){
        const separate=smooth(t,12.97+.45*q,14+.17*q);
        const front=smooth(.17+.56*sealed+.26*bud,q,q+.19);
        const seg=1-.123*separate*front*pow(.5+.5*cos((q-.04)*(10+11*bud)*pi*2),3);
-       return (j,b)=>{
-         const [za,ya]=contour(band,b),[zb,yb]=contour(block,b);
+       return j=>{
+         const [za,ya]=bands[j],[zb,yb]=blocks[j];
          const z=mix(za,zb,separate),y=mix(ya,yb,separate);
-         return point(r,mix(.557,y,seg*taper),sign*mix(.363,z,seg*taper));
+         const shift=.068*r.f*(1-r.close)*gauss(z,.17,.164)*smooth(y,.48,.69);
+         return point(r,mix(.557,y,seg*taper),sign*mix(.363,z+shift,seg*taper));
        };
      });
      draw(kidneys[k],paint?0xc7356b:0xb35c48,paint?0xe04b79:0xc46e52,late>0&&larva<1?1:0,q=>{
        const r=profile(axialLevel(.465)-.186+.40*q),a=nephricScale(r.q);
-       return (j,b)=>{
-         const [z,y]=contour(nephric,b);
+       return j=>{
+         const [z,y]=nephricRim[j];
          return point(r,mix(.295,y,a),sign*mix(.482,z,a));
        };
      });
@@ -407,11 +446,11 @@ function makeLarva(){
    // For a transverse section, move label anchors to the sampled axial level.
    let q=cut&&abs(eye.x)>.82?Math.max(.15,Math.min(.84,.5+clip.constant*eye.x/(2*profile(1).x))):.5;
    const r=profile(q);
-   const plateTag=t<12.32?'神経板':r.close<.96?'神経溝':'神経管';
+   const plateTag=t<12.32?'神経板':r.close<1?'神経溝':'神経管';
    if(t<14.72){
-     if(r.close<.96||inside){
-       tag(plateTag,point(r,...neural(r,0,r.close<.96?0:.47)));
-       if(t>12.26&&r.close<.96){
+     if(r.close<1||inside){
+       tag(plateTag,point(r,...neural(r,0,r.close<1?0:.47)));
+       if(t>12.26&&r.close<1){
          const ridge=cut?r:profile(.625);
          tag('神経ひだ',point(ridge,...neural(ridge,-sg,.3)));
        }
@@ -500,7 +539,7 @@ function makeLarva(){
    }
    return {body,folds};
  }
- function crossSection(){
+ function crossSection(playing){
    if(!isTransverse())return null;
    const x=sliceX(),q=.5+.5*x/profile(1).x,r=profile(q);
    const sign=-Math.sign(clip.normal.x);
@@ -510,17 +549,20 @@ function makeLarva(){
    const labels=[];
    // Anchors expressed in section space. The last two fields are the
    // preferred label column and vertical slot, not projected positions.
-   const add=(name,x,y,side,slot)=>labels.push([name,x,-y,side,slot]);
-   const tube=r.close>.989;
-   const [ny,nz]=neural(r,tube?.52:0,tube||t<12.27?.45:0);
+   const add=(name,x,y,side,slot,alpha=1)=>labels.push([name,x,-y,side,slot,alpha]);
+   // A leader should not jump across the section when the fold label
+   // gives way to the epidermis. Pausing always restores all labels.
+   const opacity=playing?smooth(Math.min(abs(t-12.27),abs(t-r.contact)),0,.035):1;
+   const tube=r.close>=1;
+   const [ny,nz]=neural(r,.52*smooth(r.close,.94,1),.45*(1-smooth(t,12.20,12.36)+smooth(r.close,.94,1)));
    add(tube?'神経管':t<12.27?'神経板':'神経溝',-nz,ny,-1,.095);
    if(!tube&&t>=12.27){
-     const [y,z]=neural(r,1,.36);add('神経ひだ',z,y,1,.065);
-   }else add(tube?'表皮':'外胚葉',.67,.686,1,.098);
-   if(q>.155&&intersects(rod,x))add('脊索',0,rodHeight(r),-1,.278);
-   if(intersects(somitic[0],x)&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
+     const [y,z]=neural(r,1,.45);add('神経ひだ',z,y,1,.065,opacity);
+   }else add(tube?'表皮':'外胚葉',.67,.686,1,.098,opacity);
+   if(q>.155&&rod.edge>=0)add('脊索',0,rodHeight(r),-1,.278);
+   if(somitic[0].edge>=0&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
    if(nephric)add('腎節',.482,.295,1,.409);
-   if(intersects(yolk,x)){
+   if(yolk.edge>=0){
      add('原腸腔',0,.143+.057*sealed,-1,.49);
      add('内胚葉',-.333,-.319,-1,.788);
    }

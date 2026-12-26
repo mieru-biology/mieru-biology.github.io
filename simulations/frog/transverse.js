@@ -28,7 +28,7 @@ function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
      else yMin=Math.max(top,Math.min(legendBottom+h/2,bottom-(items.length-1)*(h+6)));
    }
    for(let i=0,prev=yMin-h-5;i<items.length;i++){
-     const [s,u,v,,slot]=items[i],[tx,ty]=anchor(u,v);
+     const [s,u,v,,slot,alpha]=items[i],[tx,ty]=anchor(u,v);
      if(tx<0||tx>width||ty<0||ty>height)continue;
      let ly=Math.max(prev+h+5,Math.min(bottom-(items.length-i-1)*(h+5),yMin+(bottom-yMin)*slot));
      const w=ctx.measureText(s).width+pad*2;
@@ -36,10 +36,12 @@ function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
      if(side>0&&lx+w>magL-4&&Math.abs(ly-height/2)<mag.height/2+h/2+4){
        lx=magL-w-5;
      }
-     prev=ly;bubbles.push({s,tx,ty,ly,lx,w,side,selected:focus===s});
+     prev=ly;bubbles.push({s,tx,ty,ly,lx,w,side,alpha,selected:focus===s});
    }
  }
+ ctx.save();
  for(const b of bubbles){
+   ctx.globalAlpha=b.alpha;
    const {tx,ty,side,lx,ly,w,selected}=b,bx=side<0?lx+w:lx;
    const k=bx-side*Math.min(narrow?5:18,Math.abs(bx-tx)*.4);
    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(k,ly);ctx.lineTo(bx,ly);
@@ -48,13 +50,15 @@ function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
    ctx.beginPath();ctx.arc(tx,ty,selected?4.2:Math.min(3.35,rx*.022),0,Math.PI*2);
    ctx.fillStyle='#12624f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
  }
- for(const {s,lx,ly,w,selected} of bubbles){
+ for(const {s,lx,ly,w,selected,alpha} of bubbles){
+   ctx.globalAlpha=alpha;
    ctx.fillStyle=selected?'#08664e':'rgba(255,255,255,.962)';
    ctx.strokeStyle=selected?'#075f4c':'#c4dcd4';ctx.lineWidth=1;
    ctx.beginPath();ctx.roundRect(lx,ly-h/2,w,h,6);ctx.fill();ctx.stroke();
    ctx.fillStyle=selected?'#fff':'#164f42';ctx.textBaseline='middle';ctx.textAlign='center';
    ctx.fillText(s,lx+w/2,ly+.5);
  }
+ ctx.restore();
 }
 
 // Dorsal locator follows both the head–tail contour and the neural folds.
