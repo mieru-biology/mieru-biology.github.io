@@ -1,0 +1,68 @@
+/* Shared channel link */
+.official-channel {
+  display:inline-flex; align-items:center; gap:6px; min-height:44px;
+  color:#1e2523; letter-spacing:-.04em; font-size:16px; font-weight:750;
+}
+.official-channel:hover,.film-preview:hover span {text-decoration:underline}
+@media(max-width:1040px) {
+  header nav:has(.official-channel) {justify-content:space-between; gap:2px 10px; padding-block:8px 4px}
+  header nav:has(.official-channel) div {order:1; width:100%; justify-content:center; row-gap:0}
+}
+@media(max-width:720px) {
+  header nav:has(.official-channel) div {column-gap:12px}
+  header nav:has(.official-channel) div a {min-height:36px}
+  .official-channel {font-size:15px}
+}
+/* Homepage feature */
+.official-films,.lesson-film {
+  display:grid; align-items:center; background:white;
+  border:1px solid #c5d9cb; border-radius:12px; overflow:hidden;
+}
+.official-films {
+  margin:30px 0; grid-template-columns:1fr 36%; padding:clamp(20px,3vw,36px);
+  gap:32px; background:#edf5ee;
+}
+.film-copy h3 {font-size:24px; line-height:1.4; margin:0}
+.film-copy p {font-size:15px; max-width:32em; color:#405e50}
+.film-actions {display:flex; flex-wrap:wrap; gap:10px}
+.film-actions a {font-size:14px; padding-inline:14px}
+.film-preview {
+  background:#fff; border-radius:10px; border:1px solid #dce4dc;
+  overflow:hidden; text-decoration:none;
+}
+.film-preview img,.lesson-film video {display:block; width:100%; height:auto; aspect-ratio:16/9}
+.film-preview span {
+  display:flex; gap:9px; align-items:center; padding:10px 16px;
+  border-top:1px solid #e8ede9; font-weight:600; font-size:15px;
+}
+.jump.youtube-watch {background:#cb171d; color:white}
+.jump.youtube-watch:hover {background:#a21118}
+.film-ref,.film-back {color:#315e49; font-size:14px; font-weight:600}
+/* Classroom videos */
+.film-grid {display:grid; gap:20px; grid-template-columns:repeat(3,minmax(0,1fr))}
+.lesson-film {align-content:start; scroll-margin-top:150px}
+.film-options {padding:20px; display:grid; gap:12px}
+.film-options h2 {margin:0 0 6px; font-size:22px; line-height:1.5}
+.film-sims {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; font-size:14px; color:#315e49; gap:4px}
+.film-sims a {display:grid; place-items:center; min-height:44px; min-width:40px; font-weight:700}
+.film-guide {margin:36px 0 0; border-top:1px solid #c5d9cb; padding-top:22px}
+.film-guide h2 {margin:0; font-size:19px}
+.film-guide ul {padding-left:1.3em; margin:8px 0 0; color:#405e50; font-size:15px; line-height:2}
+@media(max-width:990px) {
+  .film-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:761px) {
+  .lesson-film:only-child {grid-column:1/-1; grid-template-columns:58% 1fr; align-content:center}
+  .lesson-film:only-child .film-options {padding:clamp(18px,3.6vw,48px)}
+  .lesson-film:only-child h2 {font-size:clamp(22px,2.4vw,28px)}
+}
+@media(max-width:760px) {
+  .official-films,.film-grid {grid-template-columns:minmax(0,1fr)}
+  .official-films {gap:18px; margin-block:24px}
+  .film-preview {width:min(100%,440px); justify-self:center}
+  .film-actions a {flex:1 1 225px}
+  .film-options {padding:18px}
+  .classroom h1 {font-size:clamp(21px,6.5vw,26px)}
+  .film-guide {margin-top:24px}
+}
+.film-ref {display:inline-block}
