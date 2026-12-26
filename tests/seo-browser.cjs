@@ -22,7 +22,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),cardCount);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['代謝 同化 異化','metabolism'],['選択的透過性 アクアポリン','permeability'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['代謝 同化 異化','metabolism'],['選択的透過性 アクアポリン','permeability'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['カエル 腎節 側板','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
@@ -81,8 +81,23 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.locator('#frogLink').click();
   await p.locator('#startup').waitFor({state:'hidden'});
   assert.equal(await p.locator('#stageName').textContent(),'胞胚');
-  assert.equal(await p.locator('#chapters button').count(),17);
+  assert.deepEqual(await p.locator('#chapters button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.step))),[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,14.5,15,16]);
   assert.ok(await p.locator('#chapters img').evaluateAll(ims=>Promise.all(ims.map(im=>im.decode())).then(()=>ims.every(im=>im.naturalWidth>0))));
+  await p.getByRole('button',{name:'神経胚後期（中胚葉の分化）',exact:true}).click();
+  assert.equal(await p.locator('#time').inputValue(),'14.5');
+  await p.locator('#sectionMap').waitFor({state:'visible'});
+  for (const [organ,note] of [['腎節','前腎'],['側板','体腔']]){
+   const part=p.getByRole('button',{name:organ,exact:true});
+   await part.click();
+   assert.equal(await part.getAttribute('aria-pressed'),'true');
+   assert.ok((await p.locator('#organNote').innerText()).includes(note));
+  }
+  await p.locator('#prev').click();
+  assert.equal(await p.locator('#stageName').textContent(),'神経管の形成');
+  await p.locator('#next').click();
+  assert.equal(await p.locator('#stageName').textContent(),'中胚葉の分化');
+  await p.locator('#next').click();
+  assert.equal(await p.locator('#stageName').textContent(),'尾芽胚');
   for (const stage of ['4細胞期','8細胞期','中期原腸胚','神経管の形成','オタマジャクシ']){
    await p.getByRole('button',{name:stage,exact:true}).click();
    assert.equal(await p.locator('#stageName').textContent(),stage);
