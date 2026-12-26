@@ -24,7 +24,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.locator('#cards .art img').first().waitFor()
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
-  assert.deepEqual(images,['17-home',cards[0],'organelles',...cards.slice(1,4),'virus-disinfection',...cards.slice(4,7),'selective-permeability','cell-scale','atp-synthesis',cards[7],'endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
+  assert.deepEqual(images,['17-home',cards[0],'organelles',...cards.slice(1,4),'virus-disinfection','metabolism',...cards.slice(4,7),'selective-permeability','cell-scale','atp-synthesis',cards[7],'endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
   assert.equal(await page.locator('#teaching-practice .art img').evaluate(e=>e.src),icon('12-leaf-print'))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
@@ -40,7 +40,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['organelles','virus-disinfection','13-immune-cells','05-dna','06-membrane','selective-permeability','cell-scale','atp-synthesis','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+   ['organelles','virus-disinfection','metabolism','13-immune-cells','05-dna','06-membrane','selective-permeability','cell-scale','atp-synthesis','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
   await page.fill('#search','ゴルジ体')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('organelles'))
   assert.deepEqual(await page.locator('#cards .actions a').allTextContents(),
@@ -72,6 +72,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'21 illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'22 illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }
