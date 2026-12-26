@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="脂肪酸の二重層でできた小胞と内部のRNA">
+<title>見える化学進化</title>
+<defs>
+  <g id="ce-outer">
+    <path d="M0-37L1.3-35.6 -1-34.3 0-32.8" stroke="#cc9136" stroke-width="1.65"/>
+    <circle cy="-39" r="3.25" fill="#77d3c5" stroke-width="1.4"/>
+  </g>
+  <g id="ce-inner">
+    <path d="M0-28L-1.3-29.6 1-31 0-32.1" stroke="#cc9136" stroke-width="1.65"/>
+    <circle cy="-26" r="2.9" fill="#9adfd0" stroke-width="1.35"/>
+  </g>
+  <g id="ce-sector">
+    <use xlink:href="#ce-outer"/>
+    <use xlink:href="#ce-outer" transform="rotate(11.25)"/>
+    <use xlink:href="#ce-outer" transform="rotate(22.5)"/>
+    <use xlink:href="#ce-outer" transform="rotate(33.75)"/>
+    <use xlink:href="#ce-inner"/>
+    <use xlink:href="#ce-inner" transform="rotate(15)"/>
+    <use xlink:href="#ce-inner" transform="rotate(30)"/>
+  </g>
+  <g id="ce-quarter">
+    <use xlink:href="#ce-sector"/>
+    <use xlink:href="#ce-sector" transform="rotate(45)"/>
+  </g>
+</defs>
+<g transform="translate(60 50)" stroke="#527b63" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <circle r="38.8" fill="#ffe5a6" stroke-width="1.3"/>
+  <circle r="26" fill="#e1f5ee" stroke-width="1.3"/>
+  <use xlink:href="#ce-quarter"/>
+  <use xlink:href="#ce-quarter" transform="rotate(90)"/>
+  <use xlink:href="#ce-quarter" transform="rotate(180)"/>
+  <use xlink:href="#ce-quarter" transform="rotate(270)"/>
+  <path d="M-15-5Q-7-17 0 0T15 5" stroke-width="3"/>
+  <circle cx="-15" cy="-5" r="3.7" fill="#81d79e"/>
+  <circle cx="-8.6" cy="-9.7" r="3.7" fill="#fa9886"/>
+  <circle cx="-2.2" cy="-4.7" r="3.7" fill="#ffd38a"/>
+  <circle cx="2.2" cy="4.7" r="3.7" fill="#8fc3ed"/>
+  <circle cx="8.6" cy="9.7" r="3.7" fill="#81d79e"/>
+  <circle cx="15" cy="5" r="3.7" fill="#ffd38a"/>
+  <g fill="#c7b3e4">
+    <circle cx="-11" cy="9" r="3"/>
+    <circle cx="10" cy="-10" r="2.8"/>
+    <circle cx="-47" cy="-23" r="3.6"/>
+    <circle cx="47" cy="20" r="3.6"/>
+  </g>
+  <circle cx="43" cy="-28" r="2.7" fill="#fa9886"/>
+  <circle cx="-43" cy="29" r="2.7" fill="#ffd38a"/>
+</g>
+</svg>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見える化学進化｜見える生物学</title>
+<meta name="description" content="有機物の合成・重合、脂肪酸の自己集合、RNAの複製、原始細胞の成長と分裂を観察して、生命の起源を探る。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/chemical-evolution/">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見える化学進化｜見える生物学">
+<meta property="og:description" content="有機物の合成・重合、脂肪酸の自己集合、RNAの複製、原始細胞の成長と分裂を観察して、生命の起源を探る。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/chemical-evolution/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-chemical-evolution.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="脂肪酸の二重層が曲がり、水中の分子を包み込む断面図">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える化学進化","url":"https://mieru-biology.github.io/simulations/chemical-evolution/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
+</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 5 5 11 5 15a7 7 0 0 0 14 0c0-4-5-10-7-13ZM8.5 15q.4 3 3.5 3.5"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><path d="M9 13V5a2 2 0 1 1 4 0v6-2c0-2 3-2 3 0v2c0-2 3-2 3 0v1c1-1 3 0 2 3l-2 6H9l-6-8c-1-2 1-3 2-2l4 3M5 7H2m4-3L4 2"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13l-3-3m3 3-3 3m4 5v2a4 4 0 0 1-4 4H4l3 3m-3-3 3-3"/></symbol>
+</defs></svg>
+<header><div class="wrap"><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" width="46" height="40" alt="">見える生物学</a>
+<a class="library" href="../../#library"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>教材一覧</a></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>見える化学進化</h1>
+<p id="question">生物がいなくても、アミノ酸はできるのだろうか？</p></div>
+<button id="guide"><svg class="icon"><use href="#book"/></svg>しくみを読む</button></div>
+<noscript><p>ミラーの実験と熱水環境での有機物の合成、有機物の重合、膜の形成、RNAの複製、原始細胞の分裂を観察する教材です。シミュレーションを動かすにはJavaScriptを有効にしてください。</p></noscript>
+<nav id="chapters" aria-label="観察テーマ"></nav>
+<div class="grid">
+<section id="viewer" aria-label="脂肪酸の自己集合シミュレーション">
+<div class="water">
+<canvas id="world" width="900" height="510" aria-label="水中の断面。丸い青緑の頭と黄色い尾をもつ脂肪酸が二重層をつくり、周囲を動く紫色の分子を包み込みます。"></canvas>
+<div class="waterTitle"><svg class="icon"><use href="#drop"/></svg>水中の断面</div>
+<button id="wide" class="square" aria-label="拡大表示" title="拡大表示"><svg class="icon"><use href="#expand"/></svg></button>
+<div class="hint"><svg class="icon"><use href="#mouse"/></svg><span id="touch">タップで分子を追加</span></div>
+<output id="count" hidden></output>
+</div>
+<div class="controls">
+<button id="toggle"><svg class="icon"><use href="#play"/></svg><span>最初から再生</span></button>
+<button id="resetBtn" class="square" aria-label="冒頭に戻す" title="冒頭に戻す"><svg class="icon"><use href="#reset"/></svg></button>
+<div class="line"><input type="range" min="0" max="3000" value="0" id="pos" aria-label="再生位置"><div id="marks"></div></div>
+<label class="rate"><select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select></label>
+</div>
+<div class="legend" id="lipKey">
+<div><canvas id="fa" width="138" height="58"></canvas>脂肪酸</div>
+<div><i class="blue"></i>親水性の頭部</div><div><i class="yellow"></i>疎水性の尾部</div>
+<div><canvas id="sol" width="58" height="58"></canvas>周囲の分子</div>
+</div>
+<div id="setting"></div>
+</section>
+<aside>
+<div class="sidehead"><h2>小胞ができるまで</h2><button id="trial" title="分子の配置を変えて最初から再生"><svg class="icon"><use href="#repeat"/></svg>再実験</button></div>
+<div id="steps">
+<button><canvas></canvas><span><strong>熱運動</strong><small>脂肪酸や周囲の分子が、水中を不規則に動く。</small></span></button>
+<button><canvas></canvas><span><strong>自己集合</strong><small>水になじみにくい尾部が向き合い、二重層ができる。</small></span></button>
+<button><canvas></canvas><span><strong>膜の湾曲</strong><small>膜が曲がり、離れていた両端が近づいていく。</small></span></button>
+<button><canvas></canvas><span><strong>小胞の形成</strong><small>膜が閉じ、内側にあった水と分子が小胞に残る。</small></span></button>
+</div>
+<p id="description" aria-live="polite"></p></aside>
+</div>
+<div class="note"><b>観察のヒント</b><span>膜が閉じる少し前に、紫の分子を開口部の近くに置いてみよう。どの分子が内側に残るだろう？</span></div>
+<section class="evidence">
+  <div><h3>実験で確認されたこと</h3><p id="observed"></p></div>
+  <div><h3>生命の起源についての仮説</h3><p id="hypothesis"></p></div>
+  <div><h3>このモデルの簡略化</h3><p id="simplified"></p></div>
+</section>
+<footer>各テーマは、生命の起源を探る別々の手がかりです。原始地球でこの順に進んだと確定しているわけではありません。分子の大きさや時間は実際の比率と異なります。<div style="margin-top:12px"><a href="../../topics/">単元別教材</a>　／　<a href="../life-history/">見える生物の歴史</a></div></footer>
+</main>
+<dialog id="info" aria-labelledby="topic">
+<div class="dialogHeading"><h2 id="topic">脂肪酸から小胞へ</h2><button class="square" autofocus aria-label="閉じる" id="dismiss"><svg class="icon"><use href="#close"/></svg></button></div>
+<div class="body" id="lipText">
+<p>生物がいなくても、化学反応によって脂肪酸のような有機物はできます。そうした分子が集まり、単独ではもたなかった機能をもつ構造が生じることは、<b>化学進化</b>の一例です。</p>
+<h3>なぜ二重層ができる？</h3>
+<p>脂肪酸には、水になじむ頭部と、水になじみにくい１本の尾部があります。この性質を<b>両親媒性</b>といいます。水中では尾部と水が接する面積が小さくなるように分子が集まり、頭部が両側を向いた二重層をつくることがあります。</p>
+<canvas id="diagram" width="1000" height="330" aria-label="脂肪酸の二重層は親水性の頭部が両側の水に接し、疎水性の尾部が膜の中央を向く。"></canvas>
+<h3>膜が閉じると何が変わる？</h3>
+<p>膜の端では尾部が水に触れやすくなります。十分に大きな膜では、曲がって端がなくなる方が安定な場合があります。袋状に閉じた膜をもつ構造が<b>小胞（ベシクル）</b>です。</p>
+<p>そのとき、たまたま内側にあった水や分子も一緒に包まれます。こうして内外が分かれることを<b>区画化</b>といいます。内側では外側と異なる条件で化学反応が進む可能性があります。小胞ができただけでは、生命が誕生したとはいえません。</p>
+<h3>このモデルの見方</h3>
+<p>脂肪酸の種類や濃度、pHなどが小胞の形成に適した条件を想定しています。実際にはさまざまな集合のしかたがあります。ここでは、膜の形の変化をあらかじめ設定し、熱運動を乱数で表しています。分子間の力から形を予測する計算ではありません。</p>
+<p>紫は膜を通りにくい分子の例です。このモデルでは膜を通り抜けません。「再実験」で分子の初期配置や動きが変わります。小胞が閉じる前なら、水中をタップして分子を追加できます。</p>
+<h3>参考資料</h3>
+<a href="https://www.statedclearly.com/videos/what-is-chemical-evolution/" target="_blank" rel="noopener">Stated Clearly「What Is Chemical Evolution?」</a>
+<a href="https://doi.org/10.3390/life6030033" target="_blank" rel="noopener">Black &amp; Blosser（2016）脂肪酸の膜と原始細胞の起源</a>
+</div><div class="body" id="newText"></div></dialog>
+<script src="model.js"></script><script>window.lessons={}</script>
+<script src="miller.js"></script><script src="vent.js"></script><script src="poly.js"></script>
+<script src="rna.js"></script><script src="cell.js"></script><script src="topics.js"></script><script src="app.js"></script>
+</body></html>
