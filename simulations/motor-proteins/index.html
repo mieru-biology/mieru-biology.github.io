@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fa">
+<title>見えるモータータンパク質｜小胞輸送と細胞骨格｜見える生物学</title>
+<meta name="description" content="キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、分子の動きと細胞全体の2つの視点から観察します。微小管とアクチンフィラメントの違いや、ATPの役割を確かめられる高校生物教材です。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/motor-proteins/">
+<link rel="icon" type="image/png" sizes="96x96" href="../../favicon-96x96.png">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見えるモータータンパク質｜小胞輸送と細胞骨格｜見える生物学">
+<meta property="og:description" content="キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、分子の動きと細胞全体の2つの視点から観察します。微小管とアクチンフィラメントの違いや、ATPの役割を確かめられる高校生物教材です。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/motor-proteins/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-motor-proteins.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="微小管の上を小胞を運んで進むキネシン">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見えるモータータンパク質","url":"https://mieru-biology.github.io/simulations/motor-proteins/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-motor-proteins.jpg","description":"キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、分子の動きと細胞全体の2つの視点から観察します。微小管とアクチンフィラメントの違いや、ATPの役割を確かめられる高校生物教材です。"}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>
+:root{--paper:#f4f8fa;--ink:#122c3e;--muted:#526978;--line:#dce5e9;--green:#076f68;--active:#047a70;--light:#e9f7f4;--white:#fff;color-scheme:light;font:100%/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,p,ul{margin:0}
+h1{font-size:clamp(1.58rem,2.35vw,2.05rem);letter-spacing:.018em;line-height:1.4}
+button,input,select,summary,a{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0;background:none;line-height:1.45;white-space:nowrap;font-weight:600;transition:background-color .16s,color .16s,border-color .16s}
+button:active{transform:scale(.983)}
+[hidden]{display:none!important}
+svg{display:block;width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+a{text-decoration:none;color:var(--green)}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #24acfc;outline-offset:3px}
+.shell{width:min(1250px,93%);margin:auto}
+.banner{background:#fff;border-bottom:1px solid #e2e9ec}
+.bar,.head,.brand,.views,.actions,.tools,.switch,.right,.title{display:flex;align-items:center}
+.bar,.head,.switch,.title{justify-content:space-between}
+.bar{height:64px}
+.brand{gap:9px;font-size:1.15rem;font-weight:750;color:#123e40;letter-spacing:.055em}
+.brand img{width:42px;height:42px}
+.brand:hover{text-decoration:none}
+.actions{gap:24px}
+.actions button{font-size:.92rem;color:#395665;gap:7px;min-height:42px}
+.actions button:hover{color:var(--active)}
+.actions .divider{height:17px;border-left:1px solid var(--line)}
+.actions svg{width:19px;height:19px}
+.head{padding:clamp(15px,3.1vh,30px) 0;gap:12px}
+.views{background:#e5edf1;border:1px solid #dce6eb;gap:4px;border-radius:12px;padding:4px}
+.views button{border-radius:9px;padding:10px 20px;font-size:.97rem;min-height:43px;color:var(--muted)}
+.views button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #1233481e,0 1px 2px #15374b0c}
+.views button[aria-pressed=false]:hover{background:#dbe7ea}
+.views svg{width:23px;height:23px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24vw,312px);grid-template-rows:minmax(clamp(442px,60vh,624px),1fr) auto;grid-template-areas:"view motor" "tools motor";border-radius:20px;overflow:hidden;box-shadow:0 6px 26px #183f5010,0 2px 5px #183f5005;background:white;outline:1px solid #dae5ea}
+.stage{grid-area:view;min-width:0;position:relative;background:#071c30;isolation:isolate;overflow:hidden}
+#scene{display:block;position:absolute;inset:0;width:100%;height:100%;user-select:none}
+.glass{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:7px;color:#f5fdff;border:1px solid #c6edfb47;background:#072033c7;padding:9px 14px;border-radius:24px;font-size:.9rem;backdrop-filter:blur(6px)}
+.glass:hover{background:#25475a}
+@media(max-width:440px){.glass[aria-pressed=true]{top:8px;padding:7px 8px}}
+.glass svg{width:18px;height:18px}
+.notice{position:absolute;top:18px;right:16px;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:8px;background:#421f15e6;color:#ffddae;font-weight:650;font-size:.88rem}
+.notice svg{width:18px;height:18px}
+.aside{grid-area:motor;min-height:0;overflow-y:auto;border-left:1px solid var(--line);padding:clamp(19px,2vw,26px);display:flex;flex-direction:column;gap:clamp(16px,2.4vh,28px)}
+.title{font-size:1rem;line-height:1.55;margin-bottom:14px;letter-spacing:.02em}
+.motors{display:grid;gap:11px}
+.motor{display:flex;position:relative;gap:12px;justify-content:start;border:1.5px solid #d9e3e8;border-radius:13px;padding:10px 10px 10px 11px;min-height:clamp(74px,9.7vh,94px);text-align:left;color:#1b3548}
+.motor:hover{background:#f7fafb;border-color:#96bfc2}
+.motor[aria-pressed=true]{background:#ebf8f5;border-color:#09877b;box-shadow:inset 0 0 0 .6px #09877b}
+.motor[aria-pressed=true] strong{color:#04665e}
+.motor .mark{width:17px;height:17px;background:white;flex:none;border-radius:100%;border:1.5px solid #c2cfd6;margin-left:auto;display:grid;place-items:center}
+.motor[aria-pressed=true] .mark{background:#078275;border-color:#078275}
+.mark svg{width:13px;height:13px;color:white;stroke-width:3}
+.motor canvas{width:clamp(51px,4.6vw,65px);height:auto;flex:none;background:transparent;filter:drop-shadow(0 1px 1.5px #1829481d)}
+.motor span{display:flex;flex-direction:column;gap:4px}
+.motor strong{font-size:1.07rem;font-weight:700;letter-spacing:.018em}
+.motor small{font-size:.85rem;color:var(--muted);font-weight:500;letter-spacing:.01em}
+.settings{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.switch{width:100%;min-height:44px;font-size:.94rem;font-weight:600;color:#29475a;gap:7px}
+.switch i{width:41px;height:24px;padding:3px;display:inline-flex;border-radius:16px;background:#becbd3;transition:.2s}
+.switch i:before{content:"";height:18px;width:18px;box-shadow:0 1px 3px #08283c3d;border-radius:50%;background:white;transition:.2s}
+.switch[aria-checked=true] i{background:#098378}
+.switch[aria-checked=true] i:before{transform:translateX(17px)}
+.switch svg{width:20px;height:20px;color:#66818b;margin-right:3px}
+.switch i{margin-left:auto}
+.tools{grid-area:tools;padding:14px 22px;gap:16px;height:76px;border-top:1px solid #e5edf1}
+.tools button{min-height:42px;color:#304c5e;font-size:.91rem}
+.tools button:hover{color:var(--green)}
+.tools .primary{width:46px;height:46px;border-radius:50%;background:#05796e;color:white;flex:none}
+.tools .primary:hover{background:#01675e;color:white}
+.tools .primary svg{width:21px;height:21px;fill:currentColor;stroke:none}
+#reset{min-width:33px}#step{gap:5px}#step svg{width:19px;height:19px}
+.tools .speed{position:relative;display:flex;align-items:center;flex:none}
+.speed select{border:1px solid #d6e2e8;border-radius:9px;font-weight:650;font-size:.91rem;padding:8px 31px 8px 13px;background:#fff;appearance:none;min-width:83px}
+.speed svg{position:absolute;right:10px;width:16px;height:16px;pointer-events:none}
+input[type=range]{margin:0 6px;flex:1;min-width:30px;height:38px;background:transparent;appearance:none;--fill:0%;--track:linear-gradient(90deg,#078479 var(--fill),#dce6e9 var(--fill));touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:7px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{width:16px;height:16px;appearance:none;border-radius:50%;background:#078479;box-shadow:0 0 0 2px #fff,0 1px 5px #0b383540;margin-top:-5px}
+input[type=range]::-moz-range-track{height:6px;border-radius:7px;background:var(--track)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-radius:50%;background:#078479;box-shadow:0 0 0 2px #fff}
+.tools [disabled]{opacity:.4;pointer-events:none}
+#note{color:#324f5e;font-size:1rem;line-height:1.75;min-height:fit-content}
+#note strong{color:#046c65;font-weight:700}
+.reading{margin:24px 0 48px;font-size:1rem}
+.reading summary{display:flex;align-items:center;gap:10px;font-weight:650;color:#3b5666;padding:10px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+.reading summary svg:last-child{margin-left:auto;transition:.2s}
+.reading[open] summary svg:last-child{transform:rotate(180deg)}
+.notes{margin-top:8px;line-height:1.9;color:#425d6d}
+.notes ul{padding-left:1.4em}.notes li{padding-bottom:5px}
+.notes p{margin-top:14px}.notes a{text-decoration:underline;text-underline-offset:3px;display:inline-block;margin:0 16px 5px 0}
+dialog{border:0;border-radius:20px;padding:26px;width:min(92%,510px);font-size:1rem;color:var(--ink);box-shadow:0 20px 80px #0e2b4030}
+dialog::backdrop{background:#041e2e75;backdrop-filter:blur(3px)}
+dialog h2{display:flex;align-items:center;justify-content:space-between;font-size:1.3rem}
+dialog button{height:39px;width:39px;border-radius:50%;background:var(--paper)}
+dialog p{margin-top:16px;color:#3c5765}dialog b{color:var(--green)}
+body.wide .shell{width:96%;max-width:1740px}html{scrollbar-gutter:stable}
+body.wide .banner{display:none}
+body.wide .head{padding:10px 0}
+body.wide .board{grid-template-rows:minmax(432px,calc(100dvh - 166px)) 76px}
+body.wide .reading{display:none}
+#leave{display:none}
+body.wide #leave{display:inline-flex;min-width:42px;min-height:42px}
+@media(min-width:841px) and (max-height:780px){
+ body.wide .board{grid-template-rows:minmax(432px,calc(100dvh - 150px)) 66px}
+ .bar{height:53px}.head{padding:14px 0}.aside{padding:18px 21px;gap:16px}.motor{min-height:68px;padding:7px 10px}.motor canvas{max-width:55px}.motors{gap:9px}.title{margin-bottom:10px}.settings{padding-top:9px}.tools{height:66px}.switch{min-height:39px}.reading{margin-top:12px}
+}
+@media(min-width:841px) and (max-height:850px){.aside{gap:13px;padding:17px 20px}.motor{min-height:66px;padding:7px 9px}.motor canvas{width:53px}.title{margin-bottom:10px}.motors{gap:9px}.settings{padding-top:7px}.switch{min-height:39px}#note{line-height:1.66}}
+@media(max-width:990px){.shell{width:95%}.aside{padding:17px}.motor{gap:8px}.motor strong{font-size:1rem}.tools{gap:11px;padding:12px 16px}.views button{padding:9px 14px}.brand{font-size:1.06rem}}
+@media(max-width:840px){
+ html{scrollbar-gutter:auto}
+ .bar{height:53px}.actions{gap:15px}.brand img{width:37px;height:37px}
+ .head{padding:15px 0}.views button{font-size:.89rem;padding:8px 12px;min-height:38px}
+ .board,body.wide .board{grid-template-columns:minmax(0,1fr);grid-template-areas:"choices" "view" "tools" "settings" "note";grid-template-rows:auto clamp(362px,54vh,540px) auto auto auto;border-radius:15px}
+ .aside{display:contents}.choices{grid-area:choices;padding:12px}.title{display:none}
+ .motors{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.motor{padding:8px;gap:7px;min-height:64px;justify-content:center}
+ .motor .mark{display:none}.motor canvas{width:49px}.motor small{font-size:.8rem}
+ .settings{grid-area:settings;display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:0 16px;padding:7px 3px}
+ .switch{justify-content:center;gap:7px;font-size:.9rem;min-height:42px}.switch i{margin-left:6px}
+ #note{grid-area:note;min-height:0;border-top:1px solid var(--line);padding:14px 16px;background:#fbfdfd}
+ .tools{height:66px}.reading{margin:13px 0 30px;padding:0 4px}.glass{top:13px;left:13px}
+ body.wide .board{grid-template-rows:auto minmax(312px,calc(100dvh - 301px)) auto auto auto}
+}
+@media(max-width:680px){
+ .shell{width:94%}.actions{gap:11px}.actions button{font-size:.84rem;gap:5px}.bar{height:49px}.brand{font-size:.94rem;gap:6px}.brand img{width:33px;height:33px}
+ .head{align-items:stretch;flex-direction:column;gap:11px;padding:13px 0}.views{padding:3px;border-radius:11px;gap:2px}
+ .views button{flex:1;font-size:.93rem;min-height:38px;padding:6px 8px}.views svg{width:20px;height:20px}
+ h1{font-size:clamp(1.14rem,5.4vw,1.52rem);letter-spacing:.012em}
+ .choices{padding:8px}.motor canvas{width:35px}.motors{gap:5px}.motor{display:grid;grid-template-columns:auto auto;gap:3px;min-height:54px;padding:6px 3px;border-radius:10px}
+ .motor span{gap:1px}.motor strong{font-size:clamp(.8rem,3.5vw,.94rem);letter-spacing:0}.motor small{display:none}
+ .board{grid-template-rows:auto clamp(330px,44svh,455px) auto auto auto}
+ .tools{gap:10px;height:62px;padding:10px 13px}.tools .primary{width:39px;height:39px;min-height:39px}.tools .primary svg{width:19px;height:19px}
+ #step{font-size:.85rem;gap:3px}#step svg{width:17px}#reset{min-width:27px}#reset svg{width:19px}
+ .speed select{font-size:.83rem;padding:7px 21px 7px 8px;min-width:61px}.speed svg{right:5px;width:14px}
+ .settings{margin:0 10px;gap:8px;padding:6px 0}.switch{font-size:.84rem;gap:3px}.switch svg{width:17px;height:17px}.switch i{margin-left:4px}
+ #note{font-size:.94rem;padding:13px 16px}.reading summary{font-size:.93rem}
+ .glass{top:8px;left:8px;gap:4px;font-size:.78rem;padding:7px 8px}.glass svg{width:16px;height:16px}.notice{font-size:.76rem;padding:7px 8px;top:10px;right:8px}
+ body.wide h1{display:none}
+}
+@media(max-width:391px){
+ .motor canvas{width:27px}.motor strong{font-size:.79rem}.actions .divider{display:none}.actions{gap:14px}
+ .switch svg{display:none}.tools{gap:7px;padding:9px 11px}
+}
+@media(max-width:349px){
+ .actions button span,.motor canvas{display:none}.actions button{min-width:36px}.motor{display:flex}.actions{gap:6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .banner,.reading,.head h1,.title,.motor canvas,.motor .mark,.motor small,#note,.switch svg{display:none}
+ .shell,body.wide .shell{width:100%;padding:0 8px}.head{padding:4px 0!important;flex-direction:row;justify-content:center}
+ .views{padding:2px}.views button{min-height:31px;font-size:.81rem;padding:4px 11px}.views svg{width:17px;height:17px}
+ .board,body.wide .board{grid-template-columns:minmax(0,1fr) 154px;grid-template-rows:minmax(210px,calc(100dvh - 106px)) 52px;grid-template-areas:"view motor" "tools motor";border-radius:10px}
+ .aside{display:flex;flex-direction:column;gap:7px;padding:10px}.choices{padding:0}.motors{grid-template-columns:1fr;gap:6px}.motor{min-height:38px;display:flex;justify-content:center;padding:6px}.motor strong{font-size:.89rem}
+ .settings{display:flex;flex-direction:column;gap:0;margin:0;padding:4px 0 0}.switch{font-size:.81rem;min-height:36px;justify-content:space-between}
+ .tools{padding:4px 12px;height:auto;gap:9px}.tools .primary{width:37px;height:37px;min-height:37px}.glass{font-size:.77rem;padding:6px 9px}
+}
+</style>
+</head>
+<body>
+<header class="banner"><div class="shell bar">
+<a href="../../#library" class="brand" aria-label="見える生物学の教材一覧に戻る"><img src="../../favicon-96x96.png" alt="">見える生物学</a>
+<div class="actions"><button id="how" aria-label="使い方"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.2 2.8c-1 .5-1.2 1-1.2 2.1M12 17h.01"/></svg><span>使い方</span></button><i class="divider"></i>
+<button id="full" aria-label="全画面表示"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg><span>全画面</span></button></div>
+</div></header>
+<main class="shell">
+<div class="head">
+<h1>見えるモータータンパク質</h1>
+<div class="views" role="group" aria-label="観察する視点">
+<button data-view="molecule" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><circle cx="17.5" cy="17.5" r="2.5"/><circle cx="15" cy="6" r="3.5"/><path d="m10.5 11.6 2.4-2.8M12 16l3 .8M16 9.5l1 5.5"/></svg>分子の動き</button>
+<button data-view="cell" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8C6 2 18 1 21 8c3 8-4 14-12 13C2 20 0 14 3 8Z"/><circle cx="9.5" cy="12.5" r="3.5"/><path d="M16 7.5h.1M16 15l1.5-2"/></svg>細胞全体</button>
+<button id="leave" aria-label="全画面を終了"><svg viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg></button>
+</div></div>
+<section class="board" aria-label="小胞輸送のシミュレーション">
+<div class="stage" id="stage">
+<canvas id="scene" role="img" aria-describedby="note" aria-label="キネシンが微小管に沿って小胞を運ぶ様子"></canvas>
+<button class="glass" id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7"/><path id="plus" d="M10.5 7v7"/></svg><span>頭部を拡大</span></button>
+<span id="off" class="notice" hidden><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></svg>ATP供給停止</span>
+</div>
+<div class="aside">
+<div class="choices"><h2 class="title">モーターの種類</h2>
+<div class="motors" role="group" aria-label="モーターの種類を選択">
+<button class="motor" data-id="kinesin" aria-pressed="true"><canvas aria-hidden="true"></canvas><span><strong>キネシン</strong><small>微小管の＋端へ</small></span><i class="mark"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></i></button>
+<button class="motor" data-id="dynein" aria-pressed="false"><canvas aria-hidden="true"></canvas><span><strong>ダイニン</strong><small>微小管の－端へ</small></span><i class="mark"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></i></button>
+<button class="motor" data-id="myosin" aria-pressed="false"><canvas aria-hidden="true"></canvas><span><strong>ミオシンⅤ</strong><small>アクチンの＋端へ</small></span><i class="mark"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></i></button>
+</div></div>
+<p id="note" aria-live="polite"></p>
+<div class="settings">
+<button role="switch" class="switch" id="atp" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></svg>ATPの供給<i></i></button>
+<button role="switch" class="switch" id="labels" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M3 4h11l8 8-10 10-9-9Z"/><circle cx="8.4" cy="9.2" r="1.4"/></svg>名称の表示<i></i></button>
+</div></div>
+<div class="tools">
+<button class="primary" id="play" title="一時停止" aria-label="一時停止"><svg viewBox="0 0 24 24"><path id="playicon" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg></button>
+<button id="step" aria-label="1歩進める"><svg viewBox="0 0 24 24"><path d="m5 5 10 7L5 19Z" fill="currentColor" stroke="none"/><path d="M18 5v14" stroke-width="2.5"/></svg><span>1歩</span></button>
+<button id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.8 10a8.5 8.5 0 1 1 1.6 7.5"/></svg></button>
+<input id="progress" type="range" min="0" max="12000" step="1" value="0" aria-label="輸送の進み具合">
+<label class="speed"><select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></div>
+</section>
+<details class="reading" id="more"><summary><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>モデルの見方と参考資料<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="notes"><ul>
+<li>モータータンパク質は、ATPの結合や加水分解に伴って形を変え、小胞を運びます。小胞との結合を助けるタンパク質は緑色で示しました。頭部の拡大画面では、線維に結合した部分に光の線が現れます。</li>
+<li>微小管は、αチューブリンとβチューブリンが交互に並んだ列が通常13本集まった中空の管です。＋と－は繊維の向きの違いを表し、電荷とは関係ありません。</li>
+<li>この教材では、中心体から微小管が放射状に伸びる間期の動物細胞を例にしました。細胞の種類によって微小管の配置は異なります。細胞膜近くのアクチンフィラメントにもさまざまな向きがあります。</li>
+<li>キネシン1とミオシンⅤaでは、後ろの頭部が前の頭部を追い越すため、動いた頭部は分子全体の約2倍の距離を進みます。細胞質ダイニン1では、環状の頭部から伸びる柄の先が微小管と結合します。歩幅は一定ではなく、隣の列に移ることもあります。</li>
+<li>構造の特徴と動きを示す模式モデルです。観察しやすいように部位の大きさ、距離、速度を調整しています。「分子の動き」では、小胞を追うように視野も動きます。2つの視点で対応するのは輸送の方向と進み具合です。ATPの供給停止では、モーターによる輸送への影響だけを示します。</li>
+</ul>
+<p><a href="https://www.mbi.nus.edu.sg/mbinfo/how-do-motor-proteins-transport-cargo-along-the-cytoskeleton/" target="_blank" rel="noopener">小胞輸送のしくみ</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/" target="_blank" rel="noopener">微小管と細胞内での配置</a><a href="https://pubmed.ncbi.nlm.nih.gov/14684828/" target="_blank" rel="noopener">キネシンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/31501589/" target="_blank" rel="noopener">ダイニンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/12791999/" target="_blank" rel="noopener">ミオシンⅤの歩行</a></p></div></details>
+</main>
+<dialog id="help" aria-labelledby="howtitle"><h2 id="howtitle">使い方<button id="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></h2>
+<p><b>小胞の行き先を比べる</b><br>「細胞全体」でキネシンとダイニンを切り替え、同じ微小管をどちらに進むか確かめましょう。</p>
+<p><b>頭部の動きを追う</b><br>「分子の動き」で「頭部を拡大」を選びます。結合している部分に光の線が現れます。「1歩」で次の着地点まで進み、スライダーで途中の姿勢も観察できます。</p>
+<p><b>ATPの役割を確かめる</b><br>再生中に「ATPの供給」を切り、もう一度入れてみましょう。</p>
+</dialog>
+<script>
+'use strict';
+const Bio = (()=>{
+const {sin,cos,PI,pow,sqrt,floor,round,abs,atan2,min,max,exp,hypot}=Math, TAU=PI*2;
+const clamp=(x,a=0,b=1)=>max(a,min(x,b)), mix=(a,b,k)=>a+(b-a)*k;
+const ease=x=>(x=clamp(x),x*x*(3-2*x));
+function rand(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+function cvs(w,h=w){const a=document.createElement('canvas');a.width=w;a.height=h;return a}
+function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+function line(c,x,y,X,Y,s,color){c.strokeStyle=color;c.lineWidth=s;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function grad(c,x,y,r,stops){const g=c.createRadialGradient(x,y,0,x,y,r);stops.forEach(([s,v])=>g.addColorStop(s,v));return g}
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+const color=(hex,f=1,w=0)=>'rgb('+rgb(hex).map(x=>clamp(round(x*f+w),0,255)).join(',')+')';
+const material={
+ k:['#ff9424','#ffd454'],d:['#fa6965','#ff9979'],m:['#ac7afe','#e1adff'],t:['#1189a1','#37c7ca'],a:['#278fb4','#68deca']
+};
+// Centers and radii describe each domain envelope. A deterministic multi-scale
+// surface is shaded in object space and cached. These are domain models, not atomic coordinates.
+const shape={
+ ball:[[0,0,.86]],
+ tub:[[-.17,-.33,.52],[.23,.34,.54],[-.39,.26,.38],[.43,-.28,.37],[.01,-.03,.58],[.54,.04,.29],[-.58,-.14,.25]],
+ act:[[-.40,-.29,.41],[-.07,.27,.54],[.40,-.27,.42],[.51,.31,.31],[-.51,.27,.30],[-.18,-.57,.27]],
+ kin:[[-.22,-.22,.54],[-.51,.19,.35],[-.12,.40,.42],[.40,.36,.38],[.45,-.06,.39],[.12,-.39,.33],[-.55,-.35,.26],[.61,.46,.21],[.32,-.42,.23]],
+ myo:[[-.51,-.03,.36],[-.24,-.37,.43],[.35,-.31,.4],[.30,.16,.54],[-.29,.4,.4],[.22,.58,.24],[.57,.25,.26],[-.61,-.39,.20]],
+ aaa:[[-.19,-.25,.53],[.31,.10,.49],[-.28,.35,.44],[.39,-.42,.30],[-.52,-.07,.31],[.20,.51,.27]],
+ cal:[[-.06,-.43,.4],[-.22,.26,.48],[.28,.43,.34],[.34,-.26,.31],[.05,.03,.32]],
+ glob:[[-.33,-.22,.46],[.29,-.4,.43],[.24,.26,.56],[-.4,.40,.34],[-.02,-.05,.5]]
+};
+const atlas=new Map();
+function surface(kind,hex,seed=0) {
+ const key=kind+hex+seed;if(atlas.has(key))return atlas.get(key);
+ const simple=kind==='ball',n=simple?56:(kind==='kin'||kind==='myo'?256:144),u=n/2;
+ const a=cvs(n),c=a.getContext('2d'),im=c.createImageData(n,n),data=im.data;
+ const z=new Float32Array(n*n).fill(-1),rng=rand(2741+seed*331), col=rgb(hex);
+ function lobe(x,y,r,h,depth=1){
+  const cx=(1+x)*u,cy=(1+y)*u,R=u*r,b=.095*u*min(1,r*3);
+  for(let j=max(0,floor(cy-R));j<min(n,cy+R);j++){
+   const yy=(j-cy)**2;
+   for(let i=max(0,floor(cx-R));i<min(n,cx+R);i++){
+    const v=R*R-yy-(i-cx)**2;if(v<0)continue;
+    const p=j*n+i,old=z[p],w=h*u+sqrt(v)*depth;
+    z[p]=max(old,w)+(old>0?max(0,b-abs(old-w))**2/(4*b):0);
+   }
+  }
+ }
+ for(const [x,y,r] of shape[kind]){
+  lobe(x,y,r,.02,simple?1:.88);
+  if(simple)continue;
+  for(let i=0;i<24;i++){
+   const a=TAU*rng(),t=rng()*1.53,d=(.64+.14*rng())*r,rad=(.135+.23*rng())*r;
+   lobe(x+d*sin(t)*cos(a),y+d*sin(t)*sin(a),rad,.02+d*cos(t)*.88,.84);
+  }
+ }
+ if(!simple){
+  for(let i=0;i<117;i++){
+   const x=round(n*(.14+rng()*.72)),y=round(n*(.14+rng()*.72)),v=z[y*n+x]/u;
+   if(v>.16)lobe(x/u-1,y/u-1,.035+.066*rng(),v-.055,.86);
+  }
+ }
+ // Smooth normals, diffuse and specular terms, contact shading in the clefts.
+ const tmp=z.slice();
+ for(let turn=0;turn<(simple?0:3);turn++){
+  for(let j=n+1;j<z.length-n-1;j++){
+   if(z[j]<=0)continue;
+   const l=z[j-1],r=z[j+1],t=z[j-n],b=z[j+n];
+   tmp[j]=min(l,r,t,b)>0?(l+r+t+b+z[j]*2)/6:z[j];
+  }
+  z.set(tmp);
+ }
+ for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){
+  const k=i+j*n;if(z[k]<0)continue;
+  let nx=(z[k-1]-z[k+1])*.5,ny=(z[k-n]-z[k+n])*.5,nz=1/sqrt(1+nx*nx+ny*ny);
+  nx*=nz;ny*=nz;
+  const diff=max(-.28,-.45*nx-.69*ny+.59*nz);
+  let oc=0;
+  if(!simple)for(const s of [round(n*.035),round(n*.115)]){
+   for(const d of [-s,s,-s*n,s*n,-s*(n-1),-s*(n+1)])oc+=clamp(((z[k+d]||0)-z[k])/s-.32,0,1);
+  }
+  const ao=exp(-oc*.095),ambient=.52+.51*diff+(rng()-.5)*(simple?.02:.09);
+  const spec=pow(max(0,-.28*nx-.417*ny+.864*nz),18)*.56, rim=pow(1-nz,2)*.42;
+  const glow=max(0,nx*.74-ny*.65-nz*.33)**2*.39;
+  for(let m=0;m<3;m++)data[k*4+m]=ao*(col[m]*ambient+(spec+rim+glow)*[208,239,255][m]+[2,6,12][m]*(1-diff));
+  data[k*4+3]=255;
+ }
+ c.putImageData(im,0,0);atlas.set(key,a);return a
+}
+function stamp(c,art,x,y,w,h=w,ang=0){
+ if(ang){c.save();c.translate(x,y);c.rotate(ang);c.drawImage(art,-w/2,-h/2,w,h);c.restore()}
+ else c.drawImage(art,x-w/2,y-h/2,w,h)
+}
+function sph(c,x,y,r,col,ry=r,a=0){stamp(c,surface('ball',col),x,y,r*2.32,ry*2.32,a)}
+function blob(c,k,x,y,w,h,col,a=0,s=0){stamp(c,surface(k,col,s),x,y,w,h,a)}
+function cable(c,x,y,X,Y,r,col){
+ let t=atan2(Y-y,X-x),dx=-sin(t)*r,dy=cos(t)*r;
+ let g=c.createLinearGradient(x-dx,y-dy,x+dx,y+dy);
+ g.addColorStop(0,color(col,.43));g.addColorStop(.28,color(col,1.08,20));g.addColorStop(.45,color(col,1.12,42));g.addColorStop(.8,color(col,.77));g.addColorStop(1,color(col,.45));
+ c.lineCap='round';line(c,x,y,X,Y,r*2,g)
+}
+// Two strands on a common axis, sorted by the local depth of each turn.
+function helix(c,x,y,X,Y,r,turns,cols,bend=0){
+ let t=atan2(Y-y,X-x),dx=-sin(t),dy=cos(t),n=round(turns*23);
+ let layers=[[],[]];
+ for(let k=0;k<2;k++)for(let i=0;i<=n;i++){
+  let v=i/n,a=turns*v*TAU+PI*k,d=sin(a)*r*.82+bend*sin(PI*v);
+  layers[cos(a)<0?0:1].push([mix(x,X,v)+dx*d,mix(y,Y,v)+dy*d,k])
+ }
+ c.lineCap='round';line(c,x,y,X,Y,r*2.3,color(cols[0],.59));
+ for(let layer of layers)for(let [px,py,k] of layer)sph(c,px,py,r*.84,cols[k]);
+}
+function vesicle(){
+ if(atlas.has('ves'))return atlas.get('ves');
+ const n=640,u=n*.5,a=cvs(n),c=a.getContext('2d'),r=274,R=r-32,rng=rand(4937);c.translate(u,u);
+ dot(c,0,0,u,grad(c,0,0,u,[[0,'#f48b19'],[.79,'#feaf275f'],[.88,'#f0a13225'],[1,'#fab33200']]));
+ dot(c,0,0,r,grad(c,-80,-112,399,[[0,'#ffd58a'],[.42,'#d9742c'],[.72,'#974123'],[.95,'#652419'],[1,'#e58329']]));
+ c.save();c.beginPath();c.arc(0,0,R,0,TAU);c.clip();
+ for(let i=0;i<78;i++){
+  let b=rng()*TAU,d=sqrt(rng())*(R-6),s=rng()*64+31;
+  c.globalAlpha=.32+rng()*.61;blob(c,'glob',cos(b)*d,sin(b)*d,s,s,['#ffb740','#ff9133','#ffda75'][i%3],b,i%2)
+ }
+ c.globalAlpha=1;
+ dot(c,0,0,R+1,grad(c,0,0,R,[[0,'#fff3b615'],[.58,'#fb953420'],[.9,'#ad410834'],[1,'#63221191']]));
+ c.restore();
+ // Spherical bilayer. Closely spaced polar heads project onto the outer surface.
+ for(let i=0;i<175;i++){
+  const b=TAU*i/175;c.save();c.rotate(b);
+  for(let k of [-1,1]){line(c,r-5,k*2,r-16,k*2.6,2.7,'#ffe995');line(c,R+4,k*2,R+15,k*1.4,2.6,'#ffdb76')}
+  sph(c,R,0,5.4,i%2?'#ffb338':'#ffd57c');sph(c,r,0,5.6,i%2?'#ffbf4d':'#ffe28c');c.restore();
+ }
+ for(let i=0;i<3200;i++){
+  let z=(i+.5)/3200,rr=r*sqrt(1-z*z),b=i*2.39996322,x=rr*cos(b),y=rr*sin(b);
+  c.globalAlpha=.15+.58*(1-z)**1.8;
+  sph(c,x,y,6.2,(i%3)?'#ffc954':'#fff0a3',max(2.3,6.4*z),b+PI/2);
+ }
+ c.globalAlpha=1;
+ dot(c,0,0,r+2,grad(c,-104,-134,443,[[0,'#ffffe683'],[.24,'#fff1b03e'],[.48,'#ffc13612'],[.76,'#e9630627'],[.94,'#7f24024c'],[1,'#fff0bc10']]));
+ dot(c,0,0,r,grad(c,0,0,r,[[0,'#ffbf3800'],[.86,'#ffb61d00'],[.985,'#ffbc3851'],[1,'#fffbc489']]));
+ c.save();c.translate(-99,-165);c.rotate(-.52);c.scale(1,.39);dot(c,0,0,128,grad(c,0,0,128,[[0,'#ffffeaa3'],[1,'#fff5c000']]));c.restore();
+ atlas.set('ves',a);return a
+}
+function cargo(c,x,y,r){stamp(c,vesicle(),x,y,r*640/274)}
+// The top row is the observed protofilament. The stagger closes at the seam.
+// Each repeating tile contains four alpha/beta tubulin pairs per protofilament.
+function railTile(myo){
+ const key=myo?'actin':'tubulin';if(atlas.has(key))return atlas.get(key);
+ const w=myo?256:176,h=myo?69:148,m=3,a=cvs(w*m,h*m),c=a.getContext('2d');c.scale(m,m);c.translate(0,10);
+ if(!myo){
+  const rows=[];
+  for(let i=-6;i<=6;i++){
+   const t=i*TAU/13;rows.push({i,y:58.5-48*cos(t),z:sin(t),dx:i*3*22/13});
+  }
+  rows.sort((a,b)=>a.z-b.z);
+  for(let {i,y,z,dx} of rows){
+   const cols=material.t;
+   for(let j=-5;j<14;j++){
+    const x=dx+22*j;
+    c.save();c.translate(x,y);
+    c.fillStyle='#063748';c.beginPath();c.ellipse(0,.8,12.8,12.1,0,0,TAU);c.fill();
+    const parity=(j+1)&1;
+    blob(c,'tub',0,0,31.4,30.7,cols[parity],-.28+i*.06,parity);
+    if(z<0||y>52){
+      c.globalAlpha=z<0?.49:.05+.37*clamp((y-50)/63);
+      c.beginPath();c.ellipse(0,.1,12.8,12.7,0,0,TAU);c.fillStyle='#03182c';c.fill()
+    }
+    c.restore();
+   }
+  }
+  const g=c.createLinearGradient(0,-2,0,120);g.addColorStop(0,'#a9fcff46');g.addColorStop(.24,'#3fdada03');g.addColorStop(.64,'#0014223a');g.addColorStop(.97,'#03182aad');g.addColorStop(1,'#004f79af');
+  c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(0,-10,w,h);
+ }else{
+  const sub=[];
+  // One long-pitch repeat: 13 subunits in 6 turns per half repeat.
+  for(let i=-3;i<30;i++){
+   let v=i*TAU*6/13;sub.push({x:i*128/13,y:18-8.1*cos(v),z:sin(v),i})
+  }
+  sub.sort((a,b)=>a.z-b.z);
+  for(let {x,y,z,i} of sub){
+   c.save();c.translate(x,y);
+   dot(c,0,0,11.6,'#5c253e');
+   blob(c,'act',0,0,32,30,i&1?'#c75475':'#ff9e91',-.36+.29*z,i&1);
+   if(z<0){c.globalAlpha=-z*.5;dot(c,0,0,11.7,'#4c1735')}
+   c.restore()
+  }
+ }
+ const result={a,w,h};atlas.set(key,result);return result
+}
+function rail(c,myo,pos,half){
+ const {a,w,h}=railTile(myo);
+ for(let j=floor((pos-half)/w)-1;j<=(pos+half)/w+1;j++)c.drawImage(a,w*j-pos,-10,w+.13,h)
+}
+function span(c,x,y,r,col){
+ c.save();c.translate(x,y);c.scale(1,.30);dot(c,0,0,r,grad(c,0,0,r,[[0,col],[1,'#030b1700']]));c.restore()
+}
+function contact(c,x,free,hue){
+ if(!free){
+   span(c,x,1,29,'#011323da');
+   c.save();c.globalAlpha=.9;dot(c,x,-1,11,grad(c,x,-1,11,[[0,'#ffedabeb'],[1,hue+'00']]));c.restore();
+ }
+}
+function adapter(c,x,y,C){
+ for(let s of [-1,1]){
+  cable(c,x,y+14,x+12*s,y,3.8,C[0]);
+  blob(c,'glob',x+s*9,y+5,25,25,C[s>0?1:0],s*.75);
+  blob(c,'aaa',x+s*16,y-6,22,20,'#98e3c8',s*.45);
+  sph(c,x+s*16,y-13,5.2,'#71b8b4')
+ }
+}
+// A sample asynchronous walk. Two lanes allow unequal and lateral steps.
+// Each pair specifies the dimer index and the protofilament offset.
+const dynFrames=[
+ [[0,0],[2,0]],[[0,0],[1,0]],[[-1,0],[1,0]],[[-2,0],[1,0]],[[-2,0],[-1,1]],
+ [[-3,0],[-1,1]],[[-3,0],[-2,0]],[[-5,-1],[-2,0]],[[-5,-1],[-4,0]],[[-6,0],[-4,0]],[[-6,0],[-5,0]]
+];
+const steps={kinesin:12,dynein:10,myosin:6};
+function pose(motor,phase){
+ const m=motor==='myosin',d=motor==='dynein',dt=clamp(phase)*steps[motor],k=min(floor(dt),steps[motor]-1),t=dt-k;
+ const f=ease((t-.1)/.79),up=sin(PI*f),stride=m?128:44,dir=d?-1:1;
+ let feet=[],pos;
+ if(!d){
+  pos=(k+f-.5)*stride;
+  for(let i=0;i<2;i++){
+   let moves=i===(k%2),dz=moves?(i?1:-1)*up:0,lift=moves?up:0;
+   feet.push({i,x:(k+(moves?2*f-1:0))*stride-pos,dy:-(m?49:39)*lift+dz*2.6,lift,dz,tilt:moves?(1-2*f)*up:0})
+  }
+ }else{
+  for(let i=0;i<2;i++){
+   let [a,z]=dynFrames[k][i],[b,Z]=dynFrames[k+1][i],l=a===b?0:up,zz=mix(z,Z,f);
+   feet.push({i,x:mix(a,b,f)*44+zz*5.08,dy:zz===0?-l*21:6*(zz**2)-l*21,lift:l,dz:zz});
+  }
+  pos=(feet[0].x+feet[1].x)/2;feet.forEach(o=>o.x-=pos)
+ }
+ const swing=sin(TAU*t),cycle=m?128:44;
+ // The cargo follows the head pair through a flexible stalk.
+ const lag=(m?18:9)*(t-f)+1.2*swing;
+ const base=m?-119-12*(1-(1-2*f)**2):d?-101:-55-5*up;
+ const cx=(d?32:0)+lag*dir+.8*sin(dt*2.3), cy=(m?-268:d?-267:-267)+2.7*cos(dt*TAU)+.8*sin(dt*2.1);
+ return {feet,k,t,f,up,pos,base,cx,cy,dir,cycle}
+}
+function kinesin(c,p,mini=false){
+ const C=material.k, {feet,base:b,cx,cy}=p, top=cy+90,hinge=p.up*3;
+ if(!mini){
+  cargo(c,cx,cy,85);
+  helix(c,hinge,b,cx,top,5.8,3.8,C,-3.4);
+  blob(c,'cal',cx-5,top+24,12,33,'#db7e26',-.2);
+  blob(c,'cal',cx+5,top+19,14,32,'#ffd86f',.22);
+  adapter(c,cx,top-3,C);
+ }else helix(c,hinge,b,1,-104,6,1.32,C);
+ for(const {i,x,dy} of feet){
+  const s=i?1:-1;
+  cable(c,hinge,b-4,x+s*2,dy-23,4.2,C[i]);
+  blob(c,'cal',x+s*2,dy-26,17,20,C[i],.28*s)
+ }
+ blob(c,'glob',hinge,b,15,15,C[1]);
+ for(const {i,x,dy,lift,dz,tilt} of feet){
+  if(!mini)contact(c,x,lift>.03,C[i]);
+  c.save();c.translate(x,dy-15.5);c.rotate(tilt*.86);c.scale(1+.14*dz,1+.14*dz);
+  blob(c,'kin',0,-1,47,42,C[i],.02,1);
+  blob(c,'cal',5,9,20,16,C[i],1.23);
+  blob(c,'glob',-10,-7,16,12,i?'#ffed9a':'#ffb23e',-.48);
+  c.restore()
+ }
+}
+function myosin(c,p,mini=false){
+ let C=material.m,{feet,base:b,cx,cy}=p;
+ if(!mini){
+  cargo(c,cx,cy,85);
+  helix(c,0,b,cx,cy+92,5.6,2.05,C,1);
+  for(let s of [-1,1])blob(c,'glob',cx+s*12,cy+94,35,32,C[s>0?1:0],s*.6);
+  adapter(c,cx,cy+81,C);
+ }else helix(c,0,b,1,b-36,6,1.1,C);
+ for(let {x,dy,i,lift,dz,tilt} of feet){
+  let side=i?1:-1,ax=x+5+tilt*12,ay=dy-26,ang=atan2(ay-b,ax)-PI*.5;
+  if(!mini)contact(c,x,lift>.03,C[i]);
+  cable(c,0,b,ax,ay,4.5,C[0]);
+  for(let j=0;j<6;j++){
+   let q=(j+.57)/6,X=mix(0,ax,q),Y=mix(b,ay,q);
+   blob(c,'cal',X,Y,16.6,23.6,j%2?'#ffdd9e':'#efac60',ang+side*.22,j%2);
+   sph(c,X+cos(ang)*4,Y+sin(ang)*4,3.45,C[i])
+  }
+  c.save();c.translate(x,dy-16.4);c.scale(1+.16*dz,1+.16*dz);
+  c.rotate(tilt*1.05);
+  blob(c,'myo',0,0,54,44,C[i],-.09);
+  blob(c,'glob',9,-10,23,19,C[i],.42);
+  blob(c,'cal',-3,11,23,13,C[i],-1.4);
+  c.restore()
+ }
+ blob(c,'glob',0,b,21,21,'#bf86ff');
+}
+function dynein(c,p,mini=false){
+ const C=material.d,{feet,cx,cy}=p,ty=cy+111;
+ const rings=feet.map(({i,x,dy,dz,lift})=>{
+  const offset=(i?1:-1)*32;
+  return {i,X:x*.23+offset+40+lift*4,Y:-96+(i?6:-5)+dy*.45+dz*2,a:(i?.11:-.1)-lift*.43}
+ });
+ if(!mini){
+  cargo(c,cx,cy,85);
+  for(let {i,X,Y} of rings){
+   cable(c,X,Y-9,cx+(i?14:-14),ty,7,C[i]);
+   for(let j=0;j<5;j++){
+    let v=j/5;
+    blob(c,'cal',mix(X,cx+(i?14:-14),v),mix(Y-9,ty,v),22,30,C[i],.3*(i?1:-1))
+   }
+  }
+  // Actin-related core of dynactin under the cargo adaptor.
+  for(let j=0;j<9;j++)blob(c,'act',cx+(j-4)*11,ty+(j%2?1:-6),24,22,j%2?'#48b9ae':'#78ded0',.42*j);
+  blob(c,'glob',cx-47,ty-6,32,25,'#44a49f');
+  blob(c,'glob',cx+45,ty-2,27,22,'#9fe2bf');
+  helix(c,cx-39,ty+7,cx+39,ty+2,2.7,2.6,['#b5ffe5','#51cdbb']);
+  cable(c,cx+28,ty+1,cx+15,ty-24,4.8,'#93ecbc');
+  adapter(c,cx+8,cy+84,['#5ab7a9','#91edcd']);
+ }
+ if(mini){
+  for(let {i,X,Y} of rings)cable(c,X,Y-17,40,-154,7.4,C[i]);
+  for(let i=-1;i<=1;i++)blob(c,'act',40+16*i,-153,29,22,'#48b9ae');
+ }
+ for(let {i,X,Y,a} of rings){
+  const {x,dy,lift}=feet[i];
+  if(!mini)contact(c,x,lift>.02,C[i]);
+  helix(c,x,dy-6,X-8,Y+16,2.88,2.33,[C[i],'#ffcf9d']);
+  cable(c,X+9,Y+19,mix(X-8,x,.27),mix(Y+16,dy-6,.27),2.2,C[i]);
+  blob(c,'aaa',x,dy-5.2,21,16,C[i],.12);
+  c.save();c.translate(X,Y);c.rotate(a);
+  c.lineWidth=20;c.strokeStyle='#913d46';c.beginPath();c.arc(0,0,21,0,TAU);c.stroke();
+  for(let j=0;j<6;j++){
+   let v=j*PI/3+.42;
+   blob(c,'aaa',22*cos(v),22*sin(v),38,36,C[i],v-.32,j%2);
+   blob(c,'glob',31*cos(v+.28),31*sin(v+.28),16,19,C[i],v);
+  }
+  const reach=.46+.73*lift;
+  cable(c,-22,12,24*cos(reach),-24*sin(reach),5.2,i?'#ffdf98':'#ffb970');
+  for(let j=0;j<4;j++)blob(c,'glob',mix(-22,24*cos(reach),j/3),mix(12,-24*sin(reach),j/3),15,14,i?'#ffdfa9':'#ffb980',reach);
+  c.restore()
+ }
+}
+const renderMotor={kinesin,dynein,myosin};
+function thumbnail(canvas,key){
+ const w=182,h=158;canvas.width=w;canvas.height=h;
+ let c=canvas.getContext('2d'),d=key==='dynein',m=key==='myosin',z=d?.87:m?.9:1.35;
+ c.translate(w/2-(d?37:0),h-7); c.scale(z,z);c.rotate(-.095);renderMotor[key](c,pose(key,0),true);
+}
+let bg;
+function cytosol(c,w,h,p,dpr){
+ const key=w+'_'+h+'_'+dpr;
+ if(!bg||key!==bg.key){
+  const a=cvs(round(w*dpr),round(h*dpr)),g=a.getContext('2d'),rnd=rand(347);
+  g.scale(dpr,dpr);
+  g.fillStyle=grad(g,w*.48,h*.51,w*.95,[[0,'#104158'],[.41,'#08283e'],[.8,'#031122'],[1,'#010d1a']]);g.fillRect(0,0,w,h);
+  for(let i=0;i<110;i++){
+    const x=rnd()*w,y=rnd()*h,r=h*(.03+rnd()*.42);
+    dot(g,x,y,r,grad(g,x,y,r,[[0,i%4?'#03132c44':'#0e969b22'],[1,'#01102400']]))
+  }
+  g.save();g.scale(w/900,h/500);
+  for(let [x,y,theta,r,count] of [[-140,62,.22,9,60],[510,277,-.26,6,54],[-10,413,-.37,5,50],[684,-37,.53,7,55],[375,-143,.4,4,39]]){
+    g.save();g.translate(x,y);g.rotate(theta);
+    for(let i=0;i<count;i++)for(let j=0;j<3;j++){
+     let xx=i*r*1.35,yy=sin(i*.14)*r*2+j*r*1.45,rr=r*3.8;
+     dot(g,xx,yy,rr,grad(g,xx,yy,rr,[[0,j===0?'#43c8d11b':'#34b3cc10'],[1,'#13618200']]))
+    }
+    g.restore()
+  }
+  g.restore();
+  for(let i=0;i<320;i++){
+    let x=rnd()*w,y=rnd()*h,r=(rnd()**3*11+1)*h/500;
+    const q=i%7===0?'#ffd692':'#81e9f9';
+    dot(g,x,y,r*1.8,grad(g,x,y,r*1.8,[[0,q+(i%2?'48':'26')],[.6,q+'0e'],[1,q+'00']]));
+    if(r<2)dot(g,x,y,.54,q+'8a')
+  }
+  bg={key,a}
+ }
+ c.drawImage(bg.a,0,0,w,h);
+ for(let i=0;i<42;i++){
+  const x=(w*(.5+.5*sin(i*56.295))-p.pos*(i%3+1)*.067+w*2)%w,y=h*(.5+.5*sin(i*69.9438+1.1))+cos(i+p.pos*.006)*6;
+  dot(c,x,y,.7+1.2*(i%6)/6,i%7===0?'#f7c85e70':'#a6e9ff52')
+ }
+}
+const ff='"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+function text(c,txt,x,y,size,fill='#f7ffff',align='center'){
+ c.save();c.font='600 '+size+'px '+ff;c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';
+ c.strokeStyle='#011120a6';c.lineWidth=3.3;c.shadowColor='#001121';c.shadowBlur=5;
+ c.strokeText(txt,x,y);c.shadowBlur=0;c.fillStyle=fill;c.fillText(txt,x,y);c.restore()
+}
+function tag(c,txt,ax,ay,tx,ty,size,side,ink='#e1fcff'){
+ c.save();c.strokeStyle=ink;c.lineWidth=1.2;c.globalAlpha=.77;c.lineJoin='round';
+ c.beginPath();c.moveTo(ax,ay);c.lineTo(ax+side*min(abs(tx-ax)*.55,abs(ty-ay)*1.4+6),ty);c.lineTo(tx-side*8,ty);c.stroke();c.globalAlpha=1;
+ dot(c,ax,ay,3.7,'#0215248c');dot(c,ax,ay,2.55,ink);text(c,txt,tx,ty,size,ink,side>0?'left':'right');c.restore()
+}
+function arrow(c,x,y,q,len,f,col,txt){
+ c.save();c.lineWidth=2.9;c.lineJoin=c.lineCap='round';c.strokeStyle=col;
+ let e=x+q*len/2;
+ c.beginPath();c.moveTo(x-q*len/2,y);c.lineTo(e,y);c.lineTo(e-10*q,y-7);c.moveTo(e,y);c.lineTo(e-10*q,y+7);c.stroke();
+ if(txt)text(c,txt,x,y-f*1.25,f,col);c.restore()
+}
+function draw(c,w,h,s){
+ let {phase,motor,labels,focus}=s, p=pose(motor,phase), m=motor==='myosin',d=motor==='dynein',z=focus?1:0;
+ const narrow=w<555,small=w<425,compact=h<360;
+ let f=clamp(min(h/30,w/37),13,19),size=min(h/(narrow?526:500),w/(m?457:396));
+ if(focus)size=min(h/(d?255:m?260:195),w/(m?313:d?268:213));
+ let tilt=-.061,drift=min(w*(narrow?.09:.175),h*.34);
+ // In the magnified view the stage follows the cargo precisely to keep
+ // the contact points in frame. Outside it the vesicle crosses the field.
+ const prog=(p.k+p.f)/steps[motor];
+ // Motion relative to the lattice is continuous, including during the camera pan.
+ let x=w*.5+p.dir*(prog-.5)*2*drift*(focus?.30:1)-(d?size*20:0);
+ const y=focus?(d||m?h*.74:h*.624):m?h*.792:h*.749;
+ const pixel=(a,b)=>[x+(a*cos(tilt)-b*sin(tilt))*size,y+(a*sin(tilt)+b*cos(tilt))*size];
+ const ink=m?'#dfbeff':d?'#ffa995':'#ffdc82',trackColor=m?'#ffcabd':'#abfcff';
+ cytosol(c,w,h,p,min(2,devicePixelRatio||1));
+ c.save();c.translate(x,y);c.scale(size,size);c.rotate(tilt);
+ const half=w/size+110;
+ rail(c,m,p.pos,half);
+ if(!m)span(c,0,6,86,'#0720329e');
+ renderMotor[motor](c,p);
+ if(focus){
+  // A short, illuminated contact patch belongs to the lattice, not the free head.
+  for(let foot of p.feet){
+   const alpha=1-ease(foot.lift*6);
+   if(alpha<=0)continue;
+   const x0=foot.x,y0=(d?foot.dy:0)+1.4,r=d?6.3:9.2;
+   c.save();c.globalAlpha=.88*alpha;
+   c.lineCap='round';c.shadowBlur=5;c.shadowColor='#ffba48';
+   line(c,x0-r,y0,x0+r,y0,1.45,'#fff0ad');c.restore()
+  }
+ }
+ c.restore();
+ // The direction signs refer to the ends of a long filament beyond the frame.
+ let band=c.createLinearGradient(0,h*.77,0,h);
+ band.addColorStop(0,'#04112200');band.addColorStop(.64,'#0314255b');band.addColorStop(1,'#031324e0');c.fillStyle=band;c.fillRect(0,h*.77,w,h*.23);
+ let cy=h-max(24,f*1.9),pad=clamp(w*.055,23,48);
+ for(let i of [-1,1]){
+   const px=i<0?pad:w-pad,selected=i===p.dir;
+   const r=f*.87;
+   dot(c,px,cy,r,selected?ink:'#062233ed');c.strokeStyle=selected?ink:'#bef2f6';c.lineWidth=1.5;
+   c.beginPath();c.arc(px,cy,r,0,TAU);c.stroke();
+   let col=selected?'#0c273c':'#e6ffff';
+   line(c,px-r*.48,cy,px+r*.48,cy,2.32,col);if(i===1)line(c,px,cy-r*.48,px,cy+r*.48,2.32,col);
+   if(labels)text(c,'端',px-i*(r+f*.95),cy,f,selected?ink:'#e1f4f9');
+ }
+ if(labels){
+  text(c,m?'アクチンフィラメント':'微小管',w/2,cy,f+.4,trackColor);
+  const A=(title,pt,side,dist,up,col,fs=f)=>{
+    const [ax,ay]=pixel(...pt),ly=clamp(ay+up,16,h-f*3.75),tx=clamp(ax+dist*side,side<0?fs*title.length+12:6,side>0?w-fs*title.length-12:w-12);
+    if((tx-ax)*side>12)tag(c,title,ax,ay,tx,ly,fs,side,col)
+  };
+  if(!focus){
+   A('小胞',[p.cx+67,p.cy-15],1,clamp(w*.081,26,88),-16,'#fff1c6',f+1);
+   if(m){
+     let left=p.feet[0].x<p.feet[1].x?p.feet[0]:p.feet[1];
+     A(narrow?'レバー':'レバーアーム',[left.x*.52+1,mix(p.base,left.dy-26,.52)],-1,narrow?34:76,-16,ink);
+   }
+   else if(d)A(narrow?'頭部':'環状の頭部',[-12,-100],-1,narrow?39:87,narrow?10:-17,ink);
+   else A('キネシン',[1,-116],-1,narrow?38:95,-19,ink,f+.5);
+   if(!narrow){
+    let F=p.feet.slice().sort((a,b)=>a.x-b.x)[d?0:1];
+    if(!d)A('頭部',[F.x+11,F.dy-19],1,87,-26,'#f6fbff');
+    else A('ストーク',[mix(p.feet[1].x,64+p.feet[1].x*.23,.35),p.feet[1].dy-29],1,110,-2,'#f6fbff')
+   }
+  }else{
+    let L=p.feet[0].x<p.feet[1].x?p.feet[0]:p.feet[1],R=L===p.feet[0]?p.feet[1]:p.feet[0];
+    const gap=narrow?37:74;
+    if(d){
+      A(narrow?'頭部':'AAA⁺リング',[-4,-102],-1,gap*1.35,-25,ink);
+      A(narrow?'柄':'ストーク',[mix(R.x,64+R.x*.23,.44),R.dy-35],1,narrow?47:gap,narrow?7:-10,'#ecf8fa');
+      if(!narrow)A('微小管結合部',[L.x,L.dy-6],-1,gap,-7,'#ecf8fa');
+    }else if(m){
+      A(narrow?'レバー':'レバーアーム',[L.x*.54+2,mix(p.base,L.dy-26,.54)],-1,gap,-20,ink);
+      if(!narrow)A('軽鎖',[R.x*.5+2,mix(p.base,R.dy-26,.5)],1,gap,-27,'#ffe7a6');
+      A('頭部',[R.x+6,R.dy-16],1,gap,-17,'#ecf8fa');
+    }else{
+      A(narrow?'首':'ネックリンカー',[L.x*.51,mix(p.base,L.dy-23,.51)],-1,gap*1.38,-36,ink);
+      A('頭部',[R.x+6,R.dy-18],1,gap,-20,'#ecf8fa');
+      if(!narrow)A('コイルドコイル',[0,-89],1,gap*1.3,0,ink);
+    }
+  }
+ }
+ const right=p.dir>0,limit=right?w-x:x;
+ const arrLength=clamp(limit*.36,43,116),aX=right?w-.072*w-arrLength/2:w*.072+arrLength/2;
+ if(!focus)arrow(c,aX,h*(narrow?(d?.382:.49):.415),p.dir,arrLength,f,ink,labels&&!small?'進行方向':'');
+}
+return {draw,steps,thumbnail};
+})();
+
+/* Animal cell cutaway. Geometry uses CSS pixels. Only the cargo is animated. */
+(() => {
+  'use strict';
+  const tau = Math.PI*2, sin=Math.sin, cos=Math.cos, clamp=(n,a,b)=>Math.max(a, Math.min(n,b));
+  let cache;
+  function geometry(w,h,motor) {
+    const rx=Math.min(w*.45,h*1.005),ry=Math.min(h*.435,rx*1.16),cx=w/2,cy=h/2;
+    const u=clamp(Math.min(ry/192,rx/310),.67,1.7);
+    const s=clamp(Math.min(ry/212,rx/412),.85,1.46);
+    const X=x=>cx+x*rx, Y=y=>cy+y*ry;
+    const myo=motor==='myosin',rev=motor==='dynein';
+    const color=myo?'#d9acff':rev?'#ff906f':'#ffce60';
+    const contour=t=>1+.019*sin(3*t+.2)+.023*sin(4*t-.65)-.013*cos(5*t+.72)+.008*cos(9*t+.14);
+    const rim=(t,k=1)=>[X(k*contour(t)*cos(t)),Y(k*contour(t)*sin(t))];
+    const path=myo ? t=>rim(1.59-1.58*t,.855) :
+      t=>[X(.008+.88*t),Y(.073-.186*t+.065*sin(t*Math.PI))];
+    const frame=t=>{
+      const p=path(t),q=path(t+.0001),a=Math.atan2(q[1]-p[1],q[0]-p[0]);
+      return {x:p[0],y:p[1],a,offset:(d,b=0)=>[p[0]+sin(a)*d+cos(a)*b,p[1]-cos(a)*d+sin(a)*b]};
+    };
+    const f=clamp(Math.min(rx/17,ry/9.6),13,22);
+    return {w,h,rx,ry,cx,cy,X,Y,u,s,f,color,myo,rev,rim,path,frame};
+  }
+  function ink(c){
+    const ramp=(g,a)=>{a.forEach((k,i)=>g.addColorStop(i/(a.length-1),k));return g};
+    const rad=(x,y,r,...colors)=>ramp(c.createRadialGradient(x,y,0,x,y,r),colors);
+    const lin=(a,b,x,y,...colors)=>ramp(c.createLinearGradient(a,b,x,y),colors);
+    function ellipse(x,y,r,t,fill,angle=0) {
+      c.beginPath(); c.ellipse(x,y,r,t,angle,0,tau); c.fillStyle=fill; c.fill();
+    }
+    const dot=(x,y,r,fill)=>ellipse(x,y,r,r,fill);
+    const haze=(x,y,r,col)=>dot(x,y,r,rad(x,y,r,col,col.slice(0,7)+'00'));
+    function trace(fn,n=128,a=0,b=1) {
+      const p=new Path2D();for(let i=0;i<=n;i++){const [x,y]=fn(a+(b-a)*i/n); if(i===0)p.moveTo(x,y);else p.lineTo(x,y)}
+      return p;
+    }
+    function stroke(p,v,col) { c.lineWidth=v;c.strokeStyle=col;c.stroke(p); }
+    const line=(a,b,v,col)=>{c.beginPath();c.moveTo(...a);c.lineTo(...b);c.lineWidth=v;c.strokeStyle=col;c.stroke()};
+    function title(txt,x,y,size,col='#ecfaff') {
+      c.save(); c.font='bold '+size+'px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif';
+      c.textAlign='center';c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=3.2;
+      c.strokeStyle='#021324aa';c.shadowColor='#00111d';c.shadowBlur=5;c.strokeText(txt,x,y);
+      c.shadowBlur=0;c.fillStyle=col;c.fillText(txt,x,y);c.restore();
+    }
+    return {rad,lin,ellipse,dot,haze,trace,stroke,line,title};
+  }
+  function backdrop(c,g,labels) {
+    const {w,h,rx,ry,cx,cy,X,Y,u,s,f,color,myo,rev,rim,path,frame}=g;
+    const {rad,lin,ellipse,dot,haze,trace,stroke,line,title}=ink(c);
+    c.lineCap=c.lineJoin='round';
+    let seed=23311;
+    const rnd=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+    c.fillStyle=rad(cx,cy,Math.hypot(rx,ry)*1.32,'#124154','#072534','#051b2b','#031524');
+    c.fillRect(0,0,w,h);
+    for(let i=0;i<370;i++){
+      const x=w*rnd(),y=h*rnd(),r=(.25+Math.pow(rnd(),6)*6)*u;
+      if(i%5===0)haze(x,y,r*6,'#46bee715');
+      dot(x,y,r,rnd()<.5?'#4aaac226':'#b9ebff19');
+    }
+    const wall=trace(t=>rim(t),420,0,tau);wall.closePath();
+    for(let i=6;i>0;i--)stroke(wall,i*i*2*u,'#35c8fa09');
+    c.save();c.clip(wall);
+    c.fillStyle=lin(cx,Y(-1),cx,Y(1),'#17566a','#0d3248','#0a3146','#082338','#10384d');
+    c.fillRect(0,0,w,h);
+    for(let i=0;i<50;i++)haze(w*rnd(),h*rnd(),(.16+rnd()*.4)*ry,rnd()>.5?'#30638342':'#020f263f');
+    for(let i=0;i<2600;i++){
+      const a=rnd()*tau,r=Math.sqrt(rnd());
+      const [x,y]=rim(a,r),sz=(.16+Math.pow(rnd(),4)*1.26)*u;
+      dot(x,y,sz,['#85ceff3d','#78dcc62f','#020c226f','#e6dbe837'][i%4]);
+    }
+    // Peripheral vesicles and lysosomes.
+    for(let i=0;i<145;i++){
+      const [x,y]=rim(rnd()*tau, .18+rnd()*.7);
+      const r=(1.3+rnd()**5*10)*u;
+      dot(x,y,r,rad(x-r*.16,y-r*.16,r*1.23,'#051c3677','#276a8070','#7bdede62','#01203477'));
+      dot(x-r*.42,y-r*.57,r*.18,'#99e7ef44');
+    }
+    function mitochondrion(a,b,len,angle) {
+      c.save();c.translate(X(a),Y(b));c.rotate(angle);
+      const L=Math.min(len*rx,ry*.42),r=L*.165;
+      const bend=t=>[L*(t-.5)*.72,r*(.29-.69*sin(t*Math.PI))];
+      const arc=trace(bend,45);
+      stroke(arc,2.32*r,'#01192c99');
+      stroke(arc,2.09*r,lin(0,-r*1.49,0,r,'#82c4c7','#5696aa','#2f5f76','#183250'));
+      stroke(arc,1.77*r,lin(0,-r*1.48,0,r,'#604854','#995e56','#693f49','#251f39'));
+      stroke(arc,1.48*r,lin(0,-r,0,r,'#302f43','#563946','#975554'));
+      for(let i=0;i<9;i++){
+        const t=i/8, [x,y]=bend(t),dir=i%2?-1:1;
+        const k=new Path2D();k.moveTo(x-r*.24,y+r*.67*dir);
+        k.bezierCurveTo(x,y+r*.47*dir,x-r*.32,y-r*.42*dir,x,y-r*(.29+rnd()*.24)*dir);
+        k.quadraticCurveTo(x+r*.22,y-r*.5*dir,x+r*.17,y+r*.58*dir);
+        stroke(k,r*.17,'#c17a66ae');stroke(k,r*.066,'#ffcea074');
+      }
+      c.restore();
+    }
+    c.save();c.globalAlpha=.72;
+    [[-.68,-.48,.229,-.56],[-.744,.354,.208,1.04],[.385,-.48,.229,.87],[.674,.323,.205,-.96],[.235,.648,.218,.18],[-.28,.725,.186,.24],[.689,-.438,.156,.54]].forEach(q=>mitochondrion(...q));
+    c.restore();
+    const nx=X(-.48),ny=Y(-.018),nr=Math.min(.282*rx,.466*ry),nrX=nr*1.087;
+    // Rough ER profiles around the nuclear envelope.
+    for(let k=0;k<10;k++){
+      const a=k<5?-2.75+rnd()*.33:.42+rnd()*.3;
+      const b=k<5?-.46-rnd()*.25:2.76-rnd()*.2;
+      const R=nr*(1.086+(k%5)*.085);
+      const fn=t=>[nx+R*1.115*cos(t)+u*2.5*sin(9*t+k*.4),ny+R*sin(t)+3*u*cos(6*t+k*.51)];
+      const p=trace(fn,85,a,b);
+      stroke(p,nr*.093,'#061b31b0');stroke(p,nr*.068,'#5484a8a6');stroke(p,nr*.036,'#24507db5');
+      for(let t=a;t<b;t+=.04+rnd()*.12){const [x,y]=fn(t);dot(x,y,nr*.014,'#a0ccda8c')}
+    }
+    // Golgi stack.
+    for(let i=0;i<6;i++){
+      const ang=i*.16;
+      const p=trace(t=>[X(-.13+.138*t+.018*i),Y(-.746+.045*i+.088*(1-t*t)+.025*sin(t*5+ang)+.02*i*t)],48,-1,1);
+      stroke(p,u*9,'#07192dbf');stroke(p,u*6,'#819a9987');stroke(p,u*3,'#507684');
+    }
+    const cu=clamp(.048*rx,6,21);
+    const c0=[X(.008)-12.4*s-cu*.80-1.4*u,Y(.073)];
+    // Radial microtubules are viewed behind the nucleus on the far side.
+    const n=Math.round(clamp(rx/13.5,20,34));
+    for(let i=0;i<n;i++){
+      const a=((i+rnd()*.39)*tau/n)+.135;
+      const end=rim(a,.895+.067*rnd()),b=a+.21*sin(a*5)+.34*(rnd()-.5),d=(rnd()-.5)*.65;
+      const q=rim(b,.28),r=rim(a+d,.68);
+      if(a>tau-.32||a<.22)continue;
+      const p=new Path2D();p.moveTo(...c0);p.bezierCurveTo(...q,...r,...end);
+      const v=(1.18+rnd()*1.47)*u;
+      c.save();c.globalAlpha=(.49+rnd()*.36)*(myo?.76:1);
+      stroke(p,v*3.6,'#46dfff0b');
+      stroke(p,v*1.62,'#00223b9b');
+      stroke(p,v,lin(...c0,...end,'#309cab','#69ccd5','#39b7cf','#4998bf'));
+      stroke(p,v*.31,'#befdffb4');
+      c.setLineDash([.2*u,3.05*u]);stroke(p,v*.89,'#1748705c');c.restore();
+    }
+    // Nuclear body with chromatin, nucleoli and an interrupted envelope.
+    c.save();c.translate(nx,ny);c.scale(nrX/nr,1);
+    haze(0,0,nr*1.24,'#030822f0');
+    dot(0,0,nr*1.037,rad(0,0,nr*1.037,'#28345f','#22496e','#77abbc'));
+    dot(0,0,nr*1.008,'#122545');dot(0,0,nr*.989,'#818cc7');
+    dot(0,0,nr*.964,rad(-.27*nr,-.38*nr,nr*1.53,'#6c67a2','#514f8f','#354271','#171f45','#101632'));
+    for(let i=0;i<44;i++){
+      const a=rnd()*tau,rr=nr*.815*Math.sqrt(rnd()),x=rr*cos(a),y=rr*sin(a);
+      haze(x,y,nr*(.13+rnd()*.29),i%2?'#9697ea42':'#21184859');
+      for(let j=0;j<33;j++){
+        const b=rnd()*tau,l=nr*rnd()*.137;
+        dot(x+cos(b)*l,y+sin(b)*l,(.22+rnd()*.91)*u,j%3?'#bfc0ff30':'#140d416a');
+      }
+    }
+    for(const [ax,ay,k] of [[-.3,-.32,.22],[.29,.28,.145],[-.26,.48,.095]]){
+      const x=ax*nr,y=ay*nr,r=k*nr;
+      dot(x,y,r*1.05,'#261544a0');
+      dot(x,y,r,rad(x-r*.36,y-r*.47,r*1.55,'#bba1e1','#906db0','#63418d','#382b70','#222042'));
+      for(let j=0;j<100;j++){
+        const a=rnd()*tau,d=r*.93*Math.sqrt(rnd());dot(x+d*cos(a),y+d*sin(a),.78*u,j%2?'#eecbff32':'#1a114f59');
+      }
+    }
+    for(let a=.05;a<tau;a+=.087+rnd()*.185){
+      const x=nr*cos(a),y=nr*sin(a);
+      ellipse(x,y,nr*.04,nr*.057,'#a1bfe0',a);ellipse(x,y,nr*.034,nr*.042,'#39386a',a);
+      ellipse(x,y,nr*.022,nr*.023,'#1d2442',a);
+    }
+    c.restore();
+    // Cortical actin network follows the cell contour.
+    for(let i=0;i<64;i++){
+      const a=tau*rnd(),b=a+.2+.73*rnd(),phase=tau*rnd();
+      const fn=t=>rim(t,.899+.039*sin((t-a)*7+phase)+.017*cos(19*t+phase));
+      const p=trace(fn,26,a,b);
+      stroke(p,u*1.13,myo?'#c99ee876':'#ba8ed051');stroke(p,u*.42,'#f1d7fd48');
+    }
+    c.restore();
+    // Bilayer edge, with two headgroup ridges and fine tails.
+    stroke(wall,13*u,'#0a344484');stroke(wall,9*u,'#78e1dd84');
+    stroke(wall,6.5*u,'#07506c');stroke(wall,u*2.8,'#114354');
+    const count=Math.round(Math.PI*(rx+ry)/(3.3*u));
+    for(let i=0;i<count;i++){
+      const a=tau*i/count,[x,y]=rim(a),[x1,y1]=rim(a+.001),th=Math.atan2(x-x1,y1-y);
+      const dx=u*cos(th),dy=u*sin(th),n=3.81;
+      line([x+dx*n,y+dy*n],[x-dx*n,y-dy*n],.7*u,'#6bd6cf88');
+      const br=sin(a-2.2)>.15;
+      dot(x+dx*n,y+dy*n,u*1.48,br?'#a3f3ee':'#62c3cd');
+      dot(x-dx*n,y-dy*n,u*1.28,br?'#70d4cd':'#3eafbf');
+    }
+    // Orthogonal centrioles at the microtubule-organizing centre.
+    haze(...c0,cu*2.72,'#dffffaa4');
+    for(const [ox,oy,ang] of [[-.57,.38,-.56],[.25,-.48,1.01]]){
+      c.save();c.translate(c0[0]+cu*ox,c0[1]+cu*oy);c.rotate(ang);c.scale(cu,cu);
+      c.fillStyle=lin(0,-.38,0,.38,'#daf1e3','#e6cb98','#c18755','#653c36');
+      c.fillRect(-.685,-.38,1.37,.76);
+      for(let j=0;j<5;j++)line([-.68,-.31+j*.15],[.68,-.31+j*.15],.032,'#71392aac');
+      ellipse(.68,0,.23,.39,'#eed1a1');ellipse(.68,0,.146,.26,'#493c45');
+      for(let m=0;m<9;m++)dot(.68+.204*cos(m*tau/9),.332*sin(m*tau/9),.056,'#fcffda');
+      c.restore();
+    }
+    // Only one track is foregrounded, so polarity and direction stay distinct.
+    const route=trace(path),beam=myo?'#ff9a98':'#6eecf8';
+    stroke(route,u*22,'#03182764');stroke(route,u*14,'#081a30');
+    stroke(route,u*12,beam+'45');
+    const nBeads=Math.ceil((myo?1.12*(rx+ry):rx)/(4*u));
+    if(myo){
+      stroke(route,u*6,'#9b4567');
+      for(let i=0;i<nBeads;i++){
+        const t=i/nBeads;
+        for(let j=0;j<2;j++){
+          const a=t*rx*.14+Math.PI*j, p=frame(t).offset(2.25*u*sin(a)),r=2.65*u;
+          dot(...p,r,rad(p[0]-.4*r,p[1]-.45*r,1.52*r,'#fff5ea','#ffac9f','#da6982','#863c56'));
+        }
+      }
+    }else{
+      stroke(route,u*8,'#0883a5');
+      for(let j=-1;j<=1;j++)for(let i=0;i<nBeads;i++){
+        const p=frame((i+.19*j)/nBeads);
+        ellipse(...p.offset(j*u*2.48),2.02*u,1.62*u,(i%2?['#1f97b4','#75e3ed','#c2ffff']:['#166c88','#46cadd','#8ceaf7'])[j+1],p.a);
+      }
+      stroke(trace(t=>frame(t).offset(3.88*u)),.84*u,'#c2fcff');
+    }
+    function marker(t,which) {
+      const [x,y]=path(t),r=12.4*s;
+      dot(x,y,r+1.6*s,'#041b2c');dot(x,y,r,beam);dot(x,y,r-1.75*s,'#08283a');
+      line([x-r*.49,y],[x+r*.49,y],2.6*s,'#efffff');
+      if(which>0)line([x,y-.49*r],[x,y+.49*r],2.6*s,'#efffff');
+      if(!myo&&labels)title(which>0?'細胞膜側':'核側',which>0?Math.min(w-2*f-6,x):x,y+r+f*.95,f);
+    }
+    marker(0,-1);marker(1,1);
+    // Direction arrow sits parallel to the selected track, beside the moving cargo.
+    const off=myo?-.079*ry:-clamp(.117*ry,13,42);
+    const q=t=>frame(t).offset(off);
+    const a0=myo?.36:rx<245?.30:.258,a1=myo?.76:rx<245?.648:.72;
+    const arrow=trace(q,48,rev?a1:a0,rev?a0:a1);
+    const [tx,ty]=q(rev?a0:a1),[px,py]=q(rev?a0+.035:a1-.035),theta=Math.atan2(ty-py,tx-px);
+    stroke(arrow,6.8*s,'#051326');stroke(arrow,3.8*s,color);
+    c.save();c.translate(tx,ty);c.rotate(theta);c.scale(s,s);
+    c.beginPath();c.moveTo(4,0);c.lineTo(-8,-6.65);c.lineTo(-7,6.65);c.closePath();
+    c.fillStyle=color;c.fill();c.restore();
+    if(!labels)return;
+    function note(txt,p,x,y,tint='#eaffff'){
+      const x1=clamp(x,f*.5*txt.length+7,w-f*.5*txt.length-7),b=y+(p[1]>y?1:-1)*(f*.69);
+      line(p,[x1,b],3.1*s,'#061326aa');line(p,[x1,b],1.18*s,'#cae7f6d6');
+      dot(...p,2.45*s,tint);title(txt,x1,y,f,tint);
+    }
+    title('核',nx,ny,f*1.26,'#f3edff');
+    note('中心体',[c0[0]-.42*cu,c0[1]+cu*.67],X(-.313),Y(.43),'#fff3d6');
+    note('細胞膜',rim(-.748),X(.763),Y(-.95),'#bcf8ef');
+    if(myo){
+      note('アクチンフィラメント',frame(.219).offset(-3*u),X(.483),Y(1.016),'#ffcdc6');
+    }else{
+      note('微小管',frame(.208).offset(-5*u),X(.236),Y(.498),'#a2f7fe');
+    }
+  }
+  function cargo(c,g,p,labels){
+    const {rx,ry,myo,rev,s,u,color,frame,f}=g;
+    const {dot,line,rad,haze,ellipse,title}=ink(c);
+    const t=clamp(p,0,1),ph=rev?1-t:t;
+    const margin=clamp(22*s/(rx*(myo?1.31:.882)),.066,.23);
+    const v=frame(margin+ph*(1-2*margin));
+    const walk=t*tau*(myo?10:16),r=clamp(Math.min(rx*.076,ry*.102),11.2,35);
+    const neck=r+Math.max(11.8,16.3*u)+.7*u*sin(walk*2);
+    const [x,y]=v.offset(neck);
+    c.save();c.lineCap='round';
+    line(v.offset(12*u),v.offset(neck-r+1.4*u),6*u,'#032334');
+    line(v.offset(12*u),v.offset(neck-r+1.4*u),3.6*u,color);
+    for(let j=0;j<2;j++){
+      const b=walk+j*(rev?2.17:Math.PI);
+      const foot=v.offset((5+Math.max(0,2*sin(b)))*u,(rev?-1:1)*(myo?8:5)*u*cos(b));
+      if(rev){
+        const ring=v.offset((10.8+.48*cos(b))*u,(j?4:-4)*u);
+        line(v.offset(14*u),ring,3.75*u,color);line(ring,foot,1.75*u,color);
+        dot(...ring,4.17*u,'#541c28');dot(...ring,3.6*u,color);dot(...ring,1.4*u,'#853038');
+      }else line(v.offset(12*u),foot,2.9*u,color);
+      dot(...foot,3.1*u,'#052034');dot(...foot,2.4*u,j?color:'#ffe9af');
+    }
+    // A cargo vesicle with granular lumen, inner leaflet and outer phospholipids.
+    haze(x,y,r*1.94,'#ffac355e');
+    dot(x,y,r+1.7*s,'#3c2313');
+    dot(x,y,r,rad(x-.34*r,y-.39*r,1.55*r,'#fff5c0','#ffc463','#da7525','#762f1c','#44170d'));
+    dot(x,y,r*.774,rad(x-.25*r,y-.24*r,r*1.14,'#ffdf7c','#ec9e3e','#ac5020','#ffbf43'));
+    for(let i=0;i<22;i++){
+      const a=i*2.4,dr=.615*r*Math.sqrt(i/21);
+      dot(x+dr*cos(a),y+dr*sin(a),r*(.043+.033*(i%3)),i%3===2?'#fff0b097':'#8b341957');
+    }
+    for(let i=0;i<36;i++){
+      const a=tau*i/36;
+      dot(x+.931*r*cos(a),y+.931*r*sin(a),.076*r,i%2?'#fff7bf':'#ffde76');
+      dot(x+.753*r*cos(a),y+.753*r*sin(a),.052*r,'#ffe7a4');
+    }
+    ellipse(x-r*.32,y-r*.45,r*.26,r*.12,'#fff8dcad',-.48);
+    c.restore();
+    if(labels)title('小胞',x,y-r-f*.98,f,'#ffe7a6');
+  }
+  window.drawCell=function drawCell(c,w,h,state){
+    if(!(w>0&&h>0))return;
+    const motor=state.motor||'kinesin',labels=state.labels!==false;
+    const ratio=Math.min(3,Math.abs(c.getTransform().a)||1,Math.sqrt(1.1e7/(w*h)));
+    const key=[w,h,ratio,motor,labels].join('|');
+    if(!cache||cache.key!==key){
+      const surface=cache?cache.surface:document.createElement('canvas');
+      surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio);
+      const layer=surface.getContext('2d',{alpha:false});
+      layer.setTransform(surface.width/w,0,0,surface.height/h,0,0);
+      const g=geometry(w,h,motor);backdrop(layer,g,labels);
+      cache={surface,key,g};
+    }
+    c.save();c.drawImage(cache.surface,0,0,w,h);
+    cargo(c,cache.g,Number.isFinite(state.phase)?state.phase:0,labels);
+    c.restore();
+  }
+})();
+
+(()=>{
+const $=id=>document.getElementById(id);
+const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),slider=$('progress');
+const views=[...document.querySelectorAll('[data-view]')],motors=[...document.querySelectorAll('[data-id]')];
+const s={motor:'kinesin',view:location.hash==='#cell'?'cell':'molecule',playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,labels:true,phase:0,atp:true,focus:false};
+let W=0,H=0,then=0,single=false,pending=false,speed=1,hold=0;
+const notes={
+ kinesin:[
+  'キネシン1は、2つの頭部を交互に動かし、微小管の<strong>＋端</strong>へ小胞を運びます。',
+  '後ろの頭部が前の頭部を追い越します。1歩で片方の頭部は約16 nm、分子全体は<strong>約8 nm</strong>進みます。',
+  '核の近くの中心体側が<strong>－端</strong>、細胞膜側が<strong>＋端</strong>です。キネシン1は小胞を細胞膜側へ運びます。'],
+ dynein:[
+  '細胞質ダイニンは、環状の頭部から伸びる細い柄の先で微小管に結合し、<strong>－端</strong>へ進みます。',
+  '環状の頭部と柄が動き、柄の先が微小管に結合し直します。<strong>歩幅にはばらつきがあります。</strong>',
+  '細胞質ダイニンは、細胞膜側の<strong>＋端</strong>から、核の近くにある中心体側の<strong>－端</strong>へ小胞を運びます。'],
+ myosin:[
+  'ミオシンⅤは長い腕を振り、<strong>アクチンフィラメント</strong>の＋端へ小胞を運びます。',
+  '軽鎖が並ぶ長い腕を振って歩きます。1歩で片方の頭部は約72 nm、分子全体は<strong>約36 nm</strong>進みます。',
+  '細胞膜付近では、ミオシンⅤが<strong>アクチンフィラメント</strong>の＋端へ小胞を運びます。ここではその一例を示します。']
+};
+function render(){
+ if(!W||!H)return;
+ if(s.view==='cell')drawCell(ctx,W,H,s);else Bio.draw(ctx,W,H,s);
+ slider.value=Math.round(12000*s.phase);
+ slider.style.setProperty('--fill',s.phase*100+'%');
+ slider.setAttribute('aria-valuetext',Math.round(s.phase*100)+'%');
+}
+function sync(){
+ const isCell=s.view==='cell';
+ for(const b of motors)b.setAttribute('aria-pressed',b.dataset.id===s.motor);
+ for(const b of views)b.setAttribute('aria-pressed',b.dataset.view===s.view);
+ $('atp').setAttribute('aria-checked',s.atp);$('labels').setAttribute('aria-checked',s.labels);
+ $('zoom').hidden=isCell;$('zoom').setAttribute('aria-pressed',s.focus);
+ $('zoom').querySelector('span').textContent=s.focus?'全体に戻す':'頭部を拡大';$('plus').style.display=s.focus?'none':'';
+ $('off').hidden=s.atp;
+ $('play').disabled=$('step').disabled=slider.disabled=!s.atp;
+ const playing=s.playing&&s.atp;
+ $('playicon').setAttribute('d',playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3L21 12 6 21Z');
+ $('play').title=playing?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
+ $('step').querySelector('span').textContent=isCell?'少し進む':'1歩';
+ $('step').setAttribute('aria-label',isCell?'少し進む':'1歩進める');
+ $('note').innerHTML=s.atp?notes[s.motor][isCell?2:s.focus?1:0]:'<strong>ATPの供給を止めました。</strong>ATPの加水分解を利用して動くモーターが歩けなくなり、小胞の輸送が止まります。';
+ canvas.setAttribute('aria-label',(isCell?'細胞全体':s.focus?'頭部の拡大':'分子の動き')+'。'+$('note').innerText);
+ render();if(s.playing&&s.atp)start()
+}
+function resize(){
+ const box=canvas.getBoundingClientRect();
+ W=box.width;H=box.height;if(!W||!H)return;
+ let ratio=Math.min(2.5,window.devicePixelRatio||1,Math.sqrt(7200000/(W*H)));
+ canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);render()
+}
+function start(){if(pending||document.hidden)return;pending=true;then=performance.now();requestAnimationFrame(frame)}
+function frame(time){
+ pending=false;if(!(s.playing&&s.atp)||document.hidden)return;
+ let dt=Math.max(0,Math.min(.085,(time-then)/1000));then=time;
+ if(single){
+  single.elapsed+=dt*Math.min(speed,1.45)/.8;
+  s.phase=single.a+(single.b-single.a)*Math.min(1,single.elapsed);
+  if(single.elapsed>=1){s.phase=single.b;single=false;s.playing=false;sync();return}
+ }else if(s.phase>=1){
+   hold+=dt*speed;
+   if(hold>.95){s.phase=0;hold=0}
+ }else{
+   const sec=s.view==='cell'?10:Bio.steps[s.motor]*(s.motor==='myosin'?1.44:1.13);
+   s.phase=Math.min(1,s.phase+dt*speed/sec)
+ }
+ render();pending=true;requestAnimationFrame(frame)
+}
+function play(){
+ if(!s.atp)return;
+ if(!s.playing&&s.phase>=1){s.phase=0;hold=0}
+ single=false;s.playing=!s.playing;sync()
+}
+function step(){
+ if(!s.atp)return;
+ if(single)s.phase=single.b;
+ if(s.phase>=1)s.phase=0;
+ const n=s.view==='cell'?12:Bio.steps[s.motor];
+ const target=Math.min(1,(Math.floor(s.phase*n+.000001)+1)/n);
+ single={a:s.phase,b:target,elapsed:0};s.playing=true;hold=0;sync()
+}
+for(const b of motors){
+ Bio.thumbnail(b.querySelector('canvas'),b.dataset.id);
+ b.onclick=()=>{
+  if(s.motor===b.dataset.id)return;
+  if(single)s.playing=false;
+  s.motor=b.dataset.id;s.phase=0;hold=0;single=false;sync()
+ }
+}
+for(const b of views)b.onclick=()=>{
+ if(s.view===b.dataset.view)return;
+ if(single){single=false;s.playing=false}
+ s.view=b.dataset.view;
+ history.replaceState(null,'',location.pathname+location.search+(s.view==='cell'?'#cell':''));sync()
+};
+window.addEventListener('hashchange',()=>{s.view=location.hash==='#cell'?'cell':'molecule';sync()});
+$('zoom').onclick=()=>{s.focus=!s.focus;sync()};
+$('labels').onclick=()=>{s.labels=!s.labels;sync()};
+$('atp').onclick=()=>{s.atp=!s.atp;sync()};
+$('play').onclick=play;$('step').onclick=step;
+$('reset').onclick=()=>{single=false;hold=0;s.phase=0;sync()};
+slider.oninput=()=>{single=false;s.playing=false;hold=0;s.phase=+slider.value/12000;sync()};
+$('speed').onchange=e=>speed=+e.target.value;
+const help=$('help');
+$('how').onclick=()=>{help.showModal()};$('close').onclick=()=>help.close();
+help.addEventListener('click',e=>{
+ const b=help.getBoundingClientRect();
+ if(e.target===help&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))help.close()
+});
+const wide=flag=>{document.body.classList.toggle('wide',flag);window.scrollTo(0,0);resize()};
+$('full').onclick=async()=>{wide(true);try{await document.documentElement.requestFullscreen?.()}catch{}};
+$('leave').onclick=()=>{wide(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>wide(!!document.fullscreenElement));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!help.open&&document.body.classList.contains('wide'))wide(false);
+ if(help.open||e.target.closest('button,select,input,a,summary')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Space'){e.preventDefault();play()}
+ if(e.key==='ArrowRight'){e.preventDefault();step()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&s.playing)start()});
+new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);sync();resize();
+})();
+
+</script></body></html>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="小胞を結びつけたキネシンが、2つの頭部を交互に動かして微小管の上を進む様子">
+  <defs>
+    <g id="pair" stroke="#317b81" stroke-width="1.3">
+      <rect width="10.4" height="7.3" rx="3.6" fill="#80dacf"/>
+      <rect x="10" width="10.4" height="7.3" rx="3.6" fill="#49b8c2"/>
+    </g>
+    <g id="row">
+      <use href="#pair"/><use href="#pair" x="20"/><use href="#pair" x="40"/><use href="#pair" x="60"/><use href="#pair" x="80"/>
+    </g>
+    <path id="coil" d="M55 41C54 44 64 45 62 48S54 51 58 55L70 63M62 41C62 44 53 45 55 48S63 51 60 55L48 59"/>
+  </defs>
+  <g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g transform="translate(60 79) rotate(-7)">
+      <use href="#row" x="-53" y="-4"/>
+      <use href="#row" x="-51" y="3"/>
+      <use href="#row" x="-49" y="-10"/>
+      <path d="M-44-9H45" stroke="#dafbf3" stroke-width="1.4" stroke-dasharray="4 6"/>
+      <ellipse cx="50" rx="5.5" ry="10" fill="#a6e6dc" stroke="#317b81"/>
+      <ellipse cx="50.5" rx="2.4" ry="6.2" fill="#287c8a" stroke="none"/>
+    </g>
+    <circle cx="55" cy="23.5" r="20.5" fill="#ffd38a"/>
+    <circle cx="55" cy="23.5" r="17.9" stroke="#b67a31" stroke-width="2.3" stroke-dasharray=".3 3.44"/>
+    <circle cx="55" cy="23.5" r="15.4" fill="#fff2c7" stroke="#b47e38" stroke-width="1.5"/>
+    <g stroke="#b77034" stroke-width="1.35">
+      <circle cx="49" cy="20" r="4.1" fill="#ffbc53"/>
+      <circle cx="61" cy="18" r="3" fill="#ffc778"/>
+      <circle cx="59.8" cy="28.7" r="5.1" fill="#f49b54"/>
+      <circle cx="48.4" cy="30" r="2.3" fill="#ffd269"/>
+    </g>
+    <path d="M41 15Q44 9 50 8" stroke="#fff9db" stroke-width="2.6"/>
+    <use href="#coil" stroke-width="6.7"/>
+    <use href="#coil" stroke="#ffd36c" stroke-width="3.3"/>
+    <path d="M62 41C62 44 53 45 55 48S63 51 60 55" stroke="#e28e30" stroke-width="3.1"/>
+    <path d="M55 41C54 44 64 45 62 48" stroke="#ffda7e" stroke-width="3.2"/>
+    <path d="M50 42Q49 38 53 38L59 40Q65 36 67 40C69 43 65 46 60 45H55Q51 45 50 42Z" fill="#9edccc"/>
+    <path d="M48 56C44 53 40 55 39 58C34 59 34 66 39 67C44 69 51 66 52 62Q53 57 48 56Z" fill="#f7a649"/>
+    <path d="M66 59C69 55 75 56 77 60C83 62 81 68 77 68L66 69C61 68 61 62 66 59Z" fill="#ffce58"/>
+    <path d="M40 61L44 58M67 62Q69 59 72 60" stroke="#fff3b7" stroke-width="2.3"/>
+    <path d="M83 32L107 29M99 23L107 29L101 37" stroke="#32847a" stroke-width="3.5"/>
+  </g>
+</svg>
