@@ -183,3 +183,6 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
  #qSource{width:100%}
  #qSource label{justify-content:space-between}
 }
+#qStep{min-height:3.1em}
+@media(min-width:1200px){#qStep{min-height:1.55em}}
+@media(max-width:360px){.q-steps button{font-size:12px}}

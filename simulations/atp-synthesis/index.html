@@ -23,16 +23,17 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/atp-synthesis/">
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="engine.js?v=4"></script>
-<script defer src="chain.js?v=4"></script>
-<script defer src="quinone.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="engine.js?v=5"></script>
+<script defer src="ion-pools.js?v=5"></script>
+<script defer src="chain.js?v=5"></script>
+<script defer src="quinone.js?v=5"></script>
 <script defer src="backbones.js?v=3"></script>
 <script defer src="surface.js?v=3"></script>
-<script defer src="motor.js?v=3"></script>
+<script defer src="motor.js?v=5"></script>
 <script defer src="channel.js?v=3"></script>
 <script defer src="chem.js?v=3"></script>
-<script defer src="app.js?v=4"></script>
+<script defer src="app.js?v=5"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a href="../cell-3d/#animal">3D細胞</a><a href="../../#library">教材一覧</a></nav></header>
@@ -63,7 +64,7 @@
         <button data-mode="whole" aria-pressed="true">全体図</button>
         <button data-mode="quinone" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18M5 8H11M8 5V11"/></svg><span id="qName">補酵素Qを拡大</span></button>
       </div>
-      <div id="qSource" hidden><label>電子の供給源 <select id="donor"><option value="nad">NADH（Ⅰ）</option><option value="fad">FADH₂（Ⅱ）</option></select></label></div>
+      <div id="qSource"><label>電子の供給源 <select id="donor"><option value="auto">交互に見る</option><option value="nad">NADH（Ⅰ）</option><option value="fad">FADH₂（Ⅱ）</option></select></label></div>
     </div>
     <canvas id="chain" role="img" aria-label="電子の流れに伴って膜の下側にH⁺がたまり、ATP合成酵素を通って上側へ戻る。"></canvas>
     <div id="qStages" hidden>
@@ -73,7 +74,7 @@
       <p id="qStep"></p>
       <p class="hint" id="qHint">場面を選ぶと一時停止します。</p>
     </div>
-    <div class="legend"><span><i class="sw electron"></i>電子 e⁻</span><span><i class="sw proton"></i>水素イオン H⁺</span><span id="qLegend"><i class="sw rotor"></i>回転子</span><span id="qBound" hidden><i class="sw hydrogen"></i>結合した水素 H</span></div>
+    <div class="legend"><span><i class="sw electron"></i>電子 e⁻</span><span><i class="sw proton"></i>水素イオン H⁺</span><span id="qLegend"><i class="sw rotor"></i>回転子</span><span id="qBound"><i class="sw hydrogen"></i>結合した水素 H</span></div>
     <p class="formula" id="qFormula" hidden></p>
     <p id="chainNote"></p>
   </div>
@@ -133,21 +134,23 @@
   <tr><th>モデル生物</th><td>ウシ</td><td>ホウレンソウ</td></tr>
   <tr><th>cサブユニット数</th><td>8</td><td>14</td></tr></tbody></table>
   <details><summary>電子はどこからどこへ移動する？</summary>
-    <p>呼吸では、NADHから受け取った電子が複合体Ⅰ、ユビキノン（Q）、複合体Ⅲ、シトクロムc、複合体Ⅳを経て酸素に渡り、水ができます。「補酵素Qを拡大」でFADH₂を選ぶと、複合体ⅡからQに電子が渡る様子も観察できます。複合体Ⅱはコハク酸から電子を受け取り、酵素に結合したFADが一時的にFADH₂になります。複合体Ⅱ自身はH⁺をくみ出しません。</p>
+    <p>呼吸では、NADHから受け取った電子が複合体Ⅰ、ユビキノン（Q）、複合体Ⅲ、シトクロムc、複合体Ⅳを経て酸素に渡り、水ができます。「電子の供給源」でFADH₂を選ぶと、複合体ⅡからQに電子が渡る経路を観察できます。複合体Ⅱはコハク酸から電子を受け取り、酵素に結合したFADが一時的にFADH₂になります。複合体Ⅱ自身はH⁺をくみ出しません。</p>
     <p>光合成では、光化学系Ⅱで水から電子が取り出され、酸素とH⁺が生じます。電子はプラストキノン（PQ）、シトクロムb₆f複合体、プラストシアニン（PC）、光化学系Ⅰなどを経て、NADP⁺に渡り、NADPHができます。図では直線的な電子伝達に絞り、一部の運搬体と酵素を省きました。</p>
   </details>
   <details><summary>補酵素が水素を運ぶとは？</summary>
-    <p>NADHは複合体Ⅰに水素を渡してNAD⁺に戻ります。そこから電子がタンパク質の中を伝わります。補酵素Qはこの電子を2個と、マトリックス側のH⁺を2個受け取ってQH₂になります。膜の中を移動する間、水素はQの酸素と結合しています。複合体Ⅲで電子を渡すと、H⁺が膜間腔側に放出されます。</p>
+    <p>NADHは複合体Ⅰの中で、水素を電子2個とともに渡してNAD⁺に戻ります。複合体Ⅱでは、酵素に結合したFADH₂が水素を手放してFADに戻ります。どちらも電子がタンパク質の中を伝わり、H⁺はマトリックス側に放出されます。</p>
+    <p>補酵素Qは電子2個とマトリックス側のH⁺を2個受け取ってQH₂になります。膜の中を移動する間、水素はQの酸素と結合しています。複合体Ⅲで電子を渡すと、H⁺が膜間腔側に放出されます。</p>
     <p>複合体ⅠとⅣも、電子の移動に伴ってH⁺をくみ出します。こうして生じた差を利用するのがATP合成酵素です。葉緑体では、プラストキノン（PQ）がストロマからチラコイド内腔へ水素を運びます。</p>
   </details>
   <details><summary>模型の前提と参考資料</summary>
     <p>3D模型の輪郭は、ウシ（<a href="https://www.rcsb.org/structure/5ARA">PDB 5ARA</a>）とホウレンソウ（<a href="https://www.rcsb.org/structure/6FKF">PDB 6FKF</a>）のタンパク質の主鎖の位置をもとに、表面をなめらかにして描きました。代表的なαとβを交互に3組、cサブユニットをそれぞれ8個、14個並べています。動きが見えるように、cリングや分子の大きさ、結合部位の開閉を強調しています。</p>
-    <p>膜脂質は、水になじむ頭部と水になじみにくい2本の尾部で表しています。電子伝達系の複合体は形の特徴を残した模式図です。拡大図はQまたはPQの1分子を追っています。膜の中で拡散する経路を短く整理し、長い疎水性の側鎖は一部を描きました。電子とH⁺の受け渡しはまとめて示し、途中の状態や複合体Ⅲ・b₆fで電子の経路が分かれるQサイクルを省きました。図の1往復と、ATP合成酵素の回転数やH⁺の通過数は対応しません。</p>
+    <p>膜脂質は、水になじむ頭部と水になじみにくい2本の尾部で表しています。電子伝達系の複合体は形の特徴を残した模式図です。「交互に見る」では、違いを見比べられるように2つの経路を順番に示します。実際には両方の経路が並行して働けます。水素の受け渡しを要約し、H⁺の動きは水中での拡散を粒で表しました。Qが受け取るH⁺とポンプが運ぶH⁺はマトリックス側の水中にあり、特定の補酵素が放したものとは限りません。拡大図はQまたはPQの1分子を追っています。膜の中で拡散する経路を短く整理し、長い疎水性の側鎖は一部を描きました。電子とH⁺の受け渡しはまとめて示し、途中の状態や複合体Ⅲ・b₆fで電子の経路が分かれるQサイクルを省きました。図の1往復と、ATP合成酵素の回転数やH⁺の通過数は対応しません。</p>
     <p>電子伝達系の図では、膜の下側から上側へ戻るH⁺の移動を模式化しました。実際の駆動力には、濃度差と膜電位差の両方が関わります。ここでは濃度差だけで表し、ATPができる側をpH 8.0に固定しています。スライダーは電子伝達系が働いているときに維持する濃度差を設定します。酸素や光を止めると、H⁺の戻りや膜からの漏れによって濃度差がなくなると仮定しています。再開すると設定値まで回復します。設定値が0のときは、濃度差の維持を止め、電子の流れも停止させています。</p>
     <p>粒子数、反応速度、結合の角度・変形、時間は学習用のモデル値です。「H⁺の経路」では、膜の両側に開いた2つの半チャネルを平面上に展開しました。F₀のaサブユニットにある半チャネルの間隔は、cサブユニット1個分として描いています。F₁の触媒部位の変化をO（開く）、L（ゆるく結合）、T（強く結合）の3状態に分け、角度は120°ごとに単純化しました。ADP・Piの供給を切ると回転と合成を止めます。逆回転、暗所での酵素の調節、物質輸送のコストは含みません。</p>
     <ul>
       <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK9885/">Cooper『The Cell』酸化的リン酸化</a></li>
       <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK9861/">Cooper『The Cell』光合成</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3311377/">複合体ⅠでのNADHの酸化とH⁺の移動</a></li>
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10772739/">複合体Ⅱと酵素に結合したFADの働き</a></li>
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2614092/">光化学系Ⅱでの水の分解とPQの還元</a></li>
       <li><a href="https://www.rcsb.org/structure/2XND">Watt ほか（2010）ウシのF₁–c₈複合体</a></li>

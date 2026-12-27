@@ -16,6 +16,7 @@
       this.target=2;
       this.enabled=true;
       this.substrate=true;
+      this.sourceMode='auto';
       this.reset();
     }
     get config(){return config[this.kind]}
@@ -25,6 +26,12 @@
     // One illustrative quinone journey. Its clock stops with the electron
     // chain, even while the motor still consumes the remaining gradient.
     get transport(){return fraction(this.driveTime/10)}
+    // Alternate separate quinone encounters, not transfer from I to II.
+    route(offset=0){
+      if(this.kind==='chl')return 'water';
+      if(this.sourceMode!=='auto')return this.sourceMode;
+      return (Math.floor(this.driveTime/10)+offset)%2?'fad':'nad';
+    }
     get stage(){const p=this.transport;return p<.32?0:p<.56?1:p<.8?2:3}
     get atp(){return Math.floor(this.turns*3)}
     get protons(){return Math.floor(this.turns*this.n)}

@@ -96,21 +96,49 @@ window.drawATPMotor=(ctx,w,h,s,view)=>{
    ctx.restore();
  }
  if(!focus){
-   if(membrane)bilayer();
    if(!top){
-     ctx.save();ctx.globalAlpha=.78*(1-Math.abs(sp)**2);
-     // Particle counts are schematic, with equal density at zero gradient.
-     const span=Math.min(w*.45/scale,161);
+     // Disordered free motion, separate from transport through F₀. Use
+     // model time so a pause or a reset reproduces the same positions.
+     const t=s.time,reflect=u=>1-Math.abs(1-(u-2*Math.floor(u/2)));
+     const drift=(u,f)=>29*sin(u*.58+f)+15*sin(u*1.73-f*4.19)
+       +5*sin(u*4.02+f*2.71)+2.5*sin(u*7.2-f*.81);
+     // The projected membrane gets deeper as the camera tilts. Keep both
+     // pools outside its silhouette, including behind the cutaway.
+     const slab=(28*cp+65*Math.abs(sp))*scale;
+     const n0=Math.max(3,Math.round(w/192));
+     ctx.save();
      for(const side of [1,-1]){
-       const n=2+(side<0?Math.round(5*s.gradient):0);
-       for(let i=0;i<n;i++){
-         const f=i*17.7+side*4,x=span*(2*((i+.5)/n)-1)+3*sin(s.time+f);
-         const py=(48+8*cos(i*2.69+s.time*.9))*side;
-         ion([cx+scale*x,cy-scale*py*cp],Math.max(3.6,scale*2.95),false);
+       const count=n0*(1+(side<0?1.73*s.gradient:0));
+       const room=(side>0?cy:h-cy)-slab;
+       const used=[];
+       for(let i=0;i<Math.ceil(count);i++){
+         const seed=i*47.68+side*9.1,u=t*(.86+.18*cos(seed*1.13));
+         const named=labels&&i%7===1;
+         const rad=named?(small?7.8:9):clamp(scale*2.72,3.7,6.8)*(1+.22*sin(seed));
+         const depth=Math.min(room,side>0?100*scale:74*scale)-2*rad-5;
+         if(depth<1)continue;
+         const x0=.44+side*.12+i*1.236068;
+         const px=rad+2+(w-2*rad-4)*reflect(x0+drift(u,seed)/w);
+         const py=cy-side*(slab+rad+2+depth*reflect(.21+i*.75488+drift(u,seed+2.3)/Math.max(43,depth)));
+         let fade=1;
+         for(const [a,b,r,alpha] of used){
+           const gap=ease((Math.hypot(a-px,b-py)-.62*(r+rad))/rad);
+           fade=Math.min(fade,1-(1-gap)*alpha);
+         }
+         if(labels&&px<150)fade*=ease((Math.min(py,h-py)-14)/18);
+         ctx.globalAlpha=(named?.84:.69)*ease(depth/13)*fade*cp*cp*clamp(count-i,0,1);
+         if(ctx.globalAlpha<.01)continue;
+         used.push([px,py,rad,ease(ctx.globalAlpha/.35)]);
+         ion([px,py],rad,!named);
+         if(named){
+           ctx.font='750 '+rad*1.08+'px '+font;ctx.fillStyle='white';
+           ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('H⁺',px,py);
+         }
        }
      }
      ctx.restore();
    }
+   if(membrane)bilayer();
  }
  function head(){
    for(let k=0;k<3;k++){

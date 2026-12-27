@@ -97,6 +97,87 @@ window.drawATPQuinone=(c,w,h,s,donor='nad')=>{
   }
   c.fillStyle=fill([0,-half],[0,half],'#fffcf00a','#fffbedc7','#fffceddf','#fffbedc7','#fffcf00a');
   c.fillRect(0,-half,w,2*half);
+  // Unbound H⁺ continues to wander in either aqueous compartment even
+  // if electron transfer stalls. Keep the highlighted pair in front.
+  const reflect=u=>1-Math.abs(1-(u-2*Math.floor(u/2)));
+  const drift=(u,f)=>31*sin(.68*u+f)+15*sin(1.59*u-2.2*f)
+     +4.2*cos(4.17*u+1.71*f)+2.7*sin(7.15*u-.84*f);
+  // Position the highlighted pair first so free protons can fade behind them.
+  const hex=Array.from({length:6},(_,i)=>[x+r*cos(tau*i/6),y+r*sin(tau*i/6)]);
+  const O=r*1.92,oh=narrow?26:30,oxR=narrow?9.15:11.2;
+  const oxygen=sign=>[x+sign*O,y];
+  const angle=(dist-.5)*1.65;
+  const hydrogen=sign=>[x+sign*(O+oh*cos(angle)),y+oh*sin(angle)];
+  const arrive=at(t,.078,.27),leave=at(t,.59,.787);
+  const carriers=[],tracks=[];
+  for(const sign of [-1,1]){
+    const atom=hydrogen(sign),v=sign===1?1:0;
+    const source=[dock+sign*(O+3)+(sign<0&&narrow?24:15),-half-48+v*12];
+    const sink=[w-dock+sign*(O+4)-6,half+54+v*6];
+    // Make the transfer continuous at both ends. A new pair approaches
+    // from solution; released protons then diffuse into the lower pool.
+    const before=t>.89?t-1:t;
+    const join=at(before,-.11,0);
+    const disperse=at(t,.787,.984);
+    const dx=drift(now,sign*4.9),dy=drift(now,sign*2.2+2);
+    if(t>.89||t<.135){
+      const free=1-at(before,.02,.135);
+      source[0]+=free*(v?dx*.44:10+dx*.24);
+      source[1]+=free*(-4+dy*.21);
+    }
+    if(t>.89)carriers.push([source,join]);
+    if(t>=.787){
+      const pos=[max(12,min(w-12,sink[0]+(sign*23+dx*.32)*disperse)),
+        sink[1]+(-4+dy*.23)*disperse];
+      carriers.push([pos,1-at(t,.82,.99)]);
+    }
+    if(t<.27||t>=.59&&t<.8){
+      const incoming=t<.27;
+      const pool=incoming?source:sink;
+      const a=incoming?pool:atom,b=incoming?atom:pool;
+      const u=incoming?arrive:leave;
+      const curve=v=>{
+        const pt=point(a,b,v);pt[0]+=sin(PI*v)*sign*(incoming?12:15);
+        return pt;
+      };
+      tracks.push(Array.from({length:17},(_,i)=>curve(i/16)));
+      if(incoming||u<1)carriers.push([curve(u),1]);
+    }
+  }
+  c.save();
+  for(const side of [-1,1]){
+    const base=max(3,Math.round(w/167));
+    const count=base*(1+(side>0?1.45*s.gradient:0));
+    const used=[];
+    for(let i=0;i<Math.ceil(count);i++){
+      const f=i*26.57+side*11.7,u=now*(.94+.22*cos(f*.51));
+      const named=i%8===2;
+      const radius=named?8:4.5+.95*sin(f);
+      const px=11+(w-22)*reflect(.24+i*1.236068+drift(u,f)/w);
+      const band=(side>0?h-mid:mid)-half-56;
+      const py=side*(half+21+band*reflect(i*.75488+drift(u,f+1.9)/58));
+      let fade=1;
+      for(const [a,b,rad,alpha] of used){
+        fade=min(fade,mix(1,ease((Math.hypot(a-px,b-py)-.75*(rad+radius))/radius),alpha));
+      }
+      for(const [[a,b],opacity] of carriers){
+        fade*=mix(1,ease((Math.hypot(a-px,b-py)-radius-12)/10),opacity);
+      }
+      if((side<0&&s.stage===1)||(side>0&&s.stage===3)){
+        const dy=Math.abs(Math.abs(py)-half-35);
+        fade*=ease((dy+max(0,Math.abs(px-w/2)-min(.13*w,47.5)))/15);
+      }
+      c.globalAlpha=(named?.54:.48)*min(1,count-i)*fade;
+      if(c.globalAlpha<.01)continue;
+      used.push([px,py,radius,ease(c.globalAlpha/.29)]);
+      if(named)bead([px,py],'H⁺',radius/(narrow?11.5:13.4));
+      else{
+        circle([px,py],radius,'#dc4136','#fff',.8);
+        circle([px-1,py-1],radius*.32,'#ffccc6');
+      }
+    }
+  }
+  c.restore();
   // A cutaway into the two quinone-binding pockets. Lingering shadows
   // separate membrane-spanning helices from the peripheral domains.
   const sea=['#bbe5de','#5cabb4','#24677f','#1e5367'];
@@ -178,15 +259,6 @@ window.drawATPQuinone=(c,w,h,s,donor='nad')=>{
     pill(i?q+'H₂':q,cx+k*plate*.31,lowY,lit?'#fff':'#735432',lit?'#91551a':'#fff8e6',fs+1,plate*.42,5);
   }
   text('⇄',cx,lowY,fs+3,taupe);
-  // Background ions represent the pool, separate from the pair we follow.
-  c.save();c.globalAlpha=.63;
-  const count=2+Math.round(2.5*s.gradient);
-  for(let i=0;i<count;i++){
-    const px=w*(.51+.47*(i+.25)/count)+2*sin(i*2.5+now),py=highY-5+5*sin(5*i+now*.66);
-    circle([px,py],4.1,'#eb645a','#fff',.8);circle([px-1,py-1],1.26,'#ffcbc1');
-  }
-  c.restore();
-
   const startX=max(wing*.45,33);
   const approach=at(t,0,.065)-at(t,.25,.36);
   const donorY=chl?half+47:fad?-half-12:-half-57+30*approach;
@@ -225,30 +297,10 @@ window.drawATPQuinone=(c,w,h,s,donor='nad')=>{
 
   // Ring positions 1,4 are carbonyls. The two methoxy groups of UQ become
   // methyl groups in PQ, which also lacks the additional ring methyl.
-  const hex=Array.from({length:6},(_,i)=>[x+r*cos(tau*i/6),y+r*sin(tau*i/6)]);
-  const O=r*1.92,oh=narrow?26:30,oxR=narrow?9.15:11.2;
-  const oxygen=sign=>[x+sign*O,y];
-  const angle=(dist-.5)*1.65;
-  const hydrogen=sign=>[x+sign*(O+oh*cos(angle)),y+oh*sin(angle)];
-  const arrive=at(t,.078,.27),leave=at(t,.59,.787);
-  const carriers=[];
-  for(const sign of [-1,1]){
-    const atom=hydrogen(sign),v=sign===1?1:0;
-    const pool=t<.32?[dock+sign*(O+3)+(sign<0&&narrow?24:15), -half-48+v*12]:
-        [w-dock+sign*(O+4)-6,half+34+v*15];
-    if(t<.27||t>=.59&&t<.8){
-      const incoming=t<.27;
-      const a=incoming?pool:atom,b=incoming?atom:pool;
-      const u=incoming?arrive:leave;
-      const bend=sin(PI*u)*sign*(incoming?12:15);
-      const p=point(a,b,u);p[0]+=bend;
-      c.save();c.globalAlpha=.70;c.setLineDash([4,5]);
-      path(Array.from({length:17},(_,i)=>{
-        const v=i/16,pt=point(a,b,v);pt[0]+=sin(PI*v)*sign*(incoming?12:15);
-        return pt;
-      }),'#c44934',1.9);c.restore();
-      if(incoming||u<1)carriers.push(p);
-    }
+  if(tracks.length){
+    c.save();c.globalAlpha=.70*(t<.27?at(t,0,.075):1-at(t,.75,.79));c.setLineDash([4,5]);
+    for(const pts of tracks)path(pts,'#c44934',1.9);
+    c.restore();
   }
   // Visible direction of membrane diffusion; no free-particle track between sites.
   if((s.stage===1||s.stage===3)&&span>45){
@@ -301,8 +353,9 @@ window.drawATPQuinone=(c,w,h,s,donor='nad')=>{
     text('O',...o,oxR*1.35,'#993b24',750);
     if(red)bead(h,'H');
   }
-  if(t<.27||t>=.59&&t<.8){
-    for(const p of carriers)bead(p,'H⁺');
+  for(const [p,opacity] of carriers){
+    c.save();c.globalAlpha=opacity;
+    bead(p,'H⁺',.6+.4*opacity);c.restore();
   }
   for(let i=0;i<2;i++){
     const take=.065+i*.065,drop=.59+i*.065;

@@ -61,10 +61,15 @@
   window.drawATPChain=function(ctx,w,h,s) {
     if(w<1||h<1)return;
     const chl=s.kind==='chl', small=w<520, narrow=w<320, wide=w>=710;
-    const mid=Math.round(h*.54), t=s.time, on=s.drive>0, active=s.rate>0;
+    const mid=Math.round(h*.535), t=s.time, on=s.drive>0, active=s.rate>0;
     const fs=narrow?11:small?12:14, ink='#214c47', blue='#1d63b8', red='#cd4535';
-    const d=min(w*.087,70), half=small?21:24, nr=narrow?7.6:small?8.4:10;
-    const a=.122*w, b=.380*w, c=.604*w, x=.852*w, r=min(37,w*.069);
+    const d=min(w*(chl?.087:.067),68), half=small?21:24, nr=narrow?7.6:small?8.4:10;
+    const a=(chl?.122:.093)*w, ii=.254*w, b=(chl?.38:.457)*w, c=(chl?.604:.651)*w;
+    const x=w*(chl?.852:.862), r=min(37,w*(chl?.069:.061));
+    const fad=s.route()==='fad', afterFad=s.route(1)==='fad';
+    const cap=v=>max(0,min(1,v)), smooth=v=>(v=cap(v),v*v*(3-2*v));
+    const u=s.driveTime, cycle=s.transport;
+    const part=(from,to)=>smooth((cycle-from)/(to-from));
     const edge=chl?'#1d6145':'#215d71';
     ctx.save();ctx.lineJoin=ctx.lineCap='round';
     ctx.fillStyle=gradient(ctx,0,0,0,h,'#edf8f5','#fbfffd','#fff4ec');
@@ -192,6 +197,7 @@
         disk(px+1.32*r*cos(a),py+1.28*r*sin(a),r,r,i%2?'#e7be69':'#8b5843','#613f37');
       }
     }
+    window.drawATPPools(ctx,w,h,s,mid,bead);
     membrane(ctx,w,t,half);
     if(!chl) {
       // Respiratory complex I: matrix arm bends down to the membrane arm.
@@ -203,6 +209,16 @@
       domain(a+.53*d,21,d*.45,8,teal,0,3);
       cluster(a-.38*d,-58);cluster(a-.74*d,-33);
       cluster(a-.14*d,-20);
+      // Complex II has an enzyme-bound flavin, an Fe–S lobe and a much
+      // smaller membrane anchor than I. It does not pump protons.
+      const lavender=['#d4d8ef','#8b9ec9','#506da0','#35527b'];
+      bundle(ii,d*.62,4,lavender,3,.03);
+      domain(ii,-27,d*.72,19,lavender,.19,3.8);
+      domain(ii-.11*d,-50,d*.66,18,sea,-.1,2.1);
+      domain(ii,-73,max(23,d*.69),26,lavender,.05,1.2);
+      domain(ii+.25*d,-64,max(12,d*.44),18,lavender,.25,3.6);
+      cluster(ii-.26*d,-30);cluster(ii+.21*d,-18);
+      heme(ii-.27*d,9,.3);
       // Complex IV has a compact helical core and a cytochrome c docking domain.
       domain(c-.02*d,-25,d*.66,13,sea,-.14,1.4);
       bundle(c,d*.79,6,sea,2,.09);
@@ -246,26 +262,30 @@
     }
     // Bound H symbols travel with the ring. Free H⁺ moves only in the
     // aqueous pools / access paths, not alongside e⁻ across the bilayer.
-    const u=s.driveTime, cycle=s.transport;
-    const smooth=v=>(v=max(0,min(1,v)),v*v*(3-2*v));
-    const loaded=smooth((cycle-.32)/.24), empty=smooth((cycle-.8)/.20);
-    const travel=loaded-empty;
-    const q0=a+.86*d, q1=b-.68*d;
-    const qr=min(12,max(7.7,d*.31)), qx=q0+(q1-q0)*travel;
+    const loaded=part(.32,.56), empty=part(.8,1), travel=loaded-empty;
+    const pocket=useII=>chl?a+.86*d:useII?ii+.68*d:a+1.05*d;
+    const q0=pocket(fad), q1=b-.68*d;
+    // When alternating, the emptied Q returns to the other enzyme.
+    const qr=min(12,max(7.7,d*.31)), qx=q0+(q1-q0)*loaded+(pocket(afterFad)-q1)*empty;
     const qy=-6+travel*12+1.3*sin(cycle*TAU*3)*sin(travel*Math.PI);
     const bind=.27, leave=.59, full=cycle>=bind&&cycle<leave;
     const pcCenter=(b+c)/2, pcx=pcCenter+sin(u*1.6)*min(w*.014,11), pcy=half+23;
     const carrier=['#d1edff','#89c4e8','#4384bd','#346898'];
     domain(pcx,pcy,small?10:14,small?9:11,carrier,.06,3.5);
     const start=a-.70*d,end=c-max((chl?.61:.39)*d,chl?(wide?47:22):16);
-    const eIn=[[start,chl?68:-99],[start,chl?23:-46],[a-.28*d,-6],[q0,-6]];
+    const eIn=chl?[[start,68],[start,23],[a-.28*d,-6],[q0,-6]]:
+      fad?[[ii,-58],[ii-.26*d,-30],[ii+.21*d,-18],[q0,-6]]:
+      [[start,-72],[start,-47],[a-.28*d,-6],[q0,-6]];
     const eOut=[[q1,6],[b+.22*d,6],[b+.51*d,half+5],[pcx,pcy],
       [c-.65*d,half+7],[c-(chl?.49:.36)*d,-4],[end,-40],[end,-98]];
     const eNext=[[b,-12],...eOut.slice(1)];
-    const inX=q0+min(6,d*.18),outX=q1+min(10,d*.24);
+    const inX=chl?q0+min(6,d*.18):fad?ii+max(46,d*1.1):q0-.12*d;
+    const outX=q1+min(10,d*.24);
+    const leftPump=a+.13*d,rightPump=c+max(.71*d,16);
     const pumps=chl?[[[a+.09*d,40],[a+.09*d,66]]]:
-      [a+.01*d,c+max(.56*d,17.5)].map(px=>[[px,-73],[px,83]]);
-    const fromPool=[[inX,-95],[inX,-37],[q0,-14]];
+      (fad?[rightPump]:[leftPump,rightPump]).map(px=>[[px,-64],[px,87]]);
+    const inlet=chl?-95:fad?-107:-57;
+    const fromPool=[[inX,inlet],[inX,-37],[q0,-14]];
     const toPool=[[q1,14],[outX,38],[outX,87]];
     ctx.save();
     if(!on)ctx.globalAlpha=.26;
@@ -281,11 +301,21 @@
     ctx.restore();
     ctx.save();ctx.globalAlpha=on?(cycle>=.56&&cycle<.8?1:.45):.13;
     arrow(toPool,red,2.1);ctx.restore();
-    const protons=on?pumps.map((route,i)=>at(route,(chl?.64:.90)*((u*.48+i*.39)%1))):[];
-    protons.forEach(([px,py])=>{
+    // Follow H⁺ as it approaches a pump, crosses, then disperses in the
+    // aqueous space. Pumped ions are distinct from the hydrogen on NADH.
+    const protons=[];
+    if(on)for(const route of pumps){
+      const px=route[0][0], f=(u*.4+(px===rightPump?.27:.06))%1;
+      const tr=chl?[[px,40],[px,68],[px+6,87],[px-9,123]]:
+        [[px-5,-101],[px,-64],[px,76],[px+9,103],[px-10,126]];
+      const pos=at(tr,f);
+      const fade=min(1,f*6,(1-f)*6);
+      protons.push([...pos,fade]);
+    }
+    protons.forEach(([px,py,fade])=>{
       ctx.save();
       if(px<qx)ctx.globalAlpha=smooth((Math.hypot(px-qx+qr+3.7,py-qy)-nr*.8)/nr);
-      bead(px,py,true,nr);ctx.restore();
+      ctx.globalAlpha*=fade;bead(px,py,true,nr*(.56+.44*fade));ctx.restore();
     });
     // A benzoquinone core with opposite oxygen sites and a folded lipid tail.
     // The tail bends slightly as the molecule travels between the two pockets.
@@ -295,7 +325,7 @@
     const ring=Array.from({length:7},(_,i)=>[qx+qr*cos(i*TAU/6),qy+qr*sin(i*TAU/6)]);
     path(ring,'#fff',4);ctx.fillStyle=fill(qx-qr,qy-qr,qx+qr,qy+qr,'#fffce5',full?'#ffcf60':'#fff0b9','#e9a441');
     ctx.fill();path(ring,'#83501c',1.65);
-    const lx=.239*w,ly=55;
+    const lx=(chl?.239:.301)*w,ly=chl?55:77;
     const pointer=[[qx,qy+qr],[qx+(lx-qx)*.65,half+8],[lx,ly-10]];
     path(pointer,'#fffffff2',3.2);path(pointer,'#86541a',1);
     for(const sign of [-1,1]){
@@ -303,8 +333,8 @@
       const hx=qx+sign*(qr+3.7),hy=qy;
       path([[qx+sign*qr,qy],[hx,hy]],'#80522e',1.6);
       disk(hx,hy,2.35,2.35,'#f9c9ad','#b25331');
-      const take=.032+k*.091, drop=.702+k*.089;
-      const eInStart=k*.108, eInEnd=.14+k*.108;
+      const take=chl?.066+k*.067:.134+k*.053, drop=.737+k*.058;
+      const eInStart=(chl?0:.111)+k*(chl?.108:.061), eInEnd=(chl?.14:.204)+k*(chl?.108:.061);
       const eOutStart=.59+k*.093,eOutEnd=.876+k*.093;
       if(cycle>=eInEnd&&cycle<leave){
         bead(qx+sign*.4*qr,qy, false,qr*.325,false);
@@ -327,8 +357,15 @@
         const f=arriving?v:1-v, drift=smooth((f-.47)/.53);
         // Bow the second H⁺ track slightly, keeping the two labels apart.
         const px=(arriving?inX:outX)*(1-drift)+hx*drift+nr*k*.70*sin(v*Math.PI);
-        const py=hy*f+(arriving?-95:87)*(1-f);
-        bead(px,py,true,nr*(1-.24*drift));
+        const py=hy*f+(arriving?inlet:87)*(1-f);
+        const transfer=arriving?smooth(v/.16):1;
+        ctx.save();ctx.globalAlpha=transfer;
+        bead(px,py,true,nr*(1-.24*drift));ctx.restore();
+      }else if(on&&cycle>=drop&&cycle<drop+.114){
+        const z=(cycle-drop)/.114;
+        ctx.save();ctx.globalAlpha=1-smooth((z-.27)/.73);
+        bead(outX+sign*(z*22+4*sin(z*10)),87+z*(45+k*10),true,nr*(1-z*.48));
+        ctx.restore();
       }
     }
     const qName=chl?'PQ':'Q',qn=full?qName+'H₂':qName;
@@ -338,6 +375,79 @@
     ctx.fillStyle=full?'#ffe4a7':'#fff7e4';ctx.fill();ctx.strokeStyle='#cd9e5a';ctx.lineWidth=.9;ctx.stroke();
     label(qn,lx,ly,'#74450e',fs,'center',false,tagW-6);
     label(chl?'PC':'Cyt c',pcCenter,pcy+21,'#225c92',fs-1);
+    // One mobile NADH docks at the flavin site of I. FAD belongs to II:
+    // only its redox state changes. Small H labels mark attached hydrogen
+    // and become free H+ only after oxidation on the matrix side.
+    function drawDonors(){
+      const nX=max(29,a-.22*d), nSize=small?11.7:14, hSize=small?6.9:8;
+      function tag(str,u,v,selected,fixed=false){
+        ctx.font='700 '+nSize+'px '+font;
+        const width=ctx.measureText(str).width+(small?11:16),bg=fixed?'#43568a':'#19658b';
+        ctx.beginPath();ctx.roundRect(u-width/2,v-12,width,24,fixed?7:12);
+        ctx.fillStyle=selected?bg:'#f8fbff';ctx.fill();
+        ctx.lineWidth=1.3;ctx.strokeStyle=selected?'#ffffff':bg;ctx.stroke();
+        label(str,u,v,selected?'#ffffff':bg,nSize,'center',false);
+      }
+      function free(px,py,age,dx,dy){
+        const p=smooth(age);
+        ctx.save();
+        ctx.globalAlpha*=1-smooth((age-.58)/.42);
+        bead(px+dx*p+4*sin(12*age),py+dy*p+4*sin(15*age),true,nr*(1-p*.36));
+        ctx.restore();
+      }
+      // NADH hands a hydride to I. Oxidation releases H+ into the upper
+      // compartment, while the two electrons enter the Fe–S relay.
+      const way=part(0,.072)-part(.12,.232);
+      const oxidized=!fad&&cycle>=.072&&cycle<.424;
+      const activeN=(!fad&&cycle<.424)||cycle>.8&&!afterFad;
+      const nY=-mid+54+(mid-168)*(!fad?way:0)+sin(u*2.51)*1.5;
+      const nx=nX+(1-way)*min(.057*w,36)*(.63+.36*cos(cycle*TAU));
+      ctx.save();
+      // One NAD+ leaves. A different NADH diffuses into the field.
+      const next=!fad&&cycle>=.424?1-part(.424,.595):0;
+      if(!fad)ctx.globalAlpha=1-part(.31,.424)+part(.424,.54);
+      ctx.translate(next*min(54,w*.13),-13*next);
+      tag(oxidized?'NAD⁺':'NADH',nx,nY,activeN);
+      if(!oxidized){
+        path([[nx,nY+12],[nx,nY+19]],'#ac6453',1.75);
+        bead(nx,nY+20,true,hSize,'H');
+      }
+      ctx.restore();
+      if(!fad&&cycle>=.072&&cycle<.111){
+        const f=part(.072,.111);
+        const px=nX+(start-nX)*f,py=-94+22*f;
+        bead(px,py,true,hSize,'H');
+        for(const side of [-1,1])bead(px+side*hSize*.86,py+hSize*.80,false,2.8,false);
+      }
+      if(!fad&&cycle>=.111&&cycle<.265){
+        const age=(cycle-.111)/.154;
+        free(start,-72,age,Math.max(1,10-start),-77);
+      }
+      // The second cofactor stays in the enzyme. The next reduction of
+      // its FAD by succinate is indicated by the two H marks returning.
+      const ox=fad&&cycle>=.099&&cycle<.819;
+      const fy=-81, sep=small?9:11;
+      tag(ox?'FAD':'FADH₂',ii,fy,fad||cycle>.8&&afterFad,true);
+      if(!ox){
+        const restore=fad&&cycle>=.819?part(.819,.93):1;
+        for(const sign of [-1,1]){
+          const pos=ii+sign*sep;
+          ctx.save();ctx.globalAlpha=.3+.7*restore;
+          path([[pos,fy+11],[pos,fy+19]],'#fff4e3',2);
+          bead(pos+sign*13*(1-restore),fy+21-6*(1-restore),true,hSize,'H');
+          ctx.restore();
+        }
+      }else if(cycle<.3){
+        for(const sign of [-1,1]){
+          const f=(cycle-.099)/.20,px=ii+sign*sep;
+          const off=sign*min(d*.34+12,29);
+          const split=smooth(f/.30);
+          const py=fy+21-73*smooth((f-.17)/.83);
+          ctx.save();ctx.globalAlpha=1-smooth((f-.59)/.41);
+          bead(px+off*split+3.5*sin(f*13),py+2.7*sin(17*f),true,nr*(.94-.30*f));ctx.restore();
+        }
+      }
+    }
     const re=on?ink:'#758682';
     if(chl){
       label('H₂O → O₂',a,89,re,fs,'center',true,.235*w);
@@ -351,9 +461,10 @@
       label(wide?'光化学系Ⅱ':'PSⅡ',a+.25*d,-55,edge,fs,'center',true,w*.14);
       label(wide?'光化学系Ⅰ':'PSⅠ',c+.09*d,-55,edge,fs,'center',true,w*.10);
     }else{
-      label('NADH → NAD⁺',max(a,fs*3.9),-120,re,fs,'center',true,w*.316);
+      drawDonors();
       label('O₂ → H₂O',c,-120,re,fs);
-      label('Ⅰ',a+.03*d,-92,edge,fs+1);
+      label('Ⅰ',a-.62*d,48,edge,fs+2);
+      label('Ⅱ',ii-.4*d,48,'#3d5082',fs+2);
       label('Ⅳ',c+.02*d,-53,edge,fs+1);
     }
     label(chl?'b₆f':'Ⅲ',b+.42*d,chl?-55:-58,edge,fs+1);
@@ -398,7 +509,16 @@
     const outPath=[[x+radius*.99,-5],[x+r*1.56,-23],[x+r*1.56,-46]];
     ctx.save();if(!active)ctx.globalAlpha=.26;
     arrow(inPath,red);arrow(outPath,red);
-    if(active)for(const route of [inPath,outPath])bead(...at(route,s.passage),true,nr);
+    if(active){
+      const f=s.passage;
+      const approach=[[x+r*.86,110],[x+r*1.3,89],...inPath];
+      const escape=[...outPath,[min(w-nr-2,x+r*1.78),-69],[min(w-nr-2,x+r*1.74),-99]];
+      for(const [route,fade] of [[approach,smooth(f/.28)],[escape,smooth((1-f)/.32)]]){
+        const [px,py]=at(route,f);
+        ctx.globalAlpha=fade;
+        bead(px,py,true,nr*(.61+.39*fade));
+      }
+    }
     ctx.restore();
     label('ADP + Pi',x,-132,ink,fs,'center',true,w*.28);
     arrow([[x,-123],[x,-117]],active?'#478570':'#a0b5ac',2,false);
@@ -406,18 +526,6 @@
     if(active&&s.atp>0&&s.phase<.62){
       ctx.save();ctx.globalAlpha=1-s.phase/.62;
       disk(x+fs*1.7+s.phase*12,-105-s.phase*11,3.5,3.5,'#e6a138');ctx.restore();
-    }
-    // Keep concentration cues in their own bands, clear of labels and paths.
-    const n=max(3,Math.round(w/94));
-    for(const upper of [true,false]){
-      const count=upper?n:Math.round(n*(1+1.7*s.gradient));
-      const cols=upper?count:Math.ceil(count/2);
-      for(let i=0;i<count;i++){
-        const j=i%cols,row=Math.floor(i/cols);
-        const u=(j+.36+row*.28)*w*(upper?.73:1)/cols+1.5*sin(i*1.47+t);
-        const v=(upper?34-mid:h-mid-43+row*13)+2.4*cos(i*3.7+t*1.6);
-        bead(u,v,true,small?3.7:4.4,false);
-      }
     }
     const delta=s.gradient>.01;
     for(const upper of [true,false]){
