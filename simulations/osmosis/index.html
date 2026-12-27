@@ -146,10 +146,10 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
  #zoom{right:5px;padding:6px;font-size:.72rem}
 }
 
-#lysisScenes{display:flex;margin-top:14px;gap:6px}
-#lysisScenes button{background:#f8fbfe;border:1px solid #c5d9e6;flex:1;padding:8px 3px;border-radius:9px;font-size:.88rem;color:#3a5870}
-#lysisScenes button[aria-pressed=true]{color:#005fb0;background:#e9f5ff;border-color:#4697de}
-@media(max-width:875px){#lysisScenes{margin:0}}
+:is(#lysisScenes,#plantScenes){display:flex;margin-top:14px;gap:6px}
+:is(#lysisScenes,#plantScenes) button{background:#f8fbfe;border:1px solid #c5d9e6;flex:1;padding:8px 3px;border-radius:9px;font-size:.88rem;color:#3a5870}
+:is(#lysisScenes,#plantScenes) button[aria-pressed=true]{color:#005fb0;background:#e9f5ff;border-color:#4697de}
+@media(max-width:875px){:is(#lysisScenes,#plantScenes){margin:0}}
 @media(max-width:410px){
  #saltLegend{gap:7px;font-size:.7rem}
  #saltLegend span{gap:3px}
@@ -170,6 +170,19 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
 }
 @media(max-width:330px){
  #magnify svg{display:none}
+}
+
+#plantScenes button{font-size:clamp(.78rem,1.1vw,.88rem)}
+@media(max-width:370px){#plantScenes button{font-size:.76rem;padding-inline:2px}}
+@media(min-width:876px){
+ aside:has(#plantScenes:not([hidden])) .finding{padding-top:14px;margin-top:15px}
+ #plantScenes{margin-top:10px}
+ aside:has(#plantScenes:not([hidden])) #reverse{padding-block:7px;margin-top:9px}
+}
+
+@media(min-width:876px){
+ aside.can-recover #reverse[hidden]{display:inline-flex!important;visibility:hidden}
+ aside:has(#plantScenes:not([hidden])) #why{min-height:5.4em}
 }
 
 </style>
@@ -243,6 +256,9 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
       <p id="why"></p>
       <button id="reverse" hidden>水に戻して観察する</button>
     </div>
+    <div id="plantScenes" role="group" aria-label="植物細胞の場面を選んで一時停止" hidden>
+      <button>開始時</button><button>水の流入</button><button>膨圧上昇</button>
+    </div>
     <div id="lysisScenes" role="group" aria-label="場面を選んで一時停止" hidden>
       <button>開始時</button><button>溶血直前</button><button>溶血</button>
     </div>
@@ -260,7 +276,9 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
     <p>純水と溶液を半透膜で隔てたとき、水の正味の移動を止めるために溶液側に余分に加える圧力が<b>浸透圧</b>です。</p>
     <details><summary>細胞のモデルと参考資料</summary>
       <p>外液の濃さは、細胞膜を通りにくい溶質の粒子の濃度をもとに、観察前の細胞内と比べています。低張液には純水を使い、植物細胞は最初の膨圧をほぼゼロとしています。水に戻す操作では、膜が傷んでいない場合を示します。</p>
-      <p>細胞や粒子の大きさ、数、時間は模式的です。膜を通りにくい溶質は、細胞膜が破れるまでは細胞内にとどまります。水分子は両方向に出入りし、移動量の差によって細胞内の水の量が変わります。細胞の図では、青い矢印が太いほど多くの水が移動します。「膜を拡大」では、水の通り道の一例としてアクアポリンを描いています。身近な例では、塩の結晶を白色、溶けてできたイオンをほかの溶質粒子と同じオレンジ色で示します。塩が溶けた部分の液体は、細胞に対して高張液になります。全体図は水の移動を模式的に重ねたもので、矢印は水の正味の移動の向きを示します。塩が組織の中に広がる過程や、長時間の変化は省略しています。</p>
+      <p>細胞や粒子の大きさ、数、時間は模式的です。膜を通りにくい溶質は、細胞膜が破れるまでは細胞内にとどまります。水分子は両方向に出入りし、移動量の差によって細胞内の水の量が変わります。細胞の図では、青い矢印が太いほど多くの水が移動します。「膜を拡大」では、水の通り道の一例としてアクアポリンを描いています。</p>
+      <p>植物細胞の液胞を包む膜を液胞膜といいます。細胞壁は水や小さな溶質を通し、原形質分離では細胞膜と細胞壁の間に外液が入ります。紫の矢印と棒の長さは、細胞壁を内側から押す膨圧の変化を示します。棒の長さは相対的な目安です。</p>
+      <p>身近な例では、塩の結晶を白色、溶けてできたイオンをほかの溶質粒子と同じオレンジ色で示します。塩が溶けた部分の液体は、細胞に対して高張液になります。全体図は水の移動を模式的に重ねたもので、矢印は水の正味の移動の向きを示します。塩が組織の中に広がる過程や、長時間の変化は省略しています。</p>
       <ul>
       <li><a href="https://openstax.org/books/biology-2e/pages/5-2-passive-transport" target="_blank" rel="noopener">OpenStax Biology 2e｜受動輸送</a></li>
       <li><a href="https://www.nobelprize.org/uploads/2018/06/agre-lecture.pdf" target="_blank" rel="noopener">ピーター・アグレ｜アクアポリンの発見（ノーベル賞受賞講演）</a></li>
@@ -571,7 +589,9 @@ function drawPlant(ctx,s,t) {
   }
   const store=drawPlant._cache||(drawPlant._cache={wall:buildWall(),chl:[0,1,2,3,4].map(plastid),nuc:makeNucleus()});
   s=Math.max(-1,Math.min(1,s||0));
-  const u=Math.max(0,-s),v=Math.max(0,s);
+  // The wall is stationary. Water leaves the vacuole before the widening
+  // separation becomes visible. The same geometry runs backwards on recovery.
+  const loss=Math.max(0,-s),u=clamp((loss-.095)/.905),v=Math.max(0,s);
   const points=u?Array.from({length:K},(_,i)=>outer(tau*i/K,u)):store.wall.pts;
   const ns=u?normals(points):store.wall.ns;
   const membrane=path(points);
@@ -600,9 +620,9 @@ function drawPlant(ctx,s,t) {
     const a=tau*i/K, dist=Math.min(abs(i-90),K-abs(i-90));
     const bump=Math.exp(-((dist/8)**2));
     const jitter=2.25*cos(a*8+.2)+1.6*sin(a*5)+1.15*sin(a*11-1.9);
-    const w=46-v*20-u*3+jitter;
+    const w=55-29*v-17*u+36*(loss-u)+jitter;
     let pt=[400+(x-400)*(1-w/(189-58*u)),230+(y-230)*(1-w/(138-49*u))];
-    pt[0]+=bump*(19+18*v+8*u);
+    pt[0]+=bump*(14+23*v+15*u);
     pt[1]-=bump*6;
     return pt;
   });
@@ -611,12 +631,14 @@ function drawPlant(ctx,s,t) {
   ctx.drawImage(store.wall.canvas,150,30,500,400);
   if(u>.005){
     ctx.save();ctx.globalAlpha=Math.min(1,u*3);
-    if(u>.22&&particles){
+    // The space that opens is filled with extracellular solution.
+    if(u>.10&&particles){
       for(let i=0;i<20;i++){
         const q=(i*73+5)%K;
         const a=store.wall.pts[q],b=points[q],m=.47+.14*sin(t+i*5);
         const w=mix(a[0],b[0],m),h=mix(a[1],b[1],m);
-        bead(ctx,w,h,i%3===1?6.4:5.5,i%3===1&&env>0?'solute':'water',Math.min(.75,(u-.22)*2));
+        if(labels&&!dual&&u>.45&&Math.abs(w-400)<41&&h<162)continue;
+        bead(ctx,w,h,i%3===1?8:6.7,i%3===1&&env>0?'solute':'water',smooth(Math.hypot(b[0]-a[0],b[1]-a[1]),14,34)*.84);
       }
     }
     for(const i of [5,30,66,83,117,132,169,187]){
@@ -648,7 +670,7 @@ function drawPlant(ctx,s,t) {
   line(ctx,vac,15,'#5d973113');line(ctx,vac,9,'#5d97312f');
   line(ctx,vac,5.4,'#f8ffd9bd');
   fill(ctx,vac,radial(ctx,356+23*u,177+28*u,3,407,235,185-78*u,'#f4ffff','#d4fafe','#ade9f5','#78d3e9','#4aaecf'));
-  line(ctx,vac,2.3,'#268f9b');
+  line(ctx,vac,3.05,'#127f9e');
   ctx.save();ctx.clip(vac);
   line(ctx,vac,30,linear(ctx,352,127,419,335,'#f0ffff29','#46bcd712','#2384b02a'));
   line(ctx,vac,13,'#228fb222');
@@ -668,10 +690,10 @@ function drawPlant(ctx,s,t) {
   }
   ctx.drawImage(store.nuc,nucleus[0]-35,nucleus[1]-35,70,70);
   ctx.restore();
-  line(ctx,membrane,3.65,'#0d6b65');
+  line(ctx,membrane,3.65+1.9*u,'#0d6b65');
   line(ctx,path(offset(points,ns,-2.55)),1.25,'#dcffbd');
   ctx.restore();
-  return {points,vacuolePoints:vacuole,plastids:plants,wall:displace(store.wall.pts[125],store.wall.ns[125],8),membrane:points[175],
+  return {points,wallPoints:store.wall.pts,loss:u,vacuolePoints:vacuole,plastids:plants,wall:displace(store.wall.pts[125],store.wall.ns[125],8),membrane:points[175],
     vacuole:[400,230],chloroplast:plants[2].pos,nucleus,
     left:points[100],right:points[0],top:points[150],bottom:points[50]};
 }
@@ -1235,34 +1257,167 @@ function innerRBC(c,t,s,burst){
   }
   c.restore();
 }
-// Use the actual tonoplast curve to keep every vacuolar solute inside the vacuole.
-function innerPlant(c,t,s,vacuole,plastids){
-  const drain=Math.max(0,-s),fill=Math.max(0,s),anchor=[402+7*drain,230+3*drain];
-  const soluteSites=[[0,.64],[23,.69],[45,.68],[72,.67],[94,.67],[114,.59],[136,.68],[158,.68],[179,.70]];
-  const waterSites=[[11,.78],[58,.73],[103,.75],[147,.47],[34,.49],[123,.74],[167,.45],[81,.5],[188,.45],[86,.78],[60,.42],[119,.47],[185,.8],[44,.42]];
-  c.save();
-  const shape=new Path2D();
-  for(const [x,y] of vacuole)shape.lineTo(x,y);
-  shape.closePath();c.clip(shape);
-  for(let k=0;k<2;k++){
-    const list=k?soluteSites:waterSites;
-    for(let i=0;i<list.length;i++){
-      const [q,f]=list[i],d=7.15*q;
-      const amplitude=(k?3.7:5.7)*(1-.62*drain);
-      let x=move(anchor[0],vacuole[q][0],f)+amplitude*(Math.cos(t*1.72+d)+.43*Math.cos(t*4.73+d*7));
-      let y=move(anchor[1],vacuole[q][1],f)+amplitude*(Math.sin(t*1.37+d)+.37*Math.sin(t*3.71+d*8));
-      const radius=(k?10.6:7.9)+(dual?1.2:0)-(k?2.4:2.45)*drain;
-      let opacity=k?1:clamp(10+4*fill-6*drain-i)*.89;
-      bead(c,x,y,radius,k?'solute':'water',opacity);
+// Each site is a fraction of the distance to a specific point of the
+// tonoplast. Markers remain separate as the vacuole changes shape.
+const vacSolutes=[[2,.65],[32,.69],[50,.64],[74,.68],[96,.67],[116,.71],[138,.67],[160,.64],[180,.64]],
+      vacExchange=[[108,.81],[4,.84]],
+      vacWater=[[62,.63],[150,.55],[128,.68],[20,.74],[114,.47],[188,.82],[82,.51],[36,.44],[86,.79],[18,.46],[76,.85],[186,.41],[96,.41],[168,.73],[128,.38],[178,.83],[62,.37],[40,.75],[124,.84],[164,.35],[66,.76],[28,.84],[146,.8],[46,.35],[140,.32],[4,.34],[116,.88],[170,.51]];
+// Intersect at the actual height of a moving tracer rather than relying on
+// fixed membrane coordinates, including during plasmolysis.
+function acrossPlant(points,side,y){
+  let edge=400;
+  for(let i=0;i<points.length;i++){
+    const a=points[i],b=points[(i+1)%points.length];
+    if((a[1]>y)===(b[1]>y))continue;
+    const x=move(a[0],b[0],(y-a[1])/(b[1]-a[1]));
+    if((x-edge)*side>0)edge=x;
+  }
+  return edge;
+}
+function plantWater(c,t,s,at,flux){
+  const vac=at.vacuolePoints, loss=Math.max(0,-s), gain=Math.max(0,s);
+  const cx=402+3*loss,cy=230+2*loss, k=dual?1.12:tiny?1.11:1;
+  const rw=k*(9.55-2.42*loss+.22*gain),rs=k*(11-2.4*loss);
+  const site=(def,id,scale=1)=>{
+    let [q,f]=def, d=6.71*id;
+    const jitter=(3.13-1.76*loss)*scale;
+    return [move(cx,vac[q][0],f)+jitter*(Math.sin(t*2.28+d)+.52*Math.sin(t*4.31+3.22*d)),
+            move(cy,vac[q][1],f)+jitter*(Math.cos(t*1.73+2.93*d)+.52*Math.sin(t*3.87+d))];
+  };
+  const lanes=[-1,1].map(side=>{
+    const y=side<0?183+42*loss**2:204+30*loss;
+    return {side,y};
+  });
+  // Blue arrows show the two opposing rates. The moving markers themselves
+  // cross both the wall and the two membranes, and remain in view.
+  if(arrows)for(const {side,y} of lanes){
+    for(const dir of [1,-1]){
+      const ay=y-dir*(particles?36:24);
+      const edge=acrossPlant(at.points,side,ay);
+      const outer=400+side*(dual?261:281);
+      const inner=edge-side*(particles?2:26);
+      const w=(particles?7.4:10)*(1+.65*dir*flux);
+      flow(c,dir>0?outer:inner,ay,dir>0?inner:outer,ay,w,t,particles?.89:1,false);
     }
   }
+  if(!particles)return;
+  // The scale of the external bath is shortened in the two-cell layout.
+  function bath(side,n,id){
+    const positions=[[100,186],[147,257],[105,281],[86,138],[65,199],[51,283],
+                     [154,178],[170,217],[127,213],[152,137],[39,168],[35,225]];
+    const [a,b]=positions[n];
+    const w=dual?34+.35*a:a;
+    return [400+side*(198+w)+4*Math.sin(id+1.63*t),b+(side>0?5:-4)+5*Math.sin(1.74*t+2.76*id)];
+  }
+  // x is computed on successive spans: outer bath, wall, cytoplasm, sap.
+  // Traversals in the opposite direction use the same curve backwards.
+  function drawPath(id,dest,side,n,q,dir,balanced=false){
+    const start=bath(side,n,id);
+    if(q<=0){bead(c,...start,rw,'water',.87);return}
+    if(q>=1){bead(c,...dest,rw,'water');return}
+    const routeY=lanes[side>0?1:0].y;
+    const delta=((balanced?9:-4)+3.1*Math.sin(1.53*t+id*.78))*(1-.76*loss);
+    const crossY=routeY+delta;
+    const wallX=acrossPlant(at.wallPoints,side,crossY)+side*16;
+    const edgeX=acrossPlant(at.points,side,crossY);
+    const vacX=acrossPlant(vac,side,crossY);
+    const waypoints=[start,[wallX,crossY],[edgeX,crossY],[vacX,crossY],dest];
+    const dist=[0];
+    for(let i=1;i<5;i++){
+      const a=waypoints[i-1],b=waypoints[i];
+      dist.push(dist[i-1]+Math.max(7,Math.hypot(b[0]-a[0],b[1]-a[1])));
+    }
+    const atD=balanced
+      ? (q<.5 ? dist[3]*(2*q) : move(dist[3],dist[4],2*q-1))
+      : (.48*q+.52*smooth(q,0,1))*dist[4];
+    let j=1;while(j<4&&dist[j]<atD)j++;
+    const u=clamp((atD-dist[j-1])/(dist[j]-dist[j-1]));
+    const a=waypoints[j-1],b=waypoints[j];
+    const x=move(a[0],b[0],u),y=move(a[1],b[1],u);
+    const power=smooth(q,0,.14)*(1-smooth(q,.8,1));
+    const r=move(rw,(balanced?10.3:12.6)*k,power);
+    bead(c,x,y,r,'water',1-power*.7);
+    trailBead(c,x,y,dir*(b[0]-a[0]),dir*(b[1]-a[1]),r,power);
+  }
+  // Six sites remain occupied in the shrunken vacuole. Ten more can leave
+  // the flaccid cell. A further twelve enter during turgor development.
+  for(let i=0;i<vacWater.length;i++){
+    const pos=site(vacWater[i],i+11);
+    if(i<6){bead(c,...pos,rw);continue}
+    const side=i%2===0?-1:1;
+    const n=i<16?Math.floor((i-6)/2)+6:Math.floor((i-16)/2);
+    let q;
+    if(recovery){
+      const idx=i-6;
+      q=(p-.012-idx*.032)/.188;
+    }else if(i<16){
+      const idx=15-i;
+      q=env>0?1-(p-.012-idx*.067)/.215:1;
+    }else{
+      const idx=i-16;
+      q=env<0?(p-.006-idx*.056)/.213:0;
+    }
+    drawPath(i,pos,side,n,q,-env);
+  }
+  // Equal counterflow continues after the volume stops changing.
+  const cycle=t/2.05, epoch=Math.floor(cycle),u=cycle-epoch;
+  for(let i=0;i<2;i++){
+    const dir=(i+epoch)%2===0?1:-1;
+    drawPath(i+75,site(vacExchange[i],74+i,.7),i===0?-1:1,11,
+             dir>0?u:1-u,dir,true);
+  }
+  for(const [i,def] of vacSolutes.entries())bead(c,...site(def,i,.8),rs,'solute');
+  for(const i of [2,5,9,12]){
+    const a=at.plastids[i].pos,b=at.plastids[i+1].pos;
+    const f=.5+.05*Math.sin(t*1.89+i);
+    bead(c,move(a[0],b[0],f),move(a[1],b[1],f),8.35-1.28*gain,'solute');
+  }
+}
+function plantPressure(c,s,at){
+  // Pressure is normal to the inside face of the supporting wall. Use a
+  // different colour and shorter arrows than those for molecular transport.
+  const strength=clamp(s);
+  if(!arrows||strength<.002)return;
+  c.save();c.globalAlpha=smooth(strength,.01,.19);
+  c.lineJoin='round';c.lineCap='round';
+  for(const i of [144,156,44,56]){
+    const [x,y]=at.points[i],prev=at.points[i-1],next=at.points[i+1];
+    const theta=Math.atan2(prev[0]-next[0],next[1]-prev[1]);
+    const w=(3.7+4.9*strength)*(dual?1.15:1);
+    const len=(16+24*strength)*(dual?1.06:1);
+    c.save();c.translate(x,y);c.rotate(theta);
+    c.beginPath();c.moveTo(0,0);c.lineTo(-w*1.54,-w*1.24);
+    c.lineTo(-w*1.54,-w/2);c.lineTo(-len,-w/2);c.lineTo(-len,w/2);
+    c.lineTo(-w*1.54,w/2);c.lineTo(-w*1.54,w*1.24);c.closePath();
+    c.strokeStyle='#fffffff2';c.lineWidth=4.9;c.stroke();
+    c.fillStyle='#8753bf';c.fill();c.restore();
+  }
   c.restore();
-  // Smaller sites in the thin peripheral cytoplasm.
-  for(const j of [2,5,9,12]){
-    const a=plastids[j].pos,b=plastids[j+1].pos;
-    const m=.5+.049*Math.sin(t*1.8+j);
-    const x=move(a[0],b[0],m),y=move(a[1],b[1],m);
-    bead(c,x,y,7.9-1.1*fill,'solute');
+}
+function plantOverlays(c,t,s,at,flux){
+  plantWater(c,t,s,at,flux);
+  plantPressure(c,s,at);
+  if(!labels||dual)return;
+  caption(c,'細胞壁',at.wall,27,99);
+  caption(c,'細胞膜',at.membrane,773,100,'right');
+  caption(c,'核',at.nucleus,66,345);
+  caption(c,'葉緑体',at.chloroplast,774,361,'right',tiny?25:19);
+  caption(c,'液胞膜',at.vacuolePoints[21],774,304,'right',tiny?25:19);
+  write(c,'液胞',402-3*Math.min(0,s),230-2*Math.min(0,s),tiny?26:20,'center','#075779',true);
+  if(at.loss>.47){
+    c.save();c.globalAlpha=smooth(at.loss,.47,.75);
+    const mid=move(at.points[150][1],at.wallPoints[150][1],.49);
+    write(c,'外液',400,mid,tiny?26:19,'center','#165784');c.restore();
+  }
+  if(env<0&&(!recovery||s>=0)){
+    c.save();
+    const plotW=tiny?112:96, plotH=tiny?14:12, right=400+(tiny?88:74);
+    const x=right-plotW, y=43;
+    c.beginPath();c.roundRect(x,y-plotH/2,plotW,plotH,plotH/2);
+    c.fillStyle='#e9e3fa';c.fill();c.lineWidth=4;c.strokeStyle='#fff';c.stroke();
+    c.clip();c.fillStyle='#8753bf';c.fillRect(x,y-plotH/2,plotW*s,plotH);
+    c.restore();
+    write(c,'膨圧',x-10,y,tiny?27:21,'right','#64359e');
   }
 }
 
@@ -1271,7 +1426,7 @@ function innerPlant(c,t,s,vacuole,plastids){
 function netTime(t,mode){
   if(env===0)return 0;
   if(mode===0&&env===-1)return t;
-  const a=.54*8,b=.86*8,f=clamp((t-a)/(b-a));
+  const len=dual?10:8,a=.54*len,b=.86*len,f=clamp((t-a)/(b-a));
   const area=(b-a)*(f*f*f-.5*f*f*f*f);
   return -env*(Math.min(t,b)-area);
 }
@@ -1548,6 +1703,223 @@ function section(c,mode,t){
 }
 
 
+// A magnified section, from vacuolar sap on the left to the bath on the
+// right. The tonoplast follows the vacuole, the cell wall stays in place.
+function plantZoom(c,t){
+  const {size:s,flux}=stateOf(1);
+  const loss=Math.max(0,-s),pressure=Math.max(0,s);
+  const detached=clamp((loss-.095)/.905);
+  const vac=292+108*pressure-109*loss,mem=526-136*detached,wall=548;
+  const cyto=(mem+vac)/2,dy=(H-460)/2;
+  const top=-dy-2,bottom=460+dy+2;
+  const sn=Math.sin,cs=Math.cos,sz=tiny?26:20;
+  const rows=[167,289];
+  const linear=(x1,y1,x2,y2,...palette)=>{
+    const g=c.createLinearGradient(x1,y1,x2,y2);
+    palette.forEach((v,i)=>g.addColorStop(i/(palette.length-1),v));return g;
+  };
+  function strip(x1,x2,...palette){
+    c.fillStyle=linear(x1,0,x2,0,...palette);c.fillRect(x1,top,x2-x1,bottom-top);
+  }
+  function stroke(path,w,color){
+    c.lineWidth=w;c.strokeStyle=color;c.stroke(path);
+  }
+  c.save();c.lineCap='round';c.lineJoin='round';
+  strip(0,vac,'#bdeaf9','#dcfaff','#a6e2f4');
+  strip(vac,mem,'#e3ef8b','#f7fbbe','#e9f3a0');
+  strip(mem,800,'#c1e4f3','#f2fbff','#deefff');
+  // The porous cellulose network remains permeable when the membrane recedes.
+  strip(wall,wall+47,'#76a635','#d0ee86','#a4d262','#c3e675','#85b63a');
+  c.save();c.beginPath();c.rect(wall,top,47,bottom-top);c.clip();
+  for(let k=-3;k<14;k++){
+    let line=new Path2D(),v=wall+4*k;
+    line.moveTo(v,top);
+    for(let y=top+10;y<bottom+10;y+=10)line.lineTo(v+4*sn(y*.035+k)+2*cs(y*.075+3*k),y);
+    stroke(line,2.2,k%2?'#5f963c54':'#feffd39c');
+  }
+  for(let y=Math.floor(top/11)*11;y<bottom+45;y+=11){
+    let line=new Path2D();
+    line.moveTo(wall-3,y);line.quadraticCurveTo(wall+22,y-14,wall+52,y-17);
+    stroke(line,1.2,'#477a3160');
+  }
+  c.restore();
+  if(detached>.018){
+    // A few fine strands retain contact points in the plasmolysed region.
+    c.save();c.globalAlpha=smooth(detached,.07,.6);
+    for(const y of [41,353,428]){
+      let line=new Path2D();
+      line.moveTo(mem+18,y+loss*6);line.quadraticCurveTo((mem+wall)/2,y+16*loss,wall,y-8*loss);
+      stroke(line,2.3,'#75a682');stroke(line,.8,'#e8fcb4');
+    }
+    c.restore();
+  }
+  function bilayer(x,isVac){
+    c.save();c.translate(x,0);
+    const face=isVac?'#51b6d4':'#3eba92';
+    strip(-18,18,face,'#ffffd9','#ffefad','#ffd985','#ffefad','#ffffd9',face);
+    const heads=isVac?['#ecfaff','#76d9ee','#08769d']:['#f4ffed','#75dab5','#0d805d'];
+    for(let k=Math.floor(top/11);k*11<bottom+11;k++){
+      const y=11*k+2;
+      if(rows.some(ry=>Math.abs(y-ry)<23))continue;
+      for(const d of [-1,1]){
+        const edge=d*(16.5+.46*cs(k*2+d+t*1.65));
+        for(const h of [-1,1]){
+          let line=new Path2D();
+          line.moveTo(edge-d*2,y+h*2.4);line.lineTo(d*8,y+h*2.65);
+          line.lineTo(d*6,y+h*2.4-1.7);line.lineTo(d*.9,y+h*2.7+.92*sn(t*2+k*2+d));
+          stroke(line,2.65,'#bb802a');stroke(line,1.4,'#ffda79');
+        }
+        const g=c.createRadialGradient(edge-1.7,y-2.1,0,edge,y,5.6);
+        heads.forEach((v,i)=>g.addColorStop(i*.5,v));
+        c.fillStyle=g;c.beginPath();c.arc(edge,y,5.35,0,TAU);c.fill();
+        c.lineWidth=.88;c.strokeStyle=heads[2];c.stroke();
+      }
+    }
+    for(const ry of rows){
+      c.save();c.translate(0,ry);
+      c.fillStyle='#c9f2ff';c.fillRect(-23,-11,46,22);
+      const pore=new Path2D('M-32 24 C-36 15 -33 9 -24 9 Q-3 6 23 9 C32 10 35 16 31 24 C27 32 16 23 10 25 C-5 30 -11 20 -23 26 Q-31 30 -32 24Z');
+      const glint=new Path2D('M-28 15 Q-17 8 6 12 Q25 10 28 16');
+      for(const d of [-1,1]){
+        c.save();c.scale(1,d);
+        c.fillStyle=linear(-30,5,29,28,'#5b45ac','#b49df4','#7556c6','#9974db','#563ba8');
+        c.fill(pore);stroke(pore,1.6,'#503584');stroke(glint,2,'#d5c2ff');c.restore();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+  bilayer(vac,true);bilayer(mem,false);
+
+  // Four waves redistribute markers. The same pair continues to exchange
+  // on every cycle, including at equilibrium. Neither channel is one-way.
+  const wave=Math.max(0,Math.floor((t-.18)/2)),age=t-wave*2-1.18;
+  const enteringTop=wave%2===0;
+  if(arrows){
+    const opacity=.91*(1-smooth(wave===0?age:Math.abs(age),.84,1));
+    for(const i of [0,1]){
+      const inside=vac-46,outside=612,y=rows[i]+(i?42:-42);
+      const inward=(i===0)===enteringTop;
+      const width=7.4*(1+(inward?1:-1)*.65*flux);
+      flow(c,inward?outside:inside,y,inward?inside:outside,y,width,t,opacity,false);
+    }
+    if(pressure>.025){
+      const x=wall-6,w=41+pressure*36;
+      c.save();c.globalAlpha=smooth(pressure,.025,.27);
+      const force=new Path2D('M0 -6 H-19 V-16 L-39 0 L-19 16 V6 H0Z');
+      c.translate(x,228);c.scale(-w/39,.55+.53*pressure);c.translate(39,0);
+      c.fillStyle='#8753bf';stroke(force,4,'white');c.fill(force);c.restore();
+    }
+  }
+  function jitter(x,y,n,q=1){
+    return [x+q*(3.3*sn(2*t+n*2.93)+1.9*cs(t*4.2+n)),
+            y+q*(3.1*cs(1.65*t+n*1.33)+1.6*sn(t*3.5+3*n))];
+  }
+  if(particles){
+    const vacPos=([u,y],id)=>jitter(21+u*(vac-81),y,id,.95-.28*loss);
+    const outPos=([u,y],id)=>jitter(619+u*161,y,60+id,.76);
+    const fixedIn=[[.28,116],[.86,151],[.04,191],[.57,223],[.34,280],[.94,310],[.05,348]];
+    const fixedOut=[[.07,113],[.95,196],[.45,313],[.25,236],[.74,353],[.44,153],[.95,118],[.04,277],[.75,230],[.43,186],[.04,351]];
+    const small=tiny?13.4:12;
+    for(const [j,pt] of fixedIn.entries())bead(c,...vacPos(pt,j+2),small+.9-.95*loss,'solute');
+    for(let j=0;j<(env<0?0:env===0?5:11);j++)bead(c,...outPos(fixedOut[j],j+5),small+.85,'solute');
+    const baseIn=[[.08,149],[.62,181],[.09,248],[.68,358],[.57,110]];
+    const baseOut=[[.27,172],[.41,268],[.93,292],[.46,111],[.92,365],[.02,214]];
+    const waterR=(tiny?11.25:10.5);
+    for(const [j,pt] of baseIn.entries())bead(c,...vacPos(pt,j+74),waterR-1.05*loss,'water');
+    for(const [j,pt] of baseOut.entries())bead(c,...outPos(pt,j+43),waterR,'water');
+    // Sites used later in filling fit into the newly enlarged vacuole.
+    const toVac=[
+      [.46,334],[.42,155],[.84,263],[.21,215],
+      [.25,367],[.70,136],[.06,302],[.98,194],
+      [.48,250],[.11,111],[.91,363],[.28,180],
+      [.66,298],[.62,256],[.19,322],[.94,119]
+    ];
+    const toBath=[
+      [.02,149],[.95,152],[.67,139],[.01,313],
+      [.25,320],[.68,190],[.72,267],[.48,355],
+      [.22,120],[.97,231],[.02,246],[.48,230],
+      [.19,280],[.72,107],[.93,327],[.25,359]
+    ];
+    // In the cytoplasm there is solvent as well as dissolved solute.
+    const midSites=[[.28,101],[.73,103],[.26,355],[.73,355]];
+    for(const [j,[u,y]] of midSites.entries()){
+      const xx=move(vac+15,mem-15,u);
+      bead(c,...jitter(xx,y,119+j,.67),j%3?waterR-1:small,j%3?'water':'solute');
+    }
+    if(detached>.12){
+      const alpha=smooth(detached,.12,.44);
+      for(const [i,[u,y]] of [[.48,94],[.76,260],[.64,361],[.26,294],[.35,157],[.78,189],[.14,210]].entries()){
+        const xx=move(mem+23,wall-10,u);
+        const solute=env>0&&i%2===0;
+        bead(c,...jitter(xx,y,165+i,.56),solute?small-1:waterR,solute?'solute':'water',alpha);
+      }
+    }
+    // Travel continuously from one reservoir to the other. Each trajectory
+    // aligns at both pores, then the molecule rejoins thermal motion.
+    function travel(left,right,dt,inward,lane,n){
+      const v=clamp(.5+dt*(inward?-1:1)/1.76);
+      if(v===0||v===1){
+        bead(c,...(v?right:left),waterR-(v?0:loss*1.05),'water');return;
+      }
+      const [a,b]=left,[x,y]=right;
+      // Equal speed across both pores keeps successive markers distinct.
+      // Outside this interval, ease into the individual diffusion sites.
+      const width=mem-vac+70,speed=width/.56;
+      const run=(q,dist)=>dist*smooth(q,0,1)+Math.min(.22*speed,2.15*dist)*q*(1-q)*(1-q);
+      const X=v<.22 ? vac-35-run(1-v/.22,vac-35-a)
+            : v>.78 ? mem+35+run((v-.78)/.22,x-mem-35)
+            : vac-35+(v-.22)*speed;
+      const into=smooth(X,a,vac-35),out=smooth(X,mem+35,x);
+      const jitterY=6*sn((X-vac)*.045+n)*smooth(X,vac+30,vac+62)*(1-smooth(X,mem-62,mem-30));
+      const Y=move(move(b,rows[lane],into),y,out)+jitterY;
+      const amp=smooth(v,0,.21)*(1-smooth(v,.79,1));
+      const dydx=Math.abs(X-vac)<35||Math.abs(X-mem)<35 ? 0 :
+        (X<vac?(rows[lane]-b)/(vac-35-a):X>mem?(y-rows[lane])/(x-mem-35):0);
+      const dir=inward?-1:1;
+      if(amp<1)bead(c,X,Y,waterR-(1-v)*loss*1.05,'water');
+      if(amp>0)trailBead(c,X,Y,dir,dir*dydx,waterR+1.05,amp);
+    }
+    for(let j=0;j<16;j++){
+      const left=vacPos(toVac[j],21+j),right=outPos(toBath[j],24+j);
+      const active=recovery||(env<0?j>=8:env>0&&j<8);
+      if(!active){
+        bead(c,...(j<8?left:right),waterR-(j<8?loss:0),'water');continue;
+      }
+      const inward=env<0;
+      const q=recovery?j:inward?j-8:7-j;
+      const i=Math.floor(q/(recovery?4:2)),lane=(i+(inward?0:1))%2;
+      const delay=(recovery?[-.343,-.172,.172,.343]:[-.182,.182])[q%(recovery?4:2)];
+      travel(left,right,t-(2*i+1.18)-delay,inward,lane,j);
+    }
+    const arrivals=[[.85,225],[.63,327]],sources=[[.69,313],[.22,201]];
+    for(const lane of [0,1]){
+      travel(vacPos(arrivals[lane],116+lane),outPos(sources[lane],135+lane),age,
+             (lane===0)===enteringTop,lane,50+lane);
+    }
+  }
+  if(labels){
+    write(c,'液胞',vac*.48,74,sz+2,'center','#08618c');
+    write(c,'細胞質',cyto,74,sz,'center','#456014');
+    write(c,'細胞壁',571,74,sz,'center','#3c651b');
+    write(c,'外液',696,74,sz+1,'center','#005b9c');
+    write(c,'液胞膜',vac,381,sz,'center','#075e82');
+    write(c,'細胞膜',mem,381,sz,'center','#11634d');
+    if(pressure>.08&&arrows){
+      c.save();c.globalAlpha=smooth(pressure,.08,.25);
+      write(c,'膨圧',wall-62-pressure*35,228,sz,'center','#6b309a');
+      c.restore();
+    }
+    if(detached>.59){
+      c.save();c.globalAlpha=smooth(detached,.59,.89);
+      write(c,'外液',(mem+22+wall)/2,228,sz,'center','#005b9c');
+      c.restore();
+    }
+  }
+  c.restore();
+}
+
+
 const byId=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)],TAU=Math.PI*2;
 const scene=byId('scene'),ctx=scene.getContext('2d'),water=byId('water');
 const clamp=x=>Math.max(0,Math.min(1,x)), smooth=(x,a,b)=>{let f=clamp((x-a)/(b-a));return f*f*(3-2*f)};
@@ -1610,6 +1982,11 @@ function fluid(c,t) {
     if(dual&&Math.abs(yy-H/2)>120&&Math.abs(yy-H/2)<177)cover*=.2;
     if(!dual&&type!=='blur'&&Math.abs(yy-H/2)<72&&xx>73&&xx<727)cover*=.38;
     if(env<0&&type==='water'&&!dual&&sample===0)cover*=.68;
+    if(!dual&&sample===1){
+      if(type==='water'&&Math.abs(yy-H/2)<147)cover*=.42;
+      if(labels&&Math.abs(yy-H/2-76)<22&&xx>590)cover*=.08;
+      if(labels&&env<0&&Math.abs(yy-H/2+187)<29&&Math.abs(xx-400)<107)cover*=.07;
+    }
     if(type==='blur')bead(c,xx,yy,12+29*r,type,.53*cover);
     else if(type==='water')bead(c,xx,yy,5.6+4.7*r,type,(.58+.35*r)*cover);
     else bead(c,xx,yy,8.5+2*r,type,.96*cover);
@@ -1651,6 +2028,12 @@ function flow(c,x,y,xx,yy,w,t=clock,alpha=1,track=true){
   c.restore();
 }
 function stateOf(mode){
+  if(mode===1){
+    const q=clamp((p-.078)/.728);
+    const progress=.56*q+.44*smooth(q,0,1);
+    const size=recovery?-1+2*progress:-env*progress;
+    return {size,lysis:0,flux:-env*(1-smooth(p,.60,.845))};
+  }
   const red=mode===0,swell=red&&env<0;
   const size=swell ? .46*clamp((p-.024)/.602)+.54*smooth(p,.026,.63)
                     : recovery?-1+2*smooth(p,0,.88):-env*smooth(p,0,.83);
@@ -1685,14 +2068,8 @@ function singleCell(c,mode,t){
     }
   }else{
     at=drawPlant(c,s,t);
-    if(particles)innerPlant(c,t,s,at.vacuolePoints,at.plastids);
-    if(labels&&!dual){
-      caption(c,'細胞壁',at.wall,27,99);
-      caption(c,'細胞膜',at.membrane,773,100,'right');
-      caption(c,'核',at.nucleus,66,347);
-      caption(c,'葉緑体',at.chloroplast,774,349,'right');
-      write(c,'液胞',400,230,tiny?27:20,'center','#0b6684',false);
-    }
+    plantOverlays(c,t,s,at,flux);
+    return;
   }
   if((arrows||particles)&&lysis<.26)exchange(c,at,flux,t,mode,mode===0&&env<0 ? 1-smooth(p,.60,.644):1);
 }
@@ -1704,8 +2081,8 @@ function result(mode){
   }
   if(recovery)return p<.75?'吸水する':'原形質復帰';
   if(env===0)return '膨圧はほぼゼロ';
-  if(env<0)return p<.7?'膨圧が高まる':'膨圧で張る';
-  return p<.18?'水が出る':'原形質分離';
+  if(env<0)return p<.25?'液胞に吸水':p<.81?'膨圧が高まる':'膨圧で張る';
+  return p<.31?'液胞から水が出る':'原形質分離';
 }
 function compareCells(c,t){
   const k=Math.min(.708,(H-152)/390);
@@ -2040,7 +2417,12 @@ function resize(){
   const w=water.clientWidth,h=water.clientHeight;
   if(!w||!h)return;
   dpr=Math.min(devicePixelRatio||1,2.5);tiny=w<590;H=h*800/w;
-  scene.width=Math.round(w*dpr);scene.height=Math.round(h*dpr);redraw=true;
+  const px=Math.round(w*dpr),py=Math.round(h*dpr);
+  if(scene.width===px&&scene.height===py)return;
+  scene.width=px;scene.height=py;
+  // Resizing clears the bitmap. Repaint in this resize callback before
+  // the next composite, including when paused on a teaching frame.
+  render();
 }
 function render(){
   const c=ctx;
@@ -2050,7 +2432,8 @@ function render(){
   if(dual)compareCells(c,clock);
   else{
     c.translate(0,(H-460)/2);
-    if(zoomed)section(c,sample,clock);
+    if(zoomed&&sample===1)plantZoom(c,clock);
+    else if(zoomed)section(c,sample,clock);
     else if(sample<2)singleCell(c,sample,clock);
     else everyday(c,clock);
   }
@@ -2080,13 +2463,14 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastHeading='',pressed=false;
 function chartText(){
   if(recovery){
-    if(p<.48)return ['水を吸って元に戻る','外液を純水に替えました。液胞が再び大きくなり、細胞膜が細胞壁に近づきます。'];
-    return ['原形質復帰','細胞膜が再び細胞壁に接しました。さらに水が入り、膨圧が高まって細胞が張ります。'];
+    if(p<.45)return ['液胞に水が戻る','外液を純水に替えると、細胞膜と液胞膜を通って液胞に水が入り、細胞膜が細胞壁に近づきます。'];
+    if(p<.81)return ['原形質復帰','細胞膜が再び細胞壁に接しました。さらに水が入ると、細胞壁を押す力が大きくなります。'];
+    return ['原形質復帰','液胞が大きくなり、膨圧が回復しました。水は両方向に動き、出入りする量がつり合っています。'];
   }
   if(dual){
     if(env===0)return ['水の出入りがつり合う','どちらも水の出入りは同じ量です。赤血球はくぼみを保ち、植物細胞にはほとんど膨圧がかかりません。'];
-    if(env<0)return ['細胞壁があると？','純水中で赤血球はふくらみ、やがて溶血します。植物細胞は細胞壁が内側からの圧力を受け止め、形を保ちます。'];
-    return ['どちらも水を失う','赤血球は全体が縮みます。植物細胞では細胞壁が残り、内側の細胞膜が壁から離れます。'];
+    if(env<0)return ['細胞壁があると？','赤血球は水を吸って溶血します。植物細胞は液胞に水が入り、膨圧が高まります。細胞壁が支えるので形を保ちます。'];
+    return ['どちらも水を失う','赤血球は全体が縮みます。植物細胞は液胞から水が出て、細胞膜が細胞壁から離れます。'];
   }
   if(sample===0){
     if(env===0)return ['水の出入りがつり合う','水は細胞膜を通って両方向に動きます。入る量と出る量が等しいので、赤血球の体積は変わりません。'];
@@ -2099,13 +2483,15 @@ function chartText(){
     return ['赤血球の収縮','水が出ても、膜を通りにくい溶質の数は変わりません。粒子の間隔が狭まり、水の出入りが再びつり合います。'];
   }
   if(sample===1){
-    if(env===0)return ['膨圧はほぼゼロ','水の出入りがつり合っています。細胞膜は細胞壁に接していますが、内側から壁を押す力はごく小さい状態です。'];
+    if(env===0)return ['膨圧はほぼゼロ','液胞に入る水と出る水の量がつり合っています。細胞膜は細胞壁に接し、内側から壁を押す力はごく小さい状態です。'];
     if(env<0){
-      if(p<.78)return ['吸水で膨圧が高まる','純水に入れると水が細胞内に入り、液胞が大きくなります。内側から細胞壁を押す圧力を膨圧といいます。'];
-      return ['細胞壁に支えられる','細胞壁が押し返し、膨圧が浸透圧の差とつり合います。水の出入りが等しくなり、細胞は張りを保ちます。'];
+      if(p<.31)return ['液胞に水が入る','外液の水が細胞膜を通り、次に液胞膜を通ります。液胞に入る水は出る水より多く、液胞が大きくなります。'];
+      if(p<.81)return ['膨圧が高まる','液胞に水がたまると、細胞が内側から細胞壁を押す力が強くなります。この圧力を膨圧といいます。'];
+      return ['膨圧で細胞が張る','細胞壁が押し返し、膨圧が浸透圧の差とつり合います。水は両方向に動き続け、液胞の大きさは一定になります。'];
     }
-    if(p<.2)return ['水が外へ出る','外液の方が濃いため、細胞から出る水が入る水より多くなり、液胞が小さくなります。'];
-    return ['原形質分離','水が出て液胞の溶質が濃くなり、細胞膜が細胞壁から離れます。壁と膜の間には外液が入ります。'];
+    if(p<.28)return ['液胞から水が出る','液胞の水が液胞膜と細胞膜を通り、外液へ出ます。入る水より出る水が多く、液胞が小さくなります。'];
+    if(p<.83)return ['原形質分離','液胞が小さくなると、原形質が縮み、細胞膜が細胞壁から離れます。開いた隙間には外液が入ります。'];
+    return ['原形質分離','細胞壁は元の形を保ち、細胞膜は細胞壁から離れています。液胞では溶質粒子の数が変わらず、濃度が高くなります。'];
   }
   if(sample===2){
     if(p<.035)return ['体が小さくなるのはなぜ？','塩が体表の粘液に溶けると、水はどちらへ動くでしょうか。'];
@@ -2121,7 +2507,7 @@ function chartText(){
   return ['張りを失い、しんなりする','水を失った果肉の細胞は膨圧が下がり、キュウリはしんなりします。切り口からしみ出た水分が周りにたまります。'];
 }
 function pressedState(el,on){const v=String(!!on);if(el.getAttribute('aria-pressed')!==v)el.setAttribute('aria-pressed',v)}
-const phases=all('#lysisScenes button');
+const phases=all('#lysisScenes button'),plantSteps=all('#plantScenes button');
 function syncTime(){
   const number=Math.round(p*1000);
   timeline.value=number;
@@ -2132,7 +2518,11 @@ function syncTime(){
     byId('what').textContent=what;byId('why').textContent=why;
     scene.setAttribute('aria-label',(dual?'赤血球と植物細胞':sampleNames[sample])+'。'+what+(what.endsWith('？')?'':'。')+why);
   }
-  byId('reverse').hidden=!(sample===1&&!dual&&env===1&&p>=.82);
+  byId('reverse').hidden=!(sample===1&&!dual&&env===1&&p>=.845);
+  if(!byId('plantScenes').hidden){
+    const step=p<.045?0:p<.80?1:2;
+    plantSteps.forEach((el,i)=>pressedState(el,i===step));
+  }
   if(!byId('lysisScenes').hidden){
     const step=p<.015?0:p<.57?-1:p<.66?1:2;
     phases.forEach((el,i)=>pressedState(el,step===i));
@@ -2146,7 +2536,13 @@ function syncTime(){
 }
 function updateUI(){
   const life=sample>1;
+  byId('conditions').parentElement.classList.toggle('can-recover',sample===1&&!dual&&env===1);
   byId('lysisScenes').hidden=life||env>=0||(!dual&&sample!==0);
+  byId('plantScenes').hidden=sample!==1||dual||env===0;
+  if(!byId('plantScenes').hidden){
+    const txt=recovery?['分離時','吸水中','原形質復帰']:env<0?['開始時','水の流入','膨圧上昇']:['開始時','水の流出','原形質分離'];
+    plantSteps.forEach((el,i)=>el.textContent=txt[i]);
+  }
   byId('legend').hidden=life||!particles;
   byId('zoom').hidden=life||dual;
   byId('zoom').lastElementChild.textContent=zoomed?'細胞全体':'膜を拡大';
@@ -2164,6 +2560,9 @@ function updateUI(){
   byId('magnify').lastElementChild.textContent=micro?'全体に戻る':'細胞で見る';
   byId('note').textContent=sample===2?'ナメクジは脱水で命を落とすことがあります。実物には塩をかけないでください。':
     sample===3?'塩漬けの初期を示しています。矢印は、全体として水が多く移動する向きです。':
+    zoomed&&sample===1?(arrows&&env<0?'紫の通り道はアクアポリンです。青い矢印は水の移動、紫の矢印は膨圧を示します。':'紫の通り道はアクアポリンです。水分子が液胞膜と細胞膜を通る様子を追ってみましょう。'):
+    env<0&&(sample===1||dual)&&arrows?'青い矢印は水の移動、紫の矢印は細胞壁を内側から押す膨圧を示します。':
+    sample===1&&env>0&&!dual?'細胞壁は水を通します。細胞膜と細胞壁の位置を比べてみましょう。':
     zoomed?'紫色は水を通すチャネル「アクアポリン」です。水分子が通る様子を拡大しています。':
     env<0&&(sample===0||dual)&&particles?'再生バーを動かすと、青い水分子が入ってから膜が破れるまでをゆっくりたどれます。':
     particles?'水分子の動きを青い軌跡で示しています。オレンジ色の粒子は、細胞膜を通りにくい溶質です。':
@@ -2184,7 +2583,8 @@ function flipPlay(){
 function seek(v){
   playing=false;p=v;clock=p*duration();updatePlay();syncTime();redraw=true;
 }
-function duration(){return sample>1?9.6:env<0&&(sample===0||dual)?10:8}
+function duration(){return sample>1?9.6:env!==0&&(sample===1||dual||env<0)?10:8}
+plantSteps.forEach((btn,i)=>btn.onclick=()=>seek([0,.34,1][i]));
 phases.forEach((btn,i)=>btn.onclick=()=>seek([0,.65,.916][i]));
 sampleTabs.forEach((button,i)=>button.onclick=()=>{
   if(sample===i&&!dual&&!zoomed)return;
