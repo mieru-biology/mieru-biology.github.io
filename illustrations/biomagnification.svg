@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="小魚から海鳥の体内に移るDDT">
+<g stroke="#366681" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">
+<path fill="#d5f0ef" stroke="none" d="M4 58 Q19 51 32 55 T61 54 Q78 52 93 56 T116 56 Q125 93 68 94 Q8 101 4 58Z"/>
+<path d="M6 55 q11 -4 21 0t20 0m40 0q8 -4 14 0t12 0" fill="none" stroke="#48a4b1"/>
+<path d="M49 32Q34 20 42 7L67 30" fill="#b2d2dd"/>
+<path d="M22 38Q26 21 42 25L66 32L109 27L92 36L111 41L79 40C55 52 40 47 22 38Z" fill="#fefbf0"/>
+<path d="M53 30Q58 12 100 4C82 15 82 27 67 32Z" fill="#d3ebea"/>
+<path d="M22 34Q29 20 47 27L38 33L30 31Z" fill="#30546b"/>
+<circle cx="31" cy="30" r="1.5" fill="white" stroke="none"/>
+<path d="M24 34L4 45L26 38Z" fill="#ffca62" stroke="#ab7430"/>
+<path d="M80 70Q65 55 25 71Q11 61 10 63L15 74L10 84L26 79Q58 96 80 70Z" fill="#fffce7"/>
+<path d="M25 72C43 59 69 59 80 70Q58 64 25 76Z" fill="#68bace"/>
+<path d="M62 66Q57 73 63 80" fill="none"/>
+<circle cx="69" cy="70" r="2" fill="#30546b"/>
+<g stroke="#fff" stroke-width=".9" fill="#f15b4b">
+<circle cx="37" cy="38" r="3"/><circle cx="44" cy="41" r="3"/><circle cx="46" cy="34.5" r="3"/><circle cx="51" cy="40" r="3"/><circle cx="54" cy="34" r="3"/><circle cx="58" cy="39" r="3"/><circle cx="64" cy="37" r="3"/>
+<circle cx="42" cy="77" r="3"/><circle cx="52" cy="75" r="3"/></g>
+<g stroke="#488e88" stroke-width="1.4" fill="#d4e89b"><circle cx="97" cy="72" r="7"/><path d="M97 62v4m0 12v4m-10-10h4m12 0h4m-17-7 3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/></g>
+<circle fill="#f15b4b" cx="97" cy="72" r="2.8" stroke="#fff" stroke-width=".9"/></g></svg>

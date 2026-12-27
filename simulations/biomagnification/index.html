@@ -1,0 +1,1519 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f9fb">
+<title>見える生物濃縮｜食物連鎖とDDTの濃度｜見える生物学</title>
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/biomagnification/">
+<meta name="description" content="プランクトン、イワシ、ダツ類、コアジサシの食物連鎖で、DDTが体内に蓄積する様子を観察し、餌やプランクトンに対する濃度の倍率を比べよう。">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見える生物濃縮｜食物連鎖とDDTの濃度｜見える生物学">
+<meta property="og:description" content="プランクトン、イワシ、ダツ類、コアジサシの食物連鎖で、DDTが体内に蓄積する様子を観察し、餌やプランクトンに対する濃度の倍率を比べよう。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/biomagnification/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-biomagnification.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="プランクトンを食べるイワシ、ダツ類、コアジサシの体内に蓄積するDDT">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える生物濃縮","url":"https://mieru-biology.github.io/simulations/biomagnification/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-biomagnification.jpg","description":"プランクトン、イワシ、ダツ類、コアジサシの食物連鎖で、DDTが体内に蓄積する様子を観察し、餌やプランクトンに対する濃度の倍率を比べよう。"}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>
+:root{color-scheme:light;--ink:#102e46;--muted:#526c7f;--teal:#007c76;--edge:#dce7eb;--tint:#eaf9f6;--num:"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f9fb;font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans CJK JP",Meiryo,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"palt";letter-spacing:.025em}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;display:inline-flex;padding:0;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:650;line-height:1.4;transition:background .18s,color .18s,border-color .18s}
+button:hover{color:var(--teal)}button:active{transform:translateY(1px)}button:disabled{opacity:.44;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #038bcd;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+a{color:var(--teal);text-underline-offset:.22em}
+svg{width:1.28em;height:1.28em;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.frame{max-width:1216px;width:92%;margin:auto}
+header{border-bottom:1px solid var(--edge);background:white}
+header .frame,.brand,.tools,.heading,.views,.legend,.s-heading,.species,.caption,.control,.ctrl-left,.ctrl-right,.speed,.timer,.foot,.learn,.label,.info,.table-head,.selectbox,.formula,.chart-name,.comparetop{display:flex;align-items:center}
+header .frame,.heading,.s-heading,.caption,.foot,.comparetop{justify-content:space-between}
+header .frame{height:64px}
+.brand{gap:10px;text-decoration:none;font-size:1.12rem;color:var(--ink);font-weight:750;letter-spacing:.05em}
+.brand img{width:37px;height:37px;object-fit:contain}
+.tools{gap:21px;color:#435c6f;font-size:.94rem}
+.tools button{height:42px}.tools i{width:1px;background:var(--edge);height:18px}
+.heading{gap:16px;margin:clamp(20px,3.3vh,37px) 0 21px}
+h1{font-size:clamp(1.8rem,2.7vw,2.3rem);font-weight:760;letter-spacing:.04em;line-height:1.38}
+.views{background:#e7eef2;border-radius:12px;padding:4px;gap:4px}
+.views button{color:var(--muted);font-size:.98rem;border-radius:9px;padding:10px 21px}
+.views button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #1039571e,0 0 0 1px #10395704}
+.views button:hover{color:var(--teal)}
+.sheet{background:white;border-radius:20px;box-shadow:0 6px 24px #203e5a08,0 2px 4px #173c5205;border:1px solid #d9e5eb;overflow:hidden}
+.observation{display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,31%,387px)}
+.sea{position:relative;background:linear-gradient(#24c4cc,#005786 80%,#002f4e);overflow:hidden;isolation:isolate}
+#water{background-size:100% 100%;background-repeat:no-repeat;position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.sea::after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(0deg,#011d35e8 1%,#02223fa6 40%,#001f3800);pointer-events:none;z-index:-1}
+.legend{position:absolute;top:21px;left:23px;gap:9px;padding:5px 13px 5px 11px;color:#10324b;background:#fffffff0;border-radius:30px;font:700 .94rem/1.5 var(--num);box-shadow:0 1px 8px #172d4d13}
+.legend i{width:13px;height:13px;background:radial-gradient(circle at 38% 30%,#ffaaa1 3%,#ff5249 38%,#ed2b34 81%);border-radius:100%;box-shadow:0 0 0 1.5px white,0 0 0 2px #ffbeb0}
+.caption{position:absolute;bottom:0;left:0;width:100%;padding:20px clamp(18px,2.1vw,32px) 24px;color:white;gap:12px;align-items:flex-end;text-shadow:0 1px 4px #00233c64}
+.caption h2{font-size:1.65rem;letter-spacing:.04em;line-height:1.25}
+.label{gap:13px;margin-bottom:7px}
+#level{font-size:.84rem;background:#0c3d5385;border:1px solid #d8f5ff80;padding:2px 10px;border-radius:6px;font-weight:550}
+#desc{font-size:1rem;line-height:1.55;font-weight:550;letter-spacing:.025em}
+.mult{flex:none;text-align:right}
+.mult>span{font-size:.91rem;font-weight:600;color:#ebfaff}
+.mult>div{font-weight:720;line-height:1.05;font-size:1.15rem;margin-top:3px;color:#ffeb98}
+.mult b{font:700 2.35rem/1 var(--num);letter-spacing:-.02em;margin:0 4px}
+.linktag{position:absolute;color:white;font-size:.94rem;text-shadow:0 1px 3px #02243ba1;line-height:1.5;white-space:nowrap;transform:translate(-50%,-105%);font-weight:650;letter-spacing:.035em;padding:3px 12px;background:#022e4896;border:1px solid #ffffff60;border-radius:8px;pointer-events:none}
+.side{padding:22px clamp(16px,1.8vw,26px) 24px;display:flex;flex-direction:column;gap:15px}
+.s-heading{padding:0 2px;gap:8px}
+.s-heading h2{font-size:1.18rem;letter-spacing:.05em}
+.s-heading button{gap:5px;font-size:.89rem;color:var(--muted);font-weight:540}
+.s-heading button:hover{color:var(--teal)}.s-heading button svg{width:17px;height:17px}
+#chain{display:grid;flex:1;grid-template-rows:repeat(4,1fr);row-gap:clamp(17px,2.7vh,27px)}
+.species{width:100%;min-height:clamp(74px,8.9vh,91px);border-radius:12px;border:1px solid #dee7eb;gap:10px;line-height:1.3;text-align:left;padding:7px 15px 7px 8px;position:relative;justify-content:flex-start;isolation:isolate}
+.species:hover{background:#f5fafb;border-color:#a5cfcf}
+.species[aria-pressed=true]{color:#006f69;background:#e9f9f6;border-color:#008e86;box-shadow:inset 0 0 0 .8px #008e86}
+.species canvas{display:block;width:28.5%;aspect-ratio:1.55;height:auto;flex-shrink:0}
+.species span{display:block;font-size:clamp(1rem,1.28vw,1.08rem);font-weight:680;letter-spacing:.015em}
+.species small{font:500 .94rem/1.45 var(--num);letter-spacing:.01em;display:block;color:var(--muted);margin-top:4px}
+.species strong{margin-left:auto;font-size:.87rem;display:flex;align-items:baseline;gap:3px;font-weight:670;justify-content:flex-end}
+.species b{font:700 clamp(1.24rem,1.65vw,1.5rem)/1.15 var(--num);letter-spacing:-.025em}
+.chain-arrow{width:18px;height:clamp(14px,2.15vh,20px);position:absolute;top:calc(100% + clamp(8.5px,1.35vh,13.5px) + 1px);transform:translate(-50%,-50%);left:16.3%;stroke:#85a2b2;stroke-width:2.3;pointer-events:none}
+.control{border-top:1px solid var(--edge);gap:19px;padding:19px 25px;min-height:86px}
+.ctrl-left,.ctrl-right{gap:13px}
+.action{height:46px;min-width:117px;border-radius:11px;background:var(--teal);color:white;font-weight:660;gap:9px;font-size:1.02rem}
+.action:hover{background:#006b65;color:white}
+.action svg{stroke:none;fill:currentColor;width:18px;height:18px}
+.square{border-radius:10px;height:42px;width:39px;color:#466276}
+.square svg{width:23px;height:23px}
+.square:hover,.step:hover{background:#eff7f7}
+.step{border-radius:10px;border:1px solid #d4e0e6;padding:0 14px;height:42px;gap:6px;font-size:.94rem}
+.step svg{width:18px;height:18px}
+.progress{display:flex;align-items:center;gap:16px;flex:auto;min-width:0}
+.timer{font:540 .92rem/1.25 var(--num);gap:6px;white-space:nowrap;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.timer span{color:#637988}
+.seek{position:relative;flex:auto;min-width:48px;height:32px;display:flex;align-items:center}
+#scrub{position:absolute;width:100%;margin:0;inset:0;height:100%;opacity:0;z-index:5}
+.seek:has(input:focus-visible){outline:2px solid #1684da;outline-offset:4px;border-radius:6px}
+.rail{border-radius:5px;width:100%;height:6px;background:#dde7ec;position:relative}
+.rail:after{content:"";height:100%;width:var(--done,0%);background:var(--teal);border-radius:5px;position:absolute;top:0;left:0}
+.rail>i{width:15px;height:15px;position:absolute;left:var(--done,0%);top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px white,0 0 0 3px #00434520;border-radius:50%;background:var(--teal);z-index:2}
+.rail>em{position:absolute;background:white;top:0;width:3px;height:6px;z-index:1}
+.speed{gap:2px;padding:4px;background:#eff4f6;border-radius:10px}
+.speed button{font:600 .9rem/1 var(--num);color:var(--muted);height:34px;min-width:50px;border-radius:7px;padding:0 8px}
+.speed button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #122f451a}
+.learn{gap:13px;margin:25px 4px 0;align-items:flex-start}
+.learn>svg{font-size:1.15rem;margin-top:3px;color:var(--teal)}
+.learn h2{font-size:1.07rem;letter-spacing:.035em}
+.learn p{margin-top:4px;line-height:1.8;color:#3f586c}
+.foot{border-top:1px solid var(--edge);gap:15px;margin:22px 0 0;padding:16px 0 26px;color:var(--muted);font-size:.875rem}
+.foot button{font-size:.9rem;gap:6px;color:#345b71}
+dialog{padding:27px 30px 30px;border:none;border-radius:20px;color:var(--ink);width:min(94vw,600px);max-height:88dvh;box-shadow:0 12px 60px #001d3c33}
+dialog::backdrop{background:#041f35a1}
+dialog h2{font-size:1.35rem;margin-bottom:15px;padding-right:32px}
+dialog p{color:#344e60;line-height:1.8;margin-top:9px}
+dialog h3{margin-top:17px;color:#116b65;font-size:1.04rem}
+dialog .square{position:absolute;right:13px;top:14px}
+dialog a{overflow-wrap:anywhere}dialog .source{font-size:.92rem}
+#compare{padding:25px 32px 28px}
+.comparetop{gap:16px;margin-bottom:23px}
+.comparetop h2{font-size:1.27rem}
+.comparetop p{font-size:.94rem;color:var(--muted);margin-top:3px}
+.labelrow,.barrow{display:grid;grid-template-columns:21% 1fr 15% 16%;align-items:center;text-align:right;gap:1%}
+.labelrow{font-size:.91rem;color:var(--muted);padding-bottom:9px;border-bottom:1px solid var(--edge);font-weight:590}
+.labelrow span:first-child,.labelrow span:nth-child(2){text-align:left}
+.barrow{text-align:right;min-height:72px;border-bottom:1px solid #e6eef2;font-variant-numeric:tabular-nums}
+.chart-name{gap:10px;font-size:1rem;font-weight:650;white-space:nowrap}
+.chart-name canvas{width:40%;max-width:94px;aspect-ratio:1.58}
+.barrow strong{font-size:.95rem;font-weight:590;white-space:nowrap}
+.barrow b{font:700 1.34rem/1.4 var(--num);letter-spacing:0}
+.barrow strong:last-child{color:var(--teal)}
+.barbg{position:relative;background:#ecf3f5;border-radius:3px;height:22px;display:flex;align-items:center;min-width:0;margin-right:80px}
+.barbg>div{border-radius:3px;height:100%;background:linear-gradient(90deg,#13aba0,#008580)}
+.barbg span{position:absolute;font:650 1.1rem/1 var(--num);top:50%;transform:translateY(-50%);letter-spacing:0;padding-left:8px}
+.formula{padding:19px 21px;color:var(--ink);gap:24px;justify-content:space-between;background:var(--tint);border-radius:13px;margin-top:22px;flex-wrap:wrap}
+.selectbox{gap:12px;font-size:1rem}
+.selectbox label{position:relative;display:flex;align-items:center}
+.selectbox select{appearance:none;-webkit-appearance:none;border:1px solid #c2ddda;background:#fff;border-radius:8px;padding:8px 33px 8px 13px;font-weight:640;height:43px;line-height:1.45}
+.selectbox svg{width:15px;height:15px;position:absolute;right:10px;pointer-events:none}
+.equation{display:flex;align-items:baseline;gap:9px;font:600 1.22rem/1.6 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.equation span{font-size:.88rem;font-weight:550}.equation strong{color:var(--teal);display:inline-flex;align-items:baseline;gap:4px;font-size:1rem;font-weight:650}.equation strong b{font-size:1.8rem;line-height:1}
+.onlyfull{display:none}.expanded .onlyfull{display:inline-flex}.expanded header,.expanded .learn,.expanded .foot{display:none}
+.expanded .frame{width:96%;max-width:min(1600px,174vh)}
+.expanded .heading{margin:12px 0}.expanded .heading h1{font-size:1.65rem}
+.expanded .observation{min-height:calc(100dvh - 184px)}
+.expanded .species canvas{max-height:86px}
+@media (min-width:1000px) and (max-height:770px){header .frame{height:56px}.heading{margin:16px 0}.side{padding:16px 18px;gap:11px}.control{min-height:77px;padding:15px 23px}.learn{margin-top:17px}.foot{margin-top:16px}}
+@media (max-width:1080px){
+.frame{width:94%}.control{gap:12px;padding:16px}.ctrl-right,.ctrl-left{gap:8px}.progress{gap:12px}.step{padding:0 11px}.action{min-width:104px}.speed button{min-width:43px}.caption{padding:15px 17px 20px}.caption h2{font-size:1.42rem}#desc{font-size:.93rem}.mult b{font-size:2rem}.mult>span{font-size:.83rem}.label{gap:9px}.side{padding:17px 14px;gap:12px}.species{gap:6px;padding-right:11px;min-height:74px}.observation{grid-template-columns:minmax(0,1fr) 311px}#chain{row-gap:18px}.chain-arrow{top:calc(100% + 10px);height:16px}.chart-name{gap:5px}.formula{gap:14px;padding:16px}.selectbox{gap:8px}.equation{gap:6px}
+}
+@media (max-width:900px){
+.observation{display:flex;flex-direction:column}.sea{aspect-ratio:1.9;width:100%}
+.side{padding:12px 15px 15px;gap:8px}.s-heading h2{font-size:1.05rem}
+#chain{grid-template-rows:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+.species{display:grid;grid-template-columns:40% 1fr;gap:0 4px;padding:6px;justify-content:normal}
+.species canvas{grid-row:1/3;width:100%}.species span{font-size:.95rem}.species small{margin:1px 0;font-size:.85rem}.species strong{margin:3px 0 0;justify-content:flex-start}.species b{font-size:1.14rem}
+.chain-arrow{top:50%;left:calc(100% + 10.5px);transform:translate(-50%,-50%) rotate(-90deg);height:15px}
+.control{flex-wrap:wrap;gap:8px 13px;padding:13px 16px;min-height:0;justify-content:space-between}
+.speed button{min-width:39px}.ctrl-right{gap:10px}#compare{padding:22px}
+.chart-name canvas{display:none}.labelrow,.barrow{grid-template-columns:19% 1fr 17% 19%}.labelrow{font-size:.86rem}.formula{justify-content:center}.barbg{margin-right:51px}
+.expanded .observation{min-height:0}.expanded .frame{max-width:none}
+}
+@media (max-width:740px){
+header .frame{height:53px}.brand{font-size:1rem;gap:7px}.brand img{width:33px;height:33px}
+.tools{gap:13px;font-size:.88rem}.heading,.expanded .heading{margin:17px 0 13px;flex-wrap:wrap;gap:13px}
+h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padding:9px 14px;font-size:.91rem}
+.sheet{border-radius:15px}.legend{font-size:.81rem;top:12px;left:12px;gap:6px;padding:4px 10px}.legend i{width:11px;height:11px}
+.sea{aspect-ratio:1.58}.caption{padding:12px 15px 14px;gap:8px}.caption h2{font-size:1.18rem}.label{gap:8px;margin-bottom:5px}#level{font-size:.76rem;padding:1px 7px}#desc{font-size:.87rem;line-height:1.45}.mult b{font-size:1.8rem}.mult>span{font-size:.8rem}.mult>div{font-size:1rem}
+.linktag{font-size:.8rem;padding:2px 8px;border-radius:6px}
+.side{padding:12px 12px 13px}#chain{gap:14px}.chain-arrow{left:calc(100% + 8px);height:12px}
+.species{display:flex;flex-direction:column;justify-content:space-between;gap:1px;text-align:center;border-radius:9px;padding:3px 1px 7px}
+.species canvas{height:46px;width:100%}.species strong{font-size:.75rem;gap:2px}.species span{font-size:.87rem}.species small{font-size:.82rem;margin-top:2px}.species b{font-size:1.07rem}
+.progress{order:-1;width:100%;flex-basis:100%;gap:13px}.control{gap:5px;padding:4px 13px 13px}.timer{font-size:.84rem}.ctrl-left,.ctrl-right{gap:7px}.step{height:39px;font-size:.87rem;padding:0 9px}.action{height:41px;font-size:.95rem;min-width:99px}
+.learn{gap:8px;margin:20px 2px 0}.learn h2{font-size:1.02rem}.learn p{font-size:.96rem;line-height:1.72}.learn>svg{width:21px;height:21px;margin-top:3px}
+.foot{flex-wrap:wrap;font-size:.83rem;margin-top:16px;padding-top:13px;gap:10px}
+#compare{padding:16px 13px}.comparetop h2{font-size:1.1rem}.comparetop{margin-bottom:16px}.comparetop p{font-size:.89rem}
+.labelrow,.barrow{grid-template-columns:23% 1fr 18% 20%;gap:1%}.labelrow{font-size:.8rem}.chart-name{font-size:.88rem}
+.barrow{min-height:75px}.barrow strong{font-size:.73rem}.barrow b{font-size:1.1rem}.barbg{margin-right:41px;height:16px}.barbg span{font-size:.94rem;padding-left:4px}.formula{gap:11px;padding:14px 7px;margin-top:16px}.selectbox{gap:6px;font-size:.9rem}.selectbox select{padding:7px 26px 7px 8px}.equation{font-size:1.06rem}.equation strong b{font-size:1.47rem}
+}
+@media (max-width:570px){
+.frame{width:94%}.heading{display:block;position:relative}.views{margin-top:12px;width:100%}.views button{flex:1;padding:8px 4px}.views .onlyfull{flex:0 0 39px}
+.tools{gap:11px}.tools button{gap:5px}.tools svg{width:18px;height:18px}
+.sea{aspect-ratio:1.27}.sea:after{height:38%}.caption{padding:10px 12px 15px}
+#desc{max-width:19em;min-height:2.8em;text-wrap:pretty}.mult b{font-size:1.6rem}
+.side{padding:10px 10px 12px}.s-heading h2{font-size:1rem}.s-heading button{font-size:.83rem}
+.species canvas{height:39px}.species span{font-size:clamp(.72rem,3.15vw,.87rem);letter-spacing:0}.species small{font-size:.78rem}.species strong{font-size:.76rem}.species b{font-size:1.02rem}
+.control{padding:3px 11px 12px}.ctrl-left,.ctrl-right{gap:4px}.speed{padding:3px;gap:0}.speed button{height:32px;font-size:.83rem;min-width:32px;padding:0 6px}.square{width:34px;height:39px}
+.step{padding:0 8px;gap:4px}.step svg{display:none}.action{min-width:90px;gap:5px;font-size:.92rem}.action svg{width:16px}
+.labelrow,.barrow{grid-template-columns:23.5% 1fr 18.5% 21.5%}.labelrow{font-size:.76rem;line-height:1.45;letter-spacing:0}.labelrow span{padding:0 1px}.barrow{min-height:85px}
+.chart-name{flex-direction:column;font-size:.79rem;gap:0;letter-spacing:0}.chart-name canvas{display:block;width:70px;height:39px}.barrow b{font-size:1rem}.barrow strong{font-size:.69rem;letter-spacing:0}
+.barbg{height:11px;margin:22px 2px 0 3px}.barbg span{top:-17px;left:0!important;margin:0;padding:0;font-size:.93rem}
+.selectbox{gap:5px;font-size:.83rem}.selectbox label{min-width:0}.selectbox select{width:100%;font-size:.84rem;padding-left:5px;padding-right:18px;height:39px}.selectbox svg{right:5px;width:13px}.equation{gap:4px;font-size:.94rem}.equation span{font-size:.78rem}.equation strong b{font-size:1.35rem}dialog{padding:22px 18px}
+}
+@media (max-width:380px){
+.tools span{display:none}.tools button{width:33px}.tools svg{width:21px;height:21px}.tools{gap:8px}
+.side{padding:9px 6px 10px}#chain{gap:10px}.chain-arrow{left:calc(100% + 6px);height:10px}
+.control{padding-left:8px;padding-right:8px}.speed button{min-width:27px;padding:0 4px}.step{padding:0 5px}.action{min-width:77px;font-size:.85rem}.ctrl-right,.ctrl-left{gap:2px}
+#desc{font-size:.81rem}.caption{padding:10px}.mult b{font-size:1.4rem}.species span{font-size:.69rem}.caption h2{font-size:1.1rem}
+#compare{padding:14px 8px}.labelrow{font-size:.7rem}.chart-name{font-size:.7rem}.barrow b{font-size:.9rem}.selectbox{font-size:.77rem}.selectbox select{font-size:.77rem}
+}
+@media (max-height:540px) and (orientation:landscape){
+.expanded .observation{display:grid;grid-template-columns:1fr 28%;min-height:0}.expanded .sea{height:calc(100dvh - 70px);aspect-ratio:auto}.expanded .heading{position:absolute;top:6px;right:1%;z-index:3;margin:0}.expanded h1,.expanded .views button:not(.onlyfull),.expanded .side .s-heading,.expanded .species canvas,.expanded .chain-arrow{display:none}.expanded .views{margin:0;padding:0}.expanded .views .onlyfull{padding:6px}.expanded .side{padding:44px 6px 4px}.expanded #chain{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:4px}.expanded .species{display:flex;flex-direction:row;gap:0;justify-content:space-between;padding:2px 7px;min-height:40px;text-align:left}.expanded .species span,.expanded .species small{font-size:.76rem}.expanded .species b{font-size:1rem}.expanded .control{padding:6px;min-height:64px;flex-wrap:nowrap;gap:10px}.expanded .progress{order:0;flex-basis:0}.expanded .timer{display:none}.expanded .views{background:white}.expanded .caption{padding:11px}.expanded #desc{font-size:.84rem}.expanded .label{margin-bottom:2px}.expanded .caption h2{font-size:1.12rem}.expanded .mult b{font-size:1.45rem}
+}
+
+.pool{position:absolute;inset:0;isolation:isolate;z-index:-2}
+.sea .pool #water{z-index:-1}
+@media(max-width:740px){
+ .sea{aspect-ratio:auto;background:#032b46}.sea::after{display:none}
+ .pool{position:relative;width:100%;min-height:211px;aspect-ratio:1.60}
+ .pool:after{position:absolute;content:"";inset:79% 0 -1px;background:linear-gradient(#032b4600,#032b46)}
+ .caption{position:relative;padding:0 15px 16px;margin-top:-2px}
+ .label{white-space:nowrap}.caption>div:first-child{flex:auto;min-width:0}
+ .mult{flex:none}.mult>span{white-space:nowrap}
+ .linktag{font-size:.8125rem}
+ #desc{min-height:0}
+}
+@media(max-width:570px){
+ .caption{min-height:85px;padding:29px 12px 13px;align-items:center}
+ .caption .label{position:absolute;left:12px;top:-1px}
+ .pool{aspect-ratio:1.52}
+ .mult{align-self:center;line-height:1.35}.mult>div{margin-top:1px}
+ #desc{max-width:unset;text-wrap:pretty;line-break:strict}
+ .selectbox{white-space:nowrap}
+ .labelrow,.barrow{grid-template-columns:22.5% 1fr 19% 26%}
+ .labelrow span{font-size:.78rem}
+ .labelrow span:nth-child(3){max-width:4.1em;justify-self:end}
+ .labelrow span:last-child{width:100%;text-align:right;letter-spacing:-.02em}
+ .s-heading button{min-height:26px}
+}
+@media(max-width:380px){
+ .legend{top:8px;left:8px;padding:3px 8px;font-size:.74rem}
+ .caption{padding:28px 10px 13px}.caption .label{left:10px}.caption .label h2{font-size:1.04rem}
+ .linktag{font-size:.75rem;padding:2px 6px}
+ .action{min-width:72px;font-size:.81rem;gap:4px}
+ .square{width:30px}.step{font-size:.81rem}.speed button{padding:0 3px;min-width:25px}
+ .speed{padding:2px}.species span{letter-spacing:-.035em}
+ .side{padding-left:5px;padding-right:5px}#chain{gap:9px}.chain-arrow{height:8px;left:calc(100% + 5.5px)}
+ .labelrow span{font-size:.7rem}.labelrow,.barrow{grid-template-columns:22% 1fr 20% 26%}
+ .selectbox{gap:3px;letter-spacing:0}.selectbox select{padding-right:15px;padding-left:4px}.selectbox svg{right:2px}
+ .equation span{font-size:.71rem}.equation{font-size:.91rem}.equation strong b{font-size:1.25rem}
+}
+@media(max-width:355px){
+ .species span{font-size:.65rem;letter-spacing:-.05em}.species b{font-size:.97rem}.species small{font-size:.72rem}
+ .control{gap:3px;padding-left:6px;padding-right:6px}
+ .labelrow span:last-child{font-size:.66rem}
+}
+@media (max-height:540px) and (orientation:landscape){
+ .expanded .pool{position:absolute;inset:0;aspect-ratio:auto;min-height:0}
+ .expanded .pool:after{display:none}
+ .expanded .sea:after{display:block}
+ .expanded .caption{position:absolute;min-height:0}
+ .expanded .caption .label{position:static}
+}
+@media(max-width:570px){#desc span{display:inline-block}}
+</style>
+</head>
+<body>
+<header><div class="frame">
+<a class="brand" href="../../#library" aria-label="見える生物学の教材一覧に戻る"><img src="../../favicon-96x96.png" alt="">見える生物学</a>
+<div class="tools">
+<button id="how" aria-label="使い方"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.2 2.6c-1 .6-1.4 1-1.4 2.3M12 17h.01"/></svg><span>使い方</span></button><i></i>
+<button id="full" aria-label="全画面表示"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg><span>全画面</span></button>
+</div></div></header>
+<main class="frame">
+<div class="heading">
+<h1>見える生物濃縮</h1>
+<nav class="views" aria-label="表示の切り替え">
+<button id="observeBtn" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12S5.2 5 12 5s10 7 10 7-3.2 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>捕食を観察</button>
+<button id="compareBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7.5 16v-4m5.5 4V5m5.5 11V9" stroke-width="2.2"/></svg>濃度を比較</button>
+<button id="leave" class="onlyfull" aria-label="全画面を終了"><svg viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5"/></svg></button>
+</nav></div>
+<section class="sheet" id="observe" aria-label="DDTの移動と食物連鎖">
+<div class="observation">
+<div class="sea">
+<div class="pool"><canvas id="water" role="img" aria-describedby="desc"></canvas>
+<div class="legend"><i></i>DDT</div>
+<div class="linktag" id="prey"></div><div class="linktag" id="belly"></div></div>
+<div class="caption" aria-live="polite">
+<div><div class="label"><h2 id="animal">プランクトン</h2><span id="level">生産者・一次消費者</span></div>
+<p id="desc"></p></div>
+<div class="mult"><span id="ratioLabel">餌との濃度比</span><div id="preRatio"></div></div>
+</div></div>
+<div class="side">
+<div class="s-heading"><h2>食物連鎖</h2><button id="calc" aria-label="プランクトン比の計算方法">プランクトン比<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6h.01" stroke-width="2.2"/></svg></button></div>
+<div id="chain" role="group" aria-label="観察する生物を選択"></div>
+</div></div>
+<div class="control">
+<div class="ctrl-left">
+<button class="action" id="play"><svg viewBox="0 0 24 24"><path id="glyph" d="M5 3Q5 1 7 2L22 11Q23.5 12 22 13L7 22Q5 23 5 21Z"/></svg><span>再生</span></button>
+<button class="square" id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24"><path d="M4.5 9a8.5 8.5 0 1 1 0 6M4.5 3.5V9h5.6"/></svg></button>
+</div>
+<div class="progress">
+<div class="seek"><div class="rail"><i></i></div><input type="range" min="0" max="54" step=".01" value="0" id="scrub" aria-label="再生位置"></div>
+<div class="timer"><time id="now">0:00</time><span>/</span><span id="end">0:54</span></div>
+</div>
+<div class="ctrl-right">
+<button id="step" class="step"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z" fill="currentColor" stroke-width="1.3"/><path d="M19 5v14" stroke-width="2.7"/></svg>1回進む</button>
+<div class="speed" role="group" aria-label="再生速度"><button data-speed="0.5" aria-pressed="false">0.5×</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2" aria-pressed="false">2×</button></div>
+</div></div>
+</section>
+<section class="sheet" id="compare" aria-label="濃度と倍率の比較" hidden>
+<div class="comparetop"><div><h2>同じ質量あたりのDDT濃度</h2><p>1 ppm は、生物の体重 1 kg あたりに DDT が 1 mg 含まれる濃度です。</p></div></div>
+<div id="plot" role="table" aria-label="体内のDDT濃度と倍率">
+<div class="labelrow" role="row"><span role="columnheader">生物</span><span role="columnheader">DDT濃度<wbr>（ppm）</span><span role="columnheader">餌との<wbr>濃度比</span><span role="columnheader">プランクトン<wbr>比</span></div>
+</div>
+<div class="formula">
+<div class="selectbox">
+<label><select id="subject" aria-label="調べる生物"></select><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></label>は
+<label><select id="base" aria-label="基準にする生物"></select><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></label>の何倍？
+</div>
+<output id="eq" class="equation" aria-live="polite"></output>
+</div>
+</section>
+<section class="learn">
+<svg viewBox="0 0 24 24"><path d="M9 17c-.4-2.7-4-4.3-4-8A7 7 0 1 1 19 9c0 3.7-3.6 5.3-4 8ZM9.5 20h5m-4 2.4h3M10 9.5l2 2 2-2M12 11.5v5.3"/></svg>
+<div><h2 id="ask">食物連鎖の上位ほど、なぜDDT濃度が高くなる？</h2><p id="answer">餌の有機物の一部は呼吸で消費されます。脂肪に溶けやすいDDTは分解・排出されにくいため、多くの餌を食べるうちに体内に蓄積し、体重あたりの量が増えます。</p></div></section>
+<div class="foot"><p id="note">赤い粒はDDTの移動を示す模式表現です。濃度と倍率には資料の値を使っています。</p><button id="info"><svg viewBox="0 0 24 24"><path d="M12 6c-3.5-2-7-2-10-1v14c3-1 6.5-1 10 1 3.5-2 7-2 10-1V5c-3-1-6.5-1-10 1v14"/></svg>資料・出典</button></div>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><button class="square" aria-label="閉じる" id="close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><h2 id="dialogTitle"></h2><div id="content"></div></dialog>
+<template id="usage">
+<h3>赤い粒を追ってみよう</h3>
+<p>「再生」を押すと、水中のDDTをプランクトンが取り込む場面から始まります。視野が広がったら、さっきまで見ていた生物の赤い粒を追ってみましょう。</p>
+<h3>観察する場面を選ぶ</h3>
+<p>食物連鎖の生物を選ぶと、その場面の冒頭で止まります。最初に戻すボタンで、プランクトンの場面に戻ります。</p>
+<p>「1回進む」は、次の取り込みや捕食が終わった所で自動的に止まります。再生位置や速度も変えられます。</p>
+<h3>何倍になったかを比べる</h3>
+<p>「濃度を比較」で、調べたい生物と基準にする生物を選ぶと、濃度の比を求める式が表示されます。</p>
+</template>
+<template id="methods">
+<h3>プランクトン比</h3><p>各生物のDDT濃度を、プランクトンの濃度（0.04 ppm）で割った値です。</p>
+<p>コアジサシでは 5.58 ÷ 0.04 ＝ <b>139.5倍</b> になります。</p>
+<h3>餌との濃度比</h3>
+<p>食べる側の濃度を、直前の餌の濃度で割った値です。コアジサシの餌はこの例ではダツ類なので、5.58 ÷ 2.07 ≒ <b>2.70倍</b> です。</p>
+<p>プランクトンは比較の出発点です。水中の濃度はこの図に含まれないので、水に対する倍率は表示していません。</p>
+</template>
+<template id="sources">
+<h3>生物濃縮とDDT</h3>
+<p>生物が取り込んだ物質を、周囲の環境や餌よりも高い濃度で体内に蓄積することを生物濃縮といいます。DDTは、かつて殺虫剤として広く使われた物質です。</p>
+<h3>図と数値の読み方</h3>
+<p>プランクトンには、植物プランクトン（生産者）と動物プランクトン（一次消費者の例）をまとめて示しました。食物連鎖は教材用に単純化した一例です。コアジサシが捕らえるのは小型のダツ類を想定しています。</p>
+<p>濃度は提示図の 0.04、0.23、2.07、5.58 ppm を使用しました。原研究では、DDTと分解生成物のDDE・DDDを合わせた濃度を、生物の湿重量に対して示しています。生物名は教材の表記に合わせています。</p>
+<p>粒の数や位置、生物の大きさ、時間、捕食回数は模式的に示しています。倍率は異なる生物の濃度を比べた値です。1回食べるごとにその倍率で増えるわけではありません。</p>
+<h3>参考資料</h3>
+<p class="source"><a href="https://www.env.go.jp/content/900494427.pdf#page=5" target="_blank" rel="noopener">環境省「コアジサシ繁殖地の保全・配慮指針」</a>　採餌行動</p>
+<p class="source"><a href="https://nyushi.matsuyama-u.ac.jp/mng_9328/wp-content/uploads/2025/06/nyusi20250620_28.pdf#page=16" target="_blank" rel="noopener">松山大学「生物」問6（ⅰ）</a>　同じ生物と濃度を扱った資料</p>
+<p class="source"><a href="https://tenbou.nies.go.jp/learning/note/theme2_3.html" target="_blank" rel="noopener">国立環境研究所「生態系の動態」</a>　生物濃縮のしくみ</p>
+<p class="source"><a href="https://doi.org/10.1126/science.156.3776.821" target="_blank" rel="noopener">Woodwell, Wurster &amp; Isaacson (1967). DDT residues in an East Coast estuary. <i>Science</i>, 156, 821–824.</a></p>
+</template>
+<script>
+'use strict';
+// Lateral views. Local length 500, snout at the origin. The jaws, pectoral
+// fins and caudal fan have independent pivots. No transform escapes drawFish.
+function drawFish(ctx, type, phase = 0, gape = 0) {
+  const needle = type === 2, beat = Math.sin(phase), fan = Math.cos(phase+.4);
+  const g = Math.max(0, Math.min(1,gape));
+  const atlas = drawFish.art || (drawFish.art = {paths: new Map(), body: []});
+  const path = d => {
+    if (typeof d !== 'string') return d;
+    let p = atlas.paths.get(d);
+    if (!p) { p = new Path2D(d); atlas.paths.set(d,p); }
+    return p;
+  };
+  let c = ctx;
+  function paint(d, col, edge, w=1) {
+    const p = path(d);
+    if (col) { c.fillStyle = col; c.fill(p); }
+    if (edge) { c.lineWidth = w; c.strokeStyle = edge; c.stroke(p); }
+  }
+  function line(d, col, w) {paint(d,null,col,w)}
+  function grad(x1,y1,x2,y2,stops) {
+    const f=c.createLinearGradient(x1,y1,x2,y2);
+    for (const [k,v] of stops) f.addColorStop(k,v);
+    return f;
+  }
+  function ball(x,y,rx,ry,col,rot=0) {
+    c.beginPath(); c.ellipse(x,y,rx,ry,rot,0,Math.PI*2);
+    c.fillStyle=col; c.fill();
+  }
+  function rays(shape, fill, from, to, n, sweep, stroke='#1c465bd6') {
+    paint(shape,fill,stroke,1.05);
+    c.save(); c.clip(path(shape));
+    const p = new Path2D();
+    for(let i=0;i<=n;i++) {
+      const t = i/n, v = (t+t*t)*.5;
+      const x=from[0]+v*(from[2]-from[0]), y=from[1]+v*(from[3]-from[1]);
+      const a=to[0]+t*(to[2]-to[0]), b=to[1]+t*(to[3]-to[1]);
+      p.moveTo(x,y); p.quadraticCurveTo((x+a)*.5+sweep,(y+b)*.5,a,b);
+    }
+    line(p,'#12364282',.8);
+    c.translate(.98,.38); line(p,'#effff9ad',.7);
+    c.restore();
+  }
+  // Tangential caudal propulsion appears mostly as foreshortening in side view.
+  // A travelling phase lag from shoulder to tail keeps the mouth registered.
+  function bend(x) {
+    let a=Math.max(0,(x-208)/292), b=Math.max(0,(x-345)/155);
+    let wave=phase-a*3.65, tail=phase-a*3.25+.45;
+    return [x-(needle?26:31)*b*b*(.10+.90*Math.sin(tail)**2),
+            (needle?10:18)*a*a*a*Math.sin(wave)+(needle?1.7:3)*a*a*Math.sin(wave+.77)];
+  }
+  function eye(x,y,r) {
+    c.save(); c.translate(x,y); c.scale(r/12,r/12);
+    ball(.8,.75,14.15,13.75,'#082435b5',.17);
+    ball(-.1,-.55,13.6,13.03,'#0e2028');
+    const iris = grad(-5,-13,4,12,[[0,'#090f18'],[.13,'#827957'],[.24,'#ecdeb3'],[.38,'#cabb84'],[.46,'#c3d7cc'],[.67,'#839195'],[.88,'#e6e8e0'],[1,'#4a656d']]);
+    ball(-.3,-.4,12.25,11.88,iris);
+    for(let j=0;j<78;j++) {
+      const theta=j*2.39996, ct=Math.cos(theta), st=Math.sin(theta);
+      ball(10.25*ct-.3,10.12*st-.4,.88+.66*ct*ct,.14,j%3?'#11202b85':'#fffed2b9',theta);
+    }
+    ball(-1,-.3,9.1,8.82,'#101c22');
+    let glass=c.createRadialGradient(-3,-5,.1,-1,-.4,10);
+    glass.addColorStop(0,'#2b5363');glass.addColorStop(.43,'#0c2638');glass.addColorStop(.63,'#060c13');glass.addColorStop(1,'#01080e');
+    ball(-1.54,-.28,8.47,8.34,glass);
+    ball(-2,-4.65,7.3,3.41,'#82a6c332',-.13);
+    ball(-4.93,-5.7,1.82,1.05,'#ffffffed',-.28);
+    ball(-1.31,-6.28,.88,.56,'#e5fcffcf');
+    line('M-8.3 10 Q-2 13.4 5.7 10.7','#f5f7e8d5',.86);
+    c.restore();
+  }
+  // A cylindrical flank sampled in angular coordinates: scale rows curve
+  // away from the viewer, narrow at the edges and taper into the peduncle.
+  // Generate this texture once, independently of animation time.
+  const profile=needle
+   ? [[143,-12.5,11.1],[171,-14.85,14.3],[207,-15.8,15.75],[254,-16.25,16.5],[308,-15.7,15.6],[356,-13.7,13.3],[386,-11.05,10.25],[416,-6.6,6.5],[444,-4.75,4.85],[452,-2,2]]
+   : [[69,-40.5,40.4],[98,-49.3,49.2],[138,-54.3,53.65],[179,-55,55.65],[217,-53.45,53.9],[252,-49.1,49.3],[290,-42.7,41.4],[329,-33.9,31.9],[368,-23.2,21.4],[402,-14.2,13.1],[427,-10.45,9.8],[440,-5.25,4.7]];
+  function sideAt(x) {
+    let i=0;
+    while(i<profile.length-2 && profile[i+1][0]<x)i++;
+    const a=profile[Math.max(0,i-1)],b=profile[i],k=profile[i+1],d=profile[Math.min(profile.length-1,i+2)];
+    const w=k[0]-b[0], t=Math.max(0,Math.min(1,(x-b[0])/w)),s=t*t*(3-2*t);
+    const point=n=>b[n]*(1-s)+k[n]*s+w*t*(1-t)*((1-t)*(k[n]-a[n])/(k[0]-a[0])-t*(d[n]-b[n])/(d[0]-b[0]));
+    return [point(1),point(2)];
+  }
+  function skin(body) {
+    const silver=grad(0,needle?-16:-55,0,needle?16:55,[[0,'#072036'],[.25,'#337b90'],[.45,'#a9c9d0'],[.71,'#f1f4f0'],[1,'#718592']]);
+    paint(body,silver,'#152f3bd9',needle?.95:1.2);
+    if(typeof document==='undefined')return;
+    const x0=profile[0][0],x1=profile[profile.length-1][0], radius=needle?18:57;
+    const tex=document.createElement('canvas'), scale=3;
+    tex.width=(x1-x0)*scale;tex.height=radius*scale*2;
+    const tc=tex.getContext('2d');
+    if(!tc || typeof tc.createImageData!=='function')return;
+    const im=tc.createImageData(tex.width,tex.height), out=im.data;
+    const palette=needle?
+      [[0,5,27,36],[.06,10,48,57],[.16,17,85,86],[.26,40,120,123],[.33,73,154,151],[.4,150,185,174],[.445,44,97,111],[.475,13,64,87],[.505,33,85,98],[.536,223,236,233],[.6,159,191,192],[.76,224,228,215],[.865,238,237,227],[.955,164,181,183],[1,78,104,119]]:
+      [[0,6,22,42],[.055,12,35,65],[.12,14,53,86],[.18,19,78,105],[.24,33,104,132],[.295,72,142,153],[.36,121,167,172],[.425,202,209,184],[.46,208,226,222],[.505,144,181,187],[.535,94,141,159],[.594,160,185,196],[.71,214,220,218],[.813,244,245,233],[.898,218,223,215],[.96,160,176,184],[1,69,98,118]];
+    const lut=new Float32Array(3075);
+    for(let n=0,j=1;n<=1024;n++) {
+      const u=n/1024;
+      while(palette[j][0]<u)j++;
+      const a=palette[j-1],b=palette[j],f=(u-a[0])/(b[0]-a[0]);
+      for(let k=0;k<3;k++)lut[3*n+k]=a[k+1]+(b[k+1]-a[k+1])*f;
+    }
+    const rnd=(a,b)=>{
+      let v=Math.imul(a+127,15731)^Math.imul(b+31,789221);
+      v=Math.imul(v^(v>>>16),0x45d9f3b);v=Math.imul(v^(v>>>16),0x45d9f3b);
+      return ((v^(v>>>16))>>>0)/4294967296;
+    };
+    for(let ix=0;ix<tex.width;ix++) {
+      let x=x0+(ix+.5)/scale, [top,base]=sideAt(x);
+      const w=base-top, micro=x/(needle?3.1:7.25), mid=(top+base)*.5;
+      let sun=.012*Math.cos(x*.055)+.006*Math.sin(x*.18)+.009*Math.sin(.087*x+.8);
+      for(let iy=0;iy<tex.height;iy++) {
+        let y=(iy+.5)/scale-radius, t=Math.max(0,Math.min(1,(y-top)/w)), e=t*(1-t)*4;
+        let angle=Math.asin(t*2-1), row=(needle?6.1:8.15)*angle+.2*Math.sin(x*.027+2*angle);
+        let j=Math.round(row),v=row-j;
+        let pos=micro+(j&1)*.5+.17*Math.sin(.78*j)+.28*angle*angle+.036*Math.sin(2.12*row+.5*micro);
+        let i=Math.floor(pos), u=pos-i, tint=rnd(i,j)-.5, reflect=rnd(i+97,j)-.5;
+        let grain=rnd(ix,iy)-.5, rib=u+.7*v*v+.06*tint;
+        rib-=Math.floor(rib);
+        let edge=Math.max(0,(rib-.83)/.17), rim=Math.max(0,1-rib*8);
+        let facet=(12+17*e)*reflect+9*(rib-.5)+tint*(13-17*v)+rim*(19+26*reflect)-edge*(22+14*tint);
+        let water=.4*Math.sin(.062*x+2.5*angle)+.28*Math.sin(.24*x+5*angle)+.21*Math.cos(.156*x-3*angle)+.11*Math.sin(x*.392+y*.76);
+        let p=t+e*(sun+.025*water+.016*tint+.015*grain);
+        const k=3*Math.min(1024,Math.max(0,Math.round(p*1024)));
+        let hot=(1-Math.min(1,Math.abs((p-.405)*8.3)))*Math.max(0,reflect+.24)*70;
+        let sheen=(t>.18&&t<.87?1:.55)*(facet+hot)+11*water+grain*(needle?16:21);
+        let patina=14*tint+5*Math.sin((x-y)*.059);
+        let o=4*(ix+iy*tex.width);
+        out[o]=lut[k]+sheen+patina;out[o+1]=lut[k+1]+sheen+patina*.38;out[o+2]=lut[k+2]+sheen-patina;
+        out[o+3]=255;
+      }
+    }
+    tc.putImageData(im,0,0);
+    c.save();c.clip(path(body));
+    c.drawImage(tex,x0,-radius,x1-x0,radius*2);
+    c.restore();
+  }
+  function flank() {
+    const body=new Path2D(), end=profile[profile.length-1][0];
+    for(let x=profile[0][0];x<=end;x++)body.lineTo(x,sideAt(x)[0]);
+    for(let x=end;x>=profile[0][0];x--)body.lineTo(x,sideAt(x)[1]);
+    body.closePath();skin(body);
+  }
+  function caudal() {
+    c.save();
+    c.translate(needle?440:420,0);
+    
+    c.scale(1,needle?.696:.94);
+    const tail = needle
+      ? 'M-11 -7 C18 -7 43 -25 59 -31 Q55 -22 42 -9 Q34 -1 40 7 L60 35 Q40 27 30 20 Q11 7 -11 7Z'
+      : 'M-13 -12 C14 -12 38 -37 79 -53 Q73 -40 58 -24 Q46 -10 41 0 C49 16 68 35 79 53 C42 38 15 11 -13 12Z';
+    const h=needle?37:54;
+    const tint=grad(0,-h,0,h,[[0,'#133a55'],[.25,'#367390df'],[.5,'#41677bc9'],[.7,'#5c898fb3'],[1,'#244b65ed']]);
+    paint(tail,tint,'#143d53',1.2);
+    c.save(); c.clip(path(tail));
+    for(const side of [-1,1]) {
+      const p = new Path2D();
+      for(let j=0;j<12;j++) {
+        const t = (j+.5)/12;
+        p.moveTo(-7,side*(.3+t*(needle?5:9)));
+        p.quadraticCurveTo(17,side*t*(needle?8:15),needle?68:87,side*(2+t*(needle?39:59)));
+      }
+      line(p,'#163d4cd6',1);
+      c.save(); c.translate(0,side*1.15); line(p,'#e8ffff84',.96); c.restore();
+    }
+    c.restore(); c.restore();
+  }
+  function sardine() {
+    const body='M1 -1 Q18 -19 49 -33 Q61 -39 76 -43 Q105 -9 100 15 Q94 39 73 42 L45 33 Q34 23 32 9 L46 8 Q28 8 12 4 Q1 2 1 -1Z';
+    rays('M159 -50 Q181 -64 194 -90 Q198 -85 201 -83 L204 -84 L209 -80 L214 -79 Q224 -71 236 -64 L247 -61 L255 -47 Q215 -48 159 -50Z',
+      grad(203,-94,207,-48,[[0,'#102d4c'],[.37,'#2f5a79da'],[1,'#7ca3afa6']]),
+      [163,-49,252,-50],[195,-100,270,-68],16,4);
+    rays('M294 35 C329 34 368 22 389 20 L378 15 L319 19Z',
+      '#6a9ba1c2',[300,29,374,14],[311,38,399,22],20,0);
+    rays('M206 53 Q229 59 251 68 Q234 69 221 66 L202 57Z',
+      '#719097c5',[205,55,224,51],[225,69,258,70],8,-1);
+    flank();
+    for(let i=0;i<10;i++) {
+      const x=108+26.3*i, y=-16-5*Math.sin(i*.47)+i*.46;
+      const r=4.72-i*.232;
+      ball(x,y,r*1.18,r*.93,'#112d49db',-.23+i*.037);
+      ball(x+.4,y-.65,r*.79,r*.65,'#0b223c');
+      for(let k=0;k<17;k++)ball(x+Math.sin(k*2.4)*r*1.08,y+Math.cos(k*2.4)*r*.87,.5+.32*Math.cos(i+k),.63,'#0c283e88');
+      if(i<6) ball(x+9,y-11,2.3,1.75,'#153954a0');
+    }
+    line('M90 -47 C170 -65 263 -47 342 -29','#8fd2e85c',.95);
+    line('M101 48 Q178 64 268 44','#fdffff91',1.32);
+    paint(body,'#63868b','#294353',1.05);
+    c.save();c.clip(path(body));
+    // The gill cover reflects like a small, curved silver mirror.
+    paint('M-1 -1 L28 -40 L86 -50 L129 -6 L86 58 L30 35 L19 14 L-1 5 Z',
+      grad(64,-37,50,41,[[0,'#153755'],[.24,'#387790'],[.43,'#93b8bd'],[.59,'#e3ebdc'],[.67,'#89a9b2'],[.87,'#d7e4e5'],[1,'#f3f4e6']]));
+    paint('M73 -34 C113 -7 103 26 73 36 Q99 11 73 -34Z','#355774ca');
+    paint('M67 -33 Q98 -19 94 3 Q85 14 60 10 Q75 -2 67 -33Z','#8fcbc583');
+    line('M80 -29 Q96 -13 94 0 Q92 21 73 31','#fafff5c9',1.7);
+    line('M68 -27 Q76 -14 66 0 Q60 12 41 14 M52 17 Q64 30 81 24','#37576fbc',1.1);
+    line('M72 -22 Q78 -4 61 8 M53 20 Q63 27 74 25','#fbffefbc',1.2);
+    line('M71 2 Q83 -6 91 -4 M74 8 Q85 10 92 5','#46778180',1.65);
+    eye(45,-10.6,13.25);
+    ball(23,-8,2.7,1.35,'#13314b',-.53);
+    line('M16 -7 Q19 -12 27 -12','#b2d6e1',1.25);
+    line('M2 -.2 Q17 6 46 8 Q39 11 31 11','#18344c',1.5);
+    line('M3 -2 Q16 1 21 1','#edf6e6',1.3);
+    c.restore();
+  }
+  function garfish() {
+    rays('M350 -12 Q366 -25 376 -34 Q380 -25 394 -20 Q407 -16 431 -11 L432 -5 L350 -7Z',
+      grad(358,-34,355,-8,[[0,'#0c3840'],[.45,'#2c6867de'],[1,'#78959180']]),
+      [348,-10,427,-5],[376,-37,442,-12],18,-1);
+    rays('M333 13 Q353 24 361 33 Q374 20 405 16 L428 12 L425 5 L356 8Z',
+      '#51818ebc',[333,11,426,5],[362,36,434,12],22,-1);
+    rays('M258 15 Q275 25 297 23 L283 16 L263 13Z',
+      '#b8beb39e',[258,15,269,13],[279,26,299,24],8,0);
+    flank();
+    line('M177 10 Q260 21 389 8','#3c6b73b5',.73);
+    line('M177 11 Q260 22 389 9','#faf8e9c2',.9);
+    const head='M3 -1.7 Q44 -2.15 95 -4 Q119 -5 133 -10 Q144 -15 176 -14.72 Q185 3 174 13.9 Q154 14.2 137 10.7 L125 4 Q90 .3 5 .12 Q2 .2 3 -1.7Z';
+    paint(head,grad(152,-15,151,14,[[0,'#0e3241'],[.15,'#126169'],[.32,'#348581'],[.45,'#64979d'],[.53,'#264d60'],[.58,'#88a9ad'],[.69,'#cfe0d9'],[.77,'#a8bfbd'],[.92,'#d6d9c9'],[1,'#98acb0']]),'#133a45',.9);
+    paint('M159 -12 Q180 -9 179 3 Q174 10 164 11 Q174 6 159 -12Z','#45727ca9');
+    line('M164 -11 Q184 0 166 10 M160 -7 Q164 7 147 7','#163e48c7',.9);
+    line('M164 -9 Q178 -3 171 4 M155 10 Q162 8 167 8 M127 -2 L139 -3','#e6f2dfc7',.8);
+    eye(148.2,-3.85,7.5);
+    ball(128,-5.5,2.36,.81,'#112f42',-.23);
+    line('M5 -1.4 Q68 -1.9 102 -4 L122 -6.1','#d8eece99',.73);
+    line('M6 .14 Q64 0 115 2.5 Q133 2.6 141 6','#102a41',.98);
+    const teeth=new Path2D();
+    for(let j=0;j<31;j++) {
+      const x=9+j*3.65, y=.15+.000183*x*x;
+      teeth.moveTo(x,y); teeth.lineTo(x+1.18,y+2.1-.38*(j%3)); teeth.lineTo(x+1.51,y);
+    }
+    paint(teeth,'#fcfbe9','#315766',.34);
+  }
+  function lowerJaw() {
+    c.save();
+    if(needle) {
+      c.translate(133,4); c.rotate(-.147*g); c.translate(-133,-4);
+      paint('M.6 .45 Q50 -.1 121 3.1 L147 6.3 L150 12.2 Q129 11 107 7.6 Q60 3.2 9 3.1 Q1 3 .6 .45Z',
+        grad(74,1,73,9,[[0,'#3b656d'],[.16,'#ced9cd'],[.42,'#e9ecdf'],[.75,'#abbfb9'],[1,'#608692']]),'#254055',.93);
+      line('M3 1.65 Q56 1.1 103 4.7 L130 6.1','#fff7d571',.81);
+      const teeth=new Path2D();
+      for(let j=0;j<30;j++) {
+        const x=10+j*3.8, y=.58+.000187*x*x;
+        teeth.moveTo(x,y); teeth.lineTo(x+1.42,y-1.9+(j%2)*.46); teeth.lineTo(x+1.58,y);
+      }
+      paint(teeth,'#f8ffe8','#355565',.36);
+    } else {
+      c.translate(44,8); c.rotate(-.43*g); c.translate(-44,-8);
+      paint('M1 -.3 Q15 5 44 8 L64 24 L58 39 Q36 32 18 19 Q2 8 1 -.3Z',
+        grad(27,3,20,24,[[0,'#53727d'],[.17,'#bed4d2'],[.33,'#f9f7e9'],[.78,'#afc6cf'],[1,'#809ead']]),'#203e53',1.25);
+      line('M5 4 Q18 10 42 12','#f8ffef',1.4);
+      line('M12 11 Q19 15 38 20','#738f9c',1.2);
+    }
+    c.restore();
+  }
+  function pectoral() {
+    c.save();
+    if(needle) {
+      c.translate(180,-3); c.rotate(-.095*fan);c.scale(.88,.66);
+      rays('M-2 -3 Q17 -7 48 -6 Q35 -2 16 5 L1 4Z','#336777bd',[0,-3,2,4],[48,-6,31,2],8,-3);
+    } else {
+      c.translate(102,5); c.rotate(-.125*fan);c.scale(.93+.06*beat,.88+.11*fan);
+      rays('M-2 -2 Q33 0 78 27 Q51 25 27 21 Q17 19 -2 6Z',
+        grad(0,0,42,27,[[0,'#2b4c60d9'],[.58,'#698795b3'],[1,'#3b6682ad']]),
+        [0,-2,0,6],[79,23,44,29],11,6);
+      line('M1 -2 Q33 1 76 26','#1b475e',1.4);
+      line('M1 0 Q28 2 61 20','#c1d4d2da',1.1);
+    }
+    c.restore();
+  }
+  c.save(); c.lineCap='round'; c.lineJoin='round';
+  if(g>.02) {
+    if(needle)paint('M101 3 Q120 0 141 6 L146 10 L121 8Z','#633d3a');
+    else paint('M19 5 Q40 3 47 10 L57 28 Q32 27 19 14Z',grad(19,6,42,17,[[0,'#936251'],[.8,'#381a20'],[1,'#0c141a']]));
+  }
+  lowerJaw();
+  // Retain the many scale paths as a high-resolution transparent plate.
+  // This keeps whole schools of prey inexpensive even on a mobile GPU.
+  const idx=needle?2:1;
+  let plate=atlas.body[idx];
+  if(!plate && typeof document!=='undefined') {
+    plate=document.createElement('canvas'); plate.width=506*3; plate.height=172*3;
+    c=plate.getContext('2d');
+    if(c) {
+      c.scale(3,3); c.translate(2,98); c.lineCap='round'; c.lineJoin='round';
+      caudal();if(needle) garfish(); else sardine();
+      atlas.body[idx]=plate;
+    } else plate=null;
+    c=ctx;
+  }
+  if(plate) {
+    // Shear small sections along the centreline. Sampling overlaps by a
+    // fraction of a scale to avoid seams on high-DPI mobile screens.
+    c.drawImage(plate,0,0,630,516,-2,-98,210,172);
+    let [X,Y]=bend(208);
+    for(let x=208;x<504;x+=16) {
+      const x2=Math.min(x+16,504), [U,V]=bend(x2), span=x2-x;
+      c.save();
+      c.transform((U-X)/span,(V-Y)/span,0,1,X,Y);
+      c.drawImage(plate,(x+1)*3,0,(span+1)*3,516,-1,-98,span+1,172);
+      c.restore(); X=U;Y=V;
+    }
+  } else {caudal(); if(needle) garfish(); else sardine();}
+  // The operculum pulses with ventilation and opens slightly during feeding.
+  c.save();
+  const air=.5+.5*Math.sin(phase*1.32-.84);
+  if(needle){c.translate(179,-.8);c.scale(.43,.415);}else c.translate(100,-2);
+  c.scale(.86+.12*air+.11*g,.95+.045*air);
+  paint('M-13 -22 Q8 -2 -2 14 Q-9 27 -24 34 Q4 15 -13 -22Z','#18363e');
+  line('M-11 -19 Q10 9 -19 30','#813f34aa',.55+1.3*air+.9*g);
+  line('M-15 -20 Q7 9 -21 29','#e5f6eee8',1.2);
+  c.restore();
+  // Changing caustic reflection on the upper flank.
+  const cx=(needle?243:201)+54*Math.sin(phase*.84+.51),cy=needle?-8.5:-23;
+  c.save(); c.translate(cx,cy);
+  c.scale(needle?54:67,needle?5.15:14.75);
+  const glint=c.createRadialGradient(0,0,0,0,0,1);
+  glint.addColorStop(0,'#c3ffe937');glint.addColorStop(1,'#a6f7ee00');
+  ball(0,0,1,1,glint);
+  c.restore();
+  pectoral();
+  c.restore();
+}
+
+// Little tern, in lateral view. Coordinates are relative to the tip of the upper bill.
+function drawTern(ctx, phase = 0, gape = 0, fold = 0) {
+  const c=ctx, cache=drawTern.outlines || (drawTern.outlines=new Map());
+  c.save();
+  c.lineCap='round'; c.lineJoin='round';
+  function paint(path,fill,stroke,w=1) {
+    if(typeof path==='string'){
+      if(!cache.has(path)) cache.set(path,new Path2D(path));
+      path=cache.get(path);
+    }
+    if(fill){c.fillStyle=fill;c.fill(path);}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path);}
+  }
+  function grad(x,y,X,Y,...colors){
+    const g=c.createLinearGradient(x,y,X,Y);
+    colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));
+    return g;
+  }
+  function ellipse(x,y,rx,ry,col){
+    c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);c.fill();
+  }
+  const rim='#435865', ink='#0a1522';
+  const clip01=x=>Math.max(0,Math.min(1,x)), lerp=(a,b,f)=>a+(b-a)*f;
+  const tuck=clip01(fold), stroke=(1-Math.cos(phase))*.5;
+  const reach=(1-tuck)*Math.sin(phase), air=(1-tuck)*Math.cos(phase-.32);
+  // Projection of the extended, edge-on, lowered and swept-back wing poses.
+  // Each row gives the leading and trailing edges at one station along the span.
+  function wing(near){
+    const up=near ?
+      [[184,-26,279,-9],[197,-88,299,-54],[203,-151,319,-99],
+       [253,-186,353,-142],[337,-218,390,-190],[420,-253,420,-253]] :
+      [[171,-38,276,-31],[140,-83,254,-87],[111,-137,213,-137],
+       [126,-168,195,-170],[166,-214,196,-207],[218,-246,218,-246]];
+    const down=near ?
+      [[184,-26,276,-20],[201,30,287,21],[224,83,321,49],
+       [303,109,368,75],[398,117,433,104],[483,134,483,134]] :
+      [[171,-38,275,-31],[139,6,245,0],[128,55,213,34],
+       [157,83,209,59],[208,103,236,92],[271,123,271,123]];
+    const edge=near?[[184,276],[212,293],[234,314],[305,360],[389,424],[467,467]]
+                   :[[171,275],[156,244],[149,229],[186,225],[226,251],[268,268]];
+    const swept=near?
+      [[184,-26,279,-6],[217,-43,314,-7],[267,-51,349,-8],
+       [326,-45,390,-10],[417,-29,443,-14],[490,-21,490,-21]] :
+      [[171,-38,275,-21],[211,-51,294,-21],[250,-60,319,-19],
+       [313,-56,362,-21],[384,-45,413,-24],[465,-33,465,-33]];
+    // The wrist retracts on the upstroke. Primaries lag the wrist and flex with pitch.
+    const h=1-(near?1.52:1.36)*stroke*(1-tuck*.78);
+    const underside=near?h>=0:h<0;
+    const projection=h>=0?h:-h/(near?.52:.36);
+    const nodes=up.map((pt,i)=>{
+      const flex=[0,11,23,16,6,0][i]*Math.max(0,-reach);
+      const slope=-reach*(near?.18:.14);
+      const tuckLocal=tuck+tuck*(1-tuck)*[0,.32,.47,.19,-.02,-.15][i];
+      const row=[];
+      for(let j=0;j<4;j+=2){
+        const x=edge[i][j/2]+flex, y=(near?-26:-38)+(x-(near?184:171))*slope;
+        const pose=h>=0?pt:down[i];
+        row.push(lerp(lerp(x,pose[j],projection),swept[i][j],tuckLocal),
+                 lerp(lerp(y,pose[j+1],projection),swept[i][j+1],tuckLocal));
+      }
+      return row;
+    });
+    // Interpolate between shoulder, wrist and wingtip. q is distance across the chord.
+    function P(u,q){
+      const j=Math.min(4,Math.floor(u)), f=u-j, f2=f*f, f3=f*f2;
+      const s=nodes[Math.max(0,j-1)],v=nodes[j],w=nodes[j+1],z=nodes[Math.min(5,j+2)];
+      const A=(-f3+2*f2-f)*.5, B=(3*f3-5*f2+2)*.5, C=(-3*f3+4*f2+f)*.5, D=(f3-f2)*.5;
+      const x=A*s[0]+B*v[0]+C*w[0]+D*z[0], y=A*s[1]+B*v[1]+C*w[1]+D*z[1];
+      return [x+q*(A*s[2]+B*v[2]+C*w[2]+D*z[2]-x),y+q*(A*s[3]+B*v[3]+C*w[3]+D*z[3]-y)];
+    }
+    const root=P(0,.4), tip=P(5,0), wrist=P(2,0);
+    const fan=[5,4.65,4.29,3.96,3.59,3.26,2.95,2.66,2.39,2.14,1.91,1.69,1.47,1.25,1.04,.83,.62,.41,.2,0];
+    const tips=fan.map((u,i)=>P(u,i===0?0:1-(i%3===1?.017:i%3===0?.011:0)));
+    const border=new Path2D();
+    border.moveTo(...P(0,0));
+    for(let k=1;k<=60;k++)border.lineTo(...P(k/12,0));
+    // Slightly stepped tips where the vanes overlap. Leave the shoulder seamless.
+    for(let i=0;i<fan.length-1;i++){
+      const u=fan[i], v=fan[i+1];
+      border.quadraticCurveTo(...P(u*.44+v*.56,1.036),...P(u*.12+v*.88,.972));
+      border.lineTo(...tips[i+1]);
+    }
+    border.quadraticCurveTo(...P(0,.44),...P(0,0));
+    const mantle=underside ? grad(...root,...tip,'#7d95a7','#c8d9e4','#e6eff3','#c3d0da','#536779'):
+        grad(...root,...tip,'#6a8399','#9ab4c7','#aec3d3','#768fa3','#26394c');
+    paint(border,mantle,'#405769d6',1.42);
+    c.save(); c.clip(border);
+    for(let i=0;i<fan.length-1;i++){
+      const end=fan[i], next=fan[i+1];
+      const u=i<=9?1.99-.028*i:Math.max(0,end-.3), q=i<=9?.045+.05*i:.49;
+      const base=P(u,q), edge=tips[i], heel=tips[i+1], p=new Path2D();
+      p.moveTo(...base);
+      p.quadraticCurveTo(...P((u+end)*.5, i===0?.02:i<10?.13+.065*i:.79),...edge);
+      p.quadraticCurveTo(...P((end+next)/2,1.06),...heel);
+      p.quadraticCurveTo(...P((u+next)*.5,i<10?.45+.052*i:.93),...P(Math.max(0,u-.25),q+.18));
+      p.closePath();
+      const pigment=underside?
+        ['#20313e','#3d5060','#8198a9','#c7d5df'][i]||'#f5f9fb':
+        ['#111e2c','#23384e','#415c73','#637d94'][i]||'#d7e1e9';
+      const bodyTone=underside?'#99afbf':'#748b9f';
+      paint(p,grad(...base,...edge,'#4f6a8044',i<3?'#4f6172':bodyTone,pigment),
+        underside?'#526c8255':'#30485e77',.8);
+      const shaft=new Path2D();
+      shaft.moveTo(...P(u,q+.07));
+      shaft.quadraticCurveTo(...P((u+next)*.5,i<10?.28+.058*i:.83),...P(.77*end+.23*next,.98));
+      shaft.quadraticCurveTo(...P((u+next)*.5,i<10?.30+.058*i:.856),...P(u,q+.09));
+      paint(shaft,i<3?'#c2d0da95':'#ffffffac');
+      // A lighter trailing web contrasts with the dark outermost primaries.
+      const web=new Path2D();
+      web.moveTo(...P(u,q+.18));
+      web.quadraticCurveTo(...P((u+next)*.5,i<10?.39+.052*i:.87),...P(.27*end+.73*next,.982));
+      web.lineTo(...heel);
+      web.quadraticCurveTo(...P((u+next)*.5,i<10?.45+.052*i:.93),...P(u,q+.18));
+      paint(web,i<3?'#e4edf28c':'#eff6f87c');
+    }
+    // Rows of coverts soften the bases of the remiges.
+    for(let row=0;row<3;row++){
+      const edge=new Path2D(), n=[13,15,16][row], span=[3.56,3.07,2.73][row];
+      edge.moveTo(...P(0,0));
+      for(let k=1;k<=36;k++) edge.lineTo(...P(k*span/36,0));
+      for(let k=n-1;k>=0;k--){
+        const u=k*span/n, q=[.67,.45,.24][row]*(1-Math.pow(k/n,3))+.014*Math.sin(11*k+row);
+        edge.quadraticCurveTo(...P(u+.07,q+.096),...P(u,q));
+      }
+      edge.closePath();
+      paint(edge,grad(...P(.1,.32),...P(2.65,.38),
+            underside?'#8199ab':'#617d92',underside?'#c7d9e5':'#95aec3',underside?'#f4f8fa':'#c0d1de'),
+            row?'#5772863a':'#526d8172',.8);
+      // Fine curved edges and pale shafts follow the contour of each covert.
+      const seams=new Path2D(), glints=new Path2D();
+      for(let k=1;k<n;k++){
+        const u=k*span/n, q=[.67,.45,.24][row]*(1-Math.pow(k/n,3))+.014*Math.sin(11*k+row);
+        seams.moveTo(...P(u-.075,Math.max(.02,q-.16)));
+        seams.quadraticCurveTo(...P(u+.022,q-.034),...P(u,q));
+        glints.moveTo(...P(u+.055,Math.max(.02,q-.11)));
+        glints.quadraticCurveTo(...P(u+.104,q+.014),...P(u+.118,q+.025));
+      }
+      paint(seams,null,'#4a687e38',.74);
+      paint(glints,null,'#ffffff7c',.97);
+    }
+    const light=new Path2D();
+    light.moveTo(...P(.1,.04));
+    light.quadraticCurveTo(...P(1.55,-.12),...P(2.1,.03));
+    light.quadraticCurveTo(...P(2.37,.02),...P(3.55,.045));
+    light.quadraticCurveTo(...P(2.64,.04),...P(2.06,.13));
+    light.quadraticCurveTo(...P(1.6,.15),...P(.1,.04));
+    paint(light,underside?'#ffffff98':'#f4f9ff68');
+    const alula=new Path2D();
+    alula.moveTo(...P(1.81,.07));
+    alula.quadraticCurveTo(...P(2.19,.03),...P(2.82,.17));
+    alula.quadraticCurveTo(...P(2.29,.29),...P(1.81,.07));
+    paint(alula,underside?'#a3b5c4bb':'#738b9c9c','#788fa565',.7);
+    const gleam=new Path2D();
+    gleam.moveTo(...P(1.81,.084));
+    gleam.quadraticCurveTo(...P(2.14,.06),...P(2.77,.156));
+    paint(gleam,null,'#eff7ffbc',1);
+    // Scapular shadow, then a translucent wash across the lit underwing.
+    paint(border,grad(...root,...wrist,'#314c6265','#314c6200'));
+    if(underside)paint(border,grad(...P(1,.04),...P(1,1),'#f2fdff29','#ffffff00','#89a6bb28'));
+    c.restore();
+  }
+  wing(false);
+  // Paired rectrices. Spread to steer, then close along the axis of the dive.
+  c.save(); c.translate(310,-12); c.rotate(air*.026+.045*tuck);
+  c.scale(1,1-.61*tuck-.035*reach); c.translate(-310,12);
+  const tail=[[474,-59],[451,-37],[428,-27],[412,-20],[403,-15],
+              [400,-11],[406,-8],[419,-6],[434,-2],[462,6],[500,18]];
+  for(let i=0;i<tail.length;i++){
+    const [x,y]=tail[i], sy=-22+i*2.1, m=(x+315)/2, t=(y+sy)*.5;
+    const w=i===0||i===10?13:9;
+    const f=new Path2D();
+    f.moveTo(308,sy-7); f.quadraticCurveTo(m,t-w,x,y);
+    f.quadraticCurveTo(m+22,t+w,311,sy+7); f.closePath();
+    paint(f,grad(m,t-w,m-2,t+w,i<5?'#b5c8d9':'#dbe7ee','#ffffff','#9fb5c8'),
+      i===0||i===10?'#526a7c':'#6c879b92',1.02);
+    const shaft=new Path2D();shaft.moveTo(315,sy);
+    shaft.quadraticCurveTo(m+9,t-1,x-5,y+.4);
+    paint(shaft,null,'#abc0d193',.86);
+  }
+  c.restore();
+  // Legs and webbing are drawn from behind the white undertail coverts.
+  c.save(); c.translate(296,8); c.rotate(-.154*tuck+.017*air); c.translate(-296,-8);
+  paint('M295 3 L337 12 L357 9 Q351 14 364 16 Q352 16 358 21 L336 17 L296 13Z',
+       '#ce6626','#803e24',1.08);
+  paint('M287 12 Q307 14 338 18 Q344 19 359 15 Q356 21 370 22 Q358 22 366 28 L343 24 Q329 20 289 22Z',
+       grad(327,12,325,25,'#ffbb3f','#f89a24','#c95b18'),'#874122',1.1);
+  paint('M339 21 Q346 20 359 15 M340 21 L370 22 M341 23 L366 28 M328 18 L327 21 M324 17 L323 20 M320 17 L319 20',null,'#a94b19c0',1);
+  paint('M369 22 Q373 22 373 24 L369 23 M365 28 L368 30 L364 28 M358 15 L361 14 L359 16','#443224','#493425',.78);
+  c.restore();
+  // Chest, nape, and tapered body share a continuous contour.
+  const body='M86 -23 C94 -46 108 -60 138 -61 C162 -62 172 -44 194 -43 C230 -44 254 -47 286 -39 C325 -29 351 -17 383 -12 C359 -7 345 -1 330 10 C301 29 273 44 229 46 C181 47 170 32 144 16 C123 4 105 8 94 -6 Q87 -12 86 -23Z';
+  paint(body,grad(200,-45,205,47,'#8da5b8','#cedfe8','#ecf4f8','#fdfefe','#f9fbfb','#aac1d3'),rim,1.68);
+  c.save(); c.clip(cache.get(body));
+  paint('M86 -22 Q94 -58 130 -63 C164 -65 167 -43 182 -35 Q172 -24 175 -10 C193 13 215 17 251 24 Q182 41 149 21 C121 9 95 5 88 -8Z',
+       grad(116,-45,169,26,'#fff','#fff','#e7f0f5','#dce9f000'));
+  paint('M94 -4 Q139 13 163 -5 C156 5 159 13 173 23 Q143 15 113 2Z','#94aebe47');
+  paint('M100 -13 Q123 -16 144 -8 Q122 -8 103 -4Z','#dae6ee6a');
+  paint('M251 0 C284 -24 329 -21 369 -12 Q334 -11 307 13 Q289 27 245 31Z',
+        grad(318,-20,309,21,'#8da6bc','#c0d2e0','#f2f6f800'));
+  paint('M285 -2 Q304 3 332 -3 Q316 7 296 8 M285 10 Q300 11 324 4 Q306 17 290 17 M268 22 Q287 21 307 14 Q289 28 277 26','#edf5f9a0','#718fa841',.95);
+  paint('M142 3 Q156 7 165 -7 M148 5 Q158 6 163 1 M258 30 Q279 30 289 24 M282 20 Q300 18 313 11 M255 36 Q267 36 281 29 M235 40 Q247 42 263 36',null,'#718fa85c',.9);
+  paint('M155 22 Q188 49 252 40 Q190 57 155 22Z','#ffffff8a');
+  // A soft wing shadow travels across the flank during the downstroke.
+  const shade=c.createRadialGradient(234,-19+stroke*13,1,238,-32,73);
+  shade.addColorStop(0,'#41586d65'); shade.addColorStop(1,'#48637800');
+  paint(body,shade);
+  c.restore();
+  wing(true);
+  // Yellow, black-tipped bill with a movable lower mandible.
+  c.save(); c.translate(101,-14); c.rotate(-Math.max(0,Math.min(1,gape))*.207); c.translate(-101,14);
+  paint('M2 0 Q52 -10 104 -21 L98 -4 Q89 -3 77 -4 Q41 -1 2 0Z',
+        grad(54,-14,56,-1,'#cc6d10','#efa415','#ffd554'),'#795620',1.14);
+  paint('M1 0 L18 -4 L23 -1 L16 -.1Z',ink,ink,.65);
+  c.restore();
+  paint('M0 0 Q31 -12 72 -23 C84 -27 89 -26 98 -24 L105 -19 Q96 -16 86 -16 Q44 -7 0 0Z',
+        grad(50,-18,53,-6,'#fff18b','#ffcb1d','#f19b12'),'#6e5125',1.26);
+  paint('M1 0 Q10 -4 20 -7 L18 -4 L24 -4.3 Q13 -1 1 0Z','#0d1c25',ink,.75);
+  paint('M25 -8 Q63 -22 90 -24',null,'#fff3a6',1.22);
+  paint('M67 -18 Q79 -24 87 -22 Q83 -20 67 -18Z','#966018');
+  paint('M6 -1 Q68 -12 102 -19',null,'#654823',1.06);
+  // White forehead separates the crown from the dark eye stripe.
+  paint('M103 -49 Q115 -61 138 -61 C161 -62 171 -45 190 -43 L184 -41 L189 -40 L176 -39 L180 -38 Q166 -36 153 -30 L157 -34 Q144 -27 131 -23 C122 -20 113 -21 107 -21 L94 -18 L88 -26 L111 -32 Q126 -35 131 -42 Q119 -50 103 -49Z',
+       grad(144,-62,148,-19,'#23364a','#0c1928','#060e17'),ink,.85);
+  paint('M109 -52 Q136 -68 163 -53 Q137 -62 109 -52 M133 -50 Q155 -54 172 -45 Q151 -51 133 -50Z','#7094ab6a');
+  paint('M106 -45 Q115 -47 126 -42 Q110 -43 96 -35Z','#fff');
+  paint('M139 -43 Q154 -44 170 -40 M142 -47 Q158 -47 171 -44 M123 -54 Q137 -58 146 -55',null,'#a4bed031',.84);
+  paint('M110 -26 Q120 -39 134 -31 Q128 -20 118 -20 Q112 -21 110 -26Z','#050e15');
+  ellipse(121.7,-28.7,7.83,7.55,'#07121b');
+  ellipse(121.6,-28.7,6.83,6.42,'#7e909a');
+  ellipse(121.5,-28.65,6.1,6.1,grad(120,-35,123,-22,'#161513','#4b3b2b','#865f37'));
+  ellipse(121.2,-29,4.92,5.09,'#060f18');
+  ellipse(119.2,-31.4,1.8,1.32,'#ffffff');
+  ellipse(124.3,-26.48,.64,.59,'#dcf0f9');
+  c.restore();
+}
+
+const TAU=Math.PI*2, sin=Math.sin, cos=Math.cos;
+const bound=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const smooth=(a,b,x)=>{let r=bound((x-a)/(b-a));return r*r*(3-2*r)};
+const mix=(a,b,r)=>a+(b-a)*r;
+function oval(c,x,y,w,h,col,stroke,lw=1,ang=0){
+  c.beginPath();c.ellipse(x,y,w,h,ang,0,TAU);if(col){c.fillStyle=col;c.fill()}
+  if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}
+}
+function curve(c,d,col,line,w=1){
+ const p=new Path2D(d);if(col){c.fillStyle=col;c.fill(p)}
+ if(line){c.lineWidth=w;c.strokeStyle=line;c.stroke(p)}
+}
+function copepod(c,t){
+ c.save(); c.lineJoin=c.lineCap='round';
+ const ochre='#794423',cream='#fff5cc',wave=sin(t)*3.8;
+ const shell=c.createLinearGradient(-22,0,24,0);
+ ['#9b5529','#ffdfa4','#fff0cdee','#ebad5ceb','#ae652de8'].forEach((v,i)=>shell.addColorStop(i/4,v));
+ for(let dir of [-1,1]){
+   c.save();c.scale(dir,1);
+   for(let i=0;i<5;i++){
+    c.save();c.translate(16-i*1.7,-10+i*8);c.rotate(sin(t*1.5+i*.47)*.21+.18);
+    curve(c,'M-3 -3 Q12 0 22 11 L30 23 17 14 10 8 -4 5Z','#ffdfa1cf',ochre,1.4);
+    for(let j=0;j<4;j++)curve(c,'M18 11 Q30 '+(14+j*2)+' '+(37-j*3)+' '+(24+j*2),null,cream,1.1);
+    c.restore()
+   }
+   c.save();c.translate(10,-28);c.rotate(.08*sin(t));
+   curve(c,'M-2 5 Q6 -17 26 -21 Q53 -22 76 -4 Q50 -19 25 -16 Q12 -14 3 6Z',shell,ochre,1.4);
+   for(let i=0;i<9;i++){let x=13+i*6,y=-20+.012*(x-33)**2;curve(c,'M'+x+' '+y+'l'+(i*1.5-2)+' '+(-12+(i-4)**2*.2),null,cream,1.4)}
+   curve(c,'M64 -11 Q85 -5 94 9 M67 -9 Q84 -10 98 -1',null,'#ffe8b4',1.6);
+   c.restore();c.restore()
+ }
+ c.save();c.translate(0,23);c.rotate(sin(t*.9)*.1);
+ for(let i=0;i<5;i++){
+   let w=11-i*1.35; c.rotate(.045*sin(t*.9+i*.5));curve(c,'M-'+w+' 1L'+w+' 1  '+(w-1)+' 13 Q0 17 '+(1-w)+' 13Z',shell,ochre,1.25);c.translate(0,10)
+ }
+ for(let j of [-1,1]){
+   c.save();c.scale(j,1);curve(c,'M0 2L4 0 9 14 2 15Z',shell,ochre,1);
+   for(let i=0;i<5;i++)curve(c,'M5 13Q'+(6+i*2)+' 26 '+(3+i*7+wave)+' '+(45-i*5),null,cream,1.3);
+   c.restore()
+ }
+ c.restore();
+ for(let i=3;i>=0;i--){let w=21-i*2.8;c.save();c.translate(0,i*9);
+ curve(c,'M-'+w+' -8 Q0 -16 '+w+' -8 L'+(w-.2)+' 8Q0 1 '+(-w+.2)+' 8Z',shell,ochre,1.25);c.restore()}
+ curve(c,'M0 -53C-26 -53 -26 -8 -22 0 Q0 -7 22 0C26 -11 24 -53 0 -53Z',shell,ochre,1.8);
+ curve(c,'M-19 -23Q0 -32 19 -23 M-21 -12 Q0 -20 21 -12',null,'#ae682fa1',1.2);
+ curve(c,'M-9 -29Q11 -13 4 11 Q2 34 -3 31Q-14 20 -9 -29','#b86320ab');
+ oval(c,5,-11,8,18,'#d07816bd','#ffebaf',1);oval(c,0,-44,5.4,4.4,'#452935','#f8c268',1.1);oval(c,-1.5,-45,1.4,1.2,'white');
+ curve(c,'M-13 -38 Q-19 -21 -15 -10',null,'#fff6d6dc',3);c.restore()
+}
+function diatom(c,variant=0){
+ c.save();
+ let rim=variant?'#fffab7':'#dcffa6',dark=variant?'#98631c':'#1d6c4a';
+ for(let i=0;i<28;i++){
+   c.rotate(TAU/28);
+   curve(c,'M-1 -28L0 '+(-39-(i%3)*4)+'L1 -28',rim,dark,.7)
+ }
+ let g=c.createRadialGradient(-7,-8,0,0,0,34);
+ g.addColorStop(0,'#fff6a7');g.addColorStop(.32,variant?'#e3a337':'#a3c944');g.addColorStop(.8,variant?'#bb6f23':'#439543');g.addColorStop(1,rim);
+ oval(c,0,0,33,33,g,dark,1.6);oval(c,0,0,29,29,null,rim,1.2);
+ for(let i=0;i<22;i++){
+  c.rotate(TAU/22);oval(c,0,-19,2.2,7.9,i%3?'#38551890':'#97b444bf',rim,.7);oval(c,0,-27,1,1.2,dark)
+ }
+ oval(c,0,0,10,10,variant?'#ba7920':'#60a844',rim,1.3);oval(c,0,0,5,5,'#f6ce50',dark,.9);
+ c.restore()
+}
+function chainAlga(c){
+ c.save();c.lineJoin='round';
+ for(let i=-1;i<=1;i++){
+   c.save();c.translate(0,i*28);
+   let g=c.createLinearGradient(-14,0,14,0);
+   ['#497b4d','#eefb9f','#9fc452','#559b48','#c8ec89'].forEach((x,i)=>g.addColorStop(.25*i,x));
+   curve(c,'M-15 -14 Q-16 -17 14 -14 L14 14 Q7 16 -15 14Z',g,'#1f6847',1.65);
+   for(let j=-3;j<=3;j++)curve(c,'M'+(j*3.4)+' -13v26',null,'#f6fcbd9e',.8);
+   oval(c,-4,-5,7,4.5,'#537825c2','#f9ffd6',1,.4);oval(c,5,6,6,4,'#89901d','#f9ffd6',1,.5);
+   curve(c,'M-14 -14Q-17 -23 -31 -30 M14 -14Q17 -23 31 -30 M-14 14Q-17 23 -31 30 M14 14Q17 23 31 30',null,'#eeffbf',1.3);
+   c.restore()
+ }
+ c.restore()
+}
+function plank(c,k,phase){
+ if(k===0)copepod(c,phase);else if(k===1)diatom(c);else if(k===2)chainAlga(c);else diatom(c,1)
+}
+function icon(canvas,k){
+ let w=canvas.clientWidth||100,h=canvas.clientHeight||60;
+ canvas.width=w*3;canvas.height=h*3;
+ let c=canvas.getContext('2d');c.scale(3,3);c.translate(w/2,h/2);
+ let f=Math.min(w/520,h/[275,195,125,336][k]);c.scale(f,f);
+ if(k===0){
+   c.save();c.translate(-125,-44);c.rotate(-.6);c.scale(1.31,1.31);copepod(c,0);c.restore();
+   c.save();c.translate(95,-40);c.scale(1.45,1.45);c.rotate(.61);chainAlga(c);c.restore();
+   c.save();c.translate(8,56);c.scale(1.28,1.28);diatom(c);c.restore();
+   c.translate(157,66);diatom(c,1)
+ }else if(k===3){c.translate(-248,96);drawTern(c,0,0)}
+ else {c.translate(-248,6);drawFish(c,k,1.2,.08)}
+}
+
+// Static frustules and a small set of antenna strokes for the distant prey.
+const preyPlates=new Map();
+function plankSprite(ctx,k,phase){
+ const step=k===0?Math.round((phase/TAU%2)*30)%60:0;
+ const key=k*100+step;
+ let plate=preyPlates.get(key);
+ if(!plate){
+  let p=k===0?124:66;
+  plate=document.createElement('canvas');plate.width=plate.height=p*2;
+  let g=plate.getContext('2d');g.translate(p,p);plank(g,k,step/30*TAU);preyPlates.set(key,plate)
+ }
+ ctx.drawImage(plate,-plate.width/2,-plate.height/2)
+}
+
+const $=id=>document.getElementById(id);
+const species=['プランクトン','イワシ','ダツ類','コアジサシ'];
+const role=['生産者・一次消費者','二次消費者','三次消費者','高次消費者'];
+const descriptions=['水中のDDTがプランクトンに取り込まれる。','プランクトンを食べると、DDTも体内に入る。','イワシを食べるたびに、DDTが体内に残る。','ダツ類を何匹も食べ、DDTが体内にたまる。'];
+const ppm100=[4,23,207,558];
+// Three continuous camera moves connect the four feeding sequences.
+const times=[0,9,24,39,54], duration=[6,12,12,15], steps=[2,4,3,3], end=times[4];
+const dt=i=>duration[i]/steps[i];
+function atStage(t){return t<times[1]?0:t<times[2]?1:t<times[3]?2:3}
+const seaPic=new Image(),skyPic=new Image();
+seaPic.src='sea.webp';skyPic.src='sky.webp';
+const cv=$('water'),c=cv.getContext('2d');
+let W=1000,H=550,px=1,tiny=false,screenW=800;
+function size(){
+ let w=cv.clientWidth,h=cv.clientHeight;
+ if(!w||!h)return;
+ let d=bound(devicePixelRatio||1,1.4,2.5);
+ cv.width=Math.round(w*d);cv.height=Math.round(h*d);px=cv.width/W;H=cv.height/px;
+ tiny=w<555;screenW=w;
+ backplate=null;
+ $('prey')._labelWidth=$('belly')._labelWidth=null;
+}
+const bead=document.createElement('canvas');
+bead.width=bead.height=96;
+{
+ let ctx=bead.getContext('2d');
+ let glow=ctx.createRadialGradient(48,48,0,48,48,48);
+ glow.addColorStop(0,'#ff654bc2');glow.addColorStop(.52,'#ff463550');glow.addColorStop(1,'#ff870000');
+ oval(ctx,48,48,48,48,glow);
+ let col=ctx.createRadialGradient(42.3,41,1.75,48,48,21.82);
+ col.addColorStop(0,'#ff9781');col.addColorStop(.34,'#ff5342');col.addColorStop(1,'#e51732');
+ oval(ctx,48,48,21.82,21.82,col,'#fffcea',4.15);oval(ctx,41.72,41,4.15,3.27,'#fff7ebee')
+}
+function dot(x,y,r,bright=0){
+ let R=r*(1+.16*bright),h=R*2.2;c.drawImage(bead,x-h,y-h,2*h,2*h);
+ if(bright>0)oval(c,x,y,R*(1.32+bright*.8),R*(1.32+bright*.8),null,'rgba(255,247,166,'+bright*.83+')',1.6)
+}
+function tag(id,txt,x,y,X,Y,alpha=1){
+ const el=$(id);el.hidden=alpha<.03;if(el.hidden)return;
+ if(el.textContent!==txt){el.textContent=txt;el._labelWidth=null}
+ let y0=Math.max(y,(tiny?70:54)*W/screenW);
+ if(!el._labelWidth)el._labelWidth=el.offsetWidth;let half=(el._labelWidth/2+6)*W/screenW;x=bound(x,half,W-half);
+ el.style.left=x/10+'%';el.style.top=y0/H*100+'%';el.style.opacity=alpha;
+ c.save();c.globalAlpha*=alpha;
+ c.beginPath();c.moveTo(x,y0);c.lineTo(X,Y);
+ c.strokeStyle='rgba(3,45,64,.35)';c.lineWidth=tiny?5.9:3.3;c.stroke();
+ c.strokeStyle='#f8ffff';c.lineWidth=tiny?3.3:1.9;c.stroke();
+ oval(c,X,Y,tiny?5:3,tiny?5:3,'white','#13556788',1);c.restore()
+}
+// The waterline travels down the frame as the camera rises through the surface.
+let backplate=null;
+function background(t,rise){
+ c.clearRect(0,0,W,H);
+ if(!backplate)backplate=[seaPic,skyPic].map(img=>{
+  if(!img.naturalWidth)return null;
+  const b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;
+  b.getContext('2d').drawImage(img,0,0,b.width,b.height);return b
+ });
+ const [sea,sky]=backplate;
+ let top=.592*H*rise;
+ if(sea&&rise<1)c.drawImage(sea,0,0,W,H);
+ if(rise>0&&sky){
+  // Scale the underwater crop to the full depth remaining below the
+  // moving horizon, so its bottom edge never traverses open water.
+  let cut=sky.height*.592;
+  c.drawImage(sky,0,0,sky.width,cut+1,0,top-.592*H,W,.592*H+1.1);
+  c.save();c.globalAlpha=smooth(.008,.89,rise);
+  c.drawImage(sky,0,cut,sky.width,sky.height-cut,0,top-.6,W,H-top+1);
+  c.restore();
+  if(rise<.87 && sea){
+    let foam=c.createLinearGradient(0,top,0,top+H*.11);
+    foam.addColorStop(0,'rgba(199,254,255,'+(.45*(1-rise))+')');
+    foam.addColorStop(1,'rgba(124,233,240,0)');
+    c.fillStyle=foam;c.fillRect(0,top,W,H*.11);
+  }
+ }
+ for(let i=0;i<80;i++){
+   let x=((i*7813.71+14*sin(i+t*.36)+t*6)%1100)-54,
+   y=top+((i*835.39+H*6-t*(3+i%5))%H),r=.5+(i*13.31%2);
+   let a=(.26+.18*sin(t*.83+1.73*i))*(1-rise*.28);
+   oval(c,x,y,r,r,'rgba(233,255,253,'+a+')')
+ }
+ if(rise>0){
+   c.save();c.globalAlpha=rise;
+   for(let i=0;i<24;i++){
+    let x=i*137.89%1000,y=top+(-.065+(i*.1583)%0.058)*H;
+    let a=.3+.3*sin(t*2.9+i*.91);
+    oval(c,x,y,6+4*sin(t*2+i),.95,'rgba(255,255,247,'+a+')')
+   }
+   c.restore()
+ }
+ for(let i=0;i<8;i++){
+    let x=40+(i*463.5)%937+10*sin(t+i),y=top+(H*3+i*175.2-t*(6+i%4))%H,r=2.4+(i*7.4)%4.5;
+    oval(c,x,y,r,.97*r,'#e0faff0c','#e3ffff68',1.05);
+    oval(c,x-.33*r,y-.42*r,.32*r,.17*r,'#f6ffffb9',null,1,-.5)
+ }
+}
+// The tracked individual enters the next scene as the first prey. Its
+// markers retain the same local coordinates until it is swallowed.
+const carry=[[],[2,1,1,1,1],[2,6,2,2],[2,12,3,3]];
+function nBefore(s,j){return carry[s].slice(0,j+1).reduce((n,a)=>n+a,0)}
+function cargo(s,i){
+ if(s===1)return [[202,13],[251,-9],[164,-8],[295,7],[240,26],[210,-20]][i];
+ if(s===2)return [281+[-32,43,-76,11,78,-8,-55,95,30,-96,63,-22][i],[-6,7,5,-8,-5,9,-7,5,-5,-6,8,8][i]*.6];
+ const pts=[[-25,0],[26,0],[0,-12],[-54,7],[54,6],[-36,15],[36,15],[11,9],[-64,-5],[63,-6],[0,18],[-40,-12],[40,-12],[14,-4],[-14,10],[-19,-15],[21,-16],[-52,-5],[48,-1],[-6,-2]];
+ return [231+pts[i][0],11+pts[i][1]]
+}
+const midY=()=>H*(tiny?.522:.47);
+const radFor=s=>(tiny?[1.2,1.34,1.12,1.13][s]:1)*[8,8.1,6.2,5][s];
+const fishRate=[0,5.25,4.83];
+function jawPose(s,t){
+ const q=Math.min(steps[s]-.0000001,t/dt(s)),j=Math.floor(q),u=q-j;
+ let a,x,y,k,p,g,f=0;
+ if(s===3){
+  // Hover, look down, fold the wings, plunge, lift the catch and swallow.
+  const look=smooth(.04,.19,u)*(1-smooth(.37,.54,u));
+  const dive=smooth(.194,.365,u)*(1-smooth(.397,.60,u));
+  const heave=smooth(.53,.67,u)*(1-smooth(.71,.9,u));
+  const track=smooth(.018,.305,u)*(1-smooth(.48,.83,u));
+  const target=[250,245,366][j];
+  f=smooth(.155,.315,u)*(1-smooth(.41,.59,u));
+  x=mix(475+14*sin(t*2.17),target,track)+32*(1-dive)*track;
+  y=mix(H*.452+5*sin(t*4.7),H*.677,dive)-heave*H*.06;
+  a=-.065-.101*look-.568*dive+.153*heave+.018*sin(t*3.9);
+  k=Math.min(.97,H*.00135);
+  p=.18+t*9.68+sin(t*4.9)*.16;
+  g=smooth(.284,.36,u)*(1-.57*smooth(.375,.43,u))+.49*smooth(.531,.59,u)-.92*smooth(.653,.716,u);
+ }else{
+  const darter=s===2;
+  const thrust=smooth(.115,.401,u)*(1-smooth(.485,.888,u));
+  const lean=smooth(.061,.36,u)*(1-smooth(.46,.81,u));
+  const lift=(darter?[0,-56,48]:[-6,-55,41,-21])[j];
+  const biteX=(darter?[183,151,171]:[252,178,212,143])[j];
+  x=mix((darter?333:359)+10*sin(t*1.8),biteX,thrust);
+  y=midY()+5.8*sin(t*1.9+.6)+lift*thrust;
+  a=-.026+.035*sin(t*1.74)-lean*lift*.0022;
+  k=darter?1.28:1.16;
+  p=t*fishRate[s]+.35+sin(TAU*u-.8)*-.48;
+  g=smooth(.265,.382,u)*(1-smooth(.459,.583,u))
+ }
+ return {s,x,y,a,k,p,g,f,j,u}
+}
+function world(z,X,Y){
+ const {x,y,a,k}=z;
+ return [x+k*(X*cos(a)-Y*sin(a)),y+k*(X*sin(a)+Y*cos(a))]
+}
+function join(z,v,r){
+ const a={...z};for(let key of ['x','y','k','a','g','f','p'])a[key]=mix(z[key],v[key],r);return a
+}
+function actor(z){
+ c.save();c.translate(z.x,z.y);c.rotate(z.a);c.scale(z.k,z.k);
+ if(z.s===3)drawTern(c,z.p,z.g,z.f);else drawFish(c,z.s,z.p,z.g);
+ c.restore()
+}
+function marked(z,num,r){
+ actor(z);
+ for(let i=0;i<num;i++)dot(...world(z,...cargo(z.s,i)),r)
+}
+const microSet=[[245,-11,0,.45],[129,-84,1,.75],[153,65,2,.64],[72,-4,0,.36],[298,-99,3,.41],[245,89,1,.43],[202,-115,2,.33],[58,92,3,.36]];
+const macroSet=[[680,-41,1.35],[270,-28,1.92],[421,79,1.04],[123,45,.58],[484,-107,.75],[855,87,.81],[864,-68,.55],[590,116,.46]];
+function microPos(n,t){
+ const [x,dy,id,k]=microSet[n];
+ return {id,x:x+cos(t*1.45+n*2)*10,y:midY()+dy+sin(t*1.7+n*1.1)*6,k,a:(id===0?-.42:.35)+sin(t*2+n)*.18,p:t*4+n}
+}
+function plankScene(t,r){
+ let middle=H*(tiny?.51:.462);
+ for(let n=microSet.length-1;n>=0;n--){
+  const [x0,y0,k0]=macroSet[n],z=microPos(n,t-times[1]),m=n===1?0:n===0?1:n;
+  let x=mix(x0+9*sin(t*.87+1.4*m),z.x,r);
+  let y=mix(middle+y0+7*cos(t*1.6+m),z.y,r);
+  let rot=mix((z.id===0?-.36:.3)+.18*sin(t*.9+m),z.a,r);
+  let k=mix(k0,z.k,r);
+  c.save();c.translate(x,y);c.rotate(rot);c.scale(k,k);
+  if(z.id===0||k>.78)plank(c,z.id,z.p);else plankSprite(c,z.id,z.p);
+  c.restore();
+  if(m<2){
+   let v=smooth(.11,.74,(t-m*3)/3);
+   let X=x+(m?234:-91)*(1-v),Y=y+((m?50:110)+18*sin(2.8*t))*(1-v);
+   dot(X,Y,mix(tiny?12.5:9,tiny?9:5.6,r),sin(Math.PI*v)**2);
+   let alpha=1-smooth(.02,.43,r);
+   if(m===0)tag('prey','植物プランクトン',x,middle-144,x,y-68,alpha);
+   else tag('belly','動物プランクトン',x+49,middle-159,x+7,y-66,alpha)
+  }else if(n===2||n===3||n===5)dot(x,y,tiny?9:5.6)
+ }
+}
+function preyPose(s,n,t){
+ const bird=s===3;
+ const terrain=bird?[[165,.666,.363],[60,.722,.297],[367,.71,.285]]:[[86,0,.414],[42,-83,.328],[99,89,.327]];
+ const [base,dy,k]=terrain[n];
+ const x=base+10*cos(1.6*t+n*.83)-7*sin(t*.87+n*2);
+ const y=(bird?H*dy:midY()+dy)+4.6*sin(1.75*t+n);
+ const a=.054*sin(2.24*t+n)-.04;
+ // Phase passes unmodified through the change of scale.
+ const out=jawPose(s-1,duration[s-1]);
+ return {s:s-1,x,y,k,a,p:out.p+(t+3)*fishRate[s-1]+n*1.5,f:0,g:.06}
+}
+function foodRad(s,n){
+ if(s===1)return tiny?9:5.6;
+ if(n>0)return s===3?(tiny?4.5:3.9):(tiny?7:5.2);
+ return s===3?(tiny?3.7:3.23):(tiny?6.9:5.26)
+}
+function mainTags(s,actorPose,opacity,showPrey){
+ let b=actorPose;
+ if(s===3){
+  tag('prey','ダツ類',168,H*.511,221,H*.637,opacity*showPrey);
+  $('belly').hidden=true
+ }else{
+  let h=midY()-(s===2?142:146);
+  tag('prey',species[s-1],172,h,s===2?137:139,midY()-(s===2?103:101),opacity*showPrey);
+  let [bx,by]=world(b,...cargo(s,s===2?0:1));
+  tag('belly','体内のDDT',bx+50,h,bx,by-radFor(s)-3,opacity)
+ }
+}
+// The focus of a camera move is the previous consumer. It swims into the
+// prey school at its new apparent size while the next consumer enters.
+function bridge(s,u){
+ const next=s+1,r=smooth(0,.96,u),elapsed=3*(u-1),arrival=smooth(.275,1,u);
+ const incoming=jawPose(next,0);
+ incoming.x+= (1-arrival)*(next===3?645:751);
+ incoming.y-=(1-arrival)*H*(next===3?.28:.04);
+ incoming.a-=(1-arrival)*.078;
+ incoming.p+=elapsed*(next===3?9.68:fishRate[next]);
+ if(s===0)plankScene(6+3*u,r);
+ else{
+   const old=jawPose(s,duration[s]),dst=preyPose(next,0,elapsed);
+   old.p=dst.p;
+   const star=join(old,dst,r);
+   star.y-=sin(Math.PI*r)*(s===2?H*.045:24);
+   star.a+=sin(2*Math.PI*r)*.074;
+   if(s===1){
+    // Other microscopic prey recede with the camera.
+    for(let i=4;i<microSet.length;i++){
+      let pos=microPos(i,12+u*3);
+      c.save();c.globalAlpha=1-smooth(.01,.5,r);
+      c.translate(pos.x-300*r,pos.y+40*r);c.rotate(pos.a);c.scale(pos.k*(1-.8*r),pos.k*(1-.8*r));plankSprite(c,pos.id,pos.p);c.restore();
+      if(i===5){c.save();c.globalAlpha=1-smooth(.01,.5,r);dot(pos.x-300*r,pos.y+40*r,tiny?9:5.6);c.restore()}
+    }
+   }
+   for(let n=1;n<=2;n++){
+     let z=preyPose(next,n,elapsed),phase=smooth(.42+n*.055,1,u);
+     z.x+=(1000-z.x+30)*(1-phase);z.y+=((n===2)?38:-25)*(1-phase);
+     marked(z,carry[next][n+1],foodRad(next,n))
+   }
+   let radius=mix(radFor(s),foodRad(next,0),r);
+   marked(star,nBefore(s,steps[s]),radius);
+   let [fx,fy]=world(star,...cargo(s,s===1?1:0));
+   let [cx,cy]=world(star,230,s===1?-66:-27);
+   const h=midY()-(s===2?142:146);
+   tag('belly','体内のDDT',fx+50,h,fx,fy-radius-3,1-smooth(.035,.28,u));
+   tag('prey',species[s],cx,cy-72,cx,cy,smooth(.14,.32,u)*(1-smooth(.72,.86,u)))
+ }
+ marked(incoming,carry[next][0],radFor(next));
+ if(u>.864)mainTags(next,incoming,smooth(.864,1,u),1)
+}
+// Water displaced by the bill. The expanding rings stay at the point of entry.
+function splash(z){
+ const {u,j}=z,y=H*.592;
+ for(let strike of [0,1]){
+  let v=(u-(strike?.463:.306))/(strike?.24:.29);if(v<0||v>1)continue;
+  let x=[250,245,366][j]+(strike?29:9);
+  c.save();c.globalAlpha=(1-v)**1.55;
+  for(let k=0;k<3;k++){
+    oval(c,x,y,(53+k*44)*v+11,2+8*v,null,k===1?'#b2faff':'#f1ffff',2.5-k*.42);
+  }
+  for(let i=0;i<19;i++){
+   let f=i%2===0?1:-1,dx=(24+(i*51.1)%121)*v*f,dy=(27+(i*47)%81)*4*v*(1-v);
+   let radius=1.1+(i%4)*.8;
+   oval(c,x+dx,y-dy,radius,radius*(2.7-v*2),'#a2ecf5','#f7ffff',1,f*.42*(1-v))
+  }
+  c.restore()
+ }
+ // Lift a few droplets from the bill as it emerges.
+ if(u>.485&&u<.63){
+  c.save();
+  for(let i=0;i<6;i++){
+   let r=(u-.485-.009*i)/.102;
+   if(r<0||r>1)continue;
+   let pose=jawPose(3,5*(j+.485+.009*i));
+   c.globalAlpha=1-r;oval(c,pose.x+8*i+15*r,pose.y+6+148*r*r,2.2,4.4,'#83dae9','#efffff',1)
+  }
+  c.restore()
+ }
+}
+function feedScene(s,t){
+ const z=jawPose(s,t),{j,u}=z,bird=s===3,needle=s===2;
+ const count=carry[s][j+1],fixed=nBefore(s,j),rad=radFor(s),small=foodRad(s,j);
+ const catchRatio=smooth(bird?.222:.175,bird?.373:.415,u);
+ const ingest=bird?smooth(.564,.703,u):needle?smooth(.383,.563,u):smooth(.38,.515,u);
+ const [mx,my]=world(z,bird?13:2,z.g*(bird?9:needle?11:7));
+ let particles=[];
+ for(let n=(s===1?microSet.length:3)-1;n>=j;n--){
+   const current=n===j;
+   if(s===1){
+     let p=microPos(n,t),x=mix(p.x,mx,current?catchRatio:0),y=mix(p.y,my,current?catchRatio:0);
+     let scale=p.k*(current?1-ingest:1);
+     if(scale>.001){
+      c.save();c.translate(x,y);c.rotate(p.a);c.scale(scale,scale);plankSprite(c,p.id,p.p);c.restore()
+     }
+     if(current)particles.push([x,y]);
+     else if(n<4||n===5)dot(x,y,small);
+     continue
+   }
+   let d=preyPose(s,n,t);
+   if(!current){marked(d,carry[s][n+1],foodRad(s,n));continue}
+   // Keep actual prey size until contact. The bill carries the fish above
+   // the surface. At swallowing, its visible portion slips past the jaws.
+   let biteAt=bird?mix(230,65,smooth(.41,.59,u)):365;
+   let turn=bird?(.08+.28*sin(17*u)+2.88*smooth(.422,.63,u)):z.a;
+   let chase=bird?catchRatio:smooth(.178,.394,u);
+   d.a=mix(d.a,turn,chase);
+   let local=bird?biteAt+ingest*(516-biteAt):biteAt*(1-ingest)-26*ingest;
+   d.x=mix(d.x,mx-cos(d.a)*local*d.k,chase);
+   d.y=mix(d.y,my-sin(d.a)*local*d.k,chase);
+   let dim=1-smooth(.08,1,ingest);
+   if(dim>0){
+     c.save();
+     if(ingest>0){
+       c.translate(mx,my);c.rotate(d.a);c.beginPath();if(bird)c.rect(-10*dim,-H,W,2*H);else c.rect(-W,-H,W+((500-biteAt)*d.k+4)*dim,2*H);c.clip();c.rotate(-d.a);c.translate(-mx,-my)
+     }
+     // A narrow profile as the prey turns into the mouth.
+     c.translate(d.x,d.y);c.rotate(d.a);c.scale(d.k,d.k*(1-.53*ingest));
+     drawFish(c,d.s,d.p,.07);
+     c.restore()
+   }
+   for(let k=0;k<count;k++){
+     const [X,Y]=cargo(d.s,k),[fx,fy]=world(d,X,Y);
+     const enter=bird?smooth(0,.6,ingest):smooth(0,.9,ingest);
+     particles.push([mix(fx,mx,enter),mix(fy,my,enter)])
+   }
+ }
+ actor(z);
+ if(bird)splash(z);
+ for(let i=0;i<fixed;i++)dot(...world(z,...cargo(s,i)),rad);
+ for(let k=0;k<count;k++){
+   const [a,b]=cargo(s,fixed+k),[fx,fy]=particles[k];
+   let offset=k/Math.max(1,count-1);
+   let flow=smooth((bird?.603:needle?.426:.49)+offset*(bird?.076:.085),(bird?.882:.846)+offset*.094,u);
+   const [tx,ty]=world(z,mix(bird?13:2,a,flow),mix(z.g*(bird?9:needle?11:7),b,flow)-(bird?20:needle?2.3:-3)*sin(flow*Math.PI));
+   let uptake=smooth(0,.17,flow);
+   let X=mix(fx,tx,uptake),Y=mix(fy,ty,uptake);
+   let glow=sin(Math.PI*flow)**2;
+   dot(X,Y,mix(small,rad,flow),glow*(count<4?1:.57))
+ }
+ mainTags(s,z,1,1-smooth(.15,.33,t/dt(s)))
+}
+function frameAt(time){
+ if(!screenW)return;
+ const s=atStage(time),local=time-times[s],u=bound((local-duration[s])/3);
+ c.setTransform(px,0,0,px,0,0);c.globalAlpha=1;
+ let pan=s===3?1:s===2?smooth(.032,.94,u):0;
+ background(time,pan);
+ if(u>0&&s<3)bridge(s,u);
+ else if(s===0)plankScene(local,0);
+ else feedScene(s,local)
+}
+
+const ppm=i=>(ppm100[i]/100).toFixed(2);
+const ratio=(a,b)=>{
+ let n=ppm100[a],d=ppm100[b],v=n/d,prec=v<.1?4:2;
+ let exact=n*10**prec%d===0;
+ return {exact,value:exact?String(Number(v.toFixed(prec))):v.toFixed(prec)}
+}
+function multiple(a,b){
+ let r=ratio(a,b);
+ return (r.exact?'':'約')+'<b>'+r.value+'</b>倍'
+}
+const set=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const timeLabel=t=>Math.floor(t/60)+':'+String(Math.floor((t+.05)%60)).padStart(2,'0');
+let t=0,speed=1,play=false,stopAt=end,raf=0,last=0,selected=-1,comparing=false;
+const pd='M5 3Q5 1 7 2L22 11Q23.5 12 22 13L7 22Q5 23 5 21Z';
+let events=[];
+for(let i=0;i<4;i++){
+ let opt='<option value="'+i+'">'+species[i]+'</option>';
+ $('base').insertAdjacentHTML('beforeend',opt);$('subject').insertAdjacentHTML('beforeend',opt);
+ let card=document.createElement('button');
+ card.className='species';card.setAttribute('aria-label',species[i]+'の場面　'+ppm(i)+' ppm　プランクトンの'+ratio(i,0).value+'倍');
+ card.innerHTML='<canvas aria-hidden="true" data-id="'+i+'"></canvas><span>'+species[i]+'<small>'+ppm(i)+' ppm</small></span><strong>'+multiple(i,0)+'</strong>'+(i===3?'':'<svg class="chain-arrow" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>');
+ $('chain').appendChild(card);
+ card.onclick=()=>go(times[i]);
+ let row=document.createElement('div');row.className='barrow';row.setAttribute('role','row');
+ let frac=ppm100[i]/ppm100[3]*100;
+ row.innerHTML='<div class="chart-name" role="rowheader"><canvas aria-hidden="true" data-id="'+i+'"></canvas>'+species[i]+'</div><div class="barbg" role="cell"><div style="width:'+frac+'%"></div><span style="left:'+frac+'%">'+ppm(i)+'</span></div><strong role="cell">'+(i===0?'—':multiple(i,i-1))+'</strong><strong role="cell">'+multiple(i,0)+'</strong>';
+ $('plot').appendChild(row);
+ if(i>0)document.querySelector('.rail').insertAdjacentHTML('beforeend','<em style="left:'+times[i]*100/end+'%"></em>');
+ for(let j=1;j<=steps[i];j++)events.push(times[i]+dt(i)*j-(j===steps[i]?0:.035));
+}
+$('subject').value='3';$('base').value='0';
+function calc(){
+ let a=Number($('subject').value),b=Number($('base').value),r=ratio(a,b);
+ $('eq').innerHTML=ppm(a)+' <span>ppm</span> ÷ '+ppm(b)+' <span>ppm</span> '+(r.exact?'＝':'≒')+' <strong><b>'+r.value+'</b>倍</strong>'
+}
+$('base').onchange=$('subject').onchange=calc;
+$('end').textContent=timeLabel(end);$('scrub').max=end;
+function render(){
+ const source=atStage(t),s=source<3&&t>=times[source+1]-1.12?source+1:source;
+ if(s!==selected){
+   selected=s;
+   $('animal').textContent=species[s];$('level').textContent=role[s];$('desc').innerHTML=descriptions[s].replace(/^(.+?、)(.+)$/,'<span>$1</span><span>$2</span>');
+   $('ratioLabel').textContent=s?'餌との濃度比':'基準濃度';
+   $('preRatio').innerHTML=s?multiple(s,s-1):'<b>0.04</b>ppm';
+   cv.setAttribute('aria-label',s===0?'水中のDDTを植物プランクトンと動物プランクトンが取り込む模式図':species[s]+'が'+species[s-1]+'を食べ、赤い粒で示したDDTが体内にたまる模式図');
+   [...$('chain').children].forEach((el,i)=>set(el,i===s))
+ }
+ $('scrub').value=t;
+ if($('scrub').getAttribute('aria-valuetext')!==species[s]+' '+timeLabel(t)){
+  $('scrub').setAttribute('aria-valuetext',species[s]+' '+timeLabel(t));$('now').textContent=timeLabel(t)
+ }
+ document.querySelector('.rail').style.setProperty('--done',t/end*100+'%');
+ if($('step').disabled!==(t>=end))$('step').disabled=t>=end;
+ frameAt(t)
+}
+function refresh(){
+ if(!comparing){size();render()}
+ document.querySelectorAll('canvas[data-id]').forEach(can=>{if(can.clientWidth)icon(can,Number(can.dataset.id))})
+}
+const resizeObserver=new ResizeObserver(refresh);
+resizeObserver.observe(document.querySelector('.sheet').parentElement);resizeObserver.observe(cv);
+function updatePlay(){
+ $('glyph').setAttribute('d',play?'M4 3h6v18H4ZM14 3h6v18h-6Z':pd);
+ $('play').lastElementChild.textContent=play?'一時停止':t>=end?'もう一度':'再生'
+}
+function tick(now){
+ if(!play)return;
+ let delta=last?Math.max(0,(now-last)/1000):0;last=now;
+ t=Math.min(stopAt,t+delta*speed);
+ if(t>=stopAt){t=stopAt;pause()}
+ render();if(play)raf=requestAnimationFrame(tick)
+}
+function pause(){
+ play=false;cancelAnimationFrame(raf);last=0;updatePlay()
+}
+function start(to=end){
+ if(t>=end)t=0;
+ stopAt=to;cancelAnimationFrame(raf);play=true;last=0;updatePlay();render();raf=requestAnimationFrame(tick)
+}
+function go(v){t=bound(v,0,end);pause();render()}
+$('play').onclick=()=>play?pause():start();
+$('reset').onclick=()=>go(0);
+$('step').onclick=()=>{let next=events.find(v=>v>t+.015);if(t<end)start(next??end)};
+$('scrub').oninput=()=>go(Number($('scrub').value));
+$('scrub').onpointerdown=pause;
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{
+ speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(el=>set(el,b===el))
+});
+function switchTo(compare){
+ comparing=compare;pause();
+ $('observe').hidden=compare;$('compare').hidden=!compare;set($('compareBtn'),compare);set($('observeBtn'),!compare);
+ $('ask').textContent=compare?'濃度と、体内の総量はどう違う？':'食物連鎖の上位ほど、なぜDDT濃度が高くなる？';
+ $('answer').textContent=compare?'体内のDDTの総量を体重で割ると、濃度を比べられます。例えばコアジサシとプランクトンを同じ質量だけ比べると、コアジサシには139.5倍のDDTが含まれます。':'餌の有機物の一部は呼吸で消費されます。脂肪に溶けやすいDDTは分解・排出されにくいため、多くの餌を食べるうちに体内に蓄積し、体重あたりの量が増えます。';
+ $('note').textContent=compare?'餌との濃度比は、各生物の濃度を直前の餌の濃度で割った値です。':'赤い粒はDDTの移動を示す模式表現です。濃度と倍率には資料の値を使っています。';
+ refresh()
+}
+function chooseView(compare){
+ switchTo(compare);
+ try{history.replaceState(null,'',location.pathname+location.search+(compare?'#compare':''))}catch{}
+}
+$('observeBtn').onclick=()=>chooseView(false);$('compareBtn').onclick=()=>chooseView(true);
+window.addEventListener('hashchange',()=>switchTo(location.hash==='#compare'));
+function showDialog(title,template){
+ pause();$('dialogTitle').textContent=title;$('content').innerHTML=$(template).innerHTML;
+ $('modal').showModal();$('modal').scrollTop=0
+}
+$('how').onclick=()=>showDialog('使い方','usage');
+$('calc').onclick=()=>showDialog('濃縮倍率の求め方','methods');
+$('info').onclick=()=>showDialog('資料・出典','sources');
+$('close').onclick=()=>$('modal').close();
+$('modal').onclick=e=>{
+ if(e.target===$('modal')){
+   const r=$('modal').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()
+ }
+};
+function expand(on){
+ document.documentElement.classList.toggle('expanded',on);window.scrollTo(0,0);requestAnimationFrame(refresh)
+}
+$('full').onclick=async()=>{
+ expand(true);
+ try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen()}catch{}
+};
+$('leave').onclick=()=>{
+ if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
+ expand(false)
+};
+for(let ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>expand(!!(document.fullscreenElement||document.webkitFullscreenElement)));
+window.addEventListener('keydown',ev=>{
+ if($('modal').open)return;
+ if(ev.key==='Escape')expand(false);
+ if(comparing||ev.target.matches('select,button,input,a')||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ if(ev.code==='Space'){ev.preventDefault();$('play').click()}
+ if(ev.key==='ArrowRight'){ev.preventDefault();$('step').click()}
+ if(ev.key==='ArrowLeft'){ev.preventDefault();go([...events].reverse().find(x=>x<t-.05)||0)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('resize',refresh);
+seaPic.onload=skyPic.onload=refresh;
+calc();if(location.hash==='#compare')switchTo(true);else refresh()
+
+</script>
+</body></html>
