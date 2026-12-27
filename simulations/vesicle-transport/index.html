@@ -409,7 +409,7 @@ h1{word-break:keep-all;overflow-wrap:anywhere}
 <li><a href="https://study.soilshop.net/?p=176" target="_blank" rel="noopener">SOIL-SHOP生物教材製作所「エンドサイトーシス＆エキソサイトーシス」用語の由来</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5540652/" target="_blank" rel="noopener">マクロファージによる細菌の取り込みと分解</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3681741/" target="_blank" rel="noopener">シアノバクテリアの取り込みと葉緑体の進化</a></li>
-<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2180962/" target="_blank" rel="noopener">形質細胞における抗体の分泌経路</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2180962/" target="_blank" rel="noopener">形質細胞における抗体の分泌経路</a> ／ <a href="https://www.histologyguide.org/EM-view/EM-114-plasma-cell/03-photo-1.html" target="_blank" rel="noopener">形質細胞のゴルジ体と粗面小胞体の電子顕微鏡像</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4209870/" target="_blank" rel="noopener">サイトカインの分泌経路</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2770320/" target="_blank" rel="noopener">T細胞が分泌するIL-2の働き</a></li>
 <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK11089/" target="_blank" rel="noopener">シナプスでの化学伝達</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5440564/" target="_blank" rel="noopener">ヒトの膵β細胞とインスリン分泌顆粒の電子顕微鏡像（図2）</a></li>
@@ -1430,11 +1430,11 @@ function secretoryNucleus(c,x,y,rx,ry,plasma=false,lymph=false){
 }
 // Smooth stacks of flattened sacs. Each ribosome sits on the cytosolic
 // surface, leaving the ER lumen free for the secreted protein.
-function secretorySac(c,P,r,number,rough,blue=true){
+function secretorySac(c,P,r,number,rough,blue=true,plasma=false){
   const golgi=!rough;
   const u=blue?'#4185aa':'#7365ae',v=blue?'#acd8ef':'#c0b0ea';
-  const edge=golgi?['#ac622d','#b3682e','#b06331','#b5582c','#b4543b','#a54b3b'][number]:u;
-  const fill=golgi?['#ffdd8c','#ffcf79','#ffc16a','#ffa55b','#fa9660','#ee8559'][number]:v;
+  const edge=golgi?['#ac622d','#b3682e','#b06331','#b5582c','#b4543b','#a54b3b','#a8463d'][number]:u;
+  const fill=golgi?['#ffdd8c','#ffcf79','#ffc16a','#ffa55b','#fa9660','#ee8559','#f57c5d'][number]:v;
   const L=[],R=[],M=[],T=[];
   const [ax,ay,bx,by,cx,cy,dx,dy]=P;
   let length=0;
@@ -1444,7 +1444,8 @@ function secretorySac(c,P,r,number,rough,blue=true){
     let a=Math.atan2(k*k*(by-ay)+2*k*t*(cy-by)+t*t*(dy-cy),k*k*(bx-ax)+2*k*t*(cx-bx)+t*t*(dx-cx));
     const co=cos(a),si=sin(a);
     let wave=(rough?1.6:1.05)*sin(t*11+number*2.2)+.68*sin(t*21+number*.86);
-    const w=r*(.82+.09*sin(t*15+number)+.1*sin(t*7+number+.55)+(golgi?.77:.29)*Math.pow(Math.abs(2*t-1),8));
+    if(plasma)wave*=.54;
+    const w=r*(.82+.09*sin(t*15+number)+.1*sin(t*7+number+.55)+(plasma?.255:golgi?.77:.29)*Math.pow(Math.abs(2*t-1),8));
     const xx=x-si*wave,yy=y+co*wave;
     L.push([xx-si*w,yy+co*w]);R.push([xx+si*w,yy-co*w]);
     if(i)length+=Math.hypot(xx-M[i-1][0],yy-M[i-1][1]);
@@ -1477,6 +1478,31 @@ function secretorySac(c,P,r,number,rough,blue=true){
   }
   return T
 }
+// The pale juxtanuclear Golgi region is particularly conspicuous in a
+// plasma cell. Keep the cisternae separate and their lumina free of ribosomes.
+// The sampled centerlines are also used for the small IgG symbols.
+const plasmaStack=[];
+function plasmaGolgi(c){
+  const sacs=[
+    [188,98,156,144,162,273,188,316],
+    [210,94,174,148,178,273,211,322],
+    [228,96,191,153,194,272,229,319],
+    [247,103,207,154,211,274,248,314],
+    [267,109,226,157,227,266,268,307],
+    [287,115,242,160,243,264,287,300],
+    [306,125,259,164,260,251,306,287]
+  ];
+  for(let i=0;i<sacs.length;i++)plasmaStack[i]=secretorySac(c,sacs[i],6.67,i,false,true,true);
+  // Small vesicular profiles clustered at the flared edges.
+  const rim=[[200,75,4],[218,76,5.7],[234,85,3.5],[247,77,4.6],[269,87,5],
+    [293,93,6],[315,100,4],[267,345,3.7],[246,337,5.6],[215,340,4],
+    [285,325,5.8],[304,314,3.6],[316,303,4.5],[317,84,3],[267,326,3.3]];
+  for(let [x,y,r] of rim){
+    disk(c,x+.7,y+1,r+1,'#bf7a4426');
+    disk(c,x,y,r,gradient(c,x-r,y-r,x+r,y+r,[[0,'#fff4cb'],[.63,'#ffd994'],[1,'#ee9060']]),'#b97440',1.18);
+    disk(c,x-r*.27,y-r*.36,r*.35,'#fffdf0');
+  }
+}
 function secretorySection(ctx,id,highDetail){
   const ab=id==='antibody',il=id==='cytokine',ins=id==='insulin';
   const q=highDetail?3:1,cacheKey=id+q;
@@ -1504,6 +1530,13 @@ function secretorySection(ctx,id,highDetail){
   // Golgi region lies between the nucleus and the secretory surface.
   haze(c,gx+30,205,135,'255,254,232',.78);
   haze(c,355,209,178,'255,255,255',.35);
+  if(ab){
+    c.save();c.translate(237,207);c.scale(1,1.39);
+    const g=c.createRadialGradient(0,0,12,0,0,128);
+    g.addColorStop(0,'#fff9e9');g.addColorStop(.59,'#fff9ebf7');
+    g.addColorStop(.79,'#fff8f2ac');g.addColorStop(1,'#fffaf000');
+    disk(c,0,0,128,g);c.restore();
+  }
   const sc=(p,i,w=5.6)=>secretorySac(c,p,w,i,true,!ab);
   // The lumen of the ER continues into the space between the two nuclear
   // membranes. Join the outer membrane between adjacent nuclear pores.
@@ -1525,23 +1558,22 @@ function secretorySection(ctx,id,highDetail){
     c.strokeStyle=ab?'#7365ae':'#4e81ae';c.lineWidth=1.38;c.stroke(edges);
   }
   if(ab){
-    // Long, ribosome-studded cisternae wrap around the eccentric nucleus.
+    // Keep the rough ER abundant but clear the Golgi-facing side of the nucleus.
     for(let j=0;j<5;j++){
-      sc([-24,10+j*20,75,27+j*12,164,-29+j*22,277-j*25,15+j*23],j,6.2);
-      sc([-17,409-j*20,112,403-j*13,174,441-j*23,286-j*20,398-j*22],9+j,6.3)
+      sc([-24,10+j*20,75,27+j*12,164,-29+j*22,247-j*23,10+j*23],j,6.2);
+      sc([-17,409-j*20,112,403-j*13,174,441-j*23,277-j*24,405-j*19],9+j,6.3)
     }
-    sc([-20,115,59,114,165,74,184,181],24,6.3);
-    const apex=sc([-20,142,91,100,161,126,162,205],26,6.1);
-    sc([-18,303,78,301,158,337,166,223],23,6.25);
+    sc([-20,115,59,114,118,84,153,128],24,6.3);
+    const apex=sc([-20,142,75,109,122,124,140,149],26,6.1);
+    sc([-18,303,78,301,129,322,149,269],23,6.25);
     sc([-15,283,12,280,26,298,65,285],25,5.6);
-    sc([180,192,194,230,167,265,172,298],9,5.1);
     sc([302,34,346,62,360,42,396,24],10);
-    sc([286,56,340,79,368,69,395,46],11);
-    sc([289,381,318,337,357,362,384,305],1,6.5);
-    sc([304,398,329,361,385,371,397,327],4,6.4);
-    secretoryMito(c,267,90,.78,-.23);
-    secretoryMito(c,316,313,.8,-.69);
-    secretoryMito(c,258,318,.62,.39);
+    sc([324,65,352,82,368,69,395,46],11);
+    sc([292,391,315,362,356,362,384,343],1,6.5);
+    sc([304,409,331,373,385,393,397,357],4,6.4);
+    secretoryMito(c,267,43,.79,.22);
+    secretoryMito(c,350,323,.78,-.37);
+    secretoryMito(c,267,367,.74,-.27);
     secretoryNucleus(c,78,211,70,70,true);junction(apex,75,86,141.0);
   }else if(ins){
     for(let j=0;j<4;j++){
@@ -1571,21 +1603,24 @@ function secretorySection(ctx,id,highDetail){
     secretoryMito(c,181,118,.63,.93);
     secretoryNucleus(c,98,214,99,113,false,true);junction(apex,79,84,102)
   }
-  // Unequal, curved cisternae with a convex cis face and a concave trans face.
-  const layers=ab?6:il?4:5;
-  for(let i=0;i<layers;i++){
-    let x=gx+i*12.45,y=207+2*sin(3.12*i),b=17-i*.8,h=(ab?74:il?61:65)-3.5*i;
-    const P=[x+b+2*sin(i),y-h,x-b*.25,y-h*.39,x-b*.65,y+h*.25,x+b,y+h+4*sin(2*i)];
-    const dots=secretorySac(c,P,5.35,i,false);
-    for(let sign of [-1,1]){
-      const k=sign<0?0:75,r=2.6+2.55*seed(i*5+sign+80),xx=dots[k].xx+4*cos(i*1.18+sign),yy=dots[k].yy+(13+3*seed(i*3))*sign;
-      disk(c,xx,yy,r,'#ffcf81','#b16132',1.05);disk(c,xx-.7,yy-r*.35,r*.45,'#fff7ce')
+  if(ab)plasmaGolgi(c);
+  else{
+    // Unequal, curved cisternae with a convex cis face and a concave trans face.
+    const layers=il?4:5;
+    for(let i=0;i<layers;i++){
+      let x=gx+i*12.45,y=207+2*sin(3.12*i),b=17-i*.8,h=(il?61:65)-3.5*i;
+      const P=[x+b+2*sin(i),y-h,x-b*.25,y-h*.39,x-b*.65,y+h*.25,x+b,y+h+4*sin(2*i)];
+      const dots=secretorySac(c,P,5.35,i,false);
+      for(let sign of [-1,1]){
+        const k=sign<0?0:75,r=2.6+2.55*seed(i*5+sign+80),xx=dots[k].xx+4*cos(i*1.18+sign),yy=dots[k].yy+(13+3*seed(i*3))*sign;
+        disk(c,xx,yy,r,'#ffcf81','#b16132',1.05);disk(c,xx-.7,yy-r*.35,r*.45,'#fff7ce')
+      }
     }
-  }
-  for(let i=0;i<3;i++){
-    const x=gx+6+17*i,y=ab?111+i*4:il?124+i*3:114+i*3;
-    disk(c,x,y,3.2,'#ffc489','#c67746',1.15);
-    disk(c,x,y-1,1.15,'#fff4d5')
+    for(let i=0;i<3;i++){
+      const x=gx+6+17*i,y=il?124+i*3:114+i*3;
+      disk(c,x,y,3.2,'#ffc489','#c67746',1.15);
+      disk(c,x,y-1,1.15,'#fff4d5')
+    }
   }
   organelleImages.set(cacheKey,tile);ctx.drawImage(tile,0,0,470,420);
 }
@@ -1708,8 +1743,8 @@ function examplesSecretion(c,id,t,labels) {
   const inside=pathFrom(surf);inside.lineTo(540,1040);inside.lineTo(-540,1040);inside.closePath();
   c.fillStyle=gradient(c,-250,0,300,760,[[0,side[1]],[.52,side[0]],[1,side[1]]]);c.fill(inside);
   c.restore();
-  const gx=ab?201:il?222:196;
-  const trans=ab?295:288,budY=206;
+  const gx=il?222:196;
+  const trans=ab?313:288,budY=206;
   const pinch=4.15, small=.381, enlarge=ease(pinch,6.35,t),vScale=mix(small,s,enlarge);
   const bud=!insulin&&t<pinch,transport=!insulin&&t<6.35;
   const bs=interpolate(t,[[0,0],[1.15,0],[2.55,6.9],[3.54,11],[pinch,14]]);
@@ -1736,7 +1771,7 @@ function examplesSecretion(c,id,t,labels) {
   }else{
     // Protein in the lumen of the rough ER travels in membrane-bound
     // carriers to the cis face of the Golgi. Several batches coexist.
-    const sx=ab?205:216,sy=ab?85:89,ex=ab?221:240,ey=ab?132:146;
+    const sx=ab?180:216,sy=ab?67:89,ex=ab?169:240,ey=ab?152:146;
     for(let j=0;j<2;j++){
       const phase=(t*.26+.24+.51*j)%1,k=ease(0,1,phase),amp=Math.sin(PI*phase);
       const x=mix(sx,ex,k)-6*amp,y=mix(sy,ey,k);
@@ -1745,16 +1780,36 @@ function examplesSecretion(c,id,t,labels) {
       disk(c,x,y,6.8,'#f2fbff','#8db9d2',.91);protein(x,y,5.1,-.36+k);c.restore()
     }
     if(ab){
-      storage(363+3*sin(t*.66),110+3*cos(t*.73),19);
-      storage(402+2*cos(t*.75),289+3*sin(t*.61),15)
+      // Several batches are in transit at once. Small antibody symbols
+      // remain in the lumen instead of moving across the cisternal membrane.
+      for(let i=0;i<plasmaStack.length;i++){
+        const points=plasmaStack[i];
+        for(let j=0;j<2;j++){
+          const q=17+j*40+6.4*sin(i*4.75+j*.9+t*.85),p=Math.floor(q);
+          const a=points[p],b=points[p+1],u=q-p;
+          c.save();c.globalAlpha=.90;
+          protein(mix(a.xx,b.xx,u),mix(a.yy,b.yy,u),Math.min(a.w*.73,4.35),a.a+.18*sin(t+i+j));
+          c.restore();
+        }
+      }
+      const phase=(t*.31+.45)%1,k=ease(0,1,phase);
+      c.save();c.globalAlpha=clamp(3.5*sin(PI*phase));
+      const x=158+14*k,y=331-57*k;
+      disk(c,x,y,8.6,'#e7f7ff','#4883a8',1.5);disk(c,x,y,6.6,'#f3fdff','#88b9d2',.86);
+      protein(x,y,5.25,-.48+k);c.restore();
+      storage(384+3*sin(t*.66),104+3*cos(t*.73),18);
+      storage(406+2*cos(t*.75),288+3*sin(t*.61),14)
     }else{
       storage(347+6*sin(.74*t),113+4*cos(.58*t),16);
     }
     // Section through the trans-Golgi network. A patch curves outwards,
     // narrows, then splits into a closed carrier and a closed donor cisterna.
     const raw=bud?b.surface:[];
-    const shape=[],d=194;
-    function lobe(u,v){return [trans+small*v+6*(u/d)**2,budY-small*u]}
+    const shape=[],d=ab?234:194;
+    function lobe(u,v){
+      const flare=ab?28*ease(112,d,Math.abs(u)):0;
+      return [trans+small*v+6*(u/d)**2+flare,budY-small*u]
+    }
     if(!bud||bs<.12){for(let u=-d;u<=d;u+=2)shape.push(lobe(u,0))}
     else{
       for(let [u,v] of raw)if(Math.abs(u)<=d)shape.push(lobe(u,v*ease(.08,.9,bs)));
@@ -1832,10 +1887,11 @@ function examplesSecretion(c,id,t,labels) {
     const nx=ab?78:il?98:87;
     if(t<7.85){
       exampleLabel(c,'核',nx+9,185,Math.max(nx-29,48),176,'right');
-      exampleLabel(c,'ゴルジ体',gx+27,242,227,294,'right');
+      if(ab)exampleLabel(c,'ゴルジ体',207,244,142,264,'right');
+      else exampleLabel(c,'ゴルジ体',gx+27,242,227,294,'right');
       if(t<3.5&&!insulin){
         exampleLabel(c,'粗面小胞体',ab?130:135,ab?79:56,145,24,'right');
-        exampleLabel(c,'リボソーム',ab?170:162,ab?66:46,305,28);
+        exampleLabel(c,'リボソーム',ab?152:162,ab?58:46,ab?303:305,ab?26:28);
       }
       if(insulin||!bud){
         exampleLabel(c,insulin?'分泌顆粒':'分泌小胞',centerX+.53*vesR*(insulin?s:vScale),centerY-.84*vesR*(insulin?s:vScale),481,85);
@@ -1845,7 +1901,7 @@ function examplesSecretion(c,id,t,labels) {
     }else if(t<12.6)exampleLabel(c,'膜融合',wall-4,mid-10,491,84);
     if(t>=7.8&&t<14.1)exampleLabel(c,'細胞膜',wall-20,331,340,397,'right');
     let [x,y]=pts[t>13?0:chosen.length-1];
-    if(bud&&bs<3.5)exampleLabel(c,content,ab?365+3*sin(t*.66):348+6*sin(t*.74),ab?110+3*cos(t*.73):113+4*cos(.58*t),485,136);
+    if(bud&&bs<3.5)exampleLabel(c,content,ab?384+3*sin(t*.66):348+6*sin(t*.74),ab?104+3*cos(t*.73):113+4*cos(.58*t),485,136);
     else if(t<14.2)exampleLabel(c,content,x,y,485,bud?242:282);
     else if(insulin)exampleLabel(c,content,x,y,485,365);
     else exampleLabel(c,content,x,y,510,356);
@@ -1869,9 +1925,9 @@ const lensDetails={
   ],
   antibody:[
     ['粗面小胞体',131,70,'膜の表面の小さな点がリボソームです。ここでつくられたポリペプチド鎖が、小胞体の内側で組み合わさって抗体になります。'],
-    ['ゴルジ体',257,205,'扁平な袋が重なった構造です。右端に注目して再生すると、抗体を包んだ小胞が離れる様子を追えます。'],
+    ['ゴルジ体',246,206,'核の隣で平たい袋が何層にも重なっています。粗面小胞体から届いた抗体は、ゴルジ体で糖鎖の加工を受け、小胞に包まれて細胞膜へ運ばれます。'],
     ['核',78,210,'核が細胞の片側に寄っています。濃く染まるクロマチンが核の周辺に車輪のように並んでいます。'],
-    ['ミトコンドリア',267,90,'外膜の内側で、内膜が折れ込んでクリステをつくっています。']
+    ['ミトコンドリア',267,43,'外膜の内側で、内膜が折れ込んでクリステをつくっています。']
   ],
   cytokine:[
     ['粗面小胞体',131,54,'活性化したヘルパーT細胞では、粗面小胞体のリボソームでIL-2がつくられます。'],
@@ -1909,8 +1965,8 @@ const exampleData={
   [15.4,18.65,'血液へ','インスリンは毛細血管に入り、血流に乗って肝臓や筋肉などに運ばれます。']
  ]],
  antibody:['抗体','形質細胞','形質細胞が抗体を分泌する','exo',[
-  [0,0,'合成','B細胞から分化した形質細胞は、抗体を大量につくります。核を囲む粗面小胞体と、その表面のリボソームに注目しましょう。'],
-  [3.5,3.76,'輸送','ゴルジ体の端がふくらみ、Y字形の抗体を包んだ小胞が離れて細胞膜へ向かいます。'],
+  [0,0,'合成','B細胞から分化した形質細胞は、抗体を大量に分泌します。粗面小胞体と、核の隣に見えるオレンジ色のゴルジ体がよく発達しています。'],
+  [3.5,3.76,'輸送','粗面小胞体から届いた抗体がゴルジ体を通ります。右端から、Y字形の抗体を包んだ小胞が離れて細胞膜へ向かいます。'],
   [8,9.5,'膜融合','抗体の入った小胞の膜が細胞膜と融合し、開口部ができます。'],
   [10.7,13.2,'分泌','Y字形の抗体が、開口部から細胞外に出ていきます。'],
   [15.4,19.6,'結合','抗体の先端が、細菌の表面にある特定の抗原に結合します。ここではIgGを例にしています。']
@@ -1977,12 +2033,13 @@ function exampleView(canvas,id,t,on,lens){
   else if(id==='phago'||id==='symbiosis') target=[mix(618,454,ease(0,12,t)),215];
   else if(id==='synapse')target=[400,190+91*ease(7,15,t)];
   else if(id==='insulin')target=[mix(329,448,ease(2.3,8.7,t))+165*ease(12,18,t),204];
+  else if(id==='antibody')target=[interpolate(t,[[0,125],[1.1,173],[2.1,232],[3.25,309],[4.15,360],[6.8,397],[9,457],[12,481],[18.5,613]]),interpolate(t,[[0,72],[1,117],[2.28,206],[20,206]])];
   else target=[interpolate(t,[[0,151],[1.1,198],[2.1,278],[4.15,334],[6.8,397],[9,457],[12,481],[18.5,613]]),interpolate(t,[[0,73],[1,103],[2.28,206],[20,206]])];
   const dx=lens.point?w*lens.point[0]:ox+sc*target[0],dy=lens.point?h*lens.point[1]:oy+sc*target[1];
   const r=Math.min(w*.22,h*.355,159),u=clamp(dx,r+4,w-r-4),v=clamp(dy,r+4,h-r-4);
   c.save();disk(c,u,v,r+3,'#fafefe','#185269',2.2);
   c.beginPath();c.arc(u,v,r,0,TAU);c.clip();
-  const mag=pin?2.42:2.18;
+  const mag=id==='antibody'&&pin?.[0]==='ゴルジ体'?1.75:pin?2.42:2.18;
   const cx=clamp(dx,ox+r/mag,ox+800*sc-r/mag),cy=clamp(dy,oy+r/mag,oy+420*sc-r/mag);
   draw(u+mag*(ox-cx),v+mag*(oy-cy),sc*mag,false);c.restore()
 }
