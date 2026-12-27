@@ -9,7 +9,13 @@
   const clamp=(v,l=0,r=1)=>min(r,max(l,v));
   const smooth=(a,b,v)=>{const u=clamp((v-a)/(b-a));return u*u*(3-2*u)};
   const lerp=(a,b,t)=>a+(b-a)*t;
-  let t=0, cycles=0, rate=1, running=!motion.matches, compare=false;
+  const modes=['basic','lock','induced'];
+  const matching=['近づく','結合','反応','離れる'];
+  const unreactive=['近づく','合わない','反応なし','離れる'];
+  let t=0,cycles=0,rate=1,running=!motion.matches,mode='basic';
+  let other=location.hash==='#specificity', elapsed=0;
+  const duration=()=>other ? 8 : 12;
+  const countNow=()=>cycles+(!other && t>=9.9 ? 1 : 0);
   let w=1,h=1,scale=1,cy=0,dpr=1,frame=0,previous=0,lastStatus='';
   const bubbles=Array.from({length:105},(_,i)=>[
     (i*.61803399+.098)%1, (i*.37297+.81)%1, .5+3*(.5+.5*cos(i*1.19))**2, i*4.2
@@ -54,8 +60,7 @@
     const p=[[x,y],[x+dx,y],[x+dx-Math.sign(dx)*9,y-7],[x+dx,y],[x+dx-Math.sign(dx)*9,y+7]];
     stroke(p,'#fff',8);stroke(p,'#075f55',4);
   }
-  // Dashes trace the unoccupied inner rims. Both diagrams use identical
-  // substrate positions and timing. Only the hinge excursion differs.
+  // Dashes trace the original, unoccupied inner rims of the active site.
   function reference(angle,fit) {
     const l=[[-80,-18],[-71,-11],[-69,5],[-66,17],[-57,23],[-53,32],[-48,33]];
     const r=[[82,-21],[72,-15],[69,2],[65,17],[55,24],[50,31]];
@@ -71,20 +76,20 @@
       ctx.restore();
     }
   }
-  function half(which,x,y,a) {
-    ctx.save();ctx.translate(x,y);ctx.rotate(a);shape[which](ctx);ctx.restore();
+  function half(which,x,y,a,c=ctx) {
+    c.save();c.translate(x,y);c.rotate(a);shape[which](c);c.restore();
   }
-  function substrate(x,y,a,split=0,turn=0,alpha=1) {
-    ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(a);
+  function substrate(x,y,a,split=0,turn=0,alpha=1,c=ctx) {
+    c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(a);
     if(split<1) {
-      const g=ctx.createLinearGradient(0,-7,0,7);
+      const g=c.createLinearGradient(0,-7,0,7);
       g.addColorStop(0,'#985020');g.addColorStop(.27,'#ffdf93');
       g.addColorStop(.6,'#ef933d');g.addColorStop(1,'#9f4c1e');
-      ctx.fillStyle=g;ctx.scale(1,1-split);ctx.fillRect(-20,-6,40,12);ctx.scale(1,1/(1-split));
+      c.fillStyle=g;c.scale(1,1-split);c.fillRect(-20,-6,40,12);c.scale(1,1/(1-split));
     }
-    half('gold',-36-3*split,-3*split,-turn);
-    half('red',36+3*split,-4*split,turn);
-    ctx.restore();
+    half('gold',-36-3*split,-3*split,-turn,c);
+    half('red',36+3*split,-4*split,turn,c);
+    c.restore();
   }
   function incoming(time) {
     const q=smooth(0,3,time), p=1-q;
@@ -127,14 +132,43 @@
     const rise=smooth(8.9,10.5,t), apart=smooth(9.40,11.55,t), drift=smooth(10.55,12,t);
     const x=39+116*apart+57*drift, y=-3-97*rise-48*drift;
     const lx=-x+5*sin(rise*6)*rise,ly=y-11*rise,rx=x+3*sin(rise*8),ry=y-1+12*rise;
-    ctx.save();ctx.globalAlpha=1-smooth(10.75,11.9,t);
+    ctx.save();ctx.globalAlpha=1-smooth(10.75,11.47,t);
     half('gold',lx,ly,-.075-.83*apart);
     half('red',rx,ry,.075+1.1*apart);ctx.restore();
-    if(t>10.5) {
-      const u=smooth(10.5,12,t);
-      substrate(lerp(-91,-32,u),lerp(-175,-111,u),lerp(-.3,.14,u),0,0,u);
+    if(t>11.15) {
+      const u=smooth(11.15,12,t);
+      ctx.save();ctx.globalAlpha=u;
+      half('other',lerp(-9,-25,u),lerp(-148,-112,u),lerp(.1,-.17,u));
+      ctx.restore();
     }
     return {lx,ly,rx,ry};
+  }
+  function drawOther() {
+    // The molecule's projecting centre meets the ridge around y=13.
+    // It never enters the pocket, drives the hinge, or breaks into products.
+    const approach=smooth(0,2.12,t), away=smooth(5.2,7.55,t);
+    const leaving=smooth(6,7.8,t);
+    const x=-25*(1-approach)+9*sin(3*t)*(1-approach)+4*sin(2.8*t)*approach+145*leaving;
+    // Let the tips meet briefly, then drift apart without fitting together.
+    const contact=4.3*(1-smooth(.04,.45,abs(t-2.16)));
+    const y=-112+77*approach-5*sin(2.7*(t-2.16))**2*approach-78*away+contact;
+    const a=-.17*(1-approach)+.06*sin(4*t)*approach+.72*leaving;
+    ctx.save();ctx.globalAlpha=1-smooth(7.3,7.95,t);
+    half('other',x,y,a);ctx.restore();
+    if(t>7.1) {
+      const u=smooth(7.1,8,t);
+      substrate(lerp(-88,-32,u),lerp(-147,-111,u),lerp(-.2,.14,u),0,0,u);
+    }
+    return {x,y,a};
+  }
+  function moleculeIcons() {
+    for(const id of ['substrate','other']) {
+      const c=$(id).querySelector('canvas').getContext('2d');
+      c.save();c.translate(40,24);c.scale(.56,.56);
+      if(id==='substrate')substrate(0,0,.02,0,0,1,c);
+      else shape.other(c);
+      c.restore();
+    }
   }
   function textAt(label,x,y,color,align='center',size=1) {
     const fontSize=clamp(19*scale,13,23)*size/scale;
@@ -156,21 +190,35 @@
     const compact=w/scale<670;
     const pad=compact?6/scale:9;
     const eX=compact?a-37/scale:min(231,w*.33/scale);
-    if(t<3 || t>=6.58) {
+    if(other || t<3 || t>=6.58) {
       leader([[-114,106],[-157,143],[-eX,143]],ink);
       textAt('酵素',-eX-pad,142,ink,'right');
     }
-    if(t<3 || t>11.55) {
+    if(other) {
+      if(t<6.1){
+        const x=compact?a-62/scale:min(227,w*.31/scale);
+        leader([[54+angle*65,33],[90,-57],[x,-57]],ink);
+        textAt('活性部位',x+pad,-58,ink,'left');
+      }
+      if(t<7.12) {
+        const violet='#60358c',ty=min(-76,pos.y-10);
+        const tx=compact?min(137,a-67/scale):212;
+        const px=pos.x-29*cos(pos.a)+9*sin(pos.a);
+        const py=pos.y-29*sin(pos.a)-9*cos(pos.a);
+        leader([[px,py],[px-32,ty],[-tx,ty]],violet);
+        textAt('別の分子',-tx-pad,ty-1,violet,'right');
+      }
+      return;
+    }
+    if(t<3) {
       const x=compact?a-62/scale:min(227,w*.31/scale);
       leader([[51+angle*76,32],[85,-53],[x,-53]],ink);
       textAt('活性部位',x+pad,-54,ink,'left');
-      if(t<3) {
-        const title=cycles>0?'次の基質':'基質';
-        const target=compact?min(137,a-(title.length*14+10)/scale):212;
-        const ty=min(-58,pos.y-7);
-        leader([[pos.x-46,pos.y-7],[-112,ty],[-target,ty]],amber);
-        textAt(title,-target-pad,ty-1,amber,'right');
-      }
+      const title=cycles>0?'次の基質':'基質';
+      const target=compact?min(137,a-(title.length*14+10)/scale):212;
+      const ty=min(-58,pos.y-7);
+      leader([[pos.x-46,pos.y-7],[-112,ty],[-target,ty]],amber);
+      textAt(title,-target-pad,ty-1,amber,'right');
     } else if(t<6.58) {
       // Label the whole complex, with one endpoint on each molecule.
       leader([[-37,-12],[-37,-63],[0,-82]],ink);
@@ -185,61 +233,78 @@
       }
       textAt('生成物',0,ty,amber,'center',1.06);
     }
-    if(t>=11.55) {
-      const target=compact?min(136,a-68/scale):210;
-      leader([[-73,-121],[-111,-115],[-target,-115]],amber);
-      textAt('次の基質',-target-pad,-116,amber,'right');
-    }
-  }
-  function model(cx,induced) {
-    ctx.save();
-    if(compare) {ctx.beginPath();ctx.rect(cx-w/4,0,w/2,h);ctx.clip();}
-    ctx.translate(cx,cy);ctx.scale(scale,scale);
-    const initial=compare ? (induced ? .34 : 0) : .098;
-    const fit=smooth(3,4.52,t)*(1-smooth(8.66,9.80,t));
-    const angle=initial*(1-fit);
-    enzyme(angle);
-    const pos=drawMolecules(fit);
-    if($('labels').checked) {
-      if(compare) reference(initial,induced ? fit : 0);
-      else annotate(pos,angle);
-    }
-    ctx.restore();
   }
   function paint() {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
-    drawWater(t+12*cycles);
-    if(compare){model(w/4,false);model(w*.75,true);}
-    else model(w/2,true);
+    drawWater(elapsed+t);
+    ctx.save();
+    ctx.translate(w/2,cy);ctx.scale(scale,scale);
+    const initial={basic:.098,lock:0,induced:.34}[mode];
+    const fit=other ? 0 : smooth(3,4.52,t)*(1-smooth(8.66,9.80,t));
+    const angle=initial*(1-fit);
+    enzyme(angle);
+    const pos=other ? drawOther() : drawMolecules(fit);
+    if($('labels').checked) {
+      if(mode==='basic')annotate(pos,angle);
+      else reference(initial,mode==='induced' ? fit : 0);
+    }
+    ctx.restore();
   }
-  const basic=[
-    '酵素が作用する物質を<strong>基質</strong>といいます。',
-    '基質が活性部位に結合し、<strong>酵素基質複合体</strong>ができます。',
-    '酵素の働きで、基質が<strong>2つの生成物</strong>に分かれます。',
-    '生成物が離れると、<strong>同じ酵素</strong>が次の基質に作用できます。'
-  ];
-  const advanced=[
-    '基質が結合する前の<strong>活性部位の形</strong>を比べよう。',
-    '誘導適合モデルでは、<strong>基質の結合に伴って酵素の形が変わります。</strong>',
-    'どちらのモデルでも、結合した基質が<strong>生成物</strong>に変わります。',
-    '誘導適合モデルでは、生成物が離れると<strong>酵素の形が戻ります。</strong>'
+  const descriptions={
+    basic:[
+      '酵素が作用する物質を<strong>基質</strong>といいます。',
+      '基質が活性部位に結合し、<strong>酵素基質複合体</strong>ができます。',
+      '酵素の働きで、基質が<strong>2つの生成物</strong>に分かれます。',
+      '生成物が離れると、<strong>同じ酵素</strong>が次の基質に作用できます。'
+    ],
+    lock:[
+      '活性部位は、<strong>結合する前から</strong>基質に合う形です。',
+      '活性部位の形は<strong>変わらず</strong>、基質がぴったりはまります。',
+      '基質が反応して、<strong>2つの生成物</strong>に分かれます。',
+      '生成物が離れても、<strong>活性部位の形</strong>は変わりません。'
+    ],
+    induced:[
+      '<strong>結合する前</strong>の活性部位の形に注目しよう。',
+      '基質の結合に伴って、<strong>活性部位の形が変わります。</strong>',
+      '反応しやすい配置になり、基質が<strong>2つの生成物</strong>に分かれます。',
+      '生成物が離れると、<strong>酵素の形が元に戻ります。</strong>'
+    ]
+  };
+  const mismatch=[
+    '同じ酵素に、<strong>別の分子</strong>が近づきます。',
+    '紫色の分子の突起が<strong>活性部位に合いません。</strong>',
+    'この分子は<strong>分解されません。</strong>',
+    '分子は<strong>そのまま離れます。</strong><span>反応回数も増えません。</span>'
   ];
   function sync() {
-    const step=min(3,Math.floor(t/3)), count=cycles+(t>=9.9?1:0);
-    const key=[compare,step,count,cycles].join('-');
+    const progress=clamp(t/duration()), step=min(3,Math.floor(progress*4)), count=countNow();
+    const key=[mode,other,step,count,cycles].join('-');
     if(key!==lastStatus) {
       lastStatus=key;
       $('count').textContent=count;
       $('count').parentElement.setAttribute('aria-label','反応回数 '+count+'回');
-      let caption=(compare?advanced:basic)[step];
-      if(!step && cycles>0 && !compare) caption='<strong>同じ酵素</strong>に、次の基質が近づきます。';
-      $('caption').innerHTML='<span>'+caption+'</span>';
-      steps.forEach((b,i)=>i===step ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
-      $('seek').setAttribute('aria-valuetext',(step+1)+' '+steps[step].lastChild.textContent+'、'+$('caption').textContent);
+      const labels=other ? unreactive : matching;
+      $('substrate').setAttribute('aria-pressed',String(!other));
+      $('other').setAttribute('aria-pressed',String(other));
+      player.classList.toggle('other',other);
+      let caption=(other ? mismatch : descriptions[mode])[step];
+      if(!other && !step && cycles>0 && mode==='basic')caption='<strong>同じ酵素</strong>に、次の基質が近づきます。';
+      if(other && mode==='lock' && step===2)caption='鍵穴に合わない鍵のように、<strong>この分子は結合できません。</strong>';
+      if(other && mode==='induced' && step===2)caption='酵素はこの分子を包み込まず、<strong>反応は起こりません。</strong>';
+      $('caption').innerHTML='<span><span>'+caption.replace('、','、</span><span>')+'</span></span>';
+      steps.forEach((b,i)=>{
+        b.lastChild.textContent=labels[i];
+        if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+      });
+      $('seek').setAttribute('aria-valuetext',(step+1)+' '+labels[step]+'、'+$('caption').textContent);
+      scene.setAttribute('aria-label',$('modeName').textContent+'。'+
+        (other?'紫色の分子は形が合わず、結合も分解もされずに離れます。':
+         '黄と赤がつながった基質が青緑色の酵素に結合し、2つの生成物に分かれて離れます。')+
+        (mode!=='basic' && $('labels').checked?'点線は結合前の活性部位の輪郭です。':''));
     }
-    $('seek').value=Math.round(t*100);
-    $('seek').style.setProperty('--progress',t/12*100+'%');
+    $('seek').value=Math.round(progress*1200);
+    $('seek').style.setProperty('--progress',progress*100+'%');
     paint();
   }
   function resize() {
@@ -247,35 +312,46 @@
     if(!w || !h)return;
     dpr=min(2.5,window.devicePixelRatio||1);
     scene.width=Math.round(w*dpr);scene.height=Math.round(h*dpr);
-    const top=compare ? document.querySelector('.models').offsetTop+document.querySelector('.models').offsetHeight+4 : (w<650?42:5);
+    const top=w<650?47:5;
     const bottom=$('caption').offsetHeight;
     const available=max(10,h-top-bottom);
-    scale=min(available/364,w/(compare?844:546));
+    scale=min(available/364,w/546);
     cy=top+available/2-17*scale;
     paint();
   }
   function setView() {
-    compare=location.hash==='#compare';
-    player.classList.toggle('compare',compare);
-    for(const [id,on] of [['compareLink',compare],['basicLink',!compare]]) {
-      if(on)$(id).setAttribute('aria-current','true');else $(id).removeAttribute('aria-current');
+    const hash=location.hash.slice(1);
+    // Earlier classroom bookmarks opened a side-by-side layout.
+    mode=modes.includes(hash) ? hash : (hash==='compare'?'lock':'basic');
+    if(hash==='specificity' && !other)selectMolecule(true,false);
+    for(const tab of modes) {
+      const link=$(tab+'Link');
+      if(tab===mode)link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+      document.querySelector('.'+tab+'Notes').hidden=tab!==mode;
     }
-    document.querySelector('.models').hidden=!compare;
-    document.querySelector('.basicNotes').hidden=compare;
-    document.querySelector('.compareNotes').hidden=!compare;
-    $('activation').hidden=!compare;
-    $('labelText').textContent=compare?'結合前の輪郭':'名称を表示';
+    $('modeName').textContent=$(mode+'Link').textContent;
+    $('activation').hidden=mode==='basic';
+    $('labelText').textContent=mode==='basic'?'名称を表示':'結合前の輪郭';
     $('labels').checked=true;
-    scene.setAttribute('aria-label',compare?
-      '左は鍵と鍵穴モデル、右は誘導適合モデル。点線は結合前の活性部位です。右では結合に伴って活性部位が狭まり、生成物が離れると元の形に戻ります。':
-      '青緑の酵素に黄と赤の部分がつながった基質が結合します。生成物が離れた後も同じ酵素が残り、次の基質に作用します。');
-    resize();sync();
+    lastStatus='';resize();sync();
+  }
+  function selectMolecule(isOther,animate=true) {
+    // Only an encounter that has already released products counts.
+    cycles=countNow();elapsed+=t;
+    other=isOther;t=0;
+    sync();
+    if(animate)run(true);
   }
   function loop(now) {
     if(!running || document.hidden)return;
     if(previous) t+=min(100,now-previous)*rate/1000;
     previous=now;
-    if(t>=12){t-=12;cycles++;}
+    if(t>=duration()){
+      const length=duration();
+      cycles=countNow();elapsed+=length;t-=length;
+      other=!other;
+    }
     sync();frame=requestAnimationFrame(loop);
   }
   function schedule() {
@@ -294,11 +370,13 @@
     t=v;sync();
   }
   $('play').onclick=()=>run(!running);
-  $('reset').onclick=()=>{cycles=0;seek(0);};
-  $('labels').onchange=paint;
-  $('seek').oninput=e=>seek(Number(e.target.value)/100);
+  $('reset').onclick=()=>{cycles=0;elapsed=0;other=false;seek(0);};
+  $('substrate').onclick=()=>selectMolecule(false);
+  $('other').onclick=()=>selectMolecule(true);
+  $('labels').onchange=()=>{lastStatus='';sync();};
+  $('seek').oninput=e=>seek(Number(e.target.value)*duration()/1200);
   $('seek').onpointerdown=()=>run(false);
-  steps.forEach((b,i)=>b.onclick=()=>seek([.48,5.1,7.55,10.41][i]));
+  steps.forEach((b,i)=>b.onclick=()=>seek((other?[.55,2.62,4.65,6.89]:[.48,5.1,7.55,10.41])[i]));
   rates.forEach(b=>b.onclick=()=>{
     rate=Number(b.dataset.rate);
     rates.forEach(r=>r.setAttribute('aria-pressed',String(r===b)));
@@ -330,5 +408,5 @@
   window.addEventListener('hashchange',setView);
   window.addEventListener('resize',resize);
   if(window.ResizeObserver)new ResizeObserver(resize).observe(scene);
-  setView();run(running);
+  moleculeIcons();setView();run(running);
 })();

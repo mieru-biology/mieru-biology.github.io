@@ -44,7 +44,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','誘導適合')
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(imgs=>imgs.map(img=>img.src)),[icon('enzyme-substrate')])
   assert.deepEqual(await page.locator('#cards .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
-   ['simulations/enzyme-substrate/','simulations/enzyme-substrate/#compare'])
+   ['simulations/enzyme-substrate/','simulations/enzyme-substrate/#lock','simulations/enzyme-substrate/#induced'])
   await page.fill('#search','ゴルジ体')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('organelles'))
   assert.deepEqual(await page.locator('#cards .actions a').allTextContents(),
