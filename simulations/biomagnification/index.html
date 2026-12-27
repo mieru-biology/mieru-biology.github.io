@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#f5f9fb">
 <title>見える生物濃縮｜食物連鎖とDDTの濃度｜見える生物学</title>
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/biomagnification/">
-<meta name="description" content="プランクトン、イワシ、ダツ類、コアジサシの食物連鎖で、DDTが体内に蓄積する様子を観察し、餌やプランクトンに対する濃度の倍率を比べよう。">
+<meta name="description" content="海水中のDDTがプランクトンに取り込まれ、イワシ、ダツ類、コアジサシへと移る様子を観察しよう。海水や餌と比べて何倍に濃縮されたかを計算できます。">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:title" content="見える生物濃縮｜食物連鎖とDDTの濃度｜見える生物学">
-<meta property="og:description" content="プランクトン、イワシ、ダツ類、コアジサシの食物連鎖で、DDTが体内に蓄積する様子を観察し、餌やプランクトンに対する濃度の倍率を比べよう。">
+<meta property="og:description" content="海水中のDDTがプランクトンに取り込まれ、イワシ、ダツ類、コアジサシへと移る様子を観察しよう。海水や餌と比べて何倍に濃縮されたかを計算できます。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/biomagnification/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-biomagnification.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="プランクトンを食べるイワシ、ダツ類、コアジサシの体内に蓄積するDDT">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える生物濃縮","url":"https://mieru-biology.github.io/simulations/biomagnification/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-biomagnification.jpg","description":"プランクトン、イワシ、ダツ類、コアジサシの食物連鎖で、DDTが体内に蓄積する様子を観察し、餌やプランクトンに対する濃度の倍率を比べよう。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える生物濃縮","url":"https://mieru-biology.github.io/simulations/biomagnification/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-biomagnification.jpg","description":"海水中のDDTがプランクトンに取り込まれ、イワシ、ダツ類、コアジサシへと移る様子を観察しよう。海水や餌と比べて何倍に濃縮されたかを計算できます。"}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <style>
 :root{color-scheme:light;--ink:#102e46;--muted:#526c7f;--teal:#007c76;--edge:#dce7eb;--tint:#eaf9f6;--num:"Helvetica Neue",Arial,sans-serif}
@@ -252,6 +252,89 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
  .expanded .caption .label{position:static}
 }
 @media(max-width:570px){#desc span{display:inline-block}}
+/* The water reference precedes the four biological samples. */
+.observation{grid-template-columns:minmax(0,1fr) clamp(330px,32%,394px)}
+#chain{grid-template-rows:repeat(5,minmax(0,1fr));row-gap:clamp(14px,1.9vh,18px)}
+.side{padding:18px clamp(13px,1.55vw,20px);gap:12px}
+.species{min-height:clamp(66px,8.1vh,83px);padding:5px 12px 5px 6px;gap:7px}
+.species canvas{width:25%;max-height:68px}
+.species span{letter-spacing:0}
+.species strong{gap:2px;font-size:.9rem;letter-spacing:0}
+.species b{font-size:clamp(1.17rem,1.54vw,1.4rem)}
+.chain-arrow{top:calc(100% + clamp(7px,.95vh,9px) + 1px);left:14%;height:14px}
+#preRatio.long b{font-size:clamp(1.65rem,2.6vw,2.2rem);letter-spacing:0}
+#preRatio{white-space:nowrap;font-variant-numeric:tabular-nums}
+.equation{justify-content:center;align-items:baseline;flex-wrap:wrap;gap:5px 10px;max-width:100%;line-height:1.45}
+.equation .division{font-size:inherit;font-weight:600}
+.division small{font-size:.78em;font-weight:500}
+.equation strong span{font-size:1.15em;margin-right:3px}
+.barrow{min-height:67px}
+@media (max-width:1080px){
+ .side{padding:14px 12px}.species{min-height:66px}.species b{font-size:1.19rem}
+ .mult>div{font-size:1rem}#preRatio.long b{font-size:1.6rem}
+ .chart-name{gap:5px}.chart-name canvas{width:35%}
+}
+@media (max-width:900px){
+ .side{padding:12px 13px;gap:7px}
+ #chain{grid-template-rows:auto;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+ .species{display:flex;flex-direction:column;padding:4px 2px 8px;gap:2px;text-align:center;justify-content:space-between}
+ .species canvas{width:100%;height:44px}.species span{font-size:.92rem}
+ .species strong{margin:1px 0 0;font-size:.83rem}.species b{font-size:1.1rem}
+ .species small{margin:2px 0 0;font-size:.84rem}
+ .chain-arrow{top:50%;left:calc(100% + 8px);height:12px}
+ #preRatio.long b{font-size:1.65rem}
+}
+@media (max-width:740px){
+ .side{padding:10px}#chain{gap:10px}.chain-arrow{left:calc(100% + 6px);height:10px}
+ .species canvas{height:37px}.species span{font-size:.85rem}.species strong{font-size:.78rem}
+ .species b{font-size:1.04rem}.species small{font-size:.8rem}
+ #preRatio.long b{font-size:1.45rem}.mult>div{font-size:.94rem}
+ .labelrow,.barrow{grid-template-columns:22% 1fr 17.5% 23.5%}
+ .barrow strong:last-child b{font-size:1.04rem}
+ .chart-name canvas{width:64px}
+}
+@media (max-width:570px){
+ .s-heading{padding:0 3px}.side{gap:6px;padding:8px 9px 10px}
+ #chain{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto;gap:8px 9px}
+ #chain .species:first-child{grid-column:1/-1;flex-direction:row;min-height:39px;justify-content:flex-start;gap:8px;padding:2px 11px 2px 5px}
+ .species:first-child canvas{width:45px;height:33px}
+ .species:first-child span{display:flex;align-items:center;gap:12px;font-size:.91rem}
+ .species:first-child small{margin:0;font-size:.87rem}
+ .species:first-child strong{margin:0 0 0 auto}
+ .species:first-child .chain-arrow{display:none}
+ .species{padding:3px 1px 6px;gap:1px}.species canvas{height:34px}
+ .species span{font-size:clamp(.73rem,3.08vw,.88rem);letter-spacing:-.028em}
+ .species strong{font-size:.72rem;gap:1px}.species b{font-size:clamp(.89rem,3.85vw,1.04rem)}
+ .species small{font-size:.77rem}.chain-arrow{height:9px;left:calc(100% + 5.5px)}
+ .barrow{min-height:69px}.barrow strong:last-child b{font-size:clamp(.91rem,3.85vw,1.04rem)}
+ .labelrow,.barrow{grid-template-columns:21% 1fr 16% 24%;gap:1%}
+ .chart-name canvas{height:34px;width:58px}.chart-name{font-size:clamp(.72rem,3vw,.85rem)}
+ .barbg{margin-left:1px}.barbg span{font-size:clamp(.82rem,3.7vw,.95rem)}
+ .mult>div{font-size:.86rem}#preRatio.long b{font-size:clamp(1.06rem,5.1vw,1.46rem);margin:0 1px}
+ .caption{min-height:81px}.formula{padding:13px 5px}
+ .equation{flex-direction:column;gap:6px;align-items:center}
+ .equation strong b{font-size:1.43rem}
+ .equation .division{font-size:1rem}
+}
+@media (max-width:380px){
+ #chain{column-gap:5px}.chain-arrow{height:6px;left:calc(100% + 3.5px)}
+ .side{padding:7px 5px 9px}
+ .species span{font-size:.70rem;letter-spacing:-.04em}
+ .species strong{font-size:.68rem;gap:0}.species small{font-size:.73rem}
+ .species b{font-size:.85rem}.species canvas{height:31px}
+ .chart-name{font-size:.67rem;letter-spacing:-.04em}
+ .barrow strong,.labelrow span:last-child{font-size:.68rem}.barrow b,.barrow strong:last-child b{font-size:.84rem}
+ .equation .division{font-size:.91rem}
+ .mult>span{font-size:.75rem}
+}
+@media (max-height:540px) and (orientation:landscape){
+ .expanded #chain{grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);gap:3px}
+ .expanded .species,.expanded #chain .species:first-child{min-height:34px;grid-column:auto;flex-direction:row;gap:3px;padding:2px 5px;justify-content:space-between}
+ .expanded .species span,.expanded .species:first-child span{display:block;font-size:.77rem}
+ .expanded .species small,.expanded .species:first-child small{font-size:.74rem}
+ .expanded .species strong{font-size:.7rem}.expanded .species b{font-size:.95rem}
+ .expanded #preRatio.long b{font-size:1.15rem}
+}
 </style>
 </head>
 <body>
@@ -276,13 +359,13 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <div class="legend"><i></i>DDT</div>
 <div class="linktag" id="prey"></div><div class="linktag" id="belly"></div></div>
 <div class="caption" aria-live="polite">
-<div><div class="label"><h2 id="animal">プランクトン</h2><span id="level">生産者・一次消費者</span></div>
+<div><div class="label"><h2 id="animal">海水</h2><span id="level">環境</span></div>
 <p id="desc"></p></div>
-<div class="mult"><span id="ratioLabel">餌との濃度比</span><div id="preRatio"></div></div>
+<div class="mult"><span id="ratioLabel">海水中のDDT濃度</span><div id="preRatio" class="long"><b>0.000003</b> ppm</div></div>
 </div></div>
 <div class="side">
-<div class="s-heading"><h2>食物連鎖</h2><button id="calc" aria-label="プランクトン比の計算方法">プランクトン比<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6h.01" stroke-width="2.2"/></svg></button></div>
-<div id="chain" role="group" aria-label="観察する生物を選択"></div>
+<div class="s-heading"><h2>DDTの移動</h2><button id="calc" aria-label="海水比の計算方法">海水比<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6h.01" stroke-width="2.2"/></svg></button></div>
+<div id="chain" role="group" aria-label="観察する場面を選択"></div>
 </div></div>
 <div class="control">
 <div class="ctrl-left">
@@ -290,8 +373,8 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <button class="square" id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24"><path d="M4.5 9a8.5 8.5 0 1 1 0 6M4.5 3.5V9h5.6"/></svg></button>
 </div>
 <div class="progress">
-<div class="seek"><div class="rail"><i></i></div><input type="range" min="0" max="54" step=".01" value="0" id="scrub" aria-label="再生位置"></div>
-<div class="timer"><time id="now">0:00</time><span>/</span><span id="end">0:54</span></div>
+<div class="seek"><div class="rail"><i></i></div><input type="range" min="0" max="60" step=".01" value="0" id="scrub" aria-label="再生位置"></div>
+<div class="timer"><time id="now">0:00</time><span>/</span><span id="end">1:00</span></div>
 </div>
 <div class="ctrl-right">
 <button id="step" class="step"><svg viewBox="0 0 24 24"><path d="m5 5 11 7-11 7Z" fill="currentColor" stroke-width="1.3"/><path d="M19 5v14" stroke-width="2.7"/></svg>1回進む</button>
@@ -299,14 +382,14 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 </div></div>
 </section>
 <section class="sheet" id="compare" aria-label="濃度と倍率の比較" hidden>
-<div class="comparetop"><div><h2>同じ質量あたりのDDT濃度</h2><p>1 ppm は、生物の体重 1 kg あたりに DDT が 1 mg 含まれる濃度です。</p></div></div>
-<div id="plot" role="table" aria-label="体内のDDT濃度と倍率">
-<div class="labelrow" role="row"><span role="columnheader">生物</span><span role="columnheader">DDT濃度<wbr>（ppm）</span><span role="columnheader">餌との<wbr>濃度比</span><span role="columnheader">プランクトン<wbr>比</span></div>
+<div class="comparetop"><div><h2>同じ質量あたりのDDT濃度</h2><p>1 ppm は、海水や生物の体 1 kg あたりに DDT が 1 mg 含まれる濃度です。</p></div></div>
+<div id="plot" role="table" aria-label="海水と生物のDDT濃度と倍率">
+<div class="labelrow" role="row"><span role="columnheader">対象</span><span role="columnheader">DDT濃度<wbr>（ppm）</span><span role="columnheader">餌との<wbr>濃度比</span><span role="columnheader">海水比</span></div>
 </div>
 <div class="formula">
 <div class="selectbox">
-<label><select id="subject" aria-label="調べる生物"></select><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></label>は
-<label><select id="base" aria-label="基準にする生物"></select><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></label>の何倍？
+<label><select id="subject" aria-label="調べる対象"></select><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></label>は
+<label><select id="base" aria-label="基準にする対象"></select><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></label>の何倍？
 </div>
 <output id="eq" class="equation" aria-live="polite"></output>
 </div>
@@ -319,27 +402,29 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <dialog id="modal" aria-labelledby="dialogTitle"><button class="square" aria-label="閉じる" id="close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><h2 id="dialogTitle"></h2><div id="content"></div></dialog>
 <template id="usage">
 <h3>赤い粒を追ってみよう</h3>
-<p>「再生」を押すと、水中のDDTをプランクトンが取り込む場面から始まります。視野が広がったら、さっきまで見ていた生物の赤い粒を追ってみましょう。</p>
+<p>海水中の赤い粒がDDTです。「再生」を押すと、プランクトンがDDTを取り込みます。視野が広がったら、その粒がどの生物に移るか追ってみましょう。</p>
 <h3>観察する場面を選ぶ</h3>
-<p>食物連鎖の生物を選ぶと、その場面の冒頭で止まります。最初に戻すボタンで、プランクトンの場面に戻ります。</p>
-<p>「1回進む」は、次の取り込みや捕食が終わった所で自動的に止まります。再生位置や速度も変えられます。</p>
+<p>「DDTの移動」で海水や生物を選ぶと、その場面の冒頭で止まります。「最初に戻す」で海水の場面に戻ります。</p>
+<p>「1回進む」は、最初はプランクトンがDDTを取り込む直前で、その後は取り込みや捕食を終えるたびに止まります。再生位置や速度も変えられます。</p>
 <h3>何倍になったかを比べる</h3>
-<p>「濃度を比較」で、調べたい生物と基準にする生物を選ぶと、濃度の比を求める式が表示されます。</p>
+<p>「濃度を比較」で、海水と生物の中から比べたい二つを選ぶと、濃度の比を求める式が表示されます。</p>
 </template>
 <template id="methods">
+<h3>海水比</h3><p>生物のDDT濃度を、海水の濃度（0.000003 ppm）で割った値です。海水は食物連鎖を取り巻く環境です。</p>
+<p>プランクトンでは 0.04 ÷ 0.000003 ≒ <b>13,333倍</b>、コアジサシでは 5.58 ÷ 0.000003 ＝ <b>186万倍</b> です。</p>
 <h3>プランクトン比</h3><p>各生物のDDT濃度を、プランクトンの濃度（0.04 ppm）で割った値です。</p>
 <p>コアジサシでは 5.58 ÷ 0.04 ＝ <b>139.5倍</b> になります。</p>
 <h3>餌との濃度比</h3>
 <p>食べる側の濃度を、直前の餌の濃度で割った値です。コアジサシの餌はこの例ではダツ類なので、5.58 ÷ 2.07 ≒ <b>2.70倍</b> です。</p>
-<p>プランクトンは比較の出発点です。水中の濃度はこの図に含まれないので、水に対する倍率は表示していません。</p>
+<p>海水からプランクトンへの移動は、水中のDDTの取り込みです。餌との濃度比は、イワシから表示します。</p>
 </template>
 <template id="sources">
 <h3>生物濃縮とDDT</h3>
 <p>生物が取り込んだ物質を、周囲の環境や餌よりも高い濃度で体内に蓄積することを生物濃縮といいます。DDTは、かつて殺虫剤として広く使われた物質です。</p>
 <h3>図と数値の読み方</h3>
 <p>プランクトンには、植物プランクトン（生産者）と動物プランクトン（一次消費者の例）をまとめて示しました。食物連鎖は教材用に単純化した一例です。コアジサシが捕らえるのは小型のダツ類を想定しています。</p>
-<p>濃度は提示図の 0.04、0.23、2.07、5.58 ppm を使用しました。原研究では、DDTと分解生成物のDDE・DDDを合わせた濃度を、生物の湿重量に対して示しています。生物名は教材の表記に合わせています。</p>
-<p>粒の数や位置、生物の大きさ、時間、捕食回数は模式的に示しています。倍率は異なる生物の濃度を比べた値です。1回食べるごとにその倍率で増えるわけではありません。</p>
+<p>海水の濃度は教材用に 0.000003 ppm と設定し、生物の濃度には順に 0.04、0.23、2.07、5.58 ppm を用いています。下記の原著では、DDTと分解生成物のDDE・DDDを合わせた濃度を、生物の湿重量に対して示しています。生物名は教材の表記に合わせています。</p>
+<p>粒の数や位置、生物の大きさ、時間、捕食回数は模式的に示しています。倍率は同じ質量の海水や生物に含まれるDDTの量を比べた値です。1回食べるごとにその倍率で増えるわけではありません。</p>
 <h3>参考資料</h3>
 <p class="source"><a href="https://www.env.go.jp/content/900494427.pdf#page=5" target="_blank" rel="noopener">環境省「コアジサシ繁殖地の保全・配慮指針」</a>　採餌行動</p>
 <p class="source"><a href="https://nyushi.matsuyama-u.ac.jp/mng_9328/wp-content/uploads/2025/06/nyusi20250620_28.pdf#page=16" target="_blank" rel="noopener">松山大学「生物」問6（ⅰ）</a>　同じ生物と濃度を扱った資料</p>
@@ -995,6 +1080,19 @@ function icon(canvas,k){
  let w=canvas.clientWidth||100,h=canvas.clientHeight||60;
  canvas.width=w*3;canvas.height=h*3;
  let c=canvas.getContext('2d');c.scale(3,3);c.translate(w/2,h/2);
+ if(k===WATER){
+   const a=Math.min(w/496,h/318);c.scale(a,a);
+   c.beginPath();c.ellipse(0,0,178,145,0,0,TAU);c.clip();
+   const g=c.createLinearGradient(0,-145,0,145);
+   g.addColorStop(0,'#b4f0ff');g.addColorStop(.26,'#5ddce6');g.addColorStop(.44,'#16adcc');g.addColorStop(1,'#065284');
+   c.fillStyle=g;c.fillRect(-179,-146,360,300);
+   if(seaPic.naturalWidth){c.globalAlpha=.85;c.drawImage(seaPic,-235,-145,484,290);c.globalAlpha=1}
+   for(let j=0;j<3;j++)curve(c,'M-180 '+(-64+j*19)+' q48 -23 90 0 t90 0 t90 0 t90 0',null,'#ddffffb0',5);
+   for(const [x,y,r] of [[-72,46,12],[35,24,19],[87,-15,8]]){
+     oval(c,x,y,r,r,'#ed3643','#fff8f1',5);oval(c,x-r*.2,y-r*.28,r*.3,r*.25,'#ffbbb0')
+   }
+   return
+ }
  let f=Math.min(w/520,h/[275,195,125,336][k]);c.scale(f,f);
  if(k===0){
    c.save();c.translate(-125,-44);c.rotate(-.6);c.scale(1.31,1.31);copepod(c,0);c.restore();
@@ -1020,14 +1118,21 @@ function plankSprite(ctx,k,phase){
 }
 
 const $=id=>document.getElementById(id);
-const species=['プランクトン','イワシ','ダツ類','コアジサシ'];
-const role=['生産者・一次消費者','二次消費者','三次消費者','高次消費者'];
-const descriptions=['水中のDDTがプランクトンに取り込まれる。','プランクトンを食べると、DDTも体内に入る。','イワシを食べるたびに、DDTが体内に残る。','ダツ類を何匹も食べ、DDTが体内にたまる。'];
-const ppm100=[4,23,207,558];
-// Three continuous camera moves connect the four feeding sequences.
-const times=[0,9,24,39,54], duration=[6,12,12,15], steps=[2,4,3,3], end=times[4];
+// The environment is a reference sample, not a trophic level.
+// Store concentrations in millionths of a ppm so the water value is exact.
+const samples=[
+ {name:'海水',amount:3,role:'環境',text:'この海水には微量のDDTが含まれる。'},
+ {name:'プランクトン',amount:40000,role:'生産者・一次消費者',text:'海水中のDDTをプランクトンが取り込む。'},
+ {name:'イワシ',amount:230000,role:'二次消費者',text:'プランクトンを食べると、DDTも体内に入る。'},
+ {name:'ダツ類',amount:2070000,role:'三次消費者',text:'イワシを食べるたびに、DDTが体内に残る。'},
+ {name:'コアジサシ',amount:5580000,role:'高次消費者',text:'ダツ類を何匹も食べ、DDTが体内にたまる。'}
+];
+const WATER=-1, sample=i=>samples[i+1], levels=samples.map((_,i)=>i-1);
+const species=samples.slice(1).map(item=>item.name);
+const intro=6, times=[intro,15,30,45,60],duration=[6,12,12,15],steps=[2,4,3,3],end=times[4];
 const dt=i=>duration[i]/steps[i];
-function atStage(t){return t<times[1]?0:t<times[2]?1:t<times[3]?2:3}
+const startTime=i=>i===WATER?0:times[i];
+function atStage(t){return t<times[0]?WATER:t<times[1]?0:t<times[2]?1:t<times[3]?2:3}
 const seaPic=new Image(),skyPic=new Image();
 seaPic.src='sea.webp';skyPic.src='sky.webp';
 const cv=$('water'),c=cv.getContext('2d');
@@ -1184,24 +1289,54 @@ function microPos(n,t){
  return {id,x:x+cos(t*1.45+n*2)*10,y:midY()+dy+sin(t*1.7+n*1.1)*6,k,a:(id===0?-.42:.35)+sin(t*2+n)*.18,p:t*4+n}
 }
 function plankScene(t,r){
- let middle=H*(tiny?.51:.462);
+ const middle=H*(tiny?.51:.462);
+ // Track the two dissolved markers as the view narrows on the plankton.
+ const zoom=smooth(-3.8,0,t), focus=smooth(-3.65,-.18,t);
+ const showLabels=smooth(-1.08,0,t);
+ if(t<0){
+   $('prey').hidden=true;$('belly').hidden=true;
+ }
  for(let n=microSet.length-1;n>=0;n--){
-  const [x0,y0,k0]=macroSet[n],z=microPos(n,t-times[1]),m=n===1?0:n===0?1:n;
+  const [x0,y0,k0]=macroSet[n],z=microPos(n,t-duration[0]-3),m=n===1?0:n===0?1:n;
   let x=mix(x0+9*sin(t*.87+1.4*m),z.x,r);
   let y=mix(middle+y0+7*cos(t*1.6+m),z.y,r);
   let rot=mix((z.id===0?-.36:.3)+.18*sin(t*.9+m),z.a,r);
-  let k=mix(k0,z.k,r);
-  c.save();c.translate(x,y);c.rotate(rot);c.scale(k,k);
+  const reveal=1-(1-zoom)*(.91+.08*sin(m*1.8));
+  let k=mix(k0,z.k,r)*reveal;
+  x=mix(500+(x-500)*.62,x,zoom);
+  y=mix(middle+(y-middle)*.62,y,zoom);
+  c.save();c.globalAlpha*=focus;c.translate(x,y);c.rotate(rot);c.scale(k,k);
   if(z.id===0||k>.78)plank(c,z.id,z.p);else plankSprite(c,z.id,z.p);
   c.restore();
   if(m<2){
    let v=smooth(.11,.74,(t-m*3)/3);
    let X=x+(m?234:-91)*(1-v),Y=y+((m?50:110)+18*sin(2.8*t))*(1-v);
-   dot(X,Y,mix(tiny?12.5:9,tiny?9:5.6,r),sin(Math.PI*v)**2);
+   const begin=t+intro;
+   if(t<0){
+     const ax=(m?755:414)+begin*(m?-8:10)+13*sin(begin*1.58+m*2.9);
+     const ay=H*(m?.337:.449)+11*cos(begin*2.48+m)+9*sin(begin*1.28);
+     X=mix(ax,X,zoom); Y=mix(ay,Y,zoom);
+     if(!m){
+       const a=1-smooth(-4.2,-2.8,t);
+       tag('prey','海水中のDDT',X+139,Y-Math.min(112,H*.193),X+14,Y-11,a);
+       c.save();
+       for(let j=0;j<2;j++){
+         const p=(begin/2+.16+j*.5)%1;
+         c.globalAlpha=a*(1-p)*.68;
+         oval(c,X,Y,22+62*p,22+62*p,null,'#e6ffff',tiny?3.7:1.9)
+       }
+       c.restore()
+     }
+   }
+   dot(X,Y,mix((tiny?12.5:9)*(1+(1-zoom)*(m?-.35:.4)),tiny?9:5.6,r),sin(Math.PI*v)**2);
    let alpha=1-smooth(.02,.43,r);
-   if(m===0)tag('prey','植物プランクトン',x,middle-144,x,y-68,alpha);
-   else tag('belly','動物プランクトン',x+49,middle-159,x+7,y-66,alpha)
-  }else if(n===2||n===3||n===5)dot(x,y,tiny?9:5.6)
+   if(showLabels===0)continue;
+   if(m===0)tag('prey','植物プランクトン',x,middle-144,x,y-68,alpha*showLabels);
+   else tag('belly','動物プランクトン',x+49,middle-159,x+7,y-66,alpha*showLabels)
+  }else if(n===2||n===3||n===5){
+    // Additional DDT markers only come into focus along with their hosts.
+    c.save();c.globalAlpha*=focus;dot(x,y,tiny?9:5.6);c.restore()
+  }
  }
 }
 function preyPose(s,n,t){
@@ -1366,65 +1501,75 @@ function feedScene(s,t){
 }
 function frameAt(time){
  if(!screenW)return;
- const s=atStage(time),local=time-times[s],u=bound((local-duration[s])/3);
+ const s=atStage(time),local=time-startTime(s),u=s===WATER?0:bound((local-duration[s])/3);
  c.setTransform(px,0,0,px,0,0);c.globalAlpha=1;
  let pan=s===3?1:s===2?smooth(.032,.94,u):0;
  background(time,pan);
- if(u>0&&s<3)bridge(s,u);
+ if(s===WATER)plankScene(time-intro,0);
+ else if(u>0&&s<3)bridge(s,u);
  else if(s===0)plankScene(local,0);
  else feedScene(s,local)
 }
 
-const ppm=i=>(ppm100[i]/100).toFixed(2);
+const ppm=i=>(sample(i).amount/1e6).toFixed(i===WATER?6:2);
 const ratio=(a,b)=>{
- let n=ppm100[a],d=ppm100[b],v=n/d,prec=v<.1?4:2;
- let exact=n*10**prec%d===0;
- return {exact,value:exact?String(Number(v.toFixed(prec))):v.toFixed(prec)}
-}
-function multiple(a,b){
- let r=ratio(a,b);
+ const n=sample(a).amount,d=sample(b).amount,v=n/d;
+ const prec=v>=1000?0:v<.001?Math.max(6,2-Math.floor(Math.log10(v))):v<.1?4:2;
+ const exact=(n*10**prec)%d===0;
+ const value=v.toLocaleString('en-US',{maximumFractionDigits:prec,minimumFractionDigits:exact?0:prec});
+ return {exact,value}
+};
+function multiple(a,b,compact=false){
+ const r=ratio(a,b);
+ if(compact && r.exact && sample(a).amount/sample(b).amount>=10000){
+    return '<b>'+(sample(a).amount/sample(b).amount/10000)+'</b>万倍'
+ }
  return (r.exact?'':'約')+'<b>'+r.value+'</b>倍'
 }
 const set=(el,on)=>el.setAttribute('aria-pressed',String(on));
-const timeLabel=t=>Math.floor(t/60)+':'+String(Math.floor((t+.05)%60)).padStart(2,'0');
-let t=0,speed=1,play=false,stopAt=end,raf=0,last=0,selected=-1,comparing=false;
+const timeLabel=t=>Math.floor((t+.05)/60)+':'+String(Math.floor((t+.05)%60)).padStart(2,'0');
+let t=0,speed=1,play=false,stopAt=end,raf=0,last=0,selected=null,comparing=false;
 const pd='M5 3Q5 1 7 2L22 11Q23.5 12 22 13L7 22Q5 23 5 21Z';
-let events=[];
-for(let i=0;i<4;i++){
- let opt='<option value="'+i+'">'+species[i]+'</option>';
- $('base').insertAdjacentHTML('beforeend',opt);$('subject').insertAdjacentHTML('beforeend',opt);
- let card=document.createElement('button');
- card.className='species';card.setAttribute('aria-label',species[i]+'の場面　'+ppm(i)+' ppm　プランクトンの'+ratio(i,0).value+'倍');
- card.innerHTML='<canvas aria-hidden="true" data-id="'+i+'"></canvas><span>'+species[i]+'<small>'+ppm(i)+' ppm</small></span><strong>'+multiple(i,0)+'</strong>'+(i===3?'':'<svg class="chain-arrow" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>');
+let events=[intro];
+for(const i of levels){
+ const item=sample(i),water=i===WATER;
+ const opt='<option value="'+i+'">'+item.name+'</option>';
+ for(const id of ['base','subject'])$(id).insertAdjacentHTML('beforeend',opt);
+ const card=document.createElement('button');
+ card.className='species';
+ card.setAttribute('aria-label',item.name+'の場面　'+ppm(i)+' ppm　海水の'+(ratio(i,WATER).exact?'':'約')+ratio(i,WATER).value+'倍');
+ card.innerHTML='<canvas aria-hidden="true" data-id="'+i+'"></canvas><span>'+item.name+'<small>'+ppm(i)+' ppm</small></span><strong>'+multiple(i,WATER,true)+'</strong>'+(i===3?'':'<svg class="chain-arrow" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg>');
  $('chain').appendChild(card);
- card.onclick=()=>go(times[i]);
- let row=document.createElement('div');row.className='barrow';row.setAttribute('role','row');
- let frac=ppm100[i]/ppm100[3]*100;
- row.innerHTML='<div class="chart-name" role="rowheader"><canvas aria-hidden="true" data-id="'+i+'"></canvas>'+species[i]+'</div><div class="barbg" role="cell"><div style="width:'+frac+'%"></div><span style="left:'+frac+'%">'+ppm(i)+'</span></div><strong role="cell">'+(i===0?'—':multiple(i,i-1))+'</strong><strong role="cell">'+multiple(i,0)+'</strong>';
+ card.onclick=()=>go(startTime(i));
+ const row=document.createElement('div');row.className='barrow';row.setAttribute('role','row');
+ const frac=sample(i).amount/sample(3).amount*100;
+ row.innerHTML='<div class="chart-name" role="rowheader"><canvas aria-hidden="true" data-id="'+i+'"></canvas>'+item.name+'</div><div class="barbg" role="cell"><div style="width:'+frac+'%"></div><span style="left:'+frac+'%">'+ppm(i)+'</span></div><strong role="cell">'+(i<=0?'—':multiple(i,i-1))+'</strong><strong role="cell">'+multiple(i,WATER,true)+'</strong>';
  $('plot').appendChild(row);
- if(i>0)document.querySelector('.rail').insertAdjacentHTML('beforeend','<em style="left:'+times[i]*100/end+'%"></em>');
+ if(water)continue;
+ document.querySelector('.rail').insertAdjacentHTML('beforeend','<em style="left:'+times[i]*100/end+'%"></em>');
  for(let j=1;j<=steps[i];j++)events.push(times[i]+dt(i)*j-(j===steps[i]?0:.035));
 }
-$('subject').value='3';$('base').value='0';
+$('subject').value='3';$('base').value=String(WATER);
 function calc(){
- let a=Number($('subject').value),b=Number($('base').value),r=ratio(a,b);
- $('eq').innerHTML=ppm(a)+' <span>ppm</span> ÷ '+ppm(b)+' <span>ppm</span> '+(r.exact?'＝':'≒')+' <strong><b>'+r.value+'</b>倍</strong>'
+ const a=Number($('subject').value),b=Number($('base').value),r=ratio(a,b);
+ $('eq').innerHTML='<span class="division">'+ppm(a)+' <small>ppm</small> ÷ '+ppm(b)+' <small>ppm</small></span><strong><span>'+(r.exact?'＝':'≒')+'</span><b>'+r.value+'</b>倍</strong>';
 }
 $('base').onchange=$('subject').onchange=calc;
 $('end').textContent=timeLabel(end);$('scrub').max=end;
 function render(){
- const source=atStage(t),s=source<3&&t>=times[source+1]-1.12?source+1:source;
+ const source=atStage(t),s=source>=0&&source<3&&t>=times[source+1]-1.12?source+1:source;
  if(s!==selected){
    selected=s;
-   $('animal').textContent=species[s];$('level').textContent=role[s];$('desc').innerHTML=descriptions[s].replace(/^(.+?、)(.+)$/,'<span>$1</span><span>$2</span>');
-   $('ratioLabel').textContent=s?'餌との濃度比':'基準濃度';
-   $('preRatio').innerHTML=s?multiple(s,s-1):'<b>0.04</b>ppm';
-   cv.setAttribute('aria-label',s===0?'水中のDDTを植物プランクトンと動物プランクトンが取り込む模式図':species[s]+'が'+species[s-1]+'を食べ、赤い粒で示したDDTが体内にたまる模式図');
-   [...$('chain').children].forEach((el,i)=>set(el,i===s))
+   $('animal').textContent=sample(s).name;$('level').textContent=sample(s).role;$('desc').innerHTML=sample(s).text.replace(/^(.+?、)(.+)$/,'<span>$1</span><span>$2</span>');
+   $('ratioLabel').textContent=s===WATER?'海水中のDDT濃度':s===0?'海水との濃度比':'餌との濃度比';
+   $('preRatio').classList.toggle('long',s<=0);
+   $('preRatio').innerHTML=s===WATER?'<b>'+ppm(s)+'</b> ppm':multiple(s,s-1);
+   cv.setAttribute('aria-label',s===WATER?'DDTがごく微量含まれる海水。濃度は0.000003 ppm。':s===0?'水中のDDTを植物プランクトンと動物プランクトンが取り込む模式図':sample(s).name+'が'+species[s-1]+'を食べ、赤い粒で示したDDTが体内にたまる模式図');
+   [...$('chain').children].forEach((el,i)=>set(el,levels[i]===s))
  }
  $('scrub').value=t;
- if($('scrub').getAttribute('aria-valuetext')!==species[s]+' '+timeLabel(t)){
-  $('scrub').setAttribute('aria-valuetext',species[s]+' '+timeLabel(t));$('now').textContent=timeLabel(t)
+ if($('scrub').getAttribute('aria-valuetext')!==sample(s).name+' '+timeLabel(t)){
+  $('scrub').setAttribute('aria-valuetext',sample(s).name+' '+timeLabel(t));$('now').textContent=timeLabel(t)
  }
  document.querySelector('.rail').style.setProperty('--done',t/end*100+'%');
  if($('step').disabled!==(t>=end))$('step').disabled=t>=end;
@@ -1466,9 +1611,9 @@ document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{
 function switchTo(compare){
  comparing=compare;pause();
  $('observe').hidden=compare;$('compare').hidden=!compare;set($('compareBtn'),compare);set($('observeBtn'),!compare);
- $('ask').textContent=compare?'濃度と、体内の総量はどう違う？':'食物連鎖の上位ほど、なぜDDT濃度が高くなる？';
- $('answer').textContent=compare?'体内のDDTの総量を体重で割ると、濃度を比べられます。例えばコアジサシとプランクトンを同じ質量だけ比べると、コアジサシには139.5倍のDDTが含まれます。':'餌の有機物の一部は呼吸で消費されます。脂肪に溶けやすいDDTは分解・排出されにくいため、多くの餌を食べるうちに体内に蓄積し、体重あたりの量が増えます。';
- $('note').textContent=compare?'餌との濃度比は、各生物の濃度を直前の餌の濃度で割った値です。':'赤い粒はDDTの移動を示す模式表現です。濃度と倍率には資料の値を使っています。';
+ $('ask').textContent=compare?'基準を変えると、倍率はどう変わる？':'食物連鎖の上位ほど、なぜDDT濃度が高くなる？';
+ $('answer').textContent=compare?'コアジサシのDDT濃度は、海水の186万倍、プランクトンの139.5倍、餌のダツ類の約2.70倍です。比べる相手を変えても、コアジサシの濃度は5.58 ppmのままです。':'餌の有機物の一部は呼吸で消費されます。脂肪に溶けやすいDDTは分解・排出されにくいため、多くの餌を食べるうちに体内に蓄積し、体重あたりの量が増えます。';
+ $('note').textContent=compare?'海水比は海水の濃度で、餌との濃度比は食べた生物の濃度で割った値です。海水の棒は値が小さいため、この縮尺では見えません。':'赤い粒はDDTの移動を示す模式表現です。濃度と倍率には資料の値を使っています。';
  refresh()
 }
 function chooseView(compare){

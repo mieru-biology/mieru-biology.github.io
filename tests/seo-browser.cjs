@@ -63,17 +63,26 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/motor-proteins/"]').count(),1);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/autophagy/"]').count(),1);
    if(path==='simulations/biomagnification/'){
-    assert.equal(await p.locator('#chain button').count(),4);
+    assert.equal(await p.locator('#chain button').count(),5);
+    assert.equal(await p.locator('#animal').textContent(),'海水');
+    assert.equal(await p.locator('#preRatio b').textContent(),'0.000003');
+    assert.equal(await p.locator('#scrub').getAttribute('max'),'60');
+    await p.locator('#chain button').nth(1).click();
     assert.equal(await p.locator('#animal').textContent(),'プランクトン');
+    assert.equal(await p.locator('#preRatio').textContent(),'約13,333倍');
     await p.locator('#chain button').last().click();
     assert.equal(await p.locator('#preRatio').textContent(),'約2.70倍');
     await p.locator('#compareBtn').click();
     assert.equal(new URL(p.url()).hash,'#compare');
+    assert.equal(await p.locator('#base option:checked').textContent(),'海水');
+    assert.match(await p.locator('#eq').textContent(),/1,860,000倍/);
+    await p.locator('#base').selectOption({label:'プランクトン'});
     assert.match(await p.locator('#eq').textContent(),/139\.5倍/);
     await p.locator('#base').selectOption({label:'ダツ類'});
     assert.match(await p.locator('#eq').textContent(),/2\.70倍/);
     await p.locator('#observeBtn').click();
     await p.locator('#reset').click();
+    assert.equal(await p.locator('#animal').textContent(),'海水');
     assert.equal(await p.locator('#scrub').inputValue(),'0');
    }
    if(path==='simulations/autophagy/'){
