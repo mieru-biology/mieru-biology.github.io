@@ -73,6 +73,7 @@ function start(){
  const isRoute=()=>current==='secretion'&&mode===0;
  let pairNodes=null;
  const api={
+  get width(){return W},
   pair(left,right){pairNodes=[left,right]},
   focus(x,y,z,k){focus.set(x,y,z);followZoom=k},
   // Frame the subject with space for the names above and below the model.
