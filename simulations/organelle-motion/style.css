@@ -329,3 +329,16 @@ li i{width:10px;height:10px;flex:none}
 @media(max-height:450px) and (orientation:landscape){
  .large #anchorNames{font-size:11px;top:4px;bottom:53px}
 }
+
+/* Keep the three ribosome observations and their scene selectors on one row each. */
+#studio.ribosome #chapters{grid-template-columns:repeat(3,minmax(0,1fr))}
+#studio.ribosome #chapters:has(>button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+#studio.ribosome #chapters button{font-size:13px}
+#studio.ribosome .caption{min-height:94px}
+@media(max-width:620px){
+ #studio.ribosome #modes{display:grid;grid-template-columns:1.03fr 1.27fr 1fr;gap:2px}
+ #studio.ribosome #modes button{padding:0 1px;font-size:clamp(10px,2.96vw,13px);letter-spacing:-.025em}
+ #studio.ribosome #chapters button{font-size:clamp(11px,3.1vw,13px);min-height:33px}
+ #studio.ribosome:not(.large) #stage{height:clamp(306px,89vw,406px)}
+ #studio.ribosome .caption{min-height:95px}
+}

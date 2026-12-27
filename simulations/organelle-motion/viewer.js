@@ -25,7 +25,7 @@ Object.assign(catalog,lessons);
 // Keep existing bookmarks and allow direct links to individual observations.
 const lessonRoutes={
  nucleus:['nucleus','nucleus-transcription','nucleus-nucleolus'],
- ribosome:['ribosome','ribosome-secretion','ribosome-membrane','ribosome-lysosome'],
+ ribosome:['ribosome','ribosome-trna','ribosome-bond'],
  'smooth-er':['smooth-er','smooth-er-lipids','smooth-er-metabolism','smooth-er-calcium'],
  lysosome:['lysosome'],
  chloroplast:['chloroplast','chloroplast-photosynthesis']
@@ -69,10 +69,16 @@ function start(){
  const lesson=()=>Object.hasOwn(lessons,current);
  const lightMode=()=>current==='chloroplast'&&mode===0;
  const isModel=()=>current==='secretion'&&mode===1;
- const staged=()=>isRoute()||isModel();
+ const ribo=()=>current==='ribosome';
+ const staged=()=>isRoute()||isModel()||ribo();
+ const symbols=[];
  const isRoute=()=>current==='secretion'&&mode===0;
  let pairNodes=null;
  const api={
+  width(){return W},
+  symbol(text,point,radius,color='white'){
+   if($('labels').checked)symbols.push({text,point,radius,color})
+  },
   pair(left,right){pairNodes=[left,right]},
   focus(x,y,z,k){focus.set(x,y,z);followZoom=k},
   // Frame the subject with space for the names above and below the model.
@@ -171,6 +177,9 @@ function start(){
   $('cut').parentElement.hidden=(current==='mitochondria'&&mode!==0)||(joining&&join!==4);
   $('cutText').textContent=model?(joining?'通路の断面':'手前の膜を開く'):
    cyto()?(motion===1?'中心小体の断面':'小胞の断面'):'断面を表示';
+  if(ribo())$('cutText').textContent=['内部を表示','塩基を表示','原子・原子団を表示'][mode];
+  $('transparent').parentElement.hidden=ribo()&&mode===2;
+  $('transparentText').textContent=ribo()?(mode===0?'タンパク質を透過':'リボソームも表示'):'透過表示';
   const key=joining&&join?[
     [],['7546ad クローディン','dd4158 アクチンフィラメント','4585bd 裏打ちタンパク質'],
     ['cf2964 カドヘリン','7950ac カテニンなど','dd4158 アクチンフィラメント'],
@@ -244,9 +253,34 @@ function start(){
   }
   ctx.restore();
  }
+ // Atom and nucleotide symbols stay upright when the 3D model turns.
+ // Only draw symbols that fit inside the visible discs. Nearer atoms win.
+ function drawSymbols(){
+  const unit=W/(camera.right-camera.left),items=[];
+  for(const {text,point,radius,color} of symbols){
+   projected.set(...point).applyMatrix4(group.matrixWorld).project(camera);
+   const x=(projected.x+1)*W/2,y=(1-projected.y)*H/2,r=radius*unit;
+   if(x<r||x>W-r||y<r||y>H-r||r<5)continue;
+   items.push({x,y,z:projected.z,r,text,color})
+  }
+  const seen=[];
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const a of items.sort((a,b)=>a.z-b.z)){
+   if(seen.some(s=>Math.hypot(s.x-a.x,s.y-a.y)<s.r+.55*a.r))continue;
+   seen.push(a);
+   let size=Math.min(23,Math.round(a.r*1.32));
+   ctx.font='bold '+size+'px Arial,sans-serif';
+   const width=ctx.measureText(a.text).width;
+   if(width>a.r*1.95)size=Math.max(9,Math.floor(size*a.r*1.95/width));
+   ctx.font='bold '+size+'px Arial,sans-serif';
+   ctx.fillStyle=a.color;
+   ctx.fillText(a.text,a.x,a.y+.4)
+  }
+  ctx.restore()
+ }
  function annotate(){
   ctx.clearRect(0,0,W,H);
-  if(!labels.length)return;
+  if(!labels.length){if(symbols.length)drawSymbols();return}
   if(trace)drawFlow();
   const font=W<510?11:W<760?12:14,high=font+12;
   ctx.font='600 '+font+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -257,7 +291,9 @@ function start(){
    if(u<1||u>W-1||v<2||v>H-3)continue;
    const caption=atlas()&&name==="中間径"&&W>=630?"中間径（ケラチン）":name;
    const w=Math.ceil(ctx.measureText(caption).width)+16;
-   points.push({u,v,name:caption,w,slot,tint});
+   const marker=symbols.find(({point:p})=>p[0]===x&&p[1]===y&&p[2]===z);
+   const radius=marker?marker.radius*W/(camera.right-camera.left):0;
+   points.push({u,v,name:caption,w,slot,tint,radius});
   }
   const bound=(n,min,max)=>Math.max(min,Math.min(max,n));
   // Use stable positions throughout each tracking shot. Short leaders leave
@@ -274,7 +310,7 @@ function start(){
     placed.push({...p,x,y});
     const color=tint||'#284f4e';
     const length=Math.hypot(x-u,y-v)||1;
-    const d=(atlas()||lesson())?0:Math.min(length*.4,tint?6:2);
+    const d=p.radius?Math.min(length,p.radius+2):(atlas()||lesson())?0:Math.min(length*.4,tint?6:2);
     const tx=u+(x-u)*d/length,ty=v+(y-v)*d/length;
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);
     ctx.strokeStyle='#ffffffbf';ctx.lineWidth=3;ctx.stroke();
@@ -282,6 +318,7 @@ function start(){
     ctx.beginPath();ctx.arc(tx,ty,2.55,0,Math.PI*2);
     ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.stroke();
    }
+   if(symbols.length)drawSymbols();
    for(const {name,x,y,w,tint} of placed){
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(x-w/2,y-high/2,w,high,7);else ctx.rect(x-w/2,y-high/2,w,high);
@@ -366,7 +403,7 @@ function start(){
  }
  function draw(){
   pairNodes=null;
-  trace=null;labels.length=0;focus.set(0,0,0);followZoom=1;fit=0;
+  trace=null;symbols.length=0;labels.length=0;focus.set(0,0,0);followZoom=1;fit=0;
   const o={mode,cut:$('cut').checked,transparent:$('transparent').checked,follow:$('follow').checked,blocked:$('blocked').checked};
   if(lightMode())o.light=+$('irradiance').value;
   if(staged()){
@@ -412,14 +449,18 @@ function start(){
  function setMode(i,detail=0){
   mode=i;chapter=-1;
   const route=isRoute();
-  $('studio').classList.toggle('pathway',staged());
+  $('studio').classList.toggle('pathway',staged()&&!ribo());
+  $('studio').classList.toggle('ribosome',ribo());
   $('studio').classList.toggle('maturation',isModel());
   $('studio').classList.toggle('secretion',current==='secretion');
   $('routeView').hidden=!route;
   chapters.hidden=!staged();
-  stops=isModel()?modelStops:routeStops;
+  stops=ribo()?active.steps[i].map(([at,title,seek=at])=>{
+    const b=document.createElement('button');b.dataset.at=at;b.textContent=title;
+    b.onclick=()=>{t=seek;center()};return b
+  }):isModel()?modelStops:routeStops;
   chapters.replaceChildren(...stops);
-  chapters.setAttribute('aria-label',isModel()?'粗面小胞体の構造と槽の成熟を場面から見る':'分泌の経路を場面から見る');
+  chapters.setAttribute('aria-label',ribo()?active.modes[i][0]+'の場面を選ぶ':isModel()?'粗面小胞体の構造と槽の成熟を場面から見る':'分泌の経路を場面から見る');
   duration=isModel()?24:route?40:30;
   $('time').max=duration;$('duration').textContent=duration;
 
@@ -430,7 +471,11 @@ function start(){
   t=0;center();play(!atlas());
  }
  function choose(){
-  const key=location.hash.slice(1);
+  let key=location.hash.slice(1);
+  // Old destination bookmarks open the new structural overview.
+  if(/^ribosome-(secretion|membrane|lysosome)$/.test(key)){
+   key='ribosome';history.replaceState(null,'','#'+key)
+  }
   const model=key==='secretion-structure';
   const detail=joinLinks.indexOf(key);
   const which=detail>=0?2:cytoLinks.indexOf(key);
