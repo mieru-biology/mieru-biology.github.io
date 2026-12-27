@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="青緑色の酵素のくぼみに基質が近づく様子">
+  <title>見える酵素基質複合体</title>
+  <g stroke="#47765f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#91dacb" d="M13 49Q10 39 23 35C24 23 39 23 41 34Q43 49 53 47Q60 39 67 47Q76 51 80 34C84 21 100 26 99 39Q111 43 107 56Q116 73 97 78Q91 92 76 88Q65 98 53 92Q42 96 32 86Q16 87 14 72Q2 65 13 49Z"/>
+    <path fill="#d0f0ce" stroke-width="1.5" d="M41 34Q43 49 53 47Q60 39 67 47Q76 51 80 34C88 46 77 63 62 56Q45 65 38 48Q36 41 41 34Z"/>
+    <g stroke="#559e90" stroke-width="1.6" fill="none">
+      <path d="M13 49Q20 46 26 52M14 72Q19 64 30 66Q31 55 44 56M32 86Q40 82 38 75M53 92Q48 80 61 76Q65 62 53 63M61 76Q78 74 76 88M83 54Q87 58 94 57M97 78Q98 69 87 68Q86 62 78 61M99 39Q101 44 96 47"/>
+    </g>
+    <path d="M52 17H70" stroke-width="6"/>
+    <path fill="#ffd078" d="M42 13Q45 4 53 9Q60 11 57 19Q58 25 50 26Q44 28 40 22Q36 16 42 13Z"/>
+    <path fill="#fc9780" d="M63 13Q66 6 74 10Q81 12 78 19Q78 25 71 25Q64 26 63 20Q60 16 63 13Z"/>
+    <path d="M60 28V38M55 33L60 38 65 33" fill="none" stroke-width="2.4"/>
+  </g>
+</svg>
