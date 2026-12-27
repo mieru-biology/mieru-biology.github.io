@@ -24,8 +24,8 @@
 <link rel="stylesheet" href="style.css?v=definitions">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="reaction.js"></script>
-<link rel="stylesheet" href="atp.css">
-<script defer src="atp.js"></script>
+<link rel="stylesheet" href="atp.css?v=adenosine">
+<script defer src="atp.js?v=adenosine"></script>
 </head>
 <body>
 <header>
@@ -157,7 +157,7 @@
         </button>
       </div>
     </div>
-    <div id="atp-model" role="img" aria-label="異化で放出されたエネルギーの一部を使い、ADPとリン酸からATPを合成する。ATPの加水分解で放出されたエネルギーを同化に使う。">
+    <div id="atp-model" role="img" aria-label="アデニンとリボースが結合したものがアデノシン。アデノシンにリン酸が2個ついたものがADP、3個ついたものがATP。異化で放出されたエネルギーの一部を使い、ADPとリン酸からATPを合成する。ATPの加水分解で放出されたエネルギーを同化に使う。">
       <div id="atp-source" class="atp-panel atp-outer">
         <b>異化</b>
         <svg viewBox="0 0 260 156" aria-hidden="true"><use href="#joined"/></svg>
@@ -169,31 +169,57 @@
       </div>
       <div id="atp-carrier" class="atp-panel">
         <b id="atp-name">ADP ＋ リン酸</b>
-        <svg id="atp-molecule" viewBox="0 0 352 95" aria-hidden="true">
+        <svg id="atp-molecule" viewBox="0 0 408 148" aria-hidden="true">
           <defs>
             <radialGradient id="phosphate-fill" cx=".34" cy=".22" r=".8">
               <stop stop-color="#ffe8eb"/><stop offset=".55" stop-color="#ffb5c5"/><stop offset="1" stop-color="#ed87a1"/>
             </radialGradient>
-            <linearGradient id="adenosine-fill" x2="0" y2="1">
-              <stop stop-color="#f1eaff"/><stop offset="1" stop-color="#d5c1fa"/>
+            <linearGradient id="adenine-fill" x2="0" y2="1">
+              <stop stop-color="#d9f9ff"/><stop offset="1" stop-color="#80d8ef"/>
+            </linearGradient>
+            <linearGradient id="ribose-fill" x2="0" y2="1">
+              <stop stop-color="#ffebc8"/><stop offset="1" stop-color="#ffbb7e"/>
             </linearGradient>
             <g id="phosphate">
-              <circle r="23.5" fill="url(#phosphate-fill)" stroke="#b54a71" stroke-width="1.8"/>
-              <text y="8" fill="#792543" font-size="24" font-weight="750">P</text>
+              <circle r="23" fill="url(#phosphate-fill)" stroke="#b54a71" stroke-width="1.8"/>
+              <text y="8" fill="#792543" font-size="25" font-weight="750">P</text>
             </g>
           </defs>
-          <g id="atp-core" transform="translate(0 48)" text-anchor="middle">
-            <path d="M115 0H218" stroke="#6e607c" stroke-width="7"/>
-            <path id="atp-bond" d="M218 0H279" stroke="#6e607c" stroke-width="7" opacity="0"/>
-            <rect x="5" y="-26" width="119" height="52" rx="15" fill="url(#adenosine-fill)" stroke="#9672c8" stroke-width="2"/>
-            <text x="64.5" y="7" fill="#4a2e78" font-size="19" font-weight="700">アデノシン</text>
-            <use href="#phosphate" x="157"/>
-            <use href="#phosphate" x="218"/>
-            <path id="atp-plus" d="M261 0h22m-11-11v22" stroke="#645675" stroke-width="3.5" stroke-linecap="round"/>
-            <use href="#phosphate" id="atp-free" transform="translate(325 0)"/>
+          <g id="atp-core" transform="translate(0 69)" text-anchor="middle" font-size="20" font-weight="700">
+            <path d="M75 0H208" stroke="#655b73" stroke-width="4"/>
+            <g id="atp-adenosine">
+              <path id="atp-adenine" d="M9 0L30 -21H84V21H30Z" fill="url(#adenine-fill)" stroke="#2886a1" stroke-width="2.2" stroke-linejoin="round"/>
+              <path id="atp-ribose" d="M139 -32L171 -9L159 26H119L107 -9Z" fill="url(#ribose-fill)" stroke="#c17031" stroke-width="2.2" stroke-linejoin="round"/>
+              <g fill="#136581">
+                <text x="47" y="-47">アデニン</text>
+                <path d="M47 -40V-24" stroke="#2886a1" stroke-width="2"/>
+              </g>
+              <g fill="#984710">
+                <text x="139" y="-47">リボース</text>
+                <path d="M139 -40V-34" stroke="#c17031" stroke-width="2"/>
+              </g>
+              <path d="M10 32V40H84L90 46L96 40H170V32" stroke="#7b57a0" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+              <text x="90" y="70" font-size="21" fill="#5b3487">アデノシン</text>
+            </g>
+            <g stroke="#a73b62" stroke-width="3.2" fill="none">
+              <path d="M230 0C234 -15 239 -15 241.5 0S249 15 253 0"/>
+              <path id="atp-bond" d="M297 0C301 -15 306 -15 308.5 0S316 15 320 0" opacity="0"/>
+            </g>
+            <use href="#phosphate" x="208"/>
+            <use href="#phosphate" x="275"/>
+            <path id="atp-plus" d="M317 0h21m-10.5-10.5v21" stroke="#645675" stroke-width="3.5" stroke-linecap="round"/>
+            <use href="#phosphate" id="atp-free" transform="translate(380 0)"/>
+            <g fill="#943155">
+              <g id="atp-free-label">
+                <text x="375" y="-47">リン酸</text>
+                <path d="M375 -40L380 -26" stroke="#b54a71" stroke-width="2"/>
+              </g>
+              <path id="atp-range" d="M185 32V40H235.5L241.5 46L247.5 40H298V32" stroke="#b54a71" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+              <text id="atp-count" x="241.5" y="70" font-size="21">リン酸 2個</text>
+            </g>
           </g>
         </svg>
-        <span id="atp-count">ADPのリン酸は2個</span>
+        <span id="atp-fullname">ADP ＝ アデノシン二リン酸</span>
       </div>
       <div class="atp-transfer" id="atp-out">
         <span>エネルギー</span><i></i>
@@ -214,6 +240,7 @@
     <p id="atp-caption" role="status" aria-atomic="true">異化で放出されたエネルギーの一部を使ってATPができます。ATPの分解で放出されたエネルギーが同化に使われます。</p>
     <div class="atp-key">
       <span><b>P</b>リン酸</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12C5 -2 10 -2 12 12S19 26 23 12" stroke="#a73b62" stroke-width="3" fill="none"/></svg>高エネルギーリン酸結合</span>
       <span><svg viewBox="0 0 25 28" aria-hidden="true"><use href="#bolt"/></svg>エネルギーの受け渡し</span>
       <a href="../atp-synthesis/">ATP合成のしくみを3Dで見る →</a>
     </div>

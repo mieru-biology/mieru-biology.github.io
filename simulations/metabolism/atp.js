@@ -51,18 +51,28 @@
   }
   const catabolism = makeMolecule(panels[0].querySelector('svg'));
   const anabolism = makeMolecule(panels[2].querySelector('svg'));
-  const core = find('core'), phosphate = find('free'), plus = find('plus'), bond = find('bond');
+  const phosphate = find('free'), plus = find('plus'), bond = find('bond');
   const name = find('name'), count = find('count');
+  const range = find('range'), freeLabel = find('free-label'), fullName = find('fullname');
   let attached;
   function drawCarrier(f) {
-    core.setAttribute('transform', 'translate(' + (22 * f) + ' 48)');
-    phosphate.setAttribute('transform', 'translate(' + (325 - 46 * f) + ' ' + (-16 * Math.sin(Math.PI * f)) + ')');
-    plus.setAttribute('opacity', 1 - smooth(f, .02, .27));
+    // Keep adenosine and both phosphates of ADP fixed for direct comparison.
+    const x = interpolate(380, 342, f);
+    phosphate.setAttribute('transform', 'translate(' + x + ' ' + (-16 * Math.sin(Math.PI * f)) + ')');
+    const separate = 1 - smooth(f, .02, .27);
+    plus.setAttribute('opacity', separate);
+    freeLabel.setAttribute('opacity', separate);
     bond.setAttribute('opacity', smooth(f, .83, .99));
     if (attached !== (f >= .91)) {
       attached = f >= .91;
       name.textContent = attached ? 'ATP' : 'ADP ＋ リン酸';
-      count.textContent = attached ? 'ATPのリン酸は3個' : 'ADPのリン酸は2個';
+      fullName.textContent = attached ? 'ATP ＝ アデノシン三リン酸' : 'ADP ＝ アデノシン二リン酸';
+      // Only count the phosphates that are part of the nucleotide.
+      const right = attached ? 365 : 298;
+      const center = (185 + right) / 2;
+      range.setAttribute('d', 'M185 32V40H' + (center - 6) + 'l6 6 6 -6H' + right + 'V32');
+      count.setAttribute('x', center);
+      count.textContent = attached ? 'リン酸 3個' : 'リン酸 2個';
     }
   }
   // Energy markers travel between whole reactions, never on the phosphate itself.
