@@ -22,6 +22,10 @@
     get n(){return this.config.n}
     get rate(){return this.substrate && this.gradient>0 ? .33*this.gradient/(this.gradient+1) : 0}
     get drive(){return this.enabled && this.target>0 && (this.substrate || this.gradient<this.target) ? 1 : 0}
+    // One illustrative quinone journey. Its clock stops with the electron
+    // chain, even while the motor still consumes the remaining gradient.
+    get transport(){return fraction(this.driveTime/10)}
+    get stage(){const p=this.transport;return p<.32?0:p<.56?1:p<.8?2:3}
     get atp(){return Math.floor(this.turns*3)}
     get protons(){return Math.floor(this.turns*this.n)}
     get phase(){return fraction(this.turns*3)}
@@ -46,6 +50,7 @@
     }
     reset(){
       this.time=0;
+      this.driveTime=0;
       this.turns=0;
       this.gradient=this.enabled?this.target:0;
     }
@@ -56,6 +61,7 @@
     advance(dt){
       if (!(dt>0)) return;
       this.time+=dt;
+      if(this.drive)this.driveTime+=dt;
       const before=this.rate;
       // Interrupted transport leaves a finite reserve. Return via the motor
       // and some background leak drain it. Restore gradually after restart.

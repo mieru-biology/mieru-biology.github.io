@@ -6,6 +6,26 @@
   const panes={chain:$('chain'),motor:canvas,channel:$('channel'),chem:$('chem')};
   const draw={chain:window.drawATPChain,motor:window.drawATPMotor,channel:window.drawATPChannel,chem:window.drawATPChem};
   let active='chain', running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let closeUp=false;
+  const stages=[...document.querySelectorAll('[data-stage]')];
+  function syncTransport(){
+    const chl=model.kind==='chl', fad=!chl&&$('donor').value==='fad';
+    const q=chl?'PQ':'Q', from=chl?'光化学系Ⅱ':fad?'複合体Ⅱ':'複合体Ⅰ', to=chl?'b₆f複合体':'複合体Ⅲ';
+    const step=model.stage;
+    stages.forEach((b,i)=>{
+      if(b.getAttribute('aria-pressed')!==String(step===i))b.setAttribute('aria-pressed',String(step===i));
+      b.disabled=!model.drive;
+    });
+    const descriptions=[
+      q+'が'+from+'から電子を2個、'+model.config.low+'からH⁺を2個受け取ります。',
+      q+'H₂が膜の中を移動します。2つの酸素（O）に結合した水素（H）を追ってみよう。',
+      q+'H₂が'+to+'に電子を渡し、'+model.config.high+'にH⁺を2個放します。',
+      '元の形に戻った'+q+'が膜の中を移動し、再び電子とH⁺を受け取ります。'
+    ];
+    txt('qStep',descriptions[step]);
+    txt('qHint',model.drive?(running?'場面を選ぶと一時停止します。':'「再生」でここから続けられます。'):
+      '電子伝達が止まり、'+q+'による水素の運搬も止まっています。');
+  }
   let last=0, lastUI=0, lastPaint=0, dirty=true, previousStep=-1;
   let width=0,height=0,ratio=1;
   const clamp=(v,a,b)=>Math.min(b,Math.max(v,a));
@@ -31,6 +51,7 @@
     txt('status',status);
     $('status').parentElement.classList.toggle('stopped',!m.enabled||!m.substrate||!g);
     $('gradient').disabled=!m.enabled;
+    if(closeUp&&active==='chain')syncTransport();
     const face=Math.abs(view.pitch)>1.17||view.focus||!view.labels;
     $('lowSide').hidden=face;$('highSide').hidden=face;
     txt('lowSide',c.low+(g?'  ·  H⁺が少ない':''));
@@ -52,7 +73,7 @@
   function measure(){
     const el=panes[active], w=el.clientWidth;
     if(!w)return;
-    const h=active==='chain'?(w<520?340:w<800?320:310):active==='chem'?(w<520?338:300):
+    const h=active==='chain'?(closeUp?(w<520?350:386):(w<520?380:w<800?360:350)):active==='chem'?(w<520?338:300):
       active==='channel'?(w<520?355:390):clamp(w*.74,360,480);
     ratio=Math.min(window.devicePixelRatio||1,2);
     if(width!==w||height!==h||el.width!==Math.round(w*ratio)||el.height!==Math.round(h*ratio)){
@@ -68,7 +89,8 @@
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.clearRect(0,0,width,height);
     ctx.save();
-    draw[active](ctx,width,height,model,view);
+    if(active==='chain'&&closeUp)window.drawATPQuinone(ctx,width,height,model,$('donor').value);
+    else draw[active](ctx,width,height,model,view);
     ctx.restore();
     dirty=false;
   }
@@ -81,9 +103,19 @@
     txt('highName',c.high);txt('lowName',c.low);
     txt('ringN',model.n+' H⁺');txt('cost',(model.n/3).toFixed(2));
     txt('stoichTitle',c.species+'の酵素が1回転すると');
-    txt('chainNote',mito?
-      'NADHから酸素へ電子が渡るときのエネルギーで、H⁺が膜間腔に運ばれます。右側のATP合成酵素を通って、H⁺がマトリックスに戻ります。':
-      '光を受けて電子が水からNADP⁺へ渡ります。水の分解と電子伝達により、H⁺がチラコイド内腔にたまり、右側のATP合成酵素を通ってストロマに戻ります。');
+    txt('qName',mito?'補酵素Qを拡大':'プラストキノンを拡大');
+    $('qSource').hidden=!closeUp||!mito;
+    $('qStages').hidden=$('qBound').hidden=$('qFormula').hidden=!closeUp;
+    txt('qFormula',mito?'Q ＋ 2e⁻ ＋ 2H⁺ ⇄ QH₂':'PQ ＋ 2e⁻ ＋ 2H⁺ ⇄ PQH₂');
+    $('qLegend').hidden=closeUp;
+    const summary=mito?
+      '補酵素Qは電子とH⁺を受け取ってQH₂になり、膜の中を移動します。膜間腔にたまったH⁺は、右のATP合成酵素を通ってマトリックスに戻ります。':
+      'プラストキノン（PQ）は電子とH⁺を受け取ってPQH₂になります。水の分解と電子伝達でチラコイド内腔にたまったH⁺は、ATP合成酵素を通ってストロマに戻ります。';
+    const note=!mito?'光化学系Ⅱは光を受け、水から取り出した電子をプラストキノン（PQ）に渡します。水の分解でも内腔にH⁺が生じます。':
+      $('donor').value==='fad'?'FADH₂は複合体Ⅱに結合したまま電子を渡してFADに戻ります。複合体Ⅱ自身はH⁺をくみ出しません。':
+      'NADHは複合体Ⅰに水素を渡し、NAD⁺に戻ります。膜の中を移動して水素を運ぶのは補酵素Qです。複合体Ⅰ自身も別にH⁺をくみ出します。';
+    txt('chainNote',closeUp?note:summary);
+    $('chain').setAttribute('aria-label',closeUp?'膜内の運搬体が'+c.low+'で電子とH⁺を受け取り、'+c.high+'にH⁺を放出する拡大図。':summary);
     txt('channelNote','オレンジ色の丸2つでcサブユニット1個です。青緑の輪がついたH⁺を追ってみよう。'+c.high+'から入り、cリングの外側に結合してほぼ一周し、別の出口から'+c.low+'に放出されます。');
     txt('motorNote',view.focus?'水色のαと紫色のβ1の境目に注目しよう。青い2つの環はアデニン、緑の五角形はリボース、黄色い粒はリン酸基を表します。':
       view.pitch>1.17?'F₁側から見ると、中心軸は反時計回りに回ります。「F₁を透過」で、軸とその周りのα・βの動きを比べよう。':
@@ -110,6 +142,19 @@
     $('sites').append(el);
   }
   for(const b of buttons('view'))b.onclick=()=>selectPane(b.dataset.view);
+  for(const b of buttons('mode'))b.onclick=()=>{
+    closeUp=b.dataset.mode==='quinone';
+    for(const other of buttons('mode'))other.setAttribute('aria-pressed',String(other===b));
+    selectPane('chain');
+  };
+  $('donor').onchange=()=>{names();update()};
+  for(const b of stages)b.onclick=()=>{
+    if(!model.drive)return;
+    running=false;last=0;
+    // Seeking a single quinone is illustrative. Never alter motor counters.
+    model.driveTime=Math.floor(model.driveTime/10)*10+[2.1,4.4,7.25,9][Number(b.dataset.stage)];
+    update();render();
+  };
   for(const b of buttons('kind'))b.onclick=()=>{
     if(b.dataset.kind===model.kind)return;
     model.kind=b.dataset.kind;

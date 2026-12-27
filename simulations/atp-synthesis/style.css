@@ -159,3 +159,27 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
  .supply input{width:39px}
  .supply input:checked::after{transform:translateX(14px)}
 }
+
+/* The overview and the close-up share a single player. */
+.chain-switch,.chain-modes,#qSource label,.chain-modes button{display:flex;align-items:center}
+.chain-switch{flex-wrap:wrap;gap:7px 12px;justify-content:space-between;margin:0 0 11px}
+.chain-modes{border:1px solid #cee1d9;border-radius:12px;padding:3px;background:#edf5f1;gap:3px}
+.chain-modes button{border:0;padding:4px 13px;min-height:33px;line-height:1.4;gap:5px;background:transparent;color:#2b6756;border-radius:9px;font-size:14px}
+.chain-modes button[aria-pressed=true]{color:#fff;background:#176852}
+.chain-modes button:not([aria-pressed=true]):hover{background:white}
+#qSource label{font-size:13px;font-weight:600;gap:8px}
+#donor{min-height:35px;padding:3px 6px;font-weight:700}
+.q-steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;gap:5px}
+.q-steps button{background:#f5f9f7;font-size:14px;padding:5px 0;min-height:38px;border-radius:8px}
+.q-steps button[aria-pressed=true]{background:#e0f2e9;color:#105a43;border-color:#508d7d;box-shadow:inset 0 -2px #35816a}
+.q-steps button:disabled{cursor:default;opacity:.65}
+#qStep{font-size:15px;font-weight:640;color:#174e3f;margin:10px 0 2px;line-height:1.55}
+#qHint{margin:0}
+.hydrogen{background:#ffe1d9;border:2px solid #b64330}
+@media(max-width:550px){
+ .chain-modes button{font-size:13px;padding:4px 10px;min-height:35px}
+ .q-steps button{font-size:13px}
+ #qStep{font-size:14px}
+ #qSource{width:100%}
+ #qSource label{justify-content:space-between}
+}
