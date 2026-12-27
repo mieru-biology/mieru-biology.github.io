@@ -62,7 +62,7 @@
 <div id="stage">
 <canvas id="model" aria-label="細胞小器官の立体模型。ドラッグで回転、ピンチで拡大、矢印キーで回転します。" tabindex="0"></canvas>
 <canvas id="lines" aria-hidden="true"></canvas>
-<div id="error" hidden>3D表示を開始できませんでした。WebGLを利用できるブラウザで開いてください。<button onclick="location.reload()">再読み込み</button></div>
+<div id="error" hidden>3D表示を開始できませんでした。ページを再読み込みしてください。<button onclick="location.reload()">再読み込み</button></div>
 <button id="routeView" hidden>全体を見る</button>
 <div class="zoom">
 <button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button>
@@ -100,7 +100,7 @@
 </section>
 <div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
-<p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。</p>
+<p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。WebGLが使えない環境では、同じ立体模型を簡易表示します。陰影や透け方が異なり、端末によっては動きが遅くなります。</p>
 <h3>核・核小体とリボソーム</h3>
 <p>核を囲む二重の核膜のうち、外膜が粗面小胞体の膜へと続きます。「核膜と小胞体」の断面で、内膜と外膜の間のすき間から小胞体の内腔までを目でたどってください。外膜や粗面小胞体膜に付いたリボソームは、細胞質の側にあります。</p>
 <p>核内では、DNAの情報がRNAに転写されます。ここではRNAの加工を簡略化し、成熟したmRNAが核膜孔を通って細胞質へ出る様子を示します。核小体はリボソームの大小のサブユニットが組み立てられる場所です。それぞれが核外に運ばれ、最終的な成熟を経て翻訳に使われます。</p>
@@ -156,5 +156,6 @@
 <script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=cisternae3"></script><script src="cyto.js?v=cytonet4"></script>
 <script src="nucleus.js?v=organelles6a"></script><script src="smooth-er.js?v=organelles6a"></script>
 <script src="lysosome.js?v=organelles6a"></script><script src="plants.js?v=organelles6a"></script>
-<script src="viewer.js?v=organelles6a"></script>
+<script src="projection.js?v=organelles6b"></script>
+<script src="viewer.js?v=organelles6b"></script>
 </body></html>

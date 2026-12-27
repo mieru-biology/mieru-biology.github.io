@@ -40,7 +40,18 @@ const motionInfo=[
  ['de525e アクチン','139588 ミオシンⅤと小胞','ffbc4e 加わる分子','b9608e 外れる分子']]];
 function start(){
  const T=THREE, stage=$('stage'),canvas=$('model'),line=$('lines'),ctx=line.getContext('2d');
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+ let renderer,software=false;
+ try{
+  const config={alpha:true,antialias:true,powerPreference:'low-power',stencil:true};
+  const context=canvas.getContext('webgl2',config)||canvas.getContext('webgl',config)||canvas.getContext('experimental-webgl',config);
+  if(!context)throw Error('WebGL unavailable');
+  renderer=new T.WebGLRenderer({canvas,context,...config});
+ }catch(err){
+  if(!window.makeOrganelleProjection)throw err;
+  renderer=window.makeOrganelleProjection(canvas,T);
+  software=true;
+  $('hint').textContent='簡易3D表示 ・ ドラッグで回転';
+ }
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,4.6,-4.6,.1,120);
  camera.position.z=45;
  const group=new T.Group(),sun=new T.DirectionalLight(0xfff4de,2.02),rim=new T.DirectionalLight(0xc6edff,1.43);
@@ -455,8 +466,8 @@ function start(){
  function loop(now){
   const delta=now-last;last=now;
   if(visible&&!document.hidden&&W&&H){
-   if(playing&&!dragTime)t=(t+Math.max(0,Math.min(delta,240))*.001*Number($('speed').value))%duration;
-   if(dirty||(playing&&!dragTime&&now-prev>=1000/45)){
+   if(playing&&!dragTime)t=(t+Math.max(0,Math.min(delta,software?550:240))*.001*Number($('speed').value))%duration;
+   if(dirty||(playing&&!dragTime&&now-prev>=1000/(software?24:45))){
     if(now-prev>56&&playing)slow++;else slow=Math.max(0,slow-1);
     if(slow>12&&quality>.7){quality*=.82;slow=0;size()}
     draw();prev=now;
