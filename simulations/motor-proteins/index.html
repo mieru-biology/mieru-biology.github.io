@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f8fa">
 <title>見えるモータータンパク質｜小胞輸送と細胞骨格｜見える生物学</title>
-<meta name="description" content="キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、分子の動きと細胞全体の2つの視点から観察します。微小管とアクチンフィラメントの違いや、ATPの役割を確かめられる高校生物教材です。">
+<meta name="description" content="キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、細胞全体から頭部まで拡大して観察します。ATPの加水分解、微小管の中空構造、小胞の受け渡しを確かめられる高校生物教材です。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/motor-proteins/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:title" content="見えるモータータンパク質｜小胞輸送と細胞骨格｜見える生物学">
-<meta property="og:description" content="キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、分子の動きと細胞全体の2つの視点から観察します。微小管とアクチンフィラメントの違いや、ATPの役割を確かめられる高校生物教材です。">
+<meta property="og:description" content="キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、細胞全体から頭部まで拡大して観察します。ATPの加水分解、微小管の中空構造、小胞の受け渡しを確かめられる高校生物教材です。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/motor-proteins/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-motor-proteins.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="微小管の上を小胞を運んで進むキネシン">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見えるモータータンパク質","url":"https://mieru-biology.github.io/simulations/motor-proteins/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-motor-proteins.jpg","description":"キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、分子の動きと細胞全体の2つの視点から観察します。微小管とアクチンフィラメントの違いや、ATPの役割を確かめられる高校生物教材です。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見えるモータータンパク質","url":"https://mieru-biology.github.io/simulations/motor-proteins/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-motor-proteins.jpg","description":"キネシン、ダイニン、ミオシンⅤが小胞を運ぶ様子を、細胞全体から頭部まで拡大して観察します。ATPの加水分解、微小管の中空構造、小胞の受け渡しを確かめられる高校生物教材です。"}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <style>
 :root{--paper:#f4f8fa;--ink:#122c3e;--muted:#526978;--line:#dce5e9;--green:#076f68;--active:#047a70;--light:#e9f7f4;--white:#fff;color-scheme:light;font:100%/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif}
@@ -174,6 +174,66 @@ body.wide #leave{display:inline-flex;min-width:42px;min-height:42px}
  .settings{display:flex;flex-direction:column;gap:0;margin:0;padding:4px 0 0}.switch{font-size:.81rem;min-height:36px;justify-content:space-between}
  .tools{padding:4px 12px;height:auto;gap:9px}.tools .primary{width:37px;height:37px;min-height:37px}.glass{font-size:.77rem;padding:6px 9px}
 }
+.views button{padding-inline:clamp(10px,1.15vw,18px)}
+.rightGlass{right:18px;left:auto}
+.rightGlass[aria-pressed=true]{color:#afffee;background:#063e41eb;border-color:#61e6cd8c}
+#flight{left:50%;top:auto;bottom:12px;transform:translateX(-50%);pointer-events:auto}
+#note small{display:block;color:#496571;font-size:.85rem;margin-top:7px;line-height:1.6}
+#off{top:69px;font-size:.8rem}
+#reaction{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#041b30ec;border:1px solid #7cb8be54;border-radius:12px;text-align:center;padding:9px 15px;display:flex;gap:12px;align-items:center;justify-content:center;max-width:calc(100% - 152px);width:max-content;line-height:1.45;color:#f1f9ff;font-size:clamp(.83rem,1.13vw,1rem);pointer-events:none}
+#reaction b{color:#82f5db;white-space:nowrap}
+.sequence{display:grid;gap:11px}
+.sequence button{white-space:normal;padding:13px 10px;min-height:54px;border-radius:12px;border:1px solid #d8e5e8;justify-content:flex-start;gap:12px;font-size:.96rem}
+.sequence button:hover{background:#f7fafb;border-color:#96bfc2}
+.sequence b{border-radius:50%;background:#e7eef3;min-width:28px;line-height:28px;color:#426071;font-variant-numeric:tabular-nums}
+.sequence [aria-pressed=true]{border-color:#058373;background:#e8f8f4;color:#046a5f}
+.sequence [aria-pressed=true] b{color:white;background:#05796e}
+.sequence button:disabled{cursor:default}
+#structure svg{width:27px;height:27px}
+dialog{max-height:88dvh}dialog h2{position:sticky;top:-26px;background:white;padding:8px 0}
+@media(max-width:1130px){.views button{font-size:.88rem;gap:5px;padding-inline:11px}.views svg{width:19px;height:19px}.head h1{font-size:1.42rem}}
+@media(max-width:965px){.views [data-view] svg{display:none}.views button{padding-inline:9px}.head h1{font-size:1.32rem}}
+@media(max-width:840px) and (min-height:541px){
+ .sequence{grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.sequence button{min-height:48px;justify-content:center;gap:5px;padding:5px;font-size:.82rem}.sequence b{min-width:22px;line-height:22px}
+ .rightGlass{right:13px}
+}
+@media(max-width:780px) and (min-height:541px){
+ .head{flex-direction:column;gap:10px;align-items:stretch}.views button{flex:1;padding:7px 3px}.head h1{font-size:clamp(1.14rem,5.4vw,1.52rem)}
+}
+@media(max-width:680px){
+ .views button{font-size:clamp(.74rem,3.4vw,.94rem);padding-inline:2px}
+ .views #leave{min-width:29px;min-height:34px}
+ .rightGlass{right:8px}#off{top:51px;right:8px}
+ .sequence button{font-size:clamp(.7rem,2.85vw,.83rem);gap:3px;padding:4px 2px}
+ #relay button{flex-direction:column;line-height:1.34}#relay b{min-width:18px;line-height:18px}
+ #relay span{font-size:clamp(.68rem,2.8vw,.82rem);text-wrap:balance}
+}
+@media(max-width:1190px){
+ #reaction{flex-direction:column;gap:1px;padding:6px 10px;font-size:.85rem;max-width:calc(100% - 135px);line-height:1.35}
+}
+@media(max-width:840px){
+ #reaction{max-width:calc(100% - 94px);font-size:clamp(.71rem,3.15vw,.87rem);padding:5px 7px}
+}
+@media(max-width:360px){.views button{font-size:.7rem}.sequence{gap:3px}.views{gap:1px}#reaction{max-width:calc(100% - 80px);padding:4px}}
+@media(max-height:540px) and (orientation:landscape){
+ .sequence{gap:4px}.sequence button{min-height:32px;font-size:.73rem;padding:3px;gap:4px}.sequence b{min-width:20px;line-height:20px}
+ .glass,.glass[aria-pressed=true]{top:6px;font-size:.74rem;padding:6px 8px}.rightGlass{right:8px}#off{top:44px;right:8px}
+ #reaction{flex-direction:row;gap:7px;font-size:.7rem;bottom:4px}.views button{font-size:.77rem}
+}
+
+@media(max-width:370px){
+ .tools{gap:4px;padding-inline:7px}
+ #progress{margin-inline:4px}
+ .tools .primary{width:35px;min-height:35px;height:35px}
+ .speed select{min-width:54px;padding:6px 17px 6px 5px;font-size:.78rem}
+ #step svg{width:15px}#step{gap:2px;font-size:.78rem}
+ .views button{font-size:clamp(.68rem,3.36vw,.78rem)}
+}
+
+@media(max-height:540px) and (orientation:landscape) and (min-width:681px){
+ .aside{overflow-x:hidden}.sequence button{padding-inline:2px}
+ .switch{gap:3px}
+}
 </style>
 </head>
 <body>
@@ -188,20 +248,40 @@ body.wide #leave{display:inline-flex;min-width:42px;min-height:42px}
 <div class="views" role="group" aria-label="観察する視点">
 <button data-view="molecule" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><circle cx="17.5" cy="17.5" r="2.5"/><circle cx="15" cy="6" r="3.5"/><path d="m10.5 11.6 2.4-2.8M12 16l3 .8M16 9.5l1 5.5"/></svg>分子の動き</button>
 <button data-view="cell" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8C6 2 18 1 21 8c3 8-4 14-12 13C2 20 0 14 3 8Z"/><circle cx="9.5" cy="12.5" r="3.5"/><path d="M16 7.5h.1M16 15l1.5-2"/></svg>細胞全体</button>
+<button data-view="handoff" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 5h13l-3-3M22 19H9l3 3"/><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/></svg>受け渡し</button>
+<button data-view="microtubule" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="16.4" cy="10" rx="5.5" ry="7" transform="rotate(-35 16.4 10)"/><path d="M13 4 4 10C-1 14 5 24 11 21l9-5M4 14l6-4m-3 8 5-3"/></svg>微小管の構造</button>
 <button id="leave" aria-label="全画面を終了"><svg viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg></button>
 </div></div>
 <section class="board" aria-label="小胞輸送のシミュレーション">
 <div class="stage" id="stage">
 <canvas id="scene" role="img" aria-describedby="note" aria-label="キネシンが微小管に沿って小胞を運ぶ様子"></canvas>
 <button class="glass" id="zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7"/><path id="plus" d="M10.5 7v7"/></svg><span>頭部を拡大</span></button>
+<button class="glass rightGlass" id="fixed" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg><span>視点を固定</span></button>
+<button class="glass rightGlass" id="chem" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="19" cy="12" r="3"/></svg><span>ATPを表示</span></button>
+<button class="glass" id="journey" hidden><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>頭部まで連続ズーム</button>
+<button id="flight" class="glass" hidden><span></span><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+<div id="reaction" hidden><b></b><span></span></div>
 <span id="off" class="notice" hidden><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8l1-7Z"/></svg>ATP供給停止</span>
 </div>
 <div class="aside">
-<div class="choices"><h2 class="title">モーターの種類</h2>
+<div class="choices" id="standard"><h2 class="title">モーターの種類</h2>
 <div class="motors" role="group" aria-label="モーターの種類を選択">
 <button class="motor" data-id="kinesin" aria-pressed="true"><canvas aria-hidden="true"></canvas><span><strong>キネシン</strong><small>微小管の＋端へ</small></span><i class="mark"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></i></button>
 <button class="motor" data-id="dynein" aria-pressed="false"><canvas aria-hidden="true"></canvas><span><strong>ダイニン</strong><small>微小管の－端へ</small></span><i class="mark"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></i></button>
 <button class="motor" data-id="myosin" aria-pressed="false"><canvas aria-hidden="true"></canvas><span><strong>ミオシンⅤ</strong><small>アクチンの＋端へ</small></span><i class="mark"><svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7"/></svg></i></button>
+</div></div>
+<div class="choices" hidden id="relay">
+<h2 class="title">小胞を運ぶ順序</h2>
+<div class="sequence" role="group" aria-label="受け渡しの場面を選択">
+<button data-moment=".14"><b>1</b><span>微小管を進む</span></button>
+<button data-moment=".47"><b>2</b><span>両方が結合</span></button>
+<button data-moment=".635"><b>3</b><span>キネシンが離れる</span></button>
+<button data-moment=".84"><b>4</b><span>アクチンを進む</span></button>
+</div></div>
+<div class="choices" hidden id="structure"><h2 class="title">微小管を見る向き</h2>
+<div class="sequence" role="group" aria-label="微小管の向きを選択">
+<button data-angle="0"><svg viewBox="0 0 24 24"><ellipse cx="17" cy="12" rx="4.5" ry="7"/><path d="M17 5H7C1 5 1 19 7 19H17"/></svg>斜めから</button>
+<button data-angle="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>＋端から</button>
 </div></div>
 <p id="note" aria-live="polite"></p>
 <div class="settings">
@@ -221,14 +301,18 @@ body.wide #leave{display:inline-flex;min-width:42px;min-height:42px}
 <li>微小管は、αチューブリンとβチューブリンが交互に並んだ列が通常13本集まった中空の管です。＋と－は繊維の向きの違いを表し、電荷とは関係ありません。</li>
 <li>この教材では、中心体から微小管が放射状に伸びる間期の動物細胞を例にしました。細胞の種類によって微小管の配置は異なります。細胞膜近くのアクチンフィラメントにもさまざまな向きがあります。</li>
 <li>キネシン1とミオシンⅤaでは、後ろの頭部が前の頭部を追い越すため、動いた頭部は分子全体の約2倍の距離を進みます。細胞質ダイニン1では、環状の頭部から伸びる柄の先が微小管と結合します。歩幅は一定ではなく、隣の列に移ることもあります。</li>
-<li>構造の特徴と動きを示す模式モデルです。観察しやすいように部位の大きさ、距離、速度を調整しています。「分子の動き」では、小胞を追うように視野も動きます。2つの視点で対応するのは輸送の方向と進み具合です。ATPの供給停止では、モーターによる輸送への影響だけを示します。</li>
+<li>構造の特徴と動きを示す模式モデルです。観察しやすいように部位の大きさ、距離、速度を調整しています。「細胞全体」と「分子の動き」では、輸送の向きと進み具合が対応しています。視点を固定すると、線維に沿って小胞が横切ります。頭部の拡大中はモーターを追います。ATPの供給停止では、輸送が止まる様子を示します。</li>
+<li>頭部のATPは拡大した記号です。ATPは水と反応し、ADPと無機リン酸（Pi）に分かれます。「ADP·Pi」は、両方がまだ頭部に残っている状態です。ATPの結合、加水分解、生成物が離れるタイミングはモーターによって異なり、ここでは代表的なモデルを示します。ダイニンでは、環状の頭部の主な反応部位（AAA1）に注目しています。</li>
+<li>「受け渡し」は、分泌小胞を細胞膜の近くへ運ぶ一例です。キネシンとミオシンⅤaが同じ小胞に結合する様子を示しました。細胞や小胞によって、モーターの組み合わせや結合・解離の順序は異なります。</li>
 </ul>
-<p><a href="https://www.mbi.nus.edu.sg/mbinfo/how-do-motor-proteins-transport-cargo-along-the-cytoskeleton/" target="_blank" rel="noopener">小胞輸送のしくみ</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/" target="_blank" rel="noopener">微小管と細胞内での配置</a><a href="https://pubmed.ncbi.nlm.nih.gov/14684828/" target="_blank" rel="noopener">キネシンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/31501589/" target="_blank" rel="noopener">ダイニンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/12791999/" target="_blank" rel="noopener">ミオシンⅤの歩行</a></p></div></details>
+<p><a href="https://www.mbi.nus.edu.sg/mbinfo/how-do-motor-proteins-transport-cargo-along-the-cytoskeleton/" target="_blank" rel="noopener">小胞輸送のしくみ</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/" target="_blank" rel="noopener">微小管と細胞内での配置</a><a href="https://pubmed.ncbi.nlm.nih.gov/14684828/" target="_blank" rel="noopener">キネシンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/31501589/" target="_blank" rel="noopener">ダイニンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/12791999/" target="_blank" rel="noopener">ミオシンⅤの歩行</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4191751/" target="_blank" rel="noopener">キネシンとリン酸の放出</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1236595/" target="_blank" rel="noopener">ミオシンⅤの反応</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12350074/" target="_blank" rel="noopener">ダイニンの構造変化</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2688467/" target="_blank" rel="noopener">分泌小胞の輸送</a></p></div></details>
 </main>
 <dialog id="help" aria-labelledby="howtitle"><h2 id="howtitle">使い方<button id="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></h2>
 <p><b>小胞の行き先を比べる</b><br>「細胞全体」でキネシンとダイニンを切り替え、同じ微小管をどちらに進むか確かめましょう。</p>
 <p><b>頭部の動きを追う</b><br>「分子の動き」で「頭部を拡大」を選びます。結合している部分に光の線が現れます。「1歩」で次の着地点まで進み、スライダーで途中の姿勢も観察できます。</p>
 <p><b>ATPの役割を確かめる</b><br>再生中に「ATPの供給」を切り、もう一度入れてみましょう。</p>
+<p><b>視点を変える</b><br>「細胞全体」の「頭部まで連続ズーム」で、小胞を目印に拡大できます。「分子の動き」で「視点を固定」を選ぶと線維が止まり、小胞の移動がわかります。拡大時は「ATPの表示」を切り替えられます。</p>
+<p><b>受け渡しと微小管の構造</b><br>「受け渡し」の番号を選ぶと、その場面で止まります。「微小管の構造」ではスライダーで向きを変え、＋端から原線維を数えられます。</p>
 </dialog>
 <script>
 'use strict';
@@ -372,31 +456,41 @@ function vesicle(){
 function cargo(c,x,y,r){stamp(c,vesicle(),x,y,r*640/274)}
 // The top row is the observed protofilament. The stagger closes at the seam.
 // Each repeating tile contains four alpha/beta tubulin pairs per protofilament.
+// A 13-protofilament, three-start B lattice. One monomer spans 22 units;
+// β sites in the tracked (top) row are at multiples of the 44-unit dimer.
+const tubColors=['#27ceae','#479bff'];
+function tubUnit(c,x,y,d,which,theta,dim=0){
+ const shade=round(clamp(dim,0,.75)*20),key='tubunit:'+which+':'+shade;
+ let unit=atlas.get(key);
+ if(!unit){
+  unit=cvs(148);
+  const g=unit.getContext('2d');
+  g.fillStyle=which?'#163c76':'#0d625f';
+  g.beginPath();g.ellipse(74,75,56.5,58.7,0,0,TAU);g.fill();
+  blob(g,'tub',74,74,147,147,tubColors[which],-.22,which);
+  if(shade){
+   g.globalCompositeOperation='source-atop';
+   g.fillStyle='rgba(3,19,40,'+(shade*.05)+')';g.fillRect(0,0,148,148);
+  }
+  atlas.set(key,unit);
+ }
+ stamp(c,unit,x,y,1.49*d,1.53*d,theta);
+}
 function railTile(myo){
  const key=myo?'actin':'tubulin';if(atlas.has(key))return atlas.get(key);
  const w=myo?256:176,h=myo?69:148,m=3,a=cvs(w*m,h*m),c=a.getContext('2d');c.scale(m,m);c.translate(0,10);
  if(!myo){
   const rows=[];
   for(let i=-6;i<=6;i++){
-   const t=i*TAU/13;rows.push({i,y:58.5-48*cos(t),z:sin(t),dx:i*3*22/13});
+   const t=.21-i*TAU/13;rows.push({i,y:58-48*cos(t),z:sin(t),dx:i*3*22/13});
   }
   rows.sort((a,b)=>a.z-b.z);
-  for(let {i,y,z,dx} of rows){
-   const cols=material.t;
-   for(let j=-5;j<14;j++){
-    const x=dx+22*j;
-    c.save();c.translate(x,y);
-    c.fillStyle='#063748';c.beginPath();c.ellipse(0,.8,12.8,12.1,0,0,TAU);c.fill();
-    const parity=(j+1)&1;
-    blob(c,'tub',0,0,31.4,30.7,cols[parity],-.28+i*.06,parity);
-    if(z<0||y>52){
-      c.globalAlpha=z<0?.49:.05+.37*clamp((y-50)/63);
-      c.beginPath();c.ellipse(0,.1,12.8,12.7,0,0,TAU);c.fillStyle='#03182c';c.fill()
-    }
-    c.restore();
-   }
+  for(const {i,y,z,dx} of rows){
+   const dim=z<0?.52:i===0?0:.05+.32*clamp((y-53)/60);
+   for(let j=-4;j<13;j++)tubUnit(c,dx+22*j,y,22,(j+1)&1,.06*i,dim);
   }
-  const g=c.createLinearGradient(0,-2,0,120);g.addColorStop(0,'#a9fcff46');g.addColorStop(.24,'#3fdada03');g.addColorStop(.64,'#0014223a');g.addColorStop(.97,'#03182aad');g.addColorStop(1,'#004f79af');
+  const g=c.createLinearGradient(0,-2,0,120);
+  g.addColorStop(0,'#c4ffff37');g.addColorStop(.26,'#3fdada03');g.addColorStop(.65,'#02193427');g.addColorStop(.98,'#03182a9a');g.addColorStop(1,'#004f79af');
   c.globalCompositeOperation='source-atop';c.fillStyle=g;c.fillRect(0,-10,w,h);
  }else{
   const sub=[];
@@ -414,6 +508,106 @@ function railTile(myo){
   }
  }
  const result={a,w,h};atlas.set(key,result);return result
+}
+// Orthographic rotation of a short cylinder. Longitudinal rows are parallel;
+// apparent helicity comes from the 3/13 axial offset between adjacent rows.
+function tubeView(c,w,h,s){
+ const u=clamp(s.section||0),label=!!s.labels;
+ const angle=mix(.56,PI/2,u),co=cos(angle),si=sin(angle),turn=-.134*co;
+ const N=w>h*1.45?16:w>h*1.04?12:8;
+ const R=2.36, monomers=[], ends=[], strand=[];
+ const face=ease((u-.905)/.09),f=clamp(min(w/33,h/26),13,20);
+ const margin=ease((u-.73)/.22);
+ const xPad=max(16,w*.07),top=max(40,h*.12),bottom=max(43,h*.125);
+ let left=Infinity,right=-Infinity,yMin=Infinity,yMax=-Infinity;
+ for(let i=-6;i<=6;i++){
+  const phi=TAU*i/13,radial=-sin(phi),z=R*radial,y=-R*cos(phi);
+  for(let j=0;j<N;j++){
+   const x=j-(N-1)/2+i*3/13;
+   const x1=x*co-z*si,depth=x*si+z*co;
+   const X=x1*cos(turn)-y*sin(turn),Y=y*cos(turn)+x1*sin(turn);
+   const m={i,j,x:X,y:Y,depth,phi,radial};
+   monomers.push(m);
+   if(j===N-1)ends.push(m);
+   if(i===-2)strand.push(m);
+   left=min(left,X);right=max(right,X);yMin=min(yMin,Y);yMax=max(yMax,Y);
+  }
+ }
+ const availH=h-top-bottom;
+ const unit=min((w-xPad*2)/(right-left+1.6+margin*.28),availH/(yMax-yMin+1.7+margin*1.02));
+ const ox=w*.5-unit*.5*(left+right),oy=top+availH*.5-unit*.5*(yMin+yMax);
+ c.save();
+ c.lineCap='round';c.lineJoin='round';
+ cytosol(c,w,h,{pos:0},min(2,window.devicePixelRatio||1));
+ for(const p of monomers){p.x=ox+p.x*unit;p.y=oy+p.y*unit}
+ // Shadow inside the bore; the end is genuinely open, not a closing disk.
+ const xc=ox+(N-1)*.5*unit*co*cos(turn),yc=oy+(N-1)*.5*unit*co*sin(turn);
+ c.save();c.translate(xc,yc);c.rotate(turn);c.scale(si,1);
+ dot(c,0,0,unit*R,grad(c,0,0,unit*R,[[0,'#06162db0'],[.75,'#011027ec'],[1,'#021127']]));
+ c.restore();
+ monomers.sort((a,b)=>a.depth-b.depth);
+ const highlight=label?1-ease((u-.20)/.34):0;
+ for(const b of monomers){
+  const d=N-1-b.j;
+  const shade=(.16-.17*b.radial)*co+(.15+.32*clamp(d/2))*max(0,-b.radial)*co+
+   si*clamp(d/3)*.31+(b.i===-2?-.12:.08)*highlight;
+  tubUnit(c,b.x,b.y,unit,b.j&1,.14*b.radial+.2*b.phi*si,shade);
+ }
+ if(!label){c.restore();return}
+ const yy=max(21,top*.48);
+ if(highlight>0){
+  // An outline around a single complete strand leaves the alternating subunits visible.
+  c.save();c.globalAlpha=highlight;
+  const a=strand[0],b=strand[N-1],m=strand[N/2-1];
+  c.save();c.translate(a.x,a.y);c.rotate(turn);
+  const radius=.61*unit;
+  c.beginPath();c.arc(0,0,radius,PI*.5,PI*1.5);
+  c.arc(hypot(b.x-a.x,b.y-a.y),0,radius,-PI*.5,PI*.5);c.closePath();
+  c.strokeStyle='#062138cb';c.lineWidth=4;c.stroke();c.strokeStyle='#ffe1a0';c.lineWidth=1.7;c.stroke();
+  c.restore();
+  line(c,w*.5,yy+f*.85,m.x,m.y-radius,3.6,'#021527c9');
+  line(c,w*.5,yy+f*.85,m.x,m.y-radius,1.2,'#ffe5ac');
+  dot(c,m.x,m.y-radius,3,'#ffe5ac');
+  text(c,'原線維 1本',w*.5,yy,f,'#ffe4ac');
+  text(c,'−端',xPad+f*1.26,yy,f,'#98ffe6');
+  text(c,'＋端',w-xPad-f*1.26,yy,f,'#a5dbff');
+  c.restore();
+ }
+ const endLabel=ease((u-.51)/.19);
+ if(endLabel){
+  c.save();c.globalAlpha=endLabel;
+  text(c,'＋端から見る微小管',w*.5,yy,f,'#d3efff');
+  c.restore();
+ }
+ if(face){
+  c.save();c.globalAlpha=face;
+  for(const b of ends){
+   const num=((b.i+13)%13)+1;
+   const dx=b.x-xc,dy=b.y-yc,len=hypot(dx,dy)||1;
+   const gap=unit*.70+f*.68;
+   const tx=b.x+dx*gap/len,ty=b.y+dy*gap/len;
+   text(c,String(num),tx,ty,f*.92,'#ceeaff');
+  }
+  text(c,'中空',xc,yc-f*.85,f*1.16,'#fff');
+  text(c,'原線維 13本',xc,yc+f*.88,clamp(min(unit*.51,f),11,20),'#c8eaff');
+  c.restore()
+ }
+ const legendY=h-bottom*.46;
+ if(u<.905){
+  c.save();c.globalAlpha=1-ease((u-.825)/.08);
+  for(let i=0;i<2;i++){
+   const xx=w/2+(i?1:-1)*min(w*.237,5.1*f);
+   tubUnit(c,xx-3.53*f,legendY,f*1.15,i,0);
+   text(c,(i?'β':'α')+'チューブリン',xx+.72*f,legendY,f,i?'#b5dbff':'#a7ffeb');
+  }
+  c.restore()
+ }
+ if(face){
+  c.save();c.globalAlpha=face;
+  tubUnit(c,w/2-6.19*f,legendY,1.18*f,1,0);
+  text(c,'＋端に並ぶ βチューブリン',w/2+.86*f,legendY,f,'#b5dbff');c.restore()
+ }
+ c.restore()
 }
 function rail(c,myo,pos,half){
  const {a,w,h}=railTile(myo);
@@ -443,48 +637,66 @@ const dynFrames=[
  [[-3,0],[-1,1]],[[-3,0],[-2,0]],[[-5,-1],[-2,0]],[[-5,-1],[-4,0]],[[-6,0],[-4,0]],[[-6,0],[-5,0]]
 ];
 const steps={kinesin:12,dynein:10,myosin:6};
+// The contacting point is expressed in lattice coordinates. Only the released
+// head moves; the camera and the coiled coil are projected from the midpoint.
 function pose(motor,phase){
  const m=motor==='myosin',d=motor==='dynein',dt=clamp(phase)*steps[motor],k=min(floor(dt),steps[motor]-1),t=dt-k;
- const f=ease((t-.1)/.79),up=sin(PI*f),stride=m?128:44,dir=d?-1:1;
+ const window=(a,b)=>ease((t-a)/(b-a));
+ const start=m?.235:d?.18:.126, land=m?.825:d?.822:.802;
+ const swing=window(start+.066,land-.046),f=swing;
+ const up=window(start,start+.22)*(1-window(land-.218,land)),stride=m?128:44,dir=d?-1:1;
+ const arc=up*(.74+.26*sin(PI*f));
+ const move=d?(dynFrames[k][0][0]!==dynFrames[k+1][0][0]?0:1):k%2;
  let feet=[],pos;
  if(!d){
   pos=(k+f-.5)*stride;
   for(let i=0;i<2;i++){
-   let moves=i===(k%2),dz=moves?(i?1:-1)*up:0,lift=moves?up:0;
-   feet.push({i,x:(k+(moves?2*f-1:0))*stride-pos,dy:-(m?49:39)*lift+dz*2.6,lift,dz,tilt:moves?(1-2*f)*up:0})
+   const free=i===move,lift=free?arc:0,side=i?1:-1;
+   // The free head passes to one side of the supporting head in depth.
+   const dz=free?side*lift*(.65+.35*sin(PI*f)):0;
+   const tilt=free?(.74-1.26*f)*lift:0;
+   feet.push({i,x:(k+(free?2*f-1:0))*stride-pos,dy:-(m?53:43)*lift+dz*4.2,lift,dz,tilt})
   }
  }else{
   for(let i=0;i<2;i++){
-   let [a,z]=dynFrames[k][i],[b,Z]=dynFrames[k+1][i],l=a===b?0:up,zz=mix(z,Z,f);
-   feet.push({i,x:mix(a,b,f)*44+zz*5.08,dy:zz===0?-l*21:6*(zz**2)-l*21,lift:l,dz:zz});
+   const [a,z]=dynFrames[k][i],[b,Z]=dynFrames[k+1][i],l=i===move?arc:0,zz=mix(z,Z,f);
+   feet.push({i,x:mix(a,b,f)*44+zz*5.08,dy:6*zz*zz-l*25,lift:l,dz:zz+(i?1:-1)*l*.32});
   }
   pos=(feet[0].x+feet[1].x)/2;feet.forEach(o=>o.x-=pos)
  }
- const swing=sin(TAU*t),cycle=m?128:44;
- // The cargo follows the head pair through a flexible stalk.
- const lag=(m?18:9)*(t-f)+1.2*swing;
- const base=m?-119-12*(1-(1-2*f)**2):d?-101:-55-5*up;
- const cx=(d?32:0)+lag*dir+.8*sin(dt*2.3), cy=(m?-268:d?-267:-267)+2.7*cos(dt*TAU)+.8*sin(dt*2.1);
- return {feet,k,t,f,up,pos,base,cx,cy,dir,cycle}
+ const swingLag=(m?34:d?8:14)*(t-f)+1.4*sin(TAU*t),cycle=m?128:44;
+ const base=m?-119-15*sin(PI*f):d?-101:-55-9*arc;
+ const cx=(d?32:0)+swingLag*dir+.8*sin(dt*2.3),cy=(m?-268:-267)+2.7*cos(dt*TAU)+.8*sin(dt*2.1);
+ return {feet,k,t,f,up:arc,pos,base,cx,cy,dir,cycle,move}
+}
+function ringsFor(p){
+ return p.feet.map(({i,x,dy,dz,lift})=>{
+  const offset=(i?1:-1)*32;
+  const bend=(i===p.move)?ease((p.t-.125)/.28)*(1-ease((p.t-.565)/.24)):0;
+  return {i,X:x*.23+offset+40+lift*4,Y:-96+(i?6:-5)+dy*.45+dz*2,a:(i?.11:-.1)-bend*.49,bend}
+ })
 }
 function kinesin(c,p,mini=false){
  const C=material.k, {feet,base:b,cx,cy}=p, top=cy+90,hinge=p.up*3;
- if(!mini){
+ if(!p.headsOnly&&!mini){
   cargo(c,cx,cy,85);
   helix(c,hinge,b,cx,top,5.8,3.8,C,-3.4);
   blob(c,'cal',cx-5,top+24,12,33,'#db7e26',-.2);
   blob(c,'cal',cx+5,top+19,14,32,'#ffd86f',.22);
   adapter(c,cx,top-3,C);
- }else helix(c,hinge,b,1,-104,6,1.32,C);
- for(const {i,x,dy} of feet){
+ }else if(!p.headsOnly)helix(c,hinge,b,1,-104,6,1.32,C);
+ for(const {i,x,dy} of [...feet].sort((a,b)=>a.dz-b.dz)){
   const s=i?1:-1;
-  cable(c,hinge,b-4,x+s*2,dy-23,4.2,C[i]);
+  const dock=(p.move!==i?ease((p.t-.22)/.20):1-ease(p.t/.14));
+  const bend=x+s*2+11*dock;
+  cable(c,hinge,b-4,bend,dy-30,4,C[i]);
+  cable(c,bend,dy-30,x+s*2,dy-22,4.5,C[i]);
   blob(c,'cal',x+s*2,dy-26,17,20,C[i],.28*s)
  }
  blob(c,'glob',hinge,b,15,15,C[1]);
- for(const {i,x,dy,lift,dz,tilt} of feet){
+ for(const {i,x,dy,lift,dz,tilt} of [...feet].sort((a,b)=>a.dz-b.dz)){
   if(!mini)contact(c,x,lift>.03,C[i]);
-  c.save();c.translate(x,dy-15.5);c.rotate(tilt*.86);c.scale(1+.14*dz,1+.14*dz);
+  c.save();c.translate(x,dy-15.5);c.rotate(tilt*.86);c.scale((1+.17*dz)*(1-.092*lift),1+.16*dz);
   blob(c,'kin',0,-1,47,42,C[i],.02,1);
   blob(c,'cal',5,9,20,16,C[i],1.23);
   blob(c,'glob',-10,-7,16,12,i?'#ffed9a':'#ffb23e',-.48);
@@ -493,23 +705,23 @@ function kinesin(c,p,mini=false){
 }
 function myosin(c,p,mini=false){
  let C=material.m,{feet,base:b,cx,cy}=p;
- if(!mini){
+ if(!p.headsOnly&&!mini){
   cargo(c,cx,cy,85);
   helix(c,0,b,cx,cy+92,5.6,2.05,C,1);
   for(let s of [-1,1])blob(c,'glob',cx+s*12,cy+94,35,32,C[s>0?1:0],s*.6);
   adapter(c,cx,cy+81,C);
- }else helix(c,0,b,1,b-36,6,1.1,C);
- for(let {x,dy,i,lift,dz,tilt} of feet){
+ }else if(!p.headsOnly)helix(c,0,b,1,b-36,6,1.1,C);
+ for(let {x,dy,i,lift,dz,tilt} of [...feet].sort((a,b)=>a.dz-b.dz)){
   let side=i?1:-1,ax=x+5+tilt*12,ay=dy-26,ang=atan2(ay-b,ax)-PI*.5;
   if(!mini)contact(c,x,lift>.03,C[i]);
   cable(c,0,b,ax,ay,4.5,C[0]);
   for(let j=0;j<6;j++){
    let q=(j+.57)/6,X=mix(0,ax,q),Y=mix(b,ay,q);
-   blob(c,'cal',X,Y,16.6,23.6,j%2?'#ffdd9e':'#efac60',ang+side*.22,j%2);
+   blob(c,'cal',X,Y,16.6*(1+.1*dz*q),23.6*(1+.1*dz*q),j%2?'#ffdd9e':'#efac60',ang+side*.22,j%2);
    sph(c,X+cos(ang)*4,Y+sin(ang)*4,3.45,C[i])
   }
   c.save();c.translate(x,dy-16.4);c.scale(1+.16*dz,1+.16*dz);
-  c.rotate(tilt*1.05);
+  c.rotate(tilt*1.09);
   blob(c,'myo',0,0,54,44,C[i],-.09);
   blob(c,'glob',9,-10,23,19,C[i],.42);
   blob(c,'cal',-3,11,23,13,C[i],-1.4);
@@ -519,10 +731,7 @@ function myosin(c,p,mini=false){
 }
 function dynein(c,p,mini=false){
  const C=material.d,{feet,cx,cy}=p,ty=cy+111;
- const rings=feet.map(({i,x,dy,dz,lift})=>{
-  const offset=(i?1:-1)*32;
-  return {i,X:x*.23+offset+40+lift*4,Y:-96+(i?6:-5)+dy*.45+dz*2,a:(i?.11:-.1)-lift*.43}
- });
+ const rings=ringsFor(p);
  if(!mini){
   cargo(c,cx,cy,85);
   for(let {i,X,Y} of rings){
@@ -544,7 +753,7 @@ function dynein(c,p,mini=false){
   for(let {i,X,Y} of rings)cable(c,X,Y-17,40,-154,7.4,C[i]);
   for(let i=-1;i<=1;i++)blob(c,'act',40+16*i,-153,29,22,'#48b9ae');
  }
- for(let {i,X,Y,a} of rings){
+ for(let {i,X,Y,a,bend} of rings){
   const {x,dy,lift}=feet[i];
   if(!mini)contact(c,x,lift>.02,C[i]);
   helix(c,x,dy-6,X-8,Y+16,2.88,2.33,[C[i],'#ffcf9d']);
@@ -557,7 +766,7 @@ function dynein(c,p,mini=false){
    blob(c,'aaa',22*cos(v),22*sin(v),38,36,C[i],v-.32,j%2);
    blob(c,'glob',31*cos(v+.28),31*sin(v+.28),16,19,C[i],v);
   }
-  const reach=.46+.73*lift;
+  const reach=.33+1.04*bend;
   cable(c,-22,12,24*cos(reach),-24*sin(reach),5.2,i?'#ffdf98':'#ffb970');
   for(let j=0;j<4;j++)blob(c,'glob',mix(-22,24*cos(reach),j/3),mix(12,-24*sin(reach),j/3),15,14,i?'#ffdfa9':'#ffb980',reach);
   c.restore()
@@ -621,21 +830,285 @@ function arrow(c,x,y,q,len,f,col,txt){
  c.beginPath();c.moveTo(x-q*len/2,y);c.lineTo(e,y);c.lineTo(e-10*q,y-7);c.moveTo(e,y);c.lineTo(e-10*q,y+7);c.stroke();
  if(txt)text(c,txt,x,y-f*1.25,f,col);c.restore()
 }
+// In this schematic section the two filaments flank the same vesicle.
+// Local y points into the filament, so the upper motor is reflected vertically.
+let handoffWall;
+function handoff(c,w,h,s){
+ if(w<1||h<1)return;
+ const q=clamp(s.phase),dpr=min(2,devicePixelRatio||1);
+ const z=min(w/716,h/745),f=clamp(min(w/32,h/27),12,20);
+ const cx=.455*w,cy=h*.45,yk=cy+260*z,ym=cy-263*z,r=85;
+ const kN=max(1,round(.302*w/(44*z))),mN=max(1,round(.333*w/(128*z)));
+ // Repeat whole two-head cycles on unusually wide displays, always keeping
+ // the bound head stationary relative to the lattice.
+ function stride(key,n,len){
+  const cycles=2*floor(n/2),p=pose(key,(n-cycles)/steps[key]);
+  p.pos+=cycles*len;p.headsOnly=true;
+  return p;
+ }
+ const k=stride('kinesin',kN*clamp(q/.32),44);
+ const m=stride('myosin',mN*clamp((q-.65)/.35),128);
+ const proj=.333*w/(128*z*mN);
+ m.feet.forEach(o=>o.x*=proj);
+ const xk=cx+(k.pos-(kN-.5)*44)*z,xm=cx+(m.pos+64)*z*proj;
+ const grab=ease((q-.32)/.135),release=ease((q-.545)/.105);
+ const active=q<.32?k:q>.65?m:null;
+ const vx=(q<.32?xk:q>.65?xm:cx)+(active?active.cx*active.up*z:0);
+ const vy=cy+(active?active.up*3*z:0);
+ const mtEnd=cx+max(83*z,w*.112),aStart=cx-max(115*z,w*.172),aEnd=.906*w;
+ const wall=y=>w*(.962-.105*(y/h-.45)**2+.006*sin(8*y/h));
+ c.save();
+ cytosol(c,w,h,{pos:165*q},dpr);
+ // Lipid heads and paired tails follow the curved cell margin.
+ const cacheKey=[w,h,dpr].join(':');
+ if(!handoffWall||handoffWall.key!==cacheKey){
+  const a=cvs(round(w*dpr),round(h*dpr)),g=a.getContext('2d');
+  g.scale(dpr,dpr);g.beginPath();g.moveTo(wall(0),-22);
+  for(let y=0;y<=h+24;y+=4)g.lineTo(wall(y),y);
+  g.strokeStyle='#4eacbf60';g.lineWidth=z*16;g.shadowBlur=22*dpr;g.shadowColor='#55e5ec';g.stroke();g.shadowBlur=0;
+  g.lineTo(w,h+24);g.lineTo(w,-22);g.closePath();g.fillStyle='#08132dd9';g.fill();
+  const unit=min(z,w/790);
+  for(let j=-1;j*unit*7<h+10;j++){
+   const y=j*unit*7,x=wall(y);
+   g.save();g.translate(x,y);g.rotate(-atan2(wall(y+1)-wall(y-1),2));g.scale(unit,unit);
+   for(const d of [-1,1]){
+    for(const t of [-1,1])line(g,d*10,t*1.45,d*1,t*1.8,1.8,'#91ced5');
+    sph(g,d*11,0,4.3,j%3?'#70ebdc':'#b1fef2');
+   }
+   g.restore()
+  }
+  handoffWall={key:cacheKey,a};
+ }
+ c.drawImage(handoffWall.a,0,0,w,h);
+ // Crop in world coordinates. The orange motor stops short of the tube end.
+ c.save();c.beginPath();c.rect(0,yk-9*z,mtEnd,140*z);c.clip();
+ c.translate(cx,yk);c.scale(z,z);rail(c,false,(kN-.5)*44,cx/z+100);c.restore();
+ c.save();c.translate(mtEnd,yk+58*z);c.scale(z,z);
+ c.beginPath();c.ellipse(0,0,22,55,0,0,TAU);c.fillStyle='#021d32';c.fill();
+ for(let i=0;i<13;i++){
+  const t=i*TAU/13;
+  blob(c,'tub',18*sin(t),-47*cos(t),26,31,tubColors[1],-.26,1)
+ }
+ c.restore();
+ c.save();c.beginPath();c.rect(aStart,ym-50*z,aEnd-aStart,58*z);c.clip();
+ c.translate(cx,ym);c.scale(z*proj,-z);rail(c,true,-64,w/z/proj);c.restore();
+ // One continuously moving vesicle. Both green anchors stay in its membrane.
+ c.save();c.translate(vx,vy);c.scale(z,z);
+ dot(c,0,0,165,grad(c,0,0,165,[[0,'#ffae3856'],[.52,'#ffa73521'],[1,'#ff9e2200']]));
+ cargo(c,0,0,r);
+ for(const d of [-1,1]){
+  for(const i of [-1,1]){
+   sph(c,i*13,d*(r-2),6,'#71b8b4');
+   blob(c,'aaa',i*13,d*(r+6),25,21,'#98e3c8',d*i*.43);
+  }
+ }
+ c.restore();
+ function motor(upper,p,x,y,attached){
+  c.save();c.translate(x,y);c.scale(z,upper?-z:z);
+  const C=upper?material.m:material.k,b=p.base,hinge=upper?0:p.up*3;
+  const X=mix(upper?57:-86,(vx-x)/z,attached);
+  const Y=mix(upper?-111:-94,(vy-y)/(upper?-z:z)+r+19,attached);
+  c.globalAlpha=.63+.37*attached;
+  helix(c,hinge,b,X,Y,upper?6:6.2,upper?1.85:3.45,C,upper?2:-3.7);
+  if(!upper){
+   const a=atan2(X-hinge,b-Y);
+   c.save();c.translate(X,Y);c.rotate(a);
+   blob(c,'cal',-5,22,13,32,'#db7e26',-.17);
+   blob(c,'cal',5,18,15,31,'#ffd86f',.22);c.restore()
+  }
+  // The cargo-binding domains move with the stalk, apart from the adapters.
+  for(const i of [-1,1])blob(c,'glob',X+10*i,Y,upper?34:27,upper?31:26,C[i>0?1:0],i*.58);
+  (upper?myosin:kinesin)(c,p);
+  c.restore()
+ }
+ motor(true,m,xm,ym,grab);motor(false,k,xk,yk,1-release);
+ if(s.labels){
+  const purple='#e5c5ff',gold='#ffdb88',rose='#ffc1ba',ice='#b4f9ff';
+  function pole(x,y,ink,plus){
+   dot(c,x,y,.76*f,'#071a2cec');
+   c.beginPath();c.arc(x,y,.76*f,0,TAU);c.strokeStyle=ink;c.lineWidth=1.35;c.stroke();
+   c.lineCap='round';line(c,x-f*.34,y,x+f*.34,y,1.9,ink);
+   if(plus)line(c,x,y-f*.34,x,y+f*.34,1.9,ink)
+  }
+  pole(aStart,ym-17*z,rose,false);pole(aEnd-6*z,ym-17*z,rose,true);
+  pole(1.55*f,yk+56*z,ice,false);pole(mtEnd+25*z+f,yk+56*z,ice,true);
+  text(c,'アクチン',aStart-f*1.3,ym-17*z,f,rose,'right');
+  text(c,'微小管',mtEnd+f*2.3+25*z,yk+56*z,f,ice,'left');
+  const leftArm=min(...m.feet.map(o=>o.x+5+12*o.tilt));
+  tag(c,'ミオシンⅤa',xm+.58*leftArm*z,ym+(-m.base*.42+15)*z,xm-88*z-8,ym+92*z,f,-1,purple);
+  tag(c,'キネシン',xk+3*k.up*z,yk+k.base*z,xk+66*z+8,yk-89*z,f,1,gold);
+  const ty=yk-11*z;
+  tag(c,'細胞膜',wall(ty)-9*z,ty,wall(ty)-38*z-10,ty-16*z,f,-1,ice);
+  const left=q>=.56,side=left?-1:1;
+  c.save();c.globalAlpha=ease(abs(q-.56)/.03);
+  const tx=vx+side*(r*z+max(38*z,f*1.55));
+  line(c,vx+side*r*z,vy,tx-side*6,vy,1.25,gold);
+  text(c,'小胞',tx,vy,f,gold,left?'right':'left');c.restore();
+ }
+ c.restore()
+}
+// The incoming and departing molecules are magnified symbols. ATP, ADP·Pi
+// and ADP remain associated with their own head across step boundaries.
+const cycles={
+ kinesin:[
+  [0,'リン酸を放す','後ろの頭部が微小管から離れる'],
+  [.21,'ATPが結合','支える頭部の首が前を向く'],
+  [.47,'ATPを加水分解','支える頭部にADPとリン酸が残る'],
+  [.785,'ADPを放す','前に出た頭部が微小管に結合する']],
+ myosin:[
+  [0,'ADPを放す','後ろの頭部にATPが結合できるようになる'],
+  [.142,'ATPが結合','後ろの頭部がアクチンから離れる'],
+  [.395,'ATPを加水分解','腕の向きが変わり、頭部が前へ出る'],
+  [.808,'リン酸を放す','前方に結合した頭部にADPが残る']],
+ dynein:[
+  [0,'ATPが結合','環状の頭部が変形し、柄の先が離れる'],
+  [.31,'ATPを加水分解','頭部のリンカーが曲がる'],
+  [.564,'リン酸を放す','リンカーが伸び、次の結合位置を探す'],
+  [.815,'ADPを放す','柄の先が微小管に再結合する']]
+};
+function reaction(motor,phase){
+ const {t}=pose(motor,phase),seq=cycles[motor];
+ let i=0;while(i<3&&t>=seq[i+1][0])i++;
+ return [i,seq[i][1],seq[i][2]]
+}
+function nucleotides(c,w,h,p,motor,pixel,labels,scale){
+ const m=motor==='myosin',d=motor==='dynein',t=p.t;
+ const f=clamp(min(h/29,w/33),12,18),u=clamp(scale*.60,.93,1.84),rings=d?ringsFor(p):null;
+ const window=(a,b)=>ease((t-a)/(b-a));
+ // Symbols are pinned to a nucleotide-binding cleft, never to dynein's stalk.
+ const points=p.feet.map(o=>{
+  if(d){const {X,Y,a}=rings[o.i];return pixel(X+24*cos(a-1.64),Y+24*sin(a-1.64))}
+  return pixel(o.x+(m?6:-4),o.dy-(m?18:20)-o.dz*2)
+ });
+ function polygon(x,y,r,n,rot,fill){
+  c.beginPath();
+  for(let j=0;j<n;j++){
+    const a=rot+TAU*j/n;
+    c.lineTo(x+cos(a)*r,y+sin(a)*r)
+  }
+  c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=1;c.strokeStyle='#d4fffd';c.stroke()
+ }
+ function pill(str,x,y,col){
+  if(!labels)return;
+  c.save();c.font='bold '+f+'px '+ff;
+  const width=c.measureText(str).width+f*.87;
+  x=clamp(x,width/2+6,w-width/2-6);y=clamp(y,49+f*.44,h-48);
+  c.fillStyle='#041a2eea';c.beginPath();if(c.roundRect)c.roundRect(x-width/2,y-f*.84,width,f*1.68,f*.62);else c.rect(x-width/2,y-f*.84,width,f*1.68);c.fill();
+  c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y+.5);c.restore()
+ }
+ function mark(i,kind,travel,pi,opacity,side,busy){
+  const [ax,ay]=points[i],span=min(w*.18,77*u),shift=travel*span;
+  let x=ax+side*shift,y=ay-abs(travel)*span*.57;
+  const broken=kind==='split';
+  const off=pi*span*.86;
+  const px=x+side*((broken?20:15)*u+off),py=y-(broken?3*u:0)-off*.82;
+  if(opacity>.001){
+   c.save();c.globalAlpha=opacity;
+   dot(c,x,y,24*u,grad(c,x,y,24*u,[[0,busy?'#c0fffa94':'#6ae8fa70'],[1,'#6fffdc00']]));
+   c.save();c.translate(x,y);c.scale(side*u,u);c.lineCap='round';
+   line(c,-12,-.8,kind==='atp'?15:5,0,5.4,'#02213b');
+   line(c,-12,-.8,kind==='atp'?15:5,0,2.35,'#f4fbff');
+   polygon(-17,-3,5.25,6,0,'#426eed');polygon(-12,-2,4.45,5,0,'#5ca3ff');
+   polygon(-7,1,4.8,5,-1.57,'#27b6b9');
+   for(const X of [1.5,9]){
+    dot(c,X,0,4.32,'#503f29');sph(c,X,0,3.94,'#fadc47')
+   }
+   c.restore();c.restore();
+   const product=broken&&pi<.16;
+   if(busy||w>480||!broken){
+    c.save();c.globalAlpha=opacity;
+    const label=kind==='atp'?'ATP':product?'ADP·Pi':'ADP';
+    const bySide=side>0?w-x:x;
+    let sx=x+side*(u*23+f*(product?2.35:1.62)),sy=y;
+    if(bySide<(product?6.4:4.7)*f+u*22){sx=x;sy=y-1.95*f}
+    if(broken&&pi>.12&&abs(sx-x)>18)sy=y+f*.95;
+    if(labels&&abs(sx-x)>20)line(c,x+side*u*19,y,sx,sy,1.2,'#e0faffac');
+    pill(label,sx,sy,kind==='atp'?'#80ffec':'#fff3b3');c.restore()
+   }
+  }
+  if(kind==='adp'||pi>=1)return;
+  c.save();c.globalAlpha=(1-ease((pi-.68)/.32))*(broken?1:opacity);
+  dot(c,px,py,4.7*u,'#482d26');sph(c,px,py,4.25*u,'#ffae3e');
+  if(broken&&pi>.18)pill('Pi',px,py-f*1.56,'#ffd485');
+  c.restore()
+ }
+ function bind(i,a,b,side){
+  const r=window(a,b);
+  mark(i,'atp',1-r,0,ease(r*3),side,true)
+ }
+ function lose(i,a,b,side){
+  const r=window(a,b);
+  mark(i,'adp',r,1,1-ease((r-.52)/.48),side,true)
+ }
+ const A=p.move,B=1-A;
+ if(!m&&!d){
+  if(t<.47)bind(B,.18,.325,1);
+  else mark(B,'split',0,0,1,t<.54?1:-1,t<.78);
+  if(t<.218)mark(A,'split',0,window(.018,.218),1,-1,true);
+  else if(t<.806)mark(A,'adp',0,1,1,t<.54?-1:1,false);
+  else lose(A,.806,.99,1);
+ }else if(m){
+  mark(B,'adp',0,1,1,t<.549?1:-1,false);
+  if(t<.144)lose(A,.006,.145,-1);
+  else if(t<.395)bind(A,.144,.246,-1);
+  else if(t<.975)mark(A,'split',0,window(.817,.978),1,t<.549?-1:1,true);
+  else mark(A,'adp',0,1,1,1,false)
+ }else{
+  const side=A===0?-1:1;
+  if(t<.31)bind(A,.006,.164,side);
+  else if(t<.819)mark(A,'split',0,window(.566,.784),1,side,true);
+  else lose(A,.819,.994,side)
+ }
+}
+// Four linked scales. At the change of representation the live cell and
+// the molecular scene share the vesicle's projected centre and radius.
+let cellLayer;
 function draw(c,w,h,s){
- let {phase,motor,labels,focus}=s, p=pose(motor,phase), m=motor==='myosin',d=motor==='dynein',z=focus?1:0;
- const narrow=w<555,small=w<425,compact=h<360;
- let f=clamp(min(h/30,w/37),13,19),size=min(h/(narrow?526:500),w/(m?457:396));
- if(focus)size=min(h/(d?255:m?260:195),w/(m?313:d?268:213));
- let tilt=-.061,drift=min(w*(narrow?.09:.175),h*.34);
- // In the magnified view the stage follows the cargo precisely to keep
- // the contact points in frame. Outside it the vesicle crosses the field.
+ const {phase,motor}=s,p=pose(motor,phase),m=motor==='myosin',d=motor==='dynein';
+ const level=s.level??(s.focus?3:2),focus=level>2.5,labels=s.labels&&!s.flying;
+ const narrow=w<555,small=w<425,compact=h<360,chem=focus&&s.chem;
+ const f=clamp(min(h/30,w/37),13,19);
+ const a=pose(motor,0).pos,b=pose(motor,1).pos,mid=(a+b)*.5;
+ const fixed=s.fixed&&level<=2;
+ const tilt=-.061,drift=min(w*(narrow?.072:.153),h*.30);
  const prog=(p.k+p.f)/steps[motor];
- // Motion relative to the lattice is continuous, including during the camera pan.
- let x=w*.5+p.dir*(prog-.5)*2*drift*(focus?.30:1)-(d?size*20:0);
- const y=focus?(d||m?h*.74:h*.624):m?h*.792:h*.749;
+ const normal=min(h/(narrow?548:500),w/(m?457:396));
+ const overview=min(normal*.54,w/(abs(a-b)+351));
+ const locked=min(normal,w/(abs(a-b)+260));
+ const close=min(h/(d?254:m?253:186),w/(m?298:d?271:202));
+ const normalScale=s.fixed?locked:normal;
+ const wideX=w*.5+((s.fixed?p.pos-mid:0)*cos(tilt)-(d?19:0))*overview;
+ const wideY=h*.54+132*overview+sin(tilt)*(s.fixed?p.pos-mid:0)*overview;
+ const fullX=w*.5+(s.fixed?(p.pos-mid)*cos(tilt)*locked:p.dir*(prog-.5)*2*drift)-(d?normalScale*22:0);
+ const fullY=s.fixed?h*.54+103*locked+sin(tilt)*(p.pos-mid)*locked:m?h*.794:h*.749;
+ const closeX=w*.5-(d?27:0)*close+p.dir*(prog-.5)*w*.041;
+ const closeY=d||m?h*(compact?.72:.746):h*.64;
+ const track=ease(level-1),head=ease(level-2);
+ let size=mix(mix(overview,normalScale,track),close,head);
+ let x=mix(mix(wideX,fullX,track),closeX,head),y=mix(mix(wideY,fullY,track),closeY,head);
+ let overlay;
+ if(level<1){
+  const ratio=min(2,devicePixelRatio||1),key=[w,h,ratio].join('/');
+  if(!cellLayer||cellLayer.key!==key){
+   const canvas=cvs(round(w*ratio),round(h*ratio)),ctx=canvas.getContext('2d');
+   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);cellLayer={key,canvas,ctx}
+  }
+  const target=drawCell(cellLayer.ctx,w,h,{motor,phase,labels:false,zooming:true});
+  const q=ease(level);
+  const X=x+(p.cx*cos(tilt)-p.cy*sin(tilt))*size,Y=y+(p.cx*sin(tilt)+p.cy*cos(tilt))*size;
+  const tx=mix(target.x,X,q),ty=mix(target.y,Y,q);
+  size=mix(target.r/85,size,q);
+  x=tx-(p.cx*cos(tilt)-p.cy*sin(tilt))*size;y=ty-(p.cx*sin(tilt)+p.cy*cos(tilt))*size;
+  overlay=()=>{
+   c.save();c.globalAlpha=1-ease((level-.36)/.60);c.translate(tx,ty);
+   const ratio=size*85/target.r;
+   c.scale(ratio,ratio);c.rotate((tilt-target.angle)*q);
+   c.drawImage(cellLayer.canvas,-target.x,-target.y,w,h);c.restore()
+  }
+ }
  const pixel=(a,b)=>[x+(a*cos(tilt)-b*sin(tilt))*size,y+(a*sin(tilt)+b*cos(tilt))*size];
  const ink=m?'#dfbeff':d?'#ffa995':'#ffdc82',trackColor=m?'#ffcabd':'#abfcff';
- cytosol(c,w,h,p,min(2,devicePixelRatio||1));
+ cytosol(c,w,h,fixed?{pos:0}:p,min(2,devicePixelRatio||1));
  c.save();c.translate(x,y);c.scale(size,size);c.rotate(tilt);
  const half=w/size+110;
  rail(c,m,p.pos,half);
@@ -653,6 +1126,9 @@ function draw(c,w,h,s){
   }
  }
  c.restore();
+ if(overlay)overlay();
+ if(s.flying)return;
+ if(chem)nucleotides(c,w,h,p,motor,pixel,labels,size);
  // The direction signs refer to the ends of a long filament beyond the frame.
  let band=c.createLinearGradient(0,h*.77,0,h);
  band.addColorStop(0,'#04112200');band.addColorStop(.64,'#0314255b');band.addColorStop(1,'#031324e0');c.fillStyle=band;c.fillRect(0,h*.77,w,h*.23);
@@ -664,15 +1140,20 @@ function draw(c,w,h,s){
    c.beginPath();c.arc(px,cy,r,0,TAU);c.stroke();
    let col=selected?'#0c273c':'#e6ffff';
    line(c,px-r*.48,cy,px+r*.48,cy,2.32,col);if(i===1)line(c,px,cy-r*.48,px,cy+r*.48,2.32,col);
-   if(labels)text(c,'端',px-i*(r+f*.95),cy,f,selected?ink:'#e1f4f9');
+   if(labels&&(!chem||!narrow))text(c,'端',px-i*(r+f*.95),cy,f,selected?ink:'#e1f4f9');
  }
- if(labels){
+ if(labels&&!chem){
   text(c,m?'アクチンフィラメント':'微小管',w/2,cy,f+.4,trackColor);
   const A=(title,pt,side,dist,up,col,fs=f)=>{
     const [ax,ay]=pixel(...pt),ly=clamp(ay+up,16,h-f*3.75),tx=clamp(ax+dist*side,side<0?fs*title.length+12:6,side>0?w-fs*title.length-12:w-12);
     if((tx-ax)*side>12)tag(c,title,ax,ay,tx,ly,fs,side,col)
   };
-  if(!focus){
+  if(fixed){
+    const side=x>w/2?-1:1;
+    A('小胞',[p.cx+side*65,p.cy-9],side,clamp(w*.072,21,76),-12,'#fff1c6');
+    const name=m?'ミオシンⅤ':d?'ダイニン':'キネシン';
+    A(name,[d?36+side*47:0,d?-102:-115],side,clamp(w*.123,29,92),-7,ink);
+  }else if(!focus){
    A('小胞',[p.cx+67,p.cy-15],1,clamp(w*.081,26,88),-16,'#fff1c6',f+1);
    if(m){
      let left=p.feet[0].x<p.feet[1].x?p.feet[0]:p.feet[1];
@@ -705,10 +1186,20 @@ function draw(c,w,h,s){
  }
  const right=p.dir>0,limit=right?w-x:x;
  const arrLength=clamp(limit*.36,43,116),aX=right?w-.072*w-arrLength/2:w*.072+arrLength/2;
- if(!focus)arrow(c,aX,h*(narrow?(d?.382:.49):.415),p.dir,arrLength,f,ink,labels&&!small?'進行方向':'');
+ if(fixed){
+  const left=w*.5-(d?22*locked:0);
+  const v=fullY-(p.pos-mid)*sin(tilt)*locked+(m?40:95)*size;
+  c.save();c.lineCap='round';
+  for(let j=-1;j<=1;j++){
+   let dx=j*abs(a-b)*size*cos(tilt)/2;
+   line(c,left+dx,v+dx*Math.tan(tilt),left+dx,v+dx*Math.tan(tilt)+7,2,'#d4f7ffb4')
+  }
+  c.restore()
+ }else if(!focus)arrow(c,aX,h*(narrow?(d?.382:.49):.415),p.dir,arrLength,f,ink,labels&&!small?'進行方向':'');
 }
-return {draw,steps,thumbnail};
+return {draw,steps,thumbnail,handoff,tubeView,reaction};
 })();
+
 
 /* Animal cell cutaway. Geometry uses CSS pixels. Only the cargo is animated. */
 (() => {
@@ -756,7 +1247,7 @@ return {draw,steps,thumbnail};
     }
     return {rad,lin,ellipse,dot,haze,trace,stroke,line,title};
   }
-  function backdrop(c,g,labels) {
+  function backdrop(c,g,labels,zooming) {
     const {w,h,rx,ry,cx,cy,X,Y,u,s,f,color,myo,rev,rim,path,frame}=g;
     const {rad,lin,ellipse,dot,haze,trace,stroke,line,title}=ink(c);
     c.lineCap=c.lineJoin='round';
@@ -924,6 +1415,7 @@ return {draw,steps,thumbnail};
       }
       stroke(trace(t=>frame(t).offset(3.88*u)),.84*u,'#c2fcff');
     }
+    if(zooming)return;
     function marker(t,which) {
       const [x,y]=path(t),r=12.4*s;
       dot(x,y,r+1.6*s,'#041b2c');dot(x,y,r,beam);dot(x,y,r-1.75*s,'#08283a');
@@ -996,32 +1488,47 @@ return {draw,steps,thumbnail};
     ellipse(x-r*.32,y-r*.45,r*.26,r*.12,'#fff8dcad',-.48);
     c.restore();
     if(labels)title('小胞',x,y-r-f*.98,f,'#ffe7a6');
+    return {x,y,r,angle:v.a};
   }
   window.drawCell=function drawCell(c,w,h,state){
     if(!(w>0&&h>0))return;
     const motor=state.motor||'kinesin',labels=state.labels!==false;
     const ratio=Math.min(3,Math.abs(c.getTransform().a)||1,Math.sqrt(1.1e7/(w*h)));
-    const key=[w,h,ratio,motor,labels].join('|');
+    const key=[w,h,ratio,motor,labels,state.zooming].join('|');
     if(!cache||cache.key!==key){
       const surface=cache?cache.surface:document.createElement('canvas');
       surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio);
       const layer=surface.getContext('2d',{alpha:false});
       layer.setTransform(surface.width/w,0,0,surface.height/h,0,0);
-      const g=geometry(w,h,motor);backdrop(layer,g,labels);
+      const g=geometry(w,h,motor);backdrop(layer,g,labels,state.zooming);
       cache={surface,key,g};
     }
     c.save();c.drawImage(cache.surface,0,0,w,h);
-    cargo(c,cache.g,Number.isFinite(state.phase)?state.phase:0,labels);
-    c.restore();
+    const target=cargo(c,cache.g,Number.isFinite(state.phase)?state.phase:0,labels);
+    c.restore();return target;
   }
 })();
+
 
 (()=>{
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),slider=$('progress');
-const views=[...document.querySelectorAll('[data-view]')],motors=[...document.querySelectorAll('[data-id]')];
-const s={motor:'kinesin',view:location.hash==='#cell'?'cell':'molecule',playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,labels:true,phase:0,atp:true,focus:false};
-let W=0,H=0,then=0,single=false,pending=false,speed=1,hold=0;
+const buttons=q=>[...document.querySelectorAll(q)];
+const views=buttons('[data-view]'),motors=buttons('[data-id]'),angles=buttons('[data-angle]'),stages=buttons('[data-moment]');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const s={motor:'kinesin',view:'molecule',playing:!reduce.matches,labels:true,phase:0,atp:true,focus:false,chem:true,fixed:false,level:2,flying:false};
+let W=0,H=0,then=0,single=null,pending=false,speed=1,hold=0,flight=null,caption='';
+const special=()=>s.view==='handoff'||s.view==='microtubule';
+const storeKey=()=>special()?s.view:'transport';
+const saved={transport:{phase:0,playing:!reduce.matches},handoff:{phase:0,playing:!reduce.matches},microtubule:{phase:0,playing:false}};
+const powered=()=>s.atp||s.view==='microtubule';
+const pressed=(button,value)=>button.setAttribute('aria-pressed',String(value));
+const track=()=>s.motor==='myosin'?'アクチンフィラメント':'微小管';
+const relayText=[
+ '<strong>キネシン</strong>が、微小管の＋端へ向かって小胞を運びます。上側のアクチンに注目しましょう。',
+ '<strong>ミオシンⅤa</strong>が同じ小胞に結合し、上下のモーターが一時的に小胞を支えます。',
+ '<strong>キネシン</strong>が小胞から離れます。小胞はミオシンⅤaにつながったままです。',
+ '<strong>ミオシンⅤa</strong>がアクチンフィラメントの＋端へ進み、小胞を細胞膜の近くまで運びます。'];
 const notes={
  kinesin:[
   'キネシン1は、2つの頭部を交互に動かし、微小管の<strong>＋端</strong>へ小胞を運びます。',
@@ -1036,30 +1543,74 @@ const notes={
   '軽鎖が並ぶ長い腕を振って歩きます。1歩で片方の頭部は約72 nm、分子全体は<strong>約36 nm</strong>進みます。',
   '細胞膜付近では、ミオシンⅤが<strong>アクチンフィラメント</strong>の＋端へ小胞を運びます。ここではその一例を示します。']
 };
+function explain(){
+ const tube=s.view==='microtubule',handoff=s.view==='handoff',cell=s.view==='cell';
+ const index=handoff?(s.phase<.32?0:s.phase<.545?1:s.phase<.65?2:3):tube?(s.phase<=.01?0:s.phase>=.99?1:2):-1;
+ const chem=s.view==='molecule'&&s.focus&&s.chem&&!s.flying;
+ const [step,title,line]=chem?Bio.reaction(s.motor,s.phase):[];
+ const key=[index,step,s.motor,s.view,s.labels,s.focus,s.flying,s.chem,s.fixed,s.atp].join('|');
+ if(key===caption)return;caption=key;
+ $('reaction').hidden=!(chem&&s.labels);
+ if(chem){
+  $('reaction').firstElementChild.textContent=title;
+  $('reaction').lastElementChild.textContent=line;
+ }
+ if(tube)angles.forEach((b,i)=>pressed(b,index===i));
+ if(handoff)stages.forEach((b,i)=>pressed(b,index===i));
+ let content;
+ if(tube)content=[
+  '緑の<strong>αチューブリン</strong>と青の<strong>βチューブリン</strong>が交互に並ぶと、1本の原線維になります。1本の列を端から端まで追ってみましょう。',
+  '＋端から見ると、<strong>13本の原線維</strong>が輪のように並び、中央は空洞になっています。端にはβチューブリンが並びます。',
+  '向きを変えながら、原線維が集まって<strong>中空の管</strong>をつくる様子を観察しましょう。'][index];
+ else if(!s.atp)content='<strong>ATPの供給を止めました。</strong>ATPの加水分解を利用して動くモーターが歩けなくなり、小胞の輸送が止まります。';
+ else if(handoff)content=relayText[index];
+ else {
+  content=notes[s.motor][cell?2:s.focus?1:0];
+  if(chem)content+=' <small><strong>ATP ＋ 水 → ADP ＋ 無機リン酸（Pi）</strong><br>ADP·Pi は両方が頭部に残った状態です。</small>';
+  if(!cell&&!s.focus&&s.fixed)content+=' <small>'+track()+'を固定しています。下の目盛りを目印に小胞を追いましょう。</small>';
+ }
+ if($('note').innerHTML!==content)$('note').innerHTML=content;
+ canvas.setAttribute('aria-label',(cell?'細胞全体':tube?'微小管の構造':handoff?'小胞の受け渡し':s.focus?'頭部の拡大':'分子の動き')+'。'+$('note').textContent+(chem?' '+title+'。'+line:''))
+}
 function render(){
  if(!W||!H)return;
- if(s.view==='cell')drawCell(ctx,W,H,s);else Bio.draw(ctx,W,H,s);
+ if(s.view==='handoff')Bio.handoff(ctx,W,H,s);
+ else if(s.view==='microtubule')Bio.tubeView(ctx,W,H,{labels:s.labels,section:s.phase});
+ else if(!s.flying&&s.view==='cell')drawCell(ctx,W,H,s);
+ else Bio.draw(ctx,W,H,s);
  slider.value=Math.round(12000*s.phase);
  slider.style.setProperty('--fill',s.phase*100+'%');
  slider.setAttribute('aria-valuetext',Math.round(s.phase*100)+'%');
+ if(flight){
+  const v=s.level<.55?'細胞全体':s.level<1.47?track():s.level<2.56?'モータータンパク質':'頭部';
+  const el=$('flight').firstElementChild,caption=v+'　・　スキップ';if(el.textContent!==caption)el.textContent=caption
+ }
+ explain()
 }
 function sync(){
- const isCell=s.view==='cell';
- for(const b of motors)b.setAttribute('aria-pressed',b.dataset.id===s.motor);
- for(const b of views)b.setAttribute('aria-pressed',b.dataset.view===s.view);
- $('atp').setAttribute('aria-checked',s.atp);$('labels').setAttribute('aria-checked',s.labels);
- $('zoom').hidden=isCell;$('zoom').setAttribute('aria-pressed',s.focus);
+ const cell=s.view==='cell',tube=s.view==='microtubule',relay=s.view==='handoff',mol=s.view==='molecule';
+ for(const b of motors)pressed(b,b.dataset.id===s.motor);
+ for(const b of views)pressed(b,b.dataset.view===s.view);
+ $('standard').hidden=special();$('relay').hidden=!relay;$('structure').hidden=!tube;
+ $('atp').hidden=tube;$('atp').setAttribute('aria-checked',s.atp);$('labels').setAttribute('aria-checked',s.labels);
+ $('zoom').hidden=!mol;pressed($('zoom'),s.focus);
  $('zoom').querySelector('span').textContent=s.focus?'全体に戻す':'頭部を拡大';$('plus').style.display=s.focus?'none':'';
- $('off').hidden=s.atp;
- $('play').disabled=$('step').disabled=slider.disabled=!s.atp;
- const playing=s.playing&&s.atp;
+ $('fixed').hidden=!mol||s.focus;pressed($('fixed'),s.fixed);
+ $('fixed').querySelector('span').textContent=s.fixed?'小胞を追う':'視点を固定';
+ $('chem').hidden=!mol||!s.focus;pressed($('chem'),s.chem);
+ $('chem').querySelector('span').textContent=s.chem?'ATPを隠す':'ATPを表示';
+ $('journey').hidden=!cell;$('flight').hidden=!s.flying||!flight.tour;
+ $('off').hidden=powered();
+ $('play').disabled=$('step').disabled=slider.disabled=!powered();
+ for(const b of stages)b.disabled=!s.atp;
+ const playing=s.playing&&powered();
  $('playicon').setAttribute('d',playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3L21 12 6 21Z');
  $('play').title=playing?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
- $('step').querySelector('span').textContent=isCell?'少し進む':'1歩';
- $('step').setAttribute('aria-label',isCell?'少し進む':'1歩進める');
- $('note').innerHTML=s.atp?notes[s.motor][isCell?2:s.focus?1:0]:'<strong>ATPの供給を止めました。</strong>ATPの加水分解を利用して動くモーターが歩けなくなり、小胞の輸送が止まります。';
- canvas.setAttribute('aria-label',(isCell?'細胞全体':s.focus?'頭部の拡大':'分子の動き')+'。'+$('note').innerText);
- render();if(s.playing&&s.atp)start()
+ const stepLabel=cell?'少し進む':tube?'回転':relay?'次の場面':'1歩';
+ $('step').querySelector('span').textContent=stepLabel;
+ $('step').setAttribute('aria-label',stepLabel==='1歩'?'1歩進める':stepLabel);
+ slider.setAttribute('aria-label',tube?'微小管を見る向き':relay?'受け渡しの進み具合':'輸送の進み具合');
+ render();if(playing||flight)start()
 }
 function resize(){
  const box=canvas.getBoundingClientRect();
@@ -1068,56 +1619,113 @@ function resize(){
  canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);render()
 }
 function start(){if(pending||document.hidden)return;pending=true;then=performance.now();requestAnimationFrame(frame)}
+function endFlight(){
+ if(!flight)return;
+ s.level=flight.to;s.flying=false;flight=null
+}
+function zoomTo(to,tour=false){
+ const from=s.level;
+ flight=null;s.flying=false;s.level=to;
+ if(!reduce.matches&&Math.abs(from-to)>.008){
+  flight={from,to,tour,t:0,sec:tour?5.45:Math.abs(from-to)*.54};
+  s.flying=true;s.level=from
+ }
+}
 function frame(time){
- pending=false;if(!(s.playing&&s.atp)||document.hidden)return;
- let dt=Math.max(0,Math.min(.085,(time-then)/1000));then=time;
- if(single){
-  single.elapsed+=dt*Math.min(speed,1.45)/.8;
+ pending=false;if(document.hidden)return;
+ // Camera and single-step timing use the active elapsed time, including
+ // frames skipped while a projector or a low-power device is busy.
+ const dt=Math.max(0,(time-then)/1000);then=time;
+ if(flight){
+  flight.t+=dt/flight.sec;
+  if(flight.t>=1){endFlight();sync();return}
+  let q=flight.t;
+  if(flight.tour){
+   const z=q*3;
+   q=(Math.floor(z)+Math.min(1,(z%1)/.79))/3
+  }
+  s.level=flight.from+(flight.to-flight.from)*q;
+ }else if(!s.playing||!powered())return;
+ else if(single){
+  single.elapsed+=dt*Math.min(speed,1.45)/single.duration;
   s.phase=single.a+(single.b-single.a)*Math.min(1,single.elapsed);
-  if(single.elapsed>=1){s.phase=single.b;single=false;s.playing=false;sync();return}
+  if(single.elapsed>=1){s.phase=single.b;single=null;s.playing=false;sync();return}
  }else if(s.phase>=1){
-   hold+=dt*speed;
-   if(hold>.95){s.phase=0;hold=0}
+  if(special()){s.playing=false;sync();return}
+  hold+=dt*speed;if(hold>.95){s.phase=0;hold=0}
  }else{
-   const sec=s.view==='cell'?10:Bio.steps[s.motor]*(s.motor==='myosin'?1.44:1.13);
-   s.phase=Math.min(1,s.phase+dt*speed/sec)
+  const sec=s.view==='cell'?10:s.view==='microtubule'?5.5:s.view==='handoff'?15:Bio.steps[s.motor]*(s.focus&&s.chem?6:s.motor==='myosin'?1.44:1.13);
+  s.phase=Math.min(1,s.phase+Math.min(dt,.28)*speed/sec)
  }
  render();pending=true;requestAnimationFrame(frame)
 }
 function play(){
- if(!s.atp)return;
+ if(!powered())return;
+ endFlight();
  if(!s.playing&&s.phase>=1){s.phase=0;hold=0}
- single=false;s.playing=!s.playing;sync()
+ single=null;s.playing=!s.playing;sync()
 }
 function step(){
- if(!s.atp)return;
- if(single)s.phase=single.b;
+ if(!powered())return;
+ endFlight();if(single)s.phase=single.b;
  if(s.phase>=1)s.phase=0;
- const n=s.view==='cell'?12:Bio.steps[s.motor];
- const target=Math.min(1,(Math.floor(s.phase*n+.000001)+1)/n);
- single={a:s.phase,b:target,elapsed:0};s.playing=true;hold=0;sync()
+ const n=s.view==='cell'?12:s.view==='microtubule'?8:Bio.steps[s.motor];
+ const target=s.view==='handoff'?[.47,.635,.84,1].find(x=>x>s.phase+.000001)??1:Math.min(1,(Math.floor(s.phase*n+.000001)+1)/n);
+ const duration=s.view==='molecule'&&s.focus&&s.chem?3.35:s.view==='handoff'?1.65:.8;
+ single={a:s.phase,b:target,elapsed:0,duration};s.playing=true;hold=0;sync()
+}
+function cancelStep(){if(single)s.playing=false;single=null;hold=0}
+function seek(q){
+ endFlight();cancelStep();s.playing=false;s.phase=q;sync()
+}
+function route(){
+ const name=s.view==='molecule'?(s.focus?'head':''):s.view;
+ history.replaceState(null,'',location.pathname+location.search+(name?'#'+name:''))
+}
+function changeView(next,tour=false,fromURL=false){
+ const previous=storeKey(),wasSpecial=special();
+ cancelStep();
+ saved[previous]={phase:s.phase,playing:s.playing};
+ s.view=next;Object.assign(s,saved[storeKey()]);
+ let to=s.view==='cell'?0:s.focus?3:2;
+ if(wasSpecial||special()||fromURL){endFlight();s.level=to}
+ else zoomTo(to,tour);
+ if(!fromURL)route();sync()
+}
+function loadView(){
+ const hash=location.hash.slice(1);
+ if(hash==='head'||hash==='atp'){s.focus=true;s.chem=true}
+ else if(!hash||hash==='molecule')s.focus=false;
+ changeView(views.some(b=>b.dataset.view===hash)?hash:'molecule',false,true)
 }
 for(const b of motors){
  Bio.thumbnail(b.querySelector('canvas'),b.dataset.id);
  b.onclick=()=>{
   if(s.motor===b.dataset.id)return;
-  if(single)s.playing=false;
-  s.motor=b.dataset.id;s.phase=0;hold=0;single=false;sync()
+  endFlight();cancelStep();s.motor=b.dataset.id;s.phase=0;sync()
  }
 }
 for(const b of views)b.onclick=()=>{
- if(s.view===b.dataset.view)return;
- if(single){single=false;s.playing=false}
- s.view=b.dataset.view;
- history.replaceState(null,'',location.pathname+location.search+(s.view==='cell'?'#cell':''));sync()
+ if(s.view!==b.dataset.view)changeView(b.dataset.view);
+ else if(flight){endFlight();sync()}
 };
-window.addEventListener('hashchange',()=>{s.view=location.hash==='#cell'?'cell':'molecule';sync()});
-$('zoom').onclick=()=>{s.focus=!s.focus;sync()};
+for(const b of stages)b.onclick=()=>seek(+b.dataset.moment);
+for(const b of angles)b.onclick=()=>{
+ const end=+b.dataset.angle;
+ if(reduce.matches||end===s.phase){seek(end);return}
+ single={a:s.phase,b:end,elapsed:0,duration:1.32};s.playing=true;sync()
+};
+window.addEventListener('hashchange',loadView);
+$('journey').onclick=()=>{s.focus=true;s.chem=true;changeView('molecule',true)};
+$('flight').onclick=()=>{endFlight();sync()};
+$('zoom').onclick=()=>{s.focus=!s.focus;zoomTo(s.focus?3:2);route();sync()};
+$('chem').onclick=()=>{endFlight();s.chem=!s.chem;sync()};
+$('fixed').onclick=()=>{endFlight();s.fixed=!s.fixed;sync()};
 $('labels').onclick=()=>{s.labels=!s.labels;sync()};
 $('atp').onclick=()=>{s.atp=!s.atp;sync()};
 $('play').onclick=play;$('step').onclick=step;
-$('reset').onclick=()=>{single=false;hold=0;s.phase=0;sync()};
-slider.oninput=()=>{single=false;s.playing=false;hold=0;s.phase=+slider.value/12000;sync()};
+$('reset').onclick=()=>{endFlight();cancelStep();s.phase=0;sync()};
+slider.oninput=()=>seek(+slider.value/12000);
 $('speed').onchange=e=>speed=+e.target.value;
 const help=$('help');
 $('how').onclick=()=>{help.showModal()};$('close').onclick=()=>help.close();
@@ -1135,8 +1743,9 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();play()}
  if(e.key==='ArrowRight'){e.preventDefault();step()}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&s.playing)start()});
-new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);sync();resize();
+document.addEventListener('visibilitychange',()=>{then=performance.now();if(!document.hidden&&((s.playing&&powered())||flight))start()});
+new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);loadView();resize();
 })();
+
 
 </script></body></html>
