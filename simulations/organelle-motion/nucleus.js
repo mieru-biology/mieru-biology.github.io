@@ -39,143 +39,6 @@ function unit(g,large){
   egg(p,m,.02,0,0,.25,.52,.32);egg(p,m,.04,.34,.05,.32,.28,.32);egg(p,m,-.08,-.24,.13,.21,.23,.21)
  }return p
 }
-// Build the connected tubular membrane once. A single distance field merges
-// the branches at their junctions, so no internal partitions block the lumen.
-function reticulum(front,back,section,membrane,fill,edge,ports){
- const [low,high]=ports,joinX=5.92,radius=.22;
- const a=[6.56,.91,0],b=[7.52,1.62,0],c=[8.84,1.15,0],d=[9.28,.12,0];
- const e=[8.35,-.64,0],f=[8.37,-1.99,-.06],g=[6.98,-2.13,-.05];
- const h=[6.55,low,0],j=[7.33,-.03,0],u=[7.03,2.64,-.52],v=[7.54,-3,-.77];
- // The first centreline lies in the section. The other loops extend in depth.
- const paths=[
-  [[joinX,low,0],[6.2,low,0],h,[7.05,-.79,0],j,[7.91,-.12,0],e,
-   [9.06,-.44,0],d,[9.06,.67,0],c,[8.24,1.08,0],b],
-  [[joinX,high,0],[6.22,high,0],a,[7.07,1.18,0],b],
-  [a,[6.7,.29,0],j],
-  [h,[6.58,-1.78,0],g,[7.7,-1.79,0],f,[8.68,-1.37,0],e],
-  [b,u,[7.93,3.08,-.9],[8.98,2.55,-.67],[9.1,1.93,-.24],c],
-  [f,[8.18,-2.75,-.44],v,[6.96,-2.75,-.62],g],
-  [u,[6.51,1.57,-1.06],[6.86,.57,-1.24],[7.62,.07,-1.12],[7.69,-1.13,-.94],v],
-  [d,[9.59,-.77,-.67],[9.21,-1.82,-1],[8.18,-2.75,-.44]]
- ].map(points=>new T.CatmullRomCurve3(points.map(p=>V(...p))));
- const step=.06,nx=73,ny=122,nz=54,mid=nz/2-1,sl=nx*ny;
- const field=new Float32Array(sl*nz).fill(.075),indices=new Int32Array(field.length).fill(-1);
- // Accumulate only in a small neighbourhood of each centreline sample.
- for(const [k,path] of paths.entries()){
-  const segs=Math.ceil(path.getLength()/.03);
-  const start=k<2?[V(joinX-.18,ports[k],0),V(joinX-.09,ports[k],0)]:[];
-  for(const p of start.concat(path.getPoints(segs))){
-   const X=(p.x-joinX)/step+.5,Y=p.y/step+(ny-1)*.5,Z=p.z/step+mid+.5;
-   const r=radius+.014*sin(p.y*3.2+p.x*1.4)*ease(p.x,6.24,6.86);
-   for(let i=Math.max(0,Math.ceil(X-5));i<=Math.min(nx-1,X+5);i++)
-    for(let l=Math.ceil(Y-5);l<=Y+5;l++)for(let z=Math.ceil(Z-5);z<=Z+5;z++){
-     const n=i+l*nx+z*sl;
-     const dz=z-Z;
-     const dist=step*sqrt((X-i)**2+(Y-l)**2+dz*dz)-r;
-     const q=Math.max(0,.028-Math.abs(field[n]-dist));
-     field[n]=Math.min(field[n],dist)-q*q/.112;
-    }
-  }
- }
- // Round the junctions before meshing. Sample the cut plane once for
- // both halves, so every edge of its contour has matching endpoints.
- const tmp=new Float32Array(field.length);
- for(const stride of [1,nx,sl]){
-  tmp.set(field);
-  for(let i=stride;i<field.length-stride;i++){
-   if(stride===1&&(i%nx===0||i%nx===nx-1))continue;
-   field[i]=(tmp[i-stride]+2*tmp[i]+tmp[i+stride])*.25
-  }
- }
- for(let n=mid*sl;n<(mid+1)*sl;n++)field[n]=field[n+sl]=(field[n]+field[n+sl])*.5;
- for(let n=0;n<field.length;n+=nx)field[n]=field[n+1];
- // Surface nets. Both halves share exactly the same boundary vertices at
- // z = 0. The section shows water inside each tube, with a thin cut rim.
- const vertices=[],halves=[[],[]],cut=[],edges=new Map(),mouths=ports.map(()=>[]);
- const stride=[1,nx,sl],corners=[0,1,nx,nx+1,sl,sl+1,sl+nx,sl+nx+1];
- function connect(a,b){
-  if(!edges.has(a))edges.set(a,[]);
-  edges.get(a).push(b)
- }
- for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
-  const n=x+y*nx+z*sl;
-  let mask=0;
-  for(let k=0;k<8;k++)if(field[n+corners[k]]<0)mask|=1<<k;
-  if(!mask||(mask===255&&z!==mid))continue;
-  let dx=0,dy=0,dz=0,count=0;
-  for(let k=0;k<8;k++)for(let axis=0;axis<3;axis++){
-   if(k&(1<<axis))continue;
-   const i=n+corners[k],w=i+stride[axis];
-   if((field[i]<0)===(field[w]<0))continue;
-   const t=field[i]/(field[i]-field[w]);
-   dx+=axis===0?t:(k&1);dy+=axis===1?t:((k>>1)&1);dz+=axis===2?t:(k>>2);count++
-  }
-  const id=indices[n]=vertices.length;
-  const pos=[joinX+(x+(count?dx/count-.5:0))*step,(y-ny/2+(count?dy/count:0.5)+.5)*step,
-             z===mid?0:(z-mid-.5+dz/count)*step];
-  if(x===0){
-   pos[0]=joinX;
-   if(count)mouths[pos[1]<0?0:1].push(pos)
-  }
-  vertices.push(pos);
-  const inside=field[n]<0;
-  if(z===mid&&inside&&x&&y){
-   const l=indices[n-1],r=indices[n-nx],q=indices[n-nx-1];
-   cut.push(id,l,q,id,q,r)
-  }
-  for(let k=0;k<3;k++)if(inside!==(field[n+stride[k]]<0)){
-   if(!x&&k!==0)continue;
-   const s=stride[(k+1)%3],t=stride[(k+2)%3];
-   const l=indices[n-s],r=indices[n-t],q=indices[n-s-t];
-   halves[+(z>mid)].push(...(inside?[id,l,q,id,q,r]:[id,q,l,id,r,q]));
-   if(z===mid&&k!==2){
-    const other=k===0?l:r;
-    connect(id,other);connect(other,id)
-   }
-  }
- }
- // Circular inlet rims will be stitched directly to the two sheet openings.
- const rings=mouths.map((points,i)=>{
-  const y=ports[i];
-  return [-1,1].map(side=>{
-   const angle=p=>Math.atan2(Math.abs(p[2]),p[1]-y);
-   const half=points.filter(p=>p[2]*side>=0).sort((p,q)=>angle(p)-angle(q));
-   half.forEach((p,k)=>{
-    const a=k*PI/(half.length-1);
-    p[1]=y+radius*cos(a);p[2]=k===0||k===half.length-1?0:side*radius*sin(a)
-   });
-   return half
-  })
- });
- const positions=new T.Float32BufferAttribute(vertices.flat(),3);
- function panel(g,m,ix){
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',positions);geo.setIndex(ix);geo.computeVertexNormals();mesh(g,geo,m)
- }
- panel(back,membrane,halves[0]);panel(front,membrane,halves[1]);panel(section,fill,cut);
- // Trace each connected outline once, starting with the open contours.
- const ends=[...edges.keys()].filter(i=>edges.get(i).length===1);
- for(const start of ends.concat([...edges.keys()])){
-  if(!edges.has(start))continue;
-  const chain=[vertices[start]];
-  let curr=start,prev=-1;
-  while(edges.has(curr)){
-   const next=edges.get(curr).find(i=>i!==prev);
-   edges.delete(curr);
-   if(next===undefined)break;
-   chain.push(vertices[next]);prev=curr;curr=next
-  }
-  if(chain.length>2){
-   tube(section,edge,.04,chain);
-   // Round off the two end caps where a contour meets the inlet.
-   if(chain[0]!==chain[chain.length-1]){
-    egg(section,edge,...chain[0],.04);
-    egg(section,edge,...chain[chain.length-1],.04)
-   }
-  }
- }
- return {rings,guide:paths[0],fork:a,label:paths[4].getPointAt(.58).toArray()}
-}
 window.makeNucleus=function(root,api){
  const cx=-2.55,R=3.52,r=3.12,cap=.087,gate=.87;
  const front=group(root),back=group(root),section=group(root),staticB=beads(back,1000),staticF=beads(front,800),moving=beads(root,440);
@@ -210,7 +73,7 @@ window.makeNucleus=function(root,api){
  // A stack of curved, flattened sacs tangent to the envelope. Each row
  // specifies radius, lower and upper end, half depth and incoming neck y.
  const sacs=[[4.48,-3.20,2.33,1.54,0],[5.59,-3.48,2.13,1.78,.98],
-             [6.70,-3.30,2.27,1.68,-.88],[7.81,-3.55,1.65,1.58,.16]];
+             [6.70,-3.30,2.27,1.68,-.88],[7.81,-3.55,1.65,1.58,.50]];
  const neck=R*sin(cap),last=sacs.length-1;
  function span(i,y){
   const [,lo,hi]=sacs[i];
@@ -226,34 +89,16 @@ window.makeNucleus=function(root,api){
  }
  const tip=(lo,hi,u)=>mix(lo,hi,.5-.5*cos(PI*u));
  const sample=(n,fn)=>Array.from({length:n+1},(_,j)=>fn(j/n));
- // Two openings in the outermost cisterna continue into the smooth ER.
- // Keep the same angular samples at both sides of each junction.
- const ports=[-1.2,.90],smooth=mat(0x38a8ba),lip=mat(0x157888);
- const net=reticulum(front,back,section,smooth,fill,lip,ports);
- for(const [k,y] of ports.entries()){
-  function collar(u,v,side){
-   const ring=net.rings[k][+(side>0)],p=ring[Math.round(v*(ring.length-1))];
-   const q=wall(last,1,y+neck*cos(PI*v),side*neck*sin(PI*v));
-   const turn=1-(1-u)**4;
-   return [mix(q[0],p[0],u*u*(2-u)),mix(q[1],p[1],turn),mix(q[2],p[2],turn)]
-  }
-  for(const side of [-1,1]){
-   surface(side>0?front:back,smooth,12,net.rings[k][0].length-1,(u,v)=>collar(u,v,side));
-   tube(section,lip,.041,sample(12,u=>collar(u,side>0?0:1,1)))
-  }
-  surface(section,fill,12,1,(u,v)=>collar(u,v,1))
- }
  let ribosome;
  for(let i=0;i<=last;i++){
   const [,lo,hi,width,entry]=sacs[i],exit=sacs[i+1]?.[4];
-  const outlets=i===last?ports:[exit],joins=[entry,...outlets];
+  const joins=[entry,exit].filter(Number.isFinite);
   const limits=[lo,...joins.flatMap(y=>[y-neck,y+neck]).sort((a,b)=>a-b),hi];
   for(let k=1;k<limits.length;k++){
-   const a=limits[k-1],b=limits[k],at=u=>tip(a,b,u),port=i===last?ports.findIndex(y=>Math.abs((a+b)*.5-y)<1e-6):-1;
-   const n=port<0?Math.max(10,Math.ceil((b-a)*10)):net.rings[port][0].length-1;
+   const a=limits[k-1],b=limits[k],at=u=>tip(a,b,u),n=Math.max(10,Math.ceil((b-a)*10));
    surface(section,fill,n,1,(u,v)=>wall(i,2*v-1,at(u)));
    for(const face of [-1,1]){
-    const open=(face<0?[entry]:outlets).some(y=>Math.abs((a+b)*.5-y)<1e-6);
+    const join=face<0?entry:exit,open=join!=null&&Math.abs((a+b)*.5-join)<1e-6;
     // The circular boundaries of the two holes coincide with the ends
     // of a short connecting tube. No membrane crosses the lumen.
     for(const side of [-1,1])surface(side>0?front:back,outside,n,12,(u,v)=>{
@@ -278,12 +123,12 @@ window.makeNucleus=function(root,api){
   // Paired subunits sit on both cytosol-facing surfaces, leaving the
   // inter-sheet passages clear. The offset follows the local normal.
   for(const face of [-1,1])for(let row=-3;row<=3;row++){
-   const dots=row>0?staticF:staticB,holes=face<0?[entry]:outlets;
+   const dots=row>0?staticF:staticB,join=face<0?entry:exit;
    for(let j=0;j<13;j++){
     const p=j+row*3.7+i*1.8+face;
     const y=mix(lo+.34,hi-.34,(j+.16*sin(3.1*p)+.14*face)/12);
     const z=row===0?-.095:width*(row*.245+.04*cos(p*4));
-    if((row!==0&&sin(p*7.21)>.53)||holes.some(h=>hypot(y-h,z)<neck+.17)||span(i,y)-(z/width)**6<.16)continue;
+    if((row!==0&&sin(p*7.21)>.53)||(join!=null&&hypot(y-join,z)<neck+.17)||span(i,y)-(z/width)**6<.16)continue;
     const at=(dy,dz)=>wall(i,face,y+dy,z+dz)[0];
     const N=V(.02,at(-.01,0)-at(.01,0),at(0,-.01)-at(0,.01)).normalize().multiplyScalar(face);
     const base=V(...wall(i,face,y,z)),large=base.clone().addScaledVector(N,.084);
@@ -297,15 +142,12 @@ window.makeNucleus=function(root,api){
  // orange sphere is a visual guide, not a protein transport pathway.
  const trace=sample(54,u=>sphere(1.82*(1-u),PI,(r+R)/2));
  for(let i=0;i<=last;i++){
-  const y=sacs[i][4],next=sacs[i+1]?.[4]??ports[0];
+  const y=sacs[i][4],next=sacs[i+1]?.[4]??sacs[i][1]+.62;
   const a=trace[trace.length-1][0],b=wall(i,0,y)[0];
   for(let n=1;n<=8;n++)trace.push([mix(a,b,n/8),y,0]);
   for(let n=1;n<=20;n++)trace.push(wall(i,0,mix(y,next,n/20)))
  }
- const guide=net.guide.getSpacedPoints(100);
- const end=trace[trace.length-1];
- for(let j=1;j<=6;j++)trace.push([mix(end[0],guide[0].x,j/7),ports[0],0]);
- const lumen=new T.CatmullRomCurve3(trace.map(p=>V(...p)).concat(guide));
+ const lumen=new T.CatmullRomCurve3(trace.map(p=>V(...p)));
  staticB.commit();staticF.commit();
  for(const [i,n] of dirs.entries()){
   const p=group(n.z<=0?back:front,cx+n.x*3.32,n.y*3.32,n.z*3.32);
@@ -342,30 +184,25 @@ window.makeNucleus=function(root,api){
  const strip=new T.CatmullRomCurve3([[-4.28,1.32,.45],[-3.48,1.73,.42],[-2.28,1.65,.32],port(2.66),port(3.35),port(4.27),[1.32,3.08,.1],[3.17,2.78,.1],[6.13,2.86,.25]].map(p=>V(...p)));
  return (t,o)=>{
   const m=o.mode;front.visible=!o.cut;section.visible=o.cut;
-  alpha(smooth,o.transparent?.26:1);
   alpha(outside,o.transparent?.23:1);alpha(inside,o.transparent?.2:1);alpha(fill,o.transparent?.32:1);
   moving.clear();enzyme.visible=m===1&&t<11.85;
   parts.forEach(p=>p.visible=m===2);
   let target=[0,0,0];
   if(m===0){
-   const point=lumen.getPointAt(ease(t,1,29));
-   target=point.toArray();target[2]=.064;
+   target=lumen.getPointAt(ease(t,1,28)).toArray();
+   target[2]=.08;
    moving.put(cargo,...target,.146);
-   const narrow=api.width<354,joinView=o.follow&&t>=15.5;
-   const inside=o.cut||o.transparent;
-   if(inside)label(narrow?'内膜':'核膜の内膜',sphere(2.3,0,r),narrow?'t09':'t12','#694992');
-   label('核膜の外膜',sphere(1.42,0,R),narrow?'t31':'t35',erColor);
-   label('粗面小胞体',joinView?wall(2,1,1.06):wall(2,1,1.9),joinView?'t29':'t58',erColor);
-   label('滑面小胞体',joinView?net.fork:net.label,joinView?'t77':'t86','#096776');
-   if(inside)label('核小体',[-3.1,-1.15,.95],'b15','#922f66');
-   if(inside)label('空間の目印',target,joinView?'b66':o.follow?'b48':t<18.4?'b37':'b88','#9c4808');
-   label('リボソーム',ribosome,joinView?'b21':o.follow?'b84':t<18.4?'b63':'b59','#5b338f');
-   if(!inside)api.status('平たい袋から管の網目へ','模型を回して、紫色のリボソームが並ぶ粗面小胞体と、そこから枝分かれする滑面小胞体を見比べましょう。');
-   else if(t<8.7)api.status('核を包む二重の膜','内膜と外膜の間にあるオレンジ色の目印を追いましょう。水色の空間はどこまで続くでしょうか。');
-   else if(t<12.5)api.status('外膜から粗面小胞体へ','核膜の外膜が小胞体の膜に続き、内膜と外膜の間の空間が小胞体の内腔につながります。');
-   else if(t<16.5)api.status('核に沿って重なる粗面小胞体','平たい袋の外側に並ぶ紫色の粒がリボソームです。水色の内腔をさらにたどってみましょう。');
-   else if(t<21.4)api.status('粗面小胞体から滑面小胞体へ','平たい袋から細い管が伸びています。管の表面にはリボソームがほとんどありません。');
-   else api.status('ひと続きの膜と内腔','滑面小胞体の管は枝分かれし、再び合流します。水色の内腔は、粗面小胞体から網目の中まで続いています。');
+   if(o.cut||o.transparent)label('核膜の内膜',sphere(2.3,0,r),'t15','#694992');
+   label('核膜の外膜',sphere(1.42,0,R),'t42',erColor);
+   label('粗面小胞体',wall(last,1,1.28),'t84',erColor);
+   if(o.cut||o.transparent)label('核小体',[-3.1,-1.15,.95],'b18','#922f66');
+   if(o.cut||o.transparent)label('空間の目印',target,'b54','#9c4808');
+   label('リボソーム',ribosome,'b89','#5b338f');
+   if(!o.cut)api.status('核に沿って重なる粗面小胞体','模型を回すと、平たい袋の広い面が見えます。紫色のリボソームは、膜の細胞質側に付いています。');
+   else if(t<10)api.status('核を包む二重の膜','内膜と外膜の間にあるオレンジ色の目印を追いましょう。水色の空間はどこまで続くでしょうか。');
+   else if(t<15)api.status('外膜から粗面小胞体へ','核膜の外膜が粗面小胞体の膜へと続きます。内膜は核の中身を包んでいます。');
+   else if(t<22)api.status('核に沿って重なる粗面小胞体','平たい袋が核の丸みに沿って重なっています。袋の外側に並ぶ紫色の粒がリボソームです。');
+   else api.status('ひと続きの空間','核膜の内膜と外膜の間は、小胞体の内側（内腔）まで続いています。オレンジ色の目印でそのつながりを示しました。');
   }else if(m===1){
    const u=ease(t,.5,11),base=axis(.08+.78*u),release=ease(t,11,15),go=ease(t,15,27);
    enzyme.position.set(...base);
@@ -377,10 +214,10 @@ window.makeNucleus=function(root,api){
     moving.put(i===n-1?0x05695c:green,...pos,.11);
     if(i===Math.floor(n*.6))target=pos
    }
-   label('DNA',helix(.16,1),'b15','#295d9b');label('核膜孔',P,'t38',poreColor);
-   label(t<13?'転写されたRNA':'mRNA',target,t<20?'t14':'t69',rnaColor);
+   label('DNA',helix(.16,1),'b15','#295d9b');label('核膜孔',P,'t49',poreColor);
+   label(t<13?'転写されたRNA':'mRNA',target,t<20?'t19':'t85',rnaColor);
    if(t<11.85)label('RNAポリメラーゼ',base,'b46','#a55506');
-   else label('粗面小胞体',wall(last,1,-2.46),'b66',erColor);
+   else label('粗面小胞体',wall(last,1,-2.46),'b82',erColor);
    if(t<11)api.status('転写','核内でRNAポリメラーゼがDNAの一方の鎖を鋳型にして、RNAを合成します。');
    else if(t<17)api.status('mRNAの準備','転写されたRNAは核内で加工され、成熟したmRNAになります。加工の細部は省略しています。');
    else if(o.blocked)api.status('核外への輸送を止めると','このmRNAは核内にとどまり、細胞質のリボソームに届きません。');
@@ -417,12 +254,7 @@ window.makeNucleus=function(root,api){
    else api.status('細胞質で翻訳に参加する','成熟した小サブユニットがmRNAと結合し、そこに大サブユニットが合わさって翻訳を始めます。');
   }
   moving.commit();
-  // Keep the sheet-to-tubule junction in view as the guide explores the loops.
-  if(o.follow&&m===0){
-   const u=ease(t,14,20);
-   api.fit(mix(target[0],6.82,u),target[1]*(1-.8*u),target[2],8.3,4.48+u*1.26)
-  }else if(o.follow)api.fit(...target,8.3,4.48);
-  else api.fit(1.79,0,0,17.22,8.1);
+  if(o.follow)api.fit(...target,8.3,4.48);else if(m===0)api.fit(-.18,0,0,13.4,8.1);else api.fit(.16,0,0,14.6,7.78);
  };
 };
 
@@ -609,7 +441,7 @@ const destinations=[...common,'e12c76 シグナル配列と認識粒子','549ddd
 window.organelleLessons=window.organelleLessons||{};
 Object.assign(window.organelleLessons,{
  nucleus:{factory:window.makeNucleus,modes:[
-  ['核膜と小胞体','内腔の目印を追う','','粗面小胞体から滑面小胞体へと膜をたどると、形やリボソームの付き方はどう変わるだろう。',['977ace 核膜の内膜','549ddd 核膜の外膜・粗面小胞体の膜','38a8ba 滑面小胞体の膜','b0eaff 内膜と外膜の間・小胞体の内腔','fc7913 空間をたどる目印','6742ad リボソーム','c05794 核小体']],
+  ['核膜と小胞体','内腔の目印を追う','','細胞質の側から核膜の外膜をたどると、どの膜に続いているだろう。',['977ace 核膜の内膜','549ddd 外膜・粗面小胞体の膜','b0eaff 膜の間と小胞体の内腔','fc7913 空間をたどる目印','6742ad リボソーム','c05794 核小体']],
   ['転写と核外輸送','RNAを追う','核外への輸送を止める','DNAとmRNAのうち、核膜孔を通って細胞質に出るのはどちらだろう。',['326bb0 DNA','f29c2b RNAポリメラーゼ','53ce9f RNA','085f70 核膜孔','549ddd 粗面小胞体']],
   ['核小体とリボソーム','部品を追う','核外への輸送を止める','リボソームの大小の部品がつくられる場所はどこだろう。どのような状態で核を出るだろう。',['c05794 核小体','53ce9f rRNA','6742ad 大サブユニット','ae88df 小サブユニット','085f70 核膜孔','008c80 mRNA']]
  ]},
