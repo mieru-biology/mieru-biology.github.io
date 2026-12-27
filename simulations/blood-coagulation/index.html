@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f4">
+<title>見える血液凝固｜見える生物学</title>
+<meta name="description" content="血管に傷がついてから出血が止まるまでを追う生物基礎のシミュレーション。血管の収縮、血小板の凝集、フィブリンの形成、血ぺいの形成を一時停止しながら観察できます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/blood-coagulation/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="見える血液凝固｜見える生物学">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/blood-coagulation/">
+<meta property="og:description" content="血管に傷がついてから出血が止まるまでを追う生物基礎のシミュレーション。血管の収縮、血小板の凝集、フィブリンの形成、血ぺいの形成を一時停止しながら観察できます。">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-blood-coagulation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="小動脈の傷口でフィブリンの網が血小板と赤血球を包む様子">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える血液凝固","url":"https://mieru-biology.github.io/simulations/blood-coagulation/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
+</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>
+*{box-sizing:border-box}html{color-scheme:light;--ink:#29262e;--red:#ac203e;--muted:#746f73;--border:#e5e1df}body{margin:0;background:#f8f7f4;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans CJK JP",sans-serif;font-feature-settings:"palt";-webkit-font-smoothing:antialiased}
+main{width:min(1160px,94vw,143vh);margin:0 auto;padding:clamp(12px,3vh,38px) 0 14px}
+h1,button,p{margin:0}button,input{font:inherit}button{border:0;color:inherit;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:inline-flex;gap:8px;align-items:center;justify-content:center;line-height:1.4;padding:0;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid #4194cf;outline-offset:3px}button:active{transform:translateY(1px)}button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.row,.legend,header h1,.legend span,.tools{display:flex;align-items:center}header{justify-content:space-between;margin:0 1px 17px;gap:10px}header h1{font-size:clamp(23px,2.6vw,31px);letter-spacing:.025em;font-weight:760;gap:11px}#mark{width:42px;height:40px}
+.legend{gap:clamp(10px,2vw,25px);font-size:14px;font-weight:550;color:#524b50}
+.legend span{gap:5px;white-space:nowrap}.legend canvas{width:30px;height:26px}
+.sheet{background:#fff;overflow:hidden;border-radius:20px;box-shadow:0 9px 36px #39222c09,0 1px 4px #46263409;border:1px solid #e9e3df}
+#stage{display:block;width:100%;aspect-ratio:1200/558;background:#f1c4bc}
+.controls{padding:0 clamp(15px,2.3vw,32px) 22px}.row{gap:10px}.bar{padding:17px 0;justify-content:space-between;flex-wrap:wrap}
+#start{color:white;background:var(--red);min-width:175px;border-radius:11px;height:46px;padding:0 19px;white-space:nowrap;font-size:16px;font-weight:650;box-shadow:0 2px 4px #8f12321c}
+#start:hover{background:#951c35}#start svg{width:17px;height:17px;stroke-width:2.2}
+#start span{letter-spacing:.04em}.tools{gap:12px}#reset,#expand{width:43px;height:43px;border-radius:10px}#reset:hover,#expand:hover{background:#f6f3f2}.switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;white-space:nowrap;font-weight:550}
+.switch input{position:relative;width:32px;height:20px;appearance:none;border-radius:20px;background:#ccc9c9;margin:0;cursor:pointer}
+.switch input:checked{background:var(--red)}.switch input:before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:100%;background:#fff;transition:transform .15s}.switch input:checked:before{transform:translateX(12px)}
+.seg{border-radius:10px;background:#f4f3f1;display:flex;padding:3px}.seg button{color:#777175;min-width:49px;font-size:14px;height:32px;font-variant-numeric:tabular-nums;border-radius:8px}.seg button[aria-pressed=true]{color:#312c30;background:white;box-shadow:0 1px 4px #37283322}
+.time{height:20px;position:relative;display:flex;align-items:center}.track{height:5px;border-radius:6px;display:flex;gap:5px;width:100%;pointer-events:none}.track i{flex:1;position:relative;border-radius:5px;overflow:hidden;background:#eae7e6}.track i:before{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--pct,0));background:#c23351}
+#seek{position:absolute;opacity:0;cursor:pointer;width:calc(100% + 14px);height:30px;left:-7px;margin:0}#knob{position:absolute;pointer-events:none;transform:translateX(-50%);width:16px;height:16px;background:#bd2443;box-shadow:0 1px 4px #7c12265e;border-radius:100%;border:2px solid #fff}.time:focus-within{outline:2px solid #4194cf}
+.steps{display:grid;grid-template-columns:repeat(4,1fr)}
+.steps button{color:#6f686e;font-size:clamp(14px,1.45vw,17px);padding:9px 0 12px;gap:9px;letter-spacing:.02em;transition:color .12s;text-align:left}
+.steps button:hover,.steps button[aria-current=step]{color:var(--red)}
+.steps b{border:1px solid #c9c4c5;font:600 14px/1 system-ui;display:grid;place-items:center;height:24px;width:24px;border-radius:50%}.steps button.done b{background:#fae7eb;border-color:transparent;color:var(--red)}.steps button[aria-current=step] b{background:#b32342;border-color:#b32342;color:white}
+#description{border-top:1px solid #ece8e6;padding:16px 0 0;text-align:center;font-size:clamp(15px,1.6vw,18px);line-height:1.65;letter-spacing:.015em;min-height:48px}#description strong{color:#a7203d}
+footer{margin:12px 3px 0;display:flex;gap:12px;justify-content:space-between;color:#787174;font-size:12px;line-height:1.7}footer span{white-space:nowrap;font-weight:bold;letter-spacing:.09em}
+@media(max-width:820px){main{width:95vw;padding-top:13px}header{flex-wrap:wrap;gap:8px;margin-bottom:12px}#mark{width:36px;height:34px}.legend{font-size:13px;gap:10px}.legend span{gap:3px}.legend canvas{width:26px;height:23px}.steps button{gap:5px;font-size:14px}.steps b{height:20px;width:20px;font-size:12px}.controls{padding-bottom:16px}#stage{aspect-ratio:1010/558}.bar{padding:12px 0}.tools{gap:10px}#description{padding-top:12px}.seg button{min-width:40px}}
+@media(max-width:670px){main{width:100%;padding:14px 10px}header{padding:0 4px;display:block}header h1{gap:7px}.legend{justify-content:space-between;font-size:clamp(11px,3.15vw,14px);margin:10px 0 0;gap:2px}.legend canvas{width:24px;height:21px}.sheet{border-radius:15px}#stage{aspect-ratio:730/558}.bar{gap:4px}.controls{padding:0 12px 14px}#start{font-size:14px;min-width:132px;height:43px;padding:0 10px;gap:4px}#start svg{width:15px}.row{gap:3px}#reset,#expand{width:36px;height:42px}#expand{display:none}.seg button{min-width:36px;height:32px;font-size:13px}.tools{gap:8px}.switch{position:absolute;top:22px;right:16px;font-size:13px;gap:6px}.switch input{width:29px;height:18px}.switch input:before{width:12px;height:12px}.switch input:checked:before{transform:translateX(11px)}.steps button{display:flex;flex-direction:column;gap:6px;line-height:1.32;text-align:center;font-size:clamp(12px,3.55vw,15px);padding:6px 0 11px}.steps .wrap{display:block}.steps b{width:22px;height:22px;font-size:13px}.track{gap:4px}#description{min-height:88px;text-align:left;line-height:1.65}footer{font-size:11px;margin-top:10px}footer span{display:none}}
+@media(max-width:364px){.legend canvas{width:20px;height:19px}.bar{gap:1px}#start{min-width:122px;padding:0 6px;font-size:13px}#reset{width:33px}.seg button{min-width:33px}.controls{padding-inline:9px}.legend span{gap:1px}}
+@media(max-height:550px) and (orientation:landscape){main{width:min(97vw,164vh);padding:4px 0}header,footer{display:none}#stage{aspect-ratio:1200/520}.bar{padding:4px 0}.controls{padding:0 13px 6px}.steps button{padding:2px 0 4px}.steps .wrap{display:inline}.steps button{flex-direction:row}.switch{position:static}#description{min-height:0;padding-top:4px;font-size:13px}.sheet{border-radius:10px}#start{height:36px}.time{height:13px}}
+.resources{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:5px 3px;font-size:14px;font-weight:600}.resources a{color:#92213e;text-underline-offset:4px;padding:10px 0}.resources a:hover{text-decoration-thickness:2px}
+@media(max-width:364px){.resources{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><canvas id="mark" width="120" height="115" aria-hidden="true"></canvas>見える血液凝固</h1>
+<div class="legend" aria-label="図の凡例">
+<span><canvas width="90" height="78"></canvas>赤血球</span>
+<span><canvas width="90" height="78"></canvas>血小板</span>
+<span><canvas width="90" height="78"></canvas>凝固因子</span>
+<span><canvas width="90" height="78"></canvas>フィブリン</span>
+</div>
+</header>
+<div class="sheet">
+<canvas id="stage" role="img" aria-label="小動脈を横から見た断面。血管が傷つき、血小板の栓にフィブリンの網が重なって出血が止まる。" aria-describedby="description"></canvas>
+<div class="controls">
+<div class="row bar">
+<div class="row"><button id="start" type="button"></button>
+<button id="reset" aria-label="傷つく前に戻す" title="傷つく前に戻す"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.8 9a8.6 8.6 0 1 1 .5 7"/></svg></button>
+</div>
+<div class="tools">
+<label class="switch"><input type="checkbox" checked id="labels">名称を表示</label>
+<div class="seg" role="group" aria-label="再生速度">
+<button data-rate=".5" aria-pressed="false">0.5×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="2" aria-pressed="false">2×</button>
+</div>
+<button id="expand" aria-label="全画面表示" title="全画面表示"><svg viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/></svg></button>
+</div></div>
+<div class="time"><div class="track"><i></i><i></i><i></i><i></i></div><div id="knob"></div><input id="seek" aria-label="止血の進行" min="0" max="26" value="0" step=".01" type="range"></div>
+<nav class="steps" aria-label="各段階を選んで一時停止">
+<button><b>1</b><span>血管の<span class="wrap">収縮</span></span></button>
+<button><b>2</b><span>血小板の<span class="wrap">凝集</span></span></button>
+<button><b>3</b><span>フィブリン<span class="wrap">の形成</span></span></button>
+<button><b>4</b><span>血ぺいの<span class="wrap">形成</span></span></button>
+</nav>
+<div id="description" aria-live="polite"></div>
+</div></div>
+<footer><p>小動脈の模式図です。大きさや時間は観察しやすいように調整しています。実際の止血反応は一部が重なって進みます。</p><span>見える生物学</span></footer>
+<nav class="resources" aria-label="関連リンク"><a href="../../#library">← 教材一覧へ</a><a href="hemostasis.mp4">止血の動画を見る（30秒）</a></nav>
+</main>
+<script>
+'use strict';
+(()=>{
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)),pi=Math.PI, tau=pi*2, sin=Math.sin, cos=Math.cos, pow=Math.pow, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp, min=Math.min,max=Math.max;
+const clip=(u,a=0,b=1)=>min(b,max(a,u)), mix=(a,b,t)=>a+(b-a)*t, frac=x=>x-Math.floor(x), smooth=(a,b,x)=>{let u=clip((x-a)/(b-a));return u*u*(3-2*u)}, rnd=i=>frac(sin(i*12.9898+78.233)*43758.5453);
+let seed=185393;
+function rng(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
+function buffer(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
+const stage=$('#stage');let c=stage.getContext('2d',{alpha:false});
+function gradient(g,...colors){for(let i=0;i<colors.length;i++){let v=colors[i];g.addColorStop(typeof v==='string'?i/(colors.length-1):v[0],typeof v==='string'?v:v[1])}return g}
+const lin=(a,b,x,y,...s)=>gradient(c.createLinearGradient(a,b,x,y),...s),rad=(x,y,r,...s)=>gradient(c.createRadialGradient(x,y,0,x,y,r),...s);
+function oval(x,y,a,b,col,rot=0){c.beginPath();c.ellipse(x,y,a,b,rot,0,tau);c.fillStyle=col;c.fill()}
+function dot(x,y,r,col){oval(x,y,r,r,col)}
+function stroke(color,width=1){c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function fill(color){c.fillStyle=color;c.fill()}
+function line(x,y,u,v,col,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);stroke(col,w)}
+function label(text,x,y,size,col,align='center',weight=600){c.font=(weight>=600?'bold ':'normal ')+size+'px "Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif' ;c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(text,x,y)}
+// Each image is a depth-tested section of a rotating biconcave disk.
+const cells=[];
+function erythrocyte(i){
+ if(cells[i])return cells[i];
+ const N=134,R=64,s=buffer(N,N),g=s.getContext('2d'),img=g.createImageData(N,N),d=img.data,zbuf=new Float32Array(N*N).fill(-3),a=i*pi/184,ca=cos(a),sa=sin(a);
+ for(let u=3;u<N-3;u++){
+  const x=(u+.5-N/2)/R,b=sqrt(1-x*x);let py,pz,pL,ph,ps;
+  for(let k=0;k<=260;k++){
+   const f=k*tau/260,y=b*sin(f),r2=x*x+y*y,h=.118+.92*r2-.51*r2*r2,z=b*cos(f)*h,Y=(y*ca-z*sa)*R+N/2-.5,Z=y*sa+z*ca,
+    a1=h*(h-2*(1-r2)*(.92-1.02*r2)),nx=x*a1,ny=y*a1*ca-z*sa,nz=y*a1*sa+z*ca,l=1/(sqrt(nx*nx+ny*ny+nz*nz)||1),
+    X=nx*l,B=ny*l,F=nz*l,L=clip(.48+.46*(-.36*X-.72*B+.49*F)-.18*y+.12*z+.20*(r2-.7)),
+    rim=pow(1-clip(F),3)*(.58-.27*B+.15*X),
+    spec=pow(max(0,-.269*X-.520*B+.81*F),24)*.64+pow(max(0,.60*X+.30*B+.741*F),32)*.24,
+    light=(spec+rim*.5)*(.32+.7*r2);
+   if(k){
+    const start=Math.ceil(min(Y,py)),stop=Math.floor(max(Y,py));
+    for(let j=start;j<=stop;j++){
+     const t=(j-py)/(Y-py||1),idx=j*N+u,dep=mix(pz,Z,t);
+     if(dep<zbuf[idx])continue;zbuf[idx]=dep;
+     const n=mix(pL,L,t),q=mix(ph,light,t),rr=mix(ps,r2,t),o=idx*4,edge=pow(rr,6);
+     d[o]=103+153*sqrt(n)+75*q+20*edge-30*(1-rr);d[o+1]=2+54*n*n+166*q+20*edge;d[o+2]=17+36*n*n+126*q+12*edge;d[o+3]=255;
+    }
+   }py=Y;pz=Z;pL=L;ph=light;ps=r2
+  }
+ }
+ g.putImageData(img,0,0);cells[i]=s;return s
+}
+function red(x,y,r,angle,turn,alpha=1,squish=1){
+ const a=Math.acos(clip(abs(cos(turn))));
+ let id=Math.round(a*184/pi);
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(r/64,r/64*squish);
+ c.globalAlpha*=alpha;
+ oval(0,6,69,68*max(.32,cos(a)),rad(0,0,70,'#42051a88','#3d05153b','#3d051500'));
+ c.drawImage(erythrocyte(id),-67,-67);c.restore()
+}
+// Platelets have a granular centre and spread pseudopods on adhesion.
+function plate(x,y,r,angle,active=0,num=1,ratio=.76){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(r/12,r/12*mix(ratio,1,active));
+ const base=rad(-3,-5,18,'#fffaaf','#ffd756','#e89521','#ae4c12');
+ if(active>.005){
+  const n=7+Math.floor(rnd(num)*4);
+  for(let k=0;k<n;k++){let r1=rnd(k+num*44),r2=rnd(k*17+num),a=(k+r2*.58)*tau/n;
+   c.save();c.rotate(a);let e=10+(4+10*r1)*active,dy=active*(r2-.5)*12;
+   c.beginPath();c.moveTo(6,-5);c.bezierCurveTo(13,-1,e-2,dy-2,e,dy);c.bezierCurveTo(e+.3,dy+2,14,1,7,5);fill('#f3af2c');c.beginPath();c.moveTo(7,-3);c.quadraticCurveTo(12,-1,e-.6,dy);stroke('#fff2a4',1);c.restore()
+  }
+ }
+ c.beginPath();for(let k=0;k<=42;k++){let a=k*tau/42,dist=(11.8-1.75*active)*(1+active*(.115*sin(5*a+num)+.08*cos(7*a-num)));c.lineTo(dist*cos(a),dist*sin(a))}
+ c.closePath();fill(base);stroke('#ffdf78',.8);
+ for(let k=0;k<10;k++){let a=rnd(k+num*32)*tau,v=rnd(22*k+num)*7;dot(v*cos(a),v*sin(a),.55+1.15*rnd(k*15+num),'#ae5d1687')}
+ oval(-3.8,-6.4,4.3,1.6,'#fffeedb0',-.45);c.restore()
+}
+function factor(x,y,r,hot){
+ c.save();c.translate(x,y);c.rotate((x+y)*.017);
+ if(hot)dot(0,0,r*2.4,rad(0,0,r*2.4,'#46f6f984','#40d9f200'));
+ for(let j=0;j<3;j++)dot(r*.45*cos(j*tau/3),r*.45*sin(j*tau/3),r*.64,hot?'#6afbf4':'#68a2cf');
+ dot(-r*.23,-r*.4,r*.3,'#ecffff');c.restore()
+}
+function drawKey(i,x,y,u){
+ c.save();c.translate(x,y);c.scale(u,u);c.lineCap='round';
+ if(i===0)red(0,0,12,-.41,.91);
+ if(i===1)plate(0,0,8,.23,.57,2,.82);
+ if(i===2){factor(-4,-2,5.4,false);factor(5,4,4.2,false);factor(6,-6,2.6,false)}
+ if(i===3){for(let j=0;j<6;j++){let d=j%2===0?1:-1,v=(j%3-1)*4;
+ c.beginPath();c.moveTo(-11,v-6*d);c.quadraticCurveTo(2,v+1,11,v+6*d);stroke('#558aa1',1.9);stroke('#aae4eb',.85)}}c.restore()
+}
+function drawMark(x,y,s){c.save();c.translate(x,y);c.scale(s,s);red(1,3,15,-.58,.70);red(-10,-10,7,-.43,1);plate(14,-13,4.1,.24,.2);c.restore()}
+const W=1200,H=558,M=600,T=164,B=479,baseWall=73;
+let t=0,clock=0,squeeze=0,wound=0,hole=0,plug=0,net=0,seal=0,flow=0,viewW=W,viewH=H,viewY=H/2;
+function shift(x){return 56*squeeze*exp(-pow((x-600)/290,2))}
+const topY=x=>T+shift(x)+3*sin(x/107),botY=x=>B-shift(x)+4*sin(x/112+.4);
+const wallY=(x,sign)=>sign<0?topY(x):botY(x);
+function edgeX(v,side){return M+side*hole+side*wound*(.2*v+3*sin(v*.47+side)+4*sin(.15*v)-2*cos(v*.8-side))}
+
+function wallBand(s,a,b,col){
+ c.beginPath();
+ for(let x=-20;x<=W+20;x+=8)c.lineTo(x,wallY(x,s)+s*a);
+ for(let x=W+20;x>=-20;x-=8)c.lineTo(x,wallY(x,s)+s*b);
+ c.closePath();fill(col)
+}
+function lumenPath(){
+ c.beginPath();for(let x=-20;x<=W+20;x+=6)c.lineTo(x,topY(x));for(let x=W+20;x>=-20;x-=6)c.lineTo(x,botY(x));c.closePath()
+}
+function openPath(){
+ c.beginPath();for(let j=-12;j<=90;j+=2){let x=edgeX(j,-1);c.lineTo(x,topY(x)-j)}
+ for(let j=90;j>=-12;j-=2){let x=edgeX(j,1);c.lineTo(x,topY(x)-j)}c.closePath()
+}
+// Surrounding tissue is fixed. The two vessel walls move towards each other.
+function backdrop(){
+ const k=buffer(1800,855),p=c;c=k.getContext('2d');c.scale(1.5,1.5);
+ c.fillStyle=lin(0,0,0,555,'#f9ddd2','#edb6b1','#d79090','#dd9194','#f4b9a4');c.fillRect(0,0,W,570);
+ for(let i=0;i<310;i++){
+  let x=rng()*1400-120,y=rng()*580,a=rng()*.8-.4,sz=35+rng()*112;
+  c.save();c.translate(x,y);c.rotate(a);oval(0,0,sz,8+17*rng(),'#fff3e91a');
+  if(i%4===1){oval(0,1,sz*.22,5,'#ae6c8826');oval(-4,0,sz*.19,3,'#ffedea35')}
+  c.beginPath();c.moveTo(-sz,2);c.bezierCurveTo(-20,-10,20,12,sz,-5);stroke(i%3?'#fff2e733':'#a75f7414',rng()*3+.3);c.restore()
+ }
+ c=p;return k
+}
+const tissue=backdrop();
+function wallTile(s){
+ const tile=buffer(2496,174);let orig=c;c=tile.getContext('2d');c.scale(2,2);
+ c.translate(24,6);c.fillStyle=lin(0,0,0,78,'#f39ca0','#f09c94','#ea797b','#cd606b','#ed9a95','#ffcdb0');c.fillRect(-24,0,1248,74);
+ for(let j=0;j<2;j++){
+  for(let i=-2;i<17;i++){
+   let x=i*88+(j*41)+rng()*16,y=31+20*j+rng()*3,r=55+rng()*26;
+   c.save();c.translate(x,y);c.rotate((rng()-.5)*.12);
+   c.beginPath();c.moveTo(-r,0);c.bezierCurveTo(-r*.35,-7,-r*.15,-20,r,0);c.bezierCurveTo(r*.3,4,-r*.03,20,-r,0);
+   fill(lin(0,-11,0,11,'#ffd1b5','#f99387','#de6670','#ae4f68'));stroke('#ae515a90',1.3);
+   for(let n=-3;n<=3;n++){c.beginPath();c.moveTo(-.8*r,.6*n);c.quadraticCurveTo(3,4*n,r*.8,0);stroke('#ffd2b35e',.9)}
+   oval(0,0,16,3.9,lin(0,-4,0,4,'#73354d','#b85a6e','#e89686'),-.04);oval(-5,-1,6,1.1,'#fde0c347');c.restore()
+  }
+ }
+ for(let j=0;j<18;j++){
+  c.beginPath();for(let x=-25;x<1230;x+=4)c.lineTo(x,60+j*.68+2*sin(x*.048+j*.27)+.6*cos(x*.11));stroke(j%3?'#ffccae90':'#c26a7388',.9+rng()*1.5)
+ }
+ for(let i=-1;i<=14;i++){
+  let x=i*94+(s<0?24:50),r=47;
+  c.save();c.translate(x,0);c.beginPath();c.moveTo(-r,6);c.bezierCurveTo(-26,7,-19,-2,1,-1.6);c.bezierCurveTo(24,-2,31,7,r,5);c.lineTo(r+2,18);c.bezierCurveTo(20,22,-12,17,-r,20);c.closePath();
+  fill(lin(0,0,0,21,'#ffddbb','#f4b5ad','#e68e90','#ce677d'));stroke('#b5586b',1.4);
+  oval(0,8,16+rng()*4,6.2,lin(0,1,0,15,'#673553','#a95a78','#cc8397'));oval(-4,6,8,1.6,'#ffdad450');dot(6,8,2,'#77344f9a');
+  for(let k=0;k<12;k++)dot((rng()-.5)*84,rng()*9+8,rng()*1.4,'#fff5d260');c.restore()
+ }
+ c=orig;return tile
+}
+const walls=[wallTile(-1),wallTile(1)];
+function drawWalls(){
+ for(let s of [-1,1]){
+  c.save();
+  if(s<0&&wound>0){
+   openPath();c.rect(-50,-20,1330,640);c.clip('evenodd')
+  }
+  wallBand(s,0,74,'#de8081');
+  let tile=walls[s<0?0:1];
+  const step=10;
+  for(let x=-10;x<W+10;x+=step){
+   let y=wallY(x,s),dy=(wallY(x+step,s)-y)/step,stretch=1+(squeeze*.12)*exp(-pow((x-M)/210,2));
+   c.save();c.transform(1,dy,0,s*stretch,x,y);c.drawImage(tile,48+2*x,0,step*2+1,174,0,-6,step+.55,87);c.restore()
+  }
+  c.restore()
+ }
+ if(wound>0)for(let side of [-1,1]){
+  c.save();c.globalAlpha=wound;c.lineCap='round';c.lineJoin='round';
+  c.beginPath();for(let j=-1;j<=77;j+=2){let x=edgeX(j,side);c.lineTo(x,topY(x)-j)}stroke('#90354caa',4);stroke('#ffb094',1.7);
+  for(let j=0;j<14;j++){let y=j*4.6,x=edgeX(y,side),Y=topY(x)-y;c.beginPath();c.moveTo(x+side*8,Y-2);c.quadraticCurveTo(x,Y-5,x-side*(5+9*rnd(j)),Y+7*rnd(j));stroke('#803949',3);stroke('#ffd6a1',1.5)}
+  c.restore()
+ }
+}
+const blood=Array.from({length:46},(_,i)=>{let lane=i%5;return {u:(Math.floor(i/5)+rng()*.52+.18*(lane%2))/Math.ceil((46-lane)/5),v:(lane+.5+(rng()-.5)*.51)/5,z:rng(),p:rng()*tau,a:rng()*tau,vx:[119,160,191,177,132][lane]}});
+blood.sort((a,b)=>a.z-b.z);
+const circulating=Array.from({length:40},(_,i)=>({u:(i+rng())/40,v:rng(),p:rng()*6,r:8+rng()*4.7}));
+const molecules=Array.from({length:225},(_,i)=>({u:rng(),v:rng(),r:.7+3.4*rng(),p:rng()*tau}));
+function current(x,v,r,p){
+ let y=topY(x),h=botY(x)-y,dist=exp(-pow((x-M)/163,2));
+ let lift=dist*(52*plug+29*seal);
+ return y+r+lift+max(1,h-2*r-lift)*v+4*sin(p+x*.018+clock*1.33)
+}
+function drawBlood(){
+ c.save();lumenPath();c.clip();
+ c.fillStyle=lin(0,T-12,0,B+12,'#3a0c25','#711c30','#8f2738','#9b3441','#741931','#430f24');c.fillRect(0,110,W,430);
+ c.fillStyle=rad(565,296,649,'#ee6f5330','#87212911','#40042536');c.fillRect(0,120,W,410);
+ for(let s of [-1,1])for(let k=50;k>0;k-=6)wallBand(s,0,-k,'#25021913');
+ for(let j=0;j<25;j++){
+  let d=(j+1)/26;c.beginPath();
+  for(let x=0;x<W+20;x+=20){let y=mix(topY(x),botY(x),d)+5*sin(x/102+8*j+clock*.72);c.lineTo(x,y)}
+  stroke(j%2?'#ffb88908':'#49061f09',1.4+rnd(j)*4)
+ }
+ for(let i=0;i<molecules.length;i++){
+  const m=molecules[i],x=frac(m.u+flow*(.087+.035*sin(m.p)))*1240-20,y=current(x,m.v,8,m.p);
+  if(i<22){c.globalAlpha=.56;factor(x,y,m.r*.66+2.8,false);c.globalAlpha=1}
+  else{oval(x,y,m.r*1.4,m.r*.85,i%2?'#ffd8af40':'#ff9c7857',sin(x*.1)*.45)}
+ }
+ for(let i=0;i<blood.length;i++){
+  const q=blood[i],x=frac(q.u+flow*q.vx/1370)*1370-85;
+  if(x<-55||x>1255)continue;
+  let r=25+q.z*18,y=current(x,q.v,r*.89+1,q.p);
+  red(x,y,r,q.a*.18-.57+.32*sin(x/122+q.p)+.14*sin(clock*.87+q.a),q.p+clock*(.35+.13*cos(q.a)),.31+.68*pow(q.z,.76))
+ }
+ for(let j=0;j<circulating.length;j++){
+  const p=circulating[j],x=frac(p.u+flow*(119+41*sin(p.p))/1260)*1260-30,y=current(x,p.v,p.r+4,p.p);
+  plate(x,y,p.r,.42*sin(p.p+x/97+clock),0,j,.46+.42*abs(sin(clock+p.p)))
+ }
+ c.restore()
+}
+function drawLeak(){
+ if(t<=0)return;
+ let y=topY(M),rate=wound*(1-.6*squeeze)*(1-smooth(5,11.3,t)),spread=smooth(.2,3.4,t);
+ c.save();
+ // A residual pool remains outside the closed vessel.
+ let width=28+spread*190+smooth(4,12,t)*44,cy=60+23*squeeze;
+ c.globalAlpha=wound;
+ c.save();c.translate(629,cy);c.scale(1,.46);
+ dot(0,0,width,rad(0,0,width,'#b92644e3','#bb293fee','#cd3853ad','#db4c6247','#e9627200'));
+ c.restore();
+ c.beginPath();
+ let lip=y-84;
+ c.moveTo(M-hole-5,y+9);
+ c.lineTo(M-hole-19,lip+7);
+ c.bezierCurveTo(M-hole-14,lip-46,M+hole+8,lip-52,M+hole+16,lip+7);
+ c.lineTo(M+hole+6,y+9);c.closePath();fill(lin(0,lip-38,0,y+9,'#cb2b4811','#b92740cc','#992035',[.93,'#57142c'],'#4e0f2700'));
+ 
+ let h=hole*(1-.35*squeeze)*(1-.85*plug);
+ if(rate>.002){
+  c.save();c.globalAlpha=clip(rate*2.3)*wound;
+  c.beginPath();c.moveTo(M-h-3,y+4);c.bezierCurveTo(590-h,y-103,606-h,cy+48,566-h*1.81,cy-26);
+  c.lineTo(659+h*2,cy-25);c.bezierCurveTo(664+h*.47,cy+48,605+h,y-59,M+h+4,y+5);
+  fill(lin(0,cy-24,0,y+6,'#ca264400','#b3183e9a','#9d1635f0','#73102b00'));
+  for(let i=0;i<27;i++){
+   let j=frac(.27*t+1.79*(1-exp(-.4*t))+rnd(i*27)),n=(rnd(i*83)-.5)*1.74;
+   let x=M+n*h*(1+1.8*j*j)+24*j*j,Y=mix(y+2,cy-28,j);
+   oval(x,Y,1.7+1.5*rnd(i+7),3+rate*9,'#ffd1ac77',n*.32)
+  }
+  c.restore()
+ }
+ c.restore()
+}
+const times=[.32,.59,.98,1.21,1.59,1.9,2.27,2.68,3.3,4.35,5.76,7.6,9.4];
+function escapeCells(){
+ let Y=topY(M);
+ for(let j=0;j<times.length;j++){
+  let a=t-times[j],side=(j%2?1:-1),p=rnd(j*9+22),X=M+side*(10+p*38)*(1-.92*smooth(5,12,times[j])),r=24+p*8;
+  if(a< -3.4)continue;
+  let x,y,alpha=1;
+  if(a<0){x=X-74*a*a/(1-.25*a);y=topY(x)+26+51*(1-exp(2.3*a))+22*p*min(1,-a);alpha=smooth(-3.15,-2.28,a)}
+  else{
+   let tr=clip(a/(.7+.55*smooth(1,5,times[j]))),land=52+60*rnd(j+91)+squeeze*8;
+   x=X+side*(16+145*rnd(j+47))*tr*tr+9*tr+side*16*smooth(.75,3.2,a);
+   y=mix(Y+26,land,1-pow(1-tr,1.56));
+   alpha=1-.37*smooth(1,3.6,a)
+  }
+  red(x,y,r,-.35-.85*exp(-a*a*2)+side*.8*smooth(0,1.46,a),p*2.2+.81+min(a,1.15)*.6,alpha,1-.18*exp(-a*a*4))
+ }
+}
+// Platelets arrive with the stream. Deposition begins on the two exposed edges.
+const stuck=[];
+for(let row=0;row<4;row++){
+ let count=[8,9,8,6][row];
+ for(let i=0;i<count;i++){
+  let u=2*i/(count-1)-1,dx=u*[71,85,76,56][row],dy=[-18,2,21,38][row]+(rng()-.5)*8-abs(u)*7;
+  let hit=4.15+(1-abs(u))*4.1+row*1.16+.46*rng();
+  stuck.push({dx:dx+6*rng()-3,dy,hit,r:11.2+rng()*3.3,angle:rng()*3.2,seed:rng()*7})
+ }
+}
+stuck.sort((a,b)=>a.hit-b.hit);
+function platelets(){
+ const Y=topY(M);
+ for(let i=0;i<stuck.length;i++){
+  let z=stuck[i],a=t-z.hit,approach=clip(-a/(2.8+sin(i)*.52)),p=z.seed;
+  if(approach>=1)continue;
+  let d=(1.7*approach-.7*approach*approach),x=M+z.dx-542*pow(approach,1.28);
+  let base=topY(x),y=base+mix(z.dy,43+62*rnd(i*4),1-pow(1-approach,4))+(6*sin(clock*2.6+p)+17)*d;
+  let active=smooth(-.11,.82,a);
+  c.save();c.globalAlpha=1-smooth(.81,1,approach);
+  plate(x,y,z.r+.52*active,z.angle+approach*1.2+.06*sin(clock*1.3+p),active,i+98,.73);c.restore()
+ }
+}
+function chemistry(){
+ if(t<8)return;
+ const Y=topY(M),early=smooth(9.65,13.4,t),late=1-.81*smooth(15.7,20.2,t);
+ c.save();c.globalAlpha=early*late;
+ c.globalAlpha=early*late;factor(M+72,Y+36,6.5,true);
+ for(let k=0;k<20;k++){
+  let a=frac(.37*t+rnd(k*6)),side=k%2?-1:1,p=rnd(k+290),dist=14+a*(48+p*53);
+  let x=M+side*(22+38*p+dist*cos(p*1.45)),y=Y+5+dist*sin(p*1.8)+sin(t*3+k)*4;
+  c.globalAlpha=early*late*sin(a*pi)*.98;
+  factor(x,y,5+rnd(k*2)*2,true)
+ }
+ for(let k=0;k<15;k++){
+  const u=frac(t*.214+rnd(k*16)),p=rnd(k*52);
+  let x=M-260+102*p+u*273,y=Y+36+64*p-28*u+5*sin(t+k);
+  c.globalAlpha=early*late*min(1,sin(pi*u)*2);factor(x,y,4+p*2.6,u>.50)
+ }
+ c.restore()
+}
+const threads=[];
+function web(ax,ay,bx,by,birth,life,w,layer){
+ const dx=bx-ax,dy=by-ay,n=1/(Math.hypot(dx,dy)||1),pts=[],d=(rng()-.5)*min(34,.21*Math.hypot(dx,dy)),shift=rng()*tau;
+ for(let i=0;i<=30;i++){let p=i/30,bow=sin(pi*p)*(d+min(1,.006*Math.hypot(dx,dy))*(1.45*sin(p*12+shift)+.51*sin(p*29-shift)));pts.push([mix(ax,bx,p)+dy*n*bow,mix(ay,by,p)-dx*n*bow])}
+ threads.push({pts,birth,life,w,layer})
+}
+for(let i=0;i<19;i++){
+ const side=i%2?1:-1,a=side*(62+44*rng()),b=-side*(53+49*rng()),y=-31+82*rng(),yy=-30+80*rng();
+ web(a,y,b,yy,13.7+rng()*3.1,1.9+rng()*1.6,1.3+rng()*1.25,i%3?0:1)
+}
+for(let i=0;i<20;i++){
+ const x=-102+i*10.7;
+ web(x,-13+rng()*16,x*.65+49*(rng()-.5),61+30*(1-abs(x/120))*rng(),15.3+rng()*3,2.1+1.7*rng(),1.1+rng(),1)
+}
+for(let i=0;i<15;i++){
+ let a=pi*(.05+rng()*.9),side=i%2?1:-1;
+ let ax=side*(71+45*rng()),ay=-5+49*rng(),bx=cos(a)*115,by=14+sin(a)*80;
+ web(ax,ay,bx,by,18.0+rng()*3.7,1.8+1.8*rng(),1.0+rng()*1.6,2)
+}
+for(let i=0;i<5;i++){
+ let side=i%2?1:-1;
+ web(side*(90+i*2),13+i*11,-side*(85+22*rng()),72-9*i,19.1+rng()*3.8,1.65+rng()*1.4,1.1+rng(),2)
+}
+// Fibres joining successive branch points around the entrapped cells.
+for(let k=0;k<5;k++){
+ let dx=k*2,dy=8.9*k;
+ let prev;
+ for(let j=0;j<=9;j++){
+  let a=pi*j/9,x=-cos(a)*(95+dx)+sin(a)*8*cos(4*k),y=15+(40+dy)*sin(a)+17*(rng()-.5)+12*sin(2*a+k*2.5);
+  if(j)web(prev[0],prev[1],x,y,17.8+k*.83+min(j,9-j)*.5,.82,1.02+rng()*.5,2);
+  prev=[x,y]
+ }
+}
+function fibrin(l){
+ if(t<13.7)return;
+ c.save();c.translate(M,topY(M));c.lineCap='round';c.lineJoin='round';
+ for(let f of threads){
+  if(f.layer!==l||t<=f.birth)continue;
+  let u=smooth(0,1,(t-f.birth)/f.life)*30;
+  c.beginPath();c.moveTo(...f.pts[0]);
+  for(let j=1;j<=u;j++)c.lineTo(...f.pts[j]);
+  if(u<30){let j=Math.floor(u),a=f.pts[j],b=f.pts[j+1];c.lineTo(mix(a[0],b[0],u-j),mix(a[1],b[1],u-j))}
+  stroke('#27455569',f.w+.92);stroke(l===0?'#9fd6e6bd':'#a7e4ece0',f.w+.18);stroke('#f3ffff',f.w*.47)
+ }
+ c.restore()
+}
+const caught=[[-60,48,29,17.85,-.5,.89],[52,45,33,19.1,.32,1.04],[-3,70,30,20.37,-.26,.66],[86,62,24,21.8,.71,1.29],[-92,53,24,22.9,-1.1,.96]];
+function trap(){
+ for(let j=0;j<caught.length;j++){
+  let [u,v,r,arrival,rot,p]=caught[j],a=t-arrival;if(a<-4)continue;
+  let ratio=clip(-a/4),x=M+u-770*pow(ratio,1.25),y=topY(x)+v+(51+sin(j*32)*18)*(1-exp(-6*ratio))-seal*4;
+  red(x,y,r,rot+ratio*2+sin(a*2)*.18*ratio,p+ratio*1.4,1,1-.11*smooth(-.5,.5,a))
+ }
+}
+function arrow(x,y,dx,dy,w,col){
+ let d=Math.atan2(dy,dx),u=x+dx,v=y+dy;
+ c.save();c.lineCap='round';line(x,y,u,v,col,w);
+ c.translate(u,v);c.rotate(d);c.beginPath();c.moveTo(-w*2.55,-w*2.15);c.lineTo(.5*w,0);c.lineTo(-w*2.55,w*2.15);stroke(col,w);c.restore()
+}
+function focusMarks(s){
+ if(t>.5&&t<6.5){
+  c.save();c.globalAlpha=smooth(.5,1.5,t)*(1-smooth(5.55,6.5,t));
+  for(let sign of [-1,1])for(let side of [-1,1]){
+   let x=M+side*159,y=wallY(x,sign)+sign*46,d=sign*(30+9*sin(4*t));
+   arrow(x,y,0,-d,8,'#832038a8');arrow(x,y,0,-d,4.7,'#fff7e2')
+  }c.restore()
+ }
+}
+function rounded(x,y,w,h,r){
+ if(c.roundRect){c.roundRect(x,y,w,h,r);return}
+ c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()
+}
+function tag(text,tx,ty,px,py,align,sz,alpha=1){
+ if(alpha<=0)return;
+ c.save();c.globalAlpha=alpha;
+ const d=align==='left'?1:-1,base=sz*.62;
+ c.lineCap='round';c.lineJoin='round';
+ c.beginPath();c.moveTo(tx+d*base,ty);c.lineTo(mix(tx,px,.42),ty);c.lineTo(px,py);stroke('#fff4e8df',sz*.19);stroke('#63263a',sz*.082);
+ dot(px,py,sz*.21,'#fff7ed');dot(px,py,sz*.132,'#712e43');
+ c.font='700 '+sz+'px "Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+ let width=c.measureText(text).width;c.fillStyle='#fffaf3f0';
+ c.beginPath();let xx=tx-(align==='left'?0:width)-sz*.48;rounded(xx,ty-sz*.87,width+sz*.96,sz*1.74,sz*.48);c.fill();
+ label(text,tx,ty,sz,'#541d33',align,700);c.restore()
+}
+function annotations(narrow,scale){
+ let sz=scale,midY=topY(M),l=M-viewW/2,r=M+viewW/2,up=viewY-viewH/2,down=viewY+viewH/2;
+ if(t<.01){
+  tag('血管壁の平滑筋',l+sz*1.12,up+sz*1.63,l+sz*(narrow?8.1:10.8),topY(l+sz*8)-44,'left',sz);
+  if(!narrow)tag('血管内皮細胞',r-sz*1.08,up+sz*1.63,r-sz*10.5,topY(r-sz*10.5)-9,'right',sz);
+ }else{
+  let a,b,x,y;
+  if(t<2.75){a='出血';x=M+36;y=midY-67}
+  else if(t<6.5){a='血管の収縮';x=M+157;y=topY(x)-35}
+  else if(t<10.4){a='傷口に付着した血小板';x=M+66;y=midY+2;if(narrow)a='血小板'}
+  else if(t<13){a='血小板の栓';x=M+22;y=midY+7}
+  else if(t<16.1){a='凝固因子';x=M+72;y=midY+36}
+  else if(t<19.5){a='フィブリン';x=M+58;y=midY+11}
+  else{a='血ぺい（血餅）';x=M+52;y=midY+53}
+  let tx=min(M+viewW*.245,r-sz*1.25-a.length*sz);
+  if(narrow)tx=r-sz*(a.length+1);
+  tag(a,tx,up+max(1.62*sz,38),x,y,'left',sz,smooth(0,.25,t));
+  if(t>=2.75&&t<6.5)tag('出血の減少',l+sz*(narrow?1.05:7.2),up+max(1.62*sz,38),M-20,midY-88,'left',sz);
+ }
+ let x=l+sz*1.08,y=topY(x)+sz*1.4;
+ c.save();c.lineCap='round';
+ c.beginPath();rounded(x-.52*sz,y-.82*sz,5.95*sz,1.64*sz,sz*.5);fill('#4a0e24bb');
+ label('血流',x,y,sz,'#fffcf3','left',650);arrow(x+2.5*sz,y,2.24*sz,0,.122*sz,'#fffcf3');c.restore()
+}
+function scene(ctx,width,height,time,phase,labels=true,film=false){
+ c=ctx;t=time;clock=phase;flow=phase-.24*(max(0,t-1.3)-max(0,t-20.2))+.05*max(0,t-21);
+ squeeze=smooth(.95,5.36,t)*(1-.18*smooth(20,26,t));wound=smooth(0,.52,t);hole=wound*(91-17*squeeze);plug=smooth(5,12,t);net=smooth(14,20,t);seal=smooth(18,24,t);
+ const narrow=width/height<1.59,z=smooth(6.38,10,t)*.15+smooth(12.8,16.85,t)*.185-smooth(22.7,25.9,t)*.125;
+ viewH=558*(1-z);viewW=width*viewH/height;
+ if(viewW>1200){viewH=1200*height/width;viewW=1200}
+ viewY=279-z*54;
+ c.save();c.beginPath();c.rect(0,0,width,height);c.clip();c.scale(width/viewW,height/viewH);c.translate(viewW/2-M,viewH/2-viewY);
+ c.drawImage(tissue,0,0,1200,570);
+ drawBlood();drawLeak();drawWalls();
+ if(t>0){c.save();c.globalAlpha=smooth(0,.41,t);escapeCells();c.restore()}
+ fibrin(0);platelets();chemistry();fibrin(1);trap();fibrin(2);focusMarks(squeeze);
+ if(labels)annotations(narrow,(film?22.8:narrow?29:21.4)*(1-z));
+ c.restore()
+}
+const titles=['傷つく前の血管','血管の収縮','血小板の凝集','フィブリンの形成','血ぺいの形成'];
+const stops=[0,6.5,13,19.5,26],Index=t=>t<=0?0:t<6.5?1:t<13?2:t<19.5?3:4;
+function caption(t){
+ if(t<=0)return '赤血球や血小板が、血管の中を流れています。';
+ if(t<2.75)return '血管壁に傷がつき、血液が傷口から外へ流れ出ます。';
+ if(t<6.5)return '血管壁の平滑筋が収縮し、血管が細くなると、出血が減ります。';
+ if(t<9.8)return '血流に乗ってきた血小板が傷口に付着し、突起を伸ばします。';
+ if(t<13)return '血小板どうしがくっつき、傷口に一時的な栓をつくります。';
+ if(t<16.1)return '血しょう中の凝固因子が活性化します。血小板も一部の凝固因子を放出します。';
+ if(t<19.5)return 'トロンビンの作用で、フィブリノーゲンからフィブリンができます。';
+ if(t<23.1)return 'フィブリンの網が赤血球などを巻き込み、血小板の栓を補強します。';
+ return '血ぺいが傷口をふさぎ、出血が止まります。血管の中では血液が流れ続けます。'
+}
+const start=$('#start'),seek=$('#seek'),knob=$('#knob'),segments=all('.track i'),steps=all('.steps button'),reset=$('#reset'),names=$('#labels'),speeds=all('[data-rate]'),message=$('#description'),expand=$('#expand');
+const svg=path=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+const playIcon=svg('<path fill="currentColor" stroke="none" d="M5 3 Q5 1 7 2 L21 11 Q22.5 12 21 13 L7 22 Q5 23 5 21Z"/>'),pauseIcon=svg('<path stroke-width="5" d="M7.5 4v16m9-16v16"/>');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pos=0,idle=0,run=false,rate=1,mode='rest',lastFrame=0,sec=-1,active=-1,pressed='',lastSub='',dirty=true;
+function drawNow(){
+ scene(stage.getContext('2d'),stage.width,stage.height,pos,pos+idle,names.checked);
+ dirty=false
+}
+function sizeCanvas(){
+ const rect=stage.getBoundingClientRect(),d=min(2.5,max(1.4,devicePixelRatio||1),2280/rect.width);
+ if(rect.width>0&&rect.height>0){
+  let w=Math.round(rect.width*d),h=Math.round(rect.height*d);
+  if(stage.width!==w||stage.height!==h){stage.width=w;stage.height=h}
+  drawNow()
+ }
+}
+function update(){
+ let name=run?'一時停止':pos===26?'もう一度見る':pos>0?'再生':'血管を傷つける';
+ if(pressed!==name){
+  start.innerHTML=(run?pauseIcon:playIcon)+'<span>'+name+'</span>';start.setAttribute('aria-label',name);pressed=name
+ }
+ let st=Index(pos);
+ if(active!==st){
+  active=st;steps.forEach((b,i)=>{
+   if(i+1===st)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+   b.classList.toggle('done',i+1<st)
+  })
+ }
+ let sub=caption(pos);
+ if(lastSub!==sub){message.textContent=sub;lastSub=sub}
+ if(sec!==pos){
+  sec=pos;seek.value=pos;
+  seek.setAttribute('aria-valuetext',titles[st]+'、全体の'+Math.round(pos/26*100)+'%');
+  knob.style.left=(pos/26*100)+'%';
+  segments.forEach((q,j)=>q.style.setProperty('--pct',clip(pos/6.5-j)))
+ }
+ dirty=true
+}
+function toggle(){
+ if(run){run=false;mode='pause'}
+ else{if(pos>=26){idle=0;pos=0}run=true;mode='run'}
+ update()
+}
+function jump(a){
+ pos=clip(a,0,26);run=false;mode='pause';update();drawNow()
+}
+function resetAll(){
+ run=false;pos=0;mode='rest';idle=0;update();drawNow()
+}
+function loop(now){
+ let delta=lastFrame?min(.08,max(0,(now-lastFrame)/1000)):0;lastFrame=now;
+ if(!document.hidden){
+  if(run){
+   pos=min(26,pos+delta*rate);
+   if(pos>=26){run=false;mode='hold'}
+   update()
+  }else if((mode==='rest'||mode==='hold')&&!reduced){
+   idle+=delta*rate;dirty=true
+  }
+  if(dirty)drawNow()
+ }
+ requestAnimationFrame(loop)
+}
+start.addEventListener('click',toggle);reset.addEventListener('click',resetAll);
+seek.addEventListener('input',()=>jump(+seek.value));
+seek.addEventListener('pointerdown',()=>{run=false;mode='pause';update()});
+names.addEventListener('change',drawNow);
+steps.forEach((el,i)=>{
+ const aim=[5.18,11.58,18.24,25.74][i];
+ el.setAttribute('title',titles[i+1]+'の場面で止める');el.setAttribute('aria-label',(i+1)+' '+titles[i+1]+'の場面で止める');
+ el.addEventListener('click',()=>jump(aim))
+});
+speeds.forEach(b=>b.addEventListener('click',()=>{
+ rate=Number(b.dataset.rate);speeds.forEach(n=>n.setAttribute('aria-pressed',String(n===b)))
+}));
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('button, input')||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(pos+(e.key==='ArrowRight' ? .4 : -.4))}
+});
+if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen){expand.style.display='none'}
+else{
+ expand.addEventListener('click',async()=>{try{
+  if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()
+ }catch{expand.style.display='none'}});
+ document.addEventListener('fullscreenchange',()=>{
+  const f=!!document.fullscreenElement;
+  expand.title=f?'全画面を終了':'全画面表示';expand.setAttribute('aria-label',expand.title);
+  expand.innerHTML=svg(f?'<path d="M8 3v5H3M21 8h-5V3M16 21v-5h5M3 16h5v5"/>':'<path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/>');sizeCanvas()
+ })
+}
+all('.legend canvas').forEach((el,i)=>{c=el.getContext('2d');drawKey(i,45,39,3.17)});
+c=$('#mark').getContext('2d');drawMark(60,60,3.1);
+if('ResizeObserver' in window)new ResizeObserver(sizeCanvas).observe(stage);
+window.addEventListener('resize',sizeCanvas);document.addEventListener('visibilitychange',()=>{lastFrame=0});
+update();sizeCanvas();requestAnimationFrame(loop)
+})();
+</script>
+</body>
+</html>
