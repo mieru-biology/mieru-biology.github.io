@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="海面に浮かぶラッコと岩場のヒトデ">
+<g stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">
+<path fill="#d5f0ef" d="M5 45Q17 42 32 46T60 45T93 44Q108 41 116 47C121 74 108 91 69 94S0 86 5 45Z"/>
+<g stroke="#694b40">
+<path fill="#987158" d="M82 47Q95 41 97 30Q101 21 104 29Q108 22 110 31Q117 28 114 36Q111 49 98 55L76 59Z"/>
+<path fill="#ae805d" d="M30 40Q44 28 64 35Q79 41 85 40Q96 39 102 34Q115 28 111 37Q108 47 95 52Q72 65 38 54Q28 51 30 40Z"/>
+<path fill="#d1a178" stroke="none" d="M44 37Q57 31 74 40Q81 43 92 42Q74 52 48 45Z"/>
+<path fill="#866148" d="M52 43Q56 35 51 31Q49 26 54 26Q60 26 62 35M70 42Q61 40 61 33Q62 29 65 30Q70 32 73 36"/>
+<path fill="#a77e5d" d="M14 29C5 21 13 13 20 18Q28 8 42 15C49 7 57 15 52 23C61 43 44 52 29 50C17 50 10 40 14 29Z"/>
+<path fill="#edcf9e" stroke="none" d="M15 31Q17 18 32 21Q48 15 52 29C57 39 47 48 32 48Q13 47 15 31Z"/>
+<path fill="#fff1d2" stroke="none" d="M22 37Q22 31 33 32Q44 28 46 35Q47 42 35 43T22 37Z"/>
+<g fill="#332e31" stroke="none"><circle cx="23" cy="30" r="2.3"/><circle cx="43" cy="27.5" r="2.3"/><path d="M29 32Q29 29 36 29Q41 30 34 35Q31 35 29 32Z"/></g>
+<path stroke-width="1.35" fill="none" d="M34 34V37Q32 40 29 38M34 37Q37 40 39 37M23 36L11 34M23 39L12 41M44 33L55 30M45 36L56 37"/>
+</g>
+<path stroke="#489ba9" fill="#d5f0ef" d="M5 45Q15 42 23 47T45 47Q55 42 66 47T89 47Q103 43 114 47M36 59Q43 62 51 58T67 58M11 55L18 56"/>
+<path fill="#b1cac3" stroke="#527b70" d="M5 78L19 66L48 68L57 83L53 92Q23 98 5 87Z"/>
+<path fill="#ff9855" stroke="#ad512c" d="M33 63C36 60 41 46 45 49S43 65 46 67S61 71 60 75S43 76 41 78S38 96 34 96S29 81 26 79S10 86 9 82S21 72 21 69S9 56 13 53S30 65 33 63Z"/>
+<g fill="none" stroke="#ffdf9b" stroke-width="3" stroke-dasharray=".3 5"><path d="M18 58L33 70L43 54M15 79L33 71L55 74M34 90L33 72"/></g>
+<path stroke="#54a7ac" fill="none" d="M70 84Q74 86 80 84M91 76L100 75"/>
+<g fill="#9b75a7" stroke="#624d78" stroke-width="1.5" transform="translate(82 69)"><circle r="8"/><path d="M0 -12V-5M-6 -10L-2 -5M-10 -6L-4 -3M-12 0H-5M-10 6L-4 3M-6 10L-2 5M0 12V5M6 10L2 5M10 6L4 3M12 0H5M10 -6L4 -3M6 -10L2 -5M-2 -2L1 1M2 -3L1 0"/></g>
+</g></svg>
