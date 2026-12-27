@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=secretion2">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -34,7 +34,11 @@
 </div></div>
 <section id="studio" aria-label="3D観察">
 <div class="viewer">
-<div class="bar"><div id="modes" role="group" aria-label="観察する現象"></div><button id="full" title="全画面" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div>
+<div class="bar"><div id="modes" role="group" aria-label="観察する現象"></div>
+<button id="routeView" hidden>全体を見る</button><button id="full" title="全画面" aria-label="全画面"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div>
+<div id="chapters" role="group" aria-label="分泌の経路を場面から見る" hidden>
+<button data-at="0">翻訳</button><button data-at="7">輸送</button><button data-at="13.8">糖鎖修飾</button><button data-at="25">仕分け</button><button data-at="31">分泌</button>
+</div>
 <div id="stage">
 <canvas id="model" aria-label="細胞小器官の立体模型。ドラッグで回転、ピンチで拡大、矢印キーで回転します。" tabindex="0"></canvas>
 <canvas id="lines" aria-hidden="true"></canvas>
@@ -66,7 +70,7 @@
 <div class="question"><h2>考えてみよう</h2><p id="question"></p></div>
 </aside>
 </section>
-<div class="foot"><p>色・大きさ・時間は観察用に調整した模式図です。30秒で繰り返します。</p><a href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
+<div class="foot"><p>色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><a href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
 <p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。</p>
 <h3>ミトコンドリア</h3>
@@ -75,7 +79,14 @@
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26904/">Electron-Transport Chains and Their Proton Pumps ↗</a></p>
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10296243/">Highly Specialized Mechanisms for Mitochondrial Transport in Neurons ↗</a></p>
 <h3>粗面小胞体・ゴルジ体</h3>
-<p>糖鎖が付く分泌タンパク質の一例を示します。ゴルジ体での輸送はゴルジ槽が成熟するモデルで表し、中間の輸送区画を簡略化しています。翻訳の拡大図では、伸長中のリボソームを画面中央に固定しています。すべてのタンパク質が細胞外に分泌されるわけではありません。</p>
+<p>動物細胞が分泌する糖タンパク質の一例を、オレンジ色で追います。場面名を押すとその場面に移ります。「全体を見る」で、粗面小胞体とゴルジ体、細胞膜の位置関係を確かめられます。</p>
+<p><b>粗面小胞体</b>　膜の細胞質側にリボソームが並ぶため、表面がざらざらに見えます。ここでは翻訳がすでに始まり、リボソームが小胞体膜に結合したところから示します。「翻訳を拡大」ではリボソームを画面中央に固定しています。</p>
+<p><b>ゴルジ体</b>　扁平な袋（ゴルジ槽）が重なっています。タンパク質を含む袋がシス側からトランス側へと性質を変える「槽成熟モデル」を示します。小胞体とゴルジ体の間の輸送区画やトランスゴルジ網の構造は簡略化しています。</p>
+<p><b>糖鎖の化学修飾</b>　小胞体でタンパク質に付いた糖鎖（N結合型糖鎖）から、ゴルジ体の酵素がマンノースなどを取り除き、別の酵素が新たな糖を付けます。丸と四角は変化を追うための記号です。糖の数や種類、酵素反応の一部を省略しています。</p>
+<p><b>エキソサイトーシス</b>　分泌小胞の膜と細胞膜が融合すると、小胞の内側が細胞外とつながり、中のタンパク質が放出されます。</p>
+<p><a href="https://www.riken.jp/press/2024/20240319_1/index.html">理化学研究所「ゴルジ体の一生の時空間ダイナミクス」 ↗</a></p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9838/">The Golgi Apparatus — Protein Glycosylation within the Golgi ↗</a></p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26892/">Transport from the Trans Golgi Network to the Cell Exterior: Exocytosis ↗</a></p>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK26941/">Transport from the ER through the Golgi Apparatus ↗</a>
 <h3>細胞骨格</h3>
 <p>動物細胞の中心体と、代表的なモータータンパク質の運動を示します。ATP供給を止める操作では、モーターへの影響だけを取り出して示します。</p>
@@ -85,6 +96,6 @@
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>ミトコンドリアでは呼吸に関わる反応が、粗面小胞体・ゴルジ体では分泌タンパク質の合成や加工・輸送が、細胞骨格では細胞内輸送などが行われます。3D模型で各現象を追い、構造と働きを対応させましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。</p><h3>関連教材</h3><ul><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script src="../dna-atlas/three.min.js"></script>
-<script src="network.js"></script><script src="mito.js"></script><script src="secret.js"></script><script src="cyto.js"></script>
-<script src="viewer.js"></script>
+<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=secretion2"></script><script src="cyto.js"></script>
+<script src="viewer.js?v=secretion2"></script>
 </body></html>

@@ -8,8 +8,8 @@ const catalog={
  ['03a8c6 H⁺（水素イオン）','ffcb00 電子','59a03b ATP']],
  ['形と移動','移動を追う','','小胞輸送と比べてみよう。運ばれるものが変わっても、共通して使われる構造は何だろう。',['e87555 ミトコンドリア','ee930b キネシン','17969b 微小管']]]},
  secretion:{factory:window.makeSecret,modes:[
- ['分泌の経路','タンパク質を追う','','小胞の内側は、膜融合のあとどことつながるだろう。24秒付近で止めて予想しよう。',
- ['4896d7 粗面小胞体','2db5ad ゴルジ体','f48b1c 分泌タンパク質','e94985 糖鎖','6656b7 リボソーム']],
+ ['分泌の経路','タンパク質を追う','','「分泌」で一時停止してみよう。小胞の内側は膜の融合でどことつながる？　小胞の膜はどこに残る？',
+ ['f48213 追うタンパク質','e63976 糖鎖の糖（丸）','315ad2 新たに付く糖（四角）','5c46a7 リボソーム','4896d7 粗面小胞体','2db5ad ゴルジ体']],
  ['翻訳を拡大','鎖の先端を追う','','リボソームがmRNAを読み進めると、合成中の鎖は膜のどちら側に伸びていくだろう。',
  ['6656b7 リボソーム','225e73 mRNA','45c29e tRNA','f48b1c アミノ酸・鎖','4896d7 小胞体膜']]]},
  cytoskeleton:{factory:window.makeCyto,modes:[
@@ -31,11 +31,15 @@ function start(){
  let current,active,frame,mode=0,t=0,playing=true,dragTime=false,dirty=true;
  let W,H,dpr,zoom=1,panX=0,panY=0,quality=1;
  const projected=new T.Vector3(),focus=new T.Vector3(),labels=[];
- let followZoom=1;
+ let followZoom=1,fit=0,duration=30,chapter=-1;
+ const stops=Array.from($('chapters').children);
+ const isRoute=()=>current==='secretion'&&mode===0;
  const api={
   focus(x,y,z,k){focus.set(x,y,z);followZoom=k},
+  // Frame the subject with space for the names above and below the model.
+  fit(x,y,z,w,h){focus.set(x,y,z);fit=Math.min(W/w,Math.max(H-106,H*.55)/h)},
   status(name,explain){if($('phase').textContent!==name)$('phase').textContent=name;if($('explain').textContent!==explain)$('explain').textContent=explain},
-  label(name,x,y,z){if($('labels').checked)labels.push({name,x,y,z})}
+  label(name,x,y,z,slot,tint){if($('labels').checked)labels.push({name,x,y,z,slot,tint})}
  };
  function size(){
   W=stage.clientWidth;H=stage.clientHeight;
@@ -51,14 +55,43 @@ function start(){
   const font=W<510?11:W<760?12:14,high=font+12;
   ctx.font='600 '+font+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const placed=[],points=[];
-  for(const {name,x,y,z} of labels){
+  for(const {name,x,y,z,slot,tint} of labels){
    projected.set(x,y,z).applyMatrix4(group.matrixWorld).project(camera);
    const u=(projected.x+1)*W/2,v=(1-projected.y)*H/2;
    if(u<1||u>W-1||v<2||v>H-3)continue;
    const w=Math.ceil(ctx.measureText(name).width)+16;
-   points.push({u,v,name,w});
+   points.push({u,v,name,w,slot,tint});
   }
   const bound=(n,min,max)=>Math.max(min,Math.min(max,n));
+  // Use stable positions throughout each tracking shot. Short leaders leave
+  // the molecule unobstructed, even when it occupies only a few pixels.
+  if(isRoute()){
+   const gap=W<490?7:16;
+   for(const p of points){
+    const {slot,w,u,v,tint}=p, top=slot[0]==='t';
+    const x=bound(W*Number(slot.slice(1))/100,w/2+gap,W-w/2-gap);
+    const y=top?high/2+9:H-high/2-51;
+    if(placed.some(a=>a.y===y&&Math.abs(a.x-x)<(a.w+w)/2+4))continue;
+    placed.push({...p,x,y});
+    const color=tint||'#284f4e';
+    const length=Math.hypot(x-u,y-v)||1;
+    const d=Math.min(length*.4,tint?6:2);
+    const tx=u+(x-u)*d/length,ty=v+(y-v)*d/length;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);
+    ctx.strokeStyle='#ffffffbf';ctx.lineWidth=3;ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=1.25;ctx.stroke();
+    ctx.beginPath();ctx.arc(tx,ty,2.55,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.stroke();
+   }
+   for(const {name,x,y,w,tint} of placed){
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x-w/2,y-high/2,w,high,7);else ctx.rect(x-w/2,y-high/2,w,high);
+    ctx.fillStyle='#fffffff7';ctx.fill();ctx.lineWidth=1;
+    ctx.strokeStyle=tint||'#abc6bf';ctx.stroke();
+    ctx.fillStyle=tint||'#184239';ctx.fillText(name,x,y+.4);
+   }
+   return;
+  }
   // Keep the label for a vesicle near the rim. Offset its motor to avoid a shared leader.
   points.sort((a,b)=>Math.abs(b.v-H*.46)-Math.abs(a.v-H*.46));
   for(const p of points){
@@ -96,18 +129,27 @@ function start(){
   }
  }
  function draw(){
-  labels.length=0;focus.set(0,0,0);followZoom=1;
+  labels.length=0;focus.set(0,0,0);followZoom=1;fit=0;
   const o={mode,cut:$('cut').checked,transparent:$('transparent').checked,follow:$('follow').checked,blocked:$('blocked').checked};
+  if(isRoute()){
+   const next=stops.reduce((n,b,i)=>t>=+b.dataset.at?i:n,0);
+   if(next!==chapter){
+    chapter=next;
+    stops.forEach((b,i)=>i===chapter?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+   }
+   const action=o.follow?'全体を見る':'追跡に戻る';
+   if($('routeView').textContent!==action)$('routeView').textContent=action;
+  }
   frame(t,o);
   focus.applyQuaternion(group.quaternion);
   const depth=current==='cytoskeleton'&&mode===0?10.6:current==='mitochondria'&&mode===2?10:9.2;
-  const unit=Math.min(W/16,(H-34)/depth)*zoom*followZoom;
+  const unit=(fit||Math.min(W/16,(H-34)/depth))*zoom*followZoom;
   group.position.set(panX/unit-focus.x,(panY+13)/unit-focus.y,-focus.z);
   camera.right=W/(2*unit);camera.top=H/(2*unit);camera.left=-camera.right;camera.bottom=-camera.top;
   camera.updateProjectionMatrix();
   renderer.render(scene,camera);annotate();
   $('time').value=t;
-  const stamp=String(Math.floor(t)).padStart(2,'0')+' / 30秒';
+  const stamp=String(Math.floor(t)).padStart(2,'0')+' / '+duration+'秒';
   if($('stamp').textContent!==stamp)$('stamp').textContent=stamp;
   dirty=false;
  }
@@ -120,7 +162,12 @@ function start(){
   $('play').setAttribute('aria-label',$('play').title=on?'一時停止':'再生');
  }
  function setMode(i){
-  mode=i;
+  mode=i;chapter=-1;
+  const route=isRoute();
+  $('studio').classList.toggle('pathway',route);
+  $('routeView').hidden=$('chapters').hidden=!route;
+  duration=route?40:30;
+  $('time').max=duration;$('duration').textContent=duration;
   const [name,track,condition,question,legend]=active.modes[i];
   Array.from($('modes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   $('question').textContent=question;
@@ -128,7 +175,7 @@ function start(){
   $('cut').parentElement.hidden=current==='mitochondria'&&i!==0;
   $('cutText').textContent=current==='cytoskeleton'?(i===1?'中心小体の断面':'小胞の断面'):'断面を表示';
   $('legend').replaceChildren(...legend.map(s=>{const li=document.createElement('li'),dot=document.createElement('i');dot.style.background='#'+s.slice(0,6);li.append(dot,s.slice(7));return li}));
-  $('cut').checked=true;$('follow').checked=$('transparent').checked=$('blocked').checked=false;
+  $('cut').checked=true;$('follow').checked=route;$('transparent').checked=$('blocked').checked=false;
   t=0;center();play(true);
  }
  function choose(){
@@ -147,6 +194,8 @@ function start(){
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
+ $('routeView').onclick=()=>{$('follow').checked=!$('follow').checked;center()};
+ stops.forEach(b=>b.onclick=()=>{t=+b.dataset.at;center()});
  $('play').onclick=()=>play(!playing);
  $('reset').onclick=()=>{t=0;center();play(true)};
  $('center').onclick=()=>{$('follow').checked=false;center()};
@@ -203,7 +252,7 @@ function start(){
  function loop(now){
   const delta=now-last;last=now;
   if(visible&&!document.hidden&&W&&H){
-   if(playing&&!dragTime)t=(t+Math.max(0,Math.min(delta,240))*.001*Number($('speed').value))%30;
+   if(playing&&!dragTime)t=(t+Math.max(0,Math.min(delta,240))*.001*Number($('speed').value))%duration;
    if(dirty||(playing&&!dragTime&&now-prev>=1000/45)){
     if(now-prev>56&&playing)slow++;else slow=Math.max(0,slow-1);
     if(slow>12&&quality>.7){quality*=.82;slow=0;size()}
