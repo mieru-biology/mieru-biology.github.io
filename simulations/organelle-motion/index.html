@@ -3,11 +3,11 @@
 <meta charset="utf-8">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>細胞小器官の働き｜ミトコンドリア・小胞体・ゴルジ体・細胞骨格の3D教材｜見える生物学</title>
+<title>細胞小器官の働き｜核・小胞体・葉緑体などの3D教材｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、腸上皮細胞や線維芽細胞の細胞骨格の分布と細胞の結合を回転・拡大できる3D教材。">
-<meta property="og:title" content="細胞小器官の働き｜ミトコンドリア・小胞体・ゴルジ体・細胞骨格の3D教材｜見える生物学">
-<meta property="og:description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、腸上皮細胞や線維芽細胞の細胞骨格の分布と細胞の結合を回転・拡大できる3D教材。">
+<meta name="description" content="核膜と小胞体のつながり、リボソームでの翻訳、ゴルジ体を経た分泌、リソソームでの分解、滑面小胞体、ミトコンドリア、細胞骨格、葉緑体と原形質流動を回転・拡大して観察する高校生物の3D教材。">
+<meta property="og:title" content="細胞小器官の働き｜核・小胞体・葉緑体などの3D教材｜見える生物学">
+<meta property="og:description" content="核膜と小胞体のつながり、リボソームでの翻訳、ゴルジ体を経た分泌、リソソームでの分解、滑面小胞体、ミトコンドリア、細胞骨格、葉緑体と原形質流動を回転・拡大して観察する高校生物の3D教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=cytonet4">
+<link rel="stylesheet" href="style.css?v=organelles6a">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -29,8 +29,14 @@
 <div class="heading"><h1>見える細胞小器官</h1>
 <div id="tabs" role="group" aria-label="観察する対象">
 <button data-key="mitochondria" aria-pressed="true"><svg viewBox="0 0 38 30"><g transform="rotate(-27 19 15)" stroke="#ac5432" stroke-width="1.7"><rect x="2" y="6" width="34" height="18" rx="9" fill="#ffce94"/><path d="M10 7v9q2 6 4 0V7m5 16v-9q2-6 4 0v9m5-16v9" fill="none"/></g></svg>ミトコンドリア</button>
-<button data-key="secretion"><svg viewBox="0 0 38 30" stroke="#177e73" stroke-width="1.5" fill="#78cdbd"><path id="g" d="M6 5Q17 12 30 5C36 3 35 10 30 10Q18 15 6 10C1 9 2 3 6 5Z"/><use href="#g" y="7"/><use href="#g" y="14"/><circle cx="35" cy="15" r="2"/><circle cx="3" cy="24" r="2"/></svg>粗面小胞体・ゴルジ体</button>
+<button data-key="nucleus"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#70529b" fill="#ded2fa" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="18" cy="15" rx="14" ry="12"/><ellipse cx="18" cy="15" rx="11" ry="9" stroke-dasharray="9 3"/><path d="M11 17q-1-8 5-5t8-1m-6 9q3-6 8-4" fill="none"/><circle cx="21" cy="15" r="4" fill="#9e77db"/></svg>核・核小体</button>
+<button data-key="ribosome"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#654d96" fill="#b6a2eb" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15C5 5 14 1 18 4C26 0 34 8 29 16Q19 13 8 15Z"/><path d="M9 20Q4 28 19 27T29 20Z" fill="#dbcdf8"/><path d="M2 17Q9 19 18 17.5T36 18" stroke="#167491" fill="none" stroke-width="2"/></svg>リボソーム</button>
+<button data-key="secretion"><svg viewBox="0 0 38 30" stroke="#177e73" stroke-width="1.5" fill="#78cdbd"><path id="g" d="M6 5Q17 12 30 5C36 3 35 10 30 10Q18 15 6 10C1 9 2 3 6 5Z"/><use href="#g" y="7"/><use href="#g" y="14"/><circle cx="35" cy="15" r="2"/><circle cx="3" cy="24" r="2"/></svg><span>粗面小胞体<span class="dot">・</span><wbr>ゴルジ体</span></button>
+<button data-key="smooth-er"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#297692" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12Q10 4 16 11T32 9M6 22Q10 16 18 21T34 19M11 9L10 19M22 14L23 22M30 11L31 21" stroke-width="5"/><path d="M4 12Q10 4 16 11T32 9M6 22Q10 16 18 21T34 19M11 9L10 19M22 14L23 22M30 11L31 21" stroke="#9bdef9" stroke-width="2"/></svg>滑面小胞体</button>
+<button data-key="lysosome"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#a24974" fill="#f7c3d7" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="15" r="12"/><path d="M12 12l3 2 2-3M20 20l3 1 2-3M23 9l-1 3 3 1" fill="none" stroke-width="2.5"/><circle cx="15" cy="20" r="1.5"/></svg>リソソーム</button>
 <button data-key="cytoskeleton"><svg viewBox="0 0 38 30" stroke-width="2" fill="none" stroke="#6d598c"><path d="M3 20L35 9M4 24L36 13M5 28L37 17M14 14L14 9L20 11L23 7"/><circle cx="11" cy="7" r="5" fill="#c7b1ea"/></svg>細胞骨格</button>
+<button data-key="chloroplast"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#2d7953" fill="#b9e49a" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-20 19 15)"><ellipse cx="19" cy="15" rx="16" ry="10"/><path d="M6 15h25M9 12h6m-6 6h6m2-8h5m-5 3h5m-5 5h5m-5 2.5h5M25 12h4m-4 6h4" fill="none" stroke-width="1.9"/></g></svg>葉緑体</button>
+<button data-key="streaming"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#368354" fill="#d9f1d0" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="34" height="24" rx="6"/><rect x="9" y="10" width="20" height="10" rx="4" fill="#f6ffff" stroke="#7bb1c2"/><path d="M9 6.5h14l-3-2M28 23.5H14l3 2" fill="none"/><ellipse cx="6" cy="17" rx="1.7" ry="3" fill="#7dc778"/><ellipse cx="32" cy="12" rx="1.7" ry="3" fill="#7dc778"/></svg>原形質流動</button>
 </div></div>
 <section id="studio" aria-label="3D観察">
 <div class="viewer">
@@ -47,6 +53,11 @@
 </div>
 <div class="cytoTabs" id="motionSelect" role="group" aria-label="動きの観察" hidden>
 <button>小胞輸送</button><button>中心体と微小管</button><button>アクチン</button>
+</div>
+<div id="lightPanel" hidden>
+ <label for="irradiance">光の強さ</label>
+ <input id="irradiance" type="range" min="0" max="100" value="25" aria-describedby="lightReadout">
+ <output id="lightReadout" for="irradiance">弱光</output>
 </div>
 <div id="stage">
 <canvas id="model" aria-label="細胞小器官の立体模型。ドラッグで回転、ピンチで拡大、矢印キーで回転します。" tabindex="0"></canvas>
@@ -87,9 +98,25 @@
 <div class="question"><h2>考えてみよう</h2><p id="question"></p></div>
 </aside>
 </section>
-<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
+<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
 <p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。</p>
+<h3>核・核小体とリボソーム</h3>
+<p>核を囲む二重の核膜のうち、外膜が粗面小胞体の膜へと続きます。「核膜と小胞体」の断面で、内膜と外膜の間のすき間から小胞体の内腔までを目でたどってください。外膜や粗面小胞体膜に付いたリボソームは、細胞質の側にあります。</p>
+<p>核内では、DNAの情報がRNAに転写されます。ここではRNAの加工を簡略化し、成熟したmRNAが核膜孔を通って細胞質へ出る様子を示します。核小体はリボソームの大小のサブユニットが組み立てられる場所です。それぞれが核外に運ばれ、最終的な成熟を経て翻訳に使われます。</p>
+<p>リボソームは、合成中の鎖に小胞体へ向かう目印が現れると、小胞体膜へ導かれます。分泌タンパク質と膜タンパク質、リソソームに届く分解酵素の例を切り替えて、行き先を比べてみましょう。</p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9927/">核膜と核膜孔を介した物質の移動 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/">小胞体とタンパク質の合成 ↗</a></p>
+<h3>滑面小胞体</h3>
+<p>滑面小胞体は、表面にリボソームがほとんど付かず、管が網目状に広がる部分です。粗面小胞体と膜も内腔もつながります。膜を拡大した場面では、分子の大きさや反応の順序を簡略化しています。</p>
+<p>リン脂質の一例として、細胞質側で合成されたリン脂質が膜の両側に分配される過程を示します。薬物の代謝は肝細胞の酵素が水酸基を導入する一例です。代謝によって毒性が増す物質もあります。Ca²⁺は筋細胞で発達した滑面小胞体（筋小胞体）の例で、放出とATPを使った取り込みに注目します。</p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26841/">小胞体での膜脂質の合成 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4309856/">薬物代謝と酸化酵素 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK26888/">筋小胞体と筋収縮 ↗</a></p>
+<h3>リソソーム</h3>
+<p>細胞外から取り込まれたタンパク質が、エンドソームを経て酸性の区画で分解される例です。酸性化を抑えたときは、分解酵素の働きへの影響を取り出して示します。細胞内の成分を分解する経路は<a href="../autophagy/">見えるオートファジー</a>と比べられます。</p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26844/">リソソームに届く物質と酵素 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5026700/">エンドソームとリソソームの融合・分解 ↗</a></p>
+<h3>葉緑体・原形質流動</h3>
+<p>上から光が当たる葉肉細胞の例です。「光の強さ」は相対的な設定です。光を変えると同じ初期配置から再生するので、弱光と強光で葉緑体の位置を比べてみましょう。反応の境目や速さは種や条件によって異なります。デンプン粒の成長は時間を縮めて示します。</p>
+<p>光の強さに応じて葉緑体の位置が変わる光定位運動と、細胞質が流れる原形質流動を別々に観察できます。原形質流動では、液胞を取り囲む薄い細胞質と、アクチンに沿って進むミオシンに注目してください。</p>
+<p><a href="https://www.nibb.ac.jp/pressroom/pdf/yoran2008.pdf#page=66">基礎生物学研究所「動き回る葉緑体を追いかけて」 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9861/">葉緑体と光合成 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10755412/">植物細胞の原形質流動 ↗</a></p>
 <h3>ミトコンドリア</h3>
 <p>分裂と融合は、実際には一定の周期で交互に起こるわけではありません。融合を阻害した場合は、すでに分かれた2つが接近するところを比較します。呼吸はNADHから酸素へ電子が渡る経路に注目し、反応に関わる分子数を簡略化しています。</p>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4380865/">Mitochondrial Division and Fusion in Metabolism ↗</a>
@@ -123,9 +150,11 @@
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK9833/">Microtubule Motors and Movements ↗</a>
 </details>
 <noscript>この教材の表示にはJavaScriptが必要です。</noscript>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>核膜から小胞体へ続く膜をたどり、リボソームでつくられるタンパク質の行き先を比べましょう。ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../autophagy/">見えるオートファジー</a></li><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script src="../dna-atlas/three.min.js"></script>
 <script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=cisternae3"></script><script src="cyto.js?v=cytonet4"></script>
-<script src="viewer.js?v=cytonet4"></script>
+<script src="nucleus.js?v=organelles6a"></script><script src="smooth-er.js?v=organelles6a"></script>
+<script src="lysosome.js?v=organelles6a"></script><script src="plants.js?v=organelles6a"></script>
+<script src="viewer.js?v=organelles6a"></script>
 </body></html>

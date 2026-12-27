@@ -1,0 +1,414 @@
+// Two linked scales. Molecule sizes and time are expanded independently.
+(()=>{
+'use strict';
+const T=THREE,{PI,cos,sin,hypot,sqrt}=Math,TAU=2*PI;
+const V=(...a)=>new T.Vector3(...a), mix=(a,b,p)=>a+(b-a)*p;
+function ease(x,l,h){const t=Math.min(1,Math.max(0,(x-l)/(h-l)));return t*t*(3-2*t)}
+function group(root,x=0,y=0,z=0){const g=new T.Group();root.add(g);g.position.set(x,y,z);return g}
+function mat(color,alpha=1){return new T.MeshStandardMaterial({color,roughness:.58,side:T.DoubleSide,transparent:alpha<1,opacity:alpha,depthWrite:alpha>=1})}
+function alpha(m,a){m.transparent=a<1;m.depthWrite=a>=1;m.opacity=a}
+function mesh(g,geo,m,x=0,y=0,z=0){const o=new T.Mesh(geo,m);g.add(o);o.position.set(x,y,z);return o}
+function egg(g,m,x,y,z,a,b=a,c=a){const o=mesh(g,new T.SphereGeometry(1,24,16),m,x,y,z);o.scale.set(a,b,c);return o}
+function tube(g,m,r,pts){
+ return mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>V(...a))),Math.max(10,pts.length*2),r,8),m)
+}
+// Thin shells use the same parameterization for front and back so the cut is reversible.
+function surface(g,m,u,v,point,skip){
+ const geo=new T.PlaneGeometry(1,1,u,v),p=geo.attributes.position,ix=[];
+ for(let j=0;j<=v;j++)for(let i=0;i<=u;i++){
+  const k=j*(u+1)+i;p.setXYZ(k,...point(i/u,j/v));
+  if(i<u&&j<v&&!(skip&&skip(point((i+.5)/u,(j+.5)/v))))ix.push(k,k+u+1,k+1,k+1,k+u+1,k+u+2)
+ }
+ geo.setIndex(ix);geo.computeVertexNormals();return mesh(g,geo,m)
+}
+function beads(g,n){
+ const o=new T.InstancedMesh(new T.SphereGeometry(1,10,8),mat(0xffffff),n),d=new T.Object3D(),c=new T.Color();
+ g.add(o);o.frustumCulled=false;o.count=0;
+ return {clear(){o.count=0},put(color,x,y,z,a,b=a,h=a,r=0){
+  d.position.set(x,y,z);d.scale.set(a,b,h);d.rotation.z=r;d.updateMatrix();o.setMatrixAt(o.count,d.matrix);o.setColorAt(o.count++,c.set(color))
+ },commit(){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}}
+}
+const deep=0x6742ad,lilac=0xae88df,cargo=0xfc7913,teal=0x008c80,green=0x53ce9f;
+// One ribosome type, shown with two asymmetrical subunits.
+function unit(g,large){
+ const p=group(g),m=mat(large?deep:lilac);
+ if(large){
+  egg(p,m,0,0,0,.50,.51,.46);egg(p,m,.17,.35,-.13,.31,.27,.28);
+  egg(p,m,-.12,-.34,.12,.32,.30,.27);egg(p,m,.32,-.1,.21,.26,.24,.19)
+ }else{
+  egg(p,m,.02,0,0,.25,.52,.32);egg(p,m,.04,.34,.05,.32,.28,.32);egg(p,m,-.08,-.24,.13,.21,.23,.21)
+ }return p
+}
+window.makeNucleus=function(root,api){
+ const cx=-2.55,R=3.52,r=3.12,cap=.43,gate=.87;
+ const front=group(root),back=group(root),section=group(root),staticB=beads(back,980),staticF=beads(front,550),moving=beads(root,440);
+ const outside=mat(0x549ddd),inside=mat(0x977ace),fill=mat(0xb0eaff),border=mat(0x266ea9),ib=mat(0x6e4fa7);
+ const rim=mat(0x085f70),edge=mat(0x46b9b3);
+ const pores=[[gate,0],[1.75,-.6],[2.36,-.75],[2.04,-2.5],[1.05,-2.68],[1.35,.8],[2.31,.85],[2,2.25],[.73,1.65],[2.84,1.54]];
+ const dirs=pores.map(([a,b])=>V(cos(a),sin(a)*cos(b),sin(a)*sin(b)));
+ const hole=([x,y,z])=>{const d=V(x-cx,y,z).normalize();return dirs.some(n=>d.dot(n)>.9944)};
+ function sphere(a,b,k){return [cx+k*cos(a),k*sin(a)*cos(b),k*sin(a)*sin(b)]}
+ function bulb(u,b){return sphere(mix(cap,PI,u),b,R)}
+ // The cap is replaced by an open neck. The ER membrane and outer envelope share the same seam.
+ function extension(u,b){
+  const q=ease(u,.95,1),h=1-q,s=ease(u,0,.105),a=R*sin(cap);
+  const x=mix(cx+R*cos(cap),6.48,u)+.22*h*sin(b)*s;
+  return [x,.2*sin(6*u)*s+.07*sin(3*b)*s*h+cos(b)*mix(a,.33,s)*h,sin(b)*(a+.26*sin(4*u))*h]
+ }
+ const holes=p=>hole(p);
+ for(const side of [-1,1]){
+  const g=side>0?front:back,dots=side>0?staticF:staticB;
+  surface(g,outside,92,92,(u,v)=>bulb(u,side*v*PI),holes);
+  surface(g,inside,92,92,(u,v)=>sphere(u*PI,side*v*PI,r),holes);
+  surface(g,outside,60,28,(u,v)=>extension(u,side*v*PI));
+  for(let i=0;i<14;i++)for(let j=0;j<4;j++){
+   const b=side*(j+.35)*PI/4,u=.13+i*.06+.012*sin(j*7+i);
+   const [x,y,z]=extension(u,b),sg=cos(b)>0?1:-1;
+   dots.put(deep,x,y+sg*.10,z,.128,.106,.127);dots.put(lilac,x+.015,y+sg*.23,z,.096,.072,.105)
+  }
+  for(let i=0;i<52;i++){
+   const a=.57+2.22*((i*.618)%1),b=side*PI*(i+.5)/52;
+   const p=sphere(a,b,R+.102);
+   if(!hole(p))dots.put(deep,...p,.105)
+  }
+ }
+ for(const b of [0,PI]){
+  const cut=pts=>{tube(section,border,.054,pts)};
+  // Preserve the nuclear pore opening in the exposed edge and the space between both membranes.
+  const ranges=b===0?[[cap,gate-.112],[gate+.112,PI]]:[[cap,PI]];
+  for(const [a,c] of ranges){
+   const arc=k=>Array.from({length:64},(_,i)=>sphere(mix(a,c,i/63),b,k));
+   cut(arc(R));tube(section,ib,.057,arc(r));
+   surface(section,fill,64,1,(u,v)=>sphere(mix(a,c,u),b,mix(r,R,v)))
+  }
+  tube(section,ib,.057,Array.from({length:15},(_,i)=>sphere(cap*i/14,b,r)));
+  surface(section,fill,20,1,(u,v)=>sphere(cap*u,b,mix(r,R,v)));
+  cut(Array.from({length:64},(_,i)=>extension(i/63,b)));
+ }
+ surface(section,fill,64,1,(u,v)=>{const p=extension(u,0),q=extension(u,PI);return [p[0],mix(p[1],q[1],v),0]});
+ // Additional flattened, gently undulating cisternae set back from the principal cut.
+ for(const side of [-1,1]){
+  // These posterior tubules connect the neighboring flattened sacs outside the cut plane.
+  for(let j=0;j<2;j++){
+   const x=1.88+j*3.15;
+   tube(back,outside,.18,[[x,.08,-.86],[x+.18,side*.48,-1.04],[x+.14,side*.8,-1.05],[x-.04,side*1.22,-.96],[x-.07,side*1.49,-.86]])
+  }
+  for(const g of [back,front])surface(g,outside,52,18,(u,v)=>{
+   const b=(g===back?-1:1)*PI*v,amp=sqrt(Math.max(0,1-(2*u-1)**10));
+   return [1.33+4.77*u+.24*sin(b)*amp,side*(1.48-.28*sin(5*u)+.13*sin(b))+.235*amp*cos(b),1.48*sin(b)*amp]
+  });
+  for(let i=0;i<13;i++){
+   const u=.06+i*.073,y=side*(1.48-.28*sin(5*u));
+   for(const s of [-1,1]){
+    staticB.put(deep,1.33+4.77*u,y+s*.32,-.12,.115,.101,.115);
+    staticB.put(lilac,1.33+4.77*u,y+s*.427,-.12,.088,.074,.086);
+   }
+  }
+  const rimPts=Array.from({length:65},(_,i)=>{const a=i*TAU/64,u=.5+.5*cos(a);return [1.33+4.77*u,side*(1.48-.28*sin(5*u))+.235*Math.sign(sin(a))*sqrt(1-(2*u-1)**10),0]});
+  tube(section,border,.042,rimPts)
+ }
+ staticB.commit();staticF.commit();
+ for(const [i,n] of dirs.entries()){
+  const p=group(n.z<=0?back:front,cx+n.x*3.32,n.y*3.32,n.z*3.32);
+  p.quaternion.setFromUnitVectors(V(0,0,1),n);
+  const scale=i===0?1:.84;p.scale.set(scale,scale,1);
+  for(const end of [-1,1]){
+   mesh(p,new T.TorusGeometry(.40,.082,8,32),edge,0,0,end*.235);
+  }
+  mesh(p,new T.CylinderGeometry(.407,.407,.49,20,1,true),rim).rotation.x=PI/2;
+ }
+ const nuclear=group(back,-3.25,-1.17,.03),nm=mat(0xc05794);
+ egg(nuclear,nm,0,0,0,1.02,.96,.89);
+ const texture=beads(nuclear,128);
+ for(let i=0;i<108;i++){
+  const k=2*(i+.5)/108-1,q=sqrt(1-k*k),a=i*2.4;
+  texture.put(i%3===0?0xe481a7:0xc34884,q*cos(a)*.862,.81*k,.76*q*sin(a),.17+.06*sin(i))
+ }
+ texture.commit();
+ const dna=group(back),dnaA=mat(0x326bb0),dnaB=mat(0x59b7cb);
+ function axis(u){return [-5.15+4.71*u,.35+.75*sin(u*2.7),.35+.14*cos(6*u)]}
+ function helix(u,s){const [x,y,z]=axis(u);return [x,y+s*.205*sin(11*PI*u),z+s*.205*cos(11*PI*u)]}
+ for(const s of [-1,1])tube(dna,s<0?dnaA:dnaB,.066,Array.from({length:96},(_,i)=>helix(i/95,s)));
+ for(let i=0;i<36;i++)tube(dna,dnaB,.031,[helix(i/36,-1),helix(i/36,1)]);
+ const loops=mat(0xb39acb,.68);
+ for(let j=0;j<3;j++)tube(back,loops,.067,Array.from({length:42},(_,i)=>{
+  const a=2.4*j+2*i/41;return [cx+(2.21+.32*sin(i*.98))*cos(a),(2.13+.36*cos(i*.98))*sin(a),-1.08+.31*sin(i*.74)]
+ }));
+ const enzyme=group(back),pol=mat(0xf29c2b);
+ egg(enzyme,pol,0,0,-.08,.42,.44,.36);egg(enzyme,pol,.12,-.10,.25,.31,.27,.26);
+ const parts=[unit(root,false),unit(root,true)];
+ const port=k=>sphere(gate,0,k),P=port(3.43),label=(s,p,slot,c)=>api.label(s,...p,slot,c);
+ const poreColor='#006669',rnaColor='#006f62',erColor='#245f98';
+ const route=new T.CatmullRomCurve3([[-3.25,-1.18,.48],[-1.59,-.67,.64],[-1.33,1.25,.15],port(2.51),port(3.33),port(4.22),[1.02,3.07,.12],[3.25,2.84,.32],[5.74,2.72,.22]].map(p=>V(...p)));
+ const strip=new T.CatmullRomCurve3([[-4.28,1.32,.45],[-3.48,1.73,.42],[-2.28,1.65,.32],port(2.66),port(3.35),port(4.27),[1.32,3.08,.1],[3.17,2.78,.1],[6.13,2.86,.25]].map(p=>V(...p)));
+ return (t,o)=>{
+  const m=o.mode;front.visible=!o.cut;section.visible=o.cut;
+  alpha(outside,o.transparent?.23:1);alpha(inside,o.transparent?.2:1);alpha(fill,o.transparent?.32:1);
+  moving.clear();enzyme.visible=m===1&&t<11.85;
+  parts.forEach(p=>p.visible=m===2);
+  let target=[0,0,0];
+  if(m===0){
+   const u=ease(t,1.5,26),f=u<.42?0:(u-.42)/.58;
+   target=u<.42?sphere(1.82*(1-u/.42),PI,3.32):[mix(cx+3.32,6.05,f),.2*sin(6*f)*ease(f,0,.1),0];
+   target[2]=.08;
+   moving.put(cargo,...target,.15);
+   if(o.cut||o.transparent)label('核膜の内膜',sphere(2.3,0,r),'t15','#694992');
+   label('核膜の外膜',sphere(1.42,0,R),'t42',erColor);
+   label('粗面小胞体',[5.9,.16,0],'t84',erColor);
+   if(o.cut||o.transparent)label('核小体',[-3.1,-1.15,.95],'b18','#922f66');
+   if(o.cut||o.transparent)label('空間の目印',target,'b54','#9c4808');
+   label('リボソーム',[5.76,-1.95,-.12],'b89','#5b338f');
+   if(!o.cut)api.status('核の外側に続く小胞体','核膜の外膜と粗面小胞体の表面にはリボソームが付いています。断面を表示すると、膜のつながりを追えます。');
+   else if(t<8)api.status('核を包む二重の膜','核を囲む内膜と外膜の間に、オレンジ色の目印があります。外膜を右へたどってみましょう。');
+   else if(t<19)api.status('外膜から粗面小胞体へ','核膜の外膜は小胞体の膜とつながっています。内膜は核の中身と、膜の間の空間とを隔てています。');
+   else api.status('ひと続きの空間','核膜の内膜と外膜の間は、小胞体の内側に続きます。オレンジ色は空間のつながりを示す目印です。');
+  }else if(m===1){
+   const u=ease(t,.5,11),base=axis(.08+.78*u),release=ease(t,11,15),go=ease(t,15,27);
+   enzyme.position.set(...base);
+   const n=Math.floor(7+u*36);
+   for(let i=0;i<n;i++){
+    const a=i/42,k=.18*a+(o.blocked?.092:.82)*go;
+    const p=strip.getPointAt(k).toArray(),q=[base[0]-a*2.37,base[1]+.14+sqrt(a)*.74,.47+sin(7*a)*.23];
+    const pos=p.map((e,j)=>mix(q[j],e,release));pos[1]+=.088*sin(a*21+t*1.35);
+    moving.put(i===n-1?0x05695c:green,...pos,.11);
+    if(i===Math.floor(n*.6))target=pos
+   }
+   label('DNA',helix(.16,1),'b15','#295d9b');label('核膜孔',P,'t49',poreColor);
+   label(t<13?'転写されたRNA':'mRNA',target,t<20?'t19':'t85',rnaColor);
+   if(t<11.85)label('RNAポリメラーゼ',base,'b46','#a55506');
+   else label('粗面小胞体',[4.82,1.62,0],'b82',erColor);
+   if(t<11)api.status('転写','核内でRNAポリメラーゼがDNAの一方の鎖を鋳型にして、RNAを合成します。');
+   else if(t<17)api.status('mRNAの準備','転写されたRNAは核内で加工され、成熟したmRNAになります。加工の細部は省略しています。');
+   else if(o.blocked)api.status('核外への輸送を止めると','このmRNAは核内にとどまり、細胞質のリボソームに届きません。');
+   else if(t<22)api.status('核膜孔を通る','mRNAはタンパク質とともに核膜孔を通り、核内から細胞質へ移ります。');
+   else api.status('細胞質へ','DNAは核に残り、細胞質に出たmRNAの情報をもとにリボソームがタンパク質を合成します。');
+  }else{
+   for(let i=0;i<28;i++){
+    const a=i*.97,k=1-ease(t,.1+i%4,6+i%4);
+    if(k>.05)moving.put(i%3?lilac:deep,-3.25+1.82*k*cos(a),-1.17+1.42*k*sin(a),.93+.04*sin(a+t),.088*k)
+   }
+   for(let i=0;i<34;i++)moving.put(green,-3.3+.7*cos(i*.31+t*.17),-1.17+.65*sin(i*.5),.93,.066);
+   // The exported small subunit meets an mRNA before the large subunit joins.
+   const assembling=o.blocked?0:ease(t,22.8,24.2);
+   if(assembling>0){
+    for(let j=0;j<34;j++){
+     const u=j/33;
+     moving.put(teal,5.3+.092*sin(u*6.28),2.79+(u-.53)*1.82,.51,.052*assembling)
+    }
+    if(assembling>.6)label('mRNA',[5.22,3.48,.51],'t82',rnaColor);
+   }
+   parts.forEach((p,i)=>{
+    const k=ease(t,4+i*2,10+i*2),a=ease(t,9+i*4,24+i*4);
+    p.position.copy(route.getPointAt(Math.min(o.blocked?.32:1,a*(1-i*.18))));
+    if(o.blocked&&i)p.position.y-=.89*a;
+    if(!o.blocked)p.position.lerp(V(i?5.52:5.145,2.77,.41),ease(t,i?25:21.7,i?28.8:24.2));
+    p.visible=k>.001;p.position.z+=.71*(1-ease(a,0,.2));p.scale.setScalar(k*.53);
+    if(k>.2)label(i?'大サブユニット':'小サブユニット',p.position.toArray(),i?'b61':assembling>.6?'t55':'t82','#583383');
+   });
+   target=parts[0].position.clone().lerp(parts[1].position,ease(t,16,21)).toArray();
+   label('核小体',[-3.87,-1.49,.6],'b18','#922f66');label('核膜孔',P,assembling>.6?'t24':'t46',poreColor);
+   if(t<10)api.status('核小体で組み立てる','核小体では、リボソームRNA（rRNA）とタンパク質が集まり、リボソームの大小の部品がつくられます。');
+   else if(o.blocked)api.status('核膜孔で止まると','リボソームをつくる新しい部品が、核から細胞質に出られなくなります。');
+   else if(t<23.5)api.status('別々に核膜孔を通る','大サブユニットと小サブユニットは別々に核の外へ運ばれます。輸送の順番は一定ではありません。');
+   else api.status('細胞質で翻訳に参加する','成熟した小サブユニットがmRNAと結合し、そこに大サブユニットが合わさって翻訳を始めます。');
+  }
+  moving.commit();
+  if(o.follow)api.fit(...target,8.3,4.48);else api.fit(.16,0,0,14.6,7.78);
+ };
+};
+
+window.makeRibosome=function(root,api){
+ const face=group(root),cut=group(root),er=mat(0x549ddd),line=mat(0x296899),gol=mat(0x3eb5a6),gl=mat(0x14776a);
+ const ves=mat(0x52bcb7),vrim=mat(0x138881),wall=mat(0x479eb7),lys=mat(0xcb70ab),pocket=mat(0x9f377a);
+ const gate=mat(0x265691),mr=mat(teal),fixed=beads(root,480),dots=beads(root,440);
+ // A series of rounded cross sections swept along the depth of a cisterna.
+ function cisterna(m,outline,fn){
+  const panel=[];
+  for(const s of [1,-1])panel.push(surface(s>0?face:root,m,92,18,(u,v)=>fn(TAU*u,s*v*PI/2)));
+  panel.push(tube(cut,outline,.039,Array.from({length:97},(_,i)=>fn(i*TAU/96,0))));
+  return panel
+ }
+ const ex=-3.05,r=.53,ey=1.15,tip=2.05;
+ function edge(a,b){
+  const f=cos(b),s=sin(a),c=cos(a);
+  // The two long flat portions bend into round ends.
+  return [ex+r*c*f,tip*Math.tanh(7*s)*f+r*s*f,1.64*sin(b)]
+ }
+ cisterna(er,line,edge);
+ const X=(i,y)=>-.27+i*.61+.13*y*y;
+ // During transit the traced cisterna itself advances. New cisternae appear
+ // at the cis face as older ones depart from the trans face.
+ const stack=[],highlight=mat(0x398b72),satellites=group(root),buds=beads(satellites,32);
+ for(let i=-3;i<4;i++){
+  const panel=cisterna(gol,i===0?highlight:gl,(a,b)=>{
+   const q=sin(a),y=(1.89+.2*cos(i*2))*Math.tanh(5*q)*cos(b)+.16*q*cos(b);
+   return [X(i,y)+.215*cos(a)*cos(b),y,1.23*sin(b)]
+  });stack.push({i,panel})
+ }
+ for(let i=0;i<32;i++){
+  const x=-1.16+(i*1.47)%4.1,y=(i%2?-1:1)*(2.46+.43*sin(i*5)),z=.83*sin(i*.7),s=.074+.082*(1+cos(i*3))*.5;
+  buds.put(i%3?0x46baa8:0x56a4d1,x,y,z,s)
+ }
+ for(let j=0;j<5;j++)for(let i=0;i<10;i++){
+  const y=-1.83+i*.39+.057*sin(i+j),z=(j-2)*.53;if(y>.18)continue;
+  const x=ex-r*sqrt(1-(z/1.64)**2);
+  fixed.put(deep,x-.113,y,z,.115,.14,.129);fixed.put(lilac,x-.245,y,z,.074,.103,.108)
+ }
+ fixed.commit();buds.commit();
+ const channel=group(root,ex-r,ey,0);
+ for(const s of [-1,1])egg(channel,gate,0,s*.136,0,.153,.089,.21);
+ const small=unit(root,false),large=unit(root,true);
+ const mRNA=group(root);
+ tube(mRNA,mr,.046,Array.from({length:50},(_,i)=>{const u=i/49,y=-1.96+u*3.44;return [.11*sin(y*3.4)*y,y,.28*sin(y*2.7)*y]}));
+ const srp=group(root),signal=mat(0xd73376);egg(srp,signal,0,0,0,.165,.199,.18);egg(srp,signal,.11,.1,.06,.135,.137,.125);
+ const carrier=group(root),cargoFront=group(carrier),cargoRim=group(carrier);
+ function organelle(g,h,c,m,edge){
+  for(const s of [1,-1])surface(s>0?h:g,m,36,14,(u,v)=>[cos(u*TAU)*cos(v*PI/2),sin(u*TAU)*cos(v*PI/2),s*sin(v*PI/2)]);
+  mesh(c,new T.TorusGeometry(1,.068,8,40),edge)
+ }
+ organelle(carrier,cargoFront,cargoRim,ves,vrim);
+ const endo=group(root,4.73,-.01,0),endF=group(endo),endR=group(endo);
+ organelle(endo,endF,endR,lys,pocket);endo.scale.setScalar(1.36);
+ const cell=group(root,5.33,0,0),panels=[];
+ for(const s of [-1,1]){
+  const p=group(cell);panels.push(p);
+  for(const d of [-1,1])mesh(p,new T.BoxGeometry(.063,1,2.87),wall,d*.086,s*.5,0);
+  const spots=beads(p,200);
+  for(let j=0;j<6;j++)for(let i=0;i<15;i++)for(const d of [-1,1])spots.put(0x23748e,d*.11,s*(i+.5)/15,1.39-j*.57,.064,.0207,.066);
+  spots.commit()
+ }
+ const label=(s,x,y,slot,c)=>api.label(s,x,y,0,slot,c),violet='#5b338f',orange='#aa4808',blue='#205e96',mint='#126d62';
+ return (t,o)=>{
+  const m=o.mode,mem=m===2,enzyme=m===3,cyto=m===0;
+  face.visible=cargoFront.visible=endF.visible=!o.cut;
+  cut.visible=cargoRim.visible=endR.visible=o.cut;
+  for(const material of [er,gol,lys,ves,wall])alpha(material,o.transparent?.23:1);
+  satellites.visible=!cyto;
+  const maturity=cyto?0:ease(t,18,23)*3;
+  for(const {i,panel} of stack){
+   const k=maturity+i,l=ease(k,-.73,0)*(1-ease(k,3,3.73));
+   for(const piece of panel){
+    piece.visible=!cyto&&l>.003;
+    piece.position.x=maturity*.61;
+    piece.scale.set(1,l,l)
+   }
+  }
+  highlight.color.set(0x14776a).lerp(new T.Color(0xb66609),ease(t,17,18)*(1-ease(t,23,24)));
+  const progress=cyto?0:ease(t,4,8),done=ease(t,cyto?13:12,cyto?14:13.3);
+  const x=mix(-6.17,-4.14,progress),y=mix(.55,ey,progress),drift=cyto?ease(t,13,27):0;
+  large.position.set(x-done*.24,y-done*.79,-.1*done);
+  small.position.set(x-.67-done*.31,y+done*.82,done*.05);
+  mRNA.position.set(x-.425-done*.95,y-.4*done,.14);
+  small.rotation.z=-done*.38;large.rotation.z=done*.46;
+  channel.visible=!cyto;
+  srp.visible=!cyto&&t>=2&&t<7.78;srp.position.set(x+.89-.39*progress,y-.16,.22);
+  cell.visible=!enzyme&&!cyto;endo.visible=enzyme;
+  dots.clear();
+  for(let i=-11;i<=11;i++){
+   const h=i*.12+(t%1)*.12;if(Math.abs(h)>.64)continue;
+   dots.put(0x22ad96,x-.43+h*.16-done*.95,y+h-.4*done,.21+.21*sin(h*2.7)*h,.055)
+  }
+  // Coordinate of the traced protein. A membrane-spanning domain remains embedded,
+  // while the catalytic end faces the lumen and finally the extracellular space.
+  let ax=x+.51,ay=y,angle=0,scale=1;
+  const detached=ease(t,cyto?11:10,cyto?13:12.6);
+  const n=cyto?Math.round(5+34*ease(t,0,12)):Math.round(5+7*ease(t,0,2.7)+27*ease(t,8,12));
+  const tipX=ex-r,body=ex,exitY=1.03;
+  const run1=ease(t,15,18),run2=ease(t,23,26.3),exit=ease(t,26.3,28.8);
+  const first=t>=14.53&&t<=18.22,second=t>=22.73&&t<=27.55;
+  carrier.visible=!cyto&&(first||second);
+  const vi=first?mix(ex+r,X(0,exitY),run1):mix(X(3,-.67),enzyme?3.48:4.99,run2);
+  const vj=first?mix(mem?exitY:ey,exitY,run1):mix(-.67,enzyme?0:-.67,run2);
+  const size=.48*(first?ease(t,14.53,15.53)*(1-ease(t,17.52,18.22)):ease(t,22.73,23.4)*(1-ease(t,26.25,27.55)));
+  carrier.position.set(vi,vj,0);carrier.scale.setScalar(Math.max(.001,size));
+  const opening=(!cyto&&!enzyme)?.56*ease(t,25.52,26.47)*(1-ease(t,27.2,28.11)):0;
+  panels.forEach((p,i)=>{const s=i===0?-1:1;p.position.y=-.67+s*opening;p.scale.y=3.22+s*.67-opening});
+  if(cyto){
+   ax=x+.63+drift*1.17;ay=y-.05-1.92*drift;angle=drift*2.14;
+  }else if(t<13){
+   ax=mem?tipX:body;ay=ey;scale=mem?.76:1
+  }else if(t<15){
+   const k=ease(t,13,15);
+   if(mem){
+    angle=-PI*ease(k,.15,.75);
+    ax=ex-r*cos(angle);ay=mix(ey,tip,ease(k,0,.15))-r*sin(angle)-(tip-exitY)*ease(k,.75,1);
+    scale=.76
+   }else{ax=mix(body,ex+r,k);ay=ey}
+  }else if(t<18){
+   angle=PI*(1-ease(t,15.35,17.32));ax=vi;ay=vj;
+   if(mem){ax-=(size+.212*ease(t,17.3,18))*cos(angle);ay-=size*sin(angle);scale=.76}
+  }else if(t<23){
+   const a=ease(t,18,23);ay=mix(exitY,-.67,a);ax=X(3*a,ay);
+   scale=1-.48*ease(t,17.8,18.5)+.48*ease(t,22.55,23.2);
+   if(mem){ax-=.212*(1-ease(t,22.65,23));scale*=.76}
+  }else{
+   ax=vi-(mem?size:0);ay=vj;
+   if(enzyme){ax=mix(ax,4.82,exit);ay=-.29*exit}
+   else ax=mix(ax,mem?5.33:6.76,exit)
+   if(mem)scale=.76
+  }
+  if(enzyme){
+   for(let i=0;i<20;i++){
+    const a=i*2.4,l=(.46+.55*(i%6)/6);
+    dots.put(i%3===0?0xffadb3:0x974986,4.73+l*cos(a+t*.15),l*sin(a+t*.15),-.26,.078)
+   }
+   lys.color.set(0x6db1d1).lerp(new T.Color(0xc55592),ease(t,25,29))
+  }
+  for(let i=0;i<n;i++){
+   const a=i/38,q=(i+.5)/n,s=cos(angle),h=sin(angle);
+   const preX=x+.3+Math.min(.61,.071*i)+.114*sin(i*.67),preY=y+.074*sin(i*.75)+(cyto?-.038*i:.056*cos(i*.56));
+   let dx=.253*sin(i*1.34)*sin(PI*a),dy=.262*cos(i*1.34),dz=.221*sin(i*.74);
+   if(mem){dx=-.42+.88*a;dy*=Math.abs(a-.5)>.21?.68:.15;dz*=.69}
+   const fx=ax+scale*(s*dx-h*dy),fy=ay+scale*(h*dx+s*dy);
+   const w=cyto?detached:Math.max(detached,ease(t,8,11)*ease(q,0,.65));
+   const color=i>=n-5&&!cyto&&t<8.1?0xe12c76:cargo;
+   dots.put(color,mix(preX-(cyto?0:.38*progress*(1-ease(t,8,9))*ease(i,1,8)),fx,w),mix(preY,fy,w),mix(.09+.07*cos(i),dz,w),.083*scale)
+  }
+  dots.commit();
+  let tx=mix(x+.72,ax,detached),ty=mix(y,ay,detached);
+  const far=cyto?0:ease(t,11.8,16.7);
+  if(o.follow)api.fit(tx,ty,0,6.1,4.84);else api.fit(mix(-4.55,-.08,far),0,0,mix(6.62,15.34,far),mix(5.48,6.98,far));
+  if(t<14||cyto){
+   label('mRNA',mRNA.position.x,mRNA.position.y-1.48,'b15',mint);
+   label('大サブユニット',large.position.x,large.position.y,'t49',violet);
+   label('小サブユニット',small.position.x,small.position.y,'t15',violet);
+   label(cyto?'小胞体':'粗面小胞体',ex,-1.34,'b84',blue);
+   if(srp.visible)label('シグナル配列',srp.position.x,y,'t84','#a71754');
+   else label(cyto?(t<13?'合成中の鎖':'酵素'):(t<12.4?'合成中の鎖':'タンパク質'),tx,ty,'b49',orange)
+  }else{
+   label(mem?'膜タンパク質':enzyme?'分解酵素':'分泌タンパク質',ax,ay,'b51',orange);
+   label('粗面小胞体',ex,-1.61,'b17',blue);label('ゴルジ体',.9,1.86,'t56',mint);
+   label(enzyme?(t<27?'エンドソーム':'リソソーム'):'細胞膜',enzyme?4.73:5.33,1.23,'t86',blue);
+   if(carrier.visible&&size>.25)label('輸送小胞',vi,vj+size,first?'t29':'b77',mint)
+  }
+  if(t<2.1)api.status('翻訳の始まり','細胞質でリボソームがmRNAを読み、アミノ酸をつないでいきます。行き先を切り替えて比べてみましょう。');
+  else if(cyto){
+   if(t<12.8)api.status('細胞質基質で翻訳を続ける','この酵素には小胞体へ向かうシグナル配列がありません。リボソームは小胞体に結合せず、合成を続けます。');
+   else api.status('細胞質基質で働く酵素','できた酵素は細胞質基質に残ります。翻訳を終えたリボソームは大小に分かれ、再び翻訳に使われます。')
+  }else if(t<4.4)api.status('目印になるアミノ酸配列','合成中の鎖に小胞体へ向かう目印が現れました。このシグナル配列を認識する粒子が結合します。');
+  else if(t<8.2)api.status('粗面小胞体へ移動','リボソームごと小胞体の膜に導かれます。遊離リボソームと膜結合リボソームは同じ種類です。');
+  else if(t<13)api.status('小胞体の膜上で翻訳を続ける',mem?'鎖の一部が小胞体の膜に埋め込まれ、膜を貫くタンパク質ができます。':'新しくつくられる鎖が小胞体の膜にある通路を通って、内側に入ります。');
+  else if(t<18)api.status('小胞で運ばれる',mem?'膜に埋め込まれたまま輸送小胞の膜へ移ります。小胞体の内側を向いた部分は小胞の内側を向きます。':'小胞体の内側に入ったタンパク質は、輸送小胞に包まれてゴルジ体へ向かいます。');
+  else if(t<23)api.status('ゴルジ体で加工・仕分け',enzyme?'分解酵素に付けられた目印により、エンドソームに向かう小胞に仕分けられます。':'タンパク質を運ぶ槽が成熟し、働く酵素が変わります。加工されたタンパク質は細胞膜に向かう小胞に仕分けられます。');
+  else if(enzyme)api.status('リソソームで働く分解酵素','酵素はエンドソームに届きます。成熟やリソソームとの融合を経て、酸性の環境で物質の分解に働きます。');
+  else if(mem)api.status('細胞膜に組み込まれる','小胞の膜が細胞膜と融合し、膜タンパク質が細胞膜の一部になります。小胞の内側を向いた部分は細胞外を向きます。');
+  else api.status('細胞外への分泌','小胞の膜が細胞膜と融合すると、小胞の内側は細胞外とつながり、タンパク質が放出されます。')
+ };
+};
+const common=['6742ad 大サブユニット','ae88df 小サブユニット','008c80 mRNA','fc7913 タンパク質'];
+const destinations=[...common,'e12c76 シグナル配列と認識粒子','549ddd 粗面小胞体','3eb5a6 ゴルジ体'];
+window.organelleLessons=window.organelleLessons||{};
+Object.assign(window.organelleLessons,{
+ nucleus:{factory:window.makeNucleus,modes:[
+  ['核膜と小胞体','内腔の目印を追う','','細胞質の側から核膜の外膜をたどると、どの膜に続いているだろう。',['977ace 核膜の内膜','549ddd 外膜・粗面小胞体の膜','b0eaff 膜の間と小胞体の内腔','fc7913 空間をたどる目印','6742ad リボソーム','c05794 核小体']],
+  ['転写と核外輸送','RNAを追う','核外への輸送を止める','DNAとmRNAのうち、核膜孔を通って細胞質に出るのはどちらだろう。',['326bb0 DNA','f29c2b RNAポリメラーゼ','53ce9f RNA','085f70 核膜孔','549ddd 粗面小胞体']],
+  ['核小体とリボソーム','部品を追う','核外への輸送を止める','リボソームの大小の部品がつくられる場所はどこだろう。どのような状態で核を出るだろう。',['c05794 核小体','53ce9f rRNA','6742ad 大サブユニット','ae88df 小サブユニット','085f70 核膜孔','008c80 mRNA']]
+ ]},
+ ribosome:{factory:window.makeRibosome,modes:[
+  ['細胞質基質','タンパク質を追う','','小胞体に結合しないリボソームで合成されたこの酵素は、どこに残るだろう。',common],
+  ['分泌','タンパク質を追う','','翻訳を始めたリボソームが、どんな目印によって小胞体に導かれるか見てみよう。',destinations],
+  ['細胞膜','膜タンパク質を追う','','分泌タンパク質と比べて、小胞で運ばれているときの位置にどんな違いがあるだろう。',destinations],
+  ['リソソーム','分解酵素を追う','','細胞の中で働く分解酵素と分泌タンパク質は、どこまで同じ経路を通るだろう。',[...destinations,'cb70ab リソソーム']]
+ ]}
+});
+})();
