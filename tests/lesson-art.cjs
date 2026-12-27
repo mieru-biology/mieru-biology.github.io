@@ -24,7 +24,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.locator('#cards .art img').first().waitFor()
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
-  assert.deepEqual(images,['17-home',cards[0],'organelles','motor-proteins','autophagy',...cards.slice(1,4),'virus-disinfection','metabolism','enzyme-substrate',cards[4],'blood-coagulation','succession','disturbance','biomagnification',...cards.slice(5,7),'selective-permeability','osmosis','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
+  assert.deepEqual(images,['17-home',cards[0],'organelles','motor-proteins','autophagy',...cards.slice(1,4),'virus-disinfection','metabolism','enzyme-substrate',cards[4],'blood-coagulation','succession','disturbance','biomagnification',...cards.slice(5,7),'selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
   assert.equal(await page.locator('#teaching-practice .art img').evaluate(e=>e.src),icon('12-leaf-print'))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
@@ -40,7 +40,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['organelles','motor-proteins','autophagy','virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','cell-scale','atp-synthesis','chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+   ['organelles','motor-proteins','autophagy','virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis','chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
   await page.fill('#search','誘導適合')
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(imgs=>imgs.map(img=>img.src)),[icon('enzyme-substrate')])
   assert.deepEqual(await page.locator('#cards .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
@@ -80,6 +80,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'31 illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+'32 illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }
