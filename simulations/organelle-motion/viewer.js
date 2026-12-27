@@ -10,6 +10,8 @@ const catalog={
  secretion:{factory:window.makeSecret,modes:[
  ['分泌の経路','タンパク質を追う','','「分泌」で一時停止してみよう。小胞の内側は膜の融合でどことつながる？　小胞の膜はどこに残る？',
  ['f48213 追うタンパク質','e63976 糖鎖の糖（丸）','315ad2 新たに付く糖（四角）','5c46a7 リボソーム','4896d7 粗面小胞体','2db5ad ゴルジ体']],
+ ['構造と槽の成熟','追っている部分を拡大','','オレンジ色のタンパク質を包む槽を追おう。槽が成熟する向きと、酵素を運ぶ小胞が戻る向きはどう違う？',
+ ['ff8010 分泌タンパク質','a06316 追っている槽の縁','5c46a7 リボソーム','55a8dd 粗面小胞体','197256 前半に働く酵素','6852ba 後半に働く酵素']],
  ['翻訳を拡大','鎖の先端を追う','','リボソームがmRNAを読み進めると、合成中の鎖は膜のどちら側に伸びていくだろう。',
  ['6656b7 リボソーム','225e73 mRNA','45c29e tRNA','f48b1c アミノ酸・鎖','4896d7 小胞体膜']]]},
  cytoskeleton:{factory:window.makeCyto,modes:[
@@ -32,7 +34,14 @@ function start(){
  let W,H,dpr,zoom=1,panX=0,panY=0,quality=1;
  const projected=new T.Vector3(),focus=new T.Vector3(),labels=[];
  let followZoom=1,fit=0,duration=30,chapter=-1;
- const stops=Array.from($('chapters').children);
+ const chapters=$('chapters');
+ const routeStops=Array.from(chapters.children);
+ const modelStops=['粗面小胞体','シス槽','中間槽','トランス槽'].map((title,i)=>{
+  const b=document.createElement('button');b.textContent=title;b.dataset.at=i*6;return b;
+ });
+ let stops=routeStops;
+ const isModel=()=>current==='secretion'&&mode===1;
+ const staged=()=>isRoute()||isModel();
  const isRoute=()=>current==='secretion'&&mode===0;
  const api={
   focus(x,y,z,k){focus.set(x,y,z);followZoom=k},
@@ -49,9 +58,46 @@ function start(){
   renderer.setSize(W,H,false);dirty=true;
  }
  // Project the anchors separately from the text, keeping labels upright as the model rotates.
+ // Project the reverse trip on the same plane as the cut. Leave a gap
+ // around the actual vesicle so the arrow cannot obscure its enzyme.
+ let trace;
+ api.trace=(path,tint,p)=>{trace={path,tint,p}};
+ function drawFlow(){
+  if(!trace)return;
+  const {path,tint,p}=trace;
+  const [xx,yy,zz]=p;
+  projected.set(xx,yy,zz).applyMatrix4(group.matrixWorld).project(camera);
+  const cx=(projected.x+1)*W/2,cy=(1-projected.y)*H/2,rr=.26*W/(camera.right-camera.left);
+  const xy=path.map(([x,y,z])=>{
+   projected.set(x,y,z).applyMatrix4(group.matrixWorld).project(camera);
+   return [(projected.x+1)*W/2,(1-projected.y)*H/2];
+  });
+  const [ex,ey]=xy[xy.length-1],[ax,ay]=xy[xy.length-4];
+  const angle=Math.atan2(ey-ay,ex-ax);
+  const length=Math.hypot(ex-xy[0][0],ey-xy[0][1]);
+  if(length<20)return;
+  ctx.save();ctx.strokeStyle=tint;ctx.fillStyle=tint;
+  ctx.globalAlpha=.84;
+  ctx.lineWidth=W<500?1.5:2;
+  ctx.setLineDash([4,3]);
+  ctx.beginPath();let connected=false;
+  for(const [x,y] of xy){
+   if(Math.hypot(x-cx,y-cy)<rr){connected=false;continue}
+   if(connected)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+   connected=true;
+  }
+  ctx.stroke();
+  if(Math.hypot(ex-cx,ey-cy)>rr){
+    ctx.translate(ex,ey);ctx.rotate(angle);ctx.beginPath();
+    ctx.moveTo(1,0);ctx.lineTo(-7,4.3);ctx.lineTo(-7,-4.3);
+    ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+ }
  function annotate(){
   ctx.clearRect(0,0,W,H);
   if(!labels.length)return;
+  if(trace)drawFlow();
   const font=W<510?11:W<760?12:14,high=font+12;
   ctx.font='600 '+font+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const placed=[],points=[];
@@ -65,7 +111,7 @@ function start(){
   const bound=(n,min,max)=>Math.max(min,Math.min(max,n));
   // Use stable positions throughout each tracking shot. Short leaders leave
   // the molecule unobstructed, even when it occupies only a few pixels.
-  if(isRoute()){
+  if(staged()){
    const gap=W<490?7:16;
    for(const p of points){
     const {slot,w,u,v,tint}=p, top=slot[0]==='t';
@@ -129,9 +175,9 @@ function start(){
   }
  }
  function draw(){
-  labels.length=0;focus.set(0,0,0);followZoom=1;fit=0;
+  trace=null;labels.length=0;focus.set(0,0,0);followZoom=1;fit=0;
   const o={mode,cut:$('cut').checked,transparent:$('transparent').checked,follow:$('follow').checked,blocked:$('blocked').checked};
-  if(isRoute()){
+  if(staged()){
    const next=stops.reduce((n,b,i)=>t>=+b.dataset.at?i:n,0);
    if(next!==chapter){
     chapter=next;
@@ -164,9 +210,15 @@ function start(){
  function setMode(i){
   mode=i;chapter=-1;
   const route=isRoute();
-  $('studio').classList.toggle('pathway',route);
-  $('routeView').hidden=$('chapters').hidden=!route;
-  duration=route?40:30;
+  $('studio').classList.toggle('pathway',staged());
+  $('studio').classList.toggle('maturation',isModel());
+  $('studio').classList.toggle('secretion',current==='secretion');
+  $('routeView').hidden=!route;
+  chapters.hidden=!staged();
+  stops=isModel()?modelStops:routeStops;
+  chapters.replaceChildren(...stops);
+  chapters.setAttribute('aria-label',isModel()?'粗面小胞体の構造と槽の成熟を場面から見る':'分泌の経路を場面から見る');
+  duration=isModel()?24:route?40:30;
   $('time').max=duration;$('duration').textContent=duration;
   const [name,track,condition,question,legend]=active.modes[i];
   Array.from($('modes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -180,8 +232,12 @@ function start(){
  }
  function choose(){
   const key=location.hash.slice(1);
-  const next=Object.hasOwn(catalog,key)?key:'mitochondria';
-  if(current===next)return;
+  const model=key==='secretion-structure';
+  const next=model?'secretion':Object.hasOwn(catalog,key)?key:'mitochondria';
+  if(current===next){
+   if(current==='secretion'&&model!==isModel())setMode(model?1:0);
+   return;
+  }
   if(frame){
    const items=new Set();
    group.traverse(obj=>{if(obj.geometry)items.add(obj.geometry);if(obj.material)[].concat(obj.material).forEach(m=>items.add(m));if(obj.isInstancedMesh)items.add(obj)});
@@ -189,13 +245,16 @@ function start(){
   }
   current=next;active=catalog[current];frame=active.factory(group,api);
   document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===current));
-  $('modes').replaceChildren(...active.modes.map(([name],i)=>{const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>setMode(i);return btn}));
-  setMode(0);
+  $('modes').replaceChildren(...active.modes.map(([name],i)=>{const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{
+   if(current==='secretion')history.replaceState(null,'',i===1?'#secretion-structure':'#secretion');
+   setMode(i);
+  };return btn}));
+  setMode(model?1:0);
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
  $('routeView').onclick=()=>{$('follow').checked=!$('follow').checked;center()};
- stops.forEach(b=>b.onclick=()=>{t=+b.dataset.at;center()});
+ [...routeStops,...modelStops].forEach(b=>b.onclick=()=>{t=+b.dataset.at;center()});
  $('play').onclick=()=>play(!playing);
  $('reset').onclick=()=>{t=0;center();play(true)};
  $('center').onclick=()=>{$('follow').checked=false;center()};

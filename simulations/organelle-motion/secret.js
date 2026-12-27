@@ -13,9 +13,13 @@ window.makeSecret=function(root,api){
   function ell(p,m,x,y,z,a,b=a,c=a){const q=mesh(p,ball,m,x,y,z);q.scale.set(a,b,c);return q}
   function tube(p,m,r,pts){return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>v(...a))),Math.max(10,pts.length*4),r,8,false),m)}
   // A shared, instanced particle pool keeps the ER polysomes and membrane light.
-  function pool(p,max){
+  function pool(p,max,bounds){
     const q=new T.InstancedMesh(bead,mat(0xffffff),max), dummy=new T.Object3D(), col=new T.Color();
-    p.add(q);q.frustumCulled=false;q.count=0;q.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    p.add(q);q.frustumCulled=false;q.count=0;
+    if(bounds){
+      q.boundingSphere=bounds;q.frustumCulled=true;
+    }
+    q.instanceMatrix.setUsage(T.DynamicDrawUsage);
     return {start(){q.count=0},add(c,x,y,z,r,sy=r,sz=r,ang=0){dummy.position.set(x,y,z);dummy.scale.set(r,sy,sz);dummy.rotation.z=ang;dummy.updateMatrix();q.setMatrixAt(q.count,dummy.matrix);q.setColorAt(q.count++,col.set(c))},finish(){q.instanceMatrix.needsUpdate=true;if(q.instanceColor)q.instanceColor.needsUpdate=true}}
   }
   const dots=pool(main,1800), particles=pool(detail,900);
@@ -34,15 +38,48 @@ window.makeSecret=function(root,api){
   const cargoColor=mat(amino),glycoColor=mat(sugar);
   cargoColor.emissive.set(0x602000);glycoColor.emissive.set(0x35000d);
   function shells(mats,alpha){for(const m of mats){m.opacity=alpha;m.transparent=alpha<1;m.depthWrite=alpha>=1}}
-  // Double nuclear envelope and pores on the visible face of the nucleus.
-  const nucleus=group(main,-7.78,.02,-.67);
-  const nucMat=mat(0x8a8fc8), nucOut=mat(0x8cbded,.48);
-  ell(nucleus,nucMat,0,0,0,1.6,2.83,1.68);ell(nucleus,nucOut,0,0,0,1.73,2.94,1.79);
-  const poreGeo=new T.TorusGeometry(.13,.045,8,16), poreMat=mat(0x4b649e);
-  for(let i=0;i<8;i++){
-    let a=.23+.63*(i%2),b=(i-3.5)*.28;
-    const q=mesh(nucleus,poreGeo,poreMat,1.73*sin(a)*cos(b),2.94*sin(b),1.79*cos(a)*cos(b));
-    q.rotation.set(-b*.62,a,0);
+  // Five broad cisternae share the outer nuclear membrane in this section.
+  // At each mouth the outer contour stops; the inner membrane stays intact.
+  const levels=[-2,-1,0,1,2],nx=-10.03,rx=2.31,ry=3.54;
+  const gap=.169, spacing=1.17;
+  const outerX=y=>nx+rx*sqrt(Math.max(0,1-(y/ry)**2));
+  const nuclear=group(main,nx);
+  const nucMat=mat(0x9299cd), nucOut=mat(0x9cd4f5,.41);
+  const nEdge=mat(0x526694),outerEdge=mat(0x2870aa);
+  const core=[],outer=[];
+  for(let face=0;face<2;face++){
+    const surface=(m,a,b,c)=>{
+      const q=mesh(nuclear,new T.SphereGeometry(1,60,40,face?0:PI,PI),m);
+      q.scale.set(a,b,c);return q;
+    };
+    core.push(surface(nucMat,rx-.26,ry-.24,rx-.26));
+    outer.push(surface(nucOut,rx,ry,rx));
+  }
+  const rings=group(nuclear),pores=group(nuclear);
+  function arc(a,b,w,h,r,m){
+    const pts=Array.from({length:Math.ceil((b-a)*32)+2},(_,i)=>i);
+    tube(rings,m,r,pts.map(i=>{
+      const d=lerp(a,b,i/(pts.length-1));
+      return [w*cos(d),h*sin(d),0];
+    }));
+  }
+  arc(-PI,PI,rx-.26,ry-.24,.037,nEdge);
+  let prev=-PI;
+  for(const k of levels){
+    arc(prev,Math.asin((k*spacing-gap)/ry),rx,ry,.032,outerEdge);
+    prev=Math.asin((k*spacing+gap)/ry);
+  }
+  arc(prev,PI,rx,ry,.032,outerEdge);
+  const poreGeo=new T.TorusGeometry(.132,.047,9,18);
+  for(let j=-3;j<=3;j++)for(let i=0;i<5;i++){
+    const a=.55+i*1.24+j*.45,b=.33*j;
+    const q=mesh(pores,poreGeo,nEdge,rx*cos(a)*cos(b),ry*sin(b),rx*sin(a)*cos(b));
+    q.quaternion.setFromUnitVectors(v(0,0,1),v(cos(a)*cos(b),rx*sin(b)/ry,sin(a)*cos(b)).normalize());
+  }
+  function envelope(o){
+    core[1].visible=outer[1].visible=pores.visible=!o.cut;
+    rings.visible=o.cut;
+    shells([nucMat],o.transparent?.36:1);
   }
   // A membrane is built from rings (x, half-height, half-depth, centre y).
   // The same meridian supplies the cut rim, bud, lumen and membrane lipids.
@@ -51,7 +88,7 @@ window.makeSecret=function(root,api){
   const join=(...pieces)=>pieces.flatMap((a,i)=>i?a.slice(1):a);
   const ring=(x,r,z=r,y=0)=>[x,r,z,y];
   const sphere=x=>sample(36,u=>ring(x+R*cos(PI*u),R*sin(PI*u)));
-  function membrane(n,base,outline,pm=false,stacked=false){
+  function membrane(n,base,outline,pm=false,stacked=false,layer=null){
     const parent=group(main), coat=mat(base), edge=mat(outline);
     const sheet=grid(parent,coat,n,28), border=grid(parent,edge,n,15);
     const [surface,rim]=parent.children;
@@ -71,20 +108,23 @@ window.makeSecret=function(root,api){
         }
         colors.needsUpdate=true;lastCut=o.cut;
       }
-      const alpha=o.transparent?.24:o.cut?1:.73;
+      const marked=stacked&&glow>0;
+      const alpha=o.transparent?.24:o.cut?1:marked?.35:.73;
       shells([coat],pm?.48*alpha:alpha);
-      shells([edge],o.transparent?.55:1);
+      shells([edge],o.transparent?.55:marked&&!o.cut?.97:1);
+      rim.renderOrder=marked&&!o.cut?2:0;
       coat.emissive.copy(coat.color).multiplyScalar(.12+glow);
       if(!update)return;
       sheet((u,w)=>{
         const [x,r,d,y]=path[Math.round(u*n)],a=w*(o.cut?PI:tau);
         // The curvature of the stack follows its height. Recess the
         // rear wall so it cannot obscure the neighbouring cisterna.
+        if(layer!==null)return erSurface(layer,Math.round(u*n),x,y+cos(a)*r,-sin(a)*d);
         return [stacked?x-.49*(r/2.42)**2*sin(a)**2:x,y+cos(a)*r,-sin(a)*d];
       });
       // Top and bottom cut edges have rounded faces, including at a fusion pore.
-      rim.visible=o.cut;
-      if(o.cut){
+      rim.visible=o.cut||marked;
+      if(rim.visible){
         const radius=(pm?.046:.032)*scale;
         const normals=path.map(([x,r],i)=>{
           let j=i,k=i;
@@ -97,7 +137,8 @@ window.makeSecret=function(root,api){
           const i=Math.round(u*n),[x,r,,y]=path[i],j=Math.round(w*15);
           const s=j<8?1:-1,a=PI*(j%8)/7,b=normals[i];
           const dz=radius*sin(a),side=radius*cos(a)*(j<8?1:-1);
-          return [x-side*sin(b),y+s*(r+side*cos(b)),dz];
+          const pt=[x-side*sin(b),y+s*(r+side*cos(b)),dz];
+          return layer===null?pt:erSurface(layer,i,...pt);
         });
       }
     }
@@ -119,51 +160,95 @@ window.makeSecret=function(root,api){
     return join(cap,throat);
   }
   const flatER=r=>erTip-.19*(r/R)**3;
-  const erEnd=()=>sample(46,u=>ring(flatER(R*u),R*u));
-  const erY=(x,k)=>.071*sin(3*(x-channelX)+k*.48)+.025*sin(5*(x-channelX));
-  function erPath(k,p){
-    const active=k===0;
-    const face=p?port(flatER,1,p):erEnd();
-    const body=sample(44,u=>{
-      const x=lerp(flatER(R),-6.92,u);
-      const r=.5+.11*ease(u,0,.16)+.026*sin(11*u);
-      const q=ease(u,0,.19);
-      return ring(x,r,r+q*.89,erY(x,k)*q);
-    });
-    const end=sample(12,u=>{
-      const [x,r,z,y]=body[44];
-      return ring(x-.39*sin(u*PI/2),r*cos(u*PI/2),z*cos(u*PI/2),y);
-    });
-    return join(face,body,end).map(([x,r,z,y])=>{
-      const s=active?1:.72, offset=active?0:.26*k;
-      return ring(x+offset,r*s,z,1.92*k+(y+.12*k*ease(x,-5.7,-4.1)));
-    });
+  // Broad, nearly parallel surfaces with a rounded rim. The selected lumen
+  // widens locally to keep the translocating chain and its glycan visible.
+  const lengths=[.09,-.36,-.19,.23,-.18];
+  const distal=k=>erTip+lengths[k+2];
+  function section(k,x){
+    const u=clamp((x-outerX(k*spacing))/(distal(k)-outerX(k*spacing)));
+    const settle=ease(u,0,.26),end=ease(u,.74,1),a=Math.abs(k);
+    const sway=(.059*sin(2.45*(x-channelX)+k*.35)+.031*sin(4.1*(x-channelX)+k*.3))*settle;
+    const y=k*spacing+(k?Math.sign(k)*(a===1?.367:.335)*ease(x,-6.57,-5.04):0)
+      +(k?sway+.045*k*end:sway*(1-end));
+    const r0=(k?.182+.025*sin(3*x+k):.187+.412*ease(x,-6.66,-5.34));
+    const r=lerp(lerp(gap,r0,settle),k?.205:R,end);
+    const d=lerp(1.08,1.92+.09*cos(4*x+k),settle);
+    return ring(x,r,lerp(d,k?.83:R,end),y);
   }
-  const restER=[-1,0,1].map(k=>erPath(k,0));
-  const rough=[-1,0,1].map(k=>membrane(102,k?0x70b4dc:0x84caff,0x327fbe));
-  const protColor=0x5b489e;
-  function roughER(t,o){
-    const p=t<9?ease(t,6.2,9):0;
-    rough.forEach(({draw},j)=>{
-      const k=j-1;
-      draw(!k&&p?erPath(0,p):restER[j],o);
-      // The exit site at the right end is free of ribosomes.
-      for(const side of [-1,1])for(let row=-2;row<=(o.cut?0:2);row++){
-        for(let i=0;i<9;i++){
-          const x=-6.56+.244*i+.026*sin(i*16+row*8)+k*.26;
-          const z=.49*row-.04;
-          if(!k&&side>0&&Math.abs(x-channelX)<.56&&Math.abs(z)<.63)continue;
-          const u=(flatER(R)-x+k*.26)/2.73;
-          const r=(.5+.11*ease(u,0,.16)+.026*sin(11*u))*(k?.72:1);
-          const dz=r+.89*ease(u,0,.19);
-          if(Math.abs(z)>dz*.8)continue;
-          const y=1.92*k+erY(x-k*.26,k)*ease(u,0,.19)+.12*k*ease(x-k*.26,-5.7,-4.1)+side*r*sqrt(1-(z/dz)**2);
-          const s=.077+.008*sin(i*6.7+j*9+row);
-          dots.add(protColor,x,y+side*.082,z,s*1.25,s*.98,s);
-          dots.add(lilac,x+.014,y+side*.178,z,s,s*.66,s*.9);
+  function erPath(k,p){
+    const tip=distal(k);
+    const face=k?sample(46,u=>{
+      const [x,r,d,y]=section(k,tip),angle=u*PI/2;
+      return ring(x+.24*cos(angle),r*sin(angle),d*sin(angle),y);
+    }):p?port(flatER,1,p):sample(46,u=>ring(flatER(R*u),R*u));
+    const root=outerX(k*spacing);
+    return join(face,sample(56,u=>section(k,lerp(tip,root,u))));
+  }
+  // At the cut, the mouth of each sheet meets the curved outer envelope.
+  function erSurface(k,i,x,y,z){
+    if(i<=46)return [x,y,z];
+    const u=(i-46)/56;
+    const shoulder=ease(u,.79,1);
+    const bend=shoulder*(outerX(y)-outerX(k*spacing)-.25*z*z);
+    const lift=.052*z*sin(2*x+k*.71)*ease(u,0,.17)*(1-shoulder);
+    return [x+bend,y+lift,z];
+  }
+  const rough=levels.map(k=>membrane(102,k?0x68ace0:0x87ccf5,0x256894,false,false,k));
+  const restER=levels.map(k=>erPath(k,0));
+  const ribo=pool(main,1900,new T.Sphere(v(-6,0,0),4.41)),protColor=0x5b489e;
+  // Sloping, twisted connections on the far side of the section. A small
+  // part of the sheet network is shown; the full ER extends beyond the frame.
+  const bridges=group(main),links=[];
+  for(const [k,cx,z] of [[-2,-6.51,-.41],[-1,-5.33,-1.01],[0,-6.33,-.47],[1,-5.14,-.41]]){
+
+    const path=(u,w)=>{
+      const turn=(.04+u*.70)*PI,phi=w*tau;
+      const a=(.32+.09*cos(u*tau))*cos(phi),b=.115*sin(phi);
+      const x=cx+.27*(2*ease(u,0,1)-1)+a*cos(turn)-b*sin(turn);
+      const az=z+a*sin(turn)+b*cos(turn);
+      const edge=(level,side)=>{
+        const [,r,d,y]=section(level,Math.min(x,distal(level)));
+        const idx=46+56*(distal(level)-x)/(distal(level)-outerX(level*spacing));
+        return erSurface(level,idx,x,y+side*(r*sqrt(Math.max(0,1-(az/d)**2))+.014),az)[1];
+      };
+      return [x,lerp(edge(k,1),edge(k+1,-1),u),az];
+    };
+    grid(bridges,ER,24,24)(path);
+    links.push(path(.52,.96));
+  }
+  let riboCut;
+  function ribosomes(o){
+    if(o.cut===riboCut)return;
+    riboCut=o.cut;ribo.start();
+    for(const k of levels){
+      const near=outerX(k*spacing)+.28;
+      for(const side of [-1,1])for(let row=-3;row<=(o.cut?0:3);row++){
+        for(let i=0;i<14;i++){
+          const n=i*13+k*53+row*39+side*7;
+          const x=near+.259*i+.036*sin(n*.75)+.037*row;
+          if(x>distal(k)-(k?.08:.28))continue;
+          const z=.435*row-.038+.039*sin(n*3.51);
+          if(!k&&side>0&&Math.abs(x-channelX)<.63&&Math.abs(z)<.65)continue;
+          if(links.some(([a,b,c])=>Math.abs(x-a)<.35&&Math.abs(z-c)<.36&&Math.abs(b-k*spacing)<1))continue;
+          const [,r,d,y]=section(k,x);
+          if(Math.abs(z/d)>.87)continue;
+          const py=y+side*r*sqrt(1-(z/d)**2);
+          const idx=46+56*(distal(k)-x)/(distal(k)-outerX(k*spacing));
+          const [px,sy]=erSurface(k,idx,x,py,z);
+          const s=.068+.011*cos(n*4.83),h=(row?1.35:1.08)*s;
+          ribo.add(protColor,px,sy+side*h,z,s*1.25,s,s*.97);
+          ribo.add(lilac,px+.014,sy+side*(h+1.18*s),z+.009,s*.99,s*.65,s*.8);
         }
       }
-    });
+    }
+    ribo.finish();
+  }
+  function roughER(t,o){
+    envelope(o);
+    shells([ER],o.transparent?.24:1);
+    const p=t<9?ease(t,6.2,9):0;
+    rough.forEach(({draw},j)=>draw(j===2&&p?erPath(0,p):restER[j],o));
+    ribosomes(o);
   }
   // The ribosome's large subunit faces the membrane. The strand of mRNA
   // advances between the subunits, on the cytosolic side only.
@@ -193,19 +278,42 @@ window.makeSecret=function(root,api){
   // One identifiable cisterna matures from cis to trans. Neighbours are
   // formed on the left and disperse on the right, never traversing cargo.
   const stack=Array.from({length:9},(_,i)=>membrane(i===4?148:56,0x57cbbf,0x158477,false,true));
-  const cisColor=new T.Color(0x6ed6bc),transColor=new T.Color(0x27a3ae);
+  const cisColor=new T.Color(0x90e3bf),middleColor=new T.Color(0x3ab5af),transColor=new T.Color(0x9084cf);
+  const maturitySize=t=>(.49+.51*ease(t,8.9,12))*(1-ease(t,28,31));
   const pale=new T.Color(0xcaf9e7);
   function golgi(t,o,f){
     for(let i=-4;i<=4;i++){
       const g=stack[i+4],q=f+i*.25,active=i===0;
       const size=ease(q,-.22,.015)*(1-ease(q,.985,1.22));
       if(!active&&size<.008){g.draw(null,o);continue}
-      const s=active?1:size, x=lerp(cis,trans,q);
+      const s=active?maturitySize(t):size, x=lerp(cis,trans,q);
+      if(s<.008){g.draw(null,o);continue}
       const h=(2.34+.18*sin(q*PI)+.1*sin(10*q+.3))*s;
       const width=active?half:.229;
       const portActive=active&&((t>=12&&t<13.75)||(t>25&&t<28));
-      if(!portActive&&g.lastF===f&&g.cached){
-        g.draw(g.cached,o,s,active?.19:0);continue;
+      // A membrane bound enzyme is drawn with its active end facing in.
+      // Earlier residents are replaced gradually rather than all at once.
+      if(s>.51){
+        for(let j=0;j<(active?4:2);j++){
+          const y=(j%2?-1:1)*(j<2?.42:.704)*h;
+          const side=(j===1||j===2)?1:-1;
+          const edge=x+s*(.49*(y/h)**2+.029*sin(Math.abs(y)*3+q*2));
+          const sign=j%2?-1:1,xx=edge+side*width*s*(active?.61:.41);
+          const change=ease(q,.24+.05*j,.48+.064*j);
+          for(const purple of [false,true]){
+            const k=(purple?change:1-change)*(active?1:.68)*s;
+            if(k<.03)continue;
+            const yy=y+(purple?.105:-.105)*sign;
+            dots.add(purple?late:early,xx,yy,.009,.097*k,.034*k,.034*k);
+            const xx1=xx-side*.094*k;
+            if(purple){
+              for(const d of [-1,1])dots.add(late,xx1,yy+.052*k*d,.027,.088*k,.067*k,.062*k,-d*side*.46);
+            }else dots.add(early,xx1,yy,.027,.105*k,.106*k,.096*k);
+          }
+        }
+      }
+      if(!portActive&&g.lastF===f&&g.lastS===s&&g.cached){
+        g.draw(g.cached,o,active?s*1.38:s,active?.19:0);continue;
       }
       const warp=r=>s*(.49*(r/h)**2+.029*sin(r*3+q*2)*ease(r,.45,1.55));
       const shell=(r,side)=>{
@@ -215,27 +323,100 @@ window.makeSecret=function(root,api){
       };
       function face(side){
         const wall=r=>shell(r,side),p=side<0?(t>=12?1-ease(t,12,13.75):0):(t<28?ease(t,25,28):0);
-        const cap=active?(p?port(wall,side,p):sample(46,u=>ring(wall(R*u),R*u))):[];
+        // Retain the same vertex indices as a cisterna grows or disperses.
+        const end=active?Math.min(R,h*.32):0;
+        const cap=active?(p?port(wall,side,p):sample(46,u=>ring(wall(end*u),end*u))):[];
         const outer=sample(28,u=>{
-          const r=lerp(active?R:0,h,sin(PI*u/2)),b=r/h;
+          const r=lerp(end,h,sin(PI*u/2)),b=r/h;
           const xx=lerp(wall(r),x+warp(r),1-sqrt(1-clamp((b-.868)/.132)**2));
           return ring(xx,r,r*(1-.34*ease(r,.5,1.5)));
         });
         return cap.length?join(cap,outer):outer;
       }
-      g.coat.color.copy(cisColor).lerp(transColor,clamp(q));
+      g.coat.color.copy(cisColor).lerp(middleColor,ease(q,0,.5)).lerp(transColor,ease(q,.5,1));
       if(active)g.coat.color.lerp(pale,.44);
-      g.edge.color.copy(g.coat.color).multiplyScalar(active?.33:.48);
+      if(active)g.edge.color.set(0x9b510f);
+      else g.edge.color.copy(g.coat.color).multiplyScalar(.41);
       const path=join(face(-1),face(1).reverse());
-      if(!portActive){g.lastF=f;g.cached=path}
-      g.draw(path,o,s,active?.19:0);
+      if(!portActive){g.lastF=f;g.lastS=s;g.cached=path}
+      g.draw(path,o,active?s*1.38:s,active?.19:0);
     }
-    // Small peripheral carriers move back towards earlier cisternae.
-    for(let i=0;i<12;i++){
-      const u=(i*.37+t*.09)%1,s=sin(PI*u),r=(.067+.032*(i%3))*s;
-      const x=lerp(2.96,-1.31,u),y=(i%2?1:-1)*(2.19+.68*s+.16*sin(7*i+u*4));
-      dots.add(0x389e9c,x,y,-.19,r);
-      dots.add(0x8be6ce,x,y,-.19+.63*r,r*.72);
+    // Carriers contribute membrane at the cis face. As the late cisterna
+    // disperses, membrane leaves in smaller carriers at the opposite face.
+    const build=t<12,disperse=t>=28;
+    if(build||disperse)for(let i=0;i<6;i++){
+      const u=build?clamp((t-7.8-.39*i)/2.13):clamp((t-28-.34*i)/2.4);
+      if(u<=0||u>=1)continue;
+      const mix=build?1-u:u,sign=i%2?1:-1;
+      const r=.132*ease(mix,0,.15)*(1-ease(mix,.7,1));
+      const x=(build?cis:trans)+(build?-1:1)*(.08+mix*(1.24+.15*(i%3)));
+      const y=sign*((.54+.49*(i%3))*(build?maturitySize(t):.75)+.43*sin(PI*u));
+      dots.add(build?0x268c9a:0x5467a9,x,y,-.12,r);
+      dots.add(build?0x9de4df:0xbccef1,x,y,-.12+.47*r,r*.77);
+    }
+    returnFlow(t,o,f);
+  }
+  // The enzyme stays anchored to the carrier membrane, with its catalytic
+  // end facing the lumen. The orange cargo never enters these carriers.
+  const emptyPath=sphere(0);
+  const retro=membrane(36,0xc2f4ec,0x257b77);
+  const returnEvents=[
+    [15.7,18.4,2,0,-1,true],
+    [18.4,21.1,0,-2,1,false],
+    [24.23,26.68,0,-2,1,true]
+  ];
+  const early=0x0d765b,late=0x6a49bc;
+  let returning;
+  function enzymeIcon(x,y,z,sign,isLate,s){
+    const shade=isLate?late:early;
+    dots.add(shade,x,y,z,.032*s,.089*s,.033*s);
+    const y1=y-.098*sign*s;
+    if(isLate){
+      for(const a of [-1,1])dots.add(shade,x+.044*a*s,y1,z,.055*s,.085*s,.06*s,a*sign*.46);
+    }else dots.add(shade,x,y1,z,.096*s,.095*s,.087*s);
+  }
+  function returnFlow(t,o,f){
+    returning=null;retro.draw(null,o);
+    for(const [start,end,from,to,direction,isLate] of returnEvents){
+      // Follow one resident along the luminal face before budding
+      // and into the recipient after contact, still on the membrane.
+      if((t>=start-.78&&t<start)||(t>=end&&t<end+.81)){
+        const leaving=t<start,q=f+(leaving?from:to)*.25;
+        const u=leaving?ease(t,start-.78,start):1-ease(t,end,end+.81);
+        const height=2.34+.18*sin(q*PI)+.1*sin(10*q+.3);
+        const r=height*(.7+.283*u);
+        const center=lerp(cis,trans,q)+.49*(r/height)**2+.029*sin(r*3+q*2);
+        const px=center+(1-u)*(leaving?.195:-.18);
+        enzymeIcon(px,direction*r,.025,direction,isLate,1.07*ease(u,0,.29));
+      }
+      if(t<start||t>=end)continue;
+      const u=(t-start)/(end-start),move=ease(u,.17,.83);
+      const q0=f+from*.25,q1=f+to*.25;
+      function tip(q){
+        const h=2.34+.18*sin(q*PI)+.1*sin(10*q+.3);
+        return [lerp(cis,trans,q)+.49+.029*sin(h*3+q*2),h];
+      }
+      const a=tip(q0),b=tip(q1);
+      const bump=sin(PI*clamp((u-.08)/.84)),lift=ease(u,.02,.25)*(1-ease(u,.75,.98));
+      const x=lerp(a[0],b[0],move),y=direction*(lerp(a[1],b[1],move)+.22*lift+.58*bump);
+      const r=.242*ease(u,.01,.19)*(1-ease(u,.81,.99));
+      if(r>.01){
+        retro.edge.color.set(isLate?0x7051ac:0x15745b);
+        retro.coat.color.set(isLate?0xdbccff:0xbaf5d3);
+        retro.draw(emptyPath,o,2.5);
+        retro.parent.scale.setScalar(2*r);
+        retro.parent.position.set(x,y,0);
+      }
+      const size=ease(u,0,.11)*(1-ease(u,.89,1));
+      enzymeIcon(x,y+direction*(r*.59-.036*(1-size)),.025,direction,isLate,1.07+.18*size);
+      if(size>.27){
+        const trail=sample(30,p=>{
+          const progress=lerp(.09,.91,p),mix=ease(progress,.17,.83);
+          const height=lerp(a[1],b[1],mix)+.26+.54*sin(p*PI);
+          return [lerp(a[0],b[0],mix),direction*height,.03];
+        });
+        returning={x,y,direction,isLate,trail,pan:ease(u,.04,.28)*(1-ease(u,.72,.96))};
+      }
     }
   }
   const ev=membrane(36,0x94ccff,0x327fbe),sv=membrane(36,0x96e3cd,0x218c83);
@@ -369,7 +550,7 @@ window.makeSecret=function(root,api){
       const t0=j?a+1.5:a;
       const k=ease(t,t0-1.45,t0-.15)*(1-ease(t,t0+.16,t0+1.52));
       if(k<.001)continue;
-      const color=j?0x596aa7:0x148870;
+      const color=j?late:early;
       const px=x+sign*(.382-.147*k),py=y+.467+.24*(1-k);
       if(k>.5&&(!activeEnzyme||activeEnzyme.k<k))activeEnzyme={px,py,sign,k};
       dots.add(color,x+sign*.377,py,-.014,.044*k,.048*k,.046*k);
@@ -417,11 +598,12 @@ window.makeSecret=function(root,api){
     [37.3,'分泌された糖タンパク質','ゴルジ体で糖鎖が変化したタンパク質が、細胞の外に放出されました。']
   ];
   function guide(t,o,x,y){
-    const name=api.label,orange='#a04705',pink='#a71752',blue='#2748aa';
+    const name=tag,orange='#a04705',pink='#a71752',blue='#2748aa';
     const bodyY=y-.137;
     const cargo=(slot,what='タンパク質')=>name(what,x-.087,bodyY,.085,slot,orange);
     if(!o.follow){
-      name('粗面小胞体',-5.55,1.93,0,'t18');
+      api.fit(-.67,0,0,17.5,7.35);
+      name('粗面小胞体',-5.55,2.62,0,'t18');
       name('ゴルジ体',.47,1.75,0,'t53');
       name('細胞膜',pmX,1.49,0,'t85');
       if(t<3.7)name('伸びる鎖',...chainPoint,'b24',orange);
@@ -431,7 +613,7 @@ window.makeSecret=function(root,api){
     // Smooth camera travel is driven by time as well as position. The wide
     // intervals establish the stacks before closing in on each reaction.
     const shots=[
-      [0,-.25,.12,5.25,4.62],[.48,-.25,.12,5.25,4.62],
+      [0,-1.16,.12,6.55,5.54],[.84,-1.16,.12,6.55,5.54],
       [1.97,0,.33,2.84,1.87],[3.52,0,.33,2.84,1.87],
       [4.9,0,.064,2.38,1.49],[5.42,0,.064,2.38,1.49],
       [7.15,-.12,0,3.56,2.21],[8.8,0,0,3.56,2.21],
@@ -447,17 +629,22 @@ window.makeSecret=function(root,api){
     const k=shots.findIndex(s=>s[0]>=t),b=shots[k],a=shots[Math.max(0,k-1)];
     const mix=i=>lerp(a[i],b[i],k?ease(t,a[0],b[0]):0);
     api.fit(x+mix(1),y+mix(2),0,mix(3),mix(4));
-    if(t<3.8){
+    if(t<1.18){
+      name('核膜',outerX(1.83),1.83,0,'t18');
+      name('リボソーム',-5.09,2.89,.07,'t73');
+      name('粗面小胞体の内腔',-6.23,-1.26,0,'b24');
+      name('伸びる鎖',...chainPoint,'b79',orange);
+    }else if(t<3.8){
       name('リボソーム',channelX-.12,.81,.09,'t22');
       name('mRNA',channelX+.45,.885,.10,'t77');
       name('粗面小胞体の内腔',channelX-.73,-.085,0,'b24');
       name('伸びる鎖',...chainPoint,'b79',orange);
     }else if(t<6.56){
-      name('小胞体膜',x-.59,.51,0,'t20');
+      name('小胞体膜',x-.59,.49,0,'t20');
       if(t>4.15)name('糖鎖',x+.075+.112*(1-ease(t,3.87,4.72)),y+.209,.07,'t74',pink);
       cargo('b40');
     }else if(t<11.15){
-      if(t<9.44)name('粗面小胞体',-4.52,.67,0,'t19');
+      if(t<9.44)name('粗面小胞体',-4.52,.54,0,'t19');
       if(t>9.44)name('ゴルジ体',cis+.06,.85,0,'t81');
       if(t<7.95){
         const [u,v]=port(flatER,1,ease(t,6.2,9))[22];
@@ -473,6 +660,7 @@ window.makeSecret=function(root,api){
       name('シス面（入口）',cis+.22,1.41,0,'t21');
       name('トランス面（出口）',trans+.14,1.22,0,'t77');
       cargo(t<20?'b24':'b75');
+      name('同じ槽の縁',lerp(cis,trans,ease(t,13.75,25))+(t<20?.39:-.11),-1.43,0,t<20?'b74':'b24','#90430a');
     }else if(t<24.15){
       if(movingSugar){
         const {point,sign,added}=movingSugar;
@@ -507,15 +695,107 @@ window.makeSecret=function(root,api){
       cargo(t<35.2?'b30':'b74',t<37.3?'糖タンパク質':'分泌された分子');
     }
   }
-  function overview(t,o){
+  // A second, wider camera pass uses the very same molecules and surfaces.
+  // This time the whole stack remains visible while its enzymes turn over.
+  function modelTime(t){
+    const stops=[[0,1.35],[2.4,4.4],[4.6,9],[6,12],[8,13.75],[12,18.45],
+      [14.35,21.1],[18,24.4],[19.6,25.7],[21.75,28],[24,30.9]];
+    const j=stops.findIndex(a=>a[0]>=t);
+    if(j<=0)return j<0?30.9:1.35;
+    const [a,p]=stops[j-1],[b,q]=stops[j];
+    return lerp(p,q,(t-a)/(b-a));
+  }
+  const modelText=[
+    [0,'粗面小胞体の層状構造','平たい袋が何層にも重なり、膜の細胞質側には紫色のリボソームが並びます。'],
+    [2.4,'核膜から続く内腔','袋の内側を左にたどると、核の外膜と内膜の間につながっています。'],
+    [4.55,'粗面小胞体からゴルジ体へ','オレンジ色のタンパク質を包んだ輸送小胞が、ゴルジ体に近づきます。'],
+    [6,'シス槽が積荷を受け取る','入口側の若い槽に輸送小胞が融合します。茶色の縁が追跡する槽の目印です。'],
+    [8.2,'同じ槽を追ってみよう','タンパク質は同じ袋の中にあります。シス側に新しい槽ができます。'],
+    [9.75,'別の酵素を受け取る','先に成熟した槽から、紫色の酵素を載せた小胞が追跡中の槽へ戻ります。'],
+    [12,'中間槽へと成熟する','緑の酵素の一部が小胞で若い槽へ戻り、追跡中の槽で働く酵素が入れ替わります。'],
+    [14.4,'糖鎖を加工する酵素の変化','糖を切り取る酵素に続き、別の酵素が新たな糖を付けます。積荷は同じ槽の中です。'],
+    [18,'トランス槽へと成熟する','出口側で糖鎖の加工が進み、役目を終えた酵素の一部は若い槽へ戻ります。'],
+    [19.65,'仕分けと分泌小胞の形成','出口側の膜がふくらみ、糖タンパク質を包む分泌小胞ができます。'],
+    [21.75,'槽の膜が小胞に分かれる','分泌小胞が離れ、成熟した槽は小さくなります。シス側には次の槽が育っています。']
+  ];
+  function orient(t,model){
+    const earlyView=model?(1-ease(t,3.4,5.53)):(1-ease(t,.25,1.69));
+    const pivot=v(-6.14,0,0);
+    main.rotation.set((model?.33:.12)*earlyView,earlyView*(model?-.41+.52*ease(t,0,3.6):-.12),0);
+    main.position.copy(pivot).sub(pivot.clone().applyQuaternion(main.quaternion));
+  }
+  function world(x,y,z){return v(x,y,z).applyQuaternion(main.quaternion).add(main.position)}
+  function tag(name,x,y,z,slot,tint){
+    const a=world(x,y,z);api.label(name,a.x,a.y,a.z,slot,tint);
+  }
+  function modelGuide(u,t,o,x,y,f){
+    const passage=ease(u,4.05,6.0),out=ease(u,19.2,23.35);
+    const travel=(u,a,b)=>ease(u,a,a+.63)*(1-ease(u,b-.63,b));
+    const dy=-.39*travel(u,9.5,11.96)+.51*travel(u,11.96,14.44)+.51*travel(u,17.75,20.71);
+    const a=world(lerp(-6.36,.69,passage)+out*.78,dy,0);
+    const zoom=+o.follow, crop=zoom*.35;
+    const focus=world(x,y,0);
+    if(returning){
+      const {x:px,y:py,isLate,trail}=returning;
+      focus.x=lerp(focus.x,px,returning.pan);focus.y=lerp(focus.y,py*.56,returning.pan);
+      if(api.trace)api.trace(trail,isLate?'#6039aa':'#126849',[px,py,.03]);
+    }
+    a.lerp(focus,zoom*.83);
+    api.fit(a.x,a.y,a.z,(7.22-.62*passage+.71*out)*(1-crop),(5.83-.21*passage)*(1-crop));
+    const amber='#90430a',orange='#a84905';
+    if(u<4.5){
+      if(u<2.4){
+        tag('リボソーム',-5.02,2.94,-.58,'t70');
+        tag('核の外膜',outerX(1.82),1.82,0,'t21');
+        tag('平たい袋',-5.22,-2.67,0,'b73');
+        tag('層のつながり',...links[0],'b23');
+      }else{
+        tag('核の内膜',nx+(rx-.26)*sqrt(1-(1.13/(ry-.24))**2),1.13,0,'t19');
+        tag('核の外膜',outerX(1.82),1.82,0,'t72');
+        tag('内膜と外膜の間',outerX(-.67)-.13,-.67,0,'b21');
+        tag('小胞体の内腔',-5.5,-.13,0,'b74');
+      }
+    }else if(u<6.85){
+      tag('輸送小胞',x-.24,y+.42,0,'t22');
+      tag('シス槽',cis+.19,1.57,0,'t72',amber);
+      tag('タンパク質',x,y-.13,.1,'b37',orange);
+    }else{
+      const top=returning?.direction===1;
+      const h=top?'b':'t', back=top?'t':'b';
+      const q=u<14.4?20:80;
+      const current=u<12?'シス槽':u<18?'中間槽':'トランス槽';
+      if(u<21.75){
+        const pos=lerp(cis,trans,f);
+        const side=top?-1:1;
+        const small=o.follow&&returning;
+        const idY=side*(small?.56:1.33);
+        const height=2.34+.18*sin(f*PI)+.1*sin(10*f+.3);
+        const a=Math.abs(idY)/height;
+        const edgeX=pos+.49*a*a+.029*sin(Math.abs(idY)*3+f*2)+(q===20?-1:1)*half*(1-.37*ease(a,.23,.66));
+        tag(current+'（追跡中）',edgeX,idY,0,h+q,amber);
+      }else tag('分泌小胞',x-.2,y+.45,0,'t78');
+      if(returning){
+        const {x:px,y:py,isLate}=returning;
+        tag('酵素を運ぶ小胞',px,py,.04,back+(u<14.4?82:18),isLate?'#6740a4':'#125e48');
+      }else if(u<10)tag('トランス側',trans+.25,1.69,0,'t78');
+      else if(u>=14.4)tag('若い槽',cis+.12,.87,0,top?'b20':'t20');
+      tag('タンパク質',x,y-.13,.092,returning?(h+(q===20?78:22)):('b'+q),orange);
+    }
+    const [,title,caption]=modelText.reduce((a,b)=>u>=b[0]?b:a);
+    api.status(title,caption);
+  }
+
+  function overview(u,o){
+    const model=o.mode===1,t=model?modelTime(u):u;
+    orient(u,model);
     const {x,y,f}=position(t);
     dots.start();
-    shells([nucMat],o.transparent?.36:1);
     roughER(t,o);translationSite(t);golgi(t,o,f);
     ev.draw(t>=9&&t<12?sphere(x):null,o);ev.parent.position.y=y;
     cellSurface(t,o,x,y);
     molecule(t,x,y-.137);enzymes(t,x,y-.137);
     dots.finish();
+    if(model){modelGuide(u,t,o,x,y,f);return}
     guide(t,o,x,y);
     const phase=phases.reduce((prev,next)=>t>=next[0]?next:prev);
     api.status(phase[1],phase[2]);
@@ -622,7 +902,7 @@ window.makeSecret=function(root,api){
     else api.status('リボソームの転位','リボソームがmRNA上を1コドン進み、鎖が小胞体内腔へ伸びます。');
   }
   return (t,o)=>{
-    main.visible=!o.mode;detail.visible=!!o.mode;
-    if(o.mode)tr(t,o);else overview(t,o);
+    main.visible=o.mode!==2;detail.visible=o.mode===2;
+    if(o.mode===2)tr(t,o);else overview(t,o);
   };
 };
