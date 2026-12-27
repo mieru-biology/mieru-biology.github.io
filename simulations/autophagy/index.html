@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f9fc">
+<meta name="description" content="動物細胞のオートファジーを、隔離膜の形成、二重膜の閉鎖、リソソームとの融合、分解、再利用の5段階に分けて観察できる高校生物の教材です。">
+<title>見えるオートファジー｜リソソームによる分解と再利用｜見える生物学</title>
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/autophagy/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見えるオートファジー｜リソソームによる分解と再利用｜見える生物学">
+<meta property="og:description" content="動物細胞のオートファジーを、隔離膜の形成、二重膜の閉鎖、リソソームとの融合、分解、再利用の5段階に分けて観察できる高校生物の教材です。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/autophagy/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-autophagy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="隔離膜が傷んだミトコンドリアを包む様子と、分解酵素を含むリソソームの断面図">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見えるオートファジー","url":"https://mieru-biology.github.io/simulations/autophagy/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-autophagy.jpg","description":"動物細胞のオートファジーを、隔離膜の形成、二重膜の閉鎖、リソソームとの融合、分解、再利用の5段階に分けて観察できる高校生物の教材です。"}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M15 20v-5h5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.5 4.8Q5.5 2.7 7.4 3.8L21 11q1.5 1 0 2L7.4 20.2q-1.9 1.1-1.9-1Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.3"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 4.3v6h6M4 10a8.2 8.2 0 1 1 1.4 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8Z M10 21h4 M9 9q0-2 2-3"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="M16 16l5 5M7 10Q7.3 7.5 10 7"/></symbol>
+</defs></svg>
+<header><nav class="wrap">
+<a class="brand" href="../../"><img src="../../favicon-96x96.png" alt="" width="42" height="42">見える生物学</a>
+<a href="../../#library"><svg><use href="#grid"/></svg>教材一覧</a>
+<button id="help"><svg><use href="#book"/></svg>使い方</button>
+</nav></header>
+<main class="wrap">
+<div class="intro">
+<div><h1>見えるオートファジー</h1>
+<p>細胞は、自分の成分をどう再利用するのだろう？</p></div>
+<div class="modes" role="group" aria-label="観察する対象">
+<button id="organelle" aria-pressed="true"><canvas width="90" height="76" aria-hidden="true"></canvas>ミトコンドリア</button>
+<button id="protein" aria-pressed="false"><canvas width="90" height="76" aria-hidden="true"></canvas>タンパク質</button>
+</div>
+</div>
+<section id="viewer" aria-label="オートファジーのシミュレーション">
+<div id="tank">
+<div class="viewTitle"><svg><use href="#lens"/></svg>動物細胞の断面図</div>
+<div class="tools">
+<label for="labels">名称表示<input id="labels" type="checkbox" role="switch" checked><i></i></label>
+<button id="expand" type="button" aria-label="全画面表示" title="全画面表示"><svg><use href="#full"/></svg></button>
+</div>
+<canvas id="scene" role="img" aria-label="隔離膜が傷んだミトコンドリアを包み込む様子を示す動物細胞の断面模式図。"></canvas>
+</div>
+<div class="below">
+<div id="caption" role="status" aria-atomic="true"><span class="chapter"><b id="num">1</b><strong id="name">隔離膜の形成</strong></span><p id="description">隔離膜が伸びて、傷んだミトコンドリアを包み込んでいきます。</p></div>
+<div class="player">
+<button id="toggle"><svg><use href="#play"/></svg><span>再生</span></button>
+<button id="rewind" aria-label="最初に戻す" title="最初に戻す"><svg><use href="#reset"/></svg></button>
+<div class="scrub"><div id="ticks"></div><input type="range" min="0" max="36" value="0" step="0.01" id="time" aria-label="再生位置"></div>
+<span class="clock"><b id="now">0:00</b> / 0:36</span>
+<label class="speed"><select id="rate" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select><svg><use href="#down"/></svg></label>
+</div>
+</div>
+<div id="steps" role="group" aria-label="観察したい段階を選択"></div>
+</section>
+<section class="more">
+<details id="challenge">
+<summary><svg><use href="#bulb"/></svg>考えてみよう<svg class="fold"><use href="#down"/></svg></summary>
+<div class="body">
+<p class="question" id="question"></p><div id="choices" role="group" aria-labelledby="question"></div>
+<p id="result" aria-live="polite"></p>
+<div id="quizTools"><button id="observe">図で確かめる</button><button id="next">次の問い</button></div>
+</div></details>
+<details>
+<summary><svg><use href="#book"/></svg>解説と参考資料<svg class="fold"><use href="#down"/></svg></summary>
+<div class="body">
+<h2>細胞自身の成分を入れ替える</h2>
+<p>オートファジー（自食作用）は、細胞が自分の中にあるタンパク質や細胞小器官などを分解するしくみです。ふだんから細胞内の成分の入れ替えに役立ち、栄養が不足すると活発になります。</p>
+<h2>何を包み込むのか</h2>
+<p>「ミトコンドリア」では、傷んだミトコンドリアを選んで分解する<strong>マイトファジー</strong>を示します。「タンパク質」では、細胞質の一部をまとめて取り込むとき、そこに含まれるタンパク質に注目します。</p>
+<h2>２枚の膜のゆくえ</h2>
+<p>隔離膜は、平たくつぶれた袋のような構造です。開いた縁では内側と外側がつながっています。縁が閉じると、２枚の膜（それぞれが脂質二重層）で囲まれたオートファゴソームができます。外膜がリソソームの膜と融合し、内膜は中身とともに分解されます。</p>
+<h2>図の見方</h2>
+<p>動物細胞で起こるマクロオートファジーの断面模式図です。膜の厚さ、粒子の数、大きさ、時間は実際の比率とは異なります。紫の粒は分解酵素、オレンジの小さな球は分解で生じたアミノ酸です。ミトコンドリアの脂質などからも別の分解産物が生じます。再利用の場面ではアミノ酸を追い、タンパク質合成の細かい過程は省略しています。</p>
+<h2>参考資料</h2>
+<ul><li><a target="_blank" rel="noopener" href="https://molbiolut.jp/research/">東京大学 水島研究室「オートファジー」</a></li>
+<li><a target="_blank" rel="noopener" href="https://kanki-lab.jp/ourresearch/">九州大学 細胞生理学分野「ミトコンドリアオートファジー」</a></li>
+<li><a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/29053970/">Wyant ほか（2017）リソソームからのアミノ酸の輸送</a></li></ul>
+</div></details>
+</section>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="dlgTitle"><h2 id="guideTitle">使い方</h2><button aria-label="閉じる" id="dismiss"><svg><use href="#close"/></svg></button></div>
+<p><strong>観察する対象を選ぶ</strong>ミトコンドリアとタンパク質を切り替えると、同じ段階で見比べられます。</p>
+<p><strong>動きを追う</strong>再生すると、隔離膜が伸びてから材料が再利用されるまでが続けて流れます。再生位置はスライダーで、速さは「1倍」のメニューで調節できます。</p>
+<p><strong>気になるところで止める</strong>５つの図を選ぶと、その段階の見どころで止まります。名称表示をオフにして、図から各部の名前を考えてみましょう。</p>
+<p class="keys">キーボードではスペースで再生・一時停止、左右キーで１秒ずつ移動できます。</p>
+</dialog>
+<script src="mito.js"></script>
+<script src="drawing.js"></script>
+<script src="motion.js"></script>
+<script src="lesson.js"></script>
+</body></html>

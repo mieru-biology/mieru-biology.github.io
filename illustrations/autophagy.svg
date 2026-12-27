@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="ミトコンドリアを包む隔離膜と、分解酵素を含むリソソーム">
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M53 13A38 38 0 1 0 76 74Q69 67 53 13Z" fill="#d4f7f0" opacity=".8"/>
+  <path d="M53 13A38 38 0 1 0 76 74" fill="none" stroke="#266f76" stroke-width="10"/>
+  <path d="M53 13A38 38 0 1 0 76 74" fill="none" stroke="#79d7c9" stroke-width="6"/>
+  <path d="M53 12A39 39 0 1 0 76 75" fill="none" stroke="#defbf1" stroke-width="2.3"/>
+  <g transform="translate(46 50) rotate(-23)">
+   <path d="M-27 0C-26-17 5-17 17-13C33-7 29 19 13 14C5 10 2 7-9 12C-20 16-29 11-27 0Z" fill="#ffac68" stroke="#9e4c2b" stroke-width="2.2"/>
+   <path d="M-21 6C-25-4-18-9-16-5L-14 5C-12 10-8 8-9 1L-10-6C-10-10-4-12-3-7L-1 2C0 7 5 6 5 2L4-7Q6-12 10-6L12 5Q15 12 18 7L17-5Q21-8 22 3" fill="none" stroke="#bc502d" stroke-width="5.8"/>
+   <path d="M-21 6C-25-4-18-9-16-5L-14 5C-12 10-8 8-9 1L-10-6C-10-10-4-12-3-7L-1 2C0 7 5 6 5 2L4-7Q6-12 10-6L12 5Q15 12 18 7L17-5Q21-8 22 3" fill="none" stroke="#ffe099" stroke-width="2.6"/>
+  </g>
+  <circle cx="96" cy="29" r="19" fill="#dfcdff" stroke="#68519c" stroke-width="2.2"/>
+  <path d="M84 21Q88 15 96 14" fill="none" stroke="#fff" stroke-width="2.7"/>
+  <g fill="#a47cdd" stroke="#7250a0" stroke-width="1.4">
+   <path d="M83 30Q82 24 87 25Q91 20 93 27Q94 33 89 32Q84 35 83 30Z"/>
+   <path d="M97 22C96 17 103 16 105 21Q112 23 105 27Q99 28 97 22Z"/>
+   <path d="M93 38Q90 33 96 32Q99 27 102 33Q106 39 100 40Q96 43 93 38Z"/>
+  </g>
+ </g>
+</svg>
