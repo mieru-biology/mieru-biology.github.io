@@ -666,8 +666,12 @@ const lattice=(()=>{
  for(const dir of ['grow','shrink']){
   const add=dir==='grow',events=[],rows=Array.from({length:13},()=>[]);
   for(let layer=0;layer<4;layer++){
-   const list=order[add?layer:(layer+1)%4].slice();
-   if(!add&&layer>0)list.reverse();
+   const list=order[add?layer:1].slice();
+   // Keep the loss times of successive dimers on one row separated
+   // so the tip has room to peel without passing through the next pair.
+   if(!add&&layer>0){
+    for(let m=layer%2;m<12;m+=3)[list[m],list[m+1]]=[list[m+1],list[m]]
+   }
    for(const i of list){
     const k=events.length, j=add?base+2*layer:full-2-2*layer;
     const at=(add?2.13:1.77)+(k?(.82+(k-1)*(add?.288:.211)):0)+.041*sin(k*2.24);
@@ -701,8 +705,8 @@ const lattice=(()=>{
      const before=e.at-t;
      // The outward splay increases towards the free tip. The rows curl
      // independently. No bond in the anchored shaft changes length.
-     const peel=ease(t/1.52)*(1-ease((before-.42)/4.36));
-     bend+=.49*peel
+     const peel=ease(t/1.52)*(1-ease((before-.35)/3.36));
+     bend+=.54*peel
     }
     x+=cos(bend);radius+=sin(bend)
    }
@@ -749,13 +753,19 @@ function dynamicTube(c,w,h,s){
  const {events,t,n}=lattice.timeline(s.process,s.phase);
  const u=clamp(s.section),face=ease((u-.73)/.27),side=1-ease((u-.28)/.46);
  const angle=mix(.465,PI/2,u),co=cos(angle),si=sin(angle);
- const narrow=w<540,low=h<310,tilt=-(narrow?.21:.092)*co,ct=cos(tilt),st=sin(tilt);
+ const narrow=w<540,tilt=-(narrow?.21:.092)*co,ct=cos(tilt),st=sin(tilt);
  const f=clamp(min(w/29,h/24),12.4,19),ink=add?'#89ffe0':'#ffc18b',gold='#ffe292';
  // Same camera and fixed minus end in the two movies. Allocate room for
  // released dimers above and below the tube, separately from the rulers.
  const top=max(40,h*.113),bottom=max(36,h*.10);
- const unit=min(w/(21.65*co+5.95*si+1.55*face),(h-top-bottom)/(low?9.1:10.51));
- const ox=w*.5-8.65*co*unit*ct,oy=top+(h-top-bottom)*mix(.454,.5,face)-8.2*co*unit*st;
+ // Reserve the same projected envelope for all 13 curled tips in both
+ // directions. Keep the length marker clear even on short landscape screens.
+ const ruler=min(h-bottom-1.52*f,h*(narrow?.799:.831));
+ const axis=top+(h-top-bottom)*mix(.476,.5,face);
+ const unit=min(w/(21.65*co+5.95*si+1.55*face),
+  (axis-.8*top)/(narrow?6.33:5.88),
+  (mix(ruler,h-bottom*.91,face)-axis)/(narrow?5.63:5.14));
+ const ox=w*.5-8.65*co*unit*ct,oy=axis-8.2*co*unit*st;
  const proj=(x,y,z)=>({x:ox+(x*co-z*si)*unit*ct-y*unit*st,
   y:oy+(x*co-z*si)*unit*st+y*unit*ct,z:x*si+z*co});
  function project(p){
@@ -765,7 +775,6 @@ function dynamicTube(c,w,h,s){
  }
  c.save();c.lineCap=c.lineJoin='round';
  cytosol(c,w,h,{pos:0},min(2,devicePixelRatio||1));
- const ruler=min(h-bottom-1.52*f,h*(narrow?.799:.827));
  const latticePoints=[],moving=[];
  for(let i=-6;i<=6;i++){
   const row=lattice.row(i,add,t);
@@ -805,7 +814,7 @@ function dynamicTube(c,w,h,s){
  for(const pair of moving){
   const [aa,bb]=pair.parts,midX=(aa.x+bb.x)/2,midY=(aa.y+bb.y)/2;
   const scale=unit*(1+.12*sin(pair.a*PI)),nearEdge=clamp(min(aa.y,bb.y,h-aa.y,h-bb.y)/(scale*.95));
-  const clearance=clamp((ruler-max(aa.y,bb.y))/scale);
+  const clearance=clamp((ruler-max(aa.y,bb.y))/scale-.37);
   c.save();c.globalAlpha=pair.alpha*nearEdge*mix(1,ease(clearance),side)*(.36+.64*ease((midY-top*.54)/(unit*1.2)));
   groupGlow(midX,midY,scale*1.68,add?gold:ink);
   line(c,aa.x,aa.y,bb.x,bb.y,scale*.9,'#1d5d79');
@@ -827,8 +836,8 @@ function dynamicTube(c,w,h,s){
    line(c,l,y-4,l,y+4,2.3,'#bcdded');
    if(abs(orig-tip)>3){
     line(c,orig,y,tip,y,3.1,ink);
-    c.setLineDash([2.4,3.2]);line(c,orig,y-1.48*f,orig,y+4,1.2,'#e9fafcbd');c.setLineDash([]);
-    if(abs(orig-tip)>f*3.4&&h>300)text(c,'開始時',clamp(orig,2*f,w-2*f),y-f*1.8,f*.83,'#d0e7ef');
+    c.setLineDash([2.4,3.2]);line(c,orig,y-.69*f,orig,y+4,1.2,'#e9fafcbd');c.setLineDash([]);
+    if(abs(orig-tip)>f*3.4&&h>300)text(c,'開始時',clamp(orig,2*f,w-2*f),y+f*1.14,f*.83,'#d0e7ef');
    }
    dot(c,v,y,4.25,ink);
    text(c,'−端',l,y+f*1.14,f,'#bddee8');
