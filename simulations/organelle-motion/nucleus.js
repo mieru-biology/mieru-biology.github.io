@@ -40,8 +40,8 @@ function unit(g,large){
  }return p
 }
 window.makeNucleus=function(root,api){
- const cx=-2.55,R=3.52,r=3.12,cap=.43,gate=.87;
- const front=group(root),back=group(root),section=group(root),staticB=beads(back,980),staticF=beads(front,550),moving=beads(root,440);
+ const cx=-2.55,R=3.52,r=3.12,cap=.087,gate=.87;
+ const front=group(root),back=group(root),section=group(root),staticB=beads(back,1000),staticF=beads(front,800),moving=beads(root,440);
  const outside=mat(0x549ddd),inside=mat(0x977ace),fill=mat(0xb0eaff),border=mat(0x266ea9),ib=mat(0x6e4fa7);
  const rim=mat(0x085f70),edge=mat(0x46b9b3);
  const pores=[[gate,0],[1.75,-.6],[2.36,-.75],[2.04,-2.5],[1.05,-2.68],[1.35,.8],[2.31,.85],[2,2.25],[.73,1.65],[2.84,1.54]];
@@ -49,64 +49,105 @@ window.makeNucleus=function(root,api){
  const hole=([x,y,z])=>{const d=V(x-cx,y,z).normalize();return dirs.some(n=>d.dot(n)>.9944)};
  function sphere(a,b,k){return [cx+k*cos(a),k*sin(a)*cos(b),k*sin(a)*sin(b)]}
  function bulb(u,b){return sphere(mix(cap,PI,u),b,R)}
- // The cap is replaced by an open neck. The ER membrane and outer envelope share the same seam.
- function extension(u,b){
-  const q=ease(u,.95,1),h=1-q,s=ease(u,0,.105),a=R*sin(cap);
-  const x=mix(cx+R*cos(cap),6.48,u)+.22*h*sin(b)*s;
-  return [x,.2*sin(6*u)*s+.07*sin(3*b)*s*h+cos(b)*mix(a,.33,s)*h,sin(b)*(a+.26*sin(4*u))*h]
- }
- const holes=p=>hole(p);
+ // Only the outer nuclear membrane opens into the ER. The inner membrane
+ // stays closed here. In section the two edges of each join are visible.
  for(const side of [-1,1]){
   const g=side>0?front:back,dots=side>0?staticF:staticB;
-  surface(g,outside,92,92,(u,v)=>bulb(u,side*v*PI),holes);
-  surface(g,inside,92,92,(u,v)=>sphere(u*PI,side*v*PI,r),holes);
-  surface(g,outside,60,28,(u,v)=>extension(u,side*v*PI));
-  for(let i=0;i<14;i++)for(let j=0;j<4;j++){
-   const b=side*(j+.35)*PI/4,u=.13+i*.06+.012*sin(j*7+i);
-   const [x,y,z]=extension(u,b),sg=cos(b)>0?1:-1;
-   dots.put(deep,x,y+sg*.10,z,.128,.106,.127);dots.put(lilac,x+.015,y+sg*.23,z,.096,.072,.105)
-  }
-  for(let i=0;i<52;i++){
-   const a=.57+2.22*((i*.618)%1),b=side*PI*(i+.5)/52;
-   const p=sphere(a,b,R+.102);
+  surface(g,outside,96,92,(u,v)=>bulb(u,side*v*PI),hole);
+  surface(g,inside,92,92,(u,v)=>sphere(u*PI,side*v*PI,r),hole);
+  for(let i=0;i<62;i++){
+   const a=.17+2.77*((i*.618)%1),b=side*PI*(i+.5)/62,p=sphere(a,b,R+.094);
    if(!hole(p))dots.put(deep,...p,.105)
   }
  }
  for(const b of [0,PI]){
-  const cut=pts=>{tube(section,border,.054,pts)};
-  // Preserve the nuclear pore opening in the exposed edge and the space between both membranes.
   const ranges=b===0?[[cap,gate-.112],[gate+.112,PI]]:[[cap,PI]];
   for(const [a,c] of ranges){
    const arc=k=>Array.from({length:64},(_,i)=>sphere(mix(a,c,i/63),b,k));
-   cut(arc(R));tube(section,ib,.057,arc(r));
+   tube(section,border,.054,arc(R));tube(section,ib,.057,arc(r));
    surface(section,fill,64,1,(u,v)=>sphere(mix(a,c,u),b,mix(r,R,v)))
   }
   tube(section,ib,.057,Array.from({length:15},(_,i)=>sphere(cap*i/14,b,r)));
   surface(section,fill,20,1,(u,v)=>sphere(cap*u,b,mix(r,R,v)));
-  cut(Array.from({length:64},(_,i)=>extension(i/63,b)));
  }
- surface(section,fill,64,1,(u,v)=>{const p=extension(u,0),q=extension(u,PI);return [p[0],mix(p[1],q[1],v),0]});
- // Additional flattened, gently undulating cisternae set back from the principal cut.
- for(const side of [-1,1]){
-  // These posterior tubules connect the neighboring flattened sacs outside the cut plane.
-  for(let j=0;j<2;j++){
-   const x=1.88+j*3.15;
-   tube(back,outside,.18,[[x,.08,-.86],[x+.18,side*.48,-1.04],[x+.14,side*.8,-1.05],[x-.04,side*1.22,-.96],[x-.07,side*1.49,-.86]])
-  }
-  for(const g of [back,front])surface(g,outside,52,18,(u,v)=>{
-   const b=(g===back?-1:1)*PI*v,amp=sqrt(Math.max(0,1-(2*u-1)**10));
-   return [1.33+4.77*u+.24*sin(b)*amp,side*(1.48-.28*sin(5*u)+.13*sin(b))+.235*amp*cos(b),1.48*sin(b)*amp]
-  });
-  for(let i=0;i<13;i++){
-   const u=.06+i*.073,y=side*(1.48-.28*sin(5*u));
-   for(const s of [-1,1]){
-    staticB.put(deep,1.33+4.77*u,y+s*.32,-.12,.115,.101,.115);
-    staticB.put(lilac,1.33+4.77*u,y+s*.427,-.12,.088,.074,.086);
+ // A stack of curved, flattened sacs tangent to the envelope. Each row
+ // specifies radius, lower and upper end, half depth and incoming neck y.
+ const sacs=[[4.48,-3.20,2.33,1.54,0],[5.59,-3.48,2.13,1.78,.98],
+             [6.70,-3.30,2.27,1.68,-.88],[7.81,-3.55,1.65,1.58,.50]];
+ const neck=R*sin(cap),last=sacs.length-1;
+ function span(i,y){
+  const [,lo,hi]=sacs[i];
+  return Math.max(0,1-((2*y-lo-hi)/(hi-lo))**10)
+ }
+ // The membrane closes smoothly at both the long edges and the tips.
+ function wall(i,face,y,z=0){
+  if(i<0)return [cx+sqrt(R*R-y*y-z*z),y,z];
+  const [radius,,,width]=sacs[i];
+  const d=.229*face*sqrt(Math.max(0,span(i,y)-(z/width)**6));
+  const bend=sqrt((radius+d)**2-y*y-z*z)-radius-d;
+  return [cx+radius+d+bend*(1+.105*i)+.047*sin(2.25*y+.62*i+1.8*z),y,z]
+ }
+ const tip=(lo,hi,u)=>mix(lo,hi,.5-.5*cos(PI*u));
+ const sample=(n,fn)=>Array.from({length:n+1},(_,j)=>fn(j/n));
+ let ribosome;
+ for(let i=0;i<=last;i++){
+  const [,lo,hi,width,entry]=sacs[i],exit=sacs[i+1]?.[4];
+  const joins=[entry,exit].filter(Number.isFinite);
+  const limits=[lo,...joins.flatMap(y=>[y-neck,y+neck]).sort((a,b)=>a-b),hi];
+  for(let k=1;k<limits.length;k++){
+   const a=limits[k-1],b=limits[k],at=u=>tip(a,b,u),n=Math.max(10,Math.ceil((b-a)*10));
+   surface(section,fill,n,1,(u,v)=>wall(i,2*v-1,at(u)));
+   for(const face of [-1,1]){
+    const join=face<0?entry:exit,open=join!=null&&Math.abs((a+b)*.5-join)<1e-6;
+    // The circular boundaries of the two holes coincide with the ends
+    // of a short connecting tube. No membrane crosses the lumen.
+    for(const side of [-1,1])surface(side>0?front:back,outside,n,12,(u,v)=>{
+     const y=at(u),z0=open?neck*sin(PI*u):0,z1=width*span(i,y)**(1/6);
+     return wall(i,face,y,side*mix(z0,z1,sin(PI*v/2)))
+    });
+    if(!open)tube(section,border,.043,sample(n,u=>wall(i,face,at(u))))
    }
   }
-  const rimPts=Array.from({length:65},(_,i)=>{const a=i*TAU/64,u=.5+.5*cos(a);return [1.33+4.77*u,side*(1.48-.28*sin(5*u))+.235*Math.sign(sin(a))*sqrt(1-(2*u-1)**10),0]});
-  tube(section,border,.042,rimPts)
+  // The ends flare to meet the walls and the centre narrows.
+  function bridge(u,dy,dz){
+   const radius=neck-.112*(1-(2*u-1)**4);
+   const y=entry+radius*dy,z=radius*dz;
+   const x0=wall(i-1,1,y,z)[0],x1=wall(i,-1,y,z)[0];
+   return [tip(x0,x1,u),y,z]
+  }
+  for(const side of [-1,1]){
+   surface(side>0?front:back,outside,12,20,(u,v)=>bridge(u,cos(PI*v),side*sin(PI*v)));
+   tube(section,border,.043,sample(12,u=>bridge(u,side,0)))
+  }
+  surface(section,fill,12,16,(u,v)=>bridge(u,cos(PI*v),0));
+  // Paired subunits sit on both cytosol-facing surfaces, leaving the
+  // inter-sheet passages clear. The offset follows the local normal.
+  for(const face of [-1,1])for(let row=-3;row<=3;row++){
+   const dots=row>0?staticF:staticB,join=face<0?entry:exit;
+   for(let j=0;j<13;j++){
+    const p=j+row*3.7+i*1.8+face;
+    const y=mix(lo+.34,hi-.34,(j+.16*sin(3.1*p)+.14*face)/12);
+    const z=row===0?-.095:width*(row*.245+.04*cos(p*4));
+    if((row!==0&&sin(p*7.21)>.53)||(join!=null&&hypot(y-join,z)<neck+.17)||span(i,y)-(z/width)**6<.16)continue;
+    const at=(dy,dz)=>wall(i,face,y+dy,z+dz)[0];
+    const N=V(.02,at(-.01,0)-at(.01,0),at(0,-.01)-at(0,.01)).normalize().multiplyScalar(face);
+    const base=V(...wall(i,face,y,z)),large=base.clone().addScaledVector(N,.084);
+    dots.put(deep,...large.toArray(),.101,.107,.106);
+    dots.put(lilac,...base.addScaledVector(N,.193).toArray(),.075,.077,.078);
+    if(i===last&&face===1&&row===0&&j===2)ribosome=large.toArray()
+   }
+  }
  }
+ // Trace the centre of the lumen through the exact same necks. The
+ // orange sphere is a visual guide, not a protein transport pathway.
+ const trace=sample(54,u=>sphere(1.82*(1-u),PI,(r+R)/2));
+ for(let i=0;i<=last;i++){
+  const y=sacs[i][4],next=sacs[i+1]?.[4]??sacs[i][1]+.62;
+  const a=trace[trace.length-1][0],b=wall(i,0,y)[0];
+  for(let n=1;n<=8;n++)trace.push([mix(a,b,n/8),y,0]);
+  for(let n=1;n<=20;n++)trace.push(wall(i,0,mix(y,next,n/20)))
+ }
+ const lumen=new T.CatmullRomCurve3(trace.map(p=>V(...p)));
  staticB.commit();staticF.commit();
  for(const [i,n] of dirs.entries()){
   const p=group(n.z<=0?back:front,cx+n.x*3.32,n.y*3.32,n.z*3.32);
@@ -148,20 +189,20 @@ window.makeNucleus=function(root,api){
   parts.forEach(p=>p.visible=m===2);
   let target=[0,0,0];
   if(m===0){
-   const u=ease(t,1.5,26),f=u<.42?0:(u-.42)/.58;
-   target=u<.42?sphere(1.82*(1-u/.42),PI,3.32):[mix(cx+3.32,6.05,f),.2*sin(6*f)*ease(f,0,.1),0];
+   target=lumen.getPointAt(ease(t,1,28)).toArray();
    target[2]=.08;
-   moving.put(cargo,...target,.15);
+   moving.put(cargo,...target,.146);
    if(o.cut||o.transparent)label('核膜の内膜',sphere(2.3,0,r),'t15','#694992');
    label('核膜の外膜',sphere(1.42,0,R),'t42',erColor);
-   label('粗面小胞体',[5.9,.16,0],'t84',erColor);
+   label('粗面小胞体',wall(last,1,1.28),'t84',erColor);
    if(o.cut||o.transparent)label('核小体',[-3.1,-1.15,.95],'b18','#922f66');
    if(o.cut||o.transparent)label('空間の目印',target,'b54','#9c4808');
-   label('リボソーム',[5.76,-1.95,-.12],'b89','#5b338f');
-   if(!o.cut)api.status('核の外側に続く小胞体','核膜の外膜と粗面小胞体の表面にはリボソームが付いています。断面を表示すると、膜のつながりを追えます。');
-   else if(t<8)api.status('核を包む二重の膜','核を囲む内膜と外膜の間に、オレンジ色の目印があります。外膜を右へたどってみましょう。');
-   else if(t<19)api.status('外膜から粗面小胞体へ','核膜の外膜は小胞体の膜とつながっています。内膜は核の中身と、膜の間の空間とを隔てています。');
-   else api.status('ひと続きの空間','核膜の内膜と外膜の間は、小胞体の内側に続きます。オレンジ色は空間のつながりを示す目印です。');
+   label('リボソーム',ribosome,'b89','#5b338f');
+   if(!o.cut)api.status('核に沿って重なる粗面小胞体','模型を回すと、平たい袋の広い面が見えます。紫色のリボソームは、膜の細胞質側に付いています。');
+   else if(t<10)api.status('核を包む二重の膜','内膜と外膜の間にあるオレンジ色の目印を追いましょう。水色の空間はどこまで続くでしょうか。');
+   else if(t<15)api.status('外膜から粗面小胞体へ','核膜の外膜が粗面小胞体の膜へと続きます。内膜は核の中身を包んでいます。');
+   else if(t<22)api.status('核に沿って重なる粗面小胞体','平たい袋が核の丸みに沿って重なっています。袋の外側に並ぶ紫色の粒がリボソームです。');
+   else api.status('ひと続きの空間','核膜の内膜と外膜の間は、小胞体の内側（内腔）まで続いています。オレンジ色の目印でそのつながりを示しました。');
   }else if(m===1){
    const u=ease(t,.5,11),base=axis(.08+.78*u),release=ease(t,11,15),go=ease(t,15,27);
    enzyme.position.set(...base);
@@ -176,7 +217,7 @@ window.makeNucleus=function(root,api){
    label('DNA',helix(.16,1),'b15','#295d9b');label('核膜孔',P,'t49',poreColor);
    label(t<13?'転写されたRNA':'mRNA',target,t<20?'t19':'t85',rnaColor);
    if(t<11.85)label('RNAポリメラーゼ',base,'b46','#a55506');
-   else label('粗面小胞体',[4.82,1.62,0],'b82',erColor);
+   else label('粗面小胞体',wall(last,1,-2.46),'b82',erColor);
    if(t<11)api.status('転写','核内でRNAポリメラーゼがDNAの一方の鎖を鋳型にして、RNAを合成します。');
    else if(t<17)api.status('mRNAの準備','転写されたRNAは核内で加工され、成熟したmRNAになります。加工の細部は省略しています。');
    else if(o.blocked)api.status('核外への輸送を止めると','このmRNAは核内にとどまり、細胞質のリボソームに届きません。');
@@ -213,7 +254,7 @@ window.makeNucleus=function(root,api){
    else api.status('細胞質で翻訳に参加する','成熟した小サブユニットがmRNAと結合し、そこに大サブユニットが合わさって翻訳を始めます。');
   }
   moving.commit();
-  if(o.follow)api.fit(...target,8.3,4.48);else api.fit(.16,0,0,14.6,7.78);
+  if(o.follow)api.fit(...target,8.3,4.48);else if(m===0)api.fit(-.18,0,0,13.4,8.1);else api.fit(.16,0,0,14.6,7.78);
  };
 };
 

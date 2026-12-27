@@ -28,8 +28,7 @@ const lessonRoutes={
  ribosome:['ribosome','ribosome-secretion','ribosome-membrane','ribosome-lysosome'],
  'smooth-er':['smooth-er','smooth-er-lipids','smooth-er-metabolism','smooth-er-calcium'],
  lysosome:['lysosome'],
- chloroplast:['chloroplast','chloroplast-photosynthesis'],
- streaming:['streaming','streaming-myosin']
+ chloroplast:['chloroplast','chloroplast-photosynthesis']
 };
 const motionInfo=[
  ['小胞輸送','キネシンを追う','ATP供給を止める','同じ微小管を使って、小胞が反対方向に進めるのはなぜだろう。',
@@ -149,7 +148,7 @@ function start(){
   $('fiberViews').hidden=!(layersOn||lightMode());
   $('fiberViews').children[1].textContent=lightMode()?'横から':'正面';
   $('lightPanel').hidden=!lightMode();
-  $('cellLink').href='../cell-3d/#'+(['streaming','chloroplast'].includes(current)?'plant':'animal');
+  $('cellLink').href='../cell-3d/#'+(current==='chloroplast'?'plant':'animal');
   $('joinSelect').hidden=!joining;
   const anchor=joining&&(join===3||join===5||join===6),pair=anchor&&join===6;
   $('studio').classList.toggle('anchorScene',anchor);
@@ -169,9 +168,7 @@ function start(){
   $('target').parentElement.hidden=model||!track;
   $('question').textContent=anchor?'③と⑤で、接着板につながる繊維は同じかな？　膜を貫くタンパク質は、それぞれ何と結合しているだろう？':question;
   $('target').textContent=track;$('condition').textContent=condition;$('intervention').hidden=!condition;
-  const motorClose=current==='streaming'&&mode===1;
-  $('transparent').parentElement.hidden=motorClose;
-  $('cut').parentElement.hidden=motorClose||(current==='mitochondria'&&mode!==0)||(joining&&join!==4);
+  $('cut').parentElement.hidden=(current==='mitochondria'&&mode!==0)||(joining&&join!==4);
   $('cutText').textContent=model?(joining?'通路の断面':'手前の膜を開く'):
    cyto()?(motion===1?'中心小体の断面':'小胞の断面'):'断面を表示';
   const key=joining&&join?[
@@ -394,7 +391,7 @@ function start(){
   group.position.set(panX/unit-focus.x,(panY+13)/unit-focus.y,-focus.z);
   camera.right=W/(2*unit);camera.top=H/(2*unit);camera.left=-camera.right;camera.bottom=-camera.top;
   camera.updateProjectionMatrix();
-  line.hidden=Boolean(pairNodes);
+  line.hidden=Boolean(pairNodes)||!$('labels').checked;
   if(pairNodes)drawPair();else renderer.render(scene,camera);
   $('anchorNames').hidden=!pairNodes||!$('labels').checked;
   annotate();

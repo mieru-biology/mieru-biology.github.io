@@ -1,5 +1,4 @@
-/* Plant cells. Light responses and actomyosin-driven streaming are distinct phenomena.
-   The same peripheral coordinate system keeps both sets of plastids outside the vacuole. */
+/* Chloroplast light responses and photosynthesis. */
 (() => {
 'use strict';
 const T=THREE, {sin,cos,PI,min,max}=Math, tau=PI*2;
@@ -227,142 +226,24 @@ function photosynthesis(g,api){
   if(o.follow)api.focus(-3.05+4.65*ease(6,15,t)+s,1.12*(1-ease(4,10,t))-1.1*s,.45,1.34);
  };
 }
-function circulation(g,api){
- const cell=plant(g,6.38,3.15,2.07),draw=lenses(g,20),particles=dots(g,108,0x428a98,9);
- const ring=mesh(g,new T.TorusGeometry(.69,.051,8,44),0xf59b13);
- ring.scale.y=.69;
- const arrows=Array.from({length:4},()=>aim(g,0x096974,.106,.62));
- const nucleus=orb(g,mat(0x9b7bcc,.72),-3.85,-1.02,1.56,.9,.76,.36);
- orb(g,0x7a51a7,-3.62,-.88,1.71,.28,.25,.19);
- const track=u=>around(u,4.94,1.71,.8);
- return (t,o)=>{
-  cell(o);nucleus.material.opacity=o.transparent?.28:.72;
-  api.fit(0,0,0,14.6,7.6);
-  let spot;
-  for(let i=0;i<20;i++){
-   const u=t/30+i/20-.072+.004*sin(i*4),[x,y,a]=track(u);
-   const z=.86*sin(2*tau*u)+.21*sin(3*i);
-   draw(i,x,y,z,a,.56,.291,.39);
-   if(i===0){spot=[x,y,z];ring.position.set(x,y,z+.4);ring.rotation.z=a}
-  }
-  for(let i=0;i<108;i++){
-   const u=t/30+i*.618034,[x,y,a]=track(u),dv=.345*sin(i*9.3);
-   particles(i,x-sin(a)*dv,y+cos(a)*dv,1.41*cos(i*2.5)+.058*sin(t+i),.04+.025*(1+sin(i*2)));
-  }
-  for(let i=0;i<4;i++){
-   const [x,y,a]=track((i+.03)*.25-.014),m=arrows[i];
-   m.visible=!o.blocked;
-   m.position.set(x+.36*sin(a),y-.36*cos(a),1.46);m.rotation.z=a-PI/2;
-  }
-  if(o.follow)api.focus(spot[0]*.88,spot[1]*.84,spot[2],2.05);
-  api.label('葉緑体',...spot,spot[1]>0?'t36':'b45','#82500a');
-  api.label('中央液胞',1.2,.38,.31,'t74','#157084');
-  api.label('核',-3.85,-1.02,1.56,'b16','#75459e');
-  api.label('細胞壁',5.68,-2.9,1.83,'b84','#397242');
-  if(o.blocked)api.status('流れが止まる','ミオシンの運動による流れだけを取り出したモデルです。ATPの供給を戻して、葉緑体を追ってみましょう。');
-  else api.status('液胞の周囲を流れる細胞質','オオカナダモの葉で見られる原形質流動の例です。葉緑体の動きを目印に、細胞質の流れを確かめましょう。');
- };
-}
-function transport(g,api){
- const axis=V(0,1,0),unit=1.08;
- const strands=[dots(g,58,0xd94854,18),dots(g,58,0xe26f7e,18)];
- for(let i=0;i<58;i++){
-  for(let s=0;s<2;s++){
-   const x=-7.7+i*unit/4+s*unit/8,a=x*tau/3.24+s*PI;
-   strands[s](i,x,-1.88+.173*sin(a),.165*cos(a),.198,.186,.192);
-  }
- }
- const motor=branch(g), cargo=branch(motor,0,1.16,0);
- const membrane=mat(0x468bce,.95);
- // A small patch of moving endoplasmic reticulum, attached to the cargo-binding tail.
- const tubing=[
-  [[-1.92,.31,-.31],[-1.1,.01,.1],[-.13,.06,.07],[.77,.29,-.12],[1.69,.06,-.22]],
-  [[-.92,.04,.09],[-.74,.88,-.18],[.04,1.12,.16],[.51,1.19,.11],[.82,.25,-.12]],
-  [[-.76,.77,-.2],[-1.11,1.04,-.21],[-1.41,1.39,.19]],
-  [[.41,1.18,.11],[.93,1.01,.34],[1.83,1.33,.28]]
- ];
- for(const path of tubing){
-  tube(cargo,path,.257,membrane);
-  for(const p of [path[0],path[path.length-1]])orb(cargo,membrane,...p,.254);
- }
- const heads=[],arms=[];
- const tones=[0x107e78,0x27b59d],neck=[0xf5a836,0xffcf74];
- for(let i=0;i<2;i++){
-  const s=i*2-1;
-  const head=branch(g);heads.push(head);
-  orb(head,tones[i],0,0,0,.395,.279,.282);
-  orb(head,tones[i],.156,.14,.023,.251,.235,.248);
-  orb(head,0xc6f2ec,-.201,.092,.224,.098);
-  const arm=mesh(g,new T.CylinderGeometry(.081,.119,1,14),neck[i]);arms.push(arm);
-  tube(motor,Array.from({length:24},(_,k)=>[s*.084*cos(.49*k),-.04+k*.038,s*.083*sin(k*.49)]),.071,tones[i]);
-  orb(motor,tones[i],s*.134,.824,0,.216,.185,.186);
- }
- orb(motor,0x158c85,0,-.047,0,.16);
- const specks=dots(g,92,0x439fae,9),arrows=[];
- for(let i=0;i<3;i++){const a=aim(g,0x258f9d,.118,.76);a.rotation.z=-PI/2;arrows.push(a)}
- const nucleotide=orb(g,0xffbb22,0,0,0,.128);
- return (t,o)=>{
-  api.fit(0,.27,0,15.8,6.45);
-  const tick=t/3,k=Math.floor(tick),p=tick-k;
-  const walk=ease(.14,.85,p),x=(-5+k+walk)*unit;
-  motor.position.set(x,.049*sin(PI*walk),0);
-  membrane.opacity=o.transparent?.35:o.cut?.89:1;
-  for(let i=0;i<2;i++){
-   const swing=k%2===i;
-   const base=(-5+k)*unit;
-   const foot=swing?base+(-.5+2*walk)*unit:base+.5*unit;
-   const lift=swing?.67*sin(PI*walk):0;
-   const loc=V(foot,-1.354+lift,(i?1:-1)*(.109+.26*lift));
-   const vec=motor.position.clone().sub(loc);
-   arms[i].position.copy(loc).addScaledVector(vec,.5);
-   arms[i].scale.y=vec.length();arms[i].quaternion.setFromUnitVectors(axis,vec.normalize());
-   heads[i].position.copy(loc);heads[i].rotation.z=(x-foot)*.35;
-   if(swing){
-    nucleotide.position.copy(loc).add(V(-.21-.69*(1-ease(0,.13,p)),.173+.44*(1-ease(0,.13,p)),.19));
-    nucleotide.visible=!o.blocked&&p<.49;
-   }
-  }
-  for(let i=0;i<92;i++){
-   const y=-.86+3.77*(i*.618%1),r=.033+.032*sin(i*6.5)**2;
-   const px=(i*.823+tick*(.51+.17*cos(i*.81)))%14.72-7.36;
-   specks(i,px,y+.073*cos(t+i),-1+.52*sin(i*17),r);
-  }
-  arrows.forEach((m,i)=>{m.visible=!o.blocked;m.position.set(-5.58+i*4.75+.46*(p-.5),.23,.42)});
-  if(o.follow)api.focus(x,.24,0,1.29);
-  api.label('アクチン',o.follow?x-1.8:-4.34,-1.88,0,'b17','#a0273b');
-  api.label('ミオシンXI',x,.22,0,'b65','#0d7065');
-  api.label('小胞体',x+.38,2.32,.11,'t58','#2d6297');
-  if(o.blocked)api.status('ミオシンの運動が止まる','ATPが供給されなくなるとミオシンは進めません。このモデルでは周囲の流れも止まります。');
-  else api.status('ミオシンXIが小胞体を運ぶ','ATPを使うミオシンXIが、アクチンに沿って小胞体などを運びます。この運動が周囲の細胞質の流れを生みます。');
- };
-}
 function lesson(builders){
  return (root,api)=>{
   const modes=[];
-  let selected=-1,hold=null,delay=0,last=0;
+  let selected=-1;
   return (t,o)=>{
    if(selected!==o.mode){
     if(selected>=0)modes[selected].node.visible=false;
-    selected=o.mode;hold=null;delay=0;
+    selected=o.mode;
     if(!modes[selected]){
      const node=branch(root);modes[selected]={node,draw:builders[selected](node,api)};
     }
     modes[selected].node.visible=true;
    }
-   if(o.blocked){
-    if(hold===null)hold=(30+t-delay)%30;
-   }else{
-    if(hold!==null)delay=(30+t-hold)%30;
-    else if(t<last||t-last>.82)delay=0;
-    hold=null;
-   }
-   last=t;
-   modes[selected].draw(hold??((30+t-delay)%30),o);
+   modes[selected].draw(t,o);
   };
  };
 }
 window.makeChloroplast=lesson([lightMotion,photosynthesis]);
-window.makeStreaming=lesson([circulation,transport]);
 window.organelleLessons=window.organelleLessons||{};
 Object.assign(window.organelleLessons,{
  chloroplast:{factory:window.makeChloroplast,modes:[
@@ -370,12 +251,6 @@ Object.assign(window.organelleLessons,{
    ['449533 葉緑体','2290ec 上から当たる光','83cedf 中央液胞','f79c19 追跡する葉緑体の目印']],
   ['光合成とデンプン粒','反応を追う','','光を吸収する場所と、二酸化炭素を取り込んで糖の材料をつくる場所はどこだろう？',
    ['126839 チラコイド','acdb78 ストロマ','ff9300 ATP','9054c6 NADPH','008891 カルビン回路','dfbd79 デンプン粒']]
- ]},
- streaming:{factory:window.makeStreaming,modes:[
-  ['細胞全体','葉緑体を追う','ミオシンへのATP供給を止める','細胞の上下で流れる向きはどう違う？　葉緑体が通らない中央部分には何がある？',
-   ['449533 葉緑体','f59b13 追跡する葉緑体の目印','83cedf 中央液胞','147d88 細胞質の流れ']],
-  ['流れが生まれるしくみ','ミオシンを追う','ミオシンへのATP供給を止める','ミオシンのどの部分がアクチンに触れ、どの部分が小胞体につながるだろう？',
-   ['d94854 アクチンフィラメント','107e78 ミオシンXI','468bce 小胞体','ffbb22 ATP','258f9d 細胞質の流れ']]
  ]}
 });
 })();
