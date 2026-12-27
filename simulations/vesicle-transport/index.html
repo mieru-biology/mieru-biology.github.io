@@ -247,6 +247,19 @@ nav{gap:10px}nav .brand{font-size:1rem}.brand img{width:31px;height:31px}nav a,n
  .full .caseSelect{font-size:.8rem;padding:2px 0}.full .caseSelect select{height:31px;font-size:.84rem}.full #caseView{min-height:115px}
  .full .bar .modes button{font-size:clamp(.68rem,1.85vw,.85rem);padding:0 4px}
 }
+
+#lensNote{background:#fbfdff}
+#organelles{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
+#organelles button{color:#22506a;text-decoration:none;margin:0;padding:6px 12px;min-height:36px;border-radius:9px;border:1px solid #cadce6;background:#fff}
+#organelles button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#lensInsight{color:#12445c;margin:6px 0;font-weight:600}
+#autoLens{min-height:32px}
+@media(max-width:570px){
+ #organelles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #organelles button{font-size:.82rem;padding:4px 2px;min-height:35px}
+ #lensNote,#lensNote button{font-size:.805rem}
+}
+h1{word-break:keep-all;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -336,7 +349,7 @@ nav{gap:10px}nav .brand{font-size:1rem}.brand img{width:31px;height:31px}nav a,n
 <label><b class="ring"></b>膜の向きを追う<input id="track" type="checkbox" role="switch"><i></i></label>
 </div>
 <div class="hint" id="traceNote" hidden>ピンクの輪で、青い頭部の位置を追います。</div>
-<div class="hint" id="lensNote" hidden>ドラッグで拡大位置を変更。<button id="autoLens">自動追跡に戻す</button></div>
+<div class="hint" id="lensNote" hidden><div id="organelles" role="group" aria-label="拡大する構造" hidden></div><p id="lensInsight" aria-live="polite" hidden></p>ドラッグで移動できます。<button id="autoLens">自動追跡に戻す</button></div>
 <div class="caption" role="status" aria-atomic="true">
 <strong><b id="num">1</b><span id="stageName"></span></strong>
 <p id="captionText"></p>
@@ -381,7 +394,7 @@ nav{gap:10px}nav .brand{font-size:1rem}.brand img{width:31px;height:31px}nav a,n
 <p>図のように小胞が完全に融合すると、小胞の膜が細胞膜に加わります。一方、エンドサイトーシスでは細胞膜の一部が小胞の膜になります。細胞は、膜を加える量と回収する量を調節しています。</p>
 <h2>図の見方</h2>
 <p>基本の図は動物細胞の断面を示す模式図です。青と緑は、リン脂質の頭部がどちらの側を向くかを示すための色です。紫は膜タンパク質で、枝分かれした糖鎖をもつものも描いています。オレンジの粒は、放出では分泌物、取り込みでは細胞外液中の溶質です。</p>
-<p>具体例は細胞の全体像や、分泌が起こる付近を拡大した模式図です。20秒は再生時間です。膜の厚さや分子の大きさ、数、動き、時間は観察しやすいように調整しています。比較画面の再生時間は共通ですが、実際にかかる時間は現象ごとに異なります。融合や分離を助けるタンパク質の働きと、膜がつなぎ変わる瞬間の分子の配置は簡略化しています。</p>
+<p>具体例では細胞の断面を示し、分泌の様子が見えるように小胞を大きく描いています。抗体とIL-2の例では、ゴルジ体から小胞が離れる過程を簡略化し、細胞膜に近づく小胞を徐々に拡大しています。20秒は再生時間です。膜の厚さや分子の大きさ、数、動き、時間は観察しやすいように調整しています。比較画面の再生時間は共通ですが、実際にかかる時間は現象ごとに異なります。融合や分離を助けるタンパク質の働きと、膜がつなぎ変わる瞬間の分子の配置は簡略化しています。</p>
 <h2>関連教材</h2>
 <div class="links"><a target="_blank" rel="noopener" href="https://mieru-biology.github.io/simulations/membrane/2d.html">流動モザイクモデル</a>
 <a target="_blank" rel="noopener" href="https://mieru-biology.github.io/simulations/selective-permeability/">見える選択的透過性</a>
@@ -398,7 +411,9 @@ nav{gap:10px}nav .brand{font-size:1rem}.brand img{width:31px;height:31px}nav a,n
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3681741/" target="_blank" rel="noopener">シアノバクテリアの取り込みと葉緑体の進化</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2180962/" target="_blank" rel="noopener">形質細胞における抗体の分泌経路</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4209870/" target="_blank" rel="noopener">サイトカインの分泌経路</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2770320/" target="_blank" rel="noopener">T細胞が分泌するIL-2の働き</a></li>
-<li><a href="https://www.ncbi.nlm.nih.gov/books/NBK11089/" target="_blank" rel="noopener">シナプスでの化学伝達</a></li></ul>
+<li><a href="https://www.ncbi.nlm.nih.gov/books/NBK11089/" target="_blank" rel="noopener">シナプスでの化学伝達</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5440564/" target="_blank" rel="noopener">ヒトの膵β細胞とインスリン分泌顆粒の電子顕微鏡像（図2）</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7423735/" target="_blank" rel="noopener">シナプスにおける微小管の役割</a></li></ul>
 </div>
 </details>
 </div>
@@ -409,7 +424,7 @@ nav{gap:10px}nav .brand{font-size:1rem}.brand img{width:31px;height:31px}nav a,n
 <h3>場面を選んで観察する</h3>
 <p>「再生」を押すと、20秒でひとつの過程が進みます。下の場面を選ぶとその位置で止まります。再生バーを動かすと、膜がつながる瞬間や分かれる瞬間を何度でも見られます。</p>
 <h3>膜の向きを調べる</h3>
-<p>「膜の向きを追う」をオンにすると、青い頭部にピンクの輪が付きます。拡大鏡を一緒に使うと、その部分を自動で追います。図を押したり、なぞったりして、別の場所も拡大できます。</p>
+<p>「膜の向きを追う」をオンにすると、青い頭部にピンクの輪が付きます。拡大鏡を一緒に使うと、その部分を自動で追います。図を押したり、なぞったりして、別の場所も拡大できます。分泌の具体例では、「拡大」を押した後、見たい構造を名前で選べます。</p>
 <h3>具体例を選ぶ</h3>
 <p>「具体例」を押して、6つの場面から選びましょう。食作用と細胞内共生説を見比べるには、取り込んだ後の細菌に注目します。「膜の動きを見る」で、対応する基本の図に戻れます。</p>
 <h3>二つの過程を比べる</h3>
@@ -1128,37 +1143,108 @@ function examplesSynapse(c,t,labels){
   lower.push([503,post]);
   curve(lower,[645,post],[680,358],[848,397]);lower.push([848,440]);
   cell(lower,[[0,'#a8dfeb'],[.4,'#ceedf2'],[1,'#e3f9f7']],323,111,75);
+  // Axonal tracks splay away from the docked vesicle. The fine
+  // cortical filaments and both scaffolds remain inside their own cell.
+  function track(p,b,d,e){
+    const arc=[p];curve(arc,b,d,e,34);
+    line(c,arc,'#407c9269',8.6);line(c,arc,'#ccefed',5.7);
+    c.save();c.setLineDash([1.3,3.1]);line(c,arc,'#599aab92',5.8);c.restore();
+    line(c,arc,'#e6ffffaa',1.6);
+  }
+  function filament(p,b,d,e,alpha=1){
+    const arc=[p];curve(arc,b,d,e,28);
+    c.save();c.globalAlpha=alpha;
+    line(c,arc,'#378d9188',3.2);
+    c.setLineDash([1.1,3.9]);line(c,arc,'#d5faf3ce',1.85);
+    c.restore();
+  }
+  c.save();path(pre);c.closePath();c.clip();
+  track([365,-21],[366,27],[319,39],[249,84]);
+  track([388,-22],[397,49],[355,68],[319,103]);
+  track([431,-28],[424,58],[518,61],[555,121]);
+  // Fine filaments define the reserve pool without obscuring Ca²⁺ influx.
+  for(const side of [-1,1]){
+    c.save();c.translate(400,0);c.scale(side,1);
+    filament([26,35],[44,105],[145,76],[199,183],.55);
+    filament([111,60],[103,136],[207,149],[169,204],.75);
+    filament([118,106],[164,166],[103,171],[83,204],.54);
+    filament([69,139],[91,119],[140,169],[197,162],.68);
+    filament([140,151],[123,189],[144,179],[171,205],.42);
+    filament([62,105],[91,82],[93,51],[136,55],.43);
+    c.restore();
+  }
+  // Cytoplasmic protein scaffold at the presynaptic active zone. As the
+  // release pore widens, keep it clear of the curved membrane and its lumen.
+  for(const side of [-1,1]){
+    c.save();c.translate(400,base);c.scale(side,-1);
+    const gap=43+61*ease(10.3,13.5,t)*(1-ease(15.4,17.6,t));
+    for(let k=0;k<6;k++){
+      let x=121-14*k,y=14+5*seed(k+side+32);
+      c.globalAlpha=.74*ease(gap-5,gap+12,x);
+      line(c,[[x-6,8],[x-3,y],[x+6,y+1],[x+9,8]],'#596e9f',3.2);
+      if(k<5)line(c,[[x-3,y],[x-13,9]],'#7397b1',2.7);
+      disk(c,x-3,y,3.9,'#95bcca','#617da8',1.2);
+    }
+    // A small tether on either side of the vesicle vanishes at fusion.
+    c.globalAlpha=.77*(1-ease(8.3,9.4,t));
+    const rail=[[56,17],[47,21],[42,20],[39,26],[34,28]];
+    line(c,rail,'#645c9a',4);line(c,rail,'#d9c4e6',1.55);
+    c.restore();
+  }
+  c.restore();
+  // Dendritic actin and a postsynaptic density under the receptor cluster.
+  c.save();path(lower);c.closePath();c.clip();
+  for(const side of [-1,1]){
+    c.save();c.translate(400,0);c.scale(side,1);
+    filament([130,352],[158,404],[233,390],[295,432],.76);
+    filament([67,369],[88,385],[136,401],[148,427],.83);
+    filament([101,369],[84,406],[76,393],[36,434],.68);
+    filament([18,368],[32,380],[18,394],[61,426],.69);
+    filament([92,387],[168,379],[158,429],[229,438],.62);
+    filament([194,396],[241,411],[287,377],[323,397],.52);
+    filament([154,382],[202,367],[219,381],[248,409],.45);
+    c.restore();
+  }
+  filament([355,438],[354,393],[420,403],[422,368],.74);
+  filament([393,397],[390,378],[364,374],[353,362],.47);
+  c.save();c.globalAlpha=.82;
+  const pad=[[253,349]];curve(pad,[317,344],[479,344],[547,349]);
+  curve(pad,[497,380],[324,380],[253,349]);
+  path(pad);c.closePath();c.fillStyle=gradient(c,0,349,0,373,[[0,'#415688bf'],[.57,'#596ba799'],[1,'#839ec62b']]);c.fill();
+  for(let i=0;i<20;i++){
+    const x=267+i*14,dep=1-((400-x)/143)**2,y=350+dep*(11+5*seed(i+40));
+    line(c,[[x-6,347],[x,y-1],[x+5,347]],'#496398b3',3.8);
+    if(i<19)line(c,[[x,y],[x+15,y+1.2*sin(i)]],'#5e77aebf',3.9);
+    disk(c,x,y,2.6+1.5*dep,'#95b7d0','#6579a7',1.25);
+    if(i%3===0)disk(c,x-4,y+dep*6,3.3,'#8799c2','#6d8ab4',1.2);
+  }
+  c.restore();c.restore();
   lipids(lower,.56);lipids(pre,s);
-  function mitochondrion(x,y,angle){
-    c.save();c.translate(x,y);c.rotate(angle);c.scale(.93,.93);
-    c.beginPath();c.ellipse(0,0,45,18,0,0,TAU);
-    c.fillStyle=gradient(c,0,-18,0,18,[[0,'#fbe4bf'],[.47,'#e9ab80'],[1,'#c87b64']]);
-    c.fill();c.strokeStyle='#b87861';c.lineWidth=2;c.stroke();
-    c.beginPath();c.ellipse(0,0,40,13,0,0,TAU);c.strokeStyle='#fff0d6';c.lineWidth=2.4;c.stroke();
-    for(let i=-3;i<=3;i++){
-      const a=i*9,b=(i%2?1:-1)*(12.5-.006*a*a);
-      c.beginPath();c.moveTo(a-3.5,b);c.bezierCurveTo(a-3,-b*.88,a+2,-b*.88,a+3.5,b);
-      c.strokeStyle='#bc745f';c.lineWidth=4.7;c.stroke();c.strokeStyle='#ffeacf';c.lineWidth=2.4;c.stroke();
+  secretoryMito(c,214,134,1.05,-1.07+.023*cos(t));
+  secretoryMito(c,597,134,.94,1.18-.025*sin(t));
+  function vesicle(x,y,r,active,i=0){
+    c.save();
+    if(!active){
+      const depth=c.createRadialGradient(x,y+3,r*.7,x,y+3,r+12);
+      depth.addColorStop(0,'#3d767e4a');depth.addColorStop(1,'#3d767e00');
+      disk(c,x,y+3,r+12,depth);
+      c.globalAlpha=.88;
+    }
+    const fill=c.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);
+    fill.addColorStop(0,'#f5fdff');fill.addColorStop(1,active?'#d1ebff':'#c5e7f4');
+    disk(c,x,y,r,fill);
+    const pts=Array.from({length:101},(_,j)=>[x+r*cos(-PI/2-j*TAU/100),y+r*sin(-PI/2-j*TAU/100)]);
+    lipids(pts,active?s:.39,true);
+    if(!active){
+      for(let j=0;j<7;j++){
+        const a=i*.983+j*2.4,d=r*.55*Math.sqrt(j/6);
+        bead(c,x+d*cos(a)+.78*sin(t+j+i),y+d*sin(a)+.8*cos(.8*t+j*2),r*.124,'gold');
+      }
     }
     c.restore();
   }
-  mitochondrion(213,130,-1.11+.045*cos(t));mitochondrion(590,129,.98-.043*sin(t));
-  // Three additional synaptic vesicles form the reserve pool.
-  function vesicle(x,y,r,active){
-    const fill=c.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);
-    fill.addColorStop(0,'#f3fcff');fill.addColorStop(1,'#d1ebff');
-    disk(c,x,y,r,fill);
-    const pts=Array.from({length:161},(_,i)=>[x+r*cos(-PI/2-i*TAU/160),y+r*sin(-PI/2-i*TAU/160)]);
-    lipids(pts,active?s:.435,true);
-    if(!active){
-      for(let i=0;i<8;i++){
-        const a=i*TAU/7,d=i===7?0:r*.47;
-        bead(c,x+d*cos(a)+.9*sin(t+i),y+d*sin(a)+.9*cos(t+i),4.1,'gold');
-      }
-    }
-  }
-  for(const [i,x,y,r] of [[0,294,102,36],[1,400,47,38],[2,506,102,36]]){
-    vesicle(x+2.1*sin(t*.9+i),y+2*cos(t*.76+i),r,false);
+  for(const [i,x,y,r] of [[0,290,115,32],[1,345,59,28],[2,422,44,30],[3,483,92,31],[4,541,136,25]]){
+    vesicle(x+1.35*sin(t*.9+i),y+1.22*cos(t*.76+i),r,false,i);
   }
   if(m.bubble)vesicle(mid+s*m.cx,base-s*m.cy,s*m.bubble[2],true);
   // An action potential propagates along the axonal membrane to the terminal.
@@ -1199,7 +1285,7 @@ function examplesSynapse(c,t,labels){
       const freeX=x0+side*(i*27-32+6*sin(t*1.7+i+side)),freeY=269+14*cos(1.54*t+i*2.28);
       const x=mix(mix(freeX,x0,b),x0-side*(73-i*14-52*ease(9,13,t))+5*sin(t*2.18+2*i),spread);
       const y=mix(mix(freeY,265,b),190,cross)+(6-i*10+4*sin(t*2.1+i))*spread;
-      c.save();c.globalAlpha=1-.88*ease(9.6,12.1,t);
+      c.save();c.globalAlpha=1-ease(9.6,12.1,t);
       if(t>4&&t<9)glow(x,y,14,'#ffc0df');bead(c,x,y,5.8,'pink');c.restore();
       if(i===1&&side===1)caLabel=[x,y];
     }
@@ -1240,17 +1326,17 @@ function examplesSynapse(c,t,labels){
       x=mix(x,target,bind);y=mix(y,post-30,bind);
     }
     bead(c,x,y,r*s,'gold');
-    if(i===4){tx=x;ty=y}
+    if(i===6){tx=x;ty=y}
   }
   if(labels){
     const label=exampleLabel;
     if(t<4){
       const head=left[15+Math.floor(ease(-.42,4.02,t)*(left.length-24))];
       label(c,'活動電位',head[0],Math.max(5,head[1]),135,44+94*ease(.8,2.55,t),'right');
-    }else label(c,'軸索末端',249,82,133,42,'right');
-    if(t<9.35)label(c,'シナプス小胞',444,146,649,173,'left');
+    }else label(c,'軸索末端',227,82,133,42,'right');
+    if(t<9.35)label(c,'シナプス小胞',447,161,649,191,'left');
     else if(t<12.6)label(c,'開口部',400,219,648,174,'left');
-    else label(c,'グルタミン酸',tx,ty,648,203,'left');
+    else label(c,'グルタミン酸',tx,ty,648,269,'left');
     if(t>=3.35&&t<8.85){
       label(c,'Ca²⁺チャネル',249,215,149,180,'right');
       label(c,'Ca²⁺',...caLabel,648,278,'left');
@@ -1261,13 +1347,256 @@ function examplesSynapse(c,t,labels){
   c.restore();
 }
 
+// Cross-section: the inner membrane follows the matrix boundary and folds into
+// cristae. The outer membrane remains continuous around the narrow pale space.
+function secretoryMito(c,x,y,size,theta){
+  c.save();c.translate(x,y);c.rotate(theta);c.scale(size,size);
+  c.lineJoin=c.lineCap='round';
+  const outer=new Path2D('M-37 -6C-33 -21 -15 -19 -2 -14C12 -9 29 -19 36 -6C45 13 20 18 5 16C-6 15 -9 12 -21 13C-34 15 -41 6 -37 -6Z');
+  const inner=new Path2D('M-33 -5 C-31 -11 -26 -14 -24 -11 Q-24 -10 -25 -2 C-26 4 -21 5 -21 0 L-20 -10 Q-20 -13 -16 -12 Q-12 -12 -13 -9 L-12 0 C-11 4 -8 5 -8 0 L-8 -8 Q-8 -11 -4 -10 Q-1 -9 -1 -6 L0 3 Q2 8 4 3 L4 -6 Q4 -9 8 -8 Q12 -8 12 -6 L12 3 Q15 7 16 2 L17 -6 Q17 -9 21 -9 Q25 -10 25 -6 L24 0 Q25 4 27 1 Q29 -1 29 -7 C38 -3 32 7 24 9 Q23 9 22 4 Q20 0 19 5 Q19 11 16 11 Q12 13 10 10 L9 1 Q7 -4 6 1 L6 9 Q5 13 2 11 Q-1 11 -3 6 L-4 -2 Q-6 -7 -7 -1 L-6 7 Q-8 9 -11 8 Q-14 8 -15 6 L-16 -3 Q-17 -7 -19 -3 L-19 5 Q-18 9 -23 9 Q-26 9 -28 7 Q-29 5 -28 0 Q-29 -5 -31 -1 L-32 4 Q-36 1 -33 -5Z');
+  function rim(p,fill,edge,w){c.fillStyle=fill;c.fill(p);c.strokeStyle=edge;c.lineWidth=w;c.stroke(p)}
+  c.save();c.translate(1.7,3);rim(outer,'#74575420','#65565913',3);c.restore();
+  rim(outer,gradient(c,-2,-17,-4,16,[[0,'#fff0cf'],[.42,'#ffc790'],[1,'#f5a973']]),'#a45540',1.9);
+  rim(inner,gradient(c,2,-14,-2,13,[[0,'#e57a4d'],[.44,'#fcae62'],[.83,'#ea8146'],[1,'#c9593b']]),'#ffeed3',2.9);
+  c.strokeStyle='#a44732';c.lineWidth=1.18;c.stroke(inner);
+  c.clip(inner);
+  for(let n=0;n<50;n++)disk(c,seed(n+1)*68-34,seed(n+60)*24-12,.33+.61*seed(n+113),n%3?'#a43b244f':'#fffadb9b');
+  c.restore();
+}
+// The long-lived organelles are rendered once at high resolution. This keeps
+// the fine detail available in the magnifier without repainting it each frame.
+const organelleImages=new Map();
+function secretoryNucleus(c,x,y,rx,ry,plasma=false,lymph=false){
+  c.save();c.translate(x,y);c.scale(rx/100,ry/100);
+  function point(a,f=1){
+    let k=f*(99+2.1*sin(3*a+.6)+1.6*cos(5*a+.35)-(lymph?10:1)*Math.pow(Math.max(0,cos(a-.48)),32));
+    return [k*cos(a),k*sin(a)]
+  }
+  const pts=Array.from({length:181},(_,i)=>point(TAU*i/180)),env=pathFrom(pts);env.closePath();
+  c.save();c.translate(2,4);c.fillStyle='#52448037';c.fill(env);c.restore();
+  let body=c.createRadialGradient(-22,-28,2,-8,-9,112);
+  for(let [pos,k] of [[0,'#efe1fb'],[.56,'#d6c0ef'],[.84,'#b89bd7'],[1,'#997bbd']])body.addColorStop(pos,k);
+  c.fillStyle=body;c.fill(env);
+  c.save();c.clip(env);
+  // Faint chromatin strands and irregular peripheral masses. Plasma cells
+  // have conspicuous radial patches of condensed chromatin.
+  for(let i=0;i<45;i++){
+    const k=i*11+21,xx=185*seed(k)-90,yy=178*seed(k+1)-88;
+    let p=new Path2D();p.moveTo(xx,yy);
+    for(let j=0;j<4;j++){
+      const u=k+4*j;
+      p.quadraticCurveTo(xx+35*seed(u)-15,yy+46*seed(u+1)-23,xx+42*seed(u+2)-21,yy+30*seed(u+3)-15);
+    }
+    c.lineWidth=.7+1.2*seed(k+4);c.strokeStyle=i%3?'#8055aa1c':'#fff7fe45';c.stroke(p);
+  }
+  const count=plasma?9:lymph?10:14;
+  for(let i=0;i<count;i++){
+    let a=(i+.19+(plasma?.12:.43)*sin(i*3.7))*TAU/count;
+    c.save();c.rotate(a);c.translate(plasma?86:92,0);
+    c.scale(plasma?1.04:lymph?.75:.56,.52+.58*seed(i+5));
+    const cloud=new Path2D('M18 -20C3 -22 -5 -29 -14 -19C-23 -18 -24 -9 -29 -5C-41 2 -33 13 -17 13C-10 13 -11 26 1 22L23 28Z');
+    c.fillStyle=plasma?'#70509eb0':lymph?'#7957a080':'#7954a270';c.fill(cloud);
+    for(let j=0;j<35;j++){
+      let v=i*169+3*j,u=-30+44*seed(v),h=4+16*(u+30)/44;
+      disk(c,u,(2*seed(v+1)-1)*h,1+3.5*seed(v+2),j%3?'#5f428c4d':'#b89ad246');
+    }
+    c.restore()
+  }
+  for(let j=0;j<240;j++)disk(c,200*seed(j+160)-100,200*seed(j+650)-100,.55+1.64*seed(j+250),j%3?'#73519341':'#fff4f479');
+  const nx=plasma?-1:-15,ny=plasma?3:10,nr=plasma?18:lymph?21:22;
+  let nuc=c.createRadialGradient(nx-7,ny-9,1,nx,ny,nr);
+  nuc.addColorStop(0,'#c494d9');nuc.addColorStop(.64,'#9569b6');nuc.addColorStop(1,'#704994');
+  disk(c,nx,ny,nr+1.6,'#8f5dbe42');disk(c,nx,ny,nr,nuc,'#64408b',1.35);
+  for(let i=0;i<68;i++){
+    let f=(nr-2.4)*sqrt(seed(i+12)),a=i*2.4;
+    disk(c,nx+cos(a)*f,ny+sin(a)*f,1.1+1.33*seed(i+4),i%3?'#67399459':'#eab5ef6c')
+  }
+  c.restore();
+  // Two membranes bounding the perinuclear space, joined at nuclear pores.
+  for(let [w,k] of [[9.1,'#665699'],[5.7,'#e5e6ff'],[1.8,'#b5c4eb']]){
+    c.strokeStyle=k;c.lineWidth=w;c.stroke(env)
+  }
+  for(let j=0;j<20;j++){
+    const a=(j+.18*sin(j*1.92))*TAU/20,[px,py]=point(a);
+    c.save();c.translate(px,py);c.rotate(a);
+    line(c,[[-4,0],[4,0]],'#a38bc4',5.7);
+    for(let q of [-1,1]){
+      line(c,[[-4.5,3.3*q],[4.5,3.3*q]],'#584e96',3.2);
+      disk(c,3.55,3.4*q,2.6,'#6765ad','#534f87',.65);disk(c,3.25,3.4*q-.7,1,'#e6faff')
+    }
+    c.restore();
+  }
+  c.restore()
+}
+// Smooth stacks of flattened sacs. Each ribosome sits on the cytosolic
+// surface, leaving the ER lumen free for the secreted protein.
+function secretorySac(c,P,r,number,rough,blue=true){
+  const golgi=!rough;
+  const u=blue?'#4185aa':'#7365ae',v=blue?'#acd8ef':'#c0b0ea';
+  const edge=golgi?['#ac622d','#b3682e','#b06331','#b5582c','#b4543b','#a54b3b'][number]:u;
+  const fill=golgi?['#ffdd8c','#ffcf79','#ffc16a','#ffa55b','#fa9660','#ee8559'][number]:v;
+  const L=[],R=[],M=[],T=[];
+  const [ax,ay,bx,by,cx,cy,dx,dy]=P;
+  let length=0;
+  for(let i=0;i<=75;i++){
+    const t=i/75,k=1-t;
+    const x=ax*k**3+3*k*k*t*bx+3*k*t*t*cx+dx*t**3,y=ay*k**3+3*k*k*t*by+3*k*t*t*cy+dy*t**3;
+    let a=Math.atan2(k*k*(by-ay)+2*k*t*(cy-by)+t*t*(dy-cy),k*k*(bx-ax)+2*k*t*(cx-bx)+t*t*(dx-cx));
+    const co=cos(a),si=sin(a);
+    let wave=(rough?1.6:1.05)*sin(t*11+number*2.2)+.68*sin(t*21+number*.86);
+    const w=r*(.82+.09*sin(t*15+number)+.1*sin(t*7+number+.55)+(golgi?.77:.29)*Math.pow(Math.abs(2*t-1),8));
+    const xx=x-si*wave,yy=y+co*wave;
+    L.push([xx-si*w,yy+co*w]);R.push([xx+si*w,yy-co*w]);
+    if(i)length+=Math.hypot(xx-M[i-1][0],yy-M[i-1][1]);
+    M.push([xx,yy]);T.push({xx,yy,a,si,co,w,length});
+  }
+  let outline=pathFrom(L);
+  const endCap=(a,k,pt)=>outline.bezierCurveTo(a.xx+k*a.w*(1.33*a.co-a.si),a.yy+k*a.w*(1.33*a.si+a.co),a.xx+k*a.w*(1.33*a.co+a.si),a.yy+k*a.w*(1.33*a.si-a.co),...pt);
+  endCap(T[75],1,R[75]);for(let i=74;i>=0;i--)outline.lineTo(...R[i]);
+  endCap(T[0],-1,L[0]);outline.closePath();
+  c.save();c.translate(1.2,2.5);c.lineWidth=2.9;c.strokeStyle=golgi?'#85381929':'#18458021';c.stroke(outline);c.restore();
+  c.fillStyle=fill;c.fill(outline);c.lineWidth=1.64;c.strokeStyle=edge;c.stroke(outline);
+  c.save();c.clip(outline);
+  line(c,M,golgi?'#fff5bc98':'#f4faff97',r*1.06);
+  line(c,L,golgi?'#b8491c56':'#3d4b9333',2.65);
+  line(c,M.map(([x,y],i)=>[x+T[i].si*r*.34,y-T[i].co*r*.34]),'#ffffffb5',1.27);
+  for(let j=0;j<24;j++){
+    const k=Math.floor(75*seed(number*33+j)),d=T[k],w=(seed(3*j+number)*2-1)*d.w;
+    disk(c,d.xx+d.si*w,d.yy-d.co*w,.5+.55*seed(9+j),golgi?'#b2471a62':'#67589d40')
+  }
+  c.restore();
+  if(rough)for(let side of [-1,1]){
+    let next=3+seed(number+side+21)*9;
+    for(const d of T)if(d.length>=next&&d.length<length-3){
+      const h=(d.w+2.4)*side,x=d.xx-d.si*h,y=d.yy+d.co*h;
+      disk(c,x,y,2.06,'#374677','#243963',.5);
+      disk(c,x-.64,y-.61,.86,'#b8c8eb');
+      disk(c,x+.87*side*d.si,y-.87*side*d.co,1.35,'#354778');
+      next+=7+seed(next+number+side)*4.3;
+    }
+  }
+  return T
+}
+function secretorySection(ctx,id,highDetail){
+  const ab=id==='antibody',il=id==='cytokine',ins=id==='insulin';
+  const q=highDetail?3:1,cacheKey=id+q;
+  if(organelleImages.has(cacheKey)){
+    ctx.drawImage(organelleImages.get(cacheKey),0,0,470,420);return
+  }
+  const tile=document.createElement('canvas');tile.width=470*q;tile.height=420*q;
+  let c=tile.getContext('2d');c.scale(q,q);c.lineJoin=c.lineCap='round';
+  const gx=ab?201:il?222:196;
+  // Sparse deeper cytoskeleton runs behind the secretory apparatus.
+  for(let i=0;i<16;i++){
+    const r=53+304*seed(i+213);
+    const p=new Path2D();p.moveTo(gx+22,275);
+    p.bezierCurveTo(282+50*seed(i+4),241+23*sin(i),345+46*sin(i*3),r,490,r+55*sin(i));
+    c.strokeStyle=ins?'#278f8b28':ab?'#6954a728':'#3479a22d';c.lineWidth=3.4;c.stroke(p);
+    c.strokeStyle='#ffffff96';c.lineWidth=1;c.stroke(p)
+  }
+  for(let i=0;i<410;i++){
+    const u=466*seed(i+77),v=420*seed(i+411);
+    let r=.66+seed(i+940)*1.5;
+    if(i%5===0){
+      for(let j=0;j<4;j++)disk(c,u+j*3,v+2.6*sin(j+i),1.3,'#35386545')
+    }else disk(c,u,v,r,'#2a6b8b21','#ffffff59',.5);
+  }
+  // Golgi region lies between the nucleus and the secretory surface.
+  haze(c,gx+30,205,135,'255,254,232',.78);
+  haze(c,355,209,178,'255,255,255',.35);
+  const sc=(p,i,w=5.6)=>secretorySac(c,p,w,i,true,!ab);
+  // The lumen of the ER continues into the space between the two nuclear
+  // membranes. Join the outer membrane between adjacent nuclear pores.
+  function junction(sac,ex,nx,ny){
+    const end=sac.reduce((a,b)=>Math.abs(b.xx-ex)<Math.abs(a.xx-ex)?b:a);
+    const x=end.xx,y=end.yy;
+    const mid=(y+ny)*.5;
+    const lumen=new Path2D(),edges=new Path2D();
+    lumen.moveTo(x-5,y-.4);
+    lumen.bezierCurveTo(x-4,mid,nx-2,mid,nx-4,ny+.2);
+    lumen.lineTo(nx+4,ny+.2);
+    lumen.bezierCurveTo(nx+2,mid,x+4,mid,x+5,y-.4);
+    lumen.closePath();
+    c.fillStyle='#dfeaff';c.fill(lumen);
+    for(let sign of [-1,1]){
+      edges.moveTo(x+5*sign,y+2.9);
+      edges.bezierCurveTo(x+2.6*sign,mid,nx+2*sign,mid,nx+4*sign,ny-2.5);
+    }
+    c.strokeStyle=ab?'#7365ae':'#4e81ae';c.lineWidth=1.38;c.stroke(edges);
+  }
+  if(ab){
+    // Long, ribosome-studded cisternae wrap around the eccentric nucleus.
+    for(let j=0;j<5;j++){
+      sc([-24,10+j*20,75,27+j*12,164,-29+j*22,277-j*25,15+j*23],j,6.2);
+      sc([-17,409-j*20,112,403-j*13,174,441-j*23,286-j*20,398-j*22],9+j,6.3)
+    }
+    sc([-20,115,59,114,165,74,184,181],24,6.3);
+    const apex=sc([-20,142,91,100,161,126,162,205],26,6.1);
+    sc([-18,303,78,301,158,337,166,223],23,6.25);
+    sc([-15,283,12,280,26,298,65,285],25,5.6);
+    sc([180,192,194,230,167,265,172,298],9,5.1);
+    sc([302,34,346,62,360,42,396,24],10);
+    sc([286,56,340,79,368,69,395,46],11);
+    sc([289,381,318,337,357,362,384,305],1,6.5);
+    sc([304,398,329,361,385,371,397,327],4,6.4);
+    secretoryMito(c,267,90,.78,-.23);
+    secretoryMito(c,316,313,.8,-.69);
+    secretoryMito(c,258,318,.62,.39);
+    secretoryNucleus(c,78,211,70,70,true);junction(apex,75,86,141.0);
+  }else if(ins){
+    for(let j=0;j<4;j++){
+      sc([-22,40+19*j,53,79+19*j,88,8+19*j,175-j*12,40+j*20],j+2);
+      sc([-19,308+19*j,73,293+23*j,56,355+20*j,154+4*j,302+24*j],j+6,5.6)
+    }
+    const apex=sc([-27,135,17,146,61,107,98,125],11,5.2);
+    sc([-11,396,52,358,90,440,150,400],4,5.8);
+    secretoryMito(c,146,125,.69,.58);
+    secretoryMito(c,194,69,.84,-1.22);
+    secretoryMito(c,214,355,.79,-1.1);
+    secretoryMito(c,364,387,.77,.41);
+    secretoryNucleus(c,87,211,79,78);junction(apex,95,96,133);
+  }else{
+    // An activated helper T cell has a large nucleus; a narrower crescent
+    // of cytoplasm contains ER and a Golgi stack facing the recipient cell.
+    sc([-6,30,88,1,175,10,228,68],0,5.8);
+    sc([-4,49,87,22,151,20,213,85],2,5.6);
+    sc([-6,78,62,45,152,40,189,89],4,5.5);
+    const apex=sc([-3,107,43,84,48,79,80,85],5,5.3);
+    sc([-6,335,90,358,138,370,201,304],8,5.7);
+    sc([-10,352,48,367,140,402,220,312],9,5.8);
+    sc([4,374,69,385,149,426,227,333],10,5.8);
+    secretoryMito(c,301,60,.98,.43);
+    secretoryMito(c,367,310,.96,-.53);
+    secretoryMito(c,256,367,.89,-.82);
+    secretoryMito(c,181,118,.63,.93);
+    secretoryNucleus(c,98,214,99,113,false,true);junction(apex,79,84,102)
+  }
+  // Unequal, curved cisternae with a convex cis face and a concave trans face.
+  const layers=ab?6:il?4:5;
+  for(let i=0;i<layers;i++){
+    let x=gx+i*12.45,y=207+2*sin(3.12*i),b=17-i*.8,h=(ab?74:il?61:65)-3.5*i;
+    const P=[x+b+2*sin(i),y-h,x-b*.25,y-h*.39,x-b*.65,y+h*.25,x+b,y+h+4*sin(2*i)];
+    const dots=secretorySac(c,P,5.35,i,false);
+    for(let sign of [-1,1]){
+      const k=sign<0?0:75,r=2.6+2.55*seed(i*5+sign+80),xx=dots[k].xx+4*cos(i*1.18+sign),yy=dots[k].yy+(13+3*seed(i*3))*sign;
+      disk(c,xx,yy,r,'#ffcf81','#b16132',1.05);disk(c,xx-.7,yy-r*.35,r*.45,'#fff7ce')
+    }
+  }
+  for(let i=0;i<3;i++){
+    const x=gx+6+17*i,y=ab?111+i*4:il?124+i*3:114+i*3;
+    disk(c,x,y,3.2,'#ffc489','#c67746',1.15);
+    disk(c,x,y-1,1.15,'#fff4d5')
+  }
+  organelleImages.set(cacheKey,tile);ctx.drawImage(tile,0,0,470,420);
+}
 // Animated sectional views.  The membrane and every moving vesicle use the same
 // lumen-facing (blue) and cytosolic (green) leaflet curves as the base lesson.
 function examplesSecretion(c,id,t,labels) {
   const insulin=id==='insulin',ab=id==='antibody',il=id==='cytokine';
   const wall=462,mid=208,s=.513;
   const clock=interpolate(t,[[0,0],[3.5,.4],[6.9,4.8],[8,7],[10.7,9.3],[14.5,14.4],[17.5,19.6],[20,20]]);
-  const m=model('exo',clock,540), travel=(insulin?22:15)*(1-ease(.65,6.7,t));
+  const m=model('exo',clock,540);
+  const travel=insulin?34*(1-ease(2.2,6.9,t)):0;
   const side=insulin?['#cff4e7','#99ddce','#338881']:ab?['#eee7fb','#c4b6eb','#6656ad']:['#d4edfc','#9ccceb','#367fba'];
   const content=insulin?'インスリン':ab?'抗体':'IL-2';
   const pen=(path,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke(path)};
@@ -1299,55 +1628,12 @@ function examplesSecretion(c,id,t,labels) {
     }
     c.restore();
   }
-  function mitochondrion(x,y,size,theta){
-    c.save();c.translate(x,y);c.rotate(theta);c.scale(size,size);
-    const outline=new Path2D('M-38 -1C-38 -19 -9 -18 3 -14C15 -11 38 -18 38 -3C40 15 23 11 7 15C-13 20 -38 15 -38 -1Z');
-    c.fillStyle=gradient(c,0,-18,1,18,[[0,'#e88354'],[.42,'#ffdeb2'],[1,'#f29152']]);c.fill(outline);pen(outline,'#ac583e',2);
-    const folds=new Path2D('M-31 2 Q-30 -10 -24 -8 C-19 -6 -25 11 -18 9 C-13 7 -17 -13 -11 -10 C-5 -9 -13 10 -6 10 C0 10 -3 -10 3 -8 C9 -7 2 10 9 8 C15 7 12 -7 19 -6 Q24 -5 22 5 Q29 8 30 -3');
-    pen(folds,'#c66a3f',5.2);pen(folds,'#fff0bf',2);c.restore()
-  }
-  function nucleus(x,y,r){
-    let g=c.createRadialGradient(x-23,y-29,5,x,y,r);
-    g.addColorStop(0,'#f4eaff');g.addColorStop(.6,'#cdbcec');g.addColorStop(1,'#a797d8');
-    disk(c,x,y,r,g,'#655597',5.4);disk(c,x,y,r-2,'#ffffff04','#f0eaff',2.2);
-    for(let i=0;i<51;i++){
-      let b=i*2.4,f=(.35+.51*seed(i+1))*r;
-      disk(c,x+cos(b)*f,y+sin(b)*f,1.7+seed(i+22)*4.8,'#7e64b938')
-    }
-    if(ab)for(let n=0;n<9;n++){
-      c.save();c.translate(x,y);c.rotate(n*TAU/9);
-      ellipse(.76*r,0,10,14,'#7b63acb8');ellipse(.61*r,5,7,7,'#7b63ac8a');c.restore()
-    }
-    disk(c,x-10,y+7,r*.24,'#8a6bb8','#6a56a5',1.6);
-    disk(c,x-15,y+3,r*.13,'#b99bd3a8');
-    for(let i=0;i<22;i++)disk(c,x+r*cos(i*TAU/22),y+r*sin(i*TAU/22),2.85,'#64619a','#e2dbfb',.85)
-  }
-  function cistern(x,y,l,bend,col,edge,dots){
-    const p=new Path2D();
-    p.moveTo(x,y);p.bezierCurveTo(x+l*.25,y-bend,x+l*.71,y+bend*.22,x+l,y-bend*.66);
-    pen(p,edge,11);pen(p,col,7.8);pen(p,'#ffffff83',3.8);
-    if(dots)for(let j=0;j<l/13;j++){
-      const d=(j+.45)/(l/13),h=1-d;
-      const xx=x+l*(3*h*h*d*.25+3*h*d*d*.71+d*d*d),yy=y+bend*(-3*h*h*d+.66*h*d*d-.66*d*d*d);
-      for(let k of [-1,1])disk(c,xx,yy+7.5*k,2.23,'#364e88','#f3f7ff',.48)
-    }
-  }
-  function golgi(x,y){
-    c.save();c.translate(x,y);c.rotate(-1.43);
-    for(let i=0;i<5;i++){
-      const l=105-6*i+4*cos(i*3.36);
-      cistern(-l/2,-24+i*11.6,l,-15+i*.6,'#ffcf94','#b57545',false);
-      disk(c,l/2+9+4*cos(t*1.2+i),-18+i*11,3.9,'#ffd799','#b57545',1.1)
-    }
-    c.restore();
-  }
   function storage(x,y,r){
     let k=r/94;
     c.save();c.translate(x,y);c.scale(k,k);
     disk(c,0,0,94,'#e9f9ff');membrane(c,circlePoints([0,0,94]),t,true);
     if(insulin){
-      disk(c,0,0,54,'#ffcf77','#cd8844',3);
-      for(let n=0;n<9;n++)protein(35*sin(n*2.4)*sqrt(n/8),35*cos(n*2.4)*sqrt(n/8),12);
+      denseCore(0,0,51);
     }else for(let n=0;n<3;n++)protein(37*sin(n*2.094),37*cos(n*2.094),ab?24:20,n);
     c.restore();
   }
@@ -1404,7 +1690,7 @@ function examplesSecretion(c,id,t,labels) {
       let p=new Path2D();p.moveTo(814,-10);p.lineTo(709,-10);p.quadraticCurveTo(567,210,709,430);p.lineTo(820,430);
       c.fillStyle=gradient(c,645,0,808,0,[[0,'#cceede'],[1,'#86ceb8']]);c.fill(p);
       pen(p,'#177963',9.6);pen(p,'#cff2cb',5);pen(p,'#64baa7',2);
-      nucleus(800,212,101);
+      secretoryNucleus(c,802,212,99,109,false,true);
       for(let i=0;i<5;i++){
         let y=96+i*56,x=638+.001467*(y-210)**2,a=Math.atan(-.002934*(y-210));
         const glow=ease(16.8+.47*i,17.4+.47*i,t);
@@ -1422,44 +1708,89 @@ function examplesSecretion(c,id,t,labels) {
   const inside=pathFrom(surf);inside.lineTo(540,1040);inside.lineTo(-540,1040);inside.closePath();
   c.fillStyle=gradient(c,-250,0,300,760,[[0,side[1]],[.52,side[0]],[1,side[1]]]);c.fill(inside);
   c.restore();
-  for(let i=0;i<250;i++){
-    const x=413*seed(i+66),y=420*seed(69+i*2);
-    disk(c,x+1.4*sin(t+i),y+2.8*cos(t+i),1.3+seed(i)*2.5,'#3852881c','#ffffff68',.55);
+  const gx=ab?201:il?222:196;
+  const trans=ab?295:288,budY=206;
+  const pinch=4.15, small=.381, enlarge=ease(pinch,6.35,t),vScale=mix(small,s,enlarge);
+  const bud=!insulin&&t<pinch,transport=!insulin&&t<6.35;
+  const bs=interpolate(t,[[0,0],[1.15,0],[2.55,6.9],[3.54,11],[pinch,14]]);
+  const b=bud?model('endo',bs,194):null;
+  const centerX=insulin?wall-s*m.cy-travel:mix(trans+small*dock,wall-s*m.cy,ease(pinch,7.05,t));
+  const centerY=insulin?mid+s*m.cx:mix(budY,mid+s*m.cx,ease(pinch,6.8,t))+3.6*sin(PI*enlarge);
+  c.save();
+  c.translate(wall,mid);c.rotate(PI/2);c.scale(s,s);c.clip(inside);
+  c.scale(1/s,1/s);c.rotate(-PI/2);c.translate(-wall,-mid);
+  secretorySection(c,id,c.canvas.width>=420);
+  function denseCore(x,y,r,amount=1){
+    c.save();c.translate(x,y);c.scale(r/30,r/30);c.globalAlpha*=amount;
+    const g=gradient(c,-16,-23,15,31,[[0,'#ffdd75'],[.39,'#ffae38'],[1,'#e37519']]);
+    const core=new Path2D('M-25 -15 Q-25 -18 -21 -20L-4 -29Q0 -31 5 -28L25 -14Q28 -12 27 -6L24 18Q22 22 18 23L-5 29Q-9 30 -14 26L-28 9Q-30 7 -29 2Z');
+    c.fillStyle=g;c.fill(core);pen(core,'#c77323',1.6);c.clip(core);
+    c.fillStyle='#ffedaa93';c.fill(new Path2D('M-32 -17L-4 -33L26 -17L1 -5Z'));
+    c.fillStyle='#ce5c1044';c.fill(new Path2D('M25 -16L0 -5L-4 32L27 22Z'));
+    for(let i=0;i<48;i++)disk(c,55*seed(i+3)-27,60*seed(i+45)-30,.52+1.32*seed(i+26),i%3?'#bf510849':'#fff4d0a3');
+    c.restore()
   }
-  const nx=il?93:ab?61:76,nr=il?122:ab?80:87;
-  nucleus(nx,212,nr);
-  if(ab){
-    for(let j=0;j<6;j++){
-      cistern(-20,4+j*18.5,255-j*9,-24+j*3,'#baa8f2','#7564b1',true);
-      cistern(-23,317+j*19,226+j*6,23-j,'#baa8f2','#7564b1',true)
-    }
-    c.save();c.translate(160,287);c.rotate(-1.55);
-    for(let j=0;j<4;j++)cistern(-3,-.3+j*19,154+j*10,19,'#baa8f2','#7564b1',true);
-    c.restore();
-    mitochondrion(307,61,.78,.5);mitochondrion(268,344,.79,-.92);
-    storage(364,102,21);storage(365,329,18)
+  if(insulin){
+    const store=[[32,13,13],[140,14,14],[237,28,17],[285,27,18],[338,42,25],[391,24,15],[246,84,22],[290,73,13],[310,112,18],[371,104,26],[410,68,13],[418,132,14],[170,276,14],[226,316,15],[277,288,15],[326,281,21],[389,311,24],[424,275,13],[275,348,25],[329,337,15],[239,401,15],[308,396,14],[24,411,13]];
+    for(let [x,y,r] of store)storage(x+1.45*sin(.77*t+y),y+1.5*cos(.83*t+x),r)
   }else{
-    for(let j=0;j<(il?3:4);j++){
-      cistern(-20,10+19*j,il?211:202,-18,'#abceec','#5186aa',true);
-      cistern(-23,365+j*19,215,19,'#abceec','#5186aa',true)
+    // Protein in the lumen of the rough ER travels in membrane-bound
+    // carriers to the cis face of the Golgi. Several batches coexist.
+    const sx=ab?205:216,sy=ab?85:89,ex=ab?221:240,ey=ab?132:146;
+    for(let j=0;j<2;j++){
+      const phase=(t*.26+.24+.51*j)%1,k=ease(0,1,phase),amp=Math.sin(PI*phase);
+      const x=mix(sx,ex,k)-6*amp,y=mix(sy,ey,k);
+      c.save();c.globalAlpha=Math.min(1,amp*3.5);
+      disk(c,x,y,8.55,'#ebfaff','#4984b3',1.7);
+      disk(c,x,y,6.8,'#f2fbff','#8db9d2',.91);protein(x,y,5.1,-.36+k);c.restore()
     }
-    mitochondrion(247,81,.88,-.72);mitochondrion(176,329,.63,.32);
-    if(insulin)for(const [x,y,r] of [[308,43,21],[375,76,29],[317,105,18],[401,121,13],[318,309,23],[380,319,29],[356,373,18],[274,377,16],[189,107,17],[190,251,15]])storage(x+1.6*sin(t*.86+y),y+1.4*cos(t+x),r);
-    else{storage(345,113,18);storage(354,305,19);mitochondrion(284,361,.91,.38)}
+    if(ab){
+      storage(363+3*sin(t*.66),110+3*cos(t*.73),19);
+      storage(402+2*cos(t*.75),289+3*sin(t*.61),15)
+    }else{
+      storage(347+6*sin(.74*t),113+4*cos(.58*t),16);
+    }
+    // Section through the trans-Golgi network. A patch curves outwards,
+    // narrows, then splits into a closed carrier and a closed donor cisterna.
+    const raw=bud?b.surface:[];
+    const shape=[],d=194;
+    function lobe(u,v){return [trans+small*v+6*(u/d)**2,budY-small*u]}
+    if(!bud||bs<.12){for(let u=-d;u<=d;u+=2)shape.push(lobe(u,0))}
+    else{
+      for(let [u,v] of raw)if(Math.abs(u)<=d)shape.push(lobe(u,v*ease(.08,.9,bs)));
+    }
+    const upper=shape.at(-1),lower=shape[0];
+    for(let i=1;i<=30;i++){
+      let a=PI*i/30;shape.push([upper[0]+10*(cos(a)-1),upper[1]-9.9*sin(a)])
+    }
+    for(let u=d-1;u>-d;u-=2)shape.push(lobe(u,-52+1.08*sin(u/27)));
+    for(let i=0;i<=30;i++){
+      let a=PI*i/30;shape.push([lower[0]-10*(1+cos(a)),lower[1]+9.95*sin(a)])
+    }
+    c.save();c.scale(small,small);
+    const pp=shape.map(([x,y])=>[x/small,y/small]);
+    c.fillStyle=gradient(c,(trans-15)/small,0,(trans+25)/small,0,[[0,'#ffe2a0'],[.54,'#fff7e0'],[1,'#ecf9ff']]);
+    c.fill(pathFrom(pp));membrane(c,pp,t,true);
+    c.restore()
   }
-  const gx=il?253:ab?249:248;
-  golgi(gx,210);
+  c.restore();
   c.save();c.translate(wall,mid);c.rotate(PI/2);c.scale(s,s);
   const ext=pathFrom(surf);ext.lineTo(550,-327);ext.lineTo(-550,-327);ext.closePath();
   const opening=new Path2D(ext);
   c.save();c.clip(opening);c.fillStyle='#ecf8ff';c.fillRect(-188,-15,376,320);c.restore();
   membrane(c,surf,t);
-  if(m.bubble){
-    const oval=[m.cx,m.cy+travel/s,vesR];
-    disk(c,oval[0],oval[1],vesR,'#ecf8ff');membrane(c,circlePoints(oval),t,true)
+  if(m.bubble&&!bud){
+    const k=insulin?s:vScale;
+    c.save();c.translate((centerY-mid)/s,(wall-centerX)/s);
+    c.scale(k/s,k/s);
+    const lum=c.createRadialGradient(-31,35,8,0,0,vesR);
+    lum.addColorStop(0,'#ffffff');lum.addColorStop(.72,'#ecf8ff');lum.addColorStop(1,'#badde7');
+    disk(c,0,0,vesR,lum);membrane(c,circlePoints([0,0,vesR]),t,true);c.restore()
   }
   c.restore();
-  const centerX=wall-s*m.cy-travel,centerY=mid+s*m.cx;
+
+  const unseal=ease(8,9.92,t);
+  if(insulin&&unseal<1)denseCore(centerX,centerY,30,1-unseal);
   // Transported proteins and their distinct extracellular destinations.
   const chosen=insulin?[0,1,2,3,4,5,6,7,8,9,10,11]:[0,5,6,9,10];
   const pts=[];
@@ -1480,20 +1811,42 @@ function examplesSecretion(c,id,t,labels) {
       y=mix(y,pos[1]+(1-a1)*sin(i*2+t*1.7)*12,ease(12.1+.47*i,16.7+.47*i,t));
       if(ab){r+=2.1*free;a*=1-a1}
     }
+    if(insulin&&unseal<1){
+      // A condensed core, separated from the granule membrane by a halo.
+      x=mix(centerX+(x-centerX)*.76,x,unseal);
+      y=mix(centerY+(y-centerY)*.76,y,unseal);
+      r*=.84+.16*unseal;
+    }else if(bud){
+      const f=ease(3,11,bs),u=mix([0,-70,70,-31,31][i],p[0]-m.cx,ease(6.5,12,bs));
+      const v=mix(-26+b.depth*.62,b.depth-vesR-(p[1]-m.cy),f);
+      x=trans+small*v;y=budY+small*u;
+      r*=mix(.44,small/s,ease(4.5,10.5,bs));
+    }else if(transport){
+      x=centerX-vScale*(p[1]-m.cy);y=centerY+vScale*(p[0]-m.cx);r*=vScale/s
+    }else if(!insulin&&t<7.05){
+      x=centerX-s*(p[1]-m.cy);y=centerY+s*(p[0]-m.cx)
+    }
     protein(x,y,r,a);pts.push([x,y])
   });
   if(labels){
-    exampleLabel(c,'核',nx+25,188,Math.max(65,nx+8),130,'right');
-    if(t<7.3){
-      exampleLabel(c,'ゴルジ体',gx+8,240,226,293,'right');
-      exampleLabel(c,insulin?'分泌顆粒':'分泌小胞',centerX+23,centerY-42,480,80);
-      if(ab)exampleLabel(c,'粗面小胞体',136,77,149,30,'right')
-    }else if(t<12.6){
-      exampleLabel(c,'膜融合',wall-4,mid-10,491,84);
-    }
-    if(t>=6.8&&t<14.1)exampleLabel(c,'細胞膜',wall-20,331,340,397,'right');
+    const nx=ab?78:il?98:87;
+    if(t<7.85){
+      exampleLabel(c,'核',nx+9,185,Math.max(nx-29,48),176,'right');
+      exampleLabel(c,'ゴルジ体',gx+27,242,227,294,'right');
+      if(t<3.5&&!insulin){
+        exampleLabel(c,'粗面小胞体',ab?130:135,ab?79:56,145,24,'right');
+        exampleLabel(c,'リボソーム',ab?170:162,ab?66:46,305,28);
+      }
+      if(insulin||!bud){
+        exampleLabel(c,insulin?'分泌顆粒':'分泌小胞',centerX+.53*vesR*(insulin?s:vScale),centerY-.84*vesR*(insulin?s:vScale),481,85);
+      }else if(bs>3.5){
+        exampleLabel(c,'出芽',trans+small*b.depth-9,budY-19,482,90)
+      }
+    }else if(t<12.6)exampleLabel(c,'膜融合',wall-4,mid-10,491,84);
+    if(t>=7.8&&t<14.1)exampleLabel(c,'細胞膜',wall-20,331,340,397,'right');
     let [x,y]=pts[t>13?0:chosen.length-1];
-    if(t<14.2)exampleLabel(c,content,x,y,485,282);
+    if(bud&&bs<3.5)exampleLabel(c,content,ab?365+3*sin(t*.66):348+6*sin(t*.74),ab?110+3*cos(t*.73):113+4*cos(.58*t),485,136);
+    else if(t<14.2)exampleLabel(c,content,x,y,485,bud?242:282);
     else if(insulin)exampleLabel(c,content,x,y,485,365);
     else exampleLabel(c,content,x,y,510,356);
     if(insulin)exampleLabel(c,'毛細血管',650,90,664,40);
@@ -1506,6 +1859,33 @@ function examplesSecretion(c,id,t,labels) {
   c.restore()
 }
 
+// Positions in the 800 × 420 section stay fixed when the viewport changes.
+const lensDetails={
+  insulin:[
+    ['分泌顆粒',368,103,'中心の濃い部分にインスリンが凝縮しています。芯と顆粒の膜の間には明るいすき間が見えます。'],
+    ['粗面小胞体',110,60,'膜の表面の小さな点がリボソームです。ここでインスリンのもとになるタンパク質がつくられます。'],
+    ['ゴルジ体',219,209,'平たい袋が重なっています。インスリンの前駆体がここを通り、分泌顆粒の中でインスリンになります。'],
+    ['ミトコンドリア',194,69,'内膜が内側に折れ込み、クリステをつくっています。']
+  ],
+  antibody:[
+    ['粗面小胞体',131,70,'膜の表面の小さな点がリボソームです。ここでつくられたポリペプチド鎖が、小胞体の内側で組み合わさって抗体になります。'],
+    ['ゴルジ体',257,205,'扁平な袋が重なった構造です。右端に注目して再生すると、抗体を包んだ小胞が離れる様子を追えます。'],
+    ['核',78,210,'核が細胞の片側に寄っています。濃く染まるクロマチンが核の周辺に車輪のように並んでいます。'],
+    ['ミトコンドリア',267,90,'外膜の内側で、内膜が折れ込んでクリステをつくっています。']
+  ],
+  cytokine:[
+    ['粗面小胞体',131,54,'活性化したヘルパーT細胞では、粗面小胞体のリボソームでIL-2がつくられます。'],
+    ['ゴルジ体',253,203,'小胞体から届いたIL-2はゴルジ体を通り、分泌小胞に包まれます。'],
+    ['核',106,210,'核を包む二重の核膜に、物質が出入りする核膜孔があります。中央付近の濃い部分は核小体です。'],
+    ['ミトコンドリア',368,310,'内膜が内側に折れ込み、クリステをつくっています。']
+  ],
+  synapse:[
+    ['シナプス小胞',421,51,'軸索末端には、神経伝達物質を入れた小胞がいくつも待機しています。'],
+    ['放出部位',400,204,'Ca²⁺が流入すると、小胞の膜がこの付近で細胞膜と融合します。'],
+    ['ミトコンドリア',214,134,'ひだ状のクリステが見えます。末端で必要なATPをつくる場の一つです。'],
+    ['受容体',400,337,'受容体は次の神経細胞の膜にあります。細胞質側には受容体を支えるタンパク質が集まっています。']
+  ]
+};
 const exampleData={
  phago:['マクロファージ','細菌の食作用','マクロファージが細菌を包み、消化する','endo',[
   [0,0,'接近','マクロファージが、細胞の外にある細菌に近づきます。'],
@@ -1522,22 +1902,22 @@ const exampleData={
   [16,19.8,'進化','長い進化の過程で一部の遺伝子が宿主の核に移るなどして、葉緑体になったと考えられています。']
  ]],
  insulin:['ホルモン','膵臓のβ細胞','膵臓のβ細胞がインスリンを分泌する','exo',[
-  [0,0,'分泌顆粒','膵臓のβ細胞には、血糖濃度を下げるホルモン、インスリンを蓄えた分泌顆粒があります。'],
+  [0,0,'分泌顆粒','膵臓のβ細胞には、分泌顆粒がたくさんあります。中央の濃い部分に、血糖濃度を下げるホルモンのインスリンが蓄えられています。'],
   [3.5,5.8,'接近','血糖濃度が上がると、β細胞ではインスリンの分泌が促されます。分泌顆粒に注目しましょう。'],
   [8,9.4,'膜融合','分泌顆粒の膜と細胞膜が融合し、顆粒の内側が細胞外とつながります。'],
   [10.7,12.9,'放出','開口部からインスリンが出て、細胞と毛細血管の間に広がります。'],
   [15.4,18.65,'血液へ','インスリンは毛細血管に入り、血流に乗って肝臓や筋肉などに運ばれます。']
  ]],
  antibody:['抗体','形質細胞','形質細胞が抗体を分泌する','exo',[
-  [0,0,'合成','B細胞から分化した形質細胞には粗面小胞体が発達し、抗体が盛んにつくられます。'],
-  [3.5,5.8,'輸送','ゴルジ体を経た抗体が、小胞に包まれて細胞膜へ運ばれます。Y字形の抗体に注目しましょう。'],
+  [0,0,'合成','B細胞から分化した形質細胞は、抗体を大量につくります。核を囲む粗面小胞体と、その表面のリボソームに注目しましょう。'],
+  [3.5,3.76,'輸送','ゴルジ体の端がふくらみ、Y字形の抗体を包んだ小胞が離れて細胞膜へ向かいます。'],
   [8,9.5,'膜融合','抗体の入った小胞の膜が細胞膜と融合し、開口部ができます。'],
   [10.7,13.2,'分泌','Y字形の抗体が、開口部から細胞外に出ていきます。'],
   [15.4,19.6,'結合','抗体の先端が、細菌の表面にある特定の抗原に結合します。ここではIgGを例にしています。']
  ]],
  cytokine:['サイトカイン','ヘルパーT細胞','ヘルパーT細胞がサイトカインを分泌する','exo',[
   [0,0,'合成','活性化したヘルパーT細胞が、サイトカインの一種であるインターロイキン2（IL-2）をつくります。'],
-  [3.5,5.8,'輸送','ゴルジ体を経たIL-2が、小胞に包まれて細胞膜へ運ばれます。'],
+  [3.5,3.76,'輸送','ゴルジ体からIL-2を包んだ小胞が離れ、細胞膜へ向かいます。'],
   [8,9.4,'膜融合','小胞の膜が細胞膜と融合し、小胞の内側が細胞外とつながります。'],
   [10.7,13.1,'分泌','IL-2が開口部から細胞外に出て、近くの細胞へと広がります。'],
   [15.4,19.7,'受容体','IL-2が別のT細胞の受容体に結合します。このシグナルは、活性化したT細胞の増殖を促します。']
@@ -1591,14 +1971,20 @@ function exampleView(canvas,id,t,on,lens){
   }
   draw(ox,oy,sc,on&&!lens);
   if(!lens)return;
+  const pin=lensDetails[id]?.[lens.focus];
   let target=[462,206];
-  if(id==='phago'||id==='symbiosis') target=[mix(618,454,ease(0,12,t)),215];
+  if(pin)target=[pin[1],pin[2]];
+  else if(id==='phago'||id==='symbiosis') target=[mix(618,454,ease(0,12,t)),215];
   else if(id==='synapse')target=[400,190+91*ease(7,15,t)];
-  else target=[mix(323,460,ease(1,8,t))+148*ease(12,19,t),207];
+  else if(id==='insulin')target=[mix(329,448,ease(2.3,8.7,t))+165*ease(12,18,t),204];
+  else target=[interpolate(t,[[0,151],[1.1,198],[2.1,278],[4.15,334],[6.8,397],[9,457],[12,481],[18.5,613]]),interpolate(t,[[0,73],[1,103],[2.28,206],[20,206]])];
   const dx=lens.point?w*lens.point[0]:ox+sc*target[0],dy=lens.point?h*lens.point[1]:oy+sc*target[1];
   const r=Math.min(w*.22,h*.355,159),u=clamp(dx,r+4,w-r-4),v=clamp(dy,r+4,h-r-4);
   c.save();disk(c,u,v,r+3,'#fafefe','#185269',2.2);
-  c.beginPath();c.arc(u,v,r,0,TAU);c.clip();draw(u+2.18*(ox-dx),v+2.18*(oy-dy),sc*2.18,false);c.restore()
+  c.beginPath();c.arc(u,v,r,0,TAU);c.clip();
+  const mag=pin?2.42:2.18;
+  const cx=clamp(dx,ox+r/mag,ox+800*sc-r/mag),cy=clamp(dy,oy+r/mag,oy+420*sc-r/mag);
+  draw(u+mag*(ox-cx),v+mag*(oy-cy),sc*mag,false);c.restore()
 }
 
 const $=id=>document.getElementById(id);
@@ -1718,8 +2104,27 @@ function setPlaying(on){
   $('toggle').querySelector('use').setAttribute('href',on?'#pause':'#play');
   $('toggle').querySelector('span').textContent=on?'一時停止':'再生'
 }
+function focusStatus(){
+  const entries=lensDetails[mode],i=lenses.case.focus;
+  for(const b of $('organelles').children)b.setAttribute('aria-pressed',Number(b.dataset.focus)===i);
+  $('lensInsight').textContent=entries?.[i]?.[3]||'';
+  $('lensInsight').hidden=!entries?.[i];
+}
+function lensChoices(){
+  const group=$('organelles'),entries=lensDetails[mode];
+  group.replaceChildren();group.hidden=!entries;
+  entries?.forEach(([name],i)=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=name;b.dataset.focus=i;
+    b.onclick=()=>{
+      if(lenses.case.focus===i){resetLens();render();return}
+      lenses.case.point=null;lenses.case.focus=i;focusStatus();render();
+    };
+    group.appendChild(b)
+  });
+}
 function resetLens(){
-  lenses.exo.point=null;lenses.endo.point=null;lenses.case.point=null;
+  lenses.exo.point=null;lenses.endo.point=null;lenses.case.point=null;lenses.case.focus=-1;focusStatus();
 }
 const groups=[...document.querySelectorAll('[data-mode]')];
 const caseButtons=[...document.querySelectorAll('[data-case]')];
@@ -1741,7 +2146,7 @@ function pick(key,position=0){
     for(const b of caseButtons)b.setAttribute('aria-pressed',b.dataset.case===mode);
   }
   $('substance').textContent=key==='exo'?'分泌物':key==='endo'?'溶質':'運ぶ物質';
-  resetLens();steps();goto(position);
+  lensChoices();resetLens();steps();goto(position);
 }
 function choose(key){
   if(mode===key)return;
@@ -1789,6 +2194,7 @@ for(let key of ['exo','endo','case']){
   function move(e){
     if(!zoom)return;
     const b=el.getBoundingClientRect();
+    if(key==="case"&&lenses.case.focus!==-1){lenses.case.focus=-1;focusStatus()}
     lenses[key].point=[clamp((e.clientX-b.x)/b.width),clamp((e.clientY-b.y)/b.height)];
     render()
   }
