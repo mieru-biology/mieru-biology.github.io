@@ -186,17 +186,23 @@
             </g>
           </defs>
           <g id="atp-core" transform="translate(0 69)" text-anchor="middle" font-size="20" font-weight="700">
-            <path d="M75 0H208" stroke="#655b73" stroke-width="4"/>
+            <!-- The left and right vertices are C1′ and C4′. The right link abbreviates C4′–CH₂–O–P. -->
+            <g stroke="#655b73" stroke-width="4">
+              <line id="atp-base-link" x1="107" y1="0" x2="84" y2="0"/>
+              <line id="atp-phosphate-link" x1="165" y1="0" x2="185" y2="0"/>
+            </g>
             <g id="atp-adenosine">
               <path id="atp-adenine" d="M9 0L30 -21H84V21H30Z" fill="url(#adenine-fill)" stroke="#2886a1" stroke-width="2.2" stroke-linejoin="round"/>
-              <path id="atp-ribose" d="M139 -32L171 -9L159 26H119L107 -9Z" fill="url(#ribose-fill)" stroke="#c17031" stroke-width="2.2" stroke-linejoin="round"/>
+              <polygon id="atp-ribose" points="136,-21 165,0 154,33 118,33 107,0" fill="url(#ribose-fill)" stroke="#c17031" stroke-width="2.2" stroke-linejoin="round">
+                <title>左の頂点の炭素にはアデニンが直接つながります。右の頂点の炭素からは、環の外の炭素と酸素を介してリン酸につながります。</title>
+              </polygon>
               <g fill="#136581">
                 <text x="47" y="-47">アデニン</text>
                 <path d="M47 -40V-24" stroke="#2886a1" stroke-width="2"/>
               </g>
               <g fill="#984710">
-                <text x="139" y="-47">リボース</text>
-                <path d="M139 -40V-34" stroke="#c17031" stroke-width="2"/>
+                <text x="136" y="-47">リボース</text>
+                <path d="M136 -40V-25" stroke="#c17031" stroke-width="2"/>
               </g>
               <path d="M10 32V40H84L90 46L96 40H170V32" stroke="#7b57a0" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
               <text x="90" y="70" font-size="21" fill="#5b3487">アデノシン</text>
