@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="落雷によって木が折れ、林冠にできたすき間で幼木が育つ様子">
+<g stroke="#527b63" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+<path fill="#ecc596" d="M8 81Q8 94 24 92Q50 98 92 93Q111 94 113 80Z"/>
+<path fill="#bcd98d" d="M7 80C13 71 29 75 41 72Q76 68 93 74Q114 74 113 80Q106 87 86 85Q54 90 23 85Q5 86 7 80Z"/>
+<path fill="#ffea91" opacity=".53" stroke="none" d="M51 27H73L62 79H32Z"/>
+<path fill="#76bb99" d="M11 48C-1 44 2 31 8 28Q5 17 16 16Q20 6 31 12Q42 8 44 21Q53 25 46 35Q53 45 42 51Q37 58 27 53Q16 58 11 48Z"/>
+<path fill="#449579" d="M4 37Q14 46 22 39Q30 45 37 38Q42 41 47 35Q51 47 42 51Q37 58 27 53Q16 58 11 48Q3 45 4 37Z"/>
+<path fill="#c89c74" d="M18 80Q24 76 22 51L12 39L14 38L23 46V26H26L27 40L37 31L39 33L27 46Q26 76 33 80Z"/>
+<path fill="#8ac17c" d="M85 51Q70 50 76 37Q70 28 81 24Q79 14 92 14Q101 5 108 18Q117 19 114 29Q124 38 113 44Q115 56 103 54Q93 61 85 51Z"/>
+<path fill="#5b9f6a" d="M76 37Q83 45 91 39Q98 47 107 38Q113 40 117 35Q119 41 113 44Q115 56 103 54Q93 61 85 51Q70 50 76 37Z"/>
+<path fill="#c89c74" d="M89 79Q95 75 93 51L83 39L85 38L94 46L95 31H98V42L107 34L109 36L98 48Q97 77 104 79Z"/>
+<path fill="none" stroke="#d0e7a7" d="M14 25Q15 20 20 20M32 17Q37 15 39 21M86 26Q87 20 92 21M101 20Q106 21 106 24"/>
+<path d="M62 6L47 31H58L52 48L74 22H63L72 6Z" fill="#ffda62" stroke="#ce8b2e"/>
+<path d="M44 47L49 51M63 51L69 47M55 54L54 50" stroke="#d89b30"/>
+<path fill="#cb9565" d="M44 78Q50 76 49 59L53 63L56 56L58 65L61 62Q60 76 65 78Z"/>
+<path d="M55 69V75" fill="none" stroke="#976436"/>
+<g transform="translate(62,75) rotate(-13)"><path fill="#bb8053" d="M0-5H15L20-12L22-11L19-5H28Q33 0 28 5H0Z"/><path d="M8 0H18" stroke="#f6bd80"/><ellipse rx="4" ry="5" fill="#f4c98b"/></g>
+<path fill="#a6d766" d="M68 61Q56 61 59 51Q68 49 68 61ZM69 57Q68 44 80 45Q80 57 69 57Z"/>
+<path d="M68 55V71M14 79L11 73M15 79L17 71M36 79L33 74M37 79L41 71M106 78L109 73" fill="none"/>
+</g></svg>
