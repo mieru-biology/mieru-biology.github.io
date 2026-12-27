@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=organelles6a">
+<link rel="stylesheet" href="style.css?v=hemiplaque1">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -69,6 +69,11 @@
 <button id="center" title="視点を戻す" aria-label="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 </div>
 <div id="fiberViews" role="group" aria-label="観察する方向" hidden><button>斜め</button><button>正面</button><button>上から</button></div>
+<div id="anchorNames" hidden aria-hidden="true">
+<b>③ デスモソーム</b><b>⑤ ヘミデスモソーム</b>
+<span>細胞と細胞</span><span>細胞と基底膜</span>
+</div>
+<button id="anchorCompare" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></svg><span id="compareText">③と⑤を比較</span></button>
 <div id="hint">ドラッグで回転<span> ・ </span>ピンチで拡大</div>
 </div>
 <div class="caption"><strong id="phase">読み込み中…</strong><span id="explain"></span></div>
@@ -140,7 +145,12 @@
 <p>「すべて」で3種類を重ね、上の色付きボタンで1種類だけを観察できます。「重ねて見る」では、見たい繊維を自由に選べます。同じ繊維を選んだまま細胞を切り替え、正面と上からの見え方を比べてみましょう。</p>
 <p><b>腸上皮細胞</b>　小腸の吸収上皮細胞を例にしています。頂端は腸の内腔に向き、基底側は基底膜に接します。アクチンフィラメントは微絨毛の芯や細胞膜のすぐ内側、接着帯に集まります。中間径フィラメントのケラチンは頂端のすぐ下に多く、側面や基底側にも分布します。分化した小腸上皮で観察される微小管のうち、頂端側に−端、基底方向に＋端を向けるものを示しました。</p>
 <p><b>線維芽細胞</b>　培養面に広がった細胞の例です。核の近くの中心体から伸びる微小管と、細胞膜の下や細胞の底面に分布するアクチン、核の周りから細胞質へ広がる中間径フィラメント（ビメンチン）を比較できます。分布は細胞の種類や状態で変わります。</p>
-<p><b>細胞の結合</b>　①〜④は隣り合う細胞の間、⑤は細胞と基底膜の間にあります。密着結合と接着結合は帯状に、デスモソームは点状に分布します。ギャップ結合の位置や数は一定ではありません。⑤はケラチンが細胞内の連結タンパク質を介してインテグリンにつながる例です。拡大図では構成分子の種類・形・数を簡略化しています。</p>
+<p><b>細胞の結合</b>　①〜④は隣り合う細胞の間、⑤は細胞と基底膜の間にあります。密着結合と接着結合は帯状に、デスモソームは点状に分布します。ギャップ結合の位置や数は一定ではありません。拡大図では構成分子の種類・形・数を簡略化しています。</p>
+<p><b>③と⑤の共通点</b>　橙色の中間径フィラメント（ケラチン）が、細胞膜の内側にある紫色の接着板につながります。紫色は同じ役割を示していますが、接着板をつくるタンパク質には違いがあります。「③と⑤を比較」で向きをそろえ、同時に回転・拡大できます。</p>
+<p><b>③ デスモソーム</b>　細胞の側面にあり、隣り合う両方の細胞に接着板があります。細胞内ではデスモプラキンなどがケラチンを支え、細胞間ではカドヘリンの仲間（デスモグレインやデスモコリン）が結合します。</p>
+<p><b>⑤ ヘミデスモソーム</b>　「ヘミ」は「半分」という意味です。細胞の底面にあり、接着板が細胞側だけに見えることからこの名が付きました。腸上皮にみられるⅡ型を例にしています。細胞内でプレクチンがケラチンとインテグリン（α6β4）をつなぎます。細胞外ではインテグリンが基底膜のラミニンに結合します。基底膜は細胞の外にあるタンパク質などの網で、細胞膜とは構造が異なります。</p>
+<p><a href="https://histology.leeds.ac.uk/home/cell/desmosome/">University of Leeds — Desmosomes and Hemidesmosomes ↗</a></p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/10413585/">Fontao et al.（1999）腸上皮細胞のⅡ型ヘミデスモソーム ↗</a></p>
 <p><a href="https://www.tmd.ac.jp/artsci/biol/textbook/cellmove.htm">東京医科歯科大学「細胞骨格」 ↗</a></p>
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4720291/">Toya et al.（2016）上皮細胞における微小管の配向 ↗</a></p>
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5040974/">Intermediate Filaments and Polarization in the Intestinal Epithelium ↗</a></p>
@@ -153,9 +163,9 @@
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>核膜から小胞体へ続く膜をたどり、リボソームでつくられるタンパク質の行き先を比べましょう。ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../autophagy/">見えるオートファジー</a></li><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script src="../dna-atlas/three.min.js"></script>
-<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=cisternae3"></script><script src="cyto.js?v=cytonet4"></script>
+<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=cisternae3"></script><script src="cyto.js?v=hemiplaque1"></script>
 <script src="nucleus.js?v=organelles6a"></script><script src="smooth-er.js?v=organelles6a"></script>
 <script src="lysosome.js?v=organelles6a"></script><script src="plants.js?v=organelles6a"></script>
 <script src="projection.js?v=organelles6b"></script>
-<script src="viewer.js?v=organelles6b"></script>
+<script src="viewer.js?v=hemiplaque1"></script>
 </body></html>

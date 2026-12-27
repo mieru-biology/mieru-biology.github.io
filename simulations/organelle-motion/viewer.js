@@ -72,7 +72,9 @@ function start(){
  const isModel=()=>current==='secretion'&&mode===1;
  const staged=()=>isRoute()||isModel();
  const isRoute=()=>current==='secretion'&&mode===0;
+ let pairNodes=null;
  const api={
+  pair(left,right){pairNodes=[left,right]},
   focus(x,y,z,k){focus.set(x,y,z);followZoom=k},
   // Frame the subject with space for the names above and below the model.
   fit(x,y,z,w,h){focus.set(x,y,z);fit=Math.min(W/w,Math.max(H-(atlas()?94:106),H*.55)/h)},
@@ -80,12 +82,14 @@ function start(){
   label(name,x,y,z,slot,tint){if($('labels').checked)labels.push({name,x,y,z,slot,tint})}
  };
  const cytoLinks=['cytoskeleton','cytoskeleton-fibroblast','cytoskeleton-junctions','cytoskeleton-motion'];
+ const joinLinks=[cytoLinks[2],'cytoskeleton-tight','cytoskeleton-adherens','cytoskeleton-desmosome',
+  'cytoskeleton-gap','cytoskeleton-hemidesmosome','cytoskeleton-compare'];
  const cyto=()=>current==='cytoskeleton';
  const atlas=()=>cyto()&&mode<3;
  const compare=()=>cyto()&&mode<2;
  const layers=[0,1,2].map(i=>$('layer'+i));
  const pressed=(id,i)=>Array.from($(id).children).forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i));
- let view=0,join=0,motion=0;
+ let view=0,join=0,motion=0,singleJoin=5;
  const fiberNotes=[
   [
    ['小腸の吸収上皮細胞','微絨毛のある側が腸の内腔を向いています。色の付いたボタンで、3種類の繊維を同じ角度から見比べましょう。'],
@@ -103,9 +107,10 @@ function start(){
   ['隣の細胞や基底膜とつながる場所','①〜④は隣り合う細胞の間、⑤は細胞の底面にあります。番号を選ぶと、結合に関わる分子を拡大して観察できます。'],
   ['① 密着結合','隣り合う細胞の膜にあるクローディンなどが帯状につながり、細胞のすき間を通る物質の移動を制限します。'],
   ['② 接着結合（接着帯）','隣り合う細胞のカドヘリンどうしが結合します。細胞の内側ではカテニンなどを介してアクチンの束につながります。'],
-  ['③ デスモソーム','カドヘリンの仲間が細胞どうしを結び、接着板を介して中間径フィラメントにつながります。'],
+  ['③ デスモソーム','隣り合う細胞のカドヘリンの仲間が結合します。両側の細胞で、接着板に中間径フィラメント（ケラチン）がつながります。'],
   ['④ ギャップ結合','隣り合う細胞のチャネルが向き合って通路をつくり、イオンや小さな分子が細胞間を移動できます。'],
-  ['⑤ ヘミデスモソーム（半接着斑）','中間径フィラメントがプレクチンなどを介してインテグリンにつながり、上皮細胞を基底膜に固定します。']
+  ['⑤ ヘミデスモソーム（半接着斑）','中間径フィラメント（ケラチン）は接着板のプレクチンを介して、インテグリンにつながります。インテグリンが基底膜のラミニンに結合し、細胞を固定します。'],
+  ['③と⑤の結合相手を比べよう','③を90°回して、ケラチンと接着板の向きをそろえました。③はカドヘリンで隣の細胞と、⑤はインテグリンで基底膜とつながります。']
  ];
  function updatePanels(){
   const flags=layers.map(b=>b.checked),n=flags.filter(Boolean).length;
@@ -146,6 +151,13 @@ function start(){
   $('lightPanel').hidden=!lightMode();
   $('cellLink').href='../cell-3d/#'+(['streaming','chloroplast'].includes(current)?'plant':'animal');
   $('joinSelect').hidden=!joining;
+  const anchor=joining&&(join===3||join===5||join===6),pair=anchor&&join===6;
+  $('studio').classList.toggle('anchorScene',anchor);
+  $('anchorCompare').hidden=!anchor;
+  $('anchorCompare').setAttribute('aria-pressed',pair);
+  $('compareText').textContent=pair?'1つずつ見る':'③と⑤を比較';
+  $('anchorNames').hidden=!pair||!$('labels').checked;
+  $('model').setAttribute('aria-label',pair?'左はデスモソーム、右はヘミデスモソーム。ドラッグで両方を回転、ピンチで拡大します。':'細胞小器官の立体模型。ドラッグで回転、ピンチで拡大、矢印キーで回転します。');
   $('motionSelect').hidden=!(cyto()&&!model);
   $('displayTitle').textContent=model?'表示設定':'表示と追跡';
   $('neighborRow').hidden=!(layersOn&&mode===0);
@@ -155,7 +167,7 @@ function start(){
   const info=cyto()&&!model?motionInfo[motion]:active.modes[mode];
   const [,track,condition,question,legend]=info;
   $('target').parentElement.hidden=model||!track;
-  $('question').textContent=question;
+  $('question').textContent=anchor?'③と⑤で、接着板につながる繊維は同じかな？　膜を貫くタンパク質は、それぞれ何と結合しているだろう？':question;
   $('target').textContent=track;$('condition').textContent=condition;$('intervention').hidden=!condition;
   const motorClose=current==='streaming'&&mode===1;
   $('transparent').parentElement.hidden=motorClose;
@@ -165,9 +177,10 @@ function start(){
   const key=joining&&join?[
     [],['7546ad クローディン','dd4158 アクチンフィラメント','4585bd 裏打ちタンパク質'],
     ['cf2964 カドヘリン','7950ac カテニンなど','dd4158 アクチンフィラメント'],
-    ['cf2964 カドヘリンの仲間','895099 接着板','d8890c 中間径フィラメント'],
+    ['d8890c 中間径フィラメント','8755ad 接着板','cf2964 カドヘリンの仲間'],
     ['4f70c5 コネクソン','ee9200 イオン'],
-    ['188776 インテグリン','7e50a9 プレクチン','d8890c 中間径フィラメント']
+    ['d8890c 中間径フィラメント','8755ad 接着板（プレクチンなど）','128576 インテグリン','3662b6 ラミニン','79a7bd 基底膜の網目'],
+    ['d8890c 中間径フィラメント','8755ad 接着板','cf2964 カドヘリンの仲間','128576 インテグリン','3662b6 ラミニン']
   ][join]:legend;
   $('legend').replaceChildren(...key.map(s=>{const li=document.createElement('li'),dot=document.createElement('i');dot.style.background='#'+s.slice(0,6);li.append(dot,s.slice(7));return li}));
   updatePanels();
@@ -181,7 +194,14 @@ function start(){
   e.target.setAttribute('aria-valuetext',$('lightReadout').value+' '+n);
   if(lightMode()){t=0;play(true);dirty=true}
  };
- connect('joinSelect',n=>{join=n;center();modeUI()});
+ function selectJoin(n){
+  if(n===3||n===5)singleJoin=n;
+  join=n;
+  history.replaceState(null,'','#'+joinLinks[n]);
+  center();modeUI();
+ }
+ connect('joinSelect',selectJoin);
+ $('anchorCompare').onclick=()=>selectJoin(join===6?singleJoin:6);
  connect('motionSelect',n=>{motion=n;setMode(3)});
  function size(){
   W=stage.clientWidth;H=stage.clientHeight;
@@ -310,7 +330,45 @@ function start(){
    ctx.fillStyle='#234339';ctx.fillText(name,x,y+.3);
   }
  }
+ // Each half has the same camera orientation, magnification and framing.
+ // Clip them separately even if the user zooms or pans beyond the divider.
+ let tile=null;
+ function drawPair(){
+  const half=Math.floor(W/2);
+  camera.left*=.5;camera.right*=.5;
+  camera.updateProjectionMatrix();
+  if(software){
+   if(!tile){
+    const image=document.createElement('canvas');
+    tile={image,raster:window.makeOrganelleProjection(image,T),output:canvas.getContext('2d')};
+   }
+   if(tile.w!==canvas.width||tile.h!==canvas.height){
+    tile.w=canvas.width;tile.h=canvas.height;
+    tile.raster.setSize(Math.ceil(tile.w/2),tile.h);
+   }
+   tile.output.clearRect(0,0,tile.w,tile.h);
+  }else renderer.setScissorTest(true);
+  try{
+   for(let k=0;k<2;k++){
+    pairNodes[0].visible=k===0;pairNodes[1].visible=k===1;
+    if(software){
+     tile.raster.render(scene,camera);
+     const x=Math.floor(tile.w/2);
+     tile.output.drawImage(tile.image,k*x,0,k?tile.w-x:x,tile.h);
+    }else{
+     const x=k*half,w=k?W-half:half;
+     renderer.setViewport(x,0,w,H);renderer.setScissor(x,0,w,H);
+     renderer.render(scene,camera);
+    }
+   }
+  }finally{
+   for(const n of pairNodes)n.visible=true;
+   if(!software){renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}
+   camera.left*=2;camera.right*=2;camera.updateProjectionMatrix();
+  }
+ }
  function draw(){
+  pairNodes=null;
   trace=null;labels.length=0;focus.set(0,0,0);followZoom=1;fit=0;
   const o={mode,cut:$('cut').checked,transparent:$('transparent').checked,follow:$('follow').checked,blocked:$('blocked').checked};
   if(lightMode())o.light=+$('irradiance').value;
@@ -336,7 +394,10 @@ function start(){
   group.position.set(panX/unit-focus.x,(panY+13)/unit-focus.y,-focus.z);
   camera.right=W/(2*unit);camera.top=H/(2*unit);camera.left=-camera.right;camera.bottom=-camera.top;
   camera.updateProjectionMatrix();
-  renderer.render(scene,camera);annotate();
+  line.hidden=Boolean(pairNodes);
+  if(pairNodes)drawPair();else renderer.render(scene,camera);
+  $('anchorNames').hidden=!pairNodes||!$('labels').checked;
+  annotate();
   $('time').value=t;
   const stamp=String(Math.floor(t)).padStart(2,'0')+' / '+duration+'秒';
   if($('stamp').textContent!==stamp)$('stamp').textContent=stamp;
@@ -351,7 +412,7 @@ function start(){
   $('playIcon').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M6 3l15 9L6 21z');
   $('play').setAttribute('aria-label',$('play').title=on?'一時停止':'再生');
  }
- function setMode(i){
+ function setMode(i,detail=0){
   mode=i;chapter=-1;
   const route=isRoute();
   $('studio').classList.toggle('pathway',staged());
@@ -366,7 +427,7 @@ function start(){
   $('time').max=duration;$('duration').textContent=duration;
 
   Array.from($('modes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-  if(atlas()&&i===2)join=0;
+  if(atlas()&&i===2){join=detail;singleJoin=detail===3?3:5}
   modeUI();
   $('cut').checked=true;$('follow').checked=route;$('transparent').checked=$('blocked').checked=false;
   t=0;center();play(!atlas());
@@ -374,7 +435,8 @@ function start(){
  function choose(){
   const key=location.hash.slice(1);
   const model=key==='secretion-structure';
-  const which=cytoLinks.indexOf(key);
+  const detail=joinLinks.indexOf(key);
+  const which=detail>=0?2:cytoLinks.indexOf(key);
   const route=Object.keys(lessonRoutes).find(id=>Object.hasOwn(lessons,id)&&lessonRoutes[id].includes(key));
   const sub=route?lessonRoutes[route].indexOf(key):0;
   const entry=route&&sub<catalog[route].modes.length?sub:0;
@@ -382,7 +444,7 @@ function start(){
   if(current===next){
    if(route&&mode!==entry)setMode(entry);
    if(current==='secretion'&&model!==isModel())setMode(model?1:0);
-   if(cyto()&&mode!==which)setMode(which);
+   if(cyto()&&(mode!==which||which===2&&join!==detail))setMode(which,Math.max(0,detail));
    return;
   }
   if(frame){
@@ -400,7 +462,7 @@ function start(){
    if(current==='secretion')history.replaceState(null,'',i===1?'#secretion-structure':'#secretion');
    setMode(i);
   };return btn}));
-  setMode(route?entry:which>=0?which:model?1:0);
+  setMode(route?entry:which>=0?which:model?1:0,Math.max(0,detail));
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);

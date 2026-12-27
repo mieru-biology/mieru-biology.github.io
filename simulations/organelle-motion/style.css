@@ -297,3 +297,37 @@ li i{width:10px;height:10px;flex:none}
  .large #lightPanel{padding-block:0}
  .large #lightPanel label,.large #irradiance{height:27px;min-height:27px}
 }
+
+/* Synchronous views of cell-to-cell and cell-to-matrix anchoring. */
+#anchorCompare{
+ position:absolute;bottom:12px;left:12px;display:flex;gap:6px;
+ border:1px solid #9bb9af;box-shadow:0 1px 5px #203c3210;
+ background:#fffffff5;color:#14553e;font-size:13px;font-weight:650;white-space:nowrap
+}
+#anchorCompare svg{width:17px;height:17px;stroke-width:1.6}
+#anchorCompare[aria-pressed=true]{background:#225f49;color:white;border-color:#225f49}
+#anchorNames{
+ position:absolute;inset:9px 0 54px;display:grid;grid-template-columns:1fr 1fr;
+ align-content:space-between;justify-items:center;pointer-events:none;
+ font-weight:600;font-size:clamp(11px,1.1vw,14px);text-align:center
+}
+#anchorNames:before{content:"";position:absolute;top:2px;bottom:2px;left:50%;border-left:1px solid #adc9bf}
+#anchorNames b,#anchorNames span{
+ font-weight:inherit;color:#244b41;background:#ffffffed;padding:3px 8px;
+ border-radius:7px;border:1px solid #c4d9d2;line-height:1.4
+}
+#anchorNames span{font-size:.97em}
+#anchorNames span:nth-of-type(1){color:#ab275f;border-color:#e8afc8}
+#anchorNames span:nth-of-type(2){color:#006557;border-color:#88c5bc}
+#studio.anchorScene .legend li{line-height:1.45;margin:10px 0}
+#studio.anchorScene .legend i{flex:none}
+@media(max-width:620px){
+ #anchorCompare{bottom:7px;left:7px;padding-inline:8px;font-size:12px;gap:4px}
+ #anchorNames{bottom:51px}
+ #anchorNames b,#anchorNames span{padding:3px 5px}
+ #studio.anchorScene .legend li{font-size:12px;gap:5px;margin:6px 0}
+ #studio.anchorScene .legend i{width:9px;height:9px}
+}
+@media(max-height:450px) and (orientation:landscape){
+ .large #anchorNames{font-size:11px;top:4px;bottom:53px}
+}

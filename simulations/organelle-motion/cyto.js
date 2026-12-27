@@ -410,7 +410,7 @@ window.makeCyto=function(root,api){
     for(const side of [-1,1]){
       for(const [i,z] of [-.91,0,.91].entries()){
         const y=1.335+(i===1?0:.085);
-        plaques.dot(0x9b4058,1.646*side,y,z,.071,.147,.18);
+        plaques.dot(0x8652ad,1.646*side,y,z,.071,.147,.18);
         for(let k=0;k<4;k++){
           const path=sample(18,t=>V(side*(1.613-2.49*t+.089*sin(t*13+k)*sin(PI*t)),mix(y,1.637,t)+.116*sin(4.8*t+k)*sin(PI*t),
             mix(z,z*.61+.36*sin(k*4),t)+.11*sin(t*13+k*1.2)*sin(t*PI)));
@@ -429,12 +429,14 @@ window.makeCyto=function(root,api){
       }
       for(const z of [-.56,.53])for(const f of [.41,1.14]){
         const x=side*f;
-        plaques.dot(0x94587e,x,-2.91,z,.205,.064,.158);
+        plaques.dot(0x8652ad,x,-2.91,z,.205,.064,.158);
         for(let n=-1;n<=1;n++){
           const u=x+.09*n;
           basal.rod(0x287c61,V(u,-2.94,z),V(u,-3.155,z+.025*n),.034);
         }
-        wire(ker,sample(12,t=>V(mix(x,side*.81,t),-2.886+.28*sin(PI*t),mix(z,z>0?-.56:.53,t)+.07*sin(9*t))),.028,honey,15);
+        // Arc to another plaque, keeping both ends in contact.
+        const opposite=z>0?-.56:.53;
+        wire(ker,sample(12,t=>V(mix(x,side*(1.55-f),t),-2.886+.28*sin(PI*t),mix(z,opposite,t)+.07*sin(PI*t*3))),.028,honey,15);
       }
     }
     plaques.flush();basal.flush();
@@ -452,7 +454,7 @@ window.makeCyto=function(root,api){
       }
       for(const [i,z] of [-.91,0,.91].entries()){
         const y=1.335+(i===1?0:.085);
-        bridge.dot(0x9b4058,1.995*side,y,z,.071,.15,.17);
+        bridge.dot(0x8652ad,1.995*side,y,z,.071,.15,.17);
         for(let k=-1;k<=1;k++)posts.rod(0xd34f73,V(side*1.65,y+.08*k,z),V(side*1.987,y+.08*k,z),.041);
       }
       for(let n=-3;n<=3;n++)for(let k=-2;k<=2;k++){
@@ -769,7 +771,7 @@ window.makeCyto=function(root,api){
   }
   // Cutaway close-ups. X is normal to the lateral membrane. In the basal
   // view the membrane turns by 90 degrees and the extracellular side is down.
-  function adhesion(g,index){
+  function adhesion(g,index,paired=false){
     const basal=index===5,tight=index===1,gap=index===4;
     const labels=[],tag=(...a)=>labels.push(a);
     const face=group(g),shell=group(g);
@@ -783,6 +785,7 @@ window.makeCyto=function(root,api){
     // Two layers of lipid heads with a small clearance around each
     // transmembrane protein. The exposed rim has paired hydrocarbon tails.
     const rows=tight?[-1.12,0,1.12]:[-.84,0,.84];
+    const integrinSites=[-.936,0,.936];
     const lanes=gap?[[0,.035],[1.06,-.23],[-1.06,-.23],[.53,-1.15],[-.53,-1.15]]:[];
     function wall(y,z){
       if(tight){
@@ -792,11 +795,11 @@ window.makeCyto=function(root,api){
       return (gap?.71:1.45)+.046*y*y-.047*z;
     }
     function free(y,z){
-      if(basal)return ![-1.72,0,1.72].some(a=>abs(y-a)<.238&&abs(z)<.22);
+      if(basal)return !integrinSites.some(a=>abs(y-a)<.28&&(abs(z)<.18||abs(z+1.092)<.18));
       if(gap)return !lanes.some(([a,b])=>Math.hypot(y-a,z-b)<.464);
       return !rows.some(a=>abs(y-a)<(tight?.119:.131)&&(tight||abs(z)<.22||abs(z+1.04)<.22));
     }
-    const length=basal?23:14;
+    const length=basal?17:14;
     for(const side of basal?[1]:sides){
       for(let i=-length;i<=length;i++)for(let j=-11;j<=2;j++){
         const z=j*step,y0=i*step;
@@ -808,10 +811,10 @@ window.makeCyto=function(root,api){
           const y=y0+k*step/n;
           if(!free(y,z))continue;
           const heads=j>0?frontHead:head,chains=j>0?frontTails:tails;
-          const q=basal?-.26+.045*cos(1.74*y)-.04*z:side*wall(y,z);
-          const slope=basal?0:side*(wall(y+.025,z)-wall(y-.025,z))/.05;
+          const q=side*wall(y,z);
+          const slope=side*(wall(y+.025,z)-wall(y-.025,z))/.05;
           const w=1/Math.hypot(1,slope);
-          const pos=(u,a)=>basal?V(y+a,q+u,z):V(q+w*(u+slope*a),y+w*(a-u*slope),z);
+          const pos=(u,a)=>basal?V(y+w*(a-u*slope),q+w*(u+slope*a),z):V(q+w*(u+slope*a),y+w*(a-u*slope),z);
           for(const edge of sides){
             const p=pos(edge*.203,0);
             heads.dot((i+j)%2?0x4dabb3:0x70c6c7,p.x,p.y,p.z,r);
@@ -831,11 +834,25 @@ window.makeCyto=function(root,api){
         fil.dot(j?0xe64958:0xfa7880,side*x,y+.51*t*tilt+.069*sin(a),1.49*t,.092,.088,.106);
       }
     }
-    // Keratin bundles bend at the cytoplasmic plate. The strands end
-    // on the cytoplasmic side rather than passing through the membrane.
-    function rope(pts){
-      for(const k of [-1,1]){
-        wire(g,pts.map(([x,y,z],i)=>[x,y+k*.047*cos(i*2.1),z+k*.05*sin(i*2.1)]),.069,k<0?gold:lightGold,24,7);
+    // Use the same keratin fan on the cytoplasmic face of the two junctions.
+    // The colour indicates the role of the plaque, not its protein composition.
+    function anchor(side){
+      const along=(x,y,z)=>basal?[y,x,z]:[side*x,y,z];
+      function plate(c,x,y,z,rx,ry,rz){
+        nodes.dot(c,...along(x,y,z),basal?ry:rx,basal?rx:ry,rz);
+      }
+      plate(0x7a4d9e,1.94,0,-.48,.257,1.43,1.03);
+      for(let j=-3;j<=3;j++)plate(j%2?0x8552a5:0x9363b7,2.032,j*.335,.117,.16,.282,.277);
+      function keratin(pts){
+        for(const k of sides){
+          const path=pts.map(([x,y,z],i)=>along(x,y+k*.047*cos(i*2.1),z+k*.05*sin(i*2.1)));
+          wire(g,path,.069,k<0?gold:lightGold,24,7);
+        }
+      }
+      for(const up of sides){
+        keratin([[3.72,up*2.1,-.4],[2.87,up*1.77,-.26],[2.33,up*.85,-.21],[2.1,up*.68,-.1]]);
+        keratin([[3.87,up*1.12,.73],[3.14,up*.52,.36],[2.6,up*.54,.32],[2.07,up*.33,.23]]);
+        keratin([[3.86,up*.24,-.77],[3.06,up*.18,-.93],[2.68,up*.05,-.74],[2.06,up*.19,-.6]]);
       }
     }
     if(tight){
@@ -880,15 +897,7 @@ window.makeCyto=function(root,api){
         tag('細胞膜',-1.76,-1.44,0,'b22');
         tag('カテニン',2.16,-.83,.119,'b81',purple);
       }else{
-        for(const s of sides){
-          nodes.dot(0x7a4d9e,s*1.94,0,-.48,.257,1.43,1.03);
-          for(let j=-3;j<=3;j++)nodes.dot(j%2?0x8552a5:0x9363b7,s*2.032,j*.335,.117,.16,.282,.277);
-          for(const up of sides){
-            rope([[s*3.72,up*2.1,-.4],[s*2.87,up*1.77,-.26],[s*2.33,up*.85,-.21],[s*2.1,up*.68,-.1]]);
-            rope([[s*3.87,up*1.12,.73],[s*3.14,up*.52,.36],[s*2.6,up*.54,.32],[s*2.07,up*.33,.23]]);
-            rope([[s*3.86,up*.24,-.77],[s*3.06,up*.18,-.93],[s*2.68,up*.05,-.74],[s*2.06,up*.19,-.6]]);
-          }
-        }
+        for(const side of sides)anchor(side);
         tag('中間径フィラメント',-2.96,1.8,-.2,'t23',ifTint);
         tag('カドヘリン',.62,.99,.082,'t77',rasp);
         tag('接着板',2.01,-.69,.36,'b78',purple);
@@ -915,55 +924,94 @@ window.makeCyto=function(root,api){
       tag('イオン',-1.56,.01,.03,'b23','#965600');
       tag('細胞間の通路',.04,0,.035,'b76','#2a529f');
     }else{
-      // Simplified type II hemidesmosome. Keratin links via plectin to
-      // alpha6-beta4 integrin, whose extracellular end binds laminin.
-      const base=material(0x86b5d0,.48),matrix=material(0x6399b4);
-      const slab=mesh(g,new T.BoxGeometry(7.3,.43,2.7),base);slab.position.set(0,-1.93,-.63);
-      for(let i=0;i<9;i++){
-        const z=-1.75+i*.29;
-        const path=Array.from({length:13},(_,j)=>[-3.61+j*.6,-1.78+.079*sin(j*1.92+i*4),z+.114*sin(j+i*2)]);
-        wire(g,path,.034,matrix,28);
+      // Type II hemidesmosome in a simple intestinal epithelium. A single
+      // cytoplasmic plaque faces a matrix network across the basal membrane.
+      anchor(1);
+      const fibrils=[material(0x7eb1c8,.79),material(0x5b9abd,.74),material(0x9fcbd8,.86)];
+      const laminin=material(0x376ac0),branch=material(0x5885cf);
+      // Basement membrane, shown as a fibrous layer rather than a second
+      // lipid bilayer. Interweave the longitudinal and oblique fibres in 3D.
+      for(let j=0;j<3;j++)for(let i=0;i<7;i++){
+        const path=Array.from({length:20},(_,k)=>{
+          const x=(k/19-.5)*5.45;
+          return [x,-.45-.325*j+.105*sin(3.8*x+i*3+j)+.046*sin(8*x+i+j),
+                  -1.69+.38*i+.14*cos(x*3+j*2+i)];
+        });
+        wire(g,path,.048+(i%3)*.011,fibrils[(i+j)%3],42,6);
       }
-      for(let i=-1;i<=1;i++){
-        const x=i*1.72;
-        const y=-.26+.045*cos(1.74*x);
-        for(const s of sides){
-          const xx=x+s*.119;
-          nodes.dot(s<0?0x107d75:0x43b08c,xx,y-.22,.013,.119,.639,.136,s*.083);
-          nodes.dot(s<0?0x189483:0x4bb194,x+s*.074,-1.03,.013,.172,.24,.182,s*.11);
-        }
-        nodes.dot(0xaa86cf,x+.119,.267,.051,.195,.252,.164,.29);
-        nodes.dot(0x7751a7,x,.507,.085,.446,.197,.189,-.059);
-        for(const s of sides){
-          core.rod(0x487ca8,V(x,-1.28,.015),V(x+.49*s,-1.79,-.04),.071);
-          nodes.dot(0x5c91bf,x+.5*s,-1.79,-.04,.137,.083,.11);
-          rope([[x+.06*s,.66,.05],[x+.34*s,.96,.062],[x+.37*s,1.37,-.125],[x+.615*s,1.76,-.13],[x+.66*s,2.15,.09]]);
-        }
-        nodes.dot(0x447eb2,x,-1.26,.013,.23,.123,.14);
+      for(let i=-6;i<=6;i++)for(let j=0;j<2;j++){
+        const path=Array.from({length:15},(_,k)=>{
+          const t=k/14,x=.406*i+.23*sin(t*5.6+j*3+i);
+          return [x,-.754+.387*cos(t*6.1+2*i+j*3),-.52+(t-.5)*2.47];
+        });
+        wire(g,path,.045,fibrils[(i+j+6)%3],24);
       }
-      tag('中間径フィラメント',-2.26,1.68,-.1,'t24',ifTint);
-      tag('プレクチン',1.81,.51,.14,'t79',purple);
-      tag('インテグリン',-1.85,-.85,.11,'b21','#056e5f');
-      tag('基底膜',2.01,-1.92,.12,'b78','#355983');
+      for(const x of integrinSites)for(const z of [0,-1.092]){
+        const y=wall(x,z);
+        // Two transmembrane subunits. The longer cytoplasmic tail of
+        // beta4 engages the plectin-containing plaque.
+        for(const s of sides){
+          const cx=x+s*.108,c=s<0?0x0c796e:0x22ad8e;
+          const tip=V(cx,y+(s<0?.293:.43),z);
+          core.rod(c,V(cx,y-.295,z),tip,.088);
+          nodes.dot(c,tip.x,tip.y,tip.z,.091,.101,.104);
+          nodes.dot(s<0?0x108579:0x39b89b,x+s*.146,y-.473,z,.115,.268,.117,s*.16);
+          nodes.dot(c,x+s*.149,y-.756,z,.13,.181,.143,-s*.28);
+          nodes.dot(s<0?0x087d71:0x2ab593,x+s*.082,y-.937,z,.163,.17,.175,-s*.28);
+        }
+        nodes.dot(0xa27bca,x+.105,1.848,z+.068,.161,.143,.118,-.12);
+        // Extracellular ligand. The globular end of laminin contacts the
+        // integrin head. The other arms enter the matrix.
+        const y0=y-1.155;
+        for(let i=-1;i<=1;i++)nodes.dot(i?0x497dcd:0x285bac,x+i*.139,y0-.04*abs(i),z+.01,.107,.106,.109);
+        const ax=x+.063*sin(8*x+z),az=z+.022;
+        wire(g,[[x,y0-.055,z],[x+.024,.001,z+.033],[ax,-.27,az]],.066,laminin,14);
+        for(const s of sides){
+          wire(g,[[ax,-.27,az],[x+s*.149,-.392,az+.055],[x+s*.306,-.572,z+.074],
+                   [x+s*.425,-.702,z+.098]],.054,branch,14);
+          nodes.dot(0x4e7bc2,x+s*.425,-.702,z+.098,.093);
+        }
+        wire(g,[[ax,-.27,az],[x+.015,-.462,z-.171],[x-.034,-.782,z-.36]],.049,laminin,12);
+      }
+      tag('中間径フィラメント',-1.77,2.87,-.26,'t23',ifTint);
+      tag('接着板（プレクチンなど）',.67,2.04,.117,'t77',purple);
+      tag('細胞膜',2.039,1.84,0,'r44');
+      tag('インテグリン',-1.04,.85,0,'l59','#046854');
+      tag('ラミニン',1.02,.304,.01,'r70','#2454a1');
+      tag('基底膜',-.42,-.88,.27,'b36','#295876');
     }
     for(const bin of [nodes,core,fil,head,tails,frontHead,frontTails,cutLobes])bin.flush();
     const hw=[0,6.46,8.67,8.65,6.68,8.05][index];
     let last;
     return function(o){
-      face.visible=!o.cut;
+      face.visible=gap&&!o.cut;
       if(last!==!!o.transparent){
         last=!!o.transparent;
         for(const b of [head,tails,frontHead,frontTails]){
           b.mat.transparent=last;b.mat.depthWrite=!last;b.mat.opacity=last?.225:1;b.mat.needsUpdate=true;
         }
       }
-      api.fit(0,0,-.17,hw,5.32);
+      if(paired)return;
+      if(basal)api.fit(0,1.30,-.31,7.88,5.72);
+      else api.fit(0,0,-.17,hw,5.32);
       for(const args of labels)api.label(...args);
     };
   }
 
+  // A matched top half in two independent viewports. The same geometry
+  // is used for individual views and for this comparison.
+  function anchorPair(g){
+    const left=group(g),right=group(g);
+    left.rotation.z=-Math.PI/2;
+    const showLeft=adhesion(left,3,true),showRight=adhesion(right,5,true);
+    return o=>{
+      showLeft(o);showRight(o);
+      api.fit(0,0,-.31,11.75,8.79);
+      api.pair(left,right);
+    };
+  }
   const modes=[],builders=[enterocyte,fibro,transport,centrosome,actin,
-    ...[1,2,3,4,5].map(n=>g=>adhesion(g,n))];
+    ...[1,2,3,4,5].map(n=>g=>adhesion(g,n)),anchorPair];
   let hold=null,mode=-1,delay=0,previous=0;
   return function(t,o){
     const i=o.mode===3?2+o.motion:o.mode===2&&o.join?4+o.join:o.mode===1?1:0;
