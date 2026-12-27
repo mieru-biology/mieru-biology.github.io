@@ -6,6 +6,10 @@
   const panes={chain:$('chain'),motor:canvas,channel:$('channel'),chem:$('chem')};
   const draw={chain:window.drawATPChain,motor:window.drawATPMotor,channel:window.drawATPChannel,chem:window.drawATPChem};
   let active='chain', running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A single slow reaction can be replayed without seeking the measured motor.
+  const sample=new window.ATPMotor();
+  sample.preview=true;
+  let replay=null;
   let closeUp=false;
   const stages=[...document.querySelectorAll('[data-stage]')];
   function syncTransport(){
@@ -43,6 +47,34 @@
   const clamp=(v,a,b)=>Math.min(b,Math.max(v,a));
   const txt=(id,t)=>{const el=$(id);if(el.textContent!==String(t)) el.textContent=t};
   const buttons=attribute=>[...document.querySelectorAll('[data-'+attribute+']')];
+  const steps=buttons('condense');
+  const sampleAt=p=>{sample.turns=(.65+2.29*p)/3};
+  function singleReaction(p,play){
+    replay={previous:replay?replay.previous:running,position:p};
+    sampleAt(p);running=play;last=0;update();render();
+  }
+  function leaveReaction(){
+    if(!replay)return;
+    running=replay.previous;replay=null;last=0;
+  }
+  function syncReaction(){
+    $('reviewChem').hidden=!replay;
+    $('binding').hidden=(active!=='motor'&&active!=='chem')||!!replay;
+    if(active!=='chem')return;
+    const s=replay?sample:model;
+    const pos=!s.beta(0)&&s.atp&&s.phase<.8?3:s.beta(0)+s.phase;
+    const current=pos<1.33?0:pos<2.34?1:2;
+    steps.forEach((btn,i)=>{
+      const state=String(i===current);
+      if(btn.getAttribute('aria-pressed')!==state)btn.setAttribute('aria-pressed',state);
+    });
+    txt('slowChem',!replay?'スロー再生':running?'一時停止':replay.position>=1?'もう一度':replay.position?'続きから':'スロー再生');
+    if(replay){
+      txt('status',running?'脱水縮合をスロー再生中':replay.position>=1?'脱水縮合の観察が完了':'脱水縮合を一時停止中');
+      $('status').parentElement.classList.remove('stopped');
+      txt('play',running?'一時停止':'再生');
+    }
+  }
   function sync(){
     const m=model, c=m.config, mito=m.kind==='mito', g=m.gradient;
     txt('delta',g.toFixed(1));txt('target',m.target.toFixed(1));
@@ -51,7 +83,7 @@
     $('bar').style.width=g/3*100+'%';
     txt('atp',m.atp);txt('protons',m.protons);
     txt('turns',(Math.floor(m.turns*100)/100).toFixed(2));
-    txt('rate',(running?m.rate*3:0).toFixed(2));
+    txt('rate',(running&&!replay?m.rate*3:0).toFixed(2));
     txt('angle',Math.floor(m.turns%1*360)+'° / 360°');
     txt('play',running?'一時停止':'再生');
     txt('miniATP','ATP '+m.atp+' 個');
@@ -60,9 +92,12 @@
       !m.enabled?(g>0?off+'。残った濃度差でATPを合成中':off+'。濃度差がなくなり、ATP合成が停止'):
       !g&&m.target===0?'濃度差をゼロに固定。ATP合成が停止':
       g<m.target?'電子伝達が再開し、濃度差が回復中':'H⁺が戻り、ATPを合成中';
-    txt('status',status);
-    $('status').parentElement.classList.toggle('stopped',!m.enabled||!m.substrate||!g);
+    if(!replay){
+      txt('status',status);
+      $('status').parentElement.classList.toggle('stopped',!m.enabled||!m.substrate||!g);
+    }
     $('gradient').disabled=!m.enabled;
+    syncReaction();
     if(active==='chain'&&(closeUp||mito))syncTransport();
     const face=Math.abs(view.pitch)>1.17||view.focus||!view.labels;
     $('lowSide').hidden=face;$('highSide').hidden=face;
@@ -85,7 +120,7 @@
   function measure(){
     const el=panes[active], w=el.clientWidth;
     if(!w)return;
-    const h=active==='chain'?(closeUp?(w<520?350:386):(w<520?434:w<800?418:400)):active==='chem'?(w<520?338:300):
+    const h=active==='chain'?(closeUp?(w<520?350:386):(w<520?434:w<800?418:400)):active==='chem'?(w<448?381:328):
       active==='channel'?(w<520?355:390):clamp(w*.74,360,480);
     ratio=Math.min(window.devicePixelRatio||1,2);
     if(width!==w||height!==h||el.width!==Math.round(w*ratio)||el.height!==Math.round(h*ratio)){
@@ -102,13 +137,13 @@
     ctx.clearRect(0,0,width,height);
     ctx.save();
     if(active==='chain'&&closeUp)window.drawATPQuinone(ctx,width,height,model,model.route());
-    else draw[active](ctx,width,height,model,view);
+    else draw[active](ctx,width,height,active==='chem'&&replay?sample:model,view);
     ctx.restore();
     dirty=false;
   }
   function names(){
     const c=model.config, mito=model.kind==='mito';
-    const titles={chain:c.mem+'の電子伝達系',motor:'ATP合成酵素の3D模型',channel:'F₀をF₁側から見る',chem:'β1で起こる反応'};
+    const titles={chain:c.mem+'の電子伝達系',motor:'ATP合成酵素の3D模型',channel:'F₀をF₁側から見る',chem:'β1で起こる脱水縮合'};
     txt('viewTitle',titles[active]);
     txt('source',c.source);
     txt('question',mito?'酸素の供給を止めると、ATP合成はすぐに止まるだろうか？':'光を消すと、ATP合成はすぐに止まるだろうか？');
@@ -135,16 +170,17 @@
   }
   function update(){dirty=true;sync()}
   function selectPane(key){
+    if(key!=='chem')leaveReaction();
     active=key;
     for(const b of buttons('view')){
       const here=b.dataset.view===key;
       b.setAttribute('aria-pressed',String(here));
       $(b.dataset.view+'Pane').hidden=!here;
     }
-    $('binding').hidden=key!=='motor'&&key!=='chem';
     width=0;names();measure();update();render();
   }
   function reset(){
+    leaveReaction();
     model.reset();previousStep=-1;last=0;update();
   }
   for(let i=0;i<3;i++){
@@ -179,11 +215,18 @@
     model.enabled=$('supply').checked=true;
     reset();names();
   };
-  $('play').onclick=()=>{running=!running;last=0;update()};
+  for(const b of steps)b.onclick=()=>singleReaction([0,.59,1][Number(b.dataset.condense)],false);
+  function togglePlay(){
+    if(replay&&replay.position>=1){singleReaction(0,true);return}
+    running=!running;last=0;update();
+  }
+  $('play').onclick=togglePlay;
+  $('slowChem').onclick=()=>replay?togglePlay():singleReaction(0,true);
+  $('backChem').onclick=()=>{leaveReaction();update();render()};
   $('reset').onclick=reset;
-  $('gradient').oninput=()=>{model.setGradient($('gradient').value);update()};
-  $('substrate').onchange=()=>{model.substrate=$('substrate').checked;update()};
-  $('supply').onchange=()=>{model.enabled=$('supply').checked;update()};
+  $('gradient').oninput=()=>{leaveReaction();model.setGradient($('gradient').value);update()};
+  $('substrate').onchange=()=>{leaveReaction();model.substrate=$('substrate').checked;update()};
+  $('supply').onchange=()=>{leaveReaction();model.enabled=$('supply').checked;update()};
   for(const key of ['cut','labels','membrane'])$(key).onchange=()=>{view[key]=$(key).checked;update()};
   const look=(yaw,pitch,zoom,focus=false)=>{
     Object.assign(view,{yaw,pitch,zoom,focus});
@@ -245,7 +288,12 @@
   function tick(now){
     const dt=last?Math.min(.15,(now-last)/1000):0;last=now;
     if(running&&!document.hidden){
-      model.advance(dt*Number($('speed').value));
+      const seconds=dt*Number($('speed').value);
+      if(replay){
+        replay.position=Math.min(1,replay.position+seconds/7);
+        sampleAt(replay.position);
+        if(replay.position===1){running=false;update()}
+      }else model.advance(seconds);
       if(now-lastPaint>=1000/40) dirty=true;
     }
     if(dirty){render();lastPaint=now}
@@ -255,6 +303,6 @@
   const observer=new ResizeObserver(measure);
   observer.observe(panel);
   window.addEventListener('resize',measure);
-  selectPane(active);
+  selectPane(new URLSearchParams(location.search).get('view')==='chem'?'chem':active);
   requestAnimationFrame(tick);
 })();

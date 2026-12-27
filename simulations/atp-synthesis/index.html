@@ -23,7 +23,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/atp-synthesis/">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="engine.js?v=5"></script>
 <script defer src="ion-pools.js?v=5"></script>
 <script defer src="chain.js?v=5"></script>
@@ -32,8 +32,8 @@
 <script defer src="surface.js?v=3"></script>
 <script defer src="motor.js?v=5"></script>
 <script defer src="channel.js?v=3"></script>
-<script defer src="chem.js?v=3"></script>
-<script defer src="app.js?v=5"></script>
+<script defer src="chem.js?v=6"></script>
+<script defer src="app.js?v=6"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a href="../cell-3d/#animal">3D細胞</a><a href="../../#library">教材一覧</a></nav></header>
@@ -93,10 +93,18 @@
     <p id="channelNote"></p>
   </div>
   <div id="chemPane" class="pane" hidden>
-    <canvas id="chem" role="img" aria-label="β1でADPと無機リン酸が結合してATPと水ができ、ATPが放出される。新しい酸素とリンの結合を緑で示す。"></canvas>
+    <canvas id="chem" role="img" aria-label="脱水縮合の模式図。ADPの末端のOHのうちHと、無機リン酸のOHが水になる。ADP側に残った酸素と無機リン酸のリンが結合し、ATPができる。"></canvas>
+    <div class="q-steps condensation" role="group" aria-label="脱水縮合を1回分だけ観察する">
+      <button data-condense="0" aria-pressed="false">反応前</button>
+      <button data-condense="1" aria-pressed="false">水の生成</button>
+      <button data-condense="2" aria-pressed="false">反応後</button>
+      <button id="slowChem">スロー再生</button>
+    </div>
+    <div id="reviewChem" hidden><span>1回分の観察中。計測は一時停止</span><button id="backChem">連動に戻る</button></div>
     <p class="formula">ADP ＋ 無機リン酸（Pi） → ATP ＋ H₂O</p>
-    <p>β1に注目して、緑色の結合を探そう。ADPの末端の酸素（O）と、無機リン酸のリン（P）の間に新しい結合ができます。</p>
-    <p class="hint">環の頂点で元素記号がないところは炭素です。水素の一部、電荷、Mg²⁺、立体配置を省き、二重結合は代表的な位置に示しています。</p>
+    <p>ADP末端の−OHから<b class="adpH">青いH</b>、無機リン酸から<b class="piOH">橙色のOH</b>をたどってみよう。これらが水になり、ADP側に残ったOと無機リン酸のPの間に<b class="newBond">新しい結合</b>ができます。</p>
+    <p class="hint">反応前後の原子を比べるため、リン酸を電離していない形で示しています。細胞内ではリン酸の−OHの多くが−O⁻になります。色は原子の対応を示し、酵素内での実際の水素の移動は省いています。</p>
+    <p class="hint">環の頂点で元素記号がないところは炭素です。炭素に結合した水素の一部、Mg²⁺、立体配置を省き、二重結合は代表的な位置に示しています。</p>
   </div>
   <div class="binding" id="binding" hidden>
     <div class="panelhead"><h3>3つのβの形と働き</h3><span id="angle"></span></div>
@@ -158,6 +166,7 @@
       <li><a href="https://doi.org/10.1126/science.aat4318">Hahn ほか（2018）葉緑体のATP合成酵素</a></li>
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8762653/">F₀の回転方向と半チャネル</a></li>
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2794740/">葉緑体での回転の観察</a></li>
+      <li><a href="https://www.rcsb.org/ligand/ADP">ADP</a>・<a href="https://www.rcsb.org/ligand/ATP">ATP</a>・<a href="https://www.ebi.ac.uk/chebi/CHEBI:26078">リン酸</a>の構造と、<a href="https://www.ebi.ac.uk/chebi/CHEBI:30616">電離したATPの例</a></li>
       <li><a href="https://www.nobelprize.org/uploads/2018/06/boyer-lecture.pdf">Boyer（1997）ATP合成の結合変化説</a></li>
     </ul>
   </details>
