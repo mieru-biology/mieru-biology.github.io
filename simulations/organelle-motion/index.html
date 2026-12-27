@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>細胞小器官の働き｜ミトコンドリア・小胞体・ゴルジ体・細胞骨格の3D教材｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、細胞骨格に沿う小胞の動きを回転・拡大できる3D教材。">
+<meta name="description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、腸上皮細胞や線維芽細胞の細胞骨格の分布と細胞の結合を回転・拡大できる3D教材。">
 <meta property="og:title" content="細胞小器官の働き｜ミトコンドリア・小胞体・ゴルジ体・細胞骨格の3D教材｜見える生物学">
-<meta property="og:description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、細胞骨格に沿う小胞の動きを回転・拡大できる3D教材。">
+<meta property="og:description" content="ミトコンドリアの分裂・融合と呼吸、粗面小胞体からゴルジ体を経て分泌されるタンパク質、腸上皮細胞や線維芽細胞の細胞骨格の分布と細胞の結合を回転・拡大できる3D教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=cisternae3">
+<link rel="stylesheet" href="style.css?v=cytonet4">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -39,6 +39,15 @@
 <div id="chapters" role="group" aria-label="分泌の経路を場面から見る" hidden>
 <button data-at="0">翻訳</button><button data-at="7">輸送</button><button data-at="13.8">糖鎖修飾</button><button data-at="25">仕分け</button><button data-at="31">分泌</button>
 </div>
+<div class="cytoTabs" id="fiberSelect" role="group" aria-label="細胞骨格を選んで観察" hidden>
+<button>すべて</button><button aria-label="アクチンフィラメント"><i></i>アクチン<span>フィラメント</span></button><button><i></i>微小管</button><button aria-label="中間径フィラメント"><i></i>中間径<span>フィラメント</span></button>
+</div>
+<div class="cytoTabs" id="joinSelect" role="group" aria-label="細胞の結合を拡大" hidden>
+<button>全体</button><button>① 密着結合</button><button>② 接着結合</button><button>③ デスモソーム</button><button>④ ギャップ結合</button><button>⑤ ヘミデスモソーム</button>
+</div>
+<div class="cytoTabs" id="motionSelect" role="group" aria-label="動きの観察" hidden>
+<button>小胞輸送</button><button>中心体と微小管</button><button>アクチン</button>
+</div>
 <div id="stage">
 <canvas id="model" aria-label="細胞小器官の立体模型。ドラッグで回転、ピンチで拡大、矢印キーで回転します。" tabindex="0"></canvas>
 <canvas id="lines" aria-hidden="true"></canvas>
@@ -48,6 +57,7 @@
 <button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button>
 <button id="center" title="視点を戻す" aria-label="視点を戻す"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 </div>
+<div id="fiberViews" role="group" aria-label="観察する方向" hidden><button>斜め</button><button>正面</button><button>上から</button></div>
 <div id="hint">ドラッグで回転<span> ・ </span>ピンチで拡大</div>
 </div>
 <div class="caption"><strong id="phase">読み込み中…</strong><span id="explain"></span></div>
@@ -60,18 +70,24 @@
 </div></div>
 <aside>
 <div class="settings">
-<h2>表示と追跡</h2>
+<h2 id="displayTitle">表示と追跡</h2>
 <label><input type="checkbox" id="labels" checked>名称を表示</label>
 <label><input type="checkbox" id="cut" checked><span id="cutText">断面を表示</span></label>
 <label><input type="checkbox" id="transparent">透過表示</label>
 <label><input type="checkbox" id="follow"><span id="target">自動追跡</span></label>
+<label id="neighborRow" hidden><input type="checkbox" id="neighbors">隣の細胞を表示</label>
 <label id="intervention"><input type="checkbox" id="blocked"><span id="condition"></span></label>
+</div>
+<div id="layerPanel" hidden><h2>重ねて見る</h2>
+<label><input type="checkbox" id="layer0" checked><span>アクチンフィラメント</span></label>
+<label><input type="checkbox" id="layer1" checked><span>微小管</span></label>
+<label><input type="checkbox" id="layer2" checked><span>中間径フィラメント</span></label>
 </div>
 <div class="legend"><h2>色の見方</h2><ul id="legend"></ul></div>
 <div class="question"><h2>考えてみよう</h2><p id="question"></p></div>
 </aside>
 </section>
-<div class="foot"><p>色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><a href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
+<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
 <p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。</p>
 <h3>ミトコンドリア</h3>
@@ -93,14 +109,23 @@
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9838/">The Golgi Apparatus — Protein Glycosylation within the Golgi ↗</a></p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26892/">Transport from the Trans Golgi Network to the Cell Exterior: Exocytosis ↗</a></p>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK26941/">Transport from the ER through the Golgi Apparatus ↗</a>
-<h3>細胞骨格</h3>
+<h3>細胞骨格の分布</h3>
+<p>「すべて」で3種類を重ね、上の色付きボタンで1種類だけを観察できます。「重ねて見る」では、見たい繊維を自由に選べます。同じ繊維を選んだまま細胞を切り替え、正面と上からの見え方を比べてみましょう。</p>
+<p><b>腸上皮細胞</b>　小腸の吸収上皮細胞を例にしています。頂端は腸の内腔に向き、基底側は基底膜に接します。アクチンフィラメントは微絨毛の芯や細胞膜のすぐ内側、接着帯に集まります。中間径フィラメントのケラチンは頂端のすぐ下に多く、側面や基底側にも分布します。分化した小腸上皮で観察される微小管のうち、頂端側に−端、基底方向に＋端を向けるものを示しました。</p>
+<p><b>線維芽細胞</b>　培養面に広がった細胞の例です。核の近くの中心体から伸びる微小管と、細胞膜の下や細胞の底面に分布するアクチン、核の周りから細胞質へ広がる中間径フィラメント（ビメンチン）を比較できます。分布は細胞の種類や状態で変わります。</p>
+<p><b>細胞の結合</b>　①〜④は隣り合う細胞の間、⑤は細胞と基底膜の間にあります。密着結合と接着結合は帯状に、デスモソームは点状に分布します。ギャップ結合の位置や数は一定ではありません。⑤はケラチンが細胞内の連結タンパク質を介してインテグリンにつながる例です。拡大図では構成分子の種類・形・数を簡略化しています。</p>
+<p><a href="https://www.tmd.ac.jp/artsci/biol/textbook/cellmove.htm">東京医科歯科大学「細胞骨格」 ↗</a></p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4720291/">Toya et al.（2016）上皮細胞における微小管の配向 ↗</a></p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5040974/">Intermediate Filaments and Polarization in the Intestinal Epithelium ↗</a></p>
+<p><a href="https://histology.leeds.ac.uk/home/cell/cell_junctions/">University of Leeds, The Histology Guide — Junctions ↗</a></p>
+<h3>細胞骨格に沿う運動</h3>
 <p>動物細胞の中心体と、代表的なモータータンパク質の運動を示します。ATP供給を止める操作では、モーターへの影響だけを取り出して示します。</p>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK9833/">Microtubule Motors and Movements ↗</a>
 </details>
 <noscript>この教材の表示にはJavaScriptが必要です。</noscript>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>ミトコンドリアでは呼吸に関わる反応が、粗面小胞体・ゴルジ体では分泌タンパク質の合成や加工・輸送が、細胞骨格では細胞内輸送などが行われます。3D模型で各現象を追い、構造と働きを対応させましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。</p><h3>関連教材</h3><ul><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script src="../dna-atlas/three.min.js"></script>
-<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=cisternae3"></script><script src="cyto.js"></script>
-<script src="viewer.js?v=cisternae3"></script>
+<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=cisternae3"></script><script src="cyto.js?v=cytonet4"></script>
+<script src="viewer.js?v=cytonet4"></script>
 </body></html>

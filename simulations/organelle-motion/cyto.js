@@ -272,10 +272,701 @@ window.makeCyto=function(root,api){
       else api.status('アクチンの重合と脱重合','＋端での重合と−端での脱重合がつり合うと、長さを保ちながら構成分子が入れ替わります。')
     }
   }
-  const modes=[],builders=[transport,centrosome,actin];
+  // Static models use the same orthographic camera and model-space labels.
+  function wire(g,points,radius,mat,steps=24,sides=6){
+    const path=new T.CatmullRomCurve3(points.map(p=>p.isVector3?p:V(...p)));
+    return mesh(g,new T.TubeGeometry(path,steps,radius,sides,false),mat);
+  }
+  function enterocyte(g){
+    const cell=group(g),act=group(cell),mt=group(cell),ker=group(cell);
+    const sideCells=group(g),junction=group(g),sideAct=[],sideKer=[];
+    const {PI,sqrt,pow,sign}=Math;
+    const top=2.57,bottom=-3.05,width=1.72,depth=1.45,pitch=3.64;
+    const tag=api.label,red='#af243c',teal='#00656a',gold='#925400';
+    const sample=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n,i));
+    const mix=(a,b,t)=>a+(b-a)*t;
+    const curve=(x,e)=>sign(x)*pow(abs(x),e);
+    const point=(a,y,r=1)=>{
+      const end=1-.077*ease((y-2.38)/.19)-.095*ease((-y-2.78)/.27);
+      const bulge=1+.021*sin(2.4*y+.8)*sin(2*a)**2;
+      return V(width*end*curve(cos(a),.52)*r,y,depth*end*bulge*curve(sin(a),.52)*r);
+    };
+    const surface=(parent,mat,n,m,fn)=>{
+      const geo=new T.PlaneGeometry(1,1,n,m),pos=geo.attributes.position;
+      for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+        const q=fn(i/n,j/m);
+        pos.setXYZ(j*(n+1)+i,q.x,q.y,q.z);
+      }
+      geo.computeVertexNormals();
+      return mesh(parent,geo,mat);
+    };
+    function belt(g,y,scale,mat,r=.022,wobble=0){
+      return wire(g,sample(64,t=>point(t*tau,y+wobble*sin(4*tau*t),scale)),r,mat,96);
+    }
+    // Continuous membrane with a removable near face. The apical membrane
+    // follows the brush border; the basal surface rests on a lamina.
+    const outer=material(0x85c5d3,.185),back=material(0x87cada,.165);
+    const membraneEdge=material(0x438a98,.72),brush=material(0x6cb6bc,.32);
+    const front=surface(cell,outer,46,40,(u,t)=>point(u*PI,mix(bottom,top,t)));
+    surface(cell,back,46,40,(u,t)=>point(u*PI+PI,mix(bottom,top,t)));
+    for(const y of [bottom,top]){
+      surface(cell,back,64,6,(u,f)=>point(u*tau,y,f));
+      belt(cell,y,1,membraneEdge,.025);
+    }
+    for(const a of [0,PI])wire(cell,sample(36,u=>point(a,mix(bottom,top,u))),.021,membraneEdge,42);
+    function brushBorder(parent,m,showAct){
+      const shape=new T.CapsuleGeometry(.10,.84,4,10),geo=new T.InstancedMesh(shape,m,108);
+      const bundle=showAct?sticks(act,350):null;
+      let n=0;
+      for(let j=-4;j<=4;j++)for(let i=-5;i<=5;i++){
+        const h=.729+.113*(.5+.5*cos(13*i+j*2.7));
+        const x=i*.286+.067*(j%2)+.016*sin(i*3+j*5);
+        const z=j*.286+.019*sin(i*7-j*3);
+        if((x/1.534)**4+(z/1.265)**4>.89)continue;
+        const a=V(x,top-.095,z),b=V(x+.039*sin(i*4+j)*h,top+h,z+.032*cos(j*2-i));
+        obj.position.lerpVectors(a,b,.5);obj.quaternion.setFromUnitVectors(yAxis,b.clone().sub(a).normalize());
+        obj.scale.set(1,(b.y-a.y)/1.04,1);obj.updateMatrix();
+        geo.setMatrixAt(n++,obj.matrix);
+        if(bundle)for(let k=0;k<3;k++){
+          const dx=.022*cos(tau*k/3),dz=.022*sin(tau*k/3);
+          bundle.rod(k===1?0xf87568:0xe13653,V(x+dx,top-.29-.042*sin(i+j),z+dz),V(b.x+dx,b.y-.077,b.z+dz),.018);
+        }
+      }
+      if(bundle)bundle.flush();
+      geo.count=n;geo.instanceMatrix.needsUpdate=true;parent.add(geo);
+    }
+    brushBorder(cell,brush,true);
+    const nucleus=group(cell),core=material(0x9e98d5,.86);
+    const ny=-1.23;
+    nucleus.position.set(-.034,ny,-.07);
+    const body=mesh(nucleus,new T.SphereGeometry(1,54,34),core);
+    body.scale.set(.975,1.154,.86);
+    const envelope=mesh(nucleus,body.geometry,material(0x595e9f,.15));
+    envelope.scale.copy(body.scale).multiplyScalar(1.047);
+    const nuc=balls(nucleus,160,10);
+    nuc.dot(0x6e569f,-.21,.14,.23,.304,.35,.284);
+    for(let i=0;i<135;i++){
+      const a=i*2.39996,h=-1+2*(i+.5)/135,r=sqrt(1-h*h);
+      const s=.025+.025*(.5+.5*sin(i*12.6));
+      nuc.dot(i%3?0x74649c:0xd0c2f8,.969*r*cos(a),h*1.14,.85*r*sin(a),s,s,s*.61);
+    }
+    nuc.flush();
+    // The subapical actin web and the continuous circumferential belt.
+    const ruby=material(0xe44258),coral=material(0xee6870);
+    const fineAct=material(0xd93852,.54),lattice=material(0xe54559,.7);
+    for(let i=0;i<4;i++)belt(act,1.94+i*.052,.95-i*.014,i%2?ruby:coral,.025,.018);
+    function weave(g,y,n,radius,mats,wave){
+      for(let j=0;j<2;j++)for(let i=0;i<n;i++){
+        const a=1.82*(i+.5)/n-.91,d=pow(1-a**4,.25)*.919;
+        const path=sample(15,t=>{
+          const b=(t*2-1)*d;
+          const h=a+sin(PI*t)*wave*(sin(i*17+t*7)+.43*sin(17*t+i));
+          return V(width*(j?b:h),y+.058*sin(t*11+5*i)+.034*cos(t*23+i*2),depth*(j?h:b));
+        });
+        wire(g,path,radius,mats[(i+j)%mats.length],28,5);
+      }
+    }
+    weave(act,2.307,10,.018,[lattice,coral,ruby],.058);
+    // Thin cortex on the sides; keep the long bundles at the brush border
+    // and the belt distinguishable from the fine surface network.
+    const skim=group(act);
+    for(let i=0;i<21;i++){
+      const path=sample(16,t=>point(i*tau/21+.29*t+.043*sin(t*13+i*5),-2.99+5.3*t,.967));
+      wire(skim,path,.0125,fineAct,32,5);
+    }
+    for(let j=0;j<6;j++){
+      const path=sample(65,t=>point(t*tau,-2.63+j*.809+.15*sin(t*tau*5+j*32)+.037*cos(t*tau*13),.966));
+      wire(skim,path,.012,fineAct,92,5);
+    }
+    // Non-centrosomal microtubules in a differentiated absorptive epithelium.
+    // Longer tracks pass to the sides of the basal nucleus.
+    const tubes=[material(0x007d85),material(0x00a2a3),material(0x118990)];
+    const tips=balls(mt,80,10);
+    let mtPoint,mtMinus,mtPlus;
+    for(let i=0;i<21;i++){
+      const a=tau*(i+.34)/21;
+      const partial=i%4===1,y0=2.11-.31*frac(i*.63),y1=partial?.02+.66*sin(i*8):-2.86+.39*frac(i*.32);
+      const rad=.69+.18*frac(i*.382);
+      const p=sample(24,t=>{
+        const h=mix(y0,y1,t);
+        const b=a+.085*sin(i*13+.3)*t+.079*sin(3.9*t+i*6.32);
+        const r=rad+.046*sin(4.4*t+i)-.285*(1-ease(t*2.4))*(.5+.5*cos(i*7))-(partial?.23:0);
+        return point(b,h,Math.max(.13,r));
+      });
+      if(i===0){mtPoint=p[9];mtMinus=p[0];mtPlus=p[24]}
+      wire(mt,p,i%3?.039:.034,tubes[i%3],32,8);
+      for(const k of [0,24]){
+        const a=p[k];tips.dot(k===0?0x005e6b:0x18b3b4,a.x,a.y,a.z,.046,.047,.046);
+      }
+    }
+    tips.flush();
+    const honey=material(0xf8af26),ochre=material(0xd8890c),flax=material(0xffc34b);
+    // A dense keratin-rich subapical layer and much sparser lateral and
+    // basal extensions. Each terminal point is on a cytoplasmic plaque.
+    weave(ker,1.613,8,.026,[honey,ochre,flax],.113);
+    const plaques=balls(cell,90),basal=sticks(cell,90);
+    const bridge=balls(junction,900),posts=sticks(junction,490);
+    const seal=material(0x7950aa,.81);
+    for(const side of [-1,1]){
+      for(const [i,z] of [-.91,0,.91].entries()){
+        const y=1.335+(i===1?0:.085);
+        plaques.dot(0x9b4058,1.646*side,y,z,.071,.147,.18);
+        for(let k=0;k<4;k++){
+          const path=sample(18,t=>V(side*(1.613-2.49*t+.089*sin(t*13+k)*sin(PI*t)),mix(y,1.637,t)+.116*sin(4.8*t+k)*sin(PI*t),
+            mix(z,z*.61+.36*sin(k*4),t)+.11*sin(t*13+k*1.2)*sin(t*PI)));
+          wire(ker,path,k%2?.026:.02,k%2?honey:ochre,26);
+        }
+      }
+      // Sparse longitudinal strands, avoiding the nuclear volume.
+      for(let i=0;i<5;i++){
+        const x=side*1.59,z=(i-2)*.457;
+        const path=sample(25,t=>{
+          const offset=sin(PI*t);
+          return V(mix(x,side*1.14,t)+.13*offset*sin(13*t+3*i),
+            mix(1.4,-2.89,t),mix(z,i%2?.53:-.56,t)+offset*(.22*sin(10*t+2*i)+.08*cos(17*t)));
+        });
+        wire(ker,path,i%2?.025:.032,i%2?flax:ochre,39,7);
+      }
+      for(const z of [-.56,.53])for(const f of [.41,1.14]){
+        const x=side*f;
+        plaques.dot(0x94587e,x,-2.91,z,.205,.064,.158);
+        for(let n=-1;n<=1;n++){
+          const u=x+.09*n;
+          basal.rod(0x287c61,V(u,-2.94,z),V(u,-3.155,z+.025*n),.034);
+        }
+        wire(ker,sample(12,t=>V(mix(x,side*.81,t),-2.886+.28*sin(PI*t),mix(z,z>0?-.56:.53,t)+.07*sin(9*t))),.028,honey,15);
+      }
+    }
+    plaques.flush();basal.flush();
+    // Tight and adherens junctions form belts; desmosomes and channels
+    // occupy restricted patches on the lateral faces.
+    belt(cell,2.32,1.007,seal,.042);
+    for(const side of [-1,1]){
+      for(let k=-11;k<=11;k++){
+        const z=.10*k;
+        for(const y of [2.30,2.375])bridge.dot(0x7546ad,side*1.82,y,z,.116,.041,.062);
+        if(k%2===0){
+          posts.rod(0xc62e63,V(side*1.63,2.006,z),V(side*2,2.006,z),.051);
+          bridge.dot(0xf7567e,side*1.82,2.006,z,.084,.079,.092);
+        }
+      }
+      for(const [i,z] of [-.91,0,.91].entries()){
+        const y=1.335+(i===1?0:.085);
+        bridge.dot(0x9b4058,1.995*side,y,z,.071,.15,.17);
+        for(let k=-1;k<=1;k++)posts.rod(0xd34f73,V(side*1.65,y+.08*k,z),V(side*1.987,y+.08*k,z),.041);
+      }
+      for(let n=-3;n<=3;n++)for(let k=-2;k<=2;k++){
+        if(n*n+k*k>10)continue;
+        const y=.091*n-.14,z=.101*k+.045*(n%2);
+        posts.rod(0x497aca,V(side*1.68,y,z),V(side*1.96,y,z),.045);
+      }
+    }
+    bridge.flush();posts.flush();
+    const ghost=material(0xbdd9e3,.23),ghostRim=material(0x6e9fad,.46);
+    function neighbor(s){
+      const node=group(sideCells),na=group(node),nk=group(node);
+      sideAct.push(na);sideKer.push(nk);node.position.x=s*pitch;
+      surface(node,ghost,62,32,(a,t)=>point(a*tau,mix(bottom,top,t)));
+      for(const y of [bottom,top])belt(node,y,1,ghostRim,.021);
+      const n=mesh(node,body.geometry,material(0x827ebd,.16));
+      n.position.set(0,ny,-.06);n.scale.copy(body.scale);
+      brushBorder(node,ghost,false);
+      belt(node,2.32,1.007,seal,.031);
+      for(const a of [0,PI])wire(node,sample(31,u=>point(a,mix(bottom,top,u))),.018,ghostRim,32);
+      for(let k=0;k<3;k++){
+        const y=1.94+.055*k;
+        wire(na,sample(15,t=>V(-s*(1.571-.18*(2*t-1)**4),y,1.18*(2*t-1))),.025,coral,18);
+        wire(nk,[[-s*1.63,1.335,0],[-s*1.39,1.26+.17*k,k*.23],[-s*.96,1.43+.17*k,.55-k*.22],[-s*.45,1.55,k*.31]],.025,honey,16);
+      }
+    }
+    neighbor(-1);neighbor(1);
+    const lamina=group(cell);
+    const base=mesh(lamina,new T.BoxGeometry(4.28,.122,3.43),material(0xafd0c8,.67));
+    base.position.y=-3.19;
+    const meshwork=material(0x7eaead,.69);
+    for(let j=0;j<14;j++){
+      const z=(j-6.5)*.235;
+      wire(lamina,sample(12,t=>V(4.23*(t-.5),-3.133+.018*sin(t*18+j),z+.074*cos(t*16+j))),.017,meshwork,24,5);
+    }
+    for(let j=0;j<13;j++){
+      const x=(j-6)*.331;
+      wire(lamina,sample(11,t=>V(x+.07*sin(t*13+j),-3.135+.016*cos(t*21+j),3.38*(t-.5))),.016,meshwork,24,5);
+    }
+    return function(o){
+      const isJoin=o.mode===2,withNext=isJoin||o.neighbors;
+      const [a,b,c]=isJoin?[true,false,true]:o.layers;
+      act.visible=a;mt.visible=b;ker.visible=c;
+      for(const node of sideAct)node.visible=a;
+      for(const node of sideKer)node.visible=c;
+      skim.visible=!isJoin;
+      fineAct.opacity=b||c?.24:.69;
+      brush.opacity=a?.235:.125;
+      core.opacity=o.transparent?.205:.85;
+      front.visible=!o.cut;
+      outer.opacity=o.transparent?.04:.18;back.opacity=o.transparent?.05:.17;
+      sideCells.visible=junction.visible=withNext;
+      lamina.scale.x=withNext?2.65:1;
+      if(isJoin){
+        api.fit(.83,.12,0,9.05,7.43);
+        tag('① 密着結合',1.82,2.34,0,'r10','#613f9e');
+        tag('② 接着結合',1.82,2.01,0,'r24',red);
+        tag('③ デスモソーム',1.82,1.34,0,'r39','#933652');
+        tag('④ ギャップ結合',1.82,-.14,0,'r59','#355eaa');
+        tag('⑤ ヘミデスモソーム',1.14,-3,.53,'r91','#166343');
+        tag('微絨毛',-.89,3.21,0,'l11');
+        tag('基底膜',-1.85,-3.19,1,'l92');
+        return;
+      }
+      const overhead=o.view===2;
+      const fromTop=o.topView===undefined?+overhead:o.topView;
+      api.fit(0,.09,0,withNext?10.3:6.96-.66*fromTop,7.42-2.66*fromTop);
+      if(overhead){
+        tag('微絨毛',-.86,3.22,-.85,'t21');
+        if(a)tag('アクチン',.96,3.16,.86,'b79',red);
+        if(b)tag('微小管',mtPoint.x,mtPoint.y,mtPoint.z,'t78',teal);
+        if(c)tag('中間径',-.85,1.55,1.13,'b21',gold);
+      }else{
+        tag('微絨毛',-.85,3.24,.87,'t18');
+        if(a)tag('アクチン',1.54,2.01,.74,'t81',red);
+        if(b)tag('微小管',mtPoint.x,mtPoint.y,mtPoint.z,'r45',teal);
+        if(c)tag('中間径',-1.25,1.56,.66,'l37',gold);
+        if(!a&&b&&!c){
+          tag('−端側',...mtMinus.toArray(),'t81',teal);
+          tag('＋端側',...mtPlus.toArray(),'r73',teal);
+        }
+        tag('核',-.39,-1.22,.59,'l70','#5c508d');
+        tag('基底膜',.97,-3.19,1.26,'b79','#28655e');
+      }
+    };
+  }
+  // A spread interphase fibroblast. Local z measures height above the substrate.
+  function fibro(g){
+    const cell=group(g),act=group(cell),mt=group(cell),vim=group(cell);
+    cell.rotation.set(0,0,.365,'YXZ');
+    const {min,max,sqrt,exp,PI}=Math, pow2=x=>x*x;
+    const series=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+    const mix=(a,b,u)=>a+u*(b-a);
+    const lo=-5.43,hi=5.24,base=-.82;
+    // Side profiles of the tapering tail and ruffled lamellipodium.
+    const profile=[
+      [lo,-.36,-.36],[-5.24,-.26,-.43],[-4.88,-.12,-.42],[-4.30,.27,-.51],
+      [-4.02,.30,-.76],[-3.72,.40,-.81],[-3.1,.84,-1.06],[-2.58,1.36,-1.57],
+      [-2.27,1.44,-1.58],[-1.2,2.17,-2.08],[-.87,2.21,-2.29],[-.15,2.10,-2.16],
+      [.7,1.98,-2.04],[1.67,1.79,-1.64],[2.54,1.82,-1.49],[3.06,1.69,-1.62],
+      [3.51,1.74,-1.55],[3.84,1.42,-1.32],[4.25,1.23,-1.18],[4.64,.77,-.75],
+      [4.99,.68,-.33],[5.09,.49,-.14],[hi,.21,.21]
+    ];
+    function section(x){
+      let j=1;while(j<profile.length-1&&x>profile[j][0])j++;
+      const a=profile[j-1],b=profile[j],c=profile[max(0,j-2)],d=profile[min(profile.length-1,j+1)];
+      const h=b[0]-a[0],t=clamp((x-a[0])/h);
+      function edge(k){
+        return mix(a[k],b[k],ease(t))+t*(1-t)*h*((1-t)*(b[k]-c[k])/(b[0]-c[0])-t*(d[k]-a[k])/(d[0]-a[0]));
+      }
+      const up=edge(1),bottom=edge(2);
+      return [(up+bottom)*.5,(up-bottom)*.5];
+    }
+    function height(x,y){
+      const [cy,r]=section(x),v=(y-cy)/max(.00001,r),k=sqrt(max(0,1-v*v));
+      const bump=exp(-pow2((x+.60)/2.1)-pow2((y+.06)/1.65));
+      const thick=(.29+1.89*bump+.25*exp(-pow2((x-.72)/2.65))+.03*sin(4*x+6*y))*min(1,3.3*r);
+      return [base+thick*.21*(1-k), base+thick*(.21+.79*k)];
+    }
+    function at(x,v,z){
+      const [cy,r]=section(x),y=cy+v*r,[b,t]=height(x,y);
+      return V(x,y,mix(b,t,z))
+    }
+    const faces=[];
+    for(const top of [false,true]){
+      const N=144,M=44,pts=[],tri=[],cols=[];
+      for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+        const x=mix(lo,hi,(1-cos(PI*i/N))*.5),a=PI*j/M,v=-cos(a);
+        const p=at(x,v,top?1:0),k=i*(M+1)+j;
+        pts.push(p.x,p.y,p.z);
+        const f=.91+.08*sin(a)+.03*sin(p.x*6+p.y*8);
+        cols.push(f*.91,.98*f,f);
+        if(i&&j){
+          if(top)tri.push(k-M-2,k-1,k,k-M-2,k,k-M-1);
+          else tri.push(k-M-2,k,k-1,k-M-2,k-M-1,k);
+        }
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+      geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));
+      geo.setIndex(tri);geo.computeVertexNormals();
+      const film=material(top?0x8fd7cd:0x7fbfc0,.22);
+      film.vertexColors=true;film.shininess=46;
+      const part=mesh(cell,geo,film);part.renderOrder=top?5:-1;
+      faces.push(part);
+    }
+    const edge=material(0x397e89,.82);
+    for(const side of [1,-1])wire(cell,series(100,t=>at(mix(lo,hi,t),side,.5)),.024,edge,170);
+    // Nuclear envelope with mottled chromatin, a nucleolus and sparse pores.
+    const nx=-.63,ny=-.07,nz=.13,rx=1.22,ry=.965,rz=.78;
+    const nucleus=group(cell);nucleus.position.set(nx,ny,nz);
+    const ball=new T.SphereGeometry(1,72,56),vert=ball.getAttribute('position'),rgb=[];
+    for(let i=0;i<vert.count;i++){
+      const x=vert.getX(i),y=vert.getY(i),z=vert.getZ(i);
+      const n=sin(9*x+5*cos(4*y)+5*z)*cos(12*y-3*x-3*z)+.58*sin(21*x-7*y)*cos(13*z+11*y);
+      const u=1+n*.012,b=.93+.077*n+.04*sin(53*(x+y*z));
+      vert.setXYZ(i,x*u,y*u,z*u);rgb.push(b,b,1);
+    }
+    ball.setAttribute('color',new T.Float32BufferAttribute(rgb,3));ball.computeVertexNormals();
+    const coat=material(0xb3a6db,.73);coat.vertexColors=true;coat.shininess=21;
+    const outer=mesh(nucleus,ball,coat);outer.scale.set(rx,ry,rz);outer.renderOrder=1;
+    const inner=mesh(nucleus,ball,material(0x8972bf));inner.scale.set(rx*.90,ry*.9,rz*.9);
+    const stain=balls(nucleus,142,10);
+    stain.dot(0x543981,-.30,.16,.56,.325,.298,.155,-.38);
+    stain.dot(0x64458c,.41,-.26,.59,.16,.15,.105);
+    for(let i=0;i<136;i++){
+      const z=1-2*(i+.5)/136,r=sqrt(1-z*z),a=i*2.4001;
+      stain.dot(i%4?0x755ca4:0xc6b4ed,.927*rx*r*cos(a),.927*ry*r*sin(a),.927*rz*z,.025+.045*frac(.79*i));
+    }
+    stain.flush();
+    const pores=new T.InstancedMesh(new T.TorusGeometry(.053,.015,6,14),material(0x655993),44);
+    nucleus.add(pores);
+    for(let i=0;i<44;i++){
+      const z=1-2*(i+.5)/44,r=sqrt(1-z*z),a=i*2.399+.19,x=r*cos(a),y=r*sin(a);
+      const q=new T.Quaternion().setFromUnitVectors(V(0,0,1),V(x/rx,y/ry,z/rz).normalize());
+      pores.setMatrixAt(i,new T.Matrix4().compose(V(x*rx,y*ry,z*rz).multiplyScalar(1.008),q,V(1,1,1)));
+    }
+    // Actin arcs under the membrane, with shorter crossings near the leading edge.
+    const cortex=material(0xe64958),meshwork=material(0xf15d68,.84),stress=material(0xd93451,.62);
+    const web=group(act),fibers=group(act);
+    for(const m of [meshwork,stress,edge])m.side=T.FrontSide;
+    function cortical(x,v,z){
+      const margin=.100/section(x)[1];
+      return at(x,max(-1+margin,min(1-margin,v)),z);
+    }
+    let actPt;
+    for(const s of [-1,1]){
+      for(let j=0;j<3;j++){
+        const pts=series(65,t=>{
+          const x=mix(lo+.55+j*.18,hi-.30-j*.08,t),v=.935-j*.058+.012*sin(9*x+j*1.9);
+          return cortical(x,s*v,j===0?.52:j===1?.72:.23);
+        });
+        if(s>0&&j===0)actPt=pts[18];
+        wire(web,pts,j===0?.037:.025,j===0?cortex:meshwork,100);
+      }
+      for(let j=0;j<15;j++){
+        const x=-4.70+.59*j,L=.73+.19*cos(j*4);
+        wire(web,series(12,t=>cortical(x+L*t,s*(.86+.083*cos(5*t+2*j)),.72+.10*sin(4*t+j))),.016,meshwork,18);
+      }
+    }
+    for(let j=0;j<16;j++){
+      const v=(j-7.5)/8.8,L=.52+.14*sin(1.73*j);
+      wire(web,series(8,t=>at(4.44+t*L-.73*abs(v),v+.085*sin(j*2+t*4),.73+.13*sin(t*6))),.018,meshwork,12);
+    }
+    const plaques=balls(fibers,32,10);
+    [[-4.89,.36,3.49,.73],[-4.71,-.03,4.36,.58],[-4.13,-.42,4.24,.10],
+     [-3.59,-.68,3.97,-.39],[-2.74,-.77,3.41,-.73],[-2.53,.8,3.51,-.76],
+     [-3.34,.58,4.13,.08],[-2.5,.74,3.89,.49],[-1.78,-.84,4.13,-.31],
+     [-2.91,-.76,4.54,.17],[-3.31,.72,3.58,-.44]].forEach(([x,v,X,w],j)=>{
+      const p=at(x,v,.13),q=at(X,w,.13);
+      const path=series(12,t=>{
+        const a=mix(x,X,t),[cy,r]=section(a);
+        const qy=min(.89,max(-.89,(mix(p.y,q.y,t)-cy+.055*sin(PI*t)*sin(j*4))/r));
+        const b=at(a,qy,0);b.z+=.055+.008*sin(4*j);return b;
+      });
+      for(const e of [p,q])plaques.dot(0xc3425b,e.x,e.y,e.z,.111,.046,.04,Math.atan2(q.y-p.y,X-x));
+      wire(fibers,path,j%3?.024:.031,stress,20);
+    });
+    plaques.flush();
+    // Keep all cytoplasmic tracks inside the membrane and outside the nuclear envelope.
+    function clear(x,y,z,pad=.105){
+      const [cy,r]=section(x);y=cy+min(.89*r,max(-.89*r,y-cy));
+      const a=(x-nx)/(rx+pad),b=(y-ny)/(ry+pad),d=Math.hypot(a,b);
+      if(d<1){
+        x=nx+(x-nx)/d;y=ny+(y-ny)/d;
+      }
+      const [bottom,top]=height(x,y);
+      return V(x,y,min(top-.074,max(bottom+.074,z)));
+    }
+    const origin=V(.976,.25,.34),cent=group(mt);cent.position.copy(origin);
+    const halo=mesh(cent,new T.SphereGeometry(1,28,20),material(0x6873cd,.31));
+    halo.scale.set(.445,.37,.34);
+    const walls=sticks(cent,54),axes=[V(.86,.45,.24).normalize()];
+    axes.push(V(-.45,.86,0).normalize());
+    for(let j=0;j<2;j++){
+      const axis=axes[j],u=V(-axis.y,axis.x,0).normalize(),w=axis.clone().cross(u);
+      for(let i=0;i<9;i++)for(let k=0;k<3;k++){
+        const angle=tau*i/9+(k-1)*.18,d=.103+.011*(k-1);
+        const c=V(j?-.147:.13,j?.043:-.079,.11).addScaledVector(u,d*cos(angle)).addScaledVector(w,d*sin(angle));
+        walls.rod([0x363171,0x6650aa,0x9b7fcb][k],c.clone().addScaledVector(axis,-.178),c.clone().addScaledVector(axis,.178),.017);
+      }
+    }
+    walls.flush();
+    const rails=[material(0x00868c),material(0x008184),material(0x059b97)];
+    let mtPt;
+    // Long tracks skirt alternate sides of the nucleus. Shorter tracks fan towards the cortex.
+    const tips=[[-4.83,.27],[-4.18,.55],[-3.47,.68],[-2.48,.79],[-1.54,.71],
+      [-.85,.84],[.12,.79],[.78,.82],[1.55,.74],[2.47,.77],[3.22,.69],
+      [4.11,.49],[4.68,.41],[4.55,-.10],[4.46,-.56],[3.46,-.67],[2.72,-.79],
+      [2.02,-.75],[1.27,-.84],[.32,-.78],[-.40,-.72],[-1.76,-.79],[-3.06,-.8],[-3.91,-.51],[-4.52,-.37]];
+    tips.forEach(([x,v],j)=>{
+      const target=at(x,v,.41+.16*cos(5*j)),side=v>0?1:-1;
+      const via=[];
+      if(x<-1.45){
+        const h=1.15+.114*(j<5?3-j:j-21);
+        via.push(V(.27,ny+side*h*.82,.05+.19*cos(j)),V(nx,ny+side*h,.019+.24*sin(j*4)));
+        if(x<-2.25)via.push(V(-1.52,ny+side*h*.84,-.13+.19*sin(j)));
+      }
+      if(j===20)via.push(V(.49,-.88,.21));
+      const path=new T.CatmullRomCurve3([origin,...via,target]);
+      const pts=series(27,t=>{
+        const p=path.getPoint(t),w=sin(PI*t);
+        const q=clear(p.x+.052*w*sin(6*t+j),p.y+.097*w*cos(j*2.1+t*5),p.z-.095*sin(PI*t)*cos(4*j));
+        return q;
+      });
+      if(j===10)mtPt=pts[22];
+      wire(mt,pts,.042,rails[j%3],40,8);
+    });
+    // A perinuclear vimentin cage gives way to a looser, wavy peripheral network.
+    const amber=[material(0xdc8b0b),material(0xef9d1e),material(0xd87b09)];
+    let ifPt;
+    for(let j=0;j<6;j++){
+      const pts=series(50,t=>{
+        const a=t*tau+.84*j,k=.081*cos(a*4+j),z=.3*sin(2*a+j*1.73)+.132*cos(3*j);
+        const radius=1.128+k+.05*sin(j*2.48);
+        return clear(nx+rx*radius*cos(a),ny+ry*radius*sin(a),nz+z,.081);
+      });
+      if(j===1)ifPt=pts[29];
+      wire(vim,pts,j%3?.029:.039,amber[j%3],84);
+    }
+    for(let j=0;j<19;j++){
+      const s=j<10?1:-1,k=j%10,v=(k-4.35)*.17;
+      const x=s*(2.43+1.82*frac(j*.634+.15)),end=at(x,v,.45+.265*cos(4*j));
+      const a=(s===1?0:PI)+s*(v*1.67+.57*sin(4*j));
+      const pts=series(30,t=>{
+        const f=a+s*(.61*sin(4*j+1))*(1-t);
+        const u=mix(nx+1.35*cos(f),end.x,t),b=mix(ny+1.16*sin(f),end.y,t);
+        const w=sin(PI*t);
+        const y=b+w*(.27*sin(5.9*t+3*j)+.073*cos(18*t+j));
+        return clear(u,y,mix(.04+.26*sin(3*j),end.z,t)+.114*w*cos(13*t+j));
+      });
+      wire(vim,pts,j%3?.029:.036,amber[(j+2)%3],42);
+    }
+    const tag=(name,p,slot,c)=>{
+      const q=p.clone().applyQuaternion(cell.quaternion);
+      api.label(name,q.x,q.y,q.z,slot,c);
+    };
+    return function(o){
+      api.fit(0,0,0,11.0,7.12);
+      [act.visible,mt.visible,vim.visible]=o.layers.map(Boolean);
+      faces[1].visible=!o.cut;
+      faces[0].material.opacity=o.transparent?.10:.38;
+      faces[1].material.opacity=o.transparent?.055:.20;
+      edge.opacity=o.transparent?.42:.84;
+      stress.opacity=(mt.visible||vim.visible)?.54:.91;
+      if(act.visible)tag('アクチン',actPt,'t20','#b42b40');
+      if(mt.visible){
+        tag('微小管',mtPt,'t78','#006469');
+        tag('中心体',origin,'b78','#51427b');
+      }
+      if(vim.visible)tag('中間径フィラメント',ifPt,'b20','#965600');
+      if(!mt.visible)tag('核',V(nx,ny,nz+.66),'b78','#62538a');
+    }
+  }
+  // Cutaway close-ups. X is normal to the lateral membrane. In the basal
+  // view the membrane turns by 90 degrees and the extracellular side is down.
+  function adhesion(g,index){
+    const basal=index===5,tight=index===1,gap=index===4;
+    const labels=[],tag=(...a)=>labels.push(a);
+    const face=group(g),shell=group(g);
+    const nodes=balls(g,460,14),core=sticks(g,160),cutLobes=balls(face,36,14);
+    const fil=balls(g,680,10);
+    const head=balls(shell,2580,8),tails=sticks(shell,3000);
+    const frontHead=balls(face,510,8),frontTails=sticks(face,600);
+    const gold=material(0xdc8b0b),lightGold=material(0xffbd46);
+    const ifTint='#965600',actTint='#b42b40',purple='#644499',rasp='#ad2c67';
+    const sides=[-1,1],r=.076,step=.156;
+    // Two layers of lipid heads with a small clearance around each
+    // transmembrane protein. The exposed rim has paired hydrocarbon tails.
+    const rows=tight?[-1.12,0,1.12]:[-.84,0,.84];
+    const lanes=gap?[[0,.035],[1.06,-.23],[-1.06,-.23],[.53,-1.15],[-.53,-1.15]]:[];
+    function wall(y,z){
+      if(tight){
+        const d=Math.max(0,abs(y)-1.13);
+        return .385+.137*sin(Math.PI*Math.min(abs(y),1.12)/1.12)**2+1.22*d*d-.045*z;
+      }
+      return (gap?.71:1.45)+.046*y*y-.047*z;
+    }
+    function free(y,z){
+      if(basal)return ![-1.72,0,1.72].some(a=>abs(y-a)<.238&&abs(z)<.22);
+      if(gap)return !lanes.some(([a,b])=>Math.hypot(y-a,z-b)<.464);
+      return !rows.some(a=>abs(y-a)<(tight?.119:.131)&&(tight||abs(z)<.22||abs(z+1.04)<.22));
+    }
+    const length=basal?23:14;
+    for(const side of basal?[1]:sides){
+      for(let i=-length;i<=length;i++)for(let j=-11;j<=2;j++){
+        const z=j*step,y0=i*step;
+        // Keep the lipids tangent to the bilayer as it curves away from
+        // the sealing strand at the apical end.
+        const n=tight&&i<length&&abs(y0+step/2)>1.13?
+          Math.ceil(Math.hypot(step,wall(y0+step,z)-wall(y0,z))/(step*1.09)):1;
+        for(let k=0;k<n;k++){
+          const y=y0+k*step/n;
+          if(!free(y,z))continue;
+          const heads=j>0?frontHead:head,chains=j>0?frontTails:tails;
+          const q=basal?-.26+.045*cos(1.74*y)-.04*z:side*wall(y,z);
+          const slope=basal?0:side*(wall(y+.025,z)-wall(y-.025,z))/.05;
+          const w=1/Math.hypot(1,slope);
+          const pos=(u,a)=>basal?V(y+a,q+u,z):V(q+w*(u+slope*a),y+w*(a-u*slope),z);
+          for(const edge of sides){
+            const p=pos(edge*.203,0);
+            heads.dot((i+j)%2?0x4dabb3:0x70c6c7,p.x,p.y,p.z,r);
+            if(j===0||j===2||j===-11||abs(i)===length||!free(y+step,z)||!free(y-step,z)){
+              for(const a of sides)chains.rod(0xa7d3c9,pos(edge*.167,.024*a),pos(edge*.01,.036*a),.021);
+            }else chains.rod(0xa7d3c9,pos(edge*.16,0),pos(.01*edge,0),.043);
+          }
+        }
+      }
+    }
+    // Each actin bundle curves back into the cytoplasm at the edge of
+    // the field. Alternating strands give a distinct beaded appearance.
+    function actin(side,y,root,tilt){
+      for(let j=0;j<2;j++)for(let i=-21;i<=21;i++){
+        const t=i/21,a=i*.98+Math.PI*j;
+        const x=root+1.19*t*t+.055*cos(a);
+        fil.dot(j?0xe64958:0xfa7880,side*x,y+.51*t*tilt+.069*sin(a),1.49*t,.092,.088,.106);
+      }
+    }
+    // Keratin bundles bend at the cytoplasmic plate. The strands end
+    // on the cytoplasmic side rather than passing through the membrane.
+    function rope(pts){
+      for(const k of [-1,1]){
+        wire(g,pts.map(([x,y,z],i)=>[x,y+k*.047*cos(i*2.1),z+k*.05*sin(i*2.1)]),.069,k<0?gold:lightGold,24,7);
+      }
+    }
+    if(tight){
+      // Paired rows of claudins form sealing strands along both membranes.
+      for(const a of rows)for(let j=0;j<7;j++){
+        const z=.04-j*.272,y=a+.046*sin(3*z+2*a);
+        for(const s of sides){
+          const x=s*wall(y,z);
+          nodes.dot(0x7652ac,x,y,z,.302,.178,.146);
+          nodes.dot(0xa279d8,x*.31,y,z,.164,.102,.122);
+        }
+      }
+      for(const s of sides){
+        // A scaffold connects the tight junction to cortical actin.
+        nodes.dot(0x4b86ba,s*.96,.02,0,.345,.152,.167);
+        nodes.dot(0x6594c0,s*1.27,.049,0,.217,.172,.181);
+        actin(s,.05,1.53,-.45);
+      }
+      tag('細胞膜',-wall(1.84,0)-.21,1.84,0,'t19');
+      tag('細胞間のすき間',.02,1.81,0,'t78');
+      tag('アクチン',-2.11,-.09,1.04,'b20',actTint);
+      tag('クローディン',.29,-1.12,.128,'b77',purple);
+    }else if(index===2||index===3){
+      // Classical or desmosomal cadherins consist of a membrane anchor
+      // and five extracellular domains meeting the neighbouring chain.
+      for(const s of sides)for(const y of rows)for(const z of [0,-1.04]){
+        const x=wall(y,z);
+        nodes.dot(0xbe306b,s*x,y,z,.365,.127,.14);
+        for(let i=0;i<5;i++){
+          const u=i/4,ax=(x-.33)*(1-u)+.067*u;
+          nodes.dot(i%2?0xe14580:0xf476a0,s*ax,y+.133*sin(Math.PI*u)+s*.053*u,z,.174,.103,.128,-s*.31*cos(Math.PI*u));
+        }
+        if(index===2){
+          nodes.dot(0x7854b3,s*(x+.47),y,z,.207,.167,.16);
+          nodes.dot(0xa175ca,s*(x+.756),y+.04,z,.225,.143,.154,s*.23);
+          if(z===0)actin(s,y+.04,x+1.032,.65);
+        }
+      }
+      if(index===2){
+        tag('アクチン',-3,.98,.97,'t19',actTint);
+        tag('カドヘリン',.62,.99,.083,'t76',rasp);
+        tag('細胞膜',-1.76,-1.44,0,'b22');
+        tag('カテニン',2.16,-.83,.119,'b81',purple);
+      }else{
+        for(const s of sides){
+          nodes.dot(0x7a4d9e,s*1.94,0,-.48,.257,1.43,1.03);
+          for(let j=-3;j<=3;j++)nodes.dot(j%2?0x8552a5:0x9363b7,s*2.032,j*.335,.117,.16,.282,.277);
+          for(const up of sides){
+            rope([[s*3.72,up*2.1,-.4],[s*2.87,up*1.77,-.26],[s*2.33,up*.85,-.21],[s*2.1,up*.68,-.1]]);
+            rope([[s*3.87,up*1.12,.73],[s*3.14,up*.52,.36],[s*2.6,up*.54,.32],[s*2.07,up*.33,.23]]);
+            rope([[s*3.86,up*.24,-.77],[s*3.06,up*.18,-.93],[s*2.68,up*.05,-.74],[s*2.06,up*.19,-.6]]);
+          }
+        }
+        tag('中間径フィラメント',-2.96,1.8,-.2,'t23',ifTint);
+        tag('カドヘリン',.62,.99,.082,'t77',rasp);
+        tag('接着板',2.01,-.69,.36,'b78',purple);
+        tag('細胞膜',-1.78,-1.61,.03,'b22');
+      }
+    }else if(gap){
+      // Each half-channel consists of six subunits. Remove only the front
+      // half of the central pair in cutaway mode to expose its aqueous pore.
+      for(const [y,z] of lanes)for(const s of sides)for(let k=0;k<6;k++){
+        const a=tau*(k+.5)/6,c=cos(a),d=sin(a);
+        const set=y===0&&d>0?cutLobes:nodes;
+        const m=wall(y,z);
+        set.dot(k%2?0x557fd7:0x3d60b4,s*(m+.056),y+.331*c,z+.331*d,.503,.158,.169);
+        set.dot(k%2?0x829ff2:0x6f8edb,s*.207,y+.287*c,z+.287*d,.236,.151,.151);
+      }
+      // A pale lining marks the lumen of the central, sectioned pore.
+      const lumen=mesh(g,new T.CylinderGeometry(.153,.153,2.083,16,1,true,Math.PI/2,Math.PI),material(0xc7eaff));
+      lumen.rotation.z=Math.PI/2;lumen.position.z=.035;
+      for(const [x,y,z] of [[-2.38,.39,-.21],[-1.56,.01,.03],[-.35,0,.04],[.77,0,.04],[1.63,-.11,.03],[2.15,-.63,.12]]){
+        nodes.dot(0xf49b18,x,y,z,.107);
+      }
+      tag('細胞膜',-.99,1.86,0,'t19');
+      tag('コネクソン',.86,1.12,.05,'t78','#2a529f');
+      tag('イオン',-1.56,.01,.03,'b23','#965600');
+      tag('細胞間の通路',.04,0,.035,'b76','#2a529f');
+    }else{
+      // Simplified type II hemidesmosome. Keratin links via plectin to
+      // alpha6-beta4 integrin, whose extracellular end binds laminin.
+      const base=material(0x86b5d0,.48),matrix=material(0x6399b4);
+      const slab=mesh(g,new T.BoxGeometry(7.3,.43,2.7),base);slab.position.set(0,-1.93,-.63);
+      for(let i=0;i<9;i++){
+        const z=-1.75+i*.29;
+        const path=Array.from({length:13},(_,j)=>[-3.61+j*.6,-1.78+.079*sin(j*1.92+i*4),z+.114*sin(j+i*2)]);
+        wire(g,path,.034,matrix,28);
+      }
+      for(let i=-1;i<=1;i++){
+        const x=i*1.72;
+        const y=-.26+.045*cos(1.74*x);
+        for(const s of sides){
+          const xx=x+s*.119;
+          nodes.dot(s<0?0x107d75:0x43b08c,xx,y-.22,.013,.119,.639,.136,s*.083);
+          nodes.dot(s<0?0x189483:0x4bb194,x+s*.074,-1.03,.013,.172,.24,.182,s*.11);
+        }
+        nodes.dot(0xaa86cf,x+.119,.267,.051,.195,.252,.164,.29);
+        nodes.dot(0x7751a7,x,.507,.085,.446,.197,.189,-.059);
+        for(const s of sides){
+          core.rod(0x487ca8,V(x,-1.28,.015),V(x+.49*s,-1.79,-.04),.071);
+          nodes.dot(0x5c91bf,x+.5*s,-1.79,-.04,.137,.083,.11);
+          rope([[x+.06*s,.66,.05],[x+.34*s,.96,.062],[x+.37*s,1.37,-.125],[x+.615*s,1.76,-.13],[x+.66*s,2.15,.09]]);
+        }
+        nodes.dot(0x447eb2,x,-1.26,.013,.23,.123,.14);
+      }
+      tag('中間径フィラメント',-2.26,1.68,-.1,'t24',ifTint);
+      tag('プレクチン',1.81,.51,.14,'t79',purple);
+      tag('インテグリン',-1.85,-.85,.11,'b21','#056e5f');
+      tag('基底膜',2.01,-1.92,.12,'b78','#355983');
+    }
+    for(const bin of [nodes,core,fil,head,tails,frontHead,frontTails,cutLobes])bin.flush();
+    const hw=[0,6.46,8.67,8.65,6.68,8.05][index];
+    let last;
+    return function(o){
+      face.visible=!o.cut;
+      if(last!==!!o.transparent){
+        last=!!o.transparent;
+        for(const b of [head,tails,frontHead,frontTails]){
+          b.mat.transparent=last;b.mat.depthWrite=!last;b.mat.opacity=last?.225:1;b.mat.needsUpdate=true;
+        }
+      }
+      api.fit(0,0,-.17,hw,5.32);
+      for(const args of labels)api.label(...args);
+    };
+  }
+
+  const modes=[],builders=[enterocyte,fibro,transport,centrosome,actin,
+    ...[1,2,3,4,5].map(n=>g=>adhesion(g,n))];
   let hold=null,mode=-1,delay=0,previous=0;
   return function(t,o){
-    const i=o.mode||0;
+    const i=o.mode===3?2+o.motion:o.mode===2&&o.join?4+o.join:o.mode===1?1:0;
     if(mode!==i){
       if(mode!==-1)modes[mode].node.visible=false;
       mode=i;hold=null;delay=0;
@@ -285,6 +976,7 @@ window.makeCyto=function(root,api){
       }
       modes[i].node.visible=true
     }
+    if(o.mode!==3){modes[i].frame(o);return}
     if(o.blocked){
       if(hold===null)hold=(30+t-delay)%30;
     }else{

@@ -15,13 +15,18 @@ const catalog={
  ['翻訳を拡大','鎖の先端を追う','','リボソームがmRNAを読み進めると、合成中の鎖は膜のどちら側に伸びていくだろう。',
  ['6656b7 リボソーム','225e73 mRNA','45c29e tRNA','f48b1c アミノ酸・鎖','4896d7 小胞体膜']]]},
  cytoskeleton:{factory:window.makeCyto,modes:[
+ ['腸上皮細胞','','','微絨毛の中まで入り込む繊維はどれ？　頂端から基底側に向かって並ぶ繊維はどれ？',[]],
+ ['線維芽細胞','','','腸上皮細胞と比べて微小管の向きや、アクチンの集まる場所はどう変わる？',[]],
+ ['細胞の結合','','','接着結合とデスモソームでは、細胞の内側につながる繊維にどんな違いがある？',['dd4158 アクチンフィラメント','d8890c 中間径フィラメント','9b93d3 核（全体図）']],
+ ['動き','','','',[]]]}
+};
+const motionInfo=[
  ['小胞輸送','キネシンを追う','ATP供給を止める','同じ微小管を使って、小胞が反対方向に進めるのはなぜだろう。',
  ['128794 微小管','f19a26 キネシン1と小胞','9474db ダイニンと小胞']],
  ['中心体と微小管','＋端を追う','','微小管が急に短くなるとき、チューブリンが外れるのはどちらの端だろう。',
  ['128794 微小管','8d99dd 中心小体周辺物質','f2ac46 微小管の形成起点']],
  ['アクチン','ミオシンを追う','ATP供給を止める','長さが変わらなくても、フィラメントをつくる分子は入れ替わっているだろうか。',
- ['de525e アクチン','139588 ミオシンⅤと小胞','ffbc4e 加わる分子','b9608e 外れる分子']]]}
-};
+ ['de525e アクチン','139588 ミオシンⅤと小胞','ffbc4e 加わる分子','b9608e 外れる分子']]];
 function start(){
  const T=THREE, stage=$('stage'),canvas=$('model'),line=$('lines'),ctx=line.getContext('2d');
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -46,10 +51,98 @@ function start(){
  const api={
   focus(x,y,z,k){focus.set(x,y,z);followZoom=k},
   // Frame the subject with space for the names above and below the model.
-  fit(x,y,z,w,h){focus.set(x,y,z);fit=Math.min(W/w,Math.max(H-106,H*.55)/h)},
+  fit(x,y,z,w,h){focus.set(x,y,z);fit=Math.min(W/w,Math.max(H-(atlas()?94:106),H*.55)/h)},
   status(name,explain){if($('phase').textContent!==name)$('phase').textContent=name;if($('explain').textContent!==explain)$('explain').textContent=explain},
   label(name,x,y,z,slot,tint){if($('labels').checked)labels.push({name,x,y,z,slot,tint})}
  };
+ const cytoLinks=['cytoskeleton','cytoskeleton-fibroblast','cytoskeleton-junctions','cytoskeleton-motion'];
+ const cyto=()=>current==='cytoskeleton';
+ const atlas=()=>cyto()&&mode<3;
+ const compare=()=>cyto()&&mode<2;
+ const layers=[0,1,2].map(i=>$('layer'+i));
+ const pressed=(id,i)=>Array.from($(id).children).forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i));
+ let view=0,join=0,motion=0;
+ const fiberNotes=[
+  [
+   ['小腸の吸収上皮細胞','微絨毛のある側が腸の内腔を向いています。色の付いたボタンで、3種類の繊維を同じ角度から見比べましょう。'],
+   ['アクチンフィラメント','微絨毛の中では束になり、根元で網をつくります。細胞膜のすぐ下や、細胞を取り囲む接着帯にもあります。'],
+   ['微小管','分化した小腸上皮では、頂端側から基底方向へ縦に並ぶ微小管が多く見られます。線維芽細胞と比べてみましょう。'],
+   ['中間径フィラメント（ケラチン）','微絨毛のすぐ下に網が発達しています。側面のデスモソームや底面のヘミデスモソームにもつながります。']
+  ],[
+   ['培養面に広がった線維芽細胞','核と中心体を目印にして、細胞の縁、核の周り、細胞全体にどの繊維が広がるかを見てみましょう。'],
+   ['アクチンフィラメント','細胞膜のすぐ下で網をつくり、培養面に接する側には長い束も見られます。'],
+   ['微小管','核の近くにある中心体から、細胞の周辺に向かって放射状に伸びています。'],
+   ['中間径フィラメント（ビメンチン）','核を取り囲むように集まり、そこから細胞質の中へ曲がりながら網状に広がります。']
+  ]
+ ];
+ const joinNotes=[
+  ['隣の細胞や基底膜とつながる場所','①〜④は隣り合う細胞の間、⑤は細胞の底面にあります。番号を選ぶと、結合に関わる分子を拡大して観察できます。'],
+  ['① 密着結合','隣り合う細胞の膜にあるクローディンなどが帯状につながり、細胞のすき間を通る物質の移動を制限します。'],
+  ['② 接着結合（接着帯）','隣り合う細胞のカドヘリンどうしが結合します。細胞の内側ではカテニンなどを介してアクチンの束につながります。'],
+  ['③ デスモソーム','カドヘリンの仲間が細胞どうしを結び、接着板を介して中間径フィラメントにつながります。'],
+  ['④ ギャップ結合','隣り合う細胞のチャネルが向き合って通路をつくり、イオンや小さな分子が細胞間を移動できます。'],
+  ['⑤ ヘミデスモソーム（半接着斑）','中間径フィラメントがプレクチンなどを介してインテグリンにつながり、上皮細胞を基底膜に固定します。']
+ ];
+ function updatePanels(){
+  const flags=layers.map(b=>b.checked),n=flags.filter(Boolean).length;
+  const preset=n===3?0:n===1?flags.indexOf(true)+1:-1;
+  pressed('fiberSelect',preset);
+  pressed('fiberViews',view);
+  pressed('joinSelect',join);
+  pressed('motionSelect',motion);
+  if(compare()){
+   const names=['アクチン','微小管','中間径フィラメント'].filter((s,i)=>flags[i]);
+   const notes=n===0?['細胞の外形と核','色の付いたボタンや「重ねて見る」で、繊維を表示できます。']:
+    n===2?[names.join('と'),'同じ場所に集まる部分と、片方だけが目立つ部分を探してみましょう。']:fiberNotes[mode][preset];
+   api.status(...notes);
+  }
+  if(atlas()&&mode===2)api.status(...joinNotes[join]);
+  dirty=true;
+ }
+ function applyView(i){
+  view=i;group.quaternion.identity();
+  if(compare()){
+   if(!mode)group.rotation.set(i===2?Math.PI/2:i===0?.26:0,i===0?-.4:0,0,'XYZ');
+   else group.rotation.set(i===2?0:i===1?-1.47:-.46,i===0?.065:0,0,'XYZ');
+  }
+  panX=panY=0;zoom=1;dirty=true;
+  pressed('fiberViews',view);
+ }
+ function modeUI(){
+  const model=atlas(),layersOn=compare(),joining=model&&!layersOn;
+  $('studio').classList.toggle('cyto',cyto());
+  $('studio').classList.toggle('atlas',model);
+  $('fiberSelect').hidden=$('fiberViews').hidden=$('layerPanel').hidden=!layersOn;
+  $('joinSelect').hidden=!joining;
+  $('motionSelect').hidden=!(cyto()&&!model);
+  $('displayTitle').textContent=model?'表示設定':'表示と追跡';
+  $('neighborRow').hidden=!(layersOn&&mode===0);
+  $('target').parentElement.hidden=model;
+  $('modelNote').hidden=!model;
+  $('animNote').hidden=document.querySelector('.player').hidden=model;
+  document.querySelector('.legend').hidden=layersOn;
+  const info=cyto()&&!model?motionInfo[motion]:active.modes[mode];
+  const [,track,condition,question,legend]=info;
+  $('question').textContent=question;
+  $('target').textContent=track;$('condition').textContent=condition;$('intervention').hidden=!condition;
+  $('cut').parentElement.hidden=(current==='mitochondria'&&mode!==0)||(joining&&join!==4);
+  $('cutText').textContent=model?(joining?'通路の断面':'手前の膜を開く'):
+   cyto()?(motion===1?'中心小体の断面':'小胞の断面'):'断面を表示';
+  const key=joining&&join?[
+    [],['7546ad クローディン','dd4158 アクチンフィラメント','4585bd 裏打ちタンパク質'],
+    ['cf2964 カドヘリン','7950ac カテニンなど','dd4158 アクチンフィラメント'],
+    ['cf2964 カドヘリンの仲間','895099 接着板','d8890c 中間径フィラメント'],
+    ['4f70c5 コネクソン','ee9200 イオン'],
+    ['188776 インテグリン','7e50a9 プレクチン','d8890c 中間径フィラメント']
+  ][join]:legend;
+  $('legend').replaceChildren(...key.map(s=>{const li=document.createElement('li'),dot=document.createElement('i');dot.style.background='#'+s.slice(0,6);li.append(dot,s.slice(7));return li}));
+  updatePanels();
+ }
+ function connect(id,fn){Array.from($(id).children).forEach((btn,i)=>btn.onclick=()=>fn(i))}
+ connect('fiberSelect',n=>{layers.forEach((input,i)=>input.checked=n===0||n===i+1);updatePanels()});
+ connect('fiberViews',applyView);
+ connect('joinSelect',n=>{join=n;center();modeUI()});
+ connect('motionSelect',n=>{motion=n;setMode(3)});
  function size(){
   W=stage.clientWidth;H=stage.clientHeight;
   if(!W||!H)return;
@@ -105,23 +198,26 @@ function start(){
    projected.set(x,y,z).applyMatrix4(group.matrixWorld).project(camera);
    const u=(projected.x+1)*W/2,v=(1-projected.y)*H/2;
    if(u<1||u>W-1||v<2||v>H-3)continue;
-   const w=Math.ceil(ctx.measureText(name).width)+16;
-   points.push({u,v,name,w,slot,tint});
+   const caption=atlas()&&name==="中間径"&&W>=630?"中間径（ケラチン）":name;
+   const w=Math.ceil(ctx.measureText(caption).width)+16;
+   points.push({u,v,name:caption,w,slot,tint});
   }
   const bound=(n,min,max)=>Math.max(min,Math.min(max,n));
   // Use stable positions throughout each tracking shot. Short leaders leave
   // the molecule unobstructed, even when it occupies only a few pixels.
-  if(staged()){
+  if(staged()||atlas()){
    const gap=W<490?7:16;
    for(const p of points){
     const {slot,w,u,v,tint}=p, top=slot[0]==='t';
-    const x=bound(W*Number(slot.slice(1))/100,w/2+gap,W-w/2-gap);
-    const y=top?high/2+9:H-high/2-51;
+    const edge=slot[0]==='r'||slot[0]==='l',f=Number(slot.slice(1))/100;
+    const margin=Math.max(gap,(W-H*1.45)*.39);
+    const x=edge?(slot[0]==='l'?margin+w/2:W-margin-w/2):bound(W*f,w/2+gap,W-w/2-gap);
+    const y=edge?(H-47)*f:top?high/2+9:H-high/2-51;
     if(placed.some(a=>a.y===y&&Math.abs(a.x-x)<(a.w+w)/2+4))continue;
     placed.push({...p,x,y});
     const color=tint||'#284f4e';
     const length=Math.hypot(x-u,y-v)||1;
-    const d=Math.min(length*.4,tint?6:2);
+    const d=atlas()?0:Math.min(length*.4,tint?6:2);
     const tx=u+(x-u)*d/length,ty=v+(y-v)*d/length;
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);
     ctx.strokeStyle='#ffffffbf';ctx.lineWidth=3;ctx.stroke();
@@ -186,9 +282,15 @@ function start(){
    const action=o.follow?'全体を見る':'追跡に戻る';
    if($('routeView').textContent!==action)$('routeView').textContent=action;
   }
+  if(compare()&&!mode){
+   const q=group.quaternion;
+   const tilt=Math.abs(2*(q.y*q.z+q.w*q.x));
+   o.topView=Math.max(0,Math.min(1,(tilt-.81)/.19))**2;
+  }
+  if(cyto())Object.assign(o,{layers:layers.map(input=>input.checked),join,motion,view,neighbors:$('neighbors').checked});
   frame(t,o);
   focus.applyQuaternion(group.quaternion);
-  const depth=current==='cytoskeleton'&&mode===0?10.6:current==='mitochondria'&&mode===2?10:9.2;
+  const depth=cyto()&&motion===0?10.6:current==='mitochondria'&&mode===2?10:9.2;
   const unit=(fit||Math.min(W/16,(H-34)/depth))*zoom*followZoom;
   group.position.set(panX/unit-focus.x,(panY+13)/unit-focus.y,-focus.z);
   camera.right=W/(2*unit);camera.top=H/(2*unit);camera.left=-camera.right;camera.bottom=-camera.top;
@@ -200,6 +302,7 @@ function start(){
   dirty=false;
  }
  function center(){
+  if(atlas()){applyView(0);return}
   group.quaternion.identity();panX=panY=0;zoom=1;dirty=true;
  }
  function play(on){
@@ -220,22 +323,21 @@ function start(){
   chapters.setAttribute('aria-label',isModel()?'粗面小胞体の構造と槽の成熟を場面から見る':'分泌の経路を場面から見る');
   duration=isModel()?24:route?40:30;
   $('time').max=duration;$('duration').textContent=duration;
-  const [name,track,condition,question,legend]=active.modes[i];
+
   Array.from($('modes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-  $('question').textContent=question;
-  $('target').textContent=track;$('condition').textContent=condition;$('intervention').hidden=!condition;
-  $('cut').parentElement.hidden=current==='mitochondria'&&i!==0;
-  $('cutText').textContent=current==='cytoskeleton'?(i===1?'中心小体の断面':'小胞の断面'):'断面を表示';
-  $('legend').replaceChildren(...legend.map(s=>{const li=document.createElement('li'),dot=document.createElement('i');dot.style.background='#'+s.slice(0,6);li.append(dot,s.slice(7));return li}));
+  if(atlas()&&i===2)join=0;
+  modeUI();
   $('cut').checked=true;$('follow').checked=route;$('transparent').checked=$('blocked').checked=false;
-  t=0;center();play(true);
+  t=0;center();play(!atlas());
  }
  function choose(){
   const key=location.hash.slice(1);
   const model=key==='secretion-structure';
-  const next=model?'secretion':Object.hasOwn(catalog,key)?key:'mitochondria';
+  const which=cytoLinks.indexOf(key);
+  const next=which>=0?'cytoskeleton':model?'secretion':Object.hasOwn(catalog,key)?key:'mitochondria';
   if(current===next){
    if(current==='secretion'&&model!==isModel())setMode(model?1:0);
+   if(cyto()&&mode!==which)setMode(which);
    return;
   }
   if(frame){
@@ -243,13 +345,16 @@ function start(){
    group.traverse(obj=>{if(obj.geometry)items.add(obj.geometry);if(obj.material)[].concat(obj.material).forEach(m=>items.add(m));if(obj.isInstancedMesh)items.add(obj)});
    items.forEach(o=>o.dispose());group.clear();
   }
-  current=next;active=catalog[current];frame=active.factory(group,api);
+  current=next;active=catalog[current];
+  if(cyto()){layers.forEach(input=>input.checked=true);$('neighbors').checked=false;motion=0;}
+  frame=active.factory(group,api);
   document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===current));
   $('modes').replaceChildren(...active.modes.map(([name],i)=>{const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{
+   if(cyto())history.replaceState(null,'','#'+cytoLinks[i]);
    if(current==='secretion')history.replaceState(null,'',i===1?'#secretion-structure':'#secretion');
    setMode(i);
   };return btn}));
-  setMode(model?1:0);
+  setMode(which>=0?which:model?1:0);
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
@@ -261,7 +366,7 @@ function start(){
  $('time').oninput=e=>{t=+e.target.value;play(false);dirty=true};
  $('time').onpointerdown=()=>dragTime=true;
  for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,()=>dragTime=false);
- document.querySelectorAll('aside input').forEach(input=>input.onchange=()=>{if(input===$('follow'))center();dirty=true});
+ document.querySelectorAll('aside input').forEach(input=>input.onchange=()=>{if(layers.includes(input))updatePanels();if(input===$('follow'))center();dirty=true});
  function scale(f){zoom=Math.max(.45,Math.min(6,zoom*f));dirty=true}
  $('plus').onclick=()=>scale(1.25);$('minus').onclick=()=>scale(.8);
  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0016))};
@@ -270,6 +375,7 @@ function start(){
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
  canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
  function rotate(dx,dy){
+  if(compare()){view=-1;pressed('fiberViews',-1)}
   const step=new T.Quaternion().setFromEuler(new T.Euler(dy*.009,dx*.009,0,'YXZ'));
   group.quaternion.premultiply(step).normalize();dirty=true;
  }
@@ -287,7 +393,7 @@ function start(){
  canvas.onkeydown=e=>{
   const dir={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]}[e.key];
   if(dir){e.preventDefault();rotate(...dir)}
-  if(e.code==='Space'){e.preventDefault();play(!playing)}
+  if(e.code==='Space'&&!atlas()){e.preventDefault();play(!playing)}
  };
  const studio=$('studio');
  function full(on){
