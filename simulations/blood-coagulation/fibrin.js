@@ -294,17 +294,7 @@ function cable(a,b,q,r,i){
   else stroke(['#b2f4ff','#6ccadf','#9dddea','#e6fdff'][j],max(.72,r*[.24,.23,.21,.134][j]))
  }
 }
-function mesh(t){
- let bundle=S(27,29.7,t),zoom=S(29.42,34.6,t),Z=mix(mobile?.254:.338,.049,zoom),y=261;
- const full=1-S(29.9,31.26,t);
- if(full>0)alpha(full,()=>{
-  for(let i=1;i<=2;i++)for(let sign of [-1,1]){
-   let stepIn=S(27+.51*(i-1),29.22+.41*(i-1),t);
-   alpha(.88*stepIn,()=>row(sign*Z*(i===1?80:130),y+sign*(i*Z*53+102*(1-stepIn)),Z,11))
-  }
-  row(0,y,Z,11)
- });
- const p=nodes.map(([x,v],i)=>[x*W*(1.47-.47*zoom),y+(v-.54)*480*(1.51-.51*zoom)*(i<=8?zoom:1)]);
+function strands(t,p,zoom){
  const emerge=S(29.9,31.26,t);
  alpha(.29*S(31.7,35.4,t),()=>{
   c.translate(0,482);c.scale(-1,-1);
@@ -322,16 +312,87 @@ function mesh(t){
    if(q>0)alpha(.67+.33*weight,()=>cable(p[a],p[b],q,(4.1+4.4*weight)*(1.47-.47*zoom),i+105))
   }
  });
- alpha(S(30,33,t),()=>{
-  c.fillStyle=grad(c.createLinearGradient(0,0,0,98),['#091d32f7','#091d32dc','#091d3200']);
-  c.fillRect(-W/2,0,W,98)
+}
+function mesh(t){
+ let bundle=S(27,29.7,t),zoom=S(29.42,34.6,t),Z=mix(mobile?.254:.338,.049,zoom),y=261;
+ const full=1-S(29.9,31.26,t);
+ if(full>0)alpha(full,()=>{
+  for(let i=1;i<=2;i++)for(let sign of [-1,1]){
+   let stepIn=S(27+.51*(i-1),29.22+.41*(i-1),t);
+   alpha(.88*stepIn,()=>row(sign*Z*(i===1?80:130),y+sign*(i*Z*53+102*(1-stepIn)),Z,11))
+  }
+  row(0,y,Z,11)
  });
+ const p=nodes.map(([x,v],i)=>[x*W*(1.47-.47*zoom),y+(v-.54)*480*(1.51-.51*zoom)*(i<=8?zoom:1)]);
+ strands(t,p,zoom);
+ shade(S(30,33,t));
  let show=S(27,27.62,t)*(1-S(29.46,30.4,t));
  note('細い線維',-146,109,-78,y-Z*65-95*(1-bundle),'#b7f5ff',show);
  note('線維の束',94,392,18,y+Z*85,'#adf6ff',S(29.1,29.74,t)*(1-S(31.35,32.2,t)));
  note('フィブリンの網目',-W*.215,113,p[3][0],p[3][1],'#edfcff',S(33.18,34.28,t));
 }
-const chapters=['プロトロンビン → トロンビン','フィブリノーゲン → フィブリン','フィブリン分子の重合','線維の束から網目へ'];
+// Keep the same points and curves as the camera moves away from the wound.
+// After the first pullback, 10 molecular drawing units span one vessel unit.
+const pullStart=34.65, duration=Number(seek.max)||52;
+const clockFor=t=>16+(t-37.5)*.8;
+function sync(){
+ const f=now<pullStart?18.24:clockFor(now);hemostasis.sync(min(26,f),f)
+}
+function shade(k=1){
+ alpha(k,()=>{
+  c.fillStyle=grad(c.createLinearGradient(0,0,0,98),['#091d32f7','#091d32dc','#091d3200']);
+  c.fillRect(-W/2,0,W,98)
+ })
+}
+function fixedWeb(growth=1){
+ const p=nodes.map(([x,v])=>[x*W,261+(v-.54)*480]);
+ // Continue outer branches into the fibres already anchored across the wound.
+ const joins=[[0,-95,1],[1,-85,-18],[9,-71,-26],[18,-78,55],[8,88,5],[17,66,-19],[27,88,56],
+  [28,-53,-21],[30,-22,-17],[31,23,-16],[32,47,-9],[34,-60,69],[35,-38,66],[36,3,76],[37,35,59],[38,79,55]];
+ for(const [i,x,y] of joins)cable(p[i],[x*10,y*10],growth,7.5+unit(i)*3.6,400+i);
+ strands(36,p,1)
+}
+function pullback(t){
+ const spread=S(pullStart,42.9,t),wide=S(42.25,50,t),appear=S(34.91,38.66,t);
+ const mid=max(147,263*H/W),height=48*(mid/48)**spread*(440.82/mid)**wide;
+ const focus=24+20*S(35,41.8,t)+15.6*wide,scale=H/height;
+ const clock=clockFor(t);
+ const patch=()=>{
+  // The blue background clears behind the fibres. The fibres themselves stay in view.
+  if(appear<1){
+   c.save();c.setTransform(canvas.width/W,0,0,canvas.height/H,canvas.width/2,0);
+   alpha(1-appear,()=>background(t));c.restore()
+  }
+  if(t>=49)return;
+  c.scale(.1,.1);
+  alpha(1-.84*S(38.7,43.8,t)-.16*S(43.8,49,t),()=>{
+   if(t<35.68){
+    strands(t,nodes.map(([x,v])=>[x*W,261+(v-.54)*480]),1)
+   }else if(t<37.9){
+    fixedWeb(S(35.68,37.9,t))
+   }else{
+    const sheet=sprite('woven',2020,1080,()=>{c.translate(0,-210);fixedWeb()},1);
+    c.drawImage(sheet,-1010,-330,2020,1080)
+   }
+  })
+ };
+ c.save();c.setTransform(1,0,0,1,0,0);
+ hemostasis.scene(c,canvas.width,canvas.height,min(26,clock),clock,false,false,{height,focus,patch,intensity:.08+.92*wide,bed:.1+.9*S(38.6,43.9,t)});
+ c.restore();
+ shade(1-.28*appear);
+ const y=v=>240+(v-focus)*scale;
+ note('フィブリンの網目',-W*.215,113,-W*.017*scale,y(25.14),'#edfcff',1-S(35.7,36.8,t));
+ note('血小板',W*.305,114,25*scale,y(16),'#fff29f',S(36.85,37.65,t)*(1-S(39.66,40.53,t)));
+ note('フィブリン',-W*.315,395,-W*.017*scale,y(25.14),'#bff6ff',S(36.97,37.61,t)*(1-S(38.94,39.55,t)));
+ note('赤血球',-W*.295,402,-60*scale,y(48),'#ffcecb',S(39.94,40.54,t)*(1-S(43.65,44.7,t)));
+ note('血小板',W*.303,110,22*scale,y(58),'#ffed9c',S(43.56,44.3,t)*(1-S(45.33,46.14,t)));
+ note('血ぺい（血餅）',W*.273,112,45*scale,y(39),'#ffedca',S(46.6,47.7,t));
+ if(names.checked)alpha(S(48,49.15,t),()=>{
+  const x=-W*.34,cy=324;
+  note('血流  →',x,cy,x,cy,'#fff')
+ })
+}
+const chapters=['プロトロンビン → トロンビン','フィブリノーゲン → フィブリン','フィブリン分子の重合','線維の束から網目へ','フィブリンの網に血球が絡まる','④ 血ぺいの形成'];
 const script=[
  [0,'Ca²⁺（カルシウムイオン）の助けで、活性化した血小板の膜に凝固因子が集まります。'],
  [3.68,'第Xa因子が第Va因子の助けを受けて、プロトロンビンを切断します。'],
@@ -343,10 +404,16 @@ const script=[
  [22.25,'分子が半分ずつずれて結合を繰り返し、2列に並んだ細い線維が伸びます。'],
  [27,'細い線維が横に集まり、束になって太い線維になります。'],
  [30.67,'視野を広げると、線維が枝分かれしながらつながり、網目をつくる様子が見えます。'],
- [34.05,'フィブリンの網が血小板の栓を補強します。血管の図に戻り、傷口を見てみましょう。']
+ [34.05,'水色のフィブリンの網に注目しましょう。視野を広げると、傷口の様子が見えてきます。'],
+ [36.9,'傷口には、すでに血小板が集まっています。フィブリンの網が血小板の栓を補強します。'],
+ [39.75,'流れてきた赤血球の一部が、フィブリンの網に引っかかって止まります。'],
+ [43.33,'さらに血小板も加わり、赤血球や血小板の周りにフィブリンの網が広がります。'],
+ [46.25,'フィブリンの網に赤血球や血小板が絡まってできた血ぺいが、傷口をふさぎます。'],
+ [49.53,'傷口からの出血は止まり、血管の中では血液が流れ続けています。']
 ];
 function draw(t){
  c.save();c.setTransform(canvas.width/W,0,0,canvas.height/H,canvas.width/2,0);c.lineCap='round';c.lineJoin='round';
+ if(t>pullStart){pullback(t);c.restore();return}
  background(t);
  if(t<8)activation(t);
  else if(t<18)formation(t);
@@ -356,49 +423,49 @@ function draw(t){
 }
 function fit(){
  const box=canvas.getBoundingClientRect();if(!box.width||!box.height)return;
- mobile=box.width/box.height<1.6;H=480;W=H*box.width/box.height;
+ memo.delete('woven');mobile=box.width/box.height<1.6;H=480;W=H*box.width/box.height;
  const ratio=min(2.5,max(1.4,window.devicePixelRatio||1),2300/box.width);
  canvas.width=round(box.width*ratio);canvas.height=round(box.height*ratio);
  font=max(20,min(25,13.5*W/box.width));draw(now)
 }
 let prev=-1,prevMsg='',prevPlay='';
 function render(){
- let stage=min(3,floor(now/9));
+ let stage=now>=46.25?5:now>=36.9?4:min(3,floor(now/9));
  if(prev!==stage){
   reaction.textContent=chapters[stage];prev=stage;
   tabs.forEach((b,i)=>{if(i===stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})
  }
  const caption=script.filter(([s])=>now>=s).pop()[1];
  if(caption!==prevMsg){text.textContent=caption;prevMsg=caption}
- let label=playing?'一時停止':now===36?'もう一度見る':now===0?'分子の動きを再生':'再生';
+ let label=playing?'一時停止':now===duration?'もう一度見る':now===0?'分子の動きを再生':'再生';
  if(label!==prevPlay){
   go.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+(playing?'<path d="M7 5v14M17 5v14" stroke-width="5"/>':'<path stroke="none" fill="currentColor" d="M5 3 Q5 1 7 2 L21 11 Q22 12 21 13 L7 22 Q5 23 5 21Z"/>')+'</svg><span>'+label+'</span>';prevPlay=label
  }
- seek.value=now;seek.style.setProperty('--pos',now/36*100+'%');seek.setAttribute('aria-valuetext',chapters[stage]+'、'+round(now/36*100)+'%');
+ seek.value=now;seek.style.setProperty('--pos',now/duration*100+'%');seek.setAttribute('aria-valuetext',chapters[stage]+'、'+round(now/duration*100)+'%');
  draw(now)
 }
 function tick(time){
  if(!playing)return;
- if(last)now=min(36,now+min(.15,(time-last)/1000)*speed);
+ if(last)now=min(duration,now+min(.15,(time-last)/1000)*speed);
  last=time;
- if(now>=36)playing=false;
+ if(now>=duration){playing=false;sync()}
  render();if(playing)frame=requestAnimationFrame(tick)
 }
 function pause(){playing=false;cancelAnimationFrame(frame);last=0}
 function start(){
- document.dispatchEvent(new Event('moleculecontrol'));pause();
- if(now>=36)now=0;playing=true;render();frame=requestAnimationFrame(tick)
+ pause();if(now>=duration)now=0;sync();playing=true;render();frame=requestAnimationFrame(tick)
 }
-function set(t){document.dispatchEvent(new Event('moleculecontrol'));pause();now=max(0,min(36,t));render()}
-function toggle(){if(playing){pause();render()}else start()}
+function set(t){pause();now=max(0,min(duration,t));sync();render()}
+function toggle(){if(playing){pause();sync();render()}else start()}
 function returnView(){pause();render()}
 $('#detailLaunch').addEventListener('click',()=>{now=0;start()});
-$('#toVessel').addEventListener('click',()=>{returnView();document.dispatchEvent(new Event('moleculecontrol'))});
+$('#toVessel').addEventListener('click',()=>{returnView();sync()});
 $('#mHome').addEventListener('click',()=>set(0));go.addEventListener('click',toggle);
 seek.addEventListener('pointerdown',()=>{pause();render()});
 seek.addEventListener('input',()=>set(Number(seek.value)));
+const stills=[7.11,13.29,25.96,34.6,43.27,51.5];
 tabs.forEach((b,i)=>{
- b.title='この場面で止める';b.addEventListener('click',()=>set([7.11,13.29,25.96,35.9][i]))
+ b.title='この場面で止める';b.addEventListener('click',()=>set(stills[i]))
 });
 speeds.forEach(b=>b.addEventListener('click',()=>{
  speed=Number(b.dataset.mrate);speeds.forEach(el=>el.setAttribute('aria-pressed',String(el===b)))
@@ -412,5 +479,9 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();set(now+(e.key==='ArrowRight'? .5 : -.5))}
 });
 if('ResizeObserver' in window)new ResizeObserver(fit).observe(canvas);
-window.addEventListener('resize',fit);fit();render();
+function openClot(){
+ if(window.location?.hash==='#clot')set(stills[3])
+}
+window.addEventListener('hashchange',openClot);
+window.addEventListener('resize',fit);fit();render();openClot();
 })();

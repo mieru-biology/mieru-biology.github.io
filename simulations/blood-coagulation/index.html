@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f8f7f4">
 <title>見える血液凝固｜見える生物学</title>
-<meta name="description" content="血管に傷がついてから出血が止まるまでを追う生物基礎のシミュレーション。血管の収縮、血小板の凝集、フィブリンの形成、血ぺいの形成を観察し、Ca²⁺が関わるトロンビンの生成とフィブリンの重合を分子レベルで拡大できます。">
+<meta name="description" content="血管に傷がついてから出血が止まるまでを追う生物基礎のシミュレーション。血管の収縮、血小板の凝集、フィブリンの形成、血ぺいの形成を観察し、分子の拡大図から傷口まで視野を広げて、フィブリンの網に赤血球や血小板が絡まる様子を追えます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/blood-coagulation/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:site_name" content="見える生物学">
@@ -13,7 +13,7 @@
 <meta property="og:title" content="見える血液凝固｜見える生物学">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/blood-coagulation/">
-<meta property="og:description" content="血管に傷がついてから出血が止まるまでを追う生物基礎のシミュレーション。血管の収縮、血小板の凝集、フィブリンの形成、血ぺいの形成を観察し、Ca²⁺が関わるトロンビンの生成とフィブリンの重合を分子レベルで拡大できます。">
+<meta property="og:description" content="血管に傷がついてから出血が止まるまでを追う生物基礎のシミュレーション。血管の収縮、血小板の凝集、フィブリンの形成、血ぺいの形成を観察し、分子の拡大図から傷口まで視野を広げて、フィブリンの網に赤血球や血小板が絡まる様子を追えます。">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-blood-coagulation.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -54,7 +54,7 @@ footer{margin:12px 3px 0;display:flex;gap:12px;justify-content:space-between;col
 @media(max-height:550px) and (orientation:landscape){main{width:min(97vw,164vh);padding:4px 0}header,footer{display:none}#stage{aspect-ratio:1200/520}.bar{padding:4px 0}.controls{padding:0 13px 6px}.steps button{padding:2px 0 4px}.steps .wrap{display:inline}.steps button{flex-direction:row}.switch{position:static}#description{min-height:0;padding-top:4px;font-size:13px}.sheet{border-radius:10px}#start{height:36px}.time{height:13px}}
 .resources{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:5px 3px;font-size:14px;font-weight:600}.resources a{color:#92213e;text-underline-offset:4px;padding:10px 0}.resources a:hover{text-decoration-thickness:2px}
 @media(max-width:364px){.resources{font-size:12px}}
-#vessel,#fibrin{scroll-margin-top:12px}
+#vessel,#fibrin,#clot{scroll-margin-top:12px}
 main>footer{align-items:center;margin:8px 2px 19px}
 .see-molecule,.mHeading a{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:#9e1736;font-weight:650;white-space:nowrap;font-size:14px;padding:9px 0}
 .see-molecule{border-radius:9px;background:#ffebed;padding:10px 14px}
@@ -76,8 +76,8 @@ main>footer{align-items:center;margin:8px 2px 19px}
 #mProgress{appearance:none;width:100%;vertical-align:middle;cursor:pointer;margin:3px 0;height:28px;background:linear-gradient(90deg,var(--sea) var(--pos,0%),#e1e8e8 var(--pos,0%)) center/100% 5px no-repeat;accent-color:var(--sea)}
 #mProgress::-webkit-slider-thumb{appearance:none;display:block;width:17px;height:17px;border-radius:50%;border:2px solid white;background:var(--sea);box-shadow:0 1px 4px #00314e4d}
 #mProgress::-moz-range-thumb{border:2px solid white;border-radius:50%;background:var(--sea);width:14px;height:14px}
-.mSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-bottom:13px}
-.mSteps button{display:block;min-height:40px;border-radius:8px;color:#665e65;font-size:clamp(14px,1.45vw,17px);letter-spacing:.02em}
+.mSteps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding-bottom:13px}
+.mSteps button{display:block;min-height:40px;border-radius:8px;color:#665e65;font-size:clamp(13px,1.35vw,16px);letter-spacing:.01em}
 .mSteps button:hover,.mSteps button[aria-current=step]{background:var(--wash);color:#005c67}
 #mText{font-size:clamp(15px,1.58vw,18px);line-height:1.7;padding:15px 0;border-top:1px solid #ebe7e6;text-align:center}
 .mNote{border-top:1px solid #eceaea;padding:13px 0;font-size:14px;line-height:1.8;color:#544d53}
@@ -96,6 +96,13 @@ main>footer{display:flex;flex-direction:column-reverse;gap:5px;margin-block:10px
 @media(max-width:356px){#mPlay{min-width:119px;font-size:13px;padding-inline:6px}#mHome{width:32px}.mHeading{padding:8px}.mHeading a{font-size:11px}}
 @media(max-height:550px) and (orientation:landscape){main>footer{display:flex}.mHeading{padding:3px 10px}#mView{aspect-ratio:1120/448}.mBar{padding:5px 0 0}.mSteps{padding-bottom:4px}.mSteps span{display:inline}.mSteps button{min-height:30px}.mReaction{font-size:17px}#mText{padding:4px 0;min-height:0;font-size:14px}#mProgress{height:20px}}
 
+@media(max-width:670px){
+ .mSteps{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 3px}
+ .mSteps button{font-size:clamp(11px,3.35vw,15px);min-height:34px;padding:4px 0}
+ .mSteps span{display:inline}.mHeading h2{font-size:clamp(14px,4.15vw,20px)}
+}
+@media(max-width:365px){.mHeading h2{font-size:13px}.mHeading a{font-size:11px}.mHeading{padding-inline:8px}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:600px){.mSteps{grid-template-columns:repeat(6,1fr)}.mSteps button{font-size:clamp(11px,1.6vw,14px)}}
 </style>
 </head>
 <body>
@@ -132,14 +139,14 @@ main>footer{display:flex;flex-direction:column-reverse;gap:5px;margin-block:10px
 </nav>
 <div id="description" aria-live="polite"></div>
 </div></div>
-<footer><p>小動脈の模式図です。大きさや時間は観察しやすいように調整しています。実際の止血反応は一部が重なって進みます。</p><a class="see-molecule" id="detailLaunch" href="#fibrin"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.2" cy="8.2" r="6"/><path d="m13 13 5 5M5.4 8.2H11M8.2 5.4V11"/></svg>③を分子レベルで再生</a></footer>
+<footer><p>小動脈の模式図です。大きさや時間は観察しやすいように調整しています。実際の止血反応は一部が重なって進みます。</p><a class="see-molecule" id="detailLaunch" href="#fibrin"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.2" cy="8.2" r="6"/><path d="m13 13 5 5M5.4 8.2H11M8.2 5.4V11"/></svg>③を拡大して④まで再生</a></footer>
 <section id="fibrin" class="sheet" aria-labelledby="mTitle">
-  <div class="mHeading">
-    <h2 id="mTitle"><span>③</span> フィブリンの形成を拡大</h2>
+  <div class="mHeading" id="clot">
+    <h2 id="mTitle"><span>③</span> 分子の反応から <span>④</span> 血ぺいまで</h2>
     <a id="toVessel" href="#vessel">血管に戻る ↑</a>
   </div>
   <div class="mFrame">
-    <canvas id="mView" role="img" aria-describedby="mText" aria-label="プロトロンビンがトロンビンに変わり、トロンビンの作用で生じたフィブリンが重合して網目をつくる分子模式図"></canvas>
+    <canvas id="mView" role="img" aria-describedby="mText" aria-label="プロトロンビンがトロンビンに変わり、トロンビンの作用で生じたフィブリンが網目をつくる。視野を広げると、網に赤血球や血小板が絡み、血ぺいが傷口をふさぐ。"></canvas>
     <div class="mReaction" id="mReaction">プロトロンビン → トロンビン</div>
   </div>
   <div class="mBody">
@@ -151,19 +158,21 @@ main>footer{display:flex;flex-direction:column-reverse;gap:5px;margin-block:10px
         <button data-mrate=".5" aria-pressed="false">0.5×</button><button data-mrate="1" aria-pressed="true">1×</button><button data-mrate="2" aria-pressed="false">2×</button>
       </div>
     </div>
-    <input type="range" id="mProgress" min="0" max="36" step="0.01" value="0" aria-label="分子の反応の進行">
-    <nav class="mSteps" aria-label="分子の反応を場面ごとに見る">
+    <input type="range" id="mProgress" min="0" max="52" step="0.01" value="0" aria-label="分子から血ぺいまでの進行">
+    <nav class="mSteps" aria-label="分子から血ぺいまでを場面ごとに見る">
       <button type="button" aria-current="step">トロンビン<span>の生成</span></button>
       <button type="button">フィブリン<span>の生成</span></button>
       <button type="button">分子の<span>重合</span></button>
       <button type="button">網目の<span>形成</span></button>
+      <button type="button">血球が<span>絡まる</span></button>
+      <button type="button">血ぺいの<span>形成</span></button>
     </nav>
     <p id="mText" aria-live="polite">Ca²⁺（カルシウムイオン）の助けで、活性化した血小板の膜に凝固因子が集まります。</p>
     <details class="mNote">
       <summary>Ca²⁺と凝固因子の役割</summary>
       <p>Ca²⁺は、プロトロンビンや第Xa因子が血小板の膜に結合するのを助けます。膜の上では第Va因子が第Xa因子の働きを助け、第Xa因子がプロトロンビンを切断します。こうして生じる酵素がトロンビンです。</p>
       <p>トロンビンは複数のフィブリノーゲンに次々に作用します。できたフィブリンが重合して線維になり、さらに第XIIIa因子が分子間に架橋をつくって網目を安定させます。</p>
-      <p>分子の形・大きさ・反応時間は模式的に示し、切断の途中段階と架橋反応は省略しています。</p>
+      <p>分子や血球の大きさ、反応の時間は模式的に示し、切断の途中段階と架橋反応は省略しています。</p>
     </details>
   </div>
 </section>
@@ -172,7 +181,7 @@ main>footer{display:flex;flex-direction:column-reverse;gap:5px;margin-block:10px
 </main>
 <script>
 'use strict';
-(()=>{
+const hemostasis=(()=>{
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)),pi=Math.PI, tau=pi*2, sin=Math.sin, cos=Math.cos, pow=Math.pow, sqrt=Math.sqrt, abs=Math.abs, exp=Math.exp, min=Math.min,max=Math.max;
 const clip=(u,a=0,b=1)=>min(b,max(a,u)), mix=(a,b,t)=>a+(b-a)*t, frac=x=>x-Math.floor(x), smooth=(a,b,x)=>{let u=clip((x-a)/(b-a));return u*u*(3-2*u)}, rnd=i=>frac(sin(i*12.9898+78.233)*43758.5453);
 let seed=185393;
@@ -322,6 +331,7 @@ function drawWalls(){
   let tile=walls[s<0?0:1];
   const step=10;
   for(let x=-10;x<W+10;x+=step){
+   if(abs(x-M)>viewW*.5+step)continue;
    let y=wallY(x,s),dy=(wallY(x+step,s)-y)/step,stretch=1+(squeeze*.12)*exp(-pow((x-M)/210,2));
    c.save();c.transform(1,dy,0,s*stretch,x,y);c.drawImage(tile,48+2*x,0,step*2+1,174,0,-6,step+.55,87);c.restore()
   }
@@ -343,6 +353,9 @@ function current(x,v,r,p){
  let lift=dist*(52*plug+29*seal);
  return y+r+lift+max(1,h-2*r-lift)*v+4*sin(p+x*.018+clock*1.33)
 }
+function visible(x,y,pad){
+ return abs(x-M)<=viewW*.5+pad && abs(y-viewY)<=viewH*.5+pad
+}
 function drawBlood(){
  c.save();lumenPath();c.clip();
  c.fillStyle=lin(0,T-12,0,B+12,'#3a0c25','#711c30','#8f2738','#9b3441','#741931','#430f24');c.fillRect(0,110,W,430);
@@ -355,6 +368,7 @@ function drawBlood(){
  }
  for(let i=0;i<molecules.length;i++){
   const m=molecules[i],x=frac(m.u+flow*(.087+.035*sin(m.p)))*1240-20,y=current(x,m.v,8,m.p);
+  if(!visible(x,y,10))continue;
   if(i<22){c.globalAlpha=.56;factor(x,y,m.r*.66+2.8,false);c.globalAlpha=1}
   else{oval(x,y,m.r*1.4,m.r*.85,i%2?'#ffd8af40':'#ff9c7857',sin(x*.1)*.45)}
  }
@@ -362,10 +376,12 @@ function drawBlood(){
   const q=blood[i],x=frac(q.u+flow*q.vx/1370)*1370-85;
   if(x<-55||x>1255)continue;
   let r=25+q.z*18,y=current(x,q.v,r*.89+1,q.p);
+  if(!visible(x,y,r*1.2))continue;
   red(x,y,r,q.a*.18-.57+.32*sin(x/122+q.p)+.14*sin(clock*.87+q.a),q.p+clock*(.35+.13*cos(q.a)),.31+.68*pow(q.z,.76))
  }
  for(let j=0;j<circulating.length;j++){
   const p=circulating[j],x=frac(p.u+flow*(119+41*sin(p.p))/1260)*1260-30,y=current(x,p.v,p.r+4,p.p);
+  if(!visible(x,y,16))continue;
   plate(x,y,p.r,.42*sin(p.p+x/97+clock),0,j,.46+.42*abs(sin(clock+p.p)))
  }
  c.restore()
@@ -416,6 +432,7 @@ function escapeCells(){
    y=mix(Y+26,land,1-pow(1-tr,1.56));
    alpha=1-.37*smooth(1,3.6,a)
   }
+  if(!visible(x,y,38))continue;
   red(x,y,r,-.35-.85*exp(-a*a*2)+side*.8*smooth(0,1.46,a),p*2.2+.81+min(a,1.15)*.6,alpha,1-.18*exp(-a*a*4))
  }
 }
@@ -437,14 +454,15 @@ function platelets(){
   if(approach>=1)continue;
   let d=(1.7*approach-.7*approach*approach),x=M+z.dx-542*pow(approach,1.28);
   let base=topY(x),y=base+mix(z.dy,43+62*rnd(i*4),1-pow(1-approach,4))+(6*sin(clock*2.6+p)+17)*d;
+  if(!visible(x,y,35))continue;
   let active=smooth(-.11,.82,a);
   c.save();c.globalAlpha=1-smooth(.81,1,approach);
   plate(x,y,z.r+.52*active,z.angle+approach*1.2+.06*sin(clock*1.3+p),active,i+98,.73);c.restore()
  }
 }
-function chemistry(){
+function chemistry(intensity=1){
  if(t<8)return;
- const Y=topY(M),early=smooth(9.65,13.4,t),late=1-.81*smooth(15.7,20.2,t);
+ const Y=topY(M),early=intensity*smooth(9.65,13.4,t),late=1-.81*smooth(15.7,20.2,t);
  c.save();c.globalAlpha=early*late;
  c.globalAlpha=early*late;factor(M+72,Y+36,6.5,true);
  for(let k=0;k<20;k++){
@@ -462,40 +480,95 @@ function chemistry(){
 }
 const threads=[];
 function web(ax,ay,bx,by,birth,life,w,layer){
- const dx=bx-ax,dy=by-ay,n=1/(Math.hypot(dx,dy)||1),pts=[],d=(rng()-.5)*min(34,.21*Math.hypot(dx,dy)),shift=rng()*tau;
+ const dx=bx-ax,dy=by-ay,n=1/(Math.hypot(dx,dy)||1),pts=[],d=(rng()-.5)*min(34,.31*Math.hypot(dx,dy)),shift=rng()*tau;
  for(let i=0;i<=30;i++){let p=i/30,bow=sin(pi*p)*(d+min(1,.006*Math.hypot(dx,dy))*(1.45*sin(p*12+shift)+.51*sin(p*29-shift)));pts.push([mix(ax,bx,p)+dy*n*bow,mix(ay,by,p)-dx*n*bow])}
  threads.push({pts,birth,life,w,layer})
 }
-for(let i=0;i<19;i++){
+for(let i=0;i<9;i++){
  const side=i%2?1:-1,a=side*(62+44*rng()),b=-side*(53+49*rng()),y=-31+82*rng(),yy=-30+80*rng();
- web(a,y,b,yy,13.7+rng()*3.1,1.9+rng()*1.6,1.3+rng()*1.25,i%3?0:1)
+ web(a,y,b,yy,13.7+rng()*3.1,1.9+rng()*1.6,1.3+rng()*1.25,0)
 }
-for(let i=0;i<20;i++){
- const x=-102+i*10.7;
- web(x,-13+rng()*16,x*.65+49*(rng()-.5),61+30*(1-abs(x/120))*rng(),15.3+rng()*3,2.1+1.7*rng(),1.1+rng(),1)
+// Branches share endpoints. Fibres grow from the wound margins, then over
+// individual cells at the times they become caught. Gaps keep the cells visible.
+const bed=[
+ [[-83,-17],[-58,-18],[-34,-23],[-7,-16],[20,-19],[42,-18],[70,-21],[90,-10]],
+ [[-94,4],[-69,2],[-48,12],[-22,4],[4,12],[32,4],[59,6],[84,12]],
+ [[-92,27],[-63,21],[-35,31],[-9,25],[20,31],[48,21],[71,26],[91,34]],
+ [[-86,49],[-56,44],[-26,52],[-7,45],[22,47],[48,55],[73,45],[96,55]]
+];
+const drape=[
+ [[-98,40],[-74,41],[-51,30],[-29,45],[-9,37],[14,48],[41,33],[67,38],[91,29]],
+ [[-103,52],[-81,54],[-59,51],[-39,61],[-17,60],[7,59],[30,56],[51,50],[80,54],[101,46]],
+ [[-89,64],[-69,66],[-44,73],[-27,74],[-5,74],[22,73],[43,67],[65,64],[88,70]],
+ [[-69,66],[-44,73],[-25,84],[0,92],[25,82],[43,67],[65,64]]
+];
+const tips=new Map(bed.flat().map(p=>[String(p),17.7]));
+const fronts=[];
+function weave(a,b,birth,life,width,l){
+ if(l===2){fronts.push({a,b,birth,life:life*.69,width});return}
+ web(a[0],a[1],b[0],b[1],birth,life,width,l)
 }
-for(let i=0;i<15;i++){
- let a=pi*(.05+rng()*.9),side=i%2?1:-1;
- let ax=side*(71+45*rng()),ay=-5+49*rng(),bx=cos(a)*115,by=14+sin(a)*80;
- web(ax,ay,bx,by,18.0+rng()*3.7,1.8+1.8*rng(),1.0+rng()*1.6,2)
-}
-for(let i=0;i<5;i++){
- let side=i%2?1:-1;
- web(side*(90+i*2),13+i*11,-side*(85+22*rng()),72-9*i,19.1+rng()*3.8,1.65+rng()*1.4,1.1+rng(),2)
-}
-// Fibres joining successive branch points around the entrapped cells.
-for(let k=0;k<5;k++){
- let dx=k*2,dy=8.9*k;
- let prev;
- for(let j=0;j<=9;j++){
-  let a=pi*j/9,x=-cos(a)*(95+dx)+sin(a)*8*cos(4*k),y=15+(40+dy)*sin(a)+17*(rng()-.5)+12*sin(2*a+k*2.5);
-  if(j)web(prev[0],prev[1],x,y,17.8+k*.83+min(j,9-j)*.5,.82,1.02+rng()*.5,2);
-  prev=[x,y]
+for(let k=0;k<bed.length;k++){
+ const row=bed[k];
+ for(let j=0;j<row.length;j++){
+  const u=row[j],lag=13.4+.62*k+.35*(3.5-abs(j-3.5))+.41*rng();
+  if(j+1<row.length){
+   const v=row[j+1];
+   weave(j<4?u:v,j<4?v:u,lag,1.34,1.25+.58*rng(),1)
+  }
+  if(k){
+   weave(bed[k-1][j],u,lag+.24,1.3,1.07+.53*rng(),1);
+   if(j&&j<7&&(k+j)%2===1)weave(bed[k-1][j-1],u,lag+.58,1.22,1.12,1)
+  }
  }
 }
-function fibrin(l){
+// Curving, laterally connected fibres pass in front of trapped cells. The
+// pre-existing plug, deeper strands and the unobstructed flow remain behind.
+for(let k=0;k<drape.length;k++){
+ const row=drape[k];
+ for(let j=0;j<row.length;j++){
+  const u=row[j],x=u[0];
+  const lag=(x<-26?17.95:x>24?19.06:20.36)+k*.63+.41*rng();
+  if(j+1<row.length && !(k===3&&(j===0||j===5))){
+   const v=row[j+1],dir=x<0;
+   weave(dir?u:v,dir?v:u,lag+.34,1.4,1.4+.52*rng(),2)
+  }
+  if(k===3&&(j<2||j>4))continue;
+  let prev=k?drape[k-1]:bed[2],q=Math.min(prev.length-1,Math.round(j*(prev.length-1)/(row.length-1)));
+  let a=prev[q];
+  if(k===0&&j===4)continue;
+  if(k===0&&j===0)a=bed[1][0];
+  if(k===0&&j===8)a=bed[1][7];
+  weave(a,u,lag,1.33,1.18+.56*rng(),2);
+  if(k!==3&&j%3===1&&q>0)weave(prev[q-1],u,lag+1.15,1.28,1.05,2)
+ }
+}
+// Loose outside strands close over the last two erythrocytes.
+for(let side of [-1,1]){
+ const cord=side<0?[[-94,4],[-106,30],[-109,51],[-106,66],[-89,64],[-69,66]]:[[84,12],[102,28],[106,52],[100,68],[88,70],[65,64]];
+ for(let j=1;j<cord.length;j++)weave(cord[j-1],cord[j],(side<0?22.38:21.25)+.35*j,.98,1.28,2)
+ weave(cord[1],drape[1][side<0?1:8],side<0?23.05:22.25,1.5,1.38,2);
+ weave(cord[2],drape[2][side<0?0:8],side<0?23.68:22.82,1.54,1.17,2)
+}
+// A new segment can grow only from an existing branch. Compute the arrival
+// time at each junction once so seeking backwards gives exactly the same weave.
+for(let pass=0;pass<fronts.length;pass++){
+ let changed=false;
+ for(const {a,b,birth,life} of fronts){
+  for(const [start,end] of [[a,b],[b,a]]){
+   const reach=max(birth,tips.get(String(start))??Infinity)+life;
+   if(reach<(tips.get(String(end))??Infinity)){tips.set(String(end),reach);changed=true}
+  }
+ }
+ if(!changed)break
+}
+for(let {a,b,birth,life,width} of fronts){
+ if(tips.get(String(b))<tips.get(String(a)))[a,b]=[b,a];
+ web(...a,...b,max(birth,tips.get(String(a))),life,width,2)
+}
+function fibrin(l,opacity=1){
  if(t<13.7)return;
- c.save();c.translate(M,topY(M));c.lineCap='round';c.lineJoin='round';
+ c.save();c.globalAlpha*=opacity;c.translate(M,topY(M));c.lineCap='round';c.lineJoin='round';
  for(let f of threads){
   if(f.layer!==l||t<=f.birth)continue;
   let u=smooth(0,1,(t-f.birth)/f.life)*30;
@@ -507,10 +580,22 @@ function fibrin(l){
  c.restore()
 }
 const caught=[[-60,48,29,17.85,-.5,.89],[52,45,33,19.1,.32,1.04],[-3,70,30,20.37,-.26,.66],[86,62,24,21.8,.71,1.29],[-92,53,24,22.9,-1.1,.96]];
+// A few more platelets arrive from the lumen. Most are already in the plug.
+const laterPlatelets=[[-34,51,18.68,11.4],[22,61,20.94,12.2],[71,33,22.12,9.2]];
+function catchPlatelets(){
+ for(let i=0;i<laterPlatelets.length;i++){
+  const [u,v,stop,r]=laterPlatelets[i],a=t-stop;
+  if(a< -3.2)continue;
+  const d=clip(-a/3.2),x=M+u-489*pow(d,1.45);
+  const y=topY(x)+v+(63+9*i)*(1-exp(-7*d))-seal*4;
+  plate(x,y,r,.85*i-2.6*d,smooth(-.46,.68,a),i+401,.68)
+ }
+}
 function trap(){
  for(let j=0;j<caught.length;j++){
   let [u,v,r,arrival,rot,p]=caught[j],a=t-arrival;if(a<-4)continue;
   let ratio=clip(-a/4),x=M+u-770*pow(ratio,1.25),y=topY(x)+v+(51+sin(j*32)*18)*(1-exp(-6*ratio))-seal*4;
+  if(!visible(x,y,40))continue;
   red(x,y,r,rot+ratio*2+sin(a*2)*.18*ratio,p+ratio*1.4,1,1-.11*smooth(-.5,.5,a))
  }
 }
@@ -568,18 +653,27 @@ function annotations(narrow,scale){
  c.beginPath();rounded(x-.52*sz,y-.82*sz,5.95*sz,1.64*sz,sz*.5);fill('#4a0e24bb');
  label('血流',x,y,sz,'#fffcf3','left',650);arrow(x+2.5*sz,y,2.24*sz,0,.122*sz,'#fffcf3');c.restore()
 }
-function scene(ctx,width,height,time,phase,labels=true,film=false){
+function scene(ctx,width,height,time,phase,labels=true,film=false,lens=null){
  c=ctx;t=time;clock=phase;flow=phase-.24*(max(0,t-1.3)-max(0,t-20.2))+.05*max(0,t-21);
  squeeze=smooth(.95,5.36,t)*(1-.18*smooth(20,26,t));wound=smooth(0,.52,t);hole=wound*(91-17*squeeze);plug=smooth(5,12,t);net=smooth(14,20,t);seal=smooth(18,24,t);
  const narrow=width/height<1.59,z=smooth(6.38,10,t)*.15+smooth(12.8,16.85,t)*.185-smooth(22.7,25.9,t)*.125;
  viewH=558*(1-z);viewW=width*viewH/height;
  if(viewW>1200){viewH=1200*height/width;viewW=1200}
  viewY=279-z*54;
+ if(lens){
+  viewH=lens.height;viewW=width*viewH/height;
+  viewY=topY(M)+lens.focus
+ }
  c.save();c.beginPath();c.rect(0,0,width,height);c.clip();c.scale(width/viewW,height/viewH);c.translate(viewW/2-M,viewH/2-viewY);
  c.drawImage(tissue,0,0,1200,570);
  drawBlood();drawLeak();drawWalls();
  if(t>0){c.save();c.globalAlpha=smooth(0,.41,t);escapeCells();c.restore()}
- fibrin(0);platelets();chemistry();fibrin(1);trap();fibrin(2);focusMarks(squeeze);
+ fibrin(0,lens?.bed??1);platelets();chemistry(lens?.intensity??1);fibrin(1,lens?.bed??1);
+ if(lens){
+  // The molecular view is a patch on the same platelet plug, behind the arriving cells.
+  c.save();c.translate(M,topY(M));lens.patch();c.restore()
+ }
+ trap();catchPlatelets();fibrin(2);focusMarks(squeeze);
  if(labels)annotations(narrow,(film?22.8:narrow?29:21.4)*(1-z));
  c.restore()
 }
@@ -695,13 +789,16 @@ all('.legend canvas').forEach((el,i)=>{c=el.getContext('2d');drawKey(i,45,39,3.1
 c=$('#mark').getContext('2d');drawMark(60,60,3.1);
 if('ResizeObserver' in window)new ResizeObserver(sizeCanvas).observe(stage);
 window.addEventListener('resize',sizeCanvas);document.addEventListener('visibilitychange',()=>{lastFrame=0});
-document.addEventListener('moleculecontrol',()=>{
- if(Index(pos)===3&&pos>=18){run=false;mode='pause';update()}
- else {pos=18.24;run=false;mode='pause';update();drawNow()}
-});
-update();sizeCanvas();requestAnimationFrame(loop)
+// Align the upper player on pause, completion or navigation without restarting the reaction.
+function sync(time,phase){
+ const next=clip(time,13,26),hold=max(0,phase-26);
+ if(!run&&mode==='pause'&&next===pos&&hold===idle)return;
+ pos=next;idle=hold;run=false;mode='pause';update();drawNow()
+}
+update();sizeCanvas();requestAnimationFrame(loop);
+return {scene,sync}
 })();
 </script>
-<script src="fibrin.js?v=1"></script>
+<script src="fibrin.js?v=2"></script>
 </body>
 </html>
