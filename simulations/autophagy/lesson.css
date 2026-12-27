@@ -26,13 +26,15 @@ h1{font-size:clamp(1.63rem,2.72vw,2.16rem);line-height:1.35;letter-spacing:.035e
 .modes button{height:43px;padding:0 18px;border-radius:10px;font-size:.98rem;color:#485e72}
 .modes canvas{width:31px;height:27px}
 .modes button[aria-pressed=true]{color:#006981;background:#fff;box-shadow:0 1px 4px #182c4b22,0 0 0 1px #0f507e0c}
-#viewer{overflow:hidden;background:#fff;border:1px solid #cfdfe9;box-shadow:0 5px 18px #18445e08,0 1px 3px #12385305;border-radius:20px}
+#viewer{position:relative;overflow:hidden;background:#fff;border:1px solid #cfdfe9;box-shadow:0 5px 18px #18445e08,0 1px 3px #12385305;border-radius:20px}
 #tank{position:relative;isolation:isolate;background:#e2f5fa;height:clamp(345px,min(39vw,49vh),490px);overflow:hidden}
 #scene{width:100%;height:100%;position:absolute;inset:0}
 .tools,.viewTitle{position:absolute;z-index:2;top:16px;gap:10px;color:#31586b;font-size:.92rem;font-weight:650;line-height:1.3}
 .viewTitle{left:23px;gap:7px;min-height:37px}
 .tools{right:18px;gap:15px}
-.tools label{position:relative;gap:9px;cursor:pointer;min-height:38px}
+.tools label{white-space:nowrap;position:relative;gap:9px;cursor:pointer;min-height:38px}
+.tools .marker{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #805818;box-shadow:0 0 0 2px #fff,inset 0 0 0 1.5px #ffec97;background:radial-gradient(circle at 35% 30%,#fffcd8,#ffda26 42%,#f3a000)}
+.tools label:has(#track:not(:checked)) .marker{filter:grayscale(1);opacity:.6}
 .tools input{width:1px;height:1px;position:absolute;opacity:0}
 .tools i{width:37px;height:21px;padding:3px;border-radius:20px;display:block;background:#849aa8;transition:background .2s}
 .tools i::before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0002;transition:transform .16s}
@@ -104,12 +106,17 @@ nav a:hover,nav button:hover,summary:hover,.modes button:hover{color:#00809b}
 .wrap{width:94%}.intro p{font-size:.92rem;letter-spacing:0}.modes button{font-size:.91rem;padding:0 12px}
 #steps{padding:0 18px 18px;gap:7px}#steps button{gap:4px;font-size:.923rem;height:63px}#steps canvas{width:50px;height:44px}
 #caption,.player{padding-inline:18px}#caption{gap:14px}#caption p{padding-left:14px}.more{gap:12px}}
+/* Keep the controls outside the labelled cross-section even in landscape. */
+.viewBar{flex:none;display:flex;justify-content:space-between;align-items:center;padding:3px 10px 0 15px;background:#e6f5fb}
+.viewBar .tools,.viewBar .viewTitle{position:static}
+.viewBar .tools{margin-left:auto}
+#tank{height:clamp(316px,min(37vw,46vh),468px)}
 @media(max-width:850px){
 .intro{flex-wrap:wrap;gap:13px}.intro p{display:none}
 .modes button{padding:0 10px}.modes canvas{width:27px;height:23px}
 #steps button{flex-direction:column;gap:0;height:86px}
 #steps canvas{width:57px;height:49px}
-#caption{min-height:78px}#tank{height:355px}.tools{top:9px;right:12px}.viewTitle{top:9px;left:16px}
+#caption{min-height:78px}#tank{height:330px}.tools{top:9px;right:12px}.viewTitle{top:9px;left:16px}
 .player{gap:11px}.more{grid-template-columns:1fr}}
 @media(max-width:710px){
 .intro{display:block;margin:14px 0}.intro p{display:block;line-height:1.55;margin:4px 0 12px;font-size:.925rem;text-wrap:pretty}
@@ -118,7 +125,9 @@ nav{min-height:54px;gap:16px;font-size:.885rem}nav .brand{font-size:1.07rem;gap:
 .modes{display:grid;grid-template-columns:1.12fr 1fr;padding:3px;gap:2px;border-radius:12px}
 .modes button{padding:0 3px;font-size:.94rem;gap:5px;height:38px}.modes canvas{width:28px;height:25px}
 #viewer{border-radius:15px}
-#tank{height:clamp(316px,86vw,438px)}
+#tank{height:clamp(269px,77vw,412px)}
+.viewBar{padding:2px 7px 0 10px}
+.tools .marker{width:12px;height:12px}
 .viewTitle,.tools{font-size:.815rem;top:7px;min-height:36px;gap:7px}
 .viewTitle{left:12px;gap:4px}.tools{right:8px;gap:10px}.tools label{gap:6px;min-height:36px}
 #expand{width:36px;height:36px;background:none;border:0}
@@ -137,10 +146,24 @@ select{height:37px;width:75px;font-size:.86rem}.speed svg{right:6px}
 #steps canvas{width:min(14vw,56px);height:min(12vw,48px)}
 .more{margin:13px 0 30px;gap:10px}summary{padding:13px 16px}
 .big #tank{min-height:260px}}
+@media(max-width:505px){
+.viewBar .viewTitle{display:none}
+.viewBar{padding:2px 7px 0 13px}
+.viewBar .tools{width:100%;gap:6px;justify-content:space-between}
+.tools label{min-height:38px}
+}
 @media(max-width:390px){.intro p{font-size:.87rem}.wrap{width:95%}.modes button{font-size:.87rem}nav{font-size:.83rem;gap:12px}.viewTitle{font-size:.77rem}.player{gap:2px 4px;padding-inline:9px}.clock{font-size:.82rem}#steps{padding-inline:6px}#caption{padding:9px 11px}#caption p{font-size:.9rem}}
-@media(max-width:359px){nav a:not(.brand) svg,nav button svg,.viewTitle svg{display:none}#steps button{font-size:.715rem}#steps{gap:2px}.modes canvas{width:23px}.tools label{gap:4px}#toggle{min-width:80px}.player{padding-inline:8px}}
+@media(max-width:359px){
+.viewBar{padding-inline:8px 4px}
+.tools i{width:31px;height:19px}
+.tools i::before{width:13px;height:13px}
+.tools :checked+i::before{transform:translateX(12px)}
+nav a:not(.brand) svg,nav button svg,.viewTitle svg{display:none}#steps button{font-size:.715rem}#steps{gap:2px}.modes canvas{width:23px}.tools label{gap:4px}#toggle{min-width:80px}.player{padding-inline:8px}}
 @media(orientation:landscape) and (max-height:575px){
 .big #steps,.big .viewTitle,.big .clock{display:none}
+.big .viewBar{padding-block:0}
+.big .tools label,.big #expand{min-height:32px;height:32px}
+.big .tools{font-size:.82rem}
 .big .player{display:flex;gap:8px;padding:6px 12px}
 .big #caption{display:flex;padding:5px 12px;min-height:43px;gap:10px}
 .big #caption p{border:0;padding:0;margin:0;font-size:.87rem}

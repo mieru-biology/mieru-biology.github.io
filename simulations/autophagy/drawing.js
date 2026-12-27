@@ -77,7 +77,19 @@ const enzyme=sprite(36,36,3,()=>{
  }
 });
 const amino=sprite(22,22,3,()=>{ball(0,0,8.1,orange);stroke(ring(0,0,8.1),'#b14f00',.8);dot(-2.6,-3,1.55,'#fff7ca')});
-const mito=sprite(226,134,4,()=>paintMito(c));
+const mito=sprite(234,156,3,()=>paintMito(c,1));
+const healthy=sprite(234,156,3,()=>paintMito(c,0));
+// Keep only the most recent in-between frame when scrubbing the timeline.
+let damageStep=-1,swollen;
+function mitochondrion(t){
+ const k=Math.round(120*ramp(t,.6,3.8));
+ if(k===0)return healthy;
+ if(k===120)return mito;
+ if(k!==damageStep){
+  swollen=sprite(234,156,2.5,()=>paintMito(c,k/120));damageStep=k
+ }
+ return swollen
+}
 const coil=sprite(92,92,3,()=>{
  const pts=[], n=50;
  for(let i=0;i<n;i++){
@@ -112,88 +124,173 @@ function grain(x,y,r,a,b,offset=0){
  }c.fillStyle='#ffffffa1';c.fill();c.restore()
 }
 function glass(path,x,y,r,lav){
- c.save();c.clip(path);
+ c.save();c.clip(path);const opacity=c.globalAlpha;
  const g=c.createRadialGradient(x-.09*r,y-.1*r,r*.14,x,y,r);
  g.addColorStop(0,lav?'#fbf2ff':'#f5feff');
  g.addColorStop(.54,lav?'#e5d5ff':'#d9f7fb');
  g.addColorStop(.83,lav?'#d2b6fa':'#abeae9');
  g.addColorStop(1,lav?'#a07fea':'#63cecf');fill(path,g);
- c.globalAlpha=.4;
+ c.globalAlpha=opacity*.4;
  for(let i=0;i<145;i++){let a=i*2.39996,d=sqrt(rnd(i+24))*r;
    dot(x+d*cos(a),y+d*sin(a),.45+rnd(432+i)*1.6,i%3?'#ffffff':(lav?'#9663c3':'#37b9bb'))
  }
- c.globalAlpha=1;stroke(ring(x+.02*r,y+.02*r,r*.95,3.45,4.72),'#ffffff87',r*.035);
+ c.globalAlpha=opacity;stroke(ring(x+.02*r,y+.02*r,r*.95,3.45,4.72),'#ffffff87',r*.035);
  stroke(ring(x+.02*r,y+.02*r,r*.89,3.65,4.17),'#ffffff7a',r*.021);
  c.restore()
-}
-function cup(x,y,R,I,f){
- // In section, the two sides of the open, flattened sac turn into one another at each lip.
- let opening=-.40,half=(1-f)*PI;
- const a=opening+half,b=opening+T-half,d=(R-I)/2,m=I+d;
- const cap=new Path2D();cap.arc(x,y,R,a,b);
- const end=(p,t)=>p.arc(x+m*cos(t),y+m*sin(t),d,t,t+PI);
- end(cap,b);cap.arc(x,y,I,b,a,true);cap.arc(x+m*cos(a),y+m*sin(a),d,a+PI,a+T);cap.closePath();
- c.save();c.shadowColor='#04798542';c.shadowOffsetY=7*pix;c.shadowBlur=18*pix;
- fill(cap,lin(x,y-R,x,y+R,'#b4f8ed','#4bcbcc','#b7f4e8','#5ecfcc'));c.restore();
- c.save();
- const back=ring(x,y,I-31,a,b);
- const tint=c.createRadialGradient(x,y,I-63,x,y,I);
- tint.addColorStop(0,'#9de5ed00');tint.addColorStop(.5,'#88e1dc47');tint.addColorStop(1,'#22bfbf91');
- stroke(back,tint,62);
- c.globalAlpha=.7;stroke(ring(x,y,I-10,a+.05,b-.05),'#ffffff',3.9);
- c.restore()
- gloss(cap,x,y,R,teal,10);
- grain(x,y,R,a,b);grain(x,y,I,a,b);
- for(let t of [a,b]){dot(x+m*cos(t),y+m*sin(t)-d*.67,2.35,'#f1ffffb8')}
 }
 function shell(x,y,r,lav){
  const p=ring(x,y,r);
  c.save();c.shadowBlur=21*pix;c.shadowOffsetY=8*pix;c.shadowColor=lav?'#7d48ba40':'#00557639';fill(p,lav?'#dfcdff':'#b1efed');c.restore();
  glass(p,x,y,r,lav);gloss(p,x,y,r,lav?iris:teal,10);grain(x,y,r,0,T)
 }
-function inward(x,y,r,t){
- let opened=ramp(t,19.45,22.35);
- if(opened===0){
-  let p=ring(x,y,r);glass(p,x,y,r,false);gloss(p,x,y,r,teal,10);grain(x,y,r,0,T)
- }else if(opened<1){
-   c.save();c.globalAlpha=1-ramp(t,19.45,20.9);glass(ring(x,y,r),x,y,r,false);c.restore();
-   for(let i=0;i<15;i++){
-    const f=ramp(t,19.45+rnd(i+6)*.94,21.2+rnd(i+32)*1.15);
-    if(f===1)continue;
-    let a=i*T/15-.24,b=a+T/15;
-    c.save();c.globalAlpha=1-f*f;
-    let dx=7*f*cos(a*3),dy=6*f*sin(a*3);
-    gloss(ring(x+dx,y+dy,r,a+.21*f,b-.20*f),x,y,r,teal,10-5*f);c.restore()
+function inward(x,y,r){
+ const p=ring(x,y,r);glass(p,x,y,r,false);gloss(p,x,y,r,teal,10);grain(x,y,r,0,T)
+}
+// A section through a flattened sac bent into a cup. In the plane of the
+// section the two sheets are continuous at both lips. The elliptical opening
+// connects these two lips in depth, behind and in front of the cargo.
+function bowl(x,y,R,I,u,front){
+ const tilt=-.42,mid=(R+I)*.5;
+ u=clamp(u);
+ const bend=ramp(u,0,.32),join=ramp(u,.958,1),seal=ramp(u,.94,.982);
+ // Arc length grows even during the early nearly planar stage.
+ const r=mid*(2.25-1.25*bend),h=r-mid;
+ const delta=(R-I)*.5*(.48+.52*bend),th=7+3*bend;
+ const alpha=mix(28,PI*mid,u)/r,a=PI-alpha,b=PI+alpha;
+ const ex=h-r*cos(alpha),ey=r*sin(alpha);
+ const depth=min(.445*ey,.77*r*(1-abs(cos(alpha)))+3);
+ const onEdge=PI+.385*ramp(u,.032,.235);
+ const marker=[x+h*cos(tilt)+r*cos(tilt+onEdge),y+h*sin(tilt)+r*sin(tilt+onEdge)];
+ if(u>=1){
+  if(!front){shell(x,y,R,false);inward(x,y,I,0)}
+  return marker
+ }
+ c.save();c.translate(x,y);c.rotate(tilt);
+ const wall=new Path2D(),lip=new Path2D();
+ // The rear wall is visible through the open rim. Only the thin translucent
+ // front of the bowl overlays the cargo, leaving the section legible.
+ const start=front ? PI/2 : -PI/2;
+ wall.arc(h,0,r,a,b);
+ wall.ellipse(ex,0,depth,ey,0,-PI/2,front?-PI*1.5:PI/2,front);
+ wall.closePath();
+ lip.ellipse(ex,0,depth,ey,0,start,start+PI);
+ const depthCue=ramp(u,.055,.265)*(1-ramp(u,.805,.955));
+ if(!front){
+  const shade=rad(4,-15,mid*1.16,'#f5feff','#dffafb','#c0f1f1','#89ddde','#179da9');
+  fill(wall,shade);
+  c.save();c.clip(wall);
+  fill(wall,lin(ex-depth,-max(ey,68),ex+depth,max(ey,68),'#55c5cb42','#ffffff40','#65c6cf26','#117d9526'));
+  for(let i=0;i<72;i++){
+   const t=i*2.39996,d=sqrt(rnd(i+24))*I;
+   dot(d*cos(t),d*sin(t),.45+rnd(i+432)*1.4,i%3?'#ffffff81':'#37b9bb64')
+  }
+  c.restore()
+ }else{
+  c.globalAlpha*=depthCue;
+  fill(wall,rad(-10,-14,mid,'#ffffff04','#acfff70e','#80eeec17','#2cc6c442','#0c99a56b'));
+  c.save();c.clip(wall);
+  stroke(ring(4,0,I-8,3.62,4.89),'#ffffff9e',4.3);
+  stroke(ring(4,0,I-14,3.72,4.26),'#ffffff6b',2.3);
+  c.restore()
+ }
+ c.save();
+ c.globalAlpha*=front ? .76 : .89*depthCue;
+ const w=front?13:10;
+ stroke(lip,lin(0,-ey,0,ey,'#00888e',front?'#187f899a':'#2eafb68c','#006278'),w+2);
+ stroke(lip,lin(0,-ey,0,ey,'#78f2e0',front?'#85e7e0a1':'#abf7f697','#44beb7'),w-2);
+ c.translate(-1,-1.3);stroke(lip,front?'#ffffffa4':'#ffffff90',2.8);
+ c.restore();
+ if(!front){
+  // The two capped ends constrict at contact. Only the short bridge across
+  // the cross-section vanishes, preserving both concentric membranes.
+  const section=new Path2D();
+  section.arc(h,0,r+delta,a,b);
+  const d=max(.001,min(delta,ey*.76));
+  section.ellipse(ex,-ey,delta,d,b,0,PI);
+  section.arc(h,0,r-delta,b,a,true);
+  section.ellipse(ex,ey,delta,d,a,PI,T);
+  section.closePath();
+  c.save();c.shadowColor='#04798542';c.shadowOffsetY=7*pix;c.shadowBlur=14*pix;
+  fill(section,lin(0,-R,0,R,'#acf7f1','#62d7d4','#7ee3dc','#5ac6c8'));c.restore();
+  gloss(section,0,0,R,teal,th);
+  grain(h,0,r+delta,a,b);grain(h,0,r-delta,a,b);
+  c.save();c.globalAlpha*=1-seal;
+  dot(ex-1,-ey-2,1.9,'#ffffffc7');
+  dot(ex-1,ey-2,1.9,'#ffffffc7');c.restore();
+  if(join>0){
+   // Close the narrow bridge where the two rims have met and blend into
+   // the exact two independent membrane profiles used by the next phase.
+   const size=2*(R+30),scale=min(3,Math.ceil(pix*2)/2);
+   if(!bowl.closed || bowl.closed.r!==R || bowl.closed.i!==I || bowl.closed.scale!==scale){
+    bowl.closed={r:R,i:I,scale,img:sprite(size,size,scale,()=>{
+     shell(0,0,R,false);inward(0,0,I,0)
+    })}
    }
+   c.rotate(-tilt);c.globalAlpha*=join;
+   stamp(bowl.closed.img,0,0,size,size)
+  }
  }
+ c.restore();
+ return marker
 }
-// The joined profile always encloses the inner membrane. A smooth maximum
-// of the squared heights of two circular sections rounds the fusion pore.
-function neck(R,L,u){
- const r=mix(R,185,u),d=(R+L)*(1-.73*u),k=11000*min(1,u*7);
- const h=z=>{
-   let p=r*r-z*z,q=L*L-(z-d)*(z-d);
-   let v=max(0,k-abs(p-q));
-   return sqrt(max(0,max(p,q)+v*v/(4*k+.001)))
- };
- return {r,d,h}
+
+// Two tangent circular profiles meet at a small pore. The two rounded lips
+// are tangent to both profiles. Only after the aperture widens do we round up.
+function poreGeometry(R,L,t){
+ const u=ramp(t,17.5,21.75),q=ramp(t,21.75,24.85);
+ const gap=64*u,lip=.01+20*u,h=gap+lip;
+ const at=sqrt((R+lip)**2-h*h),right=sqrt((L+lip)**2-h*h);
+ return {gap,lip,h,at,d:at+right,a:Math.atan2(h,at),b:Math.atan2(h,right),q,u}
 }
-function merged(x,y,R,L,u,C,B){
- const cx=mix(x,C,u),{r,d,h}=neck(R,L,u);
- const hi=max(r,d+L),p=new Path2D(),m=(hi-r)*.5,w=(hi+r)*.5;
- for(let i=0;i<=420;i++){
-   let a=i*(T/420),z=m+w*cos(a);
-   p.lineTo(cx+z,y+(i<=210?1:-1)*h(z))
+function merged(x,y,R,L,t){
+ const {gap,lip,h,at,d,a,b,q,u}=poreGeometry(R,L,t);
+ const half=[],p=new Path2D();
+ function segment(cx,cy,r,from,to,end1,end2,count){
+  for(let i=0;i<=count;i++){
+   const f=i/count,theta=mix(from,to,f),dest=mix(end1,end2,f);
+   half.push([mix(cx+r*cos(theta),185*cos(dest),q),mix(cy+r*sin(theta),185*sin(dest),q)])
+  }
  }
+ segment(0,0,R,PI,T-a,PI,T-1.06,110);
+ segment(at,-h,lip,PI-a,b,T-1.06,T-.88,22);
+ segment(d,0,L,PI+b,T,T-.88,T,78);
+ for(let [xx,yy] of half)p.lineTo(x+xx,y+yy);
+ for(let i=half.length-1;i>=0;i--)p.lineTo(x+half[i][0],y-half[i][1]);
  p.closePath();
- c.save();c.shadowColor='#3c5f9844';c.shadowBlur=13*pix;c.shadowOffsetY=6*pix;fill(p,'#d8e5ff');c.restore();
+ c.save();c.shadowColor='#3c5f9844';c.shadowBlur=17*pix;c.shadowOffsetY=6*pix;fill(p,'#d8e5ff');c.restore();
+ const edge=mix(x+at,x-315,q),span=6+u*105+q*42;
  c.save();c.clip(p);
- const edge=mix(x+R,C-B*1.75,u),span=8+u*B*1.45;
- fill(p,lin(edge-span,y,edge+span,y,'#a7e7e5','#def1ff','#e3d6ff'));
- const light=rad(cx-30,y-18,B*1.2,'#ffffff9e','#fff4','#b897ec69');fill(p,light);
- c.globalAlpha=u;glass(p,C,y,B,true);c.restore();
- let g=lin(edge-span,y,edge+span,y,'#008b9e','#2898b4','#7843c0');
- stroke(p,g,11);stroke(p,'#e3ffff72',7.7);
+ fill(p,lin(edge-span,y,edge+span,y,'#87dedc','#ceecff','#d6b5fb'));
+ if(q<.52){
+  c.save();c.globalAlpha=1-ramp(q,0,.52);
+  glass(ring(x,y,R),x,y,R,false);glass(ring(x+d,y,L),x+d,y,L,true);c.restore()
+ }
+ fill(p,rad(x-40,y-46,245,'#ffffff9e','#fff4','#a07cdd33'));
+ // Blend the lysosomal contents across the throat without leaving an internal border.
+ if(q<.52){
+  c.save();c.globalAlpha=ramp(u,0,.16)*(1-ramp(q,0,.52));
+  fill(p,rad(x+at,y,1.62*(gap+lip),'#dfebff','#d9e6ff99','#cfdeff00'));c.restore()
+ }
+ if(q>0){
+  const path=ring(x,y,185);
+  c.save();c.globalAlpha=q;glass(path,x,y,185,true);c.restore()
+ }
+ c.restore();
+ const g=lin(edge-span,y,edge+span,y,'#068e99','#52bcd5','#7542bd');
+ stroke(p,g,11.2);stroke(p,'#e3ffff72',7.8);
  c.save();c.translate(-1,-1.5);stroke(p,'#fafcffbd',2.3);c.restore();
- if(u>.64){c.save();c.globalAlpha=ramp(u,.64,1);gloss(p,C,y,B,iris);if(u>.93)grain(C,y,B,0,T);c.restore()}
+ c.save();
+ c.beginPath();
+ for(let i=0;i<half.length;i++){
+  const [xx,yy]=half[i],[xa,ya]=half[max(0,i-1)],[xb,yb]=half[min(i+1,half.length-1)];
+  if(i&&i<half.length-1&&hypot(xb-xa,yb-ya)<1)continue;
+  const dir=Math.atan2(yb-ya,xb-xa);
+  for(let side of [-1,1])for(let side2 of [-3,3]){
+   let tx=x+xx+side2*sin(dir),ty=y+side*(yy-side2*cos(dir));
+   c.moveTo(tx+1,ty);c.arc(tx,ty,1,0,T)
+  }
+ }
+ c.fillStyle='#ffffff85';c.fill();c.restore();
+ if(q>.52){c.save();c.globalAlpha=ramp(q,.52,1);gloss(p,x,y,185,iris);c.restore()}
+ return [x+mix(at,105,q),y-mix(gap,152,q)]
 }

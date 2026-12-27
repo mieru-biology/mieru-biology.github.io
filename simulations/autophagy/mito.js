@@ -1,103 +1,117 @@
-/* Longitudinal section. Each crista is a fold of the same inner membrane. */
-function paintMito(ctx) {
-  const c=ctx, tau=Math.PI*2;
-  c.save();
-  c.lineJoin=c.lineCap='round';
-  const path=d=>new Path2D(d);
-  function fill(p,color){c.fillStyle=color;c.fill(p)}
-  function edge(p,w,color,dx=0,dy=0){c.save();c.translate(dx,dy);c.strokeStyle=color;c.lineWidth=w;c.stroke(p);c.restore()}
-  function tint(g,stops){for (let i=0;i<stops.length;i++)g.addColorStop(i/(stops.length-1),stops[i]);return g}
-  function linear(a,b,d,e,...colors){return tint(c.createLinearGradient(a,b,d,e),colors)}
-  function radial(x,y,r,...colors){return tint(c.createRadialGradient(x,y,0,x,y,r),colors)}
-  function soften(path,base,extent,col,dx=0,dy=0){
-    for(let i=0;i<13;i++){
-      let t=i/12;
-      edge(path,base+extent*t,col,dx*t,dy*t);
+/* Longitudinal section. A swollen matrix and shortened cristae illustrate
+   one possible type of injury. The invaginations belong to one inner membrane. */
+function paintMito(ctx,damage=0) {
+  const c=ctx,d=Math.max(0,Math.min(1,damage)),mix=(a,b)=>a+(b-a)*d;
+  const {PI,sin,cos,abs,sqrt,exp,asin,min,max}=Math;
+  const rx=mix(101,108),ry=mix(44.5,65.5);
+  const meridian=u=>mix(8.8-15.5*exp(-(((u+.03)/.43)**2))+2.6*u,2.7-5*exp(-(((u-.03)/.64)**2))+1.5*u)+1.3*sin(7*u+1.4);
+  const breadth=u=>sqrt(max(0,1-abs(u)**mix(2.55,2.28)))*
+      (1-mix(.073,.009)*exp(-((u/.37)**2))+.021*cos(9*u+2.6));
+  const height=(u,s,r)=>meridian(u)+s*r*breadth(u);
+  const side=(p,r,h,s,a,b)=>{
+    const t=asin(a),end=asin(b),steps=Math.ceil(abs(end-t)*22);
+    for(let i=1;i<=steps;i++){
+      const u=sin(t+(end-t)*i/steps);p.lineTo(u*r,height(u,s,h))
     }
+  };
+  function oval(r,h){
+    const p=new Path2D();p.moveTo(-r,meridian(-1));
+    side(p,r,h,-1,-1,1);side(p,r,h,1,1,-1);p.closePath();return p
   }
-  function dot(x,y,r,col){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=col;c.fill()}
-  let seed=521;
-  function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
-  const shell=path('M-105 2 C-104 -25 -82 -44 -57 -51 C-22 -62 10 -58 36 -50 C51 -45 60 -49 76 -43 C98 -35 108 -14 104 12 C100 39 78 58 52 56 C36 55 25 47 13 41 C-4 32 -17 33 -32 42 C-54 56 -78 53 -93 35 C-102 24 -106 14 -105 2Z');
-  const gap=path('M-101 1 C-100 -23 -78 -41 -56 -47 C-22 -57 9 -54 34 -46 C49 -41 60 -45 74 -39 C94 -31 102 -13 97 10 C93 31 76 48 51 47 C37 46 28 38 15 32 C-4 23 -19 24 -35 34 C-56 46 -75 43 -89 28 C-97 19 -102 10 -101 1Z');
-  const folds=path(`M-94 2
-    C-94 -11 -87 -22 -78 -29
-    C-70 -35 -73 -25 -77 -17 C-82 -8 -84 0 -80 11
-    C-78 17 -72 15 -74 9 C-78 -2 -73 -12 -70 -20 C-65 -31 -68 -36 -59 -38
-    C-51 -41 -45 -43 -43 -40
-    C-39 -35 -47 -28 -47 -15 C-47 -4 -39 4 -42 15
-    C-44 23 -37 23 -35 16 C-32 5 -40 -6 -40 -14
-    C-40 -26 -31 -34 -36 -41 Q-38 -45 -29 -45
-    C-19 -46 -12 -45 -12 -40 C-11 -31 -22 -22 -14 -10 C-10 -4 -16 2 -10 6
-    C-3 9 -1 -3 -7 -13 C-12 -28 0 -32 -5 -42 Q-6 -45 1 -44
-    C16 -43 27 -39 28 -36
-    C29 -29 20 -29 22 -17 C23 -11 30 -8 29 2
-    C27 16 36 14 37 5 C38 -6 30 -11 29 -18 C28 -26 38 -28 35 -36
-    Q34 -38 40 -37 C48 -36 54 -37 59 -35
-    C65 -31 57 -24 58 -15 C59 -5 66 2 59 19
-    C56 26 63 29 67 21 C74 7 66 -6 65 -14 C63 -23 71 -26 68 -32
-    Q67 -34 72 -32 Q84 -27 87 -17
-    C89 -12 77 -11 78 4 C78 12 84 12 84 5 Q84 -4 88 -6 Q90 -7 90 -3
-    C91 18 80 32 64 37
-    C57 40 51 42 51 36 C52 21 57 16 51 1
-    C47 -9 54 -19 48 -21 C41 -23 39 -10 44 3 C50 20 41 24 44 34
-    C45 39 39 37 32 33
-    C23 29 19 27 21 20 C24 5 13 -3 13 -12 C13 -18 19 -25 14 -27
-    C9 -30 3 -19 6 -9 C10 2 17 10 13 19 Q12 24 5 22
-    C-5 19 -12 19 -17 20
-    C-24 21 -16 10 -21 -6 C-25 -16 -19 -26 -25 -27
-    C-30 -28 -33 -16 -29 -5 C-24 9 -28 12 -28 21
-    C-28 26 -40 29 -49 33
-    C-56 36 -50 24 -54 8 C-57 -3 -49 -9 -55 -12
-    C-62 -15 -66 0 -62 10 C-58 24 -59 33 -64 33
-    C-81 31 -94 15 -94 2Z`);
-
-  fill(shell,linear(-16,-56,11,56,'#ffb553','#ff552b','#f13720','#e62b21','#b21e22'));
-  edge(shell,1.1,linear(0,-55,0,55,'#d94d26','#b9281a','#89151c'));
+  function cristae(r,h){
+    const p=new Path2D();p.moveTo(-r,meridian(-1));
+    // Fractions of the local matrix width occupied by individual folds.
+    const lengths=[.56,.65,.73,.76,.70,.75,.72,.76,.66,.53];
+    const injured=[.32,0,.48,.29,0,.46,.21,0,.44,0];
+    for(const s of [-1,1]){
+      let from=s;
+      for(let i=0;i<5;i++){
+        const k=s<0?2*i:9-2*i;
+        const u=(k-4.5)*.183+.009*sin(3*k+1);
+        const x=r*u,depth=2*h*breadth(u)*mix(lengths[k],injured[k]);
+        const a=min(1,depth/21), neck=3.3+.46*cos(k*2.2)+d*.45;
+        const w=6.7,lead=x+s*w,trail=x-s*w;
+        const Y=x=>height(x/r,s,h);
+        const bend=sin(k*2.2+1.3)*mix(2.8,5.8)*a*min(1,depth/38);
+        const wave=sin(k*1.91-.8)*mix(3.1,6.4)*a*min(1,depth/43);
+        const tip=x+bend,y=Y(x),end=y-s*depth;
+        const neckY=y-s*min(depth*.30,4.8),roundY=end+s*min(depth*.35,neck);
+        const mid=neckY+(roundY-neckY)*.49;
+        const baseY=(z,val)=>val+(Y(z)-y)*(1-min(1,depth/36));
+        if(depth<.5)continue;
+        side(p,r,h,s,from,lead/r);
+        p.bezierCurveTo(lead-2*s,Y(lead-2*s),x+s*neck,baseY(x+s*neck,neckY+s*2.7*a),x+s*neck,baseY(x+s*neck,neckY));
+        p.bezierCurveTo(x+s*neck+wave,baseY(x+s*neck,mid),tip+s*neck-wave,baseY(tip+s*neck,mid),tip+s*neck,baseY(tip+s*neck,roundY));
+        p.bezierCurveTo(tip+s*neck,baseY(tip+s*neck,end-s*.8*a),tip-s*neck,baseY(tip-s*neck,end-s*.8*a),tip-s*neck,baseY(tip-s*neck,roundY));
+        p.bezierCurveTo(tip-s*neck-wave,baseY(tip-s*neck,mid),x-s*neck+wave,baseY(x-s*neck,mid),x-s*neck,baseY(x-s*neck,neckY));
+        p.bezierCurveTo(x-s*neck,baseY(x-s*neck,neckY+s*2.7*a),trail+2*s,Y(trail+2*s),trail,Y(trail));
+        from=trail/r;
+      }
+      side(p,r,h,s,from,-s)
+    }
+    p.closePath();return p
+  }
+  const shell=oval(rx,ry),gap=oval(rx-7,ry-7.7),folds=cristae(rx-15.5,ry-15);
+  const fill=(p,col)=>{c.fillStyle=col;c.fill(p)};
+  function stroke(p,w,col,x=0,y=0){
+    c.save();c.translate(x,y);c.strokeStyle=col;c.lineWidth=w;c.stroke(p);c.restore()
+  }
+  function tint(g,cols){cols.forEach((col,i)=>g.addColorStop(i/(cols.length-1),col));return g}
+  const vertical=(...cols)=>tint(c.createLinearGradient(-10,-ry,17,ry),cols);
+  const glow=(x,y,r,...cols)=>tint(c.createRadialGradient(x,y,0,x,y,r),cols);
+  // The same granules spread with the matrix. Use grouped paths for shading.
+  if(!paintMito.grit){
+    let seed=521;
+    const rand=()=>(seed=(1664525*seed+1013904223)>>>0)/4294967296;
+    const grain=()=>new Path2D(),paths=[grain(),grain(),grain(),grain()];
+    for(let i=0;i<830;i++){
+      const x=rand()*198-99,y=rand()*105-52,r=.18+rand()**4*1.12;
+      const dot=(p,x,y,z)=>{p.moveTo(x+z,y);p.arc(x,y,z,0,PI*2)};
+      dot(paths[0],x+.2,y+.46,r);dot(paths[rand()<.7?1:2],x,y,r);
+      if(r>.69)dot(paths[3],x-.19,y-.33,r*.43)
+    }
+    paintMito.grit=paths
+  }
+  function texture(alpha){
+    c.save();c.globalAlpha*=alpha;c.scale(rx/98,ry/44);
+    paintMito.grit.forEach((p,i)=>fill(p,['#91262069','#ffe8a997','#a833179a','#fff8cbe5'][i]));
+    c.restore()
+  }
+  c.save();c.lineJoin=c.lineCap='round';
+  fill(shell,vertical('#ffbb58','#ff5829','#ef3320','#db2823','#ac1b1b'));
+  stroke(shell,1.35,vertical('#df5c2a','#b12313','#8e1114'));
   c.save();c.clip(shell);
-  fill(shell,radial(-66,-38,54,'#fff8bc','#ffbb4c93','#ff5b1500'));
-  fill(shell,radial(78,-35,38,'#ffb64a','#ff863b74','#ff5b1500'));
-  soften(shell,1,12,'#8f112014',-2,-2.5);
-  soften(shell,.3,6,'#fff6b823',1.1,1.7);
-  edge(shell,.85,'#fff3c4a6',1.15,1.35);
-  edge(shell,.85,'#ffae6480',-1,-1.2);
-  for(let i=0;i<2300;i++){
-    const x=rand()*210-105,y=rand()*114-57;
-    dot(x,y,.13+rand()*.46,rand()<.5?'#fff47b40':'#7c160f2f');
+  fill(shell,glow(-65,-ry*.69,46,'#fff9cc','#ffbf549e','#ff5b1500'));
+  fill(shell,glow(71,-ry*.73,52,'#ffda76','#ff942761','#ff5b1500'));
+  stroke(shell,10,'#74091248',-2,-3);stroke(shell,4,'#6a052e44',-1,-1);
+  stroke(shell,4.3,'#fff6b855',1,1.7);stroke(shell,1.15,'#fff3c4c0',1.12,1.39);
+  texture(.37);
+  for(const [a,b]of [[-.87,-.50],[-.42,-.18],[.2,.35],[.43,.75]]){
+    const p=new Path2D();p.moveTo(a*(rx-2.8),height(a,-1,ry-2.8));
+    side(p,rx-2.8,ry-2.8,-1,a,b);stroke(p,1.2,'#fff4c5ba')
   }
   c.restore();
-  edge(path('M-93 -24 Q-74 -48 -37 -52 M-23 -54 Q-8 -55 3 -53 M48 -44 Q68 -46 82 -37'),1.15,'#fff7ccbe');
-  fill(path('M-92 28 Q-85 40 -72 44 Q-86 41 -92 28 M36 48 Q45 51 62 49 Q51 53 36 48 M99 -11 Q99 -17 93 -25 Q99 -21 99 -11'), '#ffbe7b70');
-  c.translate(-1,-1.4);c.scale(.962,.927);
-  soften(gap,1.5,8.5,'#ff702417',1,1);
-  edge(gap,3,linear(-40,-45,10,46,'#ff9c3a','#ffa24f','#ff9a43'),.3,1);
-  edge(gap,.85,'#ffdab4d6',.7,1.65);
-  fill(gap,linear(-23,-48,6,42,'#531025','#b5221a','#9c1510','#8b151c'));
-  c.save();c.clip(gap);
-  soften(gap,1.5,10,'#3b031729',1,2);
-  soften(folds,1,7.5,'#4a041028',1.9,2.3);
-  soften(folds,1,6.5,'#ff7b2827',-1.15,-1.45);
-  edge(folds,1.3,'#ff8039',-.25,-.55);
-  c.restore();
-  fill(folds,linear(-54,-39,14,45,'#b42711','#ff8a2c','#e13f10','#c02b13'));
+  stroke(gap,5.1,'#ff882578',.4,.7);stroke(gap,2.9,'#ffb449d9',.4,1.1);
+  stroke(gap,.8,'#ffe7aed9',.8,1.75);
+  fill(gap,vertical('#510f24','#ad201c','#951610','#7a0e17'));
+  c.save();c.clip(gap);stroke(gap,10,'#3b031728',1,2);stroke(gap,5,'#3b031745',1,1);
+  stroke(folds,6,'#4a041069',1.74,2.25);stroke(folds,3.8,'#ff7b284a',-.7,-.85);
+  stroke(folds,1.4,'#ff7f38',-.25,-.55);c.restore();
+  fill(folds,vertical('#ab2715','#f78424','#e84712','#bc210d'));
   c.save();c.clip(folds);
-  fill(folds,radial(-36,-14,74,'#ffbf43b7','#ffbb5300'));
-  fill(folds,radial(56,16,31,'#ffa8458a','#ffa34d00'));
-  for(let i=0;i<1250;i++){
-    const x=rand()*184-92,y=rand()*92-46,r=.17+rand()**3*1.35;
-    dot(x+.23,y+.45,r,'#8f211a5a');dot(x,y,r,rand()<.72?'#ffe89a99':'#a833179a');
-    if(r>.65)dot(x-.22,y-.32,.4*r,'#fff8cbd1');
+  fill(folds,glow(-36,-18,75,'#ffbd3dbe','#ffc45c00'));
+  fill(folds,glow(53,12,43,'#ffb95cbd','#ffa34d00'));
+  c.save();c.globalAlpha*=d*.83;
+  fill(folds,vertical('#d95623','#ffd486','#ffb572','#e55b28'));
+  c.restore();texture(mix(.84,.53));
+  for(let i=0;i<8;i++){
+    const t=i/7;stroke(folds,6.8+14*t,'#7c0f151c',.35+1.35*t,.62+1.65*t)
   }
-  soften(folds,6,13,'#8a100f1b',1.25,2.1);
-  soften(folds,4.8,5.4,'#8c240c14',.6,1.2);
-  edge(folds,7.5,'#cc2a1c');
-  soften(folds,3.2,3.9,'#ff751f75',.05,.1);
-  soften(folds,1.1,4.3,'#ffb44061',-.36,-.52);
-  soften(folds,.2,2.8,'#ffe38f2e',-.25,-.27);
-  edge(folds,1.35,'#fffacc9d',.04,.1);
+  stroke(folds,8.6,'#9620184a',.8,1.3);stroke(folds,7,'#ce2b1a');
+  stroke(folds,5.85,'#ff701b',-.05,-.06);stroke(folds,4.12,'#ff972b',-.19,-.32);
+  stroke(folds,2.88,'#ffbc46',-.34,-.53);stroke(folds,1.23,'#fff3a3',-.55,-.69);
   c.restore();
-  edge(folds,1.4,'#ffba59');
-  edge(folds,.65,'#ffef97',-.2,-.22);
-  edge(folds,.8,linear(-31,-55,32,39,'#ffdb7800','#fffacc93','#ffcf6f00','#ffef968a','#ffed8b00'),.22,.48);
-  c.restore();
+  stroke(folds,1.4,'#ffb455');stroke(folds,.74,'#fff2a2',-.2,-.28);
+  stroke(folds,.78,vertical('#ffdb7800','#fffacc93','#ffcf6f00','#ffef968a','#ffed8b00'),.22,.48);
+  c.restore()
 }

@@ -1,32 +1,38 @@
 'use strict';
+const duration=Number($('time').max);
 const phases=[
- {start:0,pose:0,name:'隔離膜の形成',short:'膜の形成'},
- {start:6.1,pose:7.75,name:'膜の閉鎖',short:'膜の閉鎖'},
- {start:12.85,pose:15.05,name:'融合',short:'融合'},
- {start:19,pose:24.7,name:'分解',short:'分解'},
- {start:26.8,pose:34,name:'再利用',short:'再利用'}
+ {start:0,pose:8.2,name:'隔離膜の形成',short:'膜の形成'},
+ {start:12,pose:13.7,name:'膜の閉鎖',short:'膜の閉鎖'},
+ {start:17.5,pose:19.85,name:'融合',short:'融合'},
+ {start:25,pose:34.45,name:'分解',short:'分解'},
+ {start:39,pose:50.75,name:'再利用',short:'再利用'}
 ];
 function note(t){
- if(t<6.1)return mode?'隔離膜が伸びて、タンパク質を含む細胞質の一部を包み込んでいきます。':'隔離膜が伸びて、傷んだミトコンドリアを包み込んでいきます。';
- if(t<12.85)return '隔離膜の縁が閉じ、２枚の膜で囲まれたオートファゴソームができます。';
- if(t<16.55)return 'オートファゴソームの外膜が、分解酵素を含むリソソームの膜と融合します。';
- if(t<19)return '融合してできた袋をオートリソソームといいます。内膜はまだ残っています。';
- if(t<22.35)return '酸性の環境でリソソームの分解酵素が働き、まず内膜が分解されます。';
- if(t<26.8)return mode?'内膜の中にあったタンパク質が分解され、アミノ酸が生じます。':'ミトコンドリアの成分が分解されます。タンパク質からはアミノ酸が生じます。';
- if(t<30.2)return 'アミノ酸が膜の輸送体を通って、細胞質基質に戻ります。';
- return 'アミノ酸の一部は、リボソームで新しいタンパク質を合成する材料になります。'
+ if(t<3.8)return mode?'細胞質にあるタンパク質が、どう再利用されるかを見てみましょう。':'ミトコンドリアが膨らみ、内膜のひだが乱れる例を見てみましょう。';
+ if(t<12)return mode?'平たい袋状の隔離膜が伸び、タンパク質を含む細胞質の一部を包みます。':'平たい袋状の隔離膜が伸びて、傷んだミトコンドリアを包みます。';
+ if(t<17.5)return '隔離膜の縁が閉じ、２枚の膜で囲まれたオートファゴソームができます。';
+ if(t<21.75)return '外膜とリソソームの膜が融合し、接触した場所にできた小さな孔が広がります。';
+ if(t<25)return '融合してできたオートリソソームの中で、分解酵素が内膜の周りに広がります。';
+ if(t<30)return '酸性の環境で分解酵素が働き、触れた部分から内膜を分解します。';
+ if(t<34.7)return mode?'中身のタンパク質が、短いアミノ酸の鎖（ペプチド）に分解されます。':'ミトコンドリアのタンパク質が、短い鎖（ペプチド）に分解されます。';
+ if(t<39)return 'ペプチドがさらに分解され、アミノ酸が１つずつ離れます。';
+ if(t<43)return 'アミノ酸が膜の輸送体を通り、細胞質基質に戻ります。';
+ if(t<45)return '酵素の働きで、アミノ酸が対応するtRNAに結合します。';
+ if(t<48)return 'tRNAがアミノ酸をリボソームに運びます。';
+ if(t<51)return '運ばれたアミノ酸に、合成中のタンパク質の鎖がつながります。';
+ return '再利用されたアミノ酸を含む新しいタンパク質が、リボソームから離れます。'
 }
 function miniature(node,idx){
  let old=c;c=node.getContext('2d');c.save();c.clearRect(0,0,node.width,node.height);
  c.translate(node.width/2,node.height/2);c.scale(node.width/550,node.width/550);c.lineJoin=c.lineCap='round';
- if(idx===-1){stamp(mito,0,0,526,312,-.37)}
+ if(idx===-1){stamp(mito,0,0,501,334,-.37)}
  else if(idx===-2){stamp(coil,0,0,494,494,.23)}
  else{
   c.scale(1.14,1.14);
-  if(idx===0)cup(0,0,166,126,.625);
+  if(idx===0)bowl(0,0,166,126,.58,false);
   else if(idx===1){shell(0,0,166,false);inward(0,0,126,0)}
   else if(idx===2){
-    c.scale(.85,.85);merged(-74,0,157,102,.2,-11,180);
+    c.scale(.85,.85);merged(-67,0,157,102,20.7);
     inward(-67,0,124,0);
     for(let i=0;i<6;i++)stamp(enzyme,155+47*cos(i*1.05),50*sin(i*1.05),50,50,i)
   }else if(idx===3){
@@ -36,12 +42,13 @@ function miniature(node,idx){
   }else{
     shell(-64,0,132,true);
     for(let i=0;i<4;i++)stamp(enzyme,-64+76*cos(i*1.57),78*sin(i*1.57),48,48,i);
-    gate(-64,0,132,-.45,31);
+    gate(-64,0,132,-.45,42);
     for(let i=0;i<5;i++)stamp(amino,-69+63*i,-19*i+11*cos(i),45,45);
     for(let i=0;i<4;i++)stamp(amino,113+i*22,60+28*sin(i*1.7),45,45)
   }
   if(idx<3){
-    if(mode)stamp(material,idx===2?-67:0,0,224,166);else stamp(mito,idx===2?-67:0,0,218,131,-.34)
+    if(mode)stamp(material,idx===2?-67:0,0,224,166);else stamp(mito,idx===2?-67:0,0,216,144,-.34);
+    if(idx===0)bowl(0,0,166,126,.58,true)
   }
  }
  c.restore();c=old
@@ -52,7 +59,7 @@ const tabs=phases.map((phase,i)=>{
  btn.append(thumb,phase.short);btn.title=phase.name;btn.setAttribute('aria-label',(i+1)+'．'+phase.name);
  btn.addEventListener('click',()=>{setPlay(false);seek(phase.pose)});
  $('steps').append(btn);
- if(i){let tick=document.createElement('i');tick.style.left=phase.start/36*100+'%';$('ticks').append(tick)}
+ if(i){let tick=document.createElement('i');tick.style.left=phase.start/duration*100+'%';$('ticks').append(tick)}
  return btn
 });
 function choose(next){
@@ -72,30 +79,30 @@ function update(){
  const txt=note(time);
  if(txt!==oldText||mode!==oldMode){oldMode=mode;
   $('description').textContent=txt;oldText=txt;
-  $('scene').setAttribute('aria-label',(mode?'細胞質のタンパク質':'傷んだミトコンドリア')+'のオートファジー。'+txt)
+  $('scene').setAttribute('aria-label',(mode?'細胞質のタンパク質':'ミトコンドリア')+'のオートファジー。'+txt)
  }
  let t=Math.floor(time);
  $('now').textContent='0:'+String(t).padStart(2,'0');
  $('time').value=time;
  $('time').setAttribute('aria-valuetext',t+'秒、'+phases[idx].name);
- $('time').parentNode.style.setProperty('--pct',time/36*100+'%');
+ $('time').parentNode.style.setProperty('--pct',time/duration*100+'%');
  drawScene()
 }
-function seek(v){time=max(0,min(36,v));if(time===36&&playing)setPlay(false);update();if(!playing)playLabel()}
+function seek(v){time=max(0,min(duration,v));if(time===duration&&playing)setPlay(false);update();if(!playing)playLabel()}
 function playLabel(){
- const name=playing?'一時停止':time===36?'もう一度':'再生';
+ const name=playing?'一時停止':time===duration?'もう一度':'再生';
  $('toggle').querySelector('use').setAttribute('href',playing?'#pause':'#play');
  $('toggle').querySelector('span').textContent=name
 }
 function loop(now){
  if(!playing)return;
- if(timer){time=min(36,time+min(1,(now-timer)/1000)*rate);update()}
+ if(timer){time=min(duration,time+min(1,(now-timer)/1000)*rate);update()}
  timer=now;
- if(time>=36)setPlay(false);else frame=requestAnimationFrame(loop)
+ if(time>=duration)setPlay(false);else frame=requestAnimationFrame(loop)
 }
 function setPlay(v){
  cancelAnimationFrame(frame);timer=0;playing=v;
- if(playing){if(time>=36)seek(0);frame=requestAnimationFrame(loop)}
+ if(playing){if(time>=duration)seek(0);frame=requestAnimationFrame(loop)}
  playLabel()
 }
 $('toggle').onclick=()=>setPlay(!playing);
@@ -103,6 +110,7 @@ $('rewind').onclick=()=>{setPlay(false);seek(0)};
 $('time').oninput=e=>{setPlay(false);seek(+e.target.value)};
 $('rate').onchange=e=>rate=+e.target.value;
 $('labels').onchange=e=>{show=e.target.checked;drawScene()};
+$('track').onchange=e=>{tracking=e.target.checked;drawScene()};
 $('help').onclick=()=>{setPlay(false);$('guide').showModal()};
 $('dismiss').onclick=()=>$('guide').close();
 $('guide').addEventListener('click',e=>{const r=$('guide').getBoundingClientRect();if(e.target===$('guide')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$('guide').close()});
@@ -132,9 +140,9 @@ document.addEventListener('keydown',e=>{
  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setPlay(false);seek(time+(e.key==='ArrowRight'?1:-1))}
 });
 const quiz=[
- ['リソソームの膜と融合するのは、オートファゴソームのどの膜？',['内膜','外膜','内膜と外膜の両方'],1,'外膜が融合したあとも、内膜はしばらく中身を包んでいます。',17.85],
- ['リソソームの分解酵素が働かないと、何が起こるだろう？',['内膜や中身が残る','アミノ酸が多くできる','隔離膜が伸びなくなる'],0,'内膜や中身の分解には酵素が必要です。分解が進まないと、再利用できるアミノ酸も減ります。',19.3],
- ['分解で生じたアミノ酸は、何の材料になる？',['DNA','デンプン','タンパク質'],2,'アミノ酸は細胞質基質に戻り、リボソームで新しいタンパク質を合成する材料になります。',35.9]
+ ['リソソームの膜と融合するのは、オートファゴソームのどの膜？',['内膜','外膜','内膜と外膜の両方'],1,'外膜が融合したあとも、内膜はしばらく中身を包んでいます。',24.9],
+ ['リソソームの分解酵素が働かないと、何が起こるだろう？',['内膜や中身が残る','アミノ酸が多くできる','隔離膜が伸びなくなる'],0,'内膜や中身の分解には酵素が必要です。分解が進まないと、再利用できるアミノ酸も減ります。',25.7],
+ ['分解で生じたアミノ酸は、何の材料になる？',['DNA','デンプン','タンパク質'],2,'アミノ酸は細胞質基質に戻り、リボソームで新しいタンパク質を合成する材料になります。',53.9]
 ];
 let q=0;
 function present(){
@@ -149,7 +157,11 @@ function present(){
    $('next').hidden=false;$('next').textContent=q===2?'もう一度解く':'次の問い'
   };$('choices').append(el)
  });
- $('observe').onclick=()=>{setPlay(false);show=$('labels').checked=true;seek(when);viewer.scrollIntoView({block:'center'})}
+ $('observe').textContent=q===1?'酵素が働く様子を見る':'図で確かめる';
+ $('observe').onclick=()=>{
+  setPlay(false);show=$('labels').checked=true;
+  seek(when);viewer.scrollIntoView({block:'center'})
+ }
 }
 $('next').onclick=()=>{q=(q+1)%quiz.length;present()};
 choose(0);present();resizeScene();

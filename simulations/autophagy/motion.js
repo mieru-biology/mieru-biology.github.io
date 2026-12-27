@@ -1,5 +1,5 @@
 'use strict';
-let mode=0,time=0,playing=false,rate=1,show=true;
+let mode=0,time=0,playing=false,rate=1,show=true,tracking=true;
 // Reuse the intact membranes. Gradients, highlights and individual lipids
 // need to be drawn only once at each display density.
 let atlas={};
@@ -8,7 +8,7 @@ function cacheMembrane(key,x,y,r,paint){
  atlas[key]??=sprite(size,size,min(3,Math.ceil(pix*2)/2),paint);
  stamp(atlas[key],x,y,size,size)
 }
-const material=sprite(234,172,3,()=>proteinMass(21.9));
+const material=sprite(234,172,3,()=>proteinMass(30));
 function resizeScene(){
  const box=$('tank').getBoundingClientRect(),dpr=min(2.5,window.devicePixelRatio||1),node=$('scene');
  if(!box.width||!box.height)return;
@@ -19,46 +19,6 @@ function resizeScene(){
  node.width=Math.round(W*pix);node.height=Math.round(H*pix);
  c=node.getContext('2d');c.setTransform(pix,0,0,pix,0,0);c.lineCap=c.lineJoin='round';
  atlas={};background=field();drawScene()
-}
-// Divide the illustrated organelle into irregular, adjoining regions. Progressively
-// remove them where hydrolysis is taking place, with the same result when seeking.
-function fragments(){
- const pts=Array.from({length:49},(_,i)=>[i%7*34-103+rnd(i)*21-10,Math.floor(i/7)*24-72+rnd(72+i)*21-10]);
- return pts.map(([x,y],i)=>{
-  let v=[[-124,-93],[124,-93],[124,93],[-124,93]];
-  pts.forEach(([u,w],j)=>{
-   if(j===i)return;
-   const side=([a,b])=>(a-x)**2+(b-y)**2-(a-u)**2-(b-w)**2;
-   let out=[];
-   v.forEach((a,k)=>{
-    const b=v[(k+1)%v.length],f=side(a),g=side(b);
-    if(f<=0)out.push(a);
-    if((f<0&&g>0)||(g<0&&f>0))out.push([mix(a[0],b[0],f/(f-g)),mix(a[1],b[1],f/(f-g))])
-   });
-   v=out
-  });
-  let path=new Path2D();v.forEach(([a,b])=>path.lineTo(a,b));path.closePath();
-  return {path,x,y,start:22.05+rnd(190+i)*1.55+1.35*(1-min(1,hypot(x,y)/95))}
- })
-}
-const pieces=fragments();
-function cargo(x,y,t){
- if(t>26.6)return;
- c.save();c.translate(x,y);c.rotate(mode?0:-.335+.04*sin(t*.55));
- c.translate(1.2*sin(t*1.4),2.3*sin(t*.78));
- if(t<22){
-  c.save();c.shadowColor='#83350726';c.shadowOffsetY=4*pix;c.shadowBlur=4*pix;c.globalAlpha=1-ramp(t,21,22);
-  if(!mode)stamp(mito,0,0,226,134);else proteinMass(t);c.restore();
-  if(t>21){c.save();c.globalAlpha=ramp(t,21,22);if(!mode)stamp(mito,0,0,226,134);else proteinMass(t);c.restore()}
- }else{
-  for(let i=0;i<pieces.length;i++){
-   let {x:a,y:b,path,start}=pieces[i];
-   const s=ramp(t,start,start+1.61);if(s>.995)continue;
-   c.save();c.translate(a+s*(a*.17+9*cos(i)),b+s*(b*.22+10*sin(i)));c.rotate(.32*s*sin(7*i));c.scale(1-.93*s,1-.93*s);c.translate(-a,-b);c.clip(path);c.globalAlpha=1-s*s;
-   if(mode)stamp(material,0,0,234,172);else stamp(mito,0,0,226,134);c.restore()
-  }
- }
- c.restore()
 }
 function pin(txt,tx,ty,x,y,color='#285065',align='center',size=1){
  if(!show)return;
@@ -89,36 +49,8 @@ function pin(txt,tx,ty,x,y,color='#285065',align='center',size=1){
  c.strokeStyle='#f2fbfff2';c.lineWidth=fs*.33;c.strokeText(txt,center,Y);
  c.fillStyle=color;c.fillText(txt,center,Y);c.restore()
 }
-function enzymePosition(i,t,x,y,ly,lyY,L,u,C,B){
- let a=i*2.39996+1.1+.14*sin(1.12*t+.5*i);
- let d=i===0?0:(L-17)*sqrt(i/16),xx=ly+d*cos(a)+2.4*sin(1.6*t+4*i),yy=lyY+d*sin(a)+2.6*cos(1.25*t+i);
- if(u>0){
-  // Enzymes stay in the lumen outside the intact internal membrane.
-  const slots=[.5,-2.5,-1.5,4.5,-5.5,2.5,6.5,-4.5,5.5,-6.5,1.5,7.5,-7.5,3.5,-3.5,-.5];
-  const phi=slots[i]/8*PI;
-  let finalAngle=phi*ramp(t,13.48,19.7)+.03*sin(1.3*t+i);
-  const cx=mix(x,C,u),sep=(161+L)*(1-.73*u);
-  let ax=sep+d*cos(a)+2.4*sin(1.6*t+4*i),ay=d*sin(a)+2.6*cos(1.25*t+i);
-  const spread=ramp(t,13.15+.14*(7.5-abs(slots[i])),16.5+.15*(7.5-abs(slots[i])));
-  const ang=mix(Math.atan2(ay,ax),finalAngle,spread);
-  const cap=148+u*20,dr=156+5*sin(i+t);
-  const limit=abs(ang)<.54&&sep*abs(sin(ang))<75?max(cap,sep*cos(ang)+sqrt(max(0,75*75-(sep*sin(ang))**2))):cap;
-  const dist=min(limit,max(148,mix(hypot(ax,ay),dr,spread)));
-  xx=cx+dist*cos(ang);yy=y+dist*sin(ang);
-  const follow=ramp(t,18.95+i%3*.2,20.3);
-  let r1=144+3*cos(3*t+i);
-  xx=mix(xx,C+r1*cos(finalAngle),follow);yy=mix(yy,y+r1*sin(finalAngle),follow);
-  const dive=ramp(t,20.96+rnd(i)*.65,22.7+rnd(20+i)*.42);
-  let newA=finalAngle+.23*sin(1.75*t+i);
-  xx=mix(xx,C+(92+9*sin(i+2*t))*cos(newA),dive);yy=mix(yy,y+(58+10*sin(i+2*t))*sin(newA),dive);
-  let wander=ramp(t,23.45,26.75),an=phi+i*.4+.21*(t-24);
-  let radius=(B-27)*(.54+.36*sin(i*4.5+t*.65));
-  xx=mix(xx,C+radius*cos(an),wander);yy=mix(yy,y+radius*sin(an),wander)
- }
- return [xx,yy]
-}
 function gate(x,y,r,a,t){
- let f=ramp(t,25.8,27.15);if(f<=0)return;
+ let f=ramp(t,38.1,39.55);if(f<=0)return;
  c.save();c.translate(x,y);c.rotate(a);c.translate(r,0);c.globalAlpha=f;
  for(let s of [-1,1]){
   c.save();c.scale(1,s);
@@ -128,137 +60,342 @@ function gate(x,y,r,a,t){
   fill(p,lin(-4,-2,0,15,'#044888','#3a9de0','#8adcea','#0865b0'));stroke(p,'#0e5a90',1.4);c.restore()
  }c.restore()
 }
-function peptide(j,t){
- const fold=ramp(t,34.32,35.96),a=j*1.09;
- // A short section of the polypeptide leaves the large subunit and folds.
- return [mix(-8+sin(j*.67)*19+j*2.7,12+19*sin(a)+8*cos(2.1*a),fold),
-   mix(-40-j*8+5*cos(1.3+j*.79),-111+16*cos(a)+12*sin(a*.52),fold)]
-}
-function ribosome(x,y,t){
- let vis=ramp(t,27,28.45);if(vis===0)return;
- c.save();c.globalAlpha=vis;c.translate(x+25*(1-vis),y);
- const rna=new Path2D('M-107 24Q-72 36 -40 27T33 25Q71 27 93 13');
- stroke(rna,'#145b95',5);stroke(rna,'#6bc2e3',2);
- for(let i=-10;i<9;i++){
-  let xx=i*10+1,yy=25-4*sin(xx*.05)-max(0,xx-66)*.6;
-  const p=new Path2D();p.moveTo(xx,yy);p.lineTo(xx-1.3,yy-7);stroke(p,'#348bc1',2.7)
+const N=16,sector=T/N;
+const sectorAngle=i=>(i-7.5)*sector;
+const cutStart=i=>25.14+1.05*rnd(i+237);
+const hydrolysis=(i,t)=>ramp(t,cutStart(i),cutStart(i)+2.85);
+const position=(x,y,r,a)=>[x+r*cos(a),y+r*sin(a)];
+function between(a,b,u){return [mix(a[0],b[0],u),mix(a[1],b[1],u)]}
+function rotate(x,y,a){return [x*cos(a)-y*sin(a),x*sin(a)+y*cos(a)]}
+function at(x,y,xy){return [x+xy[0],y+xy[1]]}
+// Each gap opens at an enzyme contact, then advances outwards from that
+// point. The membrane segments left between adjacent gaps stay connected.
+function digestInner(x,y,r,t){
+ if(t<=25.14){cacheMembrane('inner',x,y,r,()=>inward(0,0,r));return}
+ if(t>=29.05)return;
+ c.save();c.globalAlpha=1-ramp(t,25.14,27.45);
+ cacheMembrane('innerGlass',x,y,r,()=>glass(ring(0,0,r),0,0,r,false));c.restore();
+ for(let i=0;i<N;i++){
+  const a=sectorAngle(i),f=hydrolysis(i,t),g=hydrolysis((i+1)%N,t);
+  const left=a+sector*.5*f,right=a+sector*(1-.5*g);
+  if(right-left<.002)continue;
+  c.save();c.globalAlpha=ramp(right-left,0,.04);
+  gloss(ring(x,y,r,left,right),x,y,r,teal,10-3*min(f,g));
+  grain(x,y,r,left,right);
+  c.restore()
  }
+}
+// Coordinates below are relative to the centre of the vesicle.
+const digestionStart=i=>29.78+.9*rnd(i+741);
+function contactSite(i,t){
+ const start=digestionStart(i),k=ramp(t,start,start+4.5);
+ const a=sectorAngle(i)+sector/2+(mode?0:.335);
+ const v=1-k;
+ return rotate(107*v*cos(a),68*v*sin(a),mode?0:-.335)
+}
+function enzymeSite(i,t,ly,dy,r){
+ const phi=sectorAngle(i),a=i*2.39996+1.1+.14*sin(1.12*t+.5*i);
+ const d=69*sqrt(i/N),dx=d*cos(a)+2.5*sin(1.6*t+i*4),yy=d*sin(a)+2.6*cos(1.25*t+i);
+ if(t<=17.5)return [ly+dx,dy+yy];
+ const start=18.17+(7.5-abs(i-7.5))*.24+(i>7?.11:0);
+ const aim=sectorAngle(i)+.018*sin(t*2.4+i);
+ if(t<25.14){
+  // Cross the pore before moving around the still sealed inner membrane.
+  const into=ramp(t,start,start+1.41),around=ramp(t,start+1.12,24.94);
+  const side=Math.sign(phi),shift=side*min(20,(start-18)*10);
+  const pore=poreGeometry(161,88,t);
+  const travel=between([pore.d+dx,yy],[148.1-shift*shift/297,shift],into);
+  const dist=mix(hypot(...travel),148.1+min(1,pore.q*2)*(9.9+6*sin(i*6+t)),around);
+  const angle=mix(Math.atan2(travel[1],travel[0]),aim,around);
+  const f=ramp(t,24.35,cutStart(i));
+  return position(0,0,mix(max(dist,148),144,f),mix(angle,phi,f))
+ }
+ const touch=ramp(t,24.35,cutStart(i)),eaten=hydrolysis(i,t);
+ const edge=position(0,0,mix(158+6*sin(i*6+t),144,touch)-7*eaten,
+                     mix(aim,phi,touch)+sector*.5*eaten);
+ const toFood=ramp(t,cutStart(i)+2.85,digestionStart(i));
+ let site=between(edge,contactSite(i,t),toFood);
+ // Follow the two cleavages either side of the marked residue.
+ if(i>=6&&i<=9){
+  const bond=i-8,s=ramp(t,32.08,33.27);
+  const follow=(i===6||i===9)?ramp(t,33.61,35.18):0;
+  const p=between(between(chainPoint(bond,t),chainPoint(bond+1,t),.5),
+                  chainPoint(i<8?-3:3,t),follow);
+  const sign=(i%2===0?-1:1);
+  site=between(site,at(0,sign*11,p),s);
+ }
+ const free=i>=6&&i<=9?ramp(t,35.77,38.5+rnd(i+723)):ramp(t,32.27+rnd(25+i)*.38,35.83+rnd(i+723));
+ const theta=phi+.35*sin(.91*t+i),radius=(r-23)*(.72+.25*sin(4*i+t*.57));
+ return between(site,position(0,0,radius,theta),free)
+}
+function resting(t){return t<27?t:mix(t,30,ramp(t,27,30))}
+function cargoAngle(t){return mode?0:-.335+.04*sin(.55*t)*(1-ramp(t,26,29.78))}
+function cargoOffset(t){
+ const motion=1-ramp(t,26,29.78);
+ return [motion*1.2*sin(t*1.4),motion*2.3*sin(t*.78)]
+}
+let maskContext;
+function digestCargo(t){
+ // Reconstruct all earlier enzyme paths on seek, using the same coordinates
+ // as the moving enzyme heads. The visible edge retreats along their paths.
+ if(!maskContext){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=528;
+  maskContext=canvas.getContext('2d')
+ }
+ const old=c;c=maskContext;
+ c.setTransform(2,0,0,2,264,264);c.clearRect(-132,-132,264,264);
+ stamp(mode?material:mito,0,0,234,mode?172:156,mode?0:-.335);
+ c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-out';
+ for(let i=0;i<N;i++){
+  const start=digestionStart(i);if(t<=start)continue;
+  const k=clamp((t-start)/4.5),a=sectorAngle(i)+sector/2;
+  const [sx,sy]=contactSite(i,start),[ex,ey]=contactSite(i,t);
+  const advance=min(1,hypot(ex,ey)/max(1,hypot(sx,sy))+.135*ramp(k,0,.24));
+  const cut=new Path2D();
+  cut.moveTo(264+2*(sx+18*cos(a)),264+2*(sy+18*sin(a)));cut.lineTo(264+sx*advance*2,264+sy*advance*2);
+  const w=(53+32*ramp(k,.18,.47))*ramp(k,0,.24);
+  if(w>.02){
+   c.lineCap='round';stroke(cut,'#0008',w+5);stroke(cut,'black',w);
+  }
+ }
+ c.restore();c=old;
+ return maskContext.canvas
+}
+function drawCargo(x,y,t){
+ if(t>=35.32)return;
+ const [u,v]=at(x,y,cargoOffset(t));
+ c.save();
+ if(t<29.78){
+  c.translate(u,v);c.rotate(cargoAngle(t));
+  c.shadowColor='#83350729';c.shadowOffsetY=4*pix;c.shadowBlur=5*pix;
+  if(mode)proteinMass(resting(t));else stamp(mitochondrion(t),0,0,234,156)
+ }else{
+  c.globalAlpha=1-ramp(t,34.64,35.32);
+  stamp(digestCargo(t),x,y,264,264)
+ }
+ c.restore()
+}
+// Track the same residue throughout. Neighbours -1 and +1 first belong to
+// the same peptide. After hydrolysis each is free to diffuse independently.
+function chainPoint(j,t){
+ const s=resting(t),a=cargoAngle(t);
+ const [u,v]=mode?[55+2*sin(s*1.3+2),-10+3*cos(s*1.1+2)]:[51,-5];
+ const original=at(...cargoOffset(t),rotate(u+j*5.4,v+6*sin(j*1.4),a));
+ const group=Math.round(j/3);
+ const split=ramp(t,33.35,35.1);
+ const x=8+16.6*j+group*split*31,y=-19+5*sin(j*1.8)+split*group*28;
+ const peptide=between(original,[x,y],ramp(t,30.36,33.15));
+ let free=ramp(t,35.5+.35*abs(group),38.7);
+ if(j===0)return between(peptide,[52,-24],free);
+ const angle=j*2.42+.24*sin(1.2*t+j),radius=85+13*cos(1.45*t+3*j);
+ return between(peptide,position(0,0,radius,angle),free)
+}
+function bond(a,b,w=5){
+ const p=new Path2D();p.moveTo(...a);p.lineTo(...b);
+ stroke(p,'#8f4115',w+1.35);stroke(p,'#ffba53',w-1)
+}
+function starAA(x,y,scale=1){
+ if(!tracking){stamp(amino,x,y,21*scale,21*scale);return}
+ const r=11*scale;
+ shade(x,y,r*2.15,'#fff993c9');dot(x,y,r+2.6,'#fff');
+ ball(x,y,r,['#fffef0','#fff543','#ffdc00','#efa000']);
+ stroke(ring(x,y,r),'#6c4502',2.05);dot(x-.32*r,y-.38*r,r*.18,'#fff')
+}
+function sourceChain(x,y,t){
+ if(t>30.2||tracking){
+  const size=mix(11.7,21.5,ramp(t,30.1,33.2));
+  for(let j=-4;j<4;j++){
+   const outer=j===-2||j===1;
+   const broken=outer?ramp(t,33.21,33.6):ramp(t,35.36,35.84);
+   if(broken===1)continue;
+   c.save();c.globalAlpha=1-broken;
+   bond(at(x,y,chainPoint(j,t)),at(x,y,chainPoint(j+1,t)),size*.33);c.restore()
+  }
+  for(let j=-4;j<=4;j++)if(j!==0)stamp(amino,...at(x,y,chainPoint(j,t)),size,size)
+ }
+}
+// Smaller chains show other protein segments being cut, then separate into
+// individual amino acids. Only free amino acids can pass through a transporter.
+function products(x,y,r,t){
+ if(t<30)return;
+ for(let k=0;k<10;k++){
+  const i=[2,13,5,10,15,0,4,11,1,14][k];
+  const start=digestionStart(i)+.45+.24*k;
+  if(t<=start)continue;
+  const release=ramp(t,start,start+1.28);
+  const a=sectorAngle(i)+.1*sin(t+i);
+  const root=between(contactSite(i,start),position(0,0,113+12*sin(i+t),a),release);
+  const sep=ramp(t,start+2.41,start+4.45),chain=[];
+  for(let j=-1;j<2;j++){
+   const n=3*k+j+1;
+   let p=at(...root,rotate(9.5*j,3*abs(j),a+PI/2+.24*sin(t)));
+   const reach=(r-25)*(.28+.66*rnd(n+530));
+   p=between(p,position(0,0,reach+7*cos(t+n),a+j*.56+.34*sin(.7*t+n)),sep);
+   if(k%2===0&&j!==0){
+    const gateAngle=.64*j,begin=39.05+.56*k+.25*j;
+    const enter=ramp(t,begin,begin+1.74),through=ramp(t,begin+1.74,begin+3.02);
+    const out=ramp(t,begin+3.02,begin+5.9);
+    p=between(p,position(0,0,r-24+50*through,gateAngle),enter);
+    p=between(p,[r+12+54*rnd(n+507)+6*sin(t+n),j*(130+45*rnd(n)+10*cos(t+n))],out)
+   }
+   chain.push(at(x,y,p))
+  }
+  c.save();c.globalAlpha=release;
+  if(sep<.25){
+   c.save();c.globalAlpha*=1-4*sep;bond(chain[0],chain[1],4);bond(chain[1],chain[2],4);c.restore()
+  }
+  for(let p of chain)stamp(amino,...p,14,14);
+  c.restore()
+ }
+}
+const trnaStart=[-106,-53],aSite=[-24,-53],pSite=[24,-53];
+function trnaTip(rx,ry,t){
+ const k=ramp(t,45,48.04);
+ return at(rx,ry-18*sin(k*PI),between(trnaStart,aSite,k))
+}
+function reusePoint(x,y,r,rx,ry,t){
+ if(t<39)return at(x,y,chainPoint(0,t));
+ const onAxis=between([52,-24],[r-30,0],ramp(t,39,40.62));
+ const across=between(onAxis,[r+24,0],ramp(t,40.62,42.58));
+ const tip=trnaTip(rx,ry,t);
+ const charged=between(at(x,y,across),tip,ramp(t,42.58,44.65));
+ return between(charged,[rx-3,ry-116],ramp(t,50.66,53.43))
+}
+function transporterRNA(tip,angle){
+ c.save();c.translate(...tip);c.rotate(angle);
+ const path=new Path2D('M0 5L0 23Q0 28 -9 30L-17 33Q-23 37 -16 42L-4 45Q5 47 4 55L4 68Q1 73 -5 71L-5 53Q-5 50 -11 50L-19 49Q-31 45 -29 35Q-28 27 -19 25L-9 22L-9 11');
+ stroke(path,'#ffffffea',9);stroke(path,'#872453',6);stroke(path,'#ec79ab',3.5);
+ for(let j=0;j<3;j++){
+  const stem=new Path2D();stem.moveTo(-6+6*j,69);stem.lineTo(-6+6*j,76);
+  stroke(stem,'#922a5a',3.7)
+ }
+ for(let j=0;j<3;j++){
+  const pair=new Path2D();pair.moveTo(-9,12+5*j);pair.lineTo(0,12+5*j);stroke(pair,'#b1407f',1.8)
+ }
+ c.restore()
+}
+function ribosome(rx,ry,t,aa){
+ const vis=ramp(t,40.88,42.96);if(!vis)return;
+ c.save();c.globalAlpha=vis;c.translate(rx,ry);c.scale(1.42,1.34);
  const bottom=new Path2D('M-48 30Q-34 19 -12 25Q-2 29 17 25C48 16 54 33 39 44Q33 59 9 57Q-2 69 -22 55C-39 60 -57 41 -48 30Z');
- fill(bottom,rad(-19,34,62,'#efffff','#80e2d9','#1b9caa','#075678'));stroke(bottom,'#126687',1.5);
  const top=new Path2D('M-50 20C-73 12 -64 -19 -47 -22C-46 -51 -10 -64 8 -48Q38 -50 42 -21C68 -8 68 21 39 23Q21 26 4 17C-12 10 -18 28 -50 20Z');
- fill(top,rad(-23,-33,90,'#c4f6f4','#59cac5','#158fa0','#075175'));stroke(top,'#006286',1.5);
+ c.save();c.shadowColor='#00546a33';c.shadowOffsetY=5*pix;c.shadowBlur=8*pix;
+ fill(bottom,rad(-19,34,62,'#efffff','#80e2d9','#1b9caa','#075678'));stroke(bottom,'#126687',1.5);
+ fill(top,rad(-23,-33,90,'#c4f6f4','#59cac5','#158fa0','#075175'));stroke(top,'#006286',1.5);c.restore();
  for(let [a,b,r] of [[-21,-22,22],[15,-13,20],[-43,1,15],[38,4,12]]){
    c.save();c.globalAlpha*=.45;ball(a,b,r,['#d8ffff','#56c6c0','#146b9c11']);c.restore()
  }
- const n=12*ramp(t,29.72,34.38);
- let pts=[];
- for(let i=0;i<=Math.ceil(n);i++){
-   let j=min(i,n);
-   if(n>0)pts.push(peptide(j,t))
+ const windowShape=new Path2D('M-29 19Q-38 -38 -19 -43Q2 -55 20 -42Q37 -37 29 19Q-5 25 -29 19Z');
+ fill(windowShape,lin(0,-44,0,20,'#2e8c95','#d6f4ef','#bcece7'));stroke(windowShape,'#065d70aa',1.4);
+ c.restore();
+ c.save();c.globalAlpha=vis;
+ const mrna=new Path2D();mrna.moveTo(rx-126,ry+43);mrna.bezierCurveTo(rx-78,ry+26,rx-51,ry+33,rx,ry+33);
+ mrna.bezierCurveTo(rx+64,ry+33,rx+74,ry+38,rx+122,ry+15);
+ stroke(mrna,'#125984',6);stroke(mrna,'#67c4df',3);
+ for(let i=-16;i<=16;i++){
+  const dx=i*7.35,yy=ry+33+(i<0?1:-1.55)*max(0,(abs(dx)-53)/25)**2;
+  const unit=new Path2D();unit.moveTo(rx+dx,yy);unit.lineTo(rx+dx,yy-7);stroke(unit,'#186493',3.5)
  }
- if(pts.length>1){
-  const chain=new Path2D();pts.forEach(([a,b])=>chain.lineTo(a,b));stroke(chain,'#b85124',6);
+ const trans=ramp(t,48.1,50.18),exit=ramp(t,50.2,52.5),released=ramp(t,50.66,53.43);
+ c.save();c.globalAlpha*=1-.99*exit;
+ transporterRNA(at(rx+81*exit,ry-24*exit,pSite),-exit*.67);c.restore();
+ c.save();c.globalAlpha*=ramp(t,42.06,43.4)*(1-.74*released);
+ transporterRNA(trnaTip(rx,ry,t),-.18*(1-ramp(t,44.7,48)));c.restore();
+ // The existing chain is transferred from the P-site tRNA to the marked
+ // amino acid on the incoming tRNA. Here it is the final residue.
+ const tip=between(at(rx,ry,pSite),at(0,-13,aa),trans);
+ const pts=[];
+ for(let j=0;j<12;j++){
+  const f=j*1.24,wiggle=2*sin(t+j*.7);
+  const growing=[tip[0]+j*1.75+17*sin(j*.65),tip[1]-j*8.6+wiggle];
+  const folded=[aa[0]+(j+1)*3.15+22*sin(f),aa[1]-13-20*(1-cos(f))-.7*j+wiggle];
+  pts.push(between(growing,folded,released))
  }
- pts.forEach(([a,b],i)=>stamp(amino,a,b,18,18));c.restore()
-}
-function products(t,x,y,r,rx,ry){
- if(t<22.35)return null;
- let target=null;
- for(let i=0;i<38;i++){
-  let a=i*2.39996+.21*sin(t*1.11+i);
-  let f=ramp(t,22.37+rnd(45+i)*2.93,23.95+rnd(45+i)*2.93);
-  if(f<=0)continue;
-  let d=(r-28)*(.28+.66*sqrt(rnd(i+127)))+9*cos(i*.56+t);
-  let xx=x+mix(71,d,f)*cos(a),yy=y+mix(43,d,f)*sin(a);
-  if(i<23){
-   const gateA=[0,-.61,.63][i%3],start=26.9+i*.197;
-   let p=ramp(t,start,start+1.18),q=ramp(t,start+1.18,start+1.83),k=ramp(t,start+1.83,start+3.64);
-   const outX=x+(r+21)*cos(gateA),outY=y+(r+21)*sin(gateA);
-   xx=mix(xx,x+(r-21)*cos(gateA),p);yy=mix(yy,y+(r-21)*sin(gateA),p);
-   xx=mix(xx,outX,q);yy=mix(yy,outY,q);
-   let enter=(i%3===0||i%3===1)&&i<=18;
-   const drift=ramp(t,start+3.3,start+4.2);
-   const ex=rx-99+(i%3===2?42*sin(i*1.21):24*cos(i*1.2))+drift*9*sin(1.3*t+i);
-   const ey=ry+(i%3===2?90+24*cos(i*2.4):-47-25*cos(i*3.2))+drift*7*cos(1.7*t+i);
-   xx=mix(xx,enter?rx-40:ex,k);
-   yy=mix(yy,enter?ry+7:ey,k)+sin(k*PI)*12*sin(i*41+t*2);
-   if(enter)f*=1-ramp(k,.85,1);
-   if(i===2&&t>29)target=[xx,yy]
-  }
-  if(f<.015)continue;
-  if(i===35&&t<=29)target=[xx,yy];
-  stamp(amino,xx,yy,21*f,21*f)
- }
- return target
+ if(trans>.82){c.save();c.globalAlpha*=ramp(trans,.82,1);bond(aa,pts[0],6);c.restore()}
+ for(let j=1;j<pts.length;j++)bond(pts[j-1],pts[j],6);
+ for(let p of pts)stamp(amino,...p,18,18);
+ c.restore();
+ return pts[8]
 }
 function drawScene(){
  if(!background)return;
  const t=time,w=min(W,1400),m=small;
  c.drawImage(background,0,0,W,H);motes(t);
- const R=161,I=135,L=88,B=185;
- const y=H*.5+(m?18:10),init=W/2-(m?107:.108*w);
+ const R=161,I=135,L=88;
+ const y=H*.5+(m?4:0),init=W/2-(m?107:.108*w);
  const contact=W/2-(m?89:74),startL=W/2+(m?171:.206*w);
- const approach=ramp(t,8.25,12.75),fusion=ramp(t,12.85,17.7),after=ramp(t,17.7,19.65);
- const x=mix(init+3.3*sin(t*.98),contact,approach),ly=mix(startL+3*sin(t*.92),contact+R+L,approach);
- const lyY=mix(y+5+6*cos(t*.79),y,approach);
- const recycle=ramp(t,25.8,28.5);
- const C=mix(mix(contact+42,W*.5,after),W/2-(m?115:w*.17),recycle);
- const cx=mix(x,C,fusion);
- const r=mix(B,m?163:172,recycle);
- const rib=W/2+(m?175:w*.221),ry=y+32;
- let f=.55+.45*ramp(t,-.2,7.15);
- const sealed=f>.972;
- if(fusion===0){
-   if(!sealed)cup(x,y,R,I,f);else cacheMembrane("outer",x,y,R,()=>shell(0,0,R,false));
-   cacheMembrane("lyso",ly,lyY,L,()=>shell(0,0,L,true));
- }else if(fusion<1)merged(x,y,R,L,fusion,C,r);
- else cacheMembrane("fused",C,y,r,()=>shell(0,0,r,true));
- if(sealed&&t<=19.45)cacheMembrane("inner",cx,y,I,()=>inward(0,0,I,t));else if(t>19.45&&t<22.35)inward(cx,y,I,t);
- cargo(cx,y,t);
- let focus;
- for(let i=0;i<16;i++){
-  let [a,b]=enzymePosition(i,t,x,y,ly,lyY,L,fusion,C,r);
-  let size=(26+5*cos(i*51))*(1-.20*ramp(t,17,21));
-  stamp(enzyme,a,b,size,size,i*5+.54*t);
-  if(i===(t<12.85?13:t<19?5:t<23.45?(m?3:2):3))focus=[a,b]
+ const approach=ramp(t,12.56,17.49),rounding=ramp(t,21.75,24.85),after=ramp(t,24.85,27.3);
+ const approachX=mix(init+3.3*sin(t*.98),contact,approach);
+ const lx=mix(startL+3*sin(t*.92),contact+R+L,approach),ly=mix(y+5+6*cos(t*.79),y,approach);
+ const recycle=ramp(t,37.7,40.84),r=mix(185,150,recycle);
+ const cx=mix(mix(approachX,mix(contact+42,W*.5,after),rounding),W/2-(m?145:w*.192),recycle);
+ const rib=W/2+(m?162:.23*w),ry=y+37;
+ const u=ramp(t,3.8,12);
+ let lip,junction;
+ if(t<=17.5){
+  if(t<12){
+   c.save();c.globalAlpha=ramp(t,3.04,3.79);
+   lip=bowl(cx,y,R,I,u,false);c.restore()
+  }else cacheMembrane('outer',cx,y,R,()=>shell(0,0,R,false));
+  cacheMembrane('lyso',lx,ly,L,()=>shell(0,0,L,true))
+ }else if(t<24.85)junction=merged(cx,y,R,L,t);
+ else if(recycle>0&&recycle<1)shell(cx,y,r,true);
+ else cacheMembrane(recycle?'small':'fused',cx,y,r,()=>shell(0,0,r,true));
+ if(t>=12)digestInner(cx,y,I,t);
+ drawCargo(cx,y,t);
+ if(t<12&&t>3.04){c.save();c.globalAlpha=ramp(t,3.04,3.79);bowl(cx,y,R,I,u,true);c.restore()}
+ for(let angle of [0,-.64,.64])gate(cx,y,r,angle,t);
+ products(cx,y,r,t);
+ const heads=[];
+ for(let i=0;i<N;i++){
+  const [a,b]=at(cx,y,enzymeSite(i,t,lx-cx,ly-y,r));
+  const size=(25+3*cos(i*51))*(1-.39*ramp(t,17.5,19.55)+.28*ramp(t,22.4,24.35));
+  stamp(enzyme,a,b,size,size,i*5+.54*t);heads.push([a,b])
  }
- if(t>25)for(let angle of [0,-.61,.63])gate(C,y,r,angle,t);
- const aa=products(t,C,y,r,rib,ry);
- ribosome(rib,ry,t);
- // Direct labels are kept outside the cutaway, with leader endpoints on the moving structures.
- const green='#00636d',violet='#563281',rust='#803326',blue='#164d72';
- const upper=m?y-211:y-159,lower=m?y+216:y+147;
- const cargoName=mode?'細胞質のタンパク質':'傷んだミトコンドリア';
- if(t<6.1){
-  pin('隔離膜',m?x-105:x-R-116,m?upper:y-55,x-(m?110:141),y+(m?-99:57),green);
-  pin(cargoName,m?W*.67:x+132,m?upper:y-167,x+43,y-44,rust);
- }else if(t<12.85){
-  pin('オートファゴソーム',m?x+5:x-R-20,m?upper:y-104,x-122,y-92,green,m?'center':'right');
-  pin('外膜',m?x-97:x-R-80,m?lower:y+43,x-151.8,y+53.5,green);
-  pin('内膜',m?x+74:x-R-26,m?lower:y+140,x+(m?53:-79.4),y+(m?124:109.2),green)
+ sourceChain(cx,y,t);
+ const aa=reusePoint(cx,y,r,rib,ry,t);
+ const protein=ribosome(rib,ry,t,aa);
+ if(tracking||t>30.2)starAA(...aa,.86+.14*ramp(t,30,34));
+ if(!show)return;
+ const green='#00636d',violet='#563281',rust='#803326',blue='#164d72',rose='#842956';
+ const upper=m?y-214:y-164,lower=m?y+216:y+150;
+ if(t<12){
+  if(t>=3.46)pin('隔離膜',m?cx-107:cx-244,m?lower:y+105,...lip,green);
+  const name=mode?'細胞質のタンパク質':t<2.04?'ミトコンドリア':'傷んだミトコンドリア';
+  pin(name,m?cx+38:cx+58,m?upper:y-177,cx+16,y-40,rust);
+  if(!mode&&t<3.46)pin('クリステ',m?cx-43:cx-144,m?lower:y+108,cx-40,y+32,rust);
+ }else if(t<17.5){
+  pin('オートファゴソーム',m?cx+5:cx-177,m?upper:y-132,cx-122,y-105,green,m?'center':'right');
+  pin('外膜',m?cx-97:cx-R-80,m?lower:y+43,cx-151.8,y+53.5,green);
+  pin('内膜',m?cx+74:cx-R-26,m?lower:y+140,cx+(m?53:-79.4),y+(m?124:109.2),green)
  }
- if(t<12.85){
-  pin('リソソーム',m?ly+15:ly+54,m?y-132:y-133,ly+36,lyY-79,violet);
-  pin('分解酵素',m?ly+4:ly+137,m?lower:y+96,focus[0],focus[1],violet)
- }else if(t<19){
-  let {r:nr,d:nd,h:nh}=neck(R,L,fusion);
-  const at=min(nr-.1,(nr*nr-L*L+nd*nd)/(2*nd));
-  let ax=mix(at,125,ramp(fusion,.55,.95));
-  pin(t<16.55?'膜の融合部':'オートリソソーム',m?W/2+69:W/2+239,m?upper:y-150,cx+ax,y-nh(ax),violet);
+ if(t<17.5){
+  pin('リソソーム',m?lx+15:lx+54,m?y-132:y-133,lx+36,ly-79,violet);
+  pin('分解酵素',m?lx+4:lx+137,m?lower:y+96,...heads[13],violet)
+ }else if(t<25){
+  const place=junction||[cx+105,y-152];
+  pin(t<18.1?'膜の接触部':t<22.4?'融合孔':'オートリソソーム',m?W/2+98:W/2+211,m?upper:y-164,...place,violet);
   pin('内膜',m?cx-82:cx-252,m?lower:y+78,cx-114.7,y+71.3,green);
-  if(t>16.55)pin('分解酵素',m?C+116:C+249,m?lower:y+118,focus[0],focus[1],violet)
- }else if(t<26.8){
-  pin('オートリソソーム',m?W/2:cx-231,m?upper:y-140,C-131,y-130,violet);
-  pin('分解酵素',m?W/2+124:C+256,m?lower:y-71,focus[0],focus[1],violet);
-  if(t<20.05)pin('内膜',m?C-125:C-249,m?lower:y+125,C-117,y+68,green);
-  if(t>=24.35&&aa)pin('アミノ酸',m?C-108:C-240,m?lower:y+103,aa[0],aa[1],rust)
+  pin('分解酵素',m?W/2+124:W/2+264,m?lower:y+132,...heads[10],violet)
+ }else if(t<39){
+  pin('オートリソソーム',m?W/2:cx-227,m?upper:y-152,cx-.71*r,y-.704*r,violet);
+  pin('分解酵素',m?W/2+129:cx+248,m?lower:y-91,...heads[t<30?10:9],violet);
+  if(t<27.75)pin('内膜',m?cx-125:cx-249,m?lower:y+125,cx-124.72,y+51.67,green);
+  if(t>=30.72){
+   const piece=at(cx,y,chainPoint(t<35.58?-3:0,t));
+   pin(t<33.46?'タンパク質':t<35.58?'ペプチド':'アミノ酸',m?W/2-116:cx-238,m?lower:y+108,piece[0]-8,piece[1]+7,rust)
+  }
  }else{
-  pin('輸送体',m?C+48:C+129,m?upper:y-169,C+r*cos(.61),y-r*sin(.61),blue);
-  if(aa)pin('アミノ酸',m?W*.54:C+201,m?lower:y+172,aa[0],aa[1],rust);
-  if(t>=28.1)pin('リボソーム',m?rib+27:rib+57,m?ry+123:ry+107,rib+21,ry+37,green);
-  if(t>30.2){
-   let n=12*ramp(t,29.72,34.38),[xx,yy]=peptide(n,t);
-   pin(t>34.5?'新しいタンパク質':'合成中のタンパク質',m?rib:rib+29,m?upper:y-155,rib+xx,ry+yy,rust)
+  if(t<43.1)pin('輸送体',m?cx+r-107:cx+r-54,m?upper:y-167,cx+r,y-15,blue);
+  if(t<48)pin('アミノ酸',m?W*.46:W*.48,m?lower:y+172,aa[0]-8,aa[1]+7,rust);
+  if(t>=42.3)pin('リボソーム',m?rib+42:rib+64,m?ry+144:ry+121,rib+30,ry+62,green);
+  if(t>=43.1&&t<51){
+   const tip=trnaTip(rib,ry,t);
+   pin('tRNA',m?W*.54:rib-133,m?upper:y-153,tip[0]-16,tip[1]+36,rose)
+  }
+  if(t>=48)pin('mRNA',rib-101,m?ry+144:ry+115,rib-93,ry+36,blue);
+  if(t>=48&&protein){
+   pin(t>50.61?'新しいタンパク質':'合成中の鎖',m?rib+37:rib+46,m?upper:y-178,...protein,rust)
   }
  }
 }
