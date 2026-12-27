@@ -370,19 +370,43 @@ function makeRibosome(root,api){
   else if(t<24.5)api.status('2つのアミノ酸が並ぶ','tRNA①が運んだメチオニンと、tRNA②が運んだグリシンが、大サブユニットの反応中心で近づきます。');
   else api.status('ペプチド結合ができる','メチオニンがtRNA①から離れ、グリシンとつながります。「ペプチド結合」の画面で、つながった部分を見てみましょう。')
  }
- // Condensed ball-and-stick representation. Carbon-bound H atoms are
- // grouped with their carbon. R denotes the side chain of methionine.
- const carbon=material(0x334956),oxygen=material(0xd8483d),nitrogen=material(0x2956b4),
-       bondMat=material(0x758996);
- const atoms=[
-  ['NH₃⁺',nitrogen,.435],['CH',met,.395],['R',met,.34],
-  ['C',carbon,.35],['O',oxygen,.343],['O',oxygen,.34],
-  ['NH₂',nitrogen,.421],['CH₂',gly,.431],['C',carbon,.348],
-  ['O',oxygen,.342],['O',oxygen,.34]
- ].map(([tag,m,r])=>({tag,r,body:ball(chemistry,m,[0,0,0],r)}));
- const fixed=[[0,1],[1,2],[1,3],[6,7],[7,8],[8,10]].map(([i,j])=>[i,j,place(chemistry,cylinder,bondMat)]);
- const doubles=[[3,4],[8,9]].map(([i,j])=>[i,j,[-1,1].map(()=>place(chemistry,cylinder,bondMat))]);
- const ester=place(chemistry,cylinder,bondMat),newBond=place(chemistry,cylinder,peptide);
+ // Every entry corresponds to a single atom. O1 and O2 belong to the
+ // 3′ ends of the two tRNAs. Only the rest of each RNA is schematic.
+ const atomStyle={
+  C:[material(0x334956),.374],N:[material(0x2956b4),.389],
+  H:[material(0xd6e4ef),.276,'#163653'],O:[material(0xd8483d),.356],
+  S:[material(0xeabb32),.40,'#4a3300']
+ };
+ const bondMat=material(0x718492);
+ // Coordinates are laid out to separate the projected bonds in the initial
+ // view. Keep the L configuration of the first alpha carbon (H in front).
+ const donor={
+  C:[0,0,0],O:[0,1.14,0],Ca:[-1.16,-.67,0],Ha:[-1.11,.19,.88],
+  Np:[-2.36,.02,-.17],Hn1:[-3.19,-.47,.04],Hn2:[-2.55,.94,.38],Hn3:[-1.76,.72,-.81],
+  Cb:[-1.42,-1.99,-.46],Hb1:[-.57,-2.39,-.12],Hb2:[-1.99,-1.27,-1.12],
+  Cg:[-2.81,-2.20,-.13],Hg1:[-3.29,-1.39,-.54],Hg2:[-2.43,-3.02,.60],
+  S:[-3.42,-3.60,-.70],Ce:[-4.78,-3,-.30],
+  He1:[-5.35,-3.80,-.57],He2:[-4.78,-2.05,-.79],He3:[-5.58,-2.79,.55]
+ };
+ const acceptor={
+  Ng:[0,0,0],Hn:[.01,-.95,0],Cx:[1.19,.68,0],
+  Hx1:[.77,1.56,.61],Hx2:[1.78,1.47,-.62],
+  Cy:[2.38,0,.04],Oy:[3.39,.58,.04],O2:[2.38,-1.19,.02]
+ };
+ const atoms={};
+ for(const id of [...Object.keys(donor),...Object.keys(acceptor),'O1','Ht']){
+  const [m,r,ink]=atomStyle[id[0]];
+  atoms[id]={tag:id==='Np'?'N⁺':id[0],r,ink,body:ball(chemistry,m,[0,0,0],r)}
+ }
+ const stick=()=>place(chemistry,cylinder,bondMat);
+ const fixed=[
+  ['Ca','Np'],['Np','Hn1'],['Np','Hn2'],['Np','Hn3'],['Ca','Ha'],['Ca','C'],
+  ['Ca','Cb'],['Cb','Hb1'],['Cb','Hb2'],['Cb','Cg'],['Cg','Hg1'],['Cg','Hg2'],
+  ['Cg','S'],['S','Ce'],['Ce','He1'],['Ce','He2'],['Ce','He3'],
+  ['Ng','Hn'],['Ng','Cx'],['Cx','Hx1'],['Cx','Hx2'],['Cx','Cy'],['Cy','O2']
+ ].map(([a,b])=>[a,b,stick()]);
+ const doubles=[['C','O'],['Cy','Oy']].map(([a,b])=>[a,b,[stick(),stick()]]);
+ const ester=stick(),xhLink=stick(),newBond=place(chemistry,cylinder,peptide);
  // Simplified 3′ ends. The terminal oxygen belongs to the tRNA; it
  // stays attached to that tRNA before, during and after acyl transfer.
  const ends=Array.from({length:2},()=>{
@@ -396,57 +420,58 @@ function makeRibosome(root,api){
   for(let j=0;j<path.length;j++)ball(g,blue,path[j],j===0?.207:.161);
   for(let j=0;j<3;j++)link(g,pale,path[j+3],flank[j],.058);
   ball(g,blue,flank[0],.149);ball(g,blue,flank[flank.length-1],.139);
-  g.scale.setScalar(.65);return {g,anchor:path[1]}
+  g.scale.setScalar(.53);return {g,anchor:path[3]}
  });
  function reaction(t,o){
-  // Left ester to right amide. This is a single teaching transition,
-  // with the short-lived intermediate and proton relay left implicit.
-  const close=ramp(t,4,15),swap=ramp(t,11.8,15.3),apart=ramp(t,17,22),shift=.28*apart;
-  const c=-1.39+.55*close+shift,n=1.24-.97*close+shift;
-  const y=.64+.1*apart;
-  const coords=[
-   [c-2.16,y-.06,-.27],[c-1.05,y-.64,.04],[c-1.25,y-1.69,.56],
-   [c,y,0],[c,y+1.05,.02],[c+.93-.99*swap-1.06*apart*apart,y-.69-.88*swap-1.39*apart,-.17-.47*sin(PI*swap)],
-   [n,y-.65,.39*sin(PI*close)],[n+1.05,y+.02,-.02],[n+2.1,y-.64,.14],
-   [n+3.03,y-.08,.21],[n+2.12,y-1.78,.1]
-  ];
-  const joined=swap>.5;
-  atoms.forEach(({tag,body,r},i)=>{
-   const p=coords[i];
-   body.position.set(...p);
-   if(o.cut)api.symbol(joined&&i===5?'OH':joined&&i===6?'NH':tag,p,r)
-  });
-  for(const [i,j,o] of fixed)connect(o,coords[i],coords[j],.071);
+  const approach=ramp(t,4,11.8),swap=ramp(t,11.8,15.3),apart=ramp(t,17,22);
+  const gap=3.01-.59*approach-1.21*swap;
+  const p={...donor},joined=swap>=.5;
+  for(const [key,[x,y,z]] of Object.entries(acceptor))p[key]=[gap+x,y-.69,z];
+  const release=ramp(swap,0,.62);
+  p.O1=[1.03-.70*release-.15*apart,-.67-1.70*release-.62*apart,-.10-.53*sin(PI*swap)];
+  // Compare the hydrogen occupancies of N and O on either side of the
+  // reaction. A direct N-to-O proton flight would misrepresent the relay.
+  p.Ht=joined?[p.O1[0]+.86,p.O1[1]-.28,p.O1[2]+.2]:[gap-.76,-.12,.31];
+  for(const [key,{tag,body,r,ink}] of Object.entries(atoms)){
+   body.position.set(...p[key]);
+   if(o.cut)api.symbol(tag,p[key],r,ink)
+  }
+  for(const [a,b,m] of fixed)connect(m,p[a],p[b],b[0]==='H'?.051:.076);
   for(const [i,j,links] of doubles){
-   const a=V(...coords[i]),b=V(...coords[j]);
-   const offset=b.clone().sub(a).cross(V(0,0,1)).normalize().multiplyScalar(.091);
+   const a=V(...p[i]),b=V(...p[j]);
+   const offset=b.clone().sub(a).cross(V(0,0,1)).normalize().multiplyScalar(.099);
    links.forEach((m,k)=>{
     const side=k?1:-1;
-    connect(m,a.clone().addScaledVector(offset,side).toArray(),b.clone().addScaledVector(offset,side).toArray(),.047)
+    connect(m,a.clone().addScaledVector(offset,side).toArray(),b.clone().addScaledVector(offset,side).toArray(),.05)
    })
   }
-  ends[0].g.position.set(...coords[5]);ends[1].g.position.set(...coords[10]);
-  ester.visible=swap<.985;newBond.visible=swap>.015;
-  connect(ester,coords[3],coords[5],mix(.079,.001,swap));
-  connect(newBond,coords[3],coords[6],(.121+.019*sin(3*t)*(1-ramp(t,19,23)))*swap);
-  const middle=V(...coords[3]).lerp(V(...coords[6]),.5).toArray();
-  const zoom=o.follow?1:ramp(t,6,11)*(1-ramp(t,17,22));
-  api.fit(mix(.28,middle[0],zoom),mix(-.49,o.follow?.25:-.08,zoom),0,mix(10.4,o.follow?5.2:9.22,zoom),mix(6.2,o.follow?3.25:5.05,zoom));
-  if(joined)name('ペプチド結合',middle,'t50','#9a5104');
+  ends[0].g.position.set(...p.O1);ends[1].g.position.set(...p.O2);
+  // One ester bond gives way to one amide bond. Do not draw a carbon
+  // with five simultaneous bonds, even when the user pauses or scrubs.
+  ester.visible=!joined;newBond.visible=joined;
+  connect(ester,p.C,p.O1,.078*(1-.85*ramp(swap,.04,.5)));
+  connect(xhLink,joined?p.O1:p.Ng,p.Ht,.051);
+  connect(newBond,p.C,p.Ng,.061+.059*ramp(swap,.5,.9));
+  const middle=V(...p.C).lerp(V(...p.Ng),.5).toArray();
+  if(o.follow)api.fit(middle[0],-.50,0,5.92,4.55);
+  else api.fit((gap-2.19)/2,-1.57,0,10.23+gap,7.18);
+  if(joined)api.label('ペプチド結合',...middle,o.follow?'t50':'t54','#9a5104',[middle[0],1.25,0]);
   if(!o.follow&&(t<5||t>=20)){
-   name('メチオニン',coords[1],'t21',metText);
-   name('グリシン',coords[7],'t79',glyText)
+   api.label('メチオニン',...p.Np,'t19',metText,[-3.50,.92,-.14]);
+   api.label('グリシン',...p.Cx,'t82',glyText,[p.Cx[0]+.06,1.21,0])
   }else{
-   name('炭素 C',coords[3],'t15','#334956');
-   name('窒素 N',coords[6],o.follow?'t81':api.width()>430?'t66':'t75','#214891')
+   api.label('炭素 C',...p.C,o.follow?'t16':'t28','#334956',[-.68,1.20,0]);
+   api.label('窒素 N',...p.Ng,'t81','#214891',[gap+.03,1.13,0])
   }
-  name('tRNA ①',local(ends[0].g,ends[0].anchor),'b12',blueText);
-  name('tRNA ②',local(ends[1].g,ends[1].anchor),'b89',blueText);
-  if(t<5)api.status('結合前の2つのアミノ酸','メチオニンもグリシンも、それぞれのtRNAの末端に結合しています。');
+  if(!o.follow){
+   name('tRNA ①',local(ends[0].g,ends[0].anchor),'b46',blueText);
+   name('tRNA ②',local(ends[1].g,ends[1].anchor),'b85',blueText)
+  }
+  if(t<5)api.status('結合前の2つのアミノ酸','グリシンの青い窒素（N）を見てみましょう。水素（H）が2個、別々の結合でつながっています。');
   else if(t<11)api.status('どこがつながる？','メチオニンのカルボニル基の炭素（C）と、グリシンのアミノ基の窒素（N）に注目しましょう。');
   else if(t<15.3)api.status('結合のつなぎ替え','大サブユニットのrRNAが反応を促します。メチオニンとtRNA①の結合が切れ、CとNの間に結合ができます。');
-  else if(t<21)api.status('ペプチド結合　−C(=O)−NH−','金色で示したCとNの間の結合がペプチド結合です。メチオニンがグリシンにつながりました。');
-  else api.status('2つ目のtRNAに残る','できたジペプチドはグリシン側でtRNA②につながったままです。tRNA①からはアミノ酸が離れました。')
+  else if(t<21)api.status('ペプチド結合ができる','金色の線が新しいペプチド結合です。グリシンの窒素（N）に結合している水素（H）は1個になりました。');
+  else api.status('2つ目のtRNAに残る','できたジペプチドはグリシン側でtRNA②につながっています。tRNA①の末端では酸素（O）に水素（H）が結合しています。')
  }
  let previous=-1;
  return (t,o)=>{
@@ -469,11 +494,11 @@ window.organelleLessons.ribosome={factory:makeRibosome,modes:[
   ['0d9888 rRNA（リボソームRNA）','8061bd 大サブユニットのタンパク質','ae8cdb 小サブユニットのタンパク質','107269 mRNA（伝令RNA）']],
  ['tRNAとアミノ酸','アミノ酸を拡大','','tRNAのどちら側がmRNAと向き合い、どちら側にアミノ酸が付いているだろう。',
   ['2e71c5 tRNA（転移RNA）','107269 mRNA（伝令RNA）','f08a15 メチオニン','e85079 グリシン','f6ac11 ペプチド結合']],
- ['ペプチド結合','結合部を拡大','','新しくできた結合はどの原子の間にある？ 2つのアミノ酸がつながった後、どちらのtRNAに残るだろう。',
-  ['334956 C（炭素）','2956b4 N（窒素）','d8483d O（酸素）','f08a15 メチオニンのCHと側鎖R','e85079 グリシンのCH₂','2e71c5 tRNAの末端','f6ac11 新しいペプチド結合']]
+ ['ペプチド結合','結合部を拡大','','グリシンの窒素に結合する水素は、ペプチド結合ができる前と後で何個ずつだろう。',
+  ['334956 C（炭素）','2956b4 N（窒素）','d8483d O（酸素）','d6e4ef H（水素）','eabb32 S（硫黄）','2e71c5 tRNAの末端','f6ac11 新しいペプチド結合']]
  ],steps:[
  [[0,'全体'],[5,'大 60S',7.6],[13,'小 40S',15],[21,'80S',24]],
  [[0,'tRNAの形'],[5,'塩基の対合',10.5],[13,'次のtRNA',17],[20,'アミノ酸',20.2]],
- [[0,'結合前'],[11,'つなぎ替え',13.4],[15.3,'結合後',21.6]]
+ [[0,'結合前'],[11,'つなぎ替え',13.6],[15.3,'結合後',21.6]]
  ]};
 })();

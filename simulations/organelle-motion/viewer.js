@@ -84,7 +84,7 @@ function start(){
   // Frame the subject with space for the names above and below the model.
   fit(x,y,z,w,h){focus.set(x,y,z);fit=Math.min(W/w,Math.max(H-(atlas()?94:106),H*.55)/h)},
   status(name,explain){if($('phase').textContent!==name)$('phase').textContent=name;if($('explain').textContent!==explain)$('explain').textContent=explain},
-  label(name,x,y,z,slot,tint){if($('labels').checked)labels.push({name,x,y,z,slot,tint})}
+  label(name,x,y,z,slot,tint,via){if($('labels').checked)labels.push({name,x,y,z,slot,tint,via})}
  };
  const cytoLinks=['cytoskeleton','cytoskeleton-fibroblast','cytoskeleton-junctions','cytoskeleton-motion'];
  const joinLinks=[cytoLinks[2],'cytoskeleton-tight','cytoskeleton-adherens','cytoskeleton-desmosome',
@@ -177,7 +177,7 @@ function start(){
   $('cut').parentElement.hidden=(current==='mitochondria'&&mode!==0)||(joining&&join!==4);
   $('cutText').textContent=model?(joining?'通路の断面':'手前の膜を開く'):
    cyto()?(motion===1?'中心小体の断面':'小胞の断面'):'断面を表示';
-  if(ribo())$('cutText').textContent=['内部を表示','塩基を表示','原子・原子団を表示'][mode];
+  if(ribo())$('cutText').textContent=['内部を表示','塩基を表示','元素記号を表示'][mode];
   $('transparent').parentElement.hidden=ribo()&&mode===2;
   $('transparentText').textContent=ribo()?(mode===0?'タンパク質を透過':'リボソームも表示'):'透過表示';
   const key=joining&&join?[
@@ -268,7 +268,7 @@ function start(){
   for(const a of items.sort((a,b)=>a.z-b.z)){
    if(seen.some(s=>Math.hypot(s.x-a.x,s.y-a.y)<s.r+.55*a.r))continue;
    seen.push(a);
-   let size=Math.min(23,Math.round(a.r*1.32));
+   let size=Math.min(23,Math.max(a.text==='H'?10:0,Math.round(a.r*1.32)));
    ctx.font='bold '+size+'px Arial,sans-serif';
    const width=ctx.measureText(a.text).width;
    if(width>a.r*1.95)size=Math.max(9,Math.floor(size*a.r*1.95/width));
@@ -285,7 +285,7 @@ function start(){
   const font=W<510?11:W<760?12:14,high=font+12;
   ctx.font='600 '+font+'px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const placed=[],points=[];
-  for(const {name,x,y,z,slot,tint} of labels){
+  for(const {name,x,y,z,slot,tint,via} of labels){
    projected.set(x,y,z).applyMatrix4(group.matrixWorld).project(camera);
    const u=(projected.x+1)*W/2,v=(1-projected.y)*H/2;
    if(u<1||u>W-1||v<2||v>H-3)continue;
@@ -293,7 +293,7 @@ function start(){
    const w=Math.ceil(ctx.measureText(caption).width)+16;
    const marker=symbols.find(({point:p})=>p[0]===x&&p[1]===y&&p[2]===z);
    const radius=marker?marker.radius*W/(camera.right-camera.left):0;
-   points.push({u,v,name:caption,w,slot,tint,radius});
+   points.push({u,v,name:caption,w,slot,tint,radius,via});
   }
   const bound=(n,min,max)=>Math.max(min,Math.min(max,n));
   // Use stable positions throughout each tracking shot. Short leaders leave
@@ -309,10 +309,20 @@ function start(){
     if(placed.some(a=>a.y===y&&Math.abs(a.x-x)<(a.w+w)/2+4))continue;
     placed.push({...p,x,y});
     const color=tint||'#284f4e';
-    const length=Math.hypot(x-u,y-v)||1;
+    // A bend in an atom label can keep the line clear of nearby H atoms.
+    let ax=x,ay=y;
+    ctx.beginPath();ctx.moveTo(x,y);
+    if(p.via){
+     projected.set(...p.via).applyMatrix4(group.matrixWorld).project(camera);
+     const bx=(projected.x+1)*W/2,by=(1-projected.y)*H/2;
+     if(bx>0&&bx<W&&by>y+high/2&&by<v){
+      ax=bx;ay=by;ctx.lineTo(ax,ay)
+     }
+    }
+    const length=Math.hypot(ax-u,ay-v)||1;
     const d=p.radius?Math.min(length,p.radius+2):(atlas()||lesson())?0:Math.min(length*.4,tint?6:2);
-    const tx=u+(x-u)*d/length,ty=v+(y-v)*d/length;
-    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);
+    const tx=u+(ax-u)*d/length,ty=v+(ay-v)*d/length;
+    ctx.lineTo(tx,ty);
     ctx.strokeStyle='#ffffffbf';ctx.lineWidth=3;ctx.stroke();
     ctx.strokeStyle=color;ctx.lineWidth=1.25;ctx.stroke();
     ctx.beginPath();ctx.arc(tx,ty,2.55,0,Math.PI*2);
