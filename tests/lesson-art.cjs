@@ -48,7 +48,11 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','ゴルジ体')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('organelles'))
   assert.deepEqual(await page.locator('#cards .actions a').allTextContents(),
-   ['ミトコンドリア','粗面小胞体・ゴルジ体','細胞骨格','ATP合成'])
+   ['ミトコンドリア','核・核小体','粗面小胞体・ゴルジ体','細胞骨格','葉緑体','ATP合成'])
+  await page.fill('#search','ヘミデスモソーム')
+  const junctions=page.locator('#cards [data-id="organelles"] a[href="simulations/organelle-motion/#cytoskeleton"]')
+  assert.equal(await junctions.count(),1)
+  assert.equal(await junctions.innerText(),'細胞骨格')
   await page.fill('#search','ウイルス消毒')
   assert.equal(await page.locator('#cards .art img').evaluate(e=>e.src),icon('virus-disinfection'))
   await page.fill('#search','食作用 好中球')
