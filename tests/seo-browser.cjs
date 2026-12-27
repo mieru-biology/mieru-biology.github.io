@@ -10,7 +10,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),3);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),29);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),57);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),59);
   assert.deepEqual(await bare.locator('#cards [data-id="motor-proteins"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/motor-proteins/','simulations/motor-proteins/#cell']);
   assert.deepEqual(await bare.locator('#cards [data-id="enzyme-substrate"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
