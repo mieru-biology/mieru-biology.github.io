@@ -247,12 +247,14 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.equal(await p.locator('#count').innerText(),'0');
    }
    if(path==='simulations/osmosis/'){
+    const samples=p.locator('#samples button:not(#principle)');
+    await samples.first().click();
     assert.equal(await p.locator('#particles').isChecked(),true);
     await p.locator('#zoom').click();
     assert.equal(await p.locator('#zoom').getAttribute('aria-pressed'),'true');
     await p.locator('#dual').click();
     assert.equal(await p.locator('#dual').getAttribute('aria-pressed'),'true');
-    await p.locator('#samples button').nth(1).click();
+    await samples.nth(1).click();
     await p.locator('#solutions button').nth(2).click();
     await p.locator('#timeline').press('End');
     assert.equal(await p.locator('#what').textContent(),'原形質分離');
@@ -260,7 +262,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     await p.locator('#timeline').press('End');
     assert.equal(await p.locator('#what').textContent(),'原形質復帰');
     for(const i of [2,3]){
-     await p.locator('#samples button').nth(i).click();
+     await samples.nth(i).click();
      await p.locator('#sprinkle').click();
      await p.locator('#magnify').click();
      await p.locator('#timeline').press('End');
