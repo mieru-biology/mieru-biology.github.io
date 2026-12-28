@@ -5,11 +5,11 @@
   <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>タンパク質のフォールディング｜自由エネルギーの地形と3Dシミュレーション｜見える生物学</title>
-  <meta name="description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。2通りの経路やグラフから、天然状態で安定する仕組みを学べます。">
+  <meta name="description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。自由エネルギーの変化や、シャペロンが鎖を隔離して凝集を防ぐ仕組みを学べます。">
   <link rel="canonical" href="https://mieru-biology.github.io/simulations/protein-atlas/folding/">
   <meta property="og:url" content="https://mieru-biology.github.io/simulations/protein-atlas/folding/">
   <meta property="og:title" content="タンパク質のフォールディング｜自由エネルギーの地形と3Dシミュレーション｜見える生物学">
-  <meta property="og:description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。2通りの経路やグラフから、天然状態で安定する仕組みを学べます。">
+  <meta property="og:description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。自由エネルギーの変化や、シャペロンが鎖を隔離して凝集を防ぐ仕組みを学べます。">
   <meta property="og:site_name" content="見える生物学">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:type" content="website">
@@ -20,16 +20,22 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <link rel="stylesheet" href="../style.css?v=3">
-  <link rel="stylesheet" href="folding.css?v=1">
+  <link rel="stylesheet" href="folding.css?v=2">
   <script defer src="../../protein-synthesis/ubiquitin.js"></script>
   <script defer src="chain.js?v=1"></script>
   <script defer src="landscape.js?v=1"></script>
-  <script defer src="render.js?v=1"></script>
-  <script defer src="folding.js?v=1"></script>
+  <script defer src="render.js?v=2"></script>
+  <script defer src="client-chain.js?v=1"></script>
+  <script defer src="chaperone.js?v=1"></script>
+  <script defer src="folding.js?v=2"></script>
 </head>
 <body>
-<header class="page-header">
+<header class="page-header" id="energy">
   <a class="back-link" href="../">← 見えるタンパク質</a>
+  <nav class="topics" id="chaperone" aria-label="観察テーマ">
+    <a data-topic="energy" href="#energy" aria-current="page">自由エネルギー</a>
+    <a data-topic="chaperone" href="#chaperone">シャペロン</a>
+  </nav>
   <a class="site-name" href="../../../">見える生物学</a>
 </header>
 <main>
@@ -41,6 +47,10 @@
     <div class="switch routes" role="group" aria-label="折りたたみの経路を選ぶ">
       <button data-route="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4q-1 7 5 7t5 9"/><circle cx="4" cy="4" r="2"/><circle cx="14" cy="20" r="2"/></svg>経路 A</button>
       <button data-route="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4q0 5-7 6T10 20"/><circle cx="20" cy="4" r="2"/><circle cx="10" cy="20" r="2"/></svg>経路 B</button>
+    </div>
+    <div class="switch routes" id="compare-gro" role="group" aria-label="シャペロンの有無を比べる" hidden>
+      <button data-helper="on" aria-pressed="true">シャペロンあり</button>
+      <button data-helper="off" aria-pressed="false">なし</button>
     </div>
   </div>
   <noscript>このシミュレーションを使うには、JavaScriptを有効にしてください。</noscript>
@@ -73,6 +83,23 @@
         <figcaption><span class="key"><i></i>現在の状態</span><span id="how-to-read">低いほど安定</span></figcaption>
       </figure>
     </div>
+    <figure id="gro-panel" hidden>
+      <div class="fig-head">
+        <h2 id="gro-heading">シャペロニン <small>GroEL・GroES</small></h2>
+        <div class="gro-tools">
+          <div class="switch plots" id="gro-shell" role="group" aria-label="立体模型の表示">
+            <button data-shell="cut" aria-pressed="true">断面</button>
+            <button data-shell="full" aria-pressed="false">外観</button>
+          </div>
+          <button id="gro-labels" class="reset" aria-pressed="true">ラベル</button>
+          <button id="gro-reset" class="reset" aria-label="視点を戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg><span>視点を戻す</span></button>
+        </div>
+      </div>
+      <div class="gro-stage">
+        <canvas id="gro-view" tabindex="0" role="img" aria-label="GroELとGroESの立体模型。ドラッグか矢印キーで回転、ピンチかプラス・マイナスキーで拡大縮小。"></canvas>
+      </div>
+      <figcaption><span id="gro-key">上のリングの手前を一部省略</span><span class="hint">ドラッグで回転</span></figcaption>
+    </figure>
     <div class="narrative" role="status" aria-atomic="true">
       <strong id="phase">ほどけた鎖</strong><span id="explanation">鎖はさまざまな形をとれます。自由エネルギーは高く、赤い点は上の方にあります。</span>
     </div>
@@ -89,6 +116,7 @@
       <button data-stop="3"><b>4</b>天然状態</button>
     </div>
   </section>
+  <div id="energy-notes">
   <p class="note">水中の球状タンパク質の一例です。鎖の色は配列上の位置、地形の横方向は鎖の形の違いを示します。途中の形・自由エネルギー・時間は模式的に示しています。</p>
   <section class="lesson" aria-label="学習のポイント">
     <h2>なぜ、折りたたまれた形が安定するのだろう？</h2>
@@ -103,14 +131,41 @@
       <p>熱運動で形がゆらぐため、一時的に自由エネルギーの高い状態にも移れます。浅い谷を出て小さな山を越えると、さらに低い谷に移れることがあります。深い谷からは抜け出しにくく、天然状態の近くに長くとどまります。安定した状態でも分子は動き続けます。</p>
     </details>
   </section>
+  </div>
+  <div id="gro-notes" hidden>
+    <p class="note">赤い鎖はタンパク質の模式模型です。鎖の黄色い部分は、外に出ている疎水性の部分です。シャペロンの有無を切り替えると、同じ再生位置で二つの例を比べられます。</p>
+    <section class="lesson" aria-label="シャペロンの働き">
+      <h2>シャペロンは、鎖が折りたたまれるのをどう助ける？</h2>
+      <p><strong>分子シャペロン</strong>は、ほかのタンパク質の折りたたみなどを助けるタンパク質です。折りたたみ途中の鎖では、疎水性の部分が外に出ていることがあります。別の鎖の疎水性部分とくっつくと、複数の鎖が集まって<strong>凝集</strong>しやすくなります。</p>
+      <p>大腸菌の<strong>シャペロニン</strong>は、分子シャペロンの一種です。樽の形をしたGroELにGroESがふたをすると、空洞の中で鎖はほかの鎖から隔てられ、折りたたみを進められます。</p>
+      <details>
+        <summary>ATPは何に使われる？</summary>
+        <p>GroELは、7個のサブユニットからなるリングが2段重なった構造です。この例では、上のリングにATPが結合し、GroESがついて空洞が広がります。ATPがADPとリン酸に分解された後、反対側のリングにATPが結合すると、上のふたと鎖が離れます。</p>
+        <p>ATPの結合と分解は、この開閉のサイクルに使われます。折りたたみが途中でも鎖は放出され、再びシャペロンの助けを受けることがあります。</p>
+      </details>
+      <details>
+        <summary>自由エネルギーの地形とは、どうつながる？</summary>
+        <p>「自由エネルギー」の地形は、1本の鎖がさまざまな形を経て、自由エネルギーの低い状態に近づく様子を示しています。ほかの鎖との凝集は、その地形に描かれていない別の変化です。GroELとGroESは鎖を一時的に隔離して、凝集を避けながら折りたたむ機会をつくります。</p>
+        <p>鎖がとる立体構造にはアミノ酸配列と周囲の環境が関係します。シャペロンが完成形を指定するわけではありません。<a href="#energy">自由エネルギーの地形を見る →</a></p>
+      </details>
+      <details>
+        <summary>すべてのタンパク質にシャペロンが必要？</summary>
+        <p>自力で折りたたまれるタンパク質もあります。「なし」で示したのは凝集が起こる一例です。また、シャペロンには、Hsp70のように鎖の一部に一時的に結合して凝集を防ぐタイプもあります。</p>
+      </details>
+    </section>
+  </div>
   <details class="source-details">
     <summary>モデルの仕組み・参考資料</summary>
     <div class="source-content">
       <p>この教材では、1本のポリペプチド鎖が、そのタンパク質に特有の立体構造をとる過程をフォールディング（折りたたみ）と呼んでいます。天然状態が安定な条件を仮定しました。すべてのタンパク質が特定の立体構造をとるわけではありません。</p>
-      <p>主鎖の表示にはユビキチンの結晶構造（PDB 1UBQ）のα炭素の座標を使い、天然状態に熱による小さなゆらぎを加えました。鎖は画面に収まるよう倍率を自動調整しています。リボンはαヘリックス、矢印はβシートをつくる鎖の部分を表します。側鎖や水分子は省略しています。</p>
+      <p>「シャペロン」では、大腸菌のGroELとGroESが片側にふたをするサイクルの一例を示します。ここでの鎖は「自由エネルギー」で扱うユビキチンとは別の模式模型です。分子の形・大きさ・時間は簡略化し、紫の粒はATPやADPの位置を見やすく表しています。「断面」では上のリングの手前を一部省略しています。</p>
+      <p>「自由エネルギー」の主鎖の表示にはユビキチンの結晶構造（PDB 1UBQ）のα炭素の座標を使い、天然状態に熱による小さなゆらぎを加えました。鎖は画面に収まるよう倍率を自動調整しています。リボンはαヘリックス、矢印はβシートをつくる鎖の部分を表します。側鎖や水分子は省略しています。</p>
       <p>地形の高さは、似た形をまとめた各状態の相対的な自由エネルギーです。奥が見えるよう、手前を一部切り取っています。赤い点とグラフは同じ状態の変化を示し、グラフの横軸は再生中の時間を表します。</p>
       <p>模式的な地形の上で、近くの状態への移動を試す確率モデルを使っています。低い方へは移りやすく、高い方へは上り幅が大きいほど移りにくくしています。繰り返し比べられるように、乱数の初期値を固定した2例を使い、途中の鎖は隣り合うα炭素の間隔をほぼ一定に保ちながら模式的に描いています。ユビキチンの実際の反応経路や自由エネルギーを測定・予測したものではありません。</p>
       <ul>
+        <li><a href="https://numon.pdbj.org/mom/032">PDBj「今月の分子 032 シャペロン」</a>（シャペロンの種類と立体構造）</li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/23183375/">Saibil ほか「Structure and Allostery of the Chaperonin GroEL」</a>（ATPと構造変化）</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3745308/">Chaperonin-mediated Protein Folding</a>（GroEL・GroESのサイクル）</li>
         <li><a href="https://www.youtube.com/watch?v=YANAso8Jxrk">Stony Brook University「Protein Folding」</a>（C. Fennell、着想のもとになった動画）</li>
         <li><a href="https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/tertiary-structure/how-proteins-fold/as/">EMBL-EBI「The folding funnel: Energy landscape theory」</a>（自由エネルギー地形）</li>
         <li><a href="https://folding.c.u-tokyo.ac.jp/research.html">東京大学 新井研究室「研究内容」</a>（タンパク質のフォールディング問題）</li>

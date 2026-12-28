@@ -261,5 +261,5 @@ window.FoldingViews = (() => {
       dotMarker(c,x,y,small?6.3:8.1);
     };
   }
-  return {molecule,landscape};
+  return {molecule,landscape,Surface,fit,spline};
 })();

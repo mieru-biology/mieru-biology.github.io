@@ -16,27 +16,63 @@
   ];
   const activeStep=[0,0,1,2,2,3];
   const startView=()=>({x:-.44,y:-1.8,zoom:1});
-  const duration=26;
+  const groCanvas=$('#gro-view');
+  const drawGro=GroScene.viewer(groCanvas);
+  const topics=all('[data-topic]'),helperButtons=all('[data-helper]'),shellButtons=all('[data-shell]');
+  const originalLead=$('.lead').textContent;
+  const energyLabels=stops.map(b=>b.lastChild.textContent);
+  const groLabels=['鎖をとらえる','ふたをする','折りたたみ','放出'];
+  const offLabels=['別々の鎖','接近','接触','凝集の始まり'];
+  // Matched playback positions allow direct comparison of two possible outcomes.
+  const groStops=[.20,.397,.675,.985];
+  const withGro=[
+    [0,0,'折りたたみ途中の鎖','赤い鎖が、筒状のシャペロニンに近づきます。紫の粒はGroELに結合するATPです。'],
+    [.137,0,'鎖をとらえる','鎖の外に出ている疎水性の部分（黄色）が、GroELの入り口付近に結合します。'],
+    [.228,1,'ふたをする','ATPが結合したGroELに、ふたの役割をもつGroESが結合し、空洞が広がります。'],
+    [.404,2,'空洞に隔離','鎖が内壁から離れます。空洞の中では、ほかの鎖と接触せずに折りたたまれます。'],
+    [.51,2,'折りたたみ','隔離された鎖が折りたたまれます。上のリングではATPがADPとリン酸に分解されます。'],
+    [.704,3,'ふたが外れる','反対側のリングにATPが結合すると、上のリングからGroESが離れます。'],
+    [.865,3,'鎖の放出','この例では、折りたたまれた鎖が出てきます。途中で放出された鎖は、再び助けを受けることもあります。']
+  ];
+  const withoutGro=[
+    [0,0,'別々の鎖','赤い鎖の近くに別の鎖があります。黄色い部分は、外に出ている疎水性の部分です。'],
+    [.228,1,'鎖どうしが接近','折りたたみ途中の鎖が近づきます。黄色い部分に注目しましょう。'],
+    [.573,2,'疎水性部分が接触','この例では、異なる鎖の疎水性部分どうしがくっつき、折りたたみが妨げられます。'],
+    [.784,3,'凝集の始まり','さらに鎖が集まって凝集することがあります。シャペロンがなくても自力で折りたたまれる場合もあります。']
+  ];
+  const groStart=()=>({x:.18,y:0,zoom:1});
+  let groView=groStart(),assisting=false,helper=true,cut=true,labels=true,energyTime=0,groTime=0;
+  let duration=26;
   let view=startView(),route=0,graph=false,position=0,phase=-1,running=false,frame=0,lastTime=0;
   const walk=()=>FoldingWalks[route];
-  function draw(){
-    const w=walk(), state=w.at(position), time=position*duration;
-    const q=clamp((.955-state.r)/.895);
-    drawMolecule(FoldingChain.sample(route,q,time),q,view);
-    drawEnergy(state,w.series,position,graph);
-    const next=w.cuts.filter(f=>f<=position*w.length).length-1;
+  function updateCaption(next,step,name,message){
     if(phase!==next){
       phase=next;
-      const [name,message]=phases[phase];
       $('#phase').textContent=name;
       $('#explanation').textContent=message;
       stops.forEach((btn,i)=>{
-        if(i===activeStep[phase])btn.setAttribute('aria-current','step');
+        if(i===step)btn.setAttribute('aria-current','step');
         else btn.removeAttribute('aria-current');
       });
     }
     seek.value=Math.round(position*1000);
-    seek.setAttribute('aria-valuetext',Math.round(position*100)+'%　'+phases[phase][0]);
+    seek.setAttribute('aria-valuetext',Math.round(position*100)+'%　'+name);
+  }
+  function draw(){
+    if(assisting){
+      drawGro(position,groView,helper,cut,labels);
+      const scenes=helper?withGro:withoutGro;
+      const next=scenes.filter(row=>row[0]<=position).length-1;
+      const [,step,name,message]=scenes[next];
+      updateCaption(next,step,name,message);
+    }else{
+      const w=walk(),state=w.at(position),time=position*duration;
+      const q=clamp((.955-state.r)/.895);
+      drawMolecule(FoldingChain.sample(route,q,time),q,view);
+      drawEnergy(state,w.series,position,graph);
+      const next=w.cuts.filter(f=>f<=position*w.length).length-1;
+      updateCaption(next,activeStep[next],...phases[next]);
+    }
   }
   function setPlay(on){
     cancelAnimationFrame(frame);
@@ -66,7 +102,7 @@
   $('#rewind').addEventListener('click',()=>jump(0));
   seek.addEventListener('input',()=>jump(Number(seek.value)/1000));
   seek.addEventListener('pointerdown',()=>setPlay(false));
-  stops.forEach((btn,i)=>btn.addEventListener('click',()=>jump(walk().stops[i]/walk().length)));
+  stops.forEach((btn,i)=>btn.addEventListener('click',()=>jump(assisting?groStops[i]:walk().stops[i]/walk().length)));
   routes.forEach((btn,i)=>btn.addEventListener('click',()=>{
     if(i===route)return;
     // Keep the same teaching moment when comparing stopped pathways.
@@ -85,46 +121,101 @@
     $('#how-to-read').textContent=graph?'上下しながら変化':'低いほど安定';
     draw();
   }));
-  const contacts=new Map();
-  const separation=()=>{
-    const [a,b]=contacts.values();return Math.hypot(a.x-b.x,a.y-b.y)||1;
-  };
-  const zoomBy=f=>{view.zoom=clamp(view.zoom*f,.6,2.5)};
-  chain.addEventListener('pointerdown',e=>{
-    chain.setPointerCapture(e.pointerId);contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  });
-  chain.addEventListener('pointermove',e=>{
-    const prev=contacts.get(e.pointerId);if(!prev)return;
-    const distance=contacts.size===2?separation():0;
-    contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(contacts.size===1){
-      view.y+=(e.clientX-prev.x)*.012;
-      view.x+=(e.clientY-prev.y)*.012;
-    }else if(distance)zoomBy(separation()/distance);
-    if(!running)draw();
-  });
-  for(const event of ['pointerup','lostpointercapture','pointercancel'])
-    chain.addEventListener(event,e=>contacts.delete(e.pointerId));
-  chain.addEventListener('keydown',e=>{
-    switch(e.key){
-      case 'ArrowLeft': view.y-=.16;break;
-      case 'ArrowRight': view.y+=.16;break;
-      case 'ArrowUp': view.x-=.16;break;
-      case 'ArrowDown': view.x+=.16;break;
-      case '+':case '=':zoomBy(1.13);break;
-      case '-':zoomBy(.88);break;
-      case 'Home':view=startView();break;
-      default:return;
-    }
-    e.preventDefault();draw();
-  });
-  $('#reset-view').addEventListener('click',()=>{view=startView();draw()});
+  function refreshTools(){
+    const names=assisting?(helper?groLabels:offLabels):energyLabels;
+    stops.forEach((b,i)=>b.lastChild.textContent=names[i]);
+    helperButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.helper==='on')===helper)));
+    shellButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.shell==='cut')===cut)));
+    $('#gro-shell').hidden=!helper;
+    $('#gro-labels').setAttribute('aria-pressed',String(labels));
+    $('#gro-heading').innerHTML=helper?'シャペロニン <small>GroEL・GroES</small>':'凝集が起こる例';
+    $('#gro-key').textContent=helper?(cut?'上のリングの手前を一部省略':'外観を表示中'):'黄色は露出した疎水性部分';
+    groCanvas.setAttribute('aria-label',(helper?'GroELとGroESの立体模型':'折りたたみ途中の鎖が凝集する一例')+'。ドラッグか矢印キーで回転、ピンチかプラス・マイナスキーで拡大縮小。');
+    phase=-1;
+  }
+  function selectTopic(){
+    if(assisting)groTime=position;else energyTime=position;
+    assisting=location.hash==='#chaperone';
+    position=assisting?groTime:energyTime;
+    duration=assisting?30:26;
+    setPlay(false);
+    topics.forEach(a=>{
+      if(a.dataset.topic===(assisting?'chaperone':'energy'))a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    $('.lab').classList.toggle('assisting',assisting);
+    $('.lead').textContent=assisting?'シャペロンはどうやって折りたたみを助ける？':originalLead;
+    $('.views').hidden=$('.routes').hidden=$('#energy-notes').hidden=assisting;
+    $('#gro-panel').hidden=$('#compare-gro').hidden=$('#gro-notes').hidden=!assisting;
+    refreshTools();draw();
+  }
+  window.addEventListener('hashchange',selectTopic);
+  helperButtons.forEach(b=>b.addEventListener('click',()=>{
+    helper=b.dataset.helper==='on';refreshTools();draw();
+  }));
+  shellButtons.forEach(b=>b.addEventListener('click',()=>{
+    cut=b.dataset.shell==='cut';refreshTools();draw();
+  }));
+  $('#gro-labels').addEventListener('click',()=>{labels=!labels;refreshTools();draw()});
+  function bindReset(button,state,defaults){
+    const reset=()=>{
+      const initial=defaults();
+      if(state.x===initial.x&&state.y===initial.y&&state.zoom===initial.zoom)return;
+      Object.assign(state,initial);
+      draw();
+    };
+    // Mobile browsers can suppress the synthesized click just after a drag.
+    // A subsequent click or keyboard activation is safe: reset is idempotent.
+    button.addEventListener('pointerup',event=>{
+      if(event.pointerType==='touch'&&button.contains(document.elementFromPoint(event.clientX,event.clientY)))reset();
+    });
+    button.addEventListener('click',reset);
+  }
+  function orbit(target,state,defaults){
+    const contacts=new Map();
+    const separation=()=>{
+      const [a,b]=contacts.values();return Math.hypot(a.x-b.x,a.y-b.y)||1;
+    };
+    const zoomBy=f=>{state.zoom=clamp(state.zoom*f,.6,2.5)};
+    target.addEventListener('pointerdown',e=>{
+      target.setPointerCapture(e.pointerId);contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    });
+    target.addEventListener('pointermove',e=>{
+      const prev=contacts.get(e.pointerId);if(!prev)return;
+      const distance=contacts.size===2?separation():0;
+      contacts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(contacts.size===1){
+        state.y+=(e.clientX-prev.x)*.012;
+        state.x+=(e.clientY-prev.y)*.012;
+      }else if(distance)zoomBy(separation()/distance);
+      if(!running)draw();
+    });
+    for(const event of ['pointerup','lostpointercapture','pointercancel'])
+      target.addEventListener(event,e=>contacts.delete(e.pointerId));
+    target.addEventListener('keydown',e=>{
+      switch(e.key){
+        case 'ArrowLeft': state.y-=.16;break;
+        case 'ArrowRight': state.y+=.16;break;
+        case 'ArrowUp': state.x-=.16;break;
+        case 'ArrowDown': state.x+=.16;break;
+        case '+':case '=':zoomBy(1.13);break;
+        case '-':zoomBy(.88);break;
+        case 'Home':Object.assign(state,defaults());break;
+        default:return;
+      }
+      e.preventDefault();draw();
+    });
+  }
+  orbit(chain,view,startView);
+  orbit(groCanvas,groView,groStart);
+  bindReset($('#reset-view'),view,startView);
+  bindReset($('#gro-reset'),groView,groStart);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlay(false)});
   window.addEventListener('pagehide',()=>setPlay(false));
   window.addEventListener('pageshow',draw);
   if('ResizeObserver' in window){
     const observer=new ResizeObserver(draw);
-    observer.observe(chain);observer.observe(landscape);
+    observer.observe(chain);observer.observe(landscape);observer.observe(groCanvas);
   }else window.addEventListener('resize',draw);
-  draw();
+  selectTopic();
 })();
