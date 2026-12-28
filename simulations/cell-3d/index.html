@@ -24,9 +24,9 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
- <link rel="stylesheet" href="style.css?v=atlas34">
+ <link rel="stylesheet" href="style.css?v=atlas36">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas35"></script>
+ <script type="module" src="viewer.js?v=atlas36"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -43,7 +43,12 @@
   <div id="tools" role="group" aria-label="観察方法">
     <button data-tool="observe" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg>観察</button>
     <button data-tool="compare"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="3"/><rect x="14" y="4" width="8" height="16" rx="3"/></svg>比較</button>
+    <a id="swimLink" href="./?view=swim#bacteria" aria-haspopup="dialog" aria-controls="swimDialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z" fill="currentColor"/></svg>細菌の遊泳</a>
   </div>
+  <dialog id="swimDialog" aria-label="細菌の遊泳">
+    <div id="swimLoading"><span role="status">遊泳モデルを準備しています…</span><button id="swimCancel">構造に戻る</button></div>
+    <div id="swimPanel"></div>
+  </dialog>
   <div id="alert" role="status" hidden></div>
   <div class="workspace">
    <div class="model-column">
@@ -153,7 +158,7 @@
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3608112/">リボソーム</a></details></div>
  <div class="preferences"><a href="../membrane-lipids/">膜脂質の分子構造を比較 ↗</a>　<a href="../yeast-budding/">酵母の出芽と核分裂 ↗</a></div>
  <footer id="standardFooter"><p id="modelNote"></p><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>動物・植物・細菌・古細菌・酵母の5種類を回転して、核の有無と細胞膜、細胞壁、小器官の配置を比較します。古細菌は原核生物、酵母は真核生物です。2種類を同じ縮尺で並べたあと、表示倍率を変えて細胞内の構造を比べてみましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>細菌と古細菌はどちらも核膜で囲まれた核を持たないが、膜脂質にはどのような違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="./?view=pair&amp;left=arch&amp;right=yeast#arch">古細菌と酵母の3D細胞を並べて比較</a></li><li><a href="../cell.html">細胞図鑑</a></li><li><a href="../cell-size.html">細胞の大きさを比較</a></li><li><a href="../membrane-lipids/">古細菌と細菌の膜脂質</a></li><li><a href="../yeast-budding/">酵母の出芽と核分裂</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>動物・植物・細菌・古細菌・酵母の5種類を回転して、核の有無と細胞膜、細胞壁、小器官の配置を比較します。古細菌は原核生物、酵母は真核生物です。2種類を同じ縮尺で並べたあと、表示倍率を変えて細胞内の構造を比べてみましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>細菌と古細菌はどちらも核膜で囲まれた核を持たないが、膜脂質にはどのような違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="./?view=swim#bacteria">細菌の遊泳を3Dで観察する</a></li><li><a href="./?view=pair&amp;left=arch&amp;right=yeast#arch">古細菌と酵母の3D細胞を並べて比較</a></li><li><a href="../cell.html">細胞図鑑</a></li><li><a href="../cell-size.html">細胞の大きさを比較</a></li><li><a href="../membrane-lipids/">古細菌と細菌の膜脂質</a></li><li><a href="../yeast-budding/">酵母の出芽と核分裂</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script>
  const fallback=document.getElementById('fallback');

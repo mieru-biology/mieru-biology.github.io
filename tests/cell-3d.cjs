@@ -135,7 +135,27 @@ const url=p=>new URL(p,base).href;
   assert.deepEqual(errors,[]);await page.close();
   // A real 3D geometry fallback is required on devices lacking WebGL.
   const fallback=await browser.newContext();await fallback.addInitScript(()=>{const getContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){return /webgl/.test(type)?null:getContext.call(this,type,...rest);};});
-  const cpu=await fallback.newPage(),cpuErrors=[];cpu.on('pageerror',e=>cpuErrors.push(e.message));await cpu.goto(url('simulations/cell-3d/#animal'));await cpu.locator('#loading').waitFor({state:'hidden'});await cpu.waitForFunction(()=>!!document.querySelector('#stage').dataset.orientation);assert.equal(await cpu.locator('#stage').getAttribute('data-engine'),'software');const cpuBefore=await cpu.locator('#stage').getAttribute('data-orientation');await cpu.getByRole('button',{name:'横',exact:true}).click();await cpu.waitForFunction(before=>document.querySelector('#stage').dataset.orientation!==before,cpuBefore);assert.ok((await cpu.locator('#scene').screenshot()).length>2000);assert.deepEqual(cpuErrors,[]);await fallback.close();
+  const cpu=await fallback.newPage(),cpuErrors=[];cpu.on('pageerror',e=>cpuErrors.push(e.message));await cpu.goto(url('simulations/cell-3d/#animal'));await cpu.locator('#loading').waitFor({state:'hidden'});await cpu.waitForFunction(()=>!!document.querySelector('#stage').dataset.orientation);assert.equal(await cpu.locator('#stage').getAttribute('data-engine'),'software');const cpuBefore=await cpu.locator('#stage').getAttribute('data-orientation');await cpu.getByRole('button',{name:'横',exact:true}).click();await cpu.waitForFunction(before=>document.querySelector('#stage').dataset.orientation!==before,cpuBefore);assert.ok((await cpu.locator('#scene').screenshot()).length>2000);assert.deepEqual(cpuErrors,[]);
+  // Direct classroom link and returning to a selected structure on a phone.
+  await cpu.setViewportSize({width:390,height:844});
+  await cpu.goto(url('simulations/cell-3d/?view=swim#bacteria'));
+  const swim=cpu.locator('#swimPanel');
+  await swim.getByRole('button',{name:'直進',exact:true}).click();
+  await swim.getByRole('button',{name:'0.25倍',exact:true}).click();
+  await swim.locator('[data-speed=".25"][aria-pressed=true]').waitFor();
+  await swim.getByRole('button',{name:'一時停止',exact:true}).click();
+  await swim.getByRole('button',{name:'再開',exact:true}).waitFor();
+  await swim.getByRole('button',{name:'構造に戻る'}).click();
+  await cpu.waitForURL(url('simulations/cell-3d/#bacteria'));
+  await cpu.locator('button[data-part="flag"]').click();
+  await cpu.locator('#swimLink').click();
+  await swim.getByRole('button',{name:'方向転換',exact:true}).click();
+  await swim.locator('[data-mode=turn][aria-pressed=true]').waitFor();
+  await cpu.goBack();
+  await cpu.locator('#swimDialog').waitFor({state:'hidden'});
+  assert.equal(await cpu.locator('#explorer #scene').evaluate(c=>c.parentElement.dataset.selected),'flag');
+  assert.deepEqual(cpuErrors,[]);
+  await fallback.close();
   console.log('Cell 3D: all five models, rotation, modes, isolation, mobile, atlas links and redirects passed.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

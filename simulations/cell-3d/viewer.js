@@ -89,6 +89,7 @@ function init(){
  const requestRender=()=>{if(!pending&&!dead&&!document.hidden)pending=requestAnimationFrame(frame);};
  function frame(ts){
   pending=0;
+  if(swimDialog.open)return;
   const dt=last?Math.min((ts-last)/1000,.35):0;last=ts;
   if($('quality').value==='auto'&&dt>0&&(spin||pointers.size)){
    lowFrames=dt>.049?lowFrames+1:Math.max(0,lowFrames-1);
@@ -286,6 +287,7 @@ function init(){
   $('observe').hidden=tool!=='observe';$('compare').hidden=tool!=='compare';
   $('modes').hidden=tool!=='observe';
   $('gram').hidden=type!=='bacteria'||tool!=='observe';
+  $('swimLink').hidden=$('gram').hidden;
   $('opacityRow').hidden=true;
   if(tool==='compare'){
    choose('collection',collection);
@@ -908,16 +910,73 @@ function init(){
  };
  new ResizeObserver(resize).observe($('stage'));
  document.addEventListener('fullscreenchange',()=>{$('fullscreen').setAttribute('aria-label',document.fullscreenElement?'全画面を終了':'全画面');resize();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('explorer').classList.contains('expanded'))expanded();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!swimDialog.open&&$('explorer').classList.contains('expanded'))expanded();});
  // Cross-cell links can differ only by fragment. History traversal
  // may dispatch both events, or just popstate if only the query changed.
- let currentAddress;
- function openLocation(){
+ // The swimming demonstration is a separate six-flagellum example.
+ // Keep the cutaway, selected parts and camera intact behind its dialog.
+ const swimDialog=$('swimDialog');
+ let swimming=null, currentAddress, routeToken=0;
+ function stopSwimming(){
+  swimming?.hide();
+  if(swimDialog.open)swimDialog.close();
+  last=0;requestRender();
+ }
+ function leaveSwimming(){
+  if(history.state?.fromBacteria){history.back();return;}
+  const url=new URL(location.href);
+  url.searchParams.delete('view');url.hash='bacteria';
+  history.replaceState(history.state,'',url);
+  openLocation();
+ }
+ $('swimLink').addEventListener('click',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.button!==0)return;
+  e.preventDefault();
+  const url=new URL(location.href);url.searchParams.set('view','swim');url.hash='bacteria';
+  history.pushState({fromBacteria:true},'',url);openLocation();
+ });
+ $('swimCancel').onclick=leaveSwimming;
+ swimDialog.addEventListener('cancel',e=>{e.preventDefault();leaveSwimming();});
+ async function showSwimming(token){
+  if(!swimDialog.open)swimDialog.showModal();
+  swimDialog.scrollTop=0;
+  const loading=$('swimLoading');
+  try{
+   if(!swimming){
+    loading.querySelector('span').textContent='遊泳モデルを準備しています…';
+    const {mountSwimming}=await import('./swimming.js?v=1');
+    if(token!==routeToken||!swimDialog.open)return;
+    swimming=mountSwimming($('swimPanel'),builders.bacteria,leaveSwimming);
+   }
+   loading.hidden=true;
+   swimming.show();
+  }catch(err){
+   if(token!==routeToken)return;
+   loading.hidden=false;
+   loading.querySelector('span').textContent='遊泳モデルを読み込めませんでした。ページを再読み込みしてください。';
+   console.error(err);
+  }
+ }
+ async function openLocation(){
   const address=location.search+'|'+location.hash;
   if(currentAddress===address)return;
+  const token=++routeToken;
+  const url=new URL(location.href);
+  const swim=url.hash==='#bacteria'&&url.searchParams.get('view')==='swim';
+  const reuse=type==='bacteria'&&tool==='observe'&&model&&(swim||swimDialog.open)&&url.hash==='#bacteria';
   currentAddress=address;
-  
-  start().catch(err=>{console.error(err);showError();});
+  if(!swim&&swimDialog.open)stopSwimming();
+  if(!reuse){
+   try{await start();}catch(err){console.error(err);showError();return;}
+  }
+  if(token!==routeToken)return;
+  if(swim&&type==='bacteria'){
+   document.title='細菌の遊泳｜見える3D細胞｜見える生物学';
+   await showSwimming(token);
+  }else if(reuse){
+   document.title=names.bacteria+'｜見える3D細胞｜見える生物学';
+   $('swimLink').focus({preventScroll:true});
+  }
  }
  window.addEventListener('hashchange',openLocation);
  window.addEventListener('popstate',openLocation);

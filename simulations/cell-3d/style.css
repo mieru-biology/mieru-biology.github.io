@@ -148,3 +148,16 @@ h1 small{display:inline-block;padding:3px 8px;margin:0 0 2px 10px;vertical-align
  #stage[data-isolated=true] #cellName{display:none}
  #stage[data-isolated=true] #stageBadge{padding:0;background:transparent;color:var(--green);font-size:13px;font-weight:bold}
 }
+
+#swimLink{display:inline-flex;gap:5px;align-items:center;justify-content:center;min-height:36px;margin-left:10px;padding:4px 16px;background:var(--green);color:white;border-radius:10px;font-size:14px;white-space:nowrap}
+#swimLink:hover{background:#075744;text-decoration:none}
+#swimLink svg{width:15px}
+#swimDialog{margin:auto;width:min(1150px,97vw);max-width:100%;max-height:97vh;max-height:97dvh;overscroll-behavior:contain;border:none;border-radius:22px;background:#f6f9f7;color:inherit;padding:0;overflow:auto}
+#swimDialog::backdrop{background:#0e3331ab}
+#swimLoading{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:20px}
+body:has(#swimDialog[open]){overflow:hidden}
+@media(max-width:840px){
+ #swimLink{font-size:13px;min-height:34px;margin:3px 7px 3px 2px;padding:4px 11px}
+ #swimDialog{width:100%;max-height:100vh;max-height:100dvh;border-radius:16px}
+}
+@media(max-width:360px){#swimLink{padding:4px 8px}#tools button{padding-inline:4px}}
