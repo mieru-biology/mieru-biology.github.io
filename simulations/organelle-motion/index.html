@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=ribo80s1">
+<link rel="stylesheet" href="style.css?v=still1">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -52,6 +52,9 @@
 </div>
 <div class="cytoTabs" id="motionSelect" role="group" aria-label="動きの観察" hidden>
 <button>小胞輸送</button><button>中心体と微小管</button><button>アクチン</button>
+</div>
+<div id="stillParts" class="cytoTabs" role="group" aria-label="観察する構造" hidden>
+<button>全体</button><button>二重膜</button><button>クリステ</button><button>DNA・リボソーム</button>
 </div>
 <div id="lightPanel" hidden>
  <label for="irradiance">光の強さ</label>
@@ -102,7 +105,7 @@
 <div class="question"><h2>考えてみよう</h2><p id="question"></p></div>
 </aside>
 </section>
-<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
+<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="stillNote" hidden>静止した3D模型です。ドラッグで回転、ピンチで拡大できます。色や膜の厚さ、構造の数や大きさは観察用に調整しています。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
 <p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。WebGLが使えない環境では、同じ立体模型を簡易表示します。陰影や透け方が異なり、端末によっては動きが遅くなります。</p>
 <h3>核・核小体</h3>
@@ -124,9 +127,14 @@
 <p>細胞外から取り込まれたタンパク質が、エンドソームを経て酸性の区画で分解される例です。酸性化を抑えたときは、分解酵素の働きへの影響を取り出して示します。細胞内の成分を分解する経路は<a href="../autophagy/">見えるオートファジー</a>と比べられます。</p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26844/">リソソームに届く物質と酵素 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5026700/">エンドソームとリソソームの融合・分解 ↗</a></p>
 <h3>葉緑体</h3>
+<p><a href="#chloroplast-structure">葉緑体の内部構造</a>　外膜と内膜の内側にあるストロマには、チラコイドという扁平な袋があります。チラコイドが積み重なった部分をグラナといいます。グラナどうしはストロマラメラでつながっています。チラコイドの膜は、葉緑体を包む二重膜とは別の膜です。</p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9905/">葉緑体の内部構造とほかの色素体 ↗</a></p>
 <p>上から光が当たる葉肉細胞で、葉緑体の光定位運動を示します。「光の強さ」は相対的な設定です。光を変えると同じ初期配置から再生するので、弱光と強光で葉緑体の位置を比べてみましょう。反応の境目や速さは種や条件によって異なります。デンプン粒の成長は時間を縮めて示します。</p>
 <p><a href="https://www.nibb.ac.jp/pressroom/pdf/yoran2008.pdf#page=66">基礎生物学研究所「動き回る葉緑体を追いかけて」 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9861/">葉緑体と光合成 ↗</a></p>
 <h3>ミトコンドリア</h3>
+<p><a href="#mitochondria-structure">ミトコンドリアの内部構造</a>　外膜と内膜の間が膜間腔、内膜で囲まれた内側がマトリックスです。内膜がマトリックス側に折れ込んでクリステをつくります。ひだの内側の空間は膜間腔とつながっています。</p>
+<p>ミトコンドリアのマトリックスにも葉緑体のストロマにも、独自のDNAとリボソームがあります。模型ではDNAを環状に描き、リボソームを見やすい大きさに拡大しました。</p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26828/">ミトコンドリアと葉緑体の膜構造とタンパク質の輸送 ↗</a></p>
 <p>分裂と融合は、実際には一定の周期で交互に起こるわけではありません。融合を阻害した場合は、すでに分かれた2つが接近するところを比較します。呼吸はNADHから酸素へ電子が渡る経路に注目し、反応に関わる分子数を簡略化しています。</p>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4380865/">Mitochondrial Division and Fusion in Metabolism ↗</a>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26904/">Electron-Transport Chains and Their Proton Pumps ↗</a></p>
@@ -171,5 +179,6 @@
 <script src="nucleus.js?v=ribo80s1"></script><script src="ribosome.js?v=riboatom1"></script><script src="smooth-er.js?v=organelles6a"></script>
 <script src="lysosome.js?v=organelles6a"></script><script src="plants.js?v=erarc1"></script>
 <script src="projection.js?v=organelles6b"></script>
-<script src="viewer.js?v=riboatom1"></script>
+<script src="structure.js?v=still1"></script>
+<script src="viewer.js?v=still1"></script>
 </body></html>

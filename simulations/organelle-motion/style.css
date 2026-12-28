@@ -342,3 +342,29 @@ li i{width:10px;height:10px;flex:none}
  #studio.ribosome:not(.large) #stage{height:clamp(306px,89vw,406px)}
  #studio.ribosome .caption{min-height:95px}
 }
+
+/* Independent, untimed internal structure views. */
+#studio.still #hint{display:none}
+#studio.still #stage{background:radial-gradient(ellipse at 50% 42%,#fff 10%,#f5faf8 69%,#e5f1ef)}
+#studio.still:not(.large) #stage{height:clamp(405px,55vh,640px)}
+#studio.still .caption{min-height:95px;padding-bottom:14px}
+#studio.still .legend li{line-height:1.45;margin:5px 0}
+#studio.hasStill #full{flex:none}
+#stillParts{display:grid;grid-template-columns:.8fr .92fr 1.14fr 1.6fr}
+#stillParts button{min-width:0;padding-inline:1px}
+@media(max-width:880px){
+ #studio.still:not(.large) #stage{height:clamp(360px,52vw,450px)}
+}
+@media(max-width:620px){
+ #studio.hasStill #modes{display:flex;align-items:stretch;flex:1;min-width:0;gap:2px;flex-wrap:nowrap}
+ #studio.hasStill #modes button{padding-inline:1px;white-space:nowrap;min-width:0;flex:auto;letter-spacing:-.035em;font-size:clamp(10.5px,3.12vw,13px)}
+ #studio.hasStill.lesson #modes button{font-size:clamp(10px,3vw,13px)}
+ #studio.still:not(.large) #stage{height:clamp(302px,86vw,395px)}
+ #studio.still .caption{min-height:96px;padding-bottom:10px}
+ #studio.still .caption strong{font-size:15px}
+ #stillParts{padding-inline:2px}
+ #stillParts button{font-size:clamp(10.6px,3.08vw,13px);letter-spacing:-.025em;min-height:35px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #studio.large.still #stillParts button{min-height:28px}
+}
