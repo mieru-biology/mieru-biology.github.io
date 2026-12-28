@@ -123,8 +123,6 @@
     if(topic==='miller'&&opts.gas==='neutral')menu=['co2','n2','h2o'];
     if(topic==='miller')key=opts.gas==='neutral'?'co2':t>=22.5&&opts.heat&&opts.spark?'gly':t>=15?'h2o':'methane';
     if(topic==='vent'&&opts.mineral&&opts.hydrogen&&t>18)key='formate';
-    if(topic==='poly'&&t>=19.3&&opts.cycle)key='gly2';
-    if(topic==='lipid'&&opts.ph==='high')key='decIon';
     if(topic==='rna')key=opts.seq[0];
     choices($('molecules'),menu.map(k=>[k,chemStructures[k].name]),key,choose);
     dialog.showModal();$('molFoot').open=false;dialog.scrollTop=0;choose(key)

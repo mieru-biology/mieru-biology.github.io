@@ -1,14 +1,14 @@
 'use strict';
-const opts={ph:'mid',charge:false,spark:true,heat:true,gas:'classic',hydrogen:true,mineral:true,cycle:true,round:1,seq:'AUGCAG',catalyst:true,rna:true,feed:true,shear:true};
+const opts={spark:true,heat:true,gas:'classic',hydrogen:true,mineral:true,cycle:true,round:1,seq:'AUGCAG',catalyst:true,rna:true,feed:true,shear:true};
 let topic='miller',seed=4;
 const data={
 miller:{
-  nav:'有機物の合成',heading:'ミラーの実験',cover:18,stops:[5,11,18,24.9],
+  nav:'ミラーの実験',heading:'ミラーの実験',cover:11,stops:[5,11,18,26],
   question:'生物がいなくても、アミノ酸はできるのだろうか？',
-  steps:[['水の蒸発','水を加熱し、水蒸気と混合気体が装置を巡る。'],['火花放電','雷を模した放電で、気体中の分子が反応する。'],['冷却・凝縮','水蒸気が冷えて水滴になり、反応生成物を運ぶ。'],['液の分析','ろ紙上の斑点を調べると、グリシンやアラニンが検出された。']],
+  steps:[['水の蒸発','水を加熱し、水蒸気と混合気体が装置を巡る。'],['火花放電','雷を模した放電で、気体中の分子が反応する。'],['冷却・凝縮','水蒸気が冷えて水滴になり、反応生成物を運ぶ。'],['実験の結果','回収液からグリシンやアラニンなどのアミノ酸が検出された。']],
   tip:'放電を止めて、最後の場面を見てみよう。加熱と放電は、それぞれ何をしている？',
-  science:['1953年、ミラーはメタンなどを含む混合気体に火花放電を行い、アミノ酸を検出した。','原始地球でも雷などが有機物をつくるエネルギー源になった可能性がある。当時の大気の組成には諸説がある。','装置は模式図。分析では原論文の図２から２種類の斑点に注目する。条件を変えた場合の生成物の種類や量は予測していない。'],
-  guide:['ミラー・ユーリーの実験','フラスコの水は海、上の容器の気体は大気、放電は雷を表します。水蒸気が冷えて液体に戻ると、反応でできた物質の一部が水に溶けます。気体中で生じた中間体が水中でさらに反応し、アミノ酸などができます。','ろ紙上で向きを変えて２回展開し、ニンヒドリンで発色させます。標準試料と斑点の位置などを比べて、アミノ酸の種類を調べました。','メタン（CH₄）はそれ自体が有機物です。この実験からわかるのは、生物の助けを借りずに単純な分子からアミノ酸を合成できることです。無機物から有機物ができる例は「熱水環境」で観察できます。','気体の組成を変えると、同じエネルギーを与えても進む反応が異なります。比較画面で検出結果を表示していない場合も、生成物がまったくないという意味ではありません。図の分子は結合を見やすくするための模式図です。'],
+  science:['1953年、ミラーはメタンなどを含む混合気体に火花放電を行い、アミノ酸を検出した。','原始地球でも雷などが有機物をつくるエネルギー源になった可能性がある。当時の大気の組成には諸説がある。','装置と分子を模式的に描き、検出されたアミノ酸のうち２種類を示す。条件を変えた場合の生成物の種類や量は予測していない。'],
+  guide:['ミラー・ユーリーの実験','フラスコの水は海、上の容器の気体は大気、放電は雷を表します。水蒸気が冷えて液体に戻ると、反応でできた物質の一部が水に溶けます。気体中で生じた中間体が水中でさらに反応し、アミノ酸などができます。','メタン（CH₄）はそれ自体が有機物です。この実験からわかるのは、生物の助けを借りずに単純な分子からアミノ酸を合成できることです。','気体の組成を変えると、同じエネルギーを与えても進む反応が異なります。比較画面で検出結果を表示していない場合も、生成物がまったくないという意味ではありません。図の分子は結合を見やすくするための模式図です。'],
   refs:[['日本天文学会「ミラーの実験」','https://astro-dic.jp/millers-experiment/'],['Miller（1953）アミノ酸の非生物的合成','https://doi.org/10.1126/science.117.3046.528']]
 },
 vent:{
@@ -21,19 +21,19 @@ vent:{
   refs:[['Preiner ほか（2020）熱水環境と炭素の固定','https://doi.org/10.1038/s41559-020-1125-6']]
 },
 poly:{
-  nav:'有機物の重合',heading:'乾燥と湿潤',cover:20,stops:[4,13,20,28],
+  nav:'有機物の重合',heading:'乾燥と湿潤',cover:21.8,stops:[4,13,21.8,28.6],
   question:'水たまりが乾いて、また水が戻ると、分子の鎖はどうなる？',
-  steps:[['水中の分子','アミノ酸のグリシンと、ヒドロキシ酸の乳酸が動く。'],['濃縮','水が蒸発し、分子どうしが接近する。'],['鎖の形成','乾燥と加熱で、エステル結合とアミド結合を含む鎖ができる。'],['加水分解','水が戻ると一部の結合が切れ、短い鎖が残る。']],
-  tip:'１周目と３周目の「加水分解」を比べよう。水が戻った後、どの種類の結合が残りやすい？',
-  science:['乳酸とグリシンなどを使い、加熱・乾燥と再加水を繰り返すと、ペプチド結合を含む鎖が生じた。','乾燥と湿潤を繰り返す場所で、生命に関わる分子の鎖ができた可能性がある。','各周は典型的な変化を示す例。鎖の数や長さ、周回ごとの反応量は実測値ではない。'],
-  guide:['分子が鎖になるまで','単位となる小さな分子が繰り返し結び付いて長い鎖になる反応を重合といいます。乾燥によって分子が濃縮されても、アミノ酸だけが必ず長い鎖になるわけではありません。','提案されている経路の一例です。まず乳酸がエステル結合をつくり、グリシンが乳酸と入れ替わるとアミド結合ができます。構造式は結合の変化に注目し、電離を省いて示しています。アミノ酸残基どうしをつなぐアミド結合がペプチド結合です。エステル結合とアミド結合の両方をもつ鎖をデプシペプチドといいます。','水が加わると、エステル結合は一般にアミド結合より加水分解されやすく、繰り返しの中でペプチド結合が残りやすくなります。'],
+  steps:[['水中の分子','小さな有機分子が水中を動いている。'],['濃縮','水が蒸発すると、分子どうしの距離が近くなる。'],['重合','条件がそろうと、小さな分子が次々につながり、鎖が伸びる。'],['加水分解','水が戻ると一部の結合が切れ、短くなった鎖が残る。']],
+  tip:'１周目と３周目の最後の場面を比べよう。水が戻った後、いくつの粒が鎖につながっているだろう？',
+  science:['特定の有機物を使った実験では、加熱・乾燥と再加水を繰り返すと、ペプチド結合を含む鎖ができた。','乾燥と湿潤を繰り返す環境で、生命に関わる分子の鎖が生じた可能性がある。','粒は分子の単位を表す。分子の種類や反応の途中は省いている。つながる個数や切れる位置は模式例で、実測値ではない。'],
+  guide:['分子が鎖になるまで','水が蒸発すると、同じ数の分子がより狭い範囲に集まり、濃度が上がります。分子が近づくだけで必ず結合するわけではありません。反応が起きるには、材料となる分子の性質や温度などの条件がそろう必要があります。','小さな分子が次々に結びつき、大きな分子になる反応を重合といいます。図では１つの粒が１つの単位を表し、単位どうしをつなぐ線が結合を表します。','水が関わって結合が切れる反応を加水分解といいます。図では、鎖の一部が切れても残りの部分はつながったままです。２周目以降は、前の周で残った鎖から始まります。'],
   refs:[['Forsythe ほか（2015）乾湿サイクルとペプチド結合','https://doi.org/10.1002/anie.201503792']]
 },
 lipid:{
   nav:'膜の形成',heading:'小胞ができるまで',cover:21.1,stops:[2,12.3,21.1,27],
   question:'水中の脂肪酸は、どうやって分子を包み込むのだろう？',
   tip:'膜が閉じる少し前に、紫の分子を開口部の近くに置いてみよう。どの分子が内側に残るだろう？',
-  science:['種類や濃度、pHなどの条件がそろうと、脂肪酸は水中で自己集合して小胞をつくる。','小胞が分子を閉じ込めることで、外界とは異なる反応の場ができた可能性がある。','３つのpHにおける代表例。集合体の形はあらかじめ設定し、紫の分子は閉じたときの位置で内外に分かれる。']
+  science:['水中で脂肪酸が自己集合し、二重層の膜に囲まれた小胞ができることがある。','小胞が分子を閉じ込めることで、外界とは異なる反応の場ができた可能性がある。','膜の形の変化はあらかじめ設定している。紫の分子は、膜が閉じたときの位置によって内側と外側に分かれる。']
 },
 rna:{
   nav:'RNAの複製',heading:'RNAワールド',cover:13.5,stops:[6.1,13.8,22.15,28.8],
@@ -68,7 +68,7 @@ function initLessons(){
   data.lipid.steps=steps.map(b=>[b.querySelector('strong').textContent,b.querySelector('small').textContent]);
   for(const key of Object.keys(glyphs)){
     let el=document.createElement('a');el.href='#'+key;el.id='tab-'+key;
-    el.innerHTML=icons(key)+'<span>'+data[key].nav.replace('有機物の','有機物の<wbr>')+'</span>';
+    el.innerHTML=icons(key)+'<span>'+data[key].nav.replace('の','の<wbr>')+'</span>';
     $('chapters').append(el)
   }
   document.querySelector('.controls').append($('wide'));
@@ -80,7 +80,7 @@ function initLessons(){
     if(wide)$('wide').click();
     if($('info').open)$('info').close();if($('explore').open)$('explore').close();
     setPlay(false);
-    const d=data[topic],lip=topic==='lipid',item=topic==='vent'?'miller':topic;
+    const d=data[topic],lip=topic==='lipid',item=topic;
     document.body.dataset.topic=topic;
     $('viewer').setAttribute('aria-label',d.heading);
     document.body.classList.add('ready');
@@ -94,11 +94,12 @@ function initLessons(){
       if(link.id==='tab-'+item)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
     }
     $('lipKey').hidden=$('lipText').hidden=!lip;$('count').hidden=true;
-    $('newText').hidden=lip;$('setting').hidden=false;
+    $('newText').hidden=lip;$('setting').hidden=lip;
     if(!lip){
       $('world').style.cursor='default';
       $('newText').innerHTML=d.guide.slice(1).map(p=>'<p>'+p+'</p>').join('')+
-       '<h3>参考資料</h3>'+d.refs.map(([name,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+name+'</a>').join('');
+       '<h3>参考資料</h3>'+d.refs.map(([name,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+name+'</a>').join('')+
+       (topic==='miller'?'<h3>関連する実験</h3><a href="#vent">熱水環境と鉱物の働きを見る</a>':'');
     }
     [ 'observed','hypothesis','simplified' ].forEach((k,i)=>{$(k).textContent=d.science[i]});
     [t,cover]=posCache[topic]||[d.cover,true];
@@ -118,22 +119,6 @@ function refreshSteps(){
     change(1,'条件の変更',!s.hydrogen?'水素を供給しない場合を見る。':'反応を助ける鉱物を取り除いた場合を見る。');
     change(2,'反応の比較','この条件では、モデルが扱う反応経路は表示しない。');
     change(3,'条件の比較','何を戻せば、このモデルの反応が進むだろう？')
-  }
-  if(topic==='lipid'){
-    const oil=s.ph==='low',bilayer=s.ph==='mid';
-    document.body.dataset.ph=s.ph;
-    document.querySelector('.sidehead h2').textContent=bilayer?data.lipid.heading:oil?'油滴ができるまで':'ミセルができるまで';
-    document.querySelector('.note span').textContent=bilayer?data.lipid.tip:'同じ場面のままpHを切り替えよう。集合体の中心に水があるのはどの条件だろう？';
-    if($('phInfo'))$('phInfo').textContent=oil?'主に −COOH。デカン酸が油滴をつくる。':
-      bilayer?'−COOH と −COO⁻ が混在し、二重層ができる。':
-      '主に −COO⁻。頭部が外を向くミセルができる。';
-    if(!bilayer){
-      change(0,'熱運動',oil?'頭部の多くが電荷をもたない脂肪酸が水中を動く。':'頭部の多くが負の電荷をもつ脂肪酸イオンが水中を動く。');
-      change(1,'自己集合',oil?'水に溶けにくい脂肪酸が集まっていく。':'水になじみにくい尾部が集まり、頭部は水の方を向く。');
-      change(2,oil?'油滴の形成':'ミセルの形成',oil?'脂肪酸が内側まで詰まった油滴ができる。':'外側に頭部が並び、内側には尾部が集まる。');
-      change(3,'中心の観察','小胞と違い、中心に水を包み込む空間はない。')
-    }
-    $('world').setAttribute('aria-label',[oil?'pH 5':bilayer?'pH 7':'pH 10',...desc.map(d=>d[0])].join('、'))
   }
   if(topic==='poly'&&!s.cycle){
     change(1,'水中を維持','水が減らないので、乾燥による濃縮は起こらない。');
@@ -161,7 +146,7 @@ function refreshSteps(){
 function settings(){
   const s=$('setting'),d=opts;
   s.replaceChildren();refreshSteps();
-  
+  if(topic==='lipid')return;
   const row=document.createElement('div');row.className='opts';s.append(row);
   function check(key,label){
     const l=document.createElement('label');
@@ -189,34 +174,14 @@ function settings(){
     }
     s.append(l)
   }
-  if(topic==='lipid'){
-    row.id='phRow';
-    const switcher=document.createElement('div');
-    const acid=document.createElement('b');acid.textContent='デカン酸';row.append(acid);
-    switcher.className='phSwitch';switcher.setAttribute('role','group');switcher.setAttribute('aria-label','デカン酸を入れる水溶液のpH');
-    for(const [v,label] of [['low','pH 5'],['mid','pH 7'],['high','pH 10']]){
-      const b=document.createElement('button');
-      b.textContent=label;b.dataset.ph=v;b.setAttribute('aria-pressed',String(v===d.ph));switcher.append(b);
-      b.onclick=()=>{
-        if(d.ph===v)return;
-        d.ph=v;for(const btn of switcher.children)btn.setAttribute('aria-pressed',String(btn===b));
-        useLipidRun();refreshSteps();seek(t)
-      }
-    }
-    row.append(switcher);check('charge','負電荷を表示');
-    const info=document.createElement('p');info.id='phInfo';info.setAttribute('aria-live','polite');s.append(info);
-    refreshSteps();return
-  }
   if(topic==='miller'||topic==='vent'){
-    const l=document.createElement('div');l.className='mode';
-    l.innerHTML='<a href="#miller">放電実験</a><a href="#vent">熱水環境</a>';l.children[topic==='miller'?0:1].setAttribute('aria-current','true');row.append(l);
     if(topic==='miller'){
       check('heat','加熱');check('spark','放電');select('gas','気体の組成',{classic:'CH₄・NH₃・H₂・水蒸気',neutral:'CO₂・N₂・水蒸気'})
     }else{check('hydrogen','水素');check('mineral','鉱物')}
     colorKey([['炭素','#435361'],['水素','#fff'],['酸素','#e65654'],...(topic==='miller'?[['窒素','#427bd4'],['生成物の目印','#efb233']]:[])])
   }else if(topic==='poly'){
     check('cycle','乾燥と湿潤を繰り返す');select('round','乾湿サイクルの回数',{1:'１周目',2:'２周目',3:'３周目'});$('round').disabled=!d.cycle;
-    colorKey([['グリシン','#18aaa5'],['乳酸','#fb8877'],['エステル結合','#e89424'],['アミド結合','#116d69']])
+    colorKey([['有機分子の単位','#18aaa5'],['分子どうしの結合','#17636a']])
   }else if(topic==='rna'){
     let edit=document.createElement('div');edit.className='bases';edit.append('5′');
     for(let i=0;i<6;i++){

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>見える化学進化｜見える生物学</title>
-<meta name="description" content="有機物の合成・重合、脂肪酸の自己集合、RNAの複製、原始細胞の成長と分裂を観察して、生命の起源を探る。">
+<meta name="description" content="ミラーの実験、有機物の重合、脂肪酸の自己集合、RNAの複製、原始細胞の成長と分裂を観察して、生命の起源を探る。">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/chemical-evolution/">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:title" content="見える化学進化｜見える生物学">
-<meta property="og:description" content="有機物の合成・重合、脂肪酸の自己集合、RNAの複製、原始細胞の成長と分裂を観察して、生命の起源を探る。">
+<meta property="og:description" content="ミラーの実験、有機物の重合、脂肪酸の自己集合、RNAの複製、原始細胞の成長と分裂を観察して、生命の起源を探る。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/chemical-evolution/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-chemical-evolution.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 {"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える化学進化","url":"https://mieru-biology.github.io/simulations/chemical-evolution/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<link rel="stylesheet" href="style.css?v=9523b8b55e">
+<link rel="stylesheet" href="style.css?v=f849c89b17">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -45,7 +45,7 @@
 <p id="question">生物がいなくても、アミノ酸はできるのだろうか？</p></div>
 <div class="learn"><button id="models" aria-haspopup="dialog"><svg class="icon"><use href="#molecule"/></svg><span><span class="long">分子を3Dで見る</span><span class="short">分子3D</span></span></button>
 <button id="guide"><svg class="icon"><use href="#book"/></svg><span>しくみ<span class="long">を読む</span></span></button></div></div>
-<noscript><p>ミラーの実験と熱水環境での有機物の合成、有機物の重合、膜の形成、RNAの複製、原始細胞の分裂を観察する教材です。シミュレーションを動かすにはJavaScriptを有効にしてください。</p></noscript>
+<noscript><p>ミラーの実験、有機物の重合、膜の形成、RNAの複製、原始細胞の分裂を観察する教材です。シミュレーションを動かすにはJavaScriptを有効にしてください。</p></noscript>
 <nav id="chapters" aria-label="観察テーマ"></nav>
 <div class="grid">
 <section id="viewer" aria-label="脂肪酸の自己集合シミュレーション">
@@ -97,14 +97,10 @@
 <h3>膜が閉じると何が変わる？</h3>
 <p>膜の端では尾部が水に触れやすくなります。十分に大きな膜では、曲がって端がなくなる方が安定な場合があります。袋状に閉じた膜をもつ構造が<b>小胞（ベシクル）</b>です。</p>
 <p>そのとき、たまたま内側にあった水や分子も一緒に包まれます。こうして内外が分かれることを<b>区画化</b>といいます。内側では外側と異なる条件で化学反応が進む可能性があります。小胞ができただけでは、生命が誕生したとはいえません。</p>
-<h3>pHで集合体の形が変わるのはなぜ？</h3>
-<p>炭素が10個ある脂肪酸、デカン酸を例にします。頭部が水素イオンを放すと、−COOH は負の電荷をもつ −COO⁻ に変わります。「負電荷を表示」で頭部につく白い線は、この負電荷を表します。</p>
-<p>pHが低いと電荷をもたない分子が多くなり、油滴をつくることがあります。両方の形が混在すると、二重層をつくりやすくなります。pHが高いと負の電荷をもつ頭部どうしが反発し、頭部が広がった配置をとれる小さな集合体（ミセル）ができやすくなります。ミセルの中心には尾部が集まります。小胞と違い、内部に水を包む空間はありません。</p>
 <h3>このモデルの見方</h3>
-<p>３つのpHは別々の水溶液の例です。脂肪酸が十分にあり、低いpHでも油滴が液体でいられる温度を想定しています。脂肪酸の種類・濃度・温度・塩の種類によって集合体は変わります。電離の割合や集合体の大きさ・数は模式的に表しています。ここでは、膜の形の変化をあらかじめ設定し、熱運動を乱数で表しています。分子間の力から形を予測する計算ではありません。</p>
-<p>紫は膜を通りにくい分子の例です。このモデルでは膜を通り抜けません。「再実験」で分子の初期配置や動きが変わります。どのpHでも、４番目の場面に入る前なら、水中をタップして分子を追加できます。追加した分子はそれぞれの条件で別々に記録されます。</p>
+<p>脂肪酸が小胞をつくりやすい条件を想定し、膜の形の変化はあらかじめ設定しています。熱運動には乱数を使っています。</p>
+<p>紫の粒は、膜を通りにくい分子の例です。膜が閉じる前に水中をタップすると、輪のついた分子を追加できます。膜が閉じたとき、どの分子が内側に残るか確かめましょう。「再実験」で初期配置と動きが変わります。</p>
 <h3>参考資料</h3>
-<a href="https://doi.org/10.1016/S0927-7757(02)00336-9" target="_blank" rel="noopener">Morigaki ほか（2003）デカン酸のミセルと小胞の形成条件</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8172239/" target="_blank" rel="noopener">脂肪酸小胞の自己集合と水溶液の条件</a>
 <a href="https://www.statedclearly.com/videos/what-is-chemical-evolution/" target="_blank" rel="noopener">Stated Clearly「What Is Chemical Evolution?」</a>
 <a href="https://doi.org/10.3390/life6030033" target="_blank" rel="noopener">Black &amp; Blosser（2016）脂肪酸の膜と原始細胞の起源</a>
@@ -123,8 +119,8 @@
 <p id="molNote" aria-live="polite"></p>
 <details id="molFoot"><summary>立体モデルの見方</summary>球は原子、棒は共有結合です。カルボン酸イオンの２本の C–O 結合は、どちらも実線と破線の組で表しました。分子の大きさは個別に調整しています。<br>立体配置は構造式から RDKit で計算した一例です。水溶液中では分子の形や電離の状態が変わります。アミノ酸やヌクレオチドは、結合の比較のため電離を省いた構造式に合わせています。</details>
 </dialog>
-<script src="model.js?v=272a0ff340"></script><script>window.lessons={}</script>
-<script src="miller.js?v=3bfdddffd4"></script><script src="vent.js?v=bf893bc661"></script><script src="poly.js?v=830af2d8ea"></script>
-<script src="rna.js?v=33bf027e6a"></script><script src="cell.js?v=6ddf5281c2"></script><script src="topics.js?v=bc31219bb5"></script><script src="app.js?v=bed9ebcb52"></script>
-<script src="structures.js?v=79c62cbdf5"></script><script src="explore.js?v=88f4847dd8"></script>
+<script src="model.js?v=43419bc1e9"></script><script>window.lessons={}</script>
+<script src="miller.js?v=07f4949863"></script><script src="vent.js?v=bf893bc661"></script><script src="poly.js?v=86c726281a"></script>
+<script src="rna.js?v=33bf027e6a"></script><script src="cell.js?v=6ddf5281c2"></script><script src="topics.js?v=366b1071ad"></script><script src="app.js?v=126644990d"></script>
+<script src="structures.js?v=79c62cbdf5"></script><script src="explore.js?v=27acaa23fb"></script>
 </body></html>

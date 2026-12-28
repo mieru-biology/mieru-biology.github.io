@@ -233,7 +233,7 @@
     // Molecular magnification.
     rect(555,22,324,466,22,'#ffffffda','#a9d0da',2);
     const cx=717;
-    const heads=['装置内の気体','火花放電と分子','水蒸気の凝縮','回収液の分析'];
+    const heads=['装置内の気体','火花放電と分子','水蒸気の凝縮','回収液中のアミノ酸'];
     text((frame===3&&!full||frame===2&&!hot)?'比較する条件':heads[frame],cx,62,26);
     drawPath('M580 92H854',null,'#cee3e9',2);
     function lines(list,y){
@@ -245,47 +245,6 @@
         molecule(k,x,y,1.74,.38*sin(t*1.7+i));
         formula(k,x,y+53)
       })
-    }
-    // Miller (1953), Fig. 2. Show two selected spots only. These normalized
-    // positions preserve the two solvent directions; intensity is illustrative.
-    function chromatogram(){
-      const elapsed=t-22.5, v=clamp(elapsed/.58), h=clamp((elapsed-.58)/.64);
-      const stain=clamp((elapsed-1.22)/.45);
-      const x=601, y=167, w=235, height=181;
-      text('ろ紙で２方向に分離',cx,120,25);
-      rect(578,145,278,222,5,grad(580,149,860,365,'#fffdf5','#fcf4dd'),'#d8caa8',2);
-      c.save(); c.globalAlpha=.32;
-      for(let j=0;j<100;j++)circle(588+frac(j*.1473)*258,153+frac(j*.3761)*206,.9,'#c0a774');
-      c.restore();
-      if(h<1){
-        // Successive solvent fronts, followed by development of the color.
-        if(v<1){
-          rect(x,y,w,v*height,0,'#bee2ed45');
-          drawPath('M601 '+(y+height*v)+'h235',null,'#82bdd2',2.5)
-        }else{
-          rect(x,y,h*w,height,0,'#bee2ed45');
-          drawPath('M'+(x+h*w)+' 167v181',null,'#82bdd2',2.5)
-        }
-      }
-      arrow(x,y+10,x,y+10+(height-16)*v,'#527b89',10,3.5);
-      arrow(x+10,y,x+10+(w-16)*h,y,'#527b89',10,3.5);
-      circle(x,y,4.5,'#527b89');
-      function spot(u,v,r,a){
-        c.save();c.translate(x+w*u,y+height*v);c.rotate(a);c.scale(1.25,.87);
-        let g=c.createRadialGradient(0,0,1,0,0,r);
-        g.addColorStop(0,'#4e337d');g.addColorStop(.58,'#6f4399df');g.addColorStop(1,'#79448400');
-        c.globalAlpha=stain;circle(0,0,r,g);
-        c.restore()
-      }
-      spot(.31,.28,24,0);spot(.55,.52,21,.4);
-      c.save();c.globalAlpha=clamp((elapsed-1.57)/.38);
-      const purple='#573175';
-      text('グリシン',760,214,24,purple);
-      drawPath('M730 286V300',null,purple,2);
-      text('α-アラニン',730,322,24,purple);
-      c.restore();
-      text('模式図（２種を抜粋）',cx,392,21,'#526c74',500);
-      text(elapsed<1.22?'溶媒を順にしみ込ませる':elapsed<2.25?'ニンヒドリンで発色':'標準試料と位置が一致',cx,445,24,'#13775d')
     }
     function amino(y,ala){
       c.save();c.translate(cx,y+sin(t*1.7)*2);
@@ -329,8 +288,6 @@
       }
       if(energy&&classic)for(let i=0;i<3;i++)atom(cx+23*sin(2*i+t),267+20*cos(2*i+t),8,'X');
       lines(energy&&classic?['冷えて水になり、','反応で生じた物質の','一部が溶け込む。']:['水蒸気が冷やされ、','液体の水に戻る。'],371)
-    }else if(frame===3&&full&&t<26.5){
-      chromatogram()
     }else if(frame===3&&full){
       amino(157,false);text('グリシン',cx,225);
       amino(307,true);text('α-アラニン',cx,397);

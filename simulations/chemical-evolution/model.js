@@ -102,16 +102,6 @@ function boundary(t,geo){
   const pieces=[],r=42*smooth(6.8,9.4,t);
 
   const f=geo.geometry(t),count=t>=14?1:6;
-  if(geo.ph){
-    for(let b of f.clusters){
-      if(b.r>0)pieces.push({x:b.x,y:b.y,dx:0,dy:0,inv:0,r:b.r+17*b.progress})
-    }
-    if(t<18)for(let l of geo.lipids){
-      const v=f.lipid(l),dx=-sin(v.a)*24,dy=-cos(v.a)*24;
-      pieces.push({x:v.x,y:v.y,dx,dy,inv:1/576,r:15*(1-smooth(13,18,t))})
-    }
-    return pieces
-  }
   if(t<8.9)for(let l of geo.lipids){
     const v=f.lipid(l),dx=-sin(v.a)*21,dy=-cos(v.a)*21;
     pieces.push({x:v.x,y:v.y,dx,dy,inv:1/441,r:15*(1-smooth(7.4,8.9,t))})
@@ -146,8 +136,8 @@ function repel(p,barrier,extra=0){
   }
   return hit
 }
-function makeRun(seed,ph='mid'){
-  const geo=ph==='mid'?trialGeometry(seed):dispersedGeometry(seed,ph),barriers=[],particles=[],rng=random(seed+333);
+function makeRun(seed){
+  const geo=trialGeometry(seed),barriers=[],particles=[],rng=random(seed+333);
   for(let k=0;k<=N;k++)barriers.push(boundary(k/FPS,geo));
   function add(x,y,k0=0,manual=false){
     let p={x,y};
@@ -168,7 +158,7 @@ function makeRun(seed,ph='mid'){
         }
         if(repel(p,barriers[k])){vx*=.25;vy*=.25;repel(p,barriers[k])}
       }
-      if(ph==='mid'&&k===CLOSE*FPS)inside=hypot(p.x-450,p.y-255)<115;
+      if(k===CLOSE*FPS)inside=hypot(p.x-450,p.y-255)<115;
       path[2*k]=p.x;path[2*k+1]=p.y
     }
     particles.push({k0,path,inside,angle,manual});
@@ -176,62 +166,4 @@ function makeRun(seed,ph='mid'){
   }
   for(let j=0;j<5;j++)for(let i=0;i<8;i++)add(32+i*109+rng()*67,29+j*97+rng()*66);
   return {...geo,particles,add}
-}
-
-// Alternate, illustrative assembly paths for the same 108 decanoic acid molecules.
-// The animation compares three separate environments, not a pH titration.
-function dispersedGeometry(seed,ph){
-  const base=trialGeometry(seed),oil=ph==='low',per=oil?54:18;
-  const centers=oil?[[270,260],[625,231]]:[[180,164],[457,120],[703,185],[218,354],[471,329],[688,361]];
-  const rand=random(seed+121);
-  // Assign initially nearby molecules to each aggregate to avoid long flights.
-  const molecules=base.lipids.slice().sort((a,b)=>a.path[0]-b.path[0]);
-  if(!oil)for(let start=0;start<108;start+=36){
-    const column=molecules.slice(start,start+36).sort((a,b)=>a.path[1]-b.path[1]);
-    molecules.splice(start,36,...column)
-  }
-  molecules.forEach((l,i)=>{
-    const group=floor(i/per);
-    l.cluster=oil?group:floor(group/2)+(group%2)*3;
-    l.slot=i%per;l.delay=rand()*2.25;
-  });
-  function geometry(t){
-    const clusters=centers.map(([x,y],g)=>{
-      const start=4.5+g*.37,p=smooth(start,start+10,t);
-      const a=sin(t*.49+g*.9)*.29+g*1.3;
-      const radius=oil?83:33;
-      return {x:x+18*sin(.62*t+4*g)+7*cos(1.5*t+g),y:y+19*cos(.42*t+g*2)+5*sin(1.4*t+g),
-        a,r:radius*p,progress:p,start}
-    });
-    function lipid(l){
-      const k=l.slot,b=clusters[l.cluster],j=l.seed;
-      const s=smooth(b.start+l.delay,b.start+8.8+l.delay,t);
-      const shell=oil?34:18;
-      let a=b.a+(k+.5)*TAU/shell, r=oil?83:33;
-      let tilt=a;
-      if(k>=shell){
-        // Neutral acid molecules in the oil phase. No internal water pool.
-        const m=k-shell;
-        a=b.a+floor(m/2)*TAU/10+.05*sin(.8*t+j);
-        // Disordered neutral molecules, with neighbouring polar ends.
-        r=m%2===0?30+7*sin(j):35+7*sin(j);
-        if(m%2)a+=.24;
-        tilt=a+(m%2===0?PI-.47:.44)+.46*sin(.81*t+j)
-      }
-      const x=b.x+sin(a)*r+1.3*sin(t*4.8+j),y=b.y+cos(a)*r+1.3*cos(5.3*t+j);
-      tilt+=.11*sin(4*t+j)+.07*cos(9*t+j);
-      let out={x,y,a:tilt,r:oil?6.5:5.8,flex:1.24*sin(8*t+j)+.6*cos(13*t+j)};
-      if(s<1){
-        // Read the same free random walk as the reference condition, then settle.
-        const v=min(t*FPS,315),i=floor(v)*3,q=v%1,p=l.path,walk=m=>mix(p[i+m],p[i+m+3],q);
-        const turn=walk(2),anchor=p[3*floor((b.start+3)*FPS)+2];
-        const goal=tilt-b.a+l.cluster*1.3-.11*sin(4*t+j)-.07*cos(9*t+j);
-        out.x=mix(walk(0),x,s);out.y=mix(walk(1),y,s);
-        out.a=mix(turn,tilt+TAU*Math.round((anchor-goal)/TAU),s)
-      }
-      return out
-    }
-    return {clusters,lipid}
-  }
-  return {lipids:molecules,geometry,ph}
 }

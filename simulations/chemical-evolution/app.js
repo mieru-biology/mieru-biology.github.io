@@ -3,11 +3,6 @@ const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext(
 const steps=[...document.querySelectorAll('#steps button')];
 const initial=0;
 let run=null,t=initial,cover=true,running=false,speed=1,last=0,frame=0;
-let runCache={},lipSeed=4;
-function useLipidRun(){
-  if(!runCache[opts.ph])runCache[opts.ph]=makeRun(lipSeed,opts.ph);
-  run=runCache[opts.ph];added=run.particles.filter(p=>p.manual).length
-}
 let flashUntil=0,flash='',added=0,camera,wide=false;
 function circle(c,x,y,r,fill){
   c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()
@@ -57,14 +52,9 @@ function prepare(){
   const b=canvas.getBoundingClientRect(),dpr=min(2.5,window.devicePixelRatio||1);
   let W=Math.round(b.width*dpr),H=Math.round(b.height*dpr);
   if(W!==canvas.width||H!==canvas.height){canvas.width=W;canvas.height=H}
-  const lip=topic==='lipid',z=lip?smooth(14.5,23,t):0;
-  let cx=450,cy=255,sc=min(W/(900-245*z),H/(510-94*z));
-  if(lip&&opts.ph!=='mid'&&z){
-    const oil=opts.ph==='low',target=run.geometry(t).clusters[oil?0:4];
-    cx=mix(cx,target.x,z);cy=mix(cy,target.y,z);
-    sc=min(W/mix(900,oil?492:231,z),H/mix(510,oil?307:146,z))
-  }
-  camera={sc,W,H,b,cx,cy};
+  const z=topic==='lipid'?smooth(14.5,23,t):0;
+  const cx=450,cy=255,sc=min(W/(900-245*z),H/(510-94*z));
+  camera={sc,W,H,cx,cy};
   ctx.setTransform(sc,0,0,sc,W*.5-cx*sc,H*.5-cy*sc);
   ctx.clearRect(cx-W/sc/2-1,cy-H/sc/2-1,W/sc+2,H/sc+2)
 }
@@ -88,26 +78,18 @@ function membrane(c,geo){
   c.restore()
 }
 function draw(){
-  if(topic==='lipid'&&!run)useLipidRun();
   prepare();
   if(topic!=="lipid"){
     ctx.save();ctx.beginPath();ctx.rect(0,0,900,510);ctx.clip();
     window.lessons[topic].draw(ctx,t,opts,seed);
     ctx.restore();updateControls();return
   }
+  if(!run)run=makeRun(4);
   water(ctx,t);
   const geo=run.geometry(t);
-  const bilayer=opts.ph==='mid';
   const label=$('waterCaption'),what=t>18?'水中の断面・拡大':'水中の断面';
   if(label.textContent!==what)label.textContent=what;
-  if(bilayer)membrane(ctx,geo);
-  else for(let b of geo.clusters){
-    const oil=opts.ph==='low';
-    if(b.r<1)continue;
-    const wash=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
-    wash.addColorStop(0,oil?'#f5ac3e':'#ffcd5e');wash.addColorStop(1,oil?'#ffdd78':'#fff2ae');
-    ctx.save();ctx.globalAlpha=b.progress*.91;circle(ctx,b.x,b.y,b.r,wash);ctx.restore()
-  }
+  membrane(ctx,geo);
   const k=min(floor(t*FPS),N-1),q=t*FPS-k;
   for(let p of run.particles){
     if(p.k0>t*FPS+.0001)continue;
@@ -117,23 +99,19 @@ function draw(){
     }
     solute(ctx,x,y,p.angle+t*.56+.65*sin(5*t+p.angle))
   }
-  for(let [i,l] of run.lipids.entries()){
+  for(const l of run.lipids){
     const p=geo.lipid(l);
-    lipid(ctx,p.x,p.y,p.a,p.flex,p.r);
-    if(opts.charge&&(opts.ph==='high'||(bilayer&&i%2===0))){
-      ctx.beginPath();ctx.moveTo(p.x-p.r*.68,p.y);ctx.lineTo(p.x+p.r*.68,p.y);
-      ctx.lineWidth=p.r*.39;ctx.strokeStyle='#fff';ctx.stroke()
-    }
+    lipid(ctx,p.x,p.y,p.a,p.flex,p.r)
   }
   if(t>=CLOSE){
     let total=run.particles.filter(p=>p.inside).length;
     const marked=run.particles.filter(p=>p.manual&&p.inside).length;
-    const label=bilayer?'内側 '+total+' 個'+(added?'（追加分 '+marked+' 個）':' ・ 外側 '+(run.particles.length-total)+' 個'):'水を包む空間なし';
+    const label='内側 '+total+' 個'+(added?'（追加分 '+marked+' 個）':' ・ 外側 '+(run.particles.length-total)+' 個');
     if($('count').textContent!==label)$('count').textContent=label
   }
   $('count').hidden=t<CLOSE;
   canvas.style.cursor=t>=CLOSE?'default':'crosshair';
-  let msg=t>=CLOSE?(bilayer?'膜が閉じました':opts.ph==='low'?'油滴':'ミセル'):'タップで分子を追加';
+  let msg=t>=CLOSE?'膜が閉じました':'タップで分子を追加';
   if(performance.now()<flashUntil)msg=flash;
   if($('touch').textContent!==msg)$('touch').textContent=msg;
   document.querySelector('.hint svg').style.display=t>=CLOSE?'none':'';
@@ -175,7 +153,7 @@ $('pos').oninput=e=>seek(Number(e.target.value)/100);
 $('resetBtn').onclick=()=>seek(0);
 $('trial').onclick=()=>{
   const next=floor(Math.random()*4294967296);
-  if(topic==='lipid'){lipSeed=next;runCache={};useLipidRun()}
+  if(topic==='lipid'){run=makeRun(next);added=0}
   else seed=next;
   seek(0,true)
 };
