@@ -14,7 +14,7 @@ const factories={
  yeast:()=>import('./models/microbes.js?v=atlas34').then(m=>m.buildYeast),
  animal:()=>import('./models/animal.js?v=atlas34').then(m=>m.buildAnimal),
  plant:()=>import('./models/plant.js?v=atlas34').then(m=>m.buildPlant),
- bacteria:()=>import('./models/bacteria.js?v=atlas34').then(m=>m.buildBacteria)
+ bacteria:()=>import('./models/bacteria.js?v=atlas35').then(m=>m.buildBacteria)
 };
 const builders={};
 async function ensureModel(key){
@@ -28,7 +28,7 @@ const representatives={
  arch:{rib:'ribosome-0'},yeast:{rib:'ribosome-0'},
  animal:{lys:'lys-vesicle-1',perox:'perox-vesicle-2',pore:'pore-unit',mito:'mitochondrion-3',rib:'ribosome-35'},
  plant:{pore:'pore-unit',pd:'plasmodesma-2',perox:'peroxisome-1',mito:'mitochondrion-1',rib:'ribosome-35',chl:'chloroplast-1'},
- bacteria:{motor:'motor-1',rib:'paired-ribosome-1'}
+ bacteria:{flag:'flagellum-1',motor:'motor-1',rib:'paired-ribosome-1'}
 };
 const checkId=id=>({mem:'shell',vac:'tonoplast',motor:'flag'})[id]||id;
 const questions=[
@@ -72,7 +72,8 @@ function init(){
  let linked=false,gram='negative',ratio='fit',commonScale=1;
  let collection='cells',variety=null,loadModelToken=0;
  let lowFrames=0,fastFrames=0,adaptive=false;
- let hairSettings={flagPattern:'distributed',flagCount:2,flagLength:1,piliLength:1,conjugative:false};
+ let allFlagella=false;
+ let hairSettings={flagPattern:'distributed',flagCount:Number($('flagCount').defaultValue),flagLength:1,piliLength:1,conjugative:false};
  sizeControls($);
  let pair=defaultPair(type),pairTasks=[],pairOrigin=null;
  const atlasUrl=k=>'../cell.html?v=atlas6#'+k;
@@ -167,7 +168,7 @@ function init(){
   if(o.userData.isolatedOnly)return isolated&&!linked&&selected===o.userData.isolatedOnly;
   if(linked)return ['nuc','pore','chrom','nucleolus','rer','ser'].includes(id)||!!o.userData.attached;
   if(selected==='nuc'&&['pore','chrom','nucleolus'].includes(id))return true;
-  if(selected==='flag'&&id==='motor')return true;
+  if(selected==='flag'&&(id==='flag'||id==='motor'))return allFlagella||isRepresentative(o,id);
   if(['rer','er'].includes(selected)&&o.userData.attached)return true;
   return id===selected&&isRepresentative(o,id);
  }
@@ -269,7 +270,7 @@ function init(){
    $('explorer').setAttribute('aria-busy','true');
    try{
     if(['cells','pair'].includes(category))await Promise.all(compareKeys(category).map(ensureModel));
-    else catalogue=await (category==='botany'?import('./botany.js?v=atlas30'):import('./microbes.js?v=atlas30'));
+    else catalogue=await (category==='botany'?import('./botany.js?v=atlas30'):import('./microbes.js?v=atlas35'));
     if(token!==loadToken)return;
    }catch(err){
     if(token!==loadToken)return;
@@ -338,6 +339,9 @@ function init(){
  }
  function info(){
   spots();
+  const showScope=selected==='flag'&&isolated&&hairSettings.flagCount>1;
+  $('flagScope').hidden=!showScope;
+  if(showScope)$('flagScope').textContent=allFlagella?'1本を拡大':hairSettings.flagCount+'本をまとめて見る';
   const p=part(selected);
   $('quick').hidden=!!p||type==='animal';
   $('linked').hidden=supplement(type)||type==='bacteria'||!['nuc','rer','ser'].includes(selected)||linked;
@@ -354,10 +358,11 @@ function init(){
   $('opacityRow').hidden=mode!=='clear'||isolated;
  }
  function refresh(){
+  if(!isolated||selected!=='flag'||hairSettings.flagCount===1)allFlagella=false;
   if(tool==='observe')info();
   const title=tool==='observe'?names[type]:variety?.name||(collection==='pair'?'2種類の細胞':'3種類の細胞');
   $('cellName').textContent=title;
-  $('stageBadge').textContent=tool==='compare'?'比較':linked?'核と小胞体':isolated?part(selected)?.name:{cut:'内部',outer:'外形',clear:'透過'}[mode];
+  $('stageBadge').textContent=tool==='compare'?'比較':linked?'核と小胞体':isolated?(selected==='flag'?'鞭毛'+(allFlagella?hairSettings.flagCount:1)+'本':part(selected)?.name):{cut:'内部',outer:'外形',clear:'透過'}[mode];
   $('stageBadge').hidden=!$('stageBadge').textContent;
   Object.assign($('stage').dataset,{mode,selected:selected||'',isolated:String(isolated)});
   canvas.setAttribute('aria-label',title+'の3D模型。ドラッグまたは矢印キーで回転できます。');
@@ -385,6 +390,10 @@ function init(){
    if(selected==='rer')turntable.quaternion.setFromEuler(new T.Euler(-.27,-.71,-.13));
    if(selected==='mito')turntable.quaternion.setFromEuler(new T.Euler(-.28,.32,-.17));
    if(selected==='gol')turntable.quaternion.setFromEuler(new T.Euler(-.28,-.14,.075));
+  }
+  if(isolated&&type==='bacteria'&&selected==='flag'&&!allFlagella){
+   const side=hairSettings.flagPattern==='distributed';
+   turntable.quaternion.setFromEuler(side?new T.Euler(-.14,.42,-.11):new T.Euler(-.14,-.61,.21));
   }
   if(isolated&&type==='plant'&&selected==='pd')turntable.quaternion.setFromEuler(new T.Euler(-.18,-.64,.04));
  }
@@ -481,6 +490,10 @@ function init(){
   if(isolated){
    if(linked)return model.parts.filter(p=>['nuc','rer','ser'].includes(p.id));
    const marked=meshes.filter(i=>i.id===selected&&belongs(i)&&i.o.visible&&i.o.userData.callout).map(i=>i.o.userData.callout);
+   if(type==='bacteria'&&selected==='flag'){
+    if(allFlagella)return [];
+    return [{name:'基部体',anchor:part('motor').anchor},...marked];
+   }
    if(marked.length)return marked;
    if(type==='yeast'&&selected==='mito')return [{name:'芽に伸びる部分',anchor:[2.21,1.13,.13]},{name:'枝分かれ',anchor:[-2.37,-.82,.12]}];
    if(type==='yeast'&&selected==='er'&&enabled('rib')){
@@ -526,6 +539,7 @@ function init(){
    return [];
   }
   const ids={arch:['mem','layer','dna','rib'],yeast:['wall','bud','nuc','mito','vac','gol'],animal:['mem','nuc','rer','mito','gol','ser'],plant:['wall','vac','nuc','chl','mito','gol'],bacteria:['pg','pili','dna','plasmid','flag']}[type];
+  if(type==='bacteria'&&mode==='outer'&&part('outer')&&enabled('outer'))ids[0]='outer';
   const visible=p=>(type==='plant'&&p.id==='vac'?enabled('tonoplast')||enabled('sap'):enabled(checkId(p.id)))&&(mode!=='outer'||['mem','pg','wall','layer','bud','pili','sexPilus','flag','motor','capsule','outer','peri'].includes(p.id));
   return model.parts.filter(p=>visible(p)&&(labelMode===2||(selected?p.id===selected:ids.includes(p.id)&&!(width<530&&['mem','rer'].includes(p.id)))));
  }
@@ -572,7 +586,7 @@ function init(){
    }
    place(c,x,y,Math.hypot(c.x-x,c.y-y)>5);
   }
-  if(small&&isolated&&!linked&&list.length&&['chl','mito'].includes(selected)&&type!=='yeast'&&list.length<=5){
+  if(isolated&&!linked&&list.length&&(small&&['chl','mito'].includes(selected)||selected==='flag')&&type!=='yeast'&&list.length<=5){
    const n=Math.ceil(list.length/2),sorted=list.slice().sort((a,b)=>a.y-b.y);
    for(const [i,col] of [sorted.slice(0,n),sorted.slice(n)].entries()){
     col.sort((a,b)=>a.x-b.x);
@@ -580,7 +594,8 @@ function init(){
     col.forEach((c,j)=>{
      const w=c.b.offsetWidth||60,limit=width-pad-col.slice(j+1).reduce((a,k)=>a+k.b.offsetWidth+5,0)-w/2;
      const x=Math.min(limit,Math.max(edge+w/2,(j+.5)*width/col.length*.70+.30*c.x));
-     place(c,x,i?height-60:60,true);edge=x+w/2+5;
+     const inset=selected==='flag'?Math.min(height*.23,small?66:100):60;
+     place(c,x,i?height-inset:inset,true);edge=x+w/2+5;
     });
    }
    $('lines').innerHTML=lines;
@@ -593,7 +608,9 @@ function init(){
    col.forEach((c,i)=>{
     const w=c.b.offsetWidth||c.name.length*13+18;
     const x=left?pad+w/2:width-pad-w/2;
-    const y=clamp(c.y+(c.y-height/2)*(small?1.15:.5),Math.max(small?56:72,prev+gap),height-(small?56:72)-gap*(col.length-i-1));
+    const nearEnd=extra&&['shape-vibrio','shape-spirillum'].includes(extra.name)&&c.name.includes('鞭毛');
+    const idealY=nearEnd?(c.y<height/2?height*.22:height*.78):c.y+(c.y-height/2)*(small?1.15:.5);
+    const y=clamp(idealY,Math.max(small?56:72,prev+gap),height-(small?56:72)-gap*(col.length-i-1));
     place(c,x,y,true);prev=y;
    });
   }
@@ -794,7 +811,7 @@ function init(){
  };
  async function rebuildBacteria(nextGram,keep){
   if(type!=='bacteria')return;
-  const previous={q:turntable.quaternion.clone(),zoom,pan:pan.clone(),mode,selected,isolated};
+  const previous={q:turntable.quaternion.clone(),zoom,pan:pan.clone(),mode,selected,isolated,allFlagella};
   const layerState=all('#checks input').map(o=>[o.id,o.checked]);
   gram=nextGram;
   await loadCell('bacteria',tool);
@@ -802,7 +819,7 @@ function init(){
    mode=previous.mode;
    if(keep){
     for(const [id,checked] of layerState)if($(id))$(id).checked=checked;
-    if(part(previous.selected)){selected=previous.selected;isolated=previous.isolated;}
+    if(part(previous.selected)){selected=previous.selected;isolated=previous.isolated;allFlagella=previous.allFlagella;}
    }
    refresh();fit();
   }
@@ -823,7 +840,7 @@ function init(){
  }
  $('resetHairs').onclick=()=>{
   $('flagPattern').value='distributed';$('conjugative').checked=false;
-  for(const id of ['flagCount','flagLength','piliLength']){$(id).value=id==='flagCount'?2:10;$(id).oninput();}
+  for(const id of ['flagCount','flagLength','piliLength']){$(id).value=$(id).defaultValue;$(id).oninput();}
   hairChange();
  };
  listen('ratio',setRatio);
@@ -850,6 +867,9 @@ function init(){
   if(!selected)return;
   linked=false;isolated=!isolated;mode='cut';resetAngles();refresh();fit(true,true);
   if(width<530)document.querySelector('.workspace').scrollIntoView({block:'start'});
+ };
+ $('flagScope').onclick=()=>{
+  allFlagella=!allFlagella;resetAngles();refresh();fit(true,true);
  };
  $('linked').onclick=()=>{linked=true;isolated=true;mode='cut';$('nucOuter').checked=true;resetAngles();refresh();fit(true,true);};
  $('clearSelection').onclick=()=>{const reset=isolated;linked=false;selected=null;isolated=false;if(reset)resetAngles();refresh();fit();};

@@ -31,13 +31,28 @@ const T=require('../simulations/dna-atlas/three.min.js');
    assert.equal(triplets.size,18);for(const members of triplets.values())assert.deepEqual([...members].sort(),['A','B','C']);assert.equal(model.metrics.cartwheels,0);
   }
   if(type==='plant'){assert.equal(centrioles.length,0);assert.ok(keys.includes('chl')&&keys.includes('vac'));assert.equal(model.metrics.chloroplastCount,5);assert.ok(keys.includes('pd')&&keys.includes('perox'));assert.ok(model.group.getObjectByName('tonoplast'));}
-  if(type==='bacteria'){assert.ok(!keys.includes('nuc')&&!keys.includes('mito')&&!keys.includes('rer'));assert.equal(model.metrics.piliCount,32);assert.equal(model.metrics.flagellaCount,2);
+  if(type==='bacteria'){assert.ok(!keys.includes('nuc')&&!keys.includes('mito')&&!keys.includes('rer'));assert.equal(model.metrics.piliCount,32);
    const positive=module[factory](T,'positive');
    assert.equal(positive.parts.length,10);
    const common=['pili','pg','mem','plasmid','flag','rib','dna','cyto','capsule','motor'];
    for(const cell of [model,positive]){
     const ids=cell.parts.map(p=>p.id);
     for(const id of common)assert.ok(ids.includes(id),id);
+    assert.equal(cell.metrics.flagPattern,'distributed');
+    assert.equal(cell.metrics.flagellaCount,6);
+    const roots=new Set();
+    for(let i=1;i<=6;i++){
+     const base=cell.group.getObjectByName('motor-'+i);
+     const tail=cell.group.getObjectByName('flagellum-'+i);
+     const hook=tail.getObjectByName('curved-hook').geometry.parameters.path;
+     const filament=tail.getObjectByName('long-helical-flagellum-'+i);
+     const root=new T.Vector3(0,1.73,0).applyMatrix4(base.matrixWorld);
+     assert.ok(root.z<=.25,'Motor axis stays on the retained side of the cut');
+     assert.ok(root.distanceTo(new T.Vector3(...filament.userData.attachment))<1e-5);
+     assert.ok(hook.getPoint(1).distanceTo(filament.geometry.parameters.path.getPoint(0))<1e-5);
+     roots.add(root.toArray().map(v=>v.toFixed(2)).join(','));
+    }
+    assert.equal(roots.size,6);
     const motor=cell.group.getObjectByName('motor-1');
     for(const component of ['rotor','stator','drive-shaft'])assert.ok(motor.getObjectByName(component),component);
     assert.equal(!!motor.getObjectByName('basal-ring-L'),cell===model);

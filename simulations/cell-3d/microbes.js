@@ -5,6 +5,7 @@
 // https://doi.org/10.1002/9781118960608.gbm00993 (Spirillum)
 // https://pmc.ncbi.nlm.nih.gov/articles/PMC9025173/ (Synechocystis)
 import {kit} from './geometry.js';
+import {filamentPath} from './flagellum.js';
 
 export const details={
  rod:{name:'桿菌（大腸菌）',nmPerUnit:400,
@@ -33,17 +34,12 @@ export function buildDetail(T,id) {
   const pts=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
   const ball=(p,r,c,n=18)=>ellipsoid(group,p,typeof r==='number'?[r,r,r]:r,c,{segments:n,side:T.FrontSide});
   const thread=(p,r,c,n,radialSegments=6,closed=false)=>tube(group,p,r,c,{segments:n,radialSegments,closed,side:T.FrontSide});
-  function flag(p,d,amp,turns,phase=0,r=.037){
-    // An expanding helix around the local axis, continuous with its hook.
-    const v=new T.Vector3(...d),a=v.clone().normalize();
-    const b=new T.Vector3().crossVectors(a,new T.Vector3(0,0,1)).normalize();
-    const c=new T.Vector3().crossVectors(a,b);
-    const path=pts(44,t=>{
-      const h=turns*t*tau+phase,k=amp*Math.min(1,t*5);
-      return new T.Vector3(...p).addScaledVector(v,t).addScaledVector(b,k*cos(h)).addScaledVector(c,k*sin(h)).toArray();
-    });
-    thread(path,r,'#08797b',54);
-    return path[30];
+  function flag(p,d,pitch,phase=0,r=.028,bend=0){
+    const v=new T.Vector3(...d);
+    const path=filamentPath(T,new T.Vector3(...p),v,v.length(),pitch,phase,bend);
+    thread(path,r,'#08797b',path.length-1,8);
+    ball(path.at(-1),r,'#08797b',8);
+    return path[Math.floor(path.length*.67)];
   }
   function chromosome(x,y,width,height){
     const p=pts(96,t=>{
@@ -61,13 +57,13 @@ export function buildDetail(T,id) {
       const line=[ [x,.91*y,.91*z], [x+.08*cos(i),(.95+len*.72)*y,(.95+len*.72)*z], [x+.07*cos(i+1),(.96+len)*y,(.96+len)*z] ];
       thread(line,.019,'#9d813c',4,5);strands.push(line[2]);
     }
-    const tip=flag([-1.1,.94,.08],[-2.75,1.25,.35],.26,1.75);
-    flag([-2.41,.25,-.05],[-2.52,-.82,-.5],.25,1.62,1.2);
-    flag([-.72,-.87,-.32],[-2.7,-1.24,-.52],.31,1.95,.5);
-    flag([1.32,.9,-.2],[2.68,.92,-.48],.3,1.95,1);
-    flag([2.41,-.12,.18],[2.54,-1.18,.51],.32,1.7,.2);
-    flag([.98,-.91,.12],[2.31,-1.2,.98],.27,1.8,.6);
-    label('周囲の鞭毛',tip);label('線毛',strands[38]);label('菌体',[-.84,0,.96]);
+    const tip=flag([-1.1,.93,.08],[-2.75,1.25,.35],2.25,1.3,.028,.14);
+    flag([-2.41,.25,-.05],[-2.65,-.82,-.5],2.25,-.52,.028,.18);
+    flag([-.72,-.87,-.32],[-2.7,-1.42,-.52],2.25,2.1,.028,-.18);
+    flag([1.32,.9,-.2],[2.68,1.12,-.48],2.25,1.07,.028,-.12);
+    flag([2.41,-.12,.18],[2.54,-.65,.51],2.25,-1.52,.028,.12);
+    flag([.98,-.91,.12],[2.31,-1.35,.98],2.25,.64,.028,-.15);
+    label('周囲の鞭毛',tip);label('線毛',strands[38]);label('菌体',[-.84,.42,.86]);
   }else if(id==='coccus'){
     // Short, irregular sections of close-packed spheres. Each sphere is one cell.
     const a=1.4,positions=[
@@ -90,8 +86,8 @@ export function buildDetail(T,id) {
       ball(p,.42,'#59b9a8');
       for(let i=0;i<6;i++){
         const a=i*tau/6;
-        const q=[p[0]+s*.13,p[1]+s*.24+.135*sin(a),p[2]+.14*cos(a)-.18];
-        const tip=flag(q,[s*(2.25+.18*sin(a)),s*.88+.44*sin(a),-.26+.41*cos(a)],.4,1.02,a*.14,.029);
+        const q=[p[0]+s*.13,p[1]+s*.20+.115*sin(a),p[2]+.12*cos(a)-.14];
+        const tip=flag(q,[s*(2.25+.18*sin(a)),s*.88+.44*sin(a),-.26+.41*cos(a)],3.05,a*.10,.024);
         if(i===0&&s>0)label('鞭毛の束',tip);
       }
     }
@@ -100,7 +96,7 @@ export function buildDetail(T,id) {
     const bend=pts(40,t=>{const a=(t-.5)*1.85;return [-1.62+2.4*sin(a),2.4*cos(a)-1.03,0]});
     thread(bend,.72,'#59b9a8',52,24);
     for(const p of [bend[0],bend[40]])ball(p,.72,'#59b9a8',26);
-    const tip=flag([.71,-.025,0],[3.86,-1.24,.31],.39,2.06,.8,.051);
+    const tip=flag([.71,-.025,0],[3.86,-1.24,.31],2.83,.8,.038,.09);
     label('湾曲した菌体',bend[17]);label('片端の鞭毛',tip);
   }else if(id==='cyano'){
     const shell=(radius,color,arc=tau,rotation=0,indent=0)=>{

@@ -27,6 +27,15 @@ const url=p=>new URL(p,base).href;
    await page.locator('#labelsToggle').click();await page.locator('#labelsToggle').click();
    const part=type==='animal'?'cent':type==='plant'?'chl':'flag';await page.locator('[data-part="'+part+'"]').click();await page.getByRole('button',{name:'この部位だけを見る',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
    assert.equal(await page.locator('#more,#quickDetail').count(),0);
+   if(type==='bacteria'){
+    assert.equal(await page.locator('#flagCount').inputValue(),'6');
+    assert.equal(await page.locator('#flagPattern').inputValue(),'distributed');
+    assert.deepEqual(await page.locator('#labels .static').allTextContents(),['基部体','フック','鞭毛繊維']);
+    await page.locator('#flagScope').click();
+    assert.equal(await page.locator('#stageBadge').textContent(),'鞭毛6本');
+    await page.locator('#flagScope').click();
+    assert.equal(await page.locator('#stageBadge').textContent(),'鞭毛1本');
+   }
    await page.getByRole('button',{name:'拡大',exact:true}).click();await page.waitForFunction(()=>Number(document.querySelector('#stage').dataset.zoom)>1);
    await page.getByRole('button',{name:'向きを戻す',exact:true}).click();await page.getByRole('button',{name:'選択を解除',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'false');
    assert.ok((await page.locator('#scene').screenshot()).length>2000,'The cell is drawn');
@@ -37,6 +46,13 @@ const url=p=>new URL(p,base).href;
    await page.locator('#labels .static').filter({hasText:label}).waitFor({state:'visible'});
    await page.locator('#clearSelection').click();
   }
+  await page.locator('#appendages summary').click();
+  await page.locator('#flagCount').fill('1');
+  await page.locator('#flagPattern').selectOption('polar');
+  await page.locator('#resetHairs').click();
+  assert.equal(await page.locator('#flagCount').inputValue(),'6');
+  assert.equal(await page.locator('#flagCount + output').textContent(),'6本');
+  assert.equal(await page.locator('#flagPattern').inputValue(),'distributed');
   await page.locator('[data-gram="positive"]').click();
   assert.equal(await page.locator('#parts button').count(),10);
   await page.locator('[data-gram="negative"]').click();

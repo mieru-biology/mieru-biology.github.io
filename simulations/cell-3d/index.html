@@ -26,7 +26,7 @@
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
  <link rel="stylesheet" href="style.css?v=atlas34">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas34"></script>
+ <script type="module" src="viewer.js?v=atlas35"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -75,7 +75,7 @@
     <div id="gram" hidden><div class="row"><button data-gram="negative">グラム陰性菌</button><button data-gram="positive">グラム陽性菌</button></div><p id="gramNote"></p></div>
     <div id="observe"><p id="specimen" hidden></p>
      <div id="info" aria-live="polite"><h2 id="partName"></h2><p id="partDescription"></p><div id="spots" aria-label="注目する構造を取り出す"></div>
-      <div class="actions"><button id="isolate"></button><button id="linked" hidden>核と小胞体のつながり</button><button id="clearSelection" aria-label="選択を解除" hidden>解除</button><a id="detailLink" aria-label="構造の図解を見る" hidden>図解 ↗</a></div>
+      <div class="actions"><button id="isolate"></button><button id="flagScope" hidden></button><button id="linked" hidden>核と小胞体のつながり</button><button id="clearSelection" aria-label="選択を解除" hidden>解除</button><a id="detailLink" aria-label="構造の図解を見る" hidden>図解 ↗</a></div>
      </div>
      <div id="quick" class="actions" hidden><button id="quickCompare"></button></div>
      <div id="parts"></div>
@@ -83,12 +83,12 @@
       <label id="sapRow" hidden>細胞液の透明度<input id="sapAlpha" type="range" min="0" max="100" value="0"><output id="sapValue">0%</output></label>
      </details>
      <details id="appendages" hidden><summary>鞭毛と線毛を変える</summary>
-      <label>鞭毛の配置<select id="flagPattern"><option value="distributed">菌体の周囲</option><option value="polar">片端</option><option value="bipolar">両端</option></select></label>
-      <label>鞭毛の本数<input id="flagCount" type="range" min="1" max="6" value="2"><output>2本</output></label>
+      <label>鞭毛の配置<select id="flagPattern"><option value="distributed">菌体の周囲（周毛）</option><option value="polar">片端</option><option value="bipolar">両端</option></select></label>
+      <label>鞭毛の本数<input id="flagCount" type="range" min="1" max="6" value="6"><output>6本</output></label>
       <label>鞭毛の長さ<input id="flagLength" type="range" min="6" max="20" value="10"><output>1.0倍</output></label>
       <label>付着線毛の長さ<input id="piliLength" type="range" min="6" max="20" value="10"><output>1.0倍</output></label>
       <label id="conjRow"><input id="conjugative" type="checkbox">接合線毛を表示</label>
-      <p>形の違いを調べるための模型です。長さは初期設定を1倍とします。</p>
+      <p>長さは初期設定を1倍とします。初期表示は、菌体の各所に鞭毛がある周毛の例です。大腸菌が直進するときには鞭毛が後方で束になりますが、ここでは付け根が見えるように1本ずつ離して示しています。</p>
       <button id="resetHairs">初期設定に戻す</button>
      </details>
     </div>
@@ -129,6 +129,8 @@
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2634205/">葉緑体の定位運動</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2857177/">細菌の細胞表層</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6096493/">鞭毛モーター</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5899737/">基部体・フック・鞭毛繊維</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9279347/">大腸菌の鞭毛のらせん構造</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4075315/">葉緑体の内部構造</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4844282/">細胞質索</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6963776/">原形質連絡</a>

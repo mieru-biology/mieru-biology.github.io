@@ -1,8 +1,10 @@
+import {filamentPath} from '../flagellum.js';
+
 /** Educational cutaway of a rod. The Gram switch compares envelope archetypes,
  * not a change occurring in a single organism. Dimensions are schematic. */
 export function buildBacteria(T, gram='negative', options={}) {
   const limit=(v,lo,hi,fallback=1)=>Number.isFinite(+v)?Math.min(hi,Math.max(lo,+v)):fallback;
-  const flagCount=Math.round(limit(options.flagCount,1,6,2));
+  const flagCount=Math.round(limit(options.flagCount,1,6,6));
   const flagLength=limit(options.flagLength,.6,2),piliLength=limit(options.piliLength,.6,2);
   const pattern=['polar','bipolar'].includes(options.flagPattern)?options.flagPattern:'distributed';
   const positive=gram==='positive', R=1.73, half=1.6, tau=2*Math.PI;
@@ -287,24 +289,31 @@ export function buildBacteria(T, gram='negative', options={}) {
     const ring=tube(components.plasmid,path,.045,mat(palette.plasmid),'closed-plasmid-'+(1+i),54,7,true);
     ring.userData.closedLoop=true;plasmidAnchors.push(path[6]);
   });
+  // Keep the motor axes on the retained side of the z=.25 cut. The
+  // first two lie near the cut edge so the shafts can be followed through it.
+  // [axial position, surface normal, initial direction, length, phase, bend]
   const sites=[
-    [-1.13,0,-.971,.236,-1,-.06],[half,.57,.786,.235,1,.08],
-    [-half,-.48,.82,-.31,-1,.35],[half,.65,-.739,-.19,1,-.32],
-    [-.64,0,.946,.31,-1,.48],[.57,0,-.952,.29,1,-.5]
+    [-1.12,[0,-1,.128],[-1,-.66,.16],5.75,1.92,.15],
+    [half,[.68,.72,.13],[1,.46,-.18],5.04,2.52,-.205],
+    [-half,[-.8,.26,-.54],[-1,.06,-.36],4.8,-.46,.13],
+    [half,[.75,-.49,-.44],[1,-.28,-.48],4.95,2.95,-.12],
+    [.56,[0,.64,-.77],[-.40,.78,-.37],5.14,.57,-.09],
+    [.73,[0,-.72,-.69],[.51,-.83,-.49],4.86,1.41,.10]
   ];
   const motors=Array.from({length:flagCount},(_,index)=>{
-    let [x,nx,ny,nz,sign,slope]=sites[index];
+    let [x,normal,heading,length,phase,bend]=sites[index];
     if(pattern!=='distributed'){
-      const both=pattern==='bipolar';
-      sign=both&&index%2?-1:1;
-      const count=both?(sign===1?Math.ceil(flagCount/2):Math.floor(flagCount/2)):flagCount;
-      const j=both?Math.floor(index/2):index, spread=count===1?0:(2*j/(count-1)-1);
-      x=sign*half;ny=spread*.5;nz=count===1?.23:(j%2?-.22:.22);
-      nx=sign*Math.sqrt(1-ny*ny-nz*nz);slope=spread*.46;
+      const both=pattern==='bipolar',sign=both&&index%2?-1:1;
+      const count=both?Math.ceil((flagCount-(sign<0?1:0))/2):flagCount;
+      const j=both?Math.floor(index/2):index;
+      // Stagger adjacent motors in two rows around each pole.
+      const y=(j-(count-1)/2)*(count<=3?.32:.192),z=j%2?-.37:0;
+      x=sign*half;normal=[sign*Math.sqrt(1-y*y-z*z),y,z];
+      heading=[sign,.69*y-.05,.68*z+.045];
+      length=5.65-.28*(j%3);phase=sign*.87+j*.48;bend=.048*sign;
     }
-    const base=V([x,0,0]),n=V([nx,ny,nz]).normalize(),at=d=>base.clone().addScaledVector(n,d);
-
-    return {base,n,at,sign,slope,nz,hub:at(1.272).toArray()};
+    const base=V([x,0,0]),n=V(normal).normalize(),at=d=>base.clone().addScaledVector(n,d);
+    return {base,n,at,axis:V(heading).normalize(),length,phase,bend,hub:at(1.272).toArray()};
   });
 
   // A large lobe and a smaller lobe with a head/neck profile. Share their meshes
@@ -348,11 +357,11 @@ export function buildBacteria(T, gram='negative', options={}) {
     piliBases.push({base:[-1.41+i*.69+.103*Math.sin(j*2+i*3),0,0],n:[0,Math.cos(a),Math.sin(a)]});
   }
   for(const sign of [-1,1])for(let j=0;j<6;j++){
-    const x=sign*(.41+.225*(j%3)),l=Math.sqrt(1-x*x),a=tau*j/6+(sign>0?.34:-.08);
+    const x=sign*(.41+.225*(j%3)),l=Math.sqrt(1-x*x),a=tau*j/6+(sign>0?.34:-.08)+(j===5?.25*sign:0);
     piliBases.push({base:[half*sign,0,0],n:[x,l*Math.cos(a),l*Math.sin(a)]});
   }
   piliBases.forEach(({base,n},i)=>{
-    const len=.2+piliLength*(.18+.261*((i*7%11)/10));
+    const len=.2+piliLength*(.18+.261*(i===0?1:(i*7%11)/10));
     const normal=V(n),tilt=V([.136*Math.sin(i),.12*Math.cos(i*.58),.099*Math.sin(1.72*i)]);
     tilt.addScaledVector(normal,-normal.dot(tilt));
     const path=[0,.38,.72,1].map(u=>V(base).addScaledVector(normal,R-.018+u*len)
@@ -382,7 +391,8 @@ export function buildBacteria(T, gram='negative', options={}) {
   const shaftGeo=lathe([[.016,1.343],[.036,1.343],[.036,1.769],[.049,1.784],[.049,1.80],[.017,1.80],[.016,1.343]],16);
   const statorGeo=lathe([[0,1.295],[.018,1.295],[.031,1.312],[.03,1.338],[.024,1.352],[.025,1.412],[.013,1.422],[.011,1.468],[.022,positive?1.475:1.523],[.020,positive?1.50:1.542],[0,positive?1.50:1.542]],9);
   const msMat=mat('#9973bd'),lipMat=mat('#319998');
-  for(const [index,{base,n,at,sign,slope,nz}] of motors.entries()){
+  const tipGeo=new T.SphereGeometry(.033,10,8);
+  for(const [index,{base,n,at,axis,length,phase,bend}] of motors.entries()){
     const g=new T.Group();g.name='flagellum-'+(index+1);components.flag.add(g);
     const motor=new T.Group();motor.name='motor-'+(index+1);components.motor.add(motor);
     const rotation=new T.Quaternion().setFromUnitVectors(V([0,1,0]),n);
@@ -407,20 +417,19 @@ export function buildBacteria(T, gram='negative', options={}) {
       stators.userData.callout={name:'固定子',anchor:local(.167,1.381,0)};
       shaft.userData.callout={name:'軸',anchor:local(-.030,1.750,-.018)};
     }
-    const axis=V([sign,slope,pattern==='distributed'?(index>3?.24:-.036):nz*.65]).normalize();
-    const t1=V([0,0,1]).cross(axis).normalize(),t2=axis.clone().cross(t1).normalize();
-    const junction=at(2.046).addScaledVector(axis,.256);
-    const hook=new T.QuadraticBezierCurve3(at(1.79),at(2.046),junction);
-    mesh(g,new T.TubeGeometry(hook,19,.056,12),hookMat,'curved-hook');
-    const length=flagLength*(pattern==='distributed'&&index%2===0?4.74:3.86);
-    const turns=length/1.37,segments=Math.ceil(turns*42);
-    const points=Array.from({length:segments+1},(_,j)=>{
-      const u=j/segments,theta=tau*turns*u+index*.87,t=Math.min(1,u*length*1.42),rad=.247*t*t*(3-2*t);
-      return junction.clone().addScaledVector(axis,length*u)
-        .addScaledVector(t1,rad*Math.sin(theta)).addScaledVector(t2,rad*Math.cos(theta)).toArray();
-    });
-    const filament=tube(g,points,.046,filamentMat,'long-helical-flagellum-'+(index+1),segments,9);
+    // A short, curved universal joint leaves the rod along its normal
+    // and meets the filament tangentially (PMC5899737).
+    const elbow=at(1.967),junction=elbow.clone().addScaledVector(axis,.185);
+    const hook=new T.QuadraticBezierCurve3(at(1.786),elbow,junction);
+    const joint=mesh(g,new T.TubeGeometry(hook,16,.046,10),hookMat,'curved-hook');
+    const points=filamentPath(T,junction,axis,length*flagLength,2.75,phase,bend);
+    const filament=tube(g,points,.033,filamentMat,'long-helical-flagellum-'+(index+1),points.length-1,9);
+    mesh(g,tipGeo,filamentMat,'filament-tip').position.set(...points.at(-1));
     filament.userData.attachment=at(R).toArray();flagella.push(points);
+    if(!index){
+      joint.userData.callout={name:'フック',anchor:hook.getPoint(.62).toArray()};
+      filament.userData.callout={name:'鞭毛繊維',anchor:points[Math.floor(points.length*.64)]};
+    }
   }
 
   const parts=[];
@@ -429,7 +438,8 @@ export function buildBacteria(T, gram='negative', options={}) {
   }
   add('pili','付着線毛',piliTips[0],'短い線毛が細胞表面から多数突き出し、周囲の物への付着に関わります。鞭毛や、接合に関わる線毛とは役割が違います。');
   if(conjugative)add('sexPilus','接合線毛',sexPath[3],'接合に必要な遺伝子をもつ大腸菌の一例です。赤紫色の長い線毛が別の細菌との接触を助け、接合によってDNAが受け渡されます。',true);
-  add('pg','細胞壁',[-.34,-Math.sqrt(((wallOuter+wallInner)/2)**2-.25**2),.248],positive?
+  const wallEdge=Math.sqrt(((wallOuter+wallInner)/2)**2-.25**2);
+  add('pg','細胞壁',[-half-.6*wallEdge,-.8*wallEdge,.248],positive?
     '紫色の厚いペプチドグリカン層が細胞の形を保ちます。糖鎖どうしを短いペプチドがつなぐ網目の一部を拡大して示しています。この例では壁にタイコ酸が結合し、外膜はありません。':
     'この例では細胞膜と外膜の間に薄いペプチドグリカン層があります。糖鎖を短いペプチドでつないだ網目が、膨圧による破裂を防ぎます。網目は一部を拡大して示しています。');
   add('mem','細胞膜',[-.58,1.398,0],positive?
@@ -437,7 +447,7 @@ export function buildBacteria(T, gram='negative', options={}) {
     '内膜とも呼びます。物質の出入りを調節し、大腸菌では呼吸に関わる電子伝達系やATP合成酵素がここにあります。');
   add('plasmid','プラスミド',plasmidAnchors[0],'細胞の染色体とは別に複製されるDNAです。この例ではオレンジ色の小さな環で示しました。もたない細菌もあります。');
   const example=flagella[1]||flagella[0];
-  add('flag','鞭毛',example[Math.floor(example.length*.7)],'根元では赤色の固定子が紫色の回転子に力を加えます。回転は軸と黄色いフックを通って緑のらせん状の繊維に伝わり、推進力を生みます。固定子の数は模式的に示しています。');
+  add('flag','鞭毛',example[Math.floor(example.length*.60)],'根元のモーターの回転が、青い軸と曲がった黄色のフックを通って、緑色のらせん状の鞭毛繊維に伝わります。繊維が回転すると、菌体を進める力が生まれます。');
   add('motor','鞭毛の基部',motors[0].at(1.378).toArray(),positive?
     '細胞膜に埋まる赤い固定子が、紫の回転子に力を加えます。青い軸は厚い細胞壁を貫き、鞭毛に回転を伝えます。':
     '細胞膜に埋まる赤い固定子が、紫の回転子に力を加えます。緑色のリングが細胞壁と外膜で軸を支え、青い軸が回転を伝えます。',true);
@@ -445,7 +455,7 @@ export function buildBacteria(T, gram='negative', options={}) {
   add('dna','核様体',chromosomePoints[93],'核膜のない領域に染色体DNAが折り畳まれています。青い線が1分子の環状二本鎖DNA、濃い紫の粒はDNAに結合するタンパク質です。複数の染色体や線状の染色体をもつ細菌もいます。');
   add('cyto','細胞質基質',[.87,.88,.12],'細胞膜の内側で、核様体やリボソームの周囲を満たしています。解糖系をはじめ、多くの代謝反応が進みます。');
   if(!positive){
-    add('outer','外膜',[1.28,1.683,.248],'大腸菌では外側に主にリポ多糖（LPS）、内側に主にリン脂質が並ぶ膜です。濃い青緑色の三つ組はポリンの一例です。それぞれの孔を通って、小さな親水性の分子が移動できます。',true);
+    add('outer','外膜',[-half-1.37,-.98,.248],'大腸菌では外側に主にリポ多糖（LPS）、内側に主にリン脂質が並ぶ膜です。濃い青緑色の三つ組はポリンの一例です。それぞれの孔を通って、小さな親水性の分子が移動できます。',true);
     add('peri','ペリプラズム',[1.36,-1.60,.248],'内膜と外膜の間の空間です。薄いペプチドグリカン層と、その両側の淡黄色の領域を含みます。中には酵素などのタンパク質があります。',true);
   }
   add('capsule','莢膜（きょうまく）',[-3.48,.07,.01],'一部の細菌に見られる、水分を多く含む外被です。主に多糖からなる例を、細胞壁より外側に半透明で示しました。',true);
@@ -456,8 +466,8 @@ export function buildBacteria(T, gram='negative', options={}) {
   group.traverse(o=>{if(o.isMesh){meshCount++;triangleCount+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});
   return {
     group,parts,gram:positive?'positive':'negative',center:center.toArray(),radius,
-    note:(positive?'グラム陽性の桿菌の模式例です。':'大腸菌を参考にしたグラム陰性の桿菌です。')+
-      '線毛・鞭毛・莢膜・プラスミドの有無や数は菌によって異なります。表層の厚さ、リボソームや鞭毛の基部の大きさを強調しています。鞭毛の設定は配置を比べるための模式例です。',
+    note:(positive?'グラム陽性の桿菌の一例です。':pattern==='distributed'?'大腸菌を参考にしたグラム陰性の桿菌です。':'グラム陰性の桿菌の一例です。')+
+      '長い鞭毛と短い付着線毛を見比べてみましょう。鞭毛は位置がわかるように実物の比率より短くし、基部を拡大しています。線毛・鞭毛・莢膜・プラスミドの有無や数は菌によって異なります。',
     metrics:{piliCount:piliBases.length,conjugative,flagPattern:pattern,piliLength,flagLength,flagellaCount:flagella.length,chromosomeLoopCount:1,
       porinTrimers:positive?0:pores.length,plasmidLoopCount:plasmids.length,ribosomeCount:ribosomes.length,ribosomeSubunits:2,meshCount,triangleCount,
       bounds:{min:box.min.toArray(),max:box.max.toArray()}}
