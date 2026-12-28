@@ -1,5 +1,5 @@
 'use strict';
-const opts={spark:true,heat:true,example:'cycle',hydrolysis:false,hydrogen:true,mineral:true,cycle:true,round:1,seq:'AUGCAG',catalyst:true,rna:true,feed:true,shear:true};
+const opts={spark:true,heat:true,example:'cycle',material:'glycine',hydrolysis:false,hydrogen:true,mineral:true,cycle:true,round:1,seq:'AUGCAG',catalyst:true,rna:true,feed:true,shear:true};
 let topic='miller',seed=4;
 const data={
 miller:{
@@ -85,17 +85,28 @@ const examples={
   refs:chainRefs
  },
  fatty:{
-  label:'脂肪酸',heading:'脂肪酸から膜へ',cover:12,stops:[4.8,12,20.5,28],
-  question:'脂肪酸ができるときと、膜ができるときの違いは？',
-  steps:[['炭素の鎖','炭素どうしが結合して、脂肪酸の炭素骨格ができる。'],['脂肪酸','１分子の中に、水になじむ頭部と、なじみにくい炭化水素鎖がある。'],['自己集合','水中で脂肪酸が集まり、疎水性の尾部が向き合う。'],['二重層','頭部が両側の水に接し、尾部が内側に並ぶ。']],
+  label:'脂肪酸',heading:'脂肪酸から膜へ',cover:11,stops:[6.38,11,20.5,28],
+  question:'脂肪酸のどの部分が水になじみ、どの部分が膜の内側を向く？',
+  steps:[['鎖の長さ','脂肪酸の炭素・水素・酸素に注目し、鎖の長さが違う４種類を比べる。'],['頭部と尾部','デカン酸の頭部はカルボキシ基（−COOH）、尾部は炭化水素鎖。'],['自己集合','水中で脂肪酸が集まり、疎水性の尾部が向き合う。'],['二重層','頭部が両側の水に接し、尾部が内側に並ぶ。']],
   tip:'脂肪酸を１分子だけ目で追ってみよう。二重層ができるとき、水に触れているのは頭部と尾部のどちら？',
-  science:['条件がそろうと脂肪酸は水中で自己集合し、脂質二重層をつくる。分子どうしは共有結合でつながっていない。','初期の細胞は、脂肪酸のような単純な分子が集まってできた膜に囲まれていた可能性がある。','デカン酸の炭素骨格を例にした図。炭素に結合する水素や合成の反応経路を省略し、膜ができる条件を想定した。'],
-  guide:['脂肪酸の合成と膜の自己集合','デカン酸は炭素を10個含む脂肪酸です。親水性の頭部にはカルボキシ基があり、残り９個の炭素を含む炭化水素鎖が疎水性の尾部になります。図は骨格に注目したもので、炭素原子が１個ずつ付加する反応を仮定していません。','小さな分子が共有結合で次々につながり、大きな分子になる反応を重合といいます。一方、脂肪酸が膜をつくるとき、一つひとつの分子は独立したまま、尾部と水の接触が少なくなるように集まります。これが自己集合です。','「膜の形成」では、二重層が曲がって閉じ、水中の分子を包み込む様子を観察できます。'],
+  science:['条件がそろうと脂肪酸は水中で自己集合し、脂質二重層をつくる。分子どうしは共有結合でつながっていない。','初期の細胞は、脂肪酸のような単純な分子が集まってできた膜に囲まれていた可能性がある。','最初の４種類は脂肪酸の構造を比べたもの。合成の反応経路は省き、膜ができる条件を想定した。'],
+  guide:['脂肪酸の構造と膜の自己集合','炭素（C）と水素（H）と酸素（O）をすべて示しています。酪酸、ヘキサン酸、オクタン酸、デカン酸の順に比べると、炭素が２個多くなるごとに水素は４個多くなり、酸素は２個のままです。','デカン酸（C₁₀H₂₀O₂）は炭素を10個含む脂肪酸です。親水性の頭部にはカルボキシ基があり、残り９個の炭素を含む炭化水素鎖が疎水性の尾部になります。カルボキシ基の炭素は、酸素１個と二重結合し、もう１個の酸素は水素とつながっています。','小さな分子が共有結合で次々につながり、大きな分子になる反応を重合といいます。一方、脂肪酸が膜をつくるとき、一つひとつの分子は独立したまま、尾部と水の接触が少なくなるように集まります。これが自己集合です。','「膜の形成」では、二重層が曲がって閉じ、水中の分子を包み込む様子を観察できます。'],
   refs:[['原始地球で膜をつくる脂肪酸の起源に関する総説','https://doi.org/10.1021/acsearthspacechem.2c00168'],['Black・Blosser（2016）脂肪酸の膜と原始細胞の起源','https://doi.org/10.3390/life6030033']]
  },
 };
 for(const scene of Object.values(examples))scene.nav=data.poly.nav;
 data.poly=examples.cycle;
+const nucleotideCycle={
+  ...examples.cycle,
+  question:'乾燥と湿潤を繰り返すと、RNAの鎖はどう伸びる？',
+  steps:[['水中','リン酸・糖・塩基をもつヌクレオチドが水中を動く。'],['濃縮','水が蒸発し、糖の −OH と隣のヌクレオチドのリン酸が近づく。'],['脱水縮合','糖とリン酸の間に結合ができ、鎖が伸びる。'],['再び湿潤','水が戻っても、つながった鎖が残ることがある。']],
+  tip:'水が戻るたび、鎖に含まれる塩基の文字を数えよう。次のヌクレオチドが加わるのは、５′端と３′端のどちらだろう？　「分子3D」で「最後の結合」を選ぶと、その部分が強調される。',
+  science:['ヌクレオチドを含む溶液を加熱して乾かし、再び水を加える操作を繰り返すと、RNAに似た鎖ができたという報告がある。'],
+  guide:['乾湿を繰り返すとRNAの鎖はどう伸びる？','黄色の丸（P）はリン酸、五角形は糖（リボース）、色の違う四角形は塩基です。この３つが１組でヌクレオチドになります。Aはアデニン、Uはウラシル、Gはグアニン、Cはシトシンです。','水が蒸発すると、ヌクレオチドが濃縮されます。条件がそろうと、鎖の端にある糖の３′位の −OH と、次のヌクレオチドの５′位にあるリン酸が反応します。図では反応の前後を比べ、糖から H、リン酸から OH に相当する水１分子分が取れる様子を示しました。','糖と糖がリン酸を介してつながる結合をホスホジエステル結合といいます。緑の線は新しくできた結合です。３′端に次のヌクレオチドが加わると、鎖は５′端から３′端へと伸びます。','水が戻ると、残った鎖や未反応の分子が再び混ざります。「加水分解を見る」では、最後にできた結合が切れて短い鎖に戻る例を示します。','図では現在のRNAに見られる３′–５′結合に注目しました。乾湿を繰り返した研究では、２′–５′結合も混ざる可能性が示されています。ここでは電離や反応の途中の状態、ほかの結合や分解の経路は省いています。','「RNAの複製」で選んだ配列の先頭４文字を、鎖の伸び方を見る例に使っています。ここでは鋳型を使わず、配列を写し取る過程は扱いません。'],
+  refs:[['乾湿の繰り返しとRNAに似た鎖の結合（2024）','https://doi.org/10.1016/j.bbrc.2024.149938'],['乾湿の繰り返しによるヌクレオチドの重合（2024）','https://doi.org/10.1073/pnas.2412784121']]
+};
+nucleotideCycle.science.push('原始地球で、乾いたり水が戻ったりする場所が、RNAのような鎖の形成を助けた可能性がある。','１回に１個ずつつながる様子と塩基の順番は説明用の例。実際にできる鎖の長さや結合の位置は条件によって異なる。');
+const cycleScene=()=>opts.material==='rna'?nucleotideCycle:examples.cycle;
 const baseColors={A:'#208254',U:'#c5434b',C:'#226aba',G:'#a46b00'};
 const glyphs={
 miller:'<path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7.5 14h9"/><path d="M14 6h6v6"/><circle cx="11" cy="17" r=".65"/>',
@@ -123,16 +134,28 @@ function initLessons(){
     $('chapters').append(el)
   }
   document.querySelector('.controls').append($('wide'));
-  const chooser=$('examples');
+  const chooser=$('examples'),materials=$('wetMaterial');
+  // Links to a specific view also work on reload. The main tab retains its previous view.
+  function showExample(key,material=opts.material){
+    posCache[cacheKey()]=[t,cover];
+    opts.example=key;opts.material=material;
+    data.poly=key==='cycle'?cycleScene():examples[key];
+    const href=key==='cycle'?'poly-'+material:'poly-'+key;
+    history.replaceState(null,'','#'+href);
+    route(true)
+  }
+  for(const b of materials.children){
+    b.onclick=()=>{
+      if(wetDryView()&&opts.material!==b.dataset.material)showExample('cycle',b.dataset.material)
+    }
+  }
   for(const [key,scene] of Object.entries(examples)){
     const b=document.createElement('button');
     b.textContent=scene.label;b.dataset.example=key;
     b.onclick=()=>{
       if(topic!=='poly'||opts.example===key)return;
       // Molecule examples share a time position. The three-cycle timeline is independent.
-      posCache[cacheKey()]=[t,cover];
-      opts.example=key;data.poly=scene;
-      route(true);
+      showExample(key);
     };
     chooser.append(b)
   }
@@ -140,7 +163,18 @@ function initLessons(){
   function route(fromExample=false){
     const key=location.hash.slice(1);
     if(fromExample!==true&&document.body.dataset.topic)posCache[cacheKey()]=[t,cover];
-    topic=Object.hasOwn(data,key)?key:'miller';
+    const section=key.startsWith('poly-')?key.slice(5):'';
+    const materialLink=section==='rna'||section==='glycine';
+    if(materialLink||Object.hasOwn(examples,section)){
+      topic='poly';
+      if(materialLink)opts.material=section;
+      opts.example=materialLink?'cycle':section;
+      data.poly=opts.example==='cycle'?cycleScene():examples[section]
+    }else topic=Object.hasOwn(data,key)?key:'miller';
+    materials.hidden=!wetDryView();
+    if(wetDryView()){
+      for(const b of materials.children)b.setAttribute('aria-pressed',String(b.dataset.material===opts.material))
+    }
     if(wide)$('wide').click();
     if($('info').open)$('info').close();if($('explore').open)$('explore').close();
     setPlay(false);
@@ -193,11 +227,17 @@ function refreshSteps(){
     change(3,'条件の比較','何を戻せば、このモデルの反応が進むだろう？')
   }
   if(wetDryView()){
-    const r=s.round;
+    const r=s.round,nu=s.material==='rna';
     if(!s.cycle){
       change(1,'水中のまま','水が蒸発しないと、乾燥による濃縮は起きない。');
-      change(2,'分散','この図では、２個のグリシンが離れたまま動いている。');
+      change(2,'分散','この図では、２個の'+(nu?'ヌクレオチド':'グリシン')+'が離れたまま動いている。');
       change(3,'比較','同じ場面で、乾湿を繰り返す条件に戻して比べよう。')
+    }else if(nu){
+      if(r>1)change(0,'水中','前の回でできた'+r+'塩基のRNA鎖に、次のヌクレオチドが近づく。');
+      change(1,'濃縮','水が蒸発し、糖の −OH と次のヌクレオチドのリン酸が近づく。');
+      change(2,'脱水縮合','糖とリン酸がつながる。ホスホジエステル結合ができ、鎖が伸びる。');
+      change(3,'再び湿潤','水が戻っても、ヌクレオチドが'+(r+1)+'個つながった鎖が残る。');
+      if(r===3&&s.hydrolysis)change(3,'加水分解','水が加わり、最後の結合が切れる。ヌクレオチドが１個離れる。')
     }else{
       if(r>1)change(0,'水中','前の回でグリシンが'+r+'個つながった鎖に、別のグリシンが近づく。');
       change(1,'濃縮','水が蒸発し、'+(r===1?'グリシンどうし':'鎖の末端と次のグリシン')+'が近づく。');

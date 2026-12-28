@@ -1,4 +1,4 @@
-// A single glycine chain, shown across three illustrative wet–dry cycles.
+// A glycine peptide or RNA chain, shown across three illustrative wet–dry cycles.
 (() => {
   const {sin, cos, PI, max, min, floor} = Math, tau=2*PI;
   const mix=(a,b,f)=>a+(b-a)*f, ease=(a,b,t)=>{let v=max(0,min(1,(t-a)/(b-a)));return v*v*(3-2*v)};
@@ -116,6 +116,9 @@
     for(let i=0;i<145;i++){
       let x=450+435*sin(i*987.1123)+7*cos(i+t),y=305+117*cos(i*11.29)+3*sin(i+t*2);
       disc(x,y,1.7+1.4*sin(i+5),'#4b958e25')
+    }
+    if(o.material==='rna'){
+      drawWetRNA(c,t,o,s);c.restore();return
     }
     // Shared timeline: grow the SAME peptide through three successive dry intervals.
     // Zoom out a little to make space for the next glycine; keep the residues in order.
@@ -467,6 +470,148 @@ function drawChains(c,t,o,seed){
   c.restore()
 }
 
+  // A schematic condensation of 5′ monophosphates. Phosphate is a group symbol;
+  // show the O on the 3′ side separately to follow it through a new linkage.
+  function drawWetRNA(c,t,o,s){
+    const {cycle,round,clock,hydro,rx,linked,length}=wetState(t,o);
+    const seq=o.seq.slice(0,4);
+    const steps=['','１','２','３','４'];
+    const e=(a,b)=>ease(a,b,clock),a=(lo,hi)=>ease(lo,hi,rx);
+    const rep=round-1,arrive=rep?e(0,1.12):1;
+    const approach=a(1.55,4.18),leave=a(4.27,5.33),join=a(4.97,6.15);
+    const split=hydro&&clock>=7.5;
+    const green='#006953',blue='#285a6b',red='#b33131',ink='#143f4e',amber='#824006';
+    const color=split?'#b34917':green;
+    const colors={A:['#a0ebbb','#31b984','#117750'],U:['#ffb3a6','#eb6064','#b5344f'],
+      G:['#ffe998','#ffbf39','#d6850d'],C:['#a5e0ff','#439ee8','#2167a9']};
+    function fade(op,fn){
+      if(op<=0)return;
+      c.save();c.globalAlpha*=min(1,op);fn();c.restore()
+    }
+    function text(v,x,y,size=30,col=ink){
+      c.fillStyle=col;c.font='bold '+size+'px -apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
+      c.textAlign='center';c.textBaseline='middle';c.fillText(v,x,y)
+    }
+    function line(x,y,u,v,col=blue,w=6){
+      c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()
+    }
+    function rect(x,y,w,h,r,fill,edge,lw=2.5){
+      c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
+      if(edge){c.lineWidth=lw;c.strokeStyle=edge;c.stroke()}
+    }
+    function circle(x,y,r,fill,edge,width=2){
+      c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=fill;c.fill();
+      if(edge){c.lineWidth=width;c.strokeStyle=edge;c.stroke()}
+    }
+    function unit(x,y,k,key){
+      c.save();c.translate(x,y);c.scale(k,k);
+      // Clockwise in chemical numbering: 1′ at the base, 3′ and 4′ at the top.
+      line(-89,-13,-55,-32);line(-55,-32,-23,-32);
+      line(0,28,0,63);
+      const ph=c.createRadialGradient(-98,-23,1,-89,-13,26);
+      ph.addColorStop(0,'#fffad7');ph.addColorStop(.45,'#ffdb78');ph.addColorStop(1,'#d48825');
+      circle(-89,-13,23,ph,'#af701a');text('P',-89,-12,30,amber);
+      const g=c.createLinearGradient(0,-33,0,38);
+      g.addColorStop(0,'#f9ffff');g.addColorStop(1,'#80c8df');
+      c.beginPath();for(let j=0;j<5;j++)c.lineTo(39*sin(j*tau/5),39*cos(j*tau/5));
+      c.closePath();c.fillStyle=g;c.fill();c.lineWidth=4;c.strokeStyle=blue;c.stroke();
+      text('糖',0,-2,29,blue);
+      const [light,mid,dark]=colors[key],v=c.createLinearGradient(0,53,0,117);
+      v.addColorStop(0,light);v.addColorStop(.4,mid);v.addColorStop(1,dark);
+      rect(-39,57,78,65,16,'#184f6920');rect(-39,53,78,65,16,v,dark);
+      text(key,0,86,46,key==='G'?'#522800':'#fff');
+      c.restore()
+    }
+    // The positions of the existing residues at a boundary match the previous frame.
+    const size=[1.16,1.05,.91],k=mix(size[max(0,rep-1)],size[rep],arrive);
+    const pitch=199;
+    const first=(n,z)=>450+(17-(n-1)*pitch*.5)*z;
+    const more=mix([208,158,111][rep],91,approach)*(1-join)+(hydro?13*e(9.5,10):0);
+    const left=mix(first(round,k),first(round+1,k)-more*k*.5,arrive);
+    const wet=(1-approach)*arrive;
+    const baseline=274+3*sin(t*1.5+s);
+    const pts=[];
+    for(let i=0;i<=round;i++){
+      const last=i===round;
+      const x=left+i*pitch*k+(last?more*k+(1-arrive)*305:0)+wet*5*sin(2*t+i+s);
+      const y=baseline+3*sin(t+.8*i)+wet*(last?-1:1)*(9+5*cos(t*3.71+s+i));
+      pts.push({x,y});
+    }
+    const old=pts[rep],next=pts[round];
+    const ox=old.x+61*k,oy=old.y-24*k;
+    const px=next.x-89*k,py=next.y-13*k;
+    const focus=(old.x+23*k+px)/2,bridgeY=(old.y+next.y)/2-23*k;
+    // Retained O–P bridges are green. The colored outline follows the active pair.
+    const ring=cycle?(1-a(4.28,5.24))*arrive:0;
+    fade(ring,()=>{
+      rect(ox-20*k,oy-23*k,74*k,46*k,16*k,'#ddf7fd','#28769a');
+      rect(px-85*k,py-23*k,62*k,46*k,16*k,'#fff1d6','#c47a0f')
+    });
+    fade(linked,()=>{
+      rect(old.x+15*k,bridgeY-37*k,px-old.x+16*k,76*k,21*k,'#ffffffb8',color,3.5)
+    });
+    for(let i=0;i<round;i++){
+      const a=pts[i],b=pts[i+1],end=i===rep;
+      const u=a.x+61*k,v=a.y-24*k;
+      const col=end?(linked>.5?color:blue):green;
+      line(a.x+23*k,a.y-32*k,u-14*k,v-3*k,col,6*k);
+      const q=end?linked:1;
+      fade(q,()=>line(u+14*k,v+3*k,b.x-89*k,b.y-13*k,end?color:green,8*k));
+      text('O',u,v,31*k,end?red:green)
+    }
+    for(let i=0;i<round;i++)unit(pts[i].x,pts[i].y,k,seq[i]);
+    fade(arrive,()=>{
+      unit(next.x,next.y,k,seq[round]);
+      line(next.x+23*k,next.y-32*k,next.x+46*k,next.y-28*k,blue,5*k);
+      text('OH',next.x+72*k,next.y-25*k,29*k,blue)
+    });
+    // Only the reactive H and OH are separated out in this net structural comparison.
+    const merge=a(5.08,5.45),mx=(ox+px)/2;
+    const cy=baseline+83*k;
+    fade(1-merge,()=>{
+      text('H',mix(ox+33*k,mx-25,leave),mix(oy,cy,leave),30*k,red);
+      fade(arrive,()=>text('HO',mix(px-54*k,mx+17,leave),mix(py,cy,leave),30*k,red))
+    });
+    fade(merge*(hydro?1-e(7.28,7.73)+e(7.8,8.15):1-e(7.27,8.13)),()=>{
+      const cx=(old.x+next.x)/2;
+      rect(cx-46*k,cy-26*k,92*k,52*k,25*k,'#f7fdff','#3185a3');
+      text('H₂O',cx,cy,31*k,'#125b83')
+    });
+    const kept=cycle&&!split&&clock>=7.5;
+    const hold=kept?e(7.65,8.35)*(round===3?1:1-e(9.65,10)):0;
+    fade(hold,()=>{
+      for(let i=0;i<=round;i++){
+        const {x,y}=pts[i];
+        circle(x+67*k,y+85*k,19*k,green);
+        text(i+1,x+67*k,y+86*k,26*k,'white')
+      }
+    });
+    const ready=linked>.82;
+    const label=split?(length===4?'加水分解':'RNA鎖から１個が離れる'):
+      kept?'RNA鎖　5′–'+seq.slice(0,length).split('').join('–')+'–3′':
+      ready?'ホスホジエステル結合':
+      leave>.18?'水１分子が取れる':
+      round===1?'ヌクレオチド ＋ ヌクレオチド':'RNA鎖 ＋ ヌクレオチド';
+    text(label,450,174,32,split?amber:ready?green:ink);
+    if(ready&&!split&&!kept){
+      const tx=max(300,min(599,focus));
+      line(tx,195,focus,bridgeY-40*k,green,3);
+    }
+    if(ready){
+      text('5′',left-139*k,pts[0].y-14*k,30,blue);
+      text('3′',next.x+67*k,next.y+17*k,30,blue)
+    }
+    c.fillStyle='#fbfefd';c.fillRect(0,429,900,81);
+    const msg=!cycle?'水中のままでは、乾燥による濃縮は起こらない':
+      clock<1.8?(round===1?'リン酸（P）・糖・塩基が１組でヌクレオチド':'前の回で残った鎖に、次の分子が近づく'):
+      clock<4.25?'水が減り、糖の −OH と次のリン酸が近づく':
+      clock<5.82?'糖から H、リン酸から OH が取れて水になる':
+      clock<7.5?'糖とリン酸がつながり、RNA鎖が伸びる':
+      split?(clock<9?'水が加わると、結合が切れることもある':'１個離れ、３塩基のRNA鎖が残る'):
+      '水が戻っても、'+steps[length]+'塩基のRNA鎖が残る';
+    text(msg,450,470,31)
+  }
+
 function drawFatty(c,t,o,seed){
   const {sin,cos,PI,min,max}=Math;
   const mix=(a,b,k)=>a+(b-a)*k;
@@ -485,7 +630,7 @@ function drawFatty(c,t,o,seed){
     c.beginPath();c.arc(x,y,r,0,2*PI);c.fillStyle=color;c.fill()
   }
   function ball(x,y,r,type){
-    const colors=[['#dce8ed','#5c7381','#293d4d','#1a3144'],['#fff2ed','#fb7972','#cb3538','#882937'],['#edffff','#4be2d7','#039698','#025064']][type];
+    const colors=[['#dce8ed','#5c7381','#293d4d','#1a3144'],['#fff2ed','#fb7972','#cb3538','#882937'],['#edffff','#4be2d7','#039698','#025064'],['#ffffff','#f7fbff','#d4e7ed','#638092']][type];
     const g=c.createRadialGradient(x-r*.35,y-r*.5,.02*r,x-r*.15,y-r*.25,1.3*r);
     [0,.35,.72,1].forEach((p,i)=>g.addColorStop(p,colors[i]));
     circle(x+1,y+r*.18,r,'#14475d24');circle(x,y,r,g);
@@ -500,7 +645,7 @@ function drawFatty(c,t,o,seed){
     c.translate(0,-w*.13);path(a,w*.27,'#ffe593');c.translate(0,w*.13);
     ball(0,0,r,2);c.restore()
   }
-  const zoom=ease(14.35,16.5),halves=ease(7.5,8.45),symbol=ease(12.5,13.5);
+  const zoom=ease(14.35,16.5),halves=ease(7.5,8.34),symbol=ease(12.54,13.56);
   const bg=c.createLinearGradient(0,0,0,435);
   bg.addColorStop(0,'#f0fbfd');bg.addColorStop(.5,'#dcf6fa');bg.addColorStop(1,'#c8eaf3');
   c.fillStyle=bg;c.fillRect(0,0,900,510);
@@ -510,48 +655,80 @@ function drawFatty(c,t,o,seed){
     circle(x,y,1.4+(i%6)*.4,i%4?'#ffffffa0':'#368b9c38')
   }
   c.restore();
-  if(t<16.5){
+  // Complete members of a homologous series. Changes compare structures;
+  // the sequence is not a proposed synthesis mechanism.
+  if(t<15.4){
     c.save();c.globalAlpha=1-ease(14.35,15.4);
+    const frame=fattyStage(t);
+    const count=4+2*frame;
+    const names=['酪酸','ヘキサン酸','オクタン酸','デカン酸'];
+    const subs=n=>String(n).replace(/[0-9]/g,d=>'₀₁₂₃₄₅₆₇₈₉'[+d]);
+    const formula='C'+subs(count)+'H'+subs(2*count)+'O₂';
+    const colors=['#233b49','#ad2f31','#047f7b','#274657'];
+    function atom(x,y,element,r){
+      const j={C:0,O:1,H:3}[element];
+      ball(x,y,r,j);
+      text(element,x,y+1,element==='H'?24:29,element==='H'?colors[j]:'#fff')
+    }
+    // Paired perspective bonds project the two hydrogens on each methylene.
+    function bond(x,y,u,v,light=false,double=false){
+      const theta=Math.atan2(v-y,u-x);
+      const dx=-sin(theta),dy=cos(theta);
+      for(const z of (double?[-5.5,5.5]:[0])){
+        const pts=[[x+dx*z,y+dy*z],[u+dx*z,v+dy*z]];
+        path(pts,double?6:light?7:11,light?'#5f7f91':'#3b5466');
+        path(pts,double?2:light?2.6:4,light?'#c1d5db':'#93adba')
+      }
+    }
     if(t<7.5){
-      text('脂肪酸の炭素骨格',450,54,35);
-      text('炭素原子だけを表示',450,369,29,'#386877')
+      text(names[frame]+'　'+formula,450,54,40);
+      for(const [x,label,quantity,el] of [[149,'炭素',count,'C'],[425,'水素',count*2,'H'],[704,'酸素',2,'O']]){
+        atom(x-67,373,el,21);text(label+' '+quantity+' 個',x+33,374,30)
+      }
     }else{
-      text('親水性の頭部',145,51,33,blue);text('疎水性の尾部',522,51,33,brown);
-      text('−COOH',145,94,30,blue);text('炭化水素鎖',522,94,30,brown);
-      text('デカン酸',216,363,31);text('HOOC',399,363,32,blue);text('− (CH₂)₈ − CH₃',590,363,32,brown);
-      c.globalAlpha=(1-ease(14.35,15.4))*halves;
-      for(const [x,w,fill,stroke] of [[45,179,'#16beba18','#129b9c'],[232,582,'#fff4cc99','#d28e31']]){
-        c.beginPath();c.roundRect(x,126,w,194,30);c.fillStyle=fill;c.fill();
+      text('親水性の頭部',127,36,32,blue);text('疎水性の尾部',528,36,32,brown);
+      text('−COOH',127,78,29,blue);text('炭化水素鎖',528,78,29,brown);
+      text('デカン酸',208,379,31);text('HOOC',393,379,32,blue);text('− (CH₂)₈ − CH₃',587,379,32,brown);
+      c.save();c.globalAlpha*=halves;
+      for(const [x,w,fill,stroke] of [[14,184,'#16beba18','#129b9c'],[205,680,'#fff4cc9c','#d28e31']]){
+        c.beginPath();c.roundRect(x,111,w,221,26);c.fillStyle=fill;c.fill();
         c.lineWidth=2.5;c.strokeStyle=stroke;c.stroke()
       }
-    }
-    c.restore();
-    if(symbol<1){
-      c.save();c.globalAlpha=1-symbol;
-      const atoms=[];
-      for(let i=0;i<10;i++){
-        const q=i<2?1:ease(.21+(i-2)*.78,1.4+(i-2)*.78);
-        const x=178+i*66+(i?10:0)+14*(1-q)+2*sin(t+i*.6);
-        const y=222+(i?i%2?-19:19:0)+(1-q)*((i%2?1:-1)*53+12*sin(t*3+i));
-        atoms.push([x,y]);
-        if(i&&q>.7){
-          c.save();c.globalAlpha*=(q-.7)/.3;
-          path([atoms[i-1],atoms[i]],12,'#476370');path([atoms[i-1],atoms[i]],5,'#96afba');c.restore()
-        }
-      }
-      if(halves>0){
-        c.save();c.globalAlpha*=halves;
-        const [x,y]=atoms[0];
-        for(const u of [-5,5])path([[x+u,y-u],[110+u,166-u]],5,'#476370');
-        path([[x,y],[110,275]],10,'#476370');
-        ball(110,166,25,1);text('O',110,168,26,'white');
-        ball(110,275,25,1);text('O',110,277,26,'white');
-        path([[84,275],[75,275]],5,'#476370');text('H',65,276,26);
-        c.restore()
-      }
-      atoms.forEach(([x,y])=>{ball(x,y,25,0);text('C',x,y+2,26,'#fff')});
       c.restore()
     }
+    if(symbol<1){
+      c.save();c.globalAlpha*=1-symbol;
+      const pitch=68;
+      const centers=[],hydrogens=[];
+      // Move the shared head gently into register before the next comparison.
+      const change=(frame+1)*1.83-.02;
+      const shift=((10-count)/2-(frame===3?0:ease(change-.55,change)))*pitch;
+      // The terminal carbon keeps all three hydrogens in every structure.
+      for(let j=0;j<count;j++){
+        const x=158+shift+(j?28:0)+j*pitch+1.5*cos(t*2+j*.4);
+        const side=j%2?-1:1;
+        const y=222+(j?side*18:0)+2.5*sin(t*1.95+j*.7);
+        centers.push([x,y]);
+        if(j===0)continue;
+        bond(...centers[j-1],x,y);
+        for(const dir of [-1,1]){
+          const hx=x+dir*(24+1.6*sin(t*2+j)),hy=y+side*(58+1.4*cos(t*2.8+j+dir));
+          bond(x,y,hx,hy,true);hydrogens.push([hx,hy])
+        }
+        if(j===count-1){
+          const hx=x+55,hy=y+34+2*sin(2*t);
+          bond(x,y,hx,hy,true);hydrogens.push([hx,hy])
+        }
+      }
+      const [x,y]=centers[0],ox=x-55,oy=y+59;
+      bond(x,y,ox,y-60,false,true);bond(x,y,ox,oy);
+      bond(ox,oy,x-119,y+39,true);hydrogens.push([x-119,y+39]);
+      atom(ox,y-60,'O',25);atom(ox,oy,'O',25);
+      for(const [a,b] of centers)atom(a,b,'C',25);
+      for(const [a,b] of hydrogens)atom(a,b,'H',19);
+      c.restore()
+    }
+    c.restore()
   }
   const layer=ease(20.4,23.7),labels=ease(22.5,23.4);
   if(layer>0){
@@ -577,7 +754,7 @@ function drawFatty(c,t,o,seed){
       const y=mix(freeY,222+side*74+2.8*sin(t*1.3+offset*.4)+1.1*sin(p+3*t),join);
       const z=focal?zoom:1;
       c.save();c.globalAlpha=focal?symbol:ease(15.45,16.65);
-      if(c.globalAlpha>0)fatty(mix(169,x,z),mix(223,y,z),a*z,mix(589,len,z),mix(47,r,z),z*3*sin(t*3.2+p));
+      if(c.globalAlpha>0)fatty(mix(126,x,z),mix(222,y,z),a*z,mix(678,len,z),mix(51,r,z),z*3*sin(t*3.2+p));
       c.restore()
     }
   }
@@ -590,11 +767,12 @@ function drawFatty(c,t,o,seed){
     c.restore()
   }
   c.fillStyle='#fbfefd';c.fillRect(0,432,900,78);
-  text(t<7.5?'炭素どうしが結合し、鎖が伸びる':t<15?'脂肪酸の頭部は水になじみ、尾部は水になじみにくい':t<22.5?'水中で脂肪酸が集まり、尾部が内側を向く':'脂肪酸が自己集合し、脂質二重層ができる',450,471,31);
+  text(t<7.5?'炭化水素鎖の長さが異なる脂肪酸を比べよう':t<15?'脂肪酸の頭部は水になじみ、尾部は水になじみにくい':t<22.5?'水中で脂肪酸が集まり、尾部が内側を向く':'脂肪酸が自己集合し、脂質二重層ができる',450,471,31);
   c.restore()
 }
 
-  window.lessons.poly={wetState,draw(c,t,o,seed=0){
+  const fattyStage=t=>min(3,floor((t+.02)/1.83));
+  window.lessons.poly={wetState,fattyStage,draw(c,t,o,seed=0){
     if(o.example==='cycle')return drawWetDry(c,t,o,seed);
     if(o.example==='fatty')return drawFatty(c,t,o,seed);
     drawChains(c,t,o,seed)

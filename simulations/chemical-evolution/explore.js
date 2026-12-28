@@ -123,9 +123,21 @@
     setPlay(false);
     let menu=menus[topic],key=menu[0];
     if(topic==='poly'){
-      menu={peptide:menus.poly,nucleotide:menus.rna,sugar:['glucose'],fatty:menus.lipid,cycle:['gly','gly2','gly3','gly4']}[opts.example];
+      menu={peptide:menus.poly,nucleotide:menus.rna,sugar:['glucose'],fatty:['but','hex','oct',...menus.lipid],cycle:['gly','gly2','gly3','gly4']}[opts.example];
       key=opts.example==='nucleotide'?opts.seq[0]:menu[0];
-      if(wetDryView())key=menu[window.lessons.poly.wetState(t,opts).length-1]
+      if(opts.example==='fatty')key=menu[window.lessons.poly.fattyStage(t)];
+      if(wetDryView()){
+        const length=window.lessons.poly.wetState(t,opts).length;
+        if(opts.material==='rna'){
+          const chains=[2,3,4].map(n=>{
+            const id='chain'+n;
+            chemStructures[id]=shortRNA(opts.seq.slice(0,n));
+            return id
+          });
+          menu=[...menus.rna,...chains];
+          key=length===1?opts.seq[0]:chains[length-2]
+        }else key=menu[length-1]
+      }
     }
     if(topic==='miller')key=t>=22.5&&opts.heat&&opts.spark?'gly':t>=15?'h2o':'methane';
     if(topic==='vent'&&opts.mineral&&opts.hydrogen&&t>18)key='formate';
