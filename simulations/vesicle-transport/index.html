@@ -66,6 +66,8 @@ label input:checked+i{background:#008399}label input:checked+i:before{transform:
 .blue{background:radial-gradient(circle at 34% 26%,#cdf7ff,#389df0 43%,#0a5dbb 90%);border:1px solid #1764b1}
 .green{background:radial-gradient(circle at 34% 26%,#c1fff2,#15b89b 43%,#037d78 90%);border:1px solid #077669}
 .gold{background:radial-gradient(circle at 34% 26%,#fffad8,#ffa332 43%,#e66a0e 90%);border:1px solid #da721e}
+.membraneSwitches{display:flex;align-items:center;gap:24px}
+.proteinKey{width:8px;height:19px;flex:none;border-radius:45%;margin-inline:4px;background:linear-gradient(90deg,#794fa2,#e4b0e6 35%,#9962b1);box-shadow:-4px -1px 0 -1px #9764b1,4px 1px 0 -1px #9764b1;border:1px solid #764597}
 .ring{width:15px;height:15px;border:2px solid #c02a63;position:relative}.ring:after{position:absolute;content:'';border-radius:50%;width:6px;height:6px;background:#328fdf;top:2.5px;left:2.5px}
 .hint{padding:9px 25px;font-weight:500;line-height:1.65;border-bottom:1px solid var(--rule)}
 #traceNote{background:#fff7fa;color:#84315b}.hint button{font-size:.875rem;text-decoration:underline;text-underline-offset:3px;color:var(--blue);margin-left:.6em}
@@ -260,6 +262,24 @@ nav{gap:10px}nav .brand{font-size:1rem}.brand img{width:31px;height:31px}nav a,n
  #lensNote,#lensNote button{font-size:.805rem}
 }
 h1{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:890px){
+ .key{padding-inline:12px}.key label{gap:6px}.membraneSwitches{gap:15px}.legend{gap:11px}
+}
+@media(max-width:760px){
+ .key{flex-wrap:wrap;padding:8px 6px 0;justify-content:center}
+ .legend{width:100%;justify-content:center}
+ .membraneSwitches{width:100%;justify-content:center;gap:clamp(12px,6vw,44px)}
+ .membraneSwitches label{width:auto;min-height:41px;gap:6px}
+}
+@media(max-width:395px){
+ .membraneSwitches{gap:13px;font-size:.803rem}.membraneSwitches label{gap:5px}
+}
+@media(max-width:355px){
+ .membraneSwitches{gap:9px;font-size:.76rem}.membraneSwitches label{gap:4px}
+ .membraneSwitches i{width:31px;height:19px}.membraneSwitches i:before{width:13px;height:13px}
+ .membraneSwitches input:checked+i:before{transform:translateX(12px)}
+ .key .legend{gap:6px}
+}
 #showPlasma,#backToAntibody{display:flex;align-items:center;gap:.55em;font-weight:650;line-height:1.55;text-decoration:none}
 #showPlasma{grid-column:1/-1;border:1px solid #b6d9df;border-radius:13px;padding:13px 20px;background:#effbfc}
 #showPlasma svg:last-child{margin-left:auto}
@@ -380,7 +400,10 @@ h1{word-break:keep-all;overflow-wrap:anywhere}
 <span><i class="dot green"></i>細胞質側</span>
 <span><i class="dot gold"></i><span id="substance">分泌物</span></span>
 </div>
+<div class="membraneSwitches">
+<label><b class="proteinKey" aria-hidden="true"></b>膜タンパク質<input id="memProteins" type="checkbox" role="switch" checked><i></i></label>
 <label><b class="ring"></b>膜の向きを追う<input id="track" type="checkbox" role="switch"><i></i></label>
+</div>
 </div>
 <div class="hint" id="traceNote" hidden>ピンクの輪で、青い頭部の位置を追います。</div>
 <div class="hint" id="lensNote" hidden><div id="organelles" role="group" aria-label="拡大する構造" hidden></div><p id="lensInsight" aria-live="polite" hidden></p>ドラッグで移動できます。<button id="autoLens">自動追跡に戻す</button></div>
@@ -461,6 +484,9 @@ h1{word-break:keep-all;overflow-wrap:anywhere}
 <p>ここでは、タンパク質からなるホルモンやサイトカインを例にしています。ホルモンやサイトカインの種類によって分泌のしくみは異なります。</p>
 <h2>小胞の膜はどこから来て、どこへ行く？</h2>
 <p>図のように小胞が完全に融合すると、小胞の膜が細胞膜に加わります。一方、エンドサイトーシスでは細胞膜の一部が小胞の膜になります。細胞は、膜を加える量と回収する量を調節しています。</p>
+<h2>膜タンパク質はどう動く？</h2>
+<p>紫色の膜タンパク質に注目しましょう。リン脂質二重層には流動性があり、多くの膜タンパク質は膜に沿って移動できます。これを<strong>側方拡散</strong>といいます。細胞骨格などにつながり、動きが制限されるものもあります。</p>
+<p>小胞の膜と細胞膜の間を移るときも、膜タンパク質の向きは保たれます。エキソサイトーシスでは小胞の内側を向いていた糖鎖が細胞外に現れ、エンドサイトーシスでは細胞外を向いていた糖鎖が小胞の内側を向きます。</p>
 <h2>図の見方</h2>
 <p>基本の図は動物細胞の断面を示す模式図です。青と緑は、リン脂質の頭部がどちらの側を向くかを示すための色です。紫は膜タンパク質で、枝分かれした糖鎖をもつものも描いています。オレンジの粒は、放出では分泌物、取り込みでは細胞外液中の溶質です。</p>
 <p>具体例では細胞の断面を示し、分泌の様子が見えるように小胞を大きく描いています。抗体とIL-2の例では、ゴルジ体から小胞が離れる過程を簡略化し、細胞膜に近づく小胞を徐々に拡大しています。20秒は再生時間です。膜の厚さや分子の大きさ、数、動き、時間は観察しやすいように調整しています。比較画面の再生時間は共通ですが、実際にかかる時間は現象ごとに異なります。融合や分離を助けるタンパク質の働きと、膜がつなぎ変わる瞬間の分子の配置は簡略化しています。</p>
@@ -472,6 +498,7 @@ h1{word-break:keep-all;overflow-wrap:anywhere}
 <a target="_blank" rel="noopener" href="https://mieru-biology.github.io/simulations/endosymbiosis/">見える細胞内共生説</a></div>
 <h2>参考資料</h2>
 <ul><li><a href="https://www.ncbi.nlm.nih.gov/books/NBK26871/" target="_blank" rel="noopener">Alberts ほか『Molecular Biology of the Cell』脂質二重層</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/books/NBK9898/" target="_blank" rel="noopener">Cooper『The Cell』細胞膜の構造と膜タンパク質の側方拡散</a></li>
 <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK21045/" target="_blank" rel="noopener">Alberts ほか『Molecular Biology of the Cell』小胞輸送と膜の向き</a></li>
 <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK279029/" target="_blank" rel="noopener">Endotext　インスリンの合成と分泌</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7182113/" target="_blank" rel="noopener">Membrane Transport　飲作用と食作用</a></li>
@@ -493,6 +520,7 @@ h1{word-break:keep-all;overflow-wrap:anywhere}
 <h3>場面を選んで観察する</h3>
 <p>「再生」を押すと、20秒でひとつの過程が進みます。下の場面を選ぶとその位置で止まります。再生バーを動かすと、膜がつながる瞬間や分かれる瞬間を何度でも見られます。</p>
 <h3>膜の向きを調べる</h3>
+<p>「膜タンパク質」で紫色の膜タンパク質を表示・非表示にできます。小胞の膜にあるタンパク質が、融合や分離の前後でどこにあるかを追ってみましょう。</p>
 <p>「膜の向きを追う」をオンにすると、青い頭部にピンクの輪が付きます。拡大鏡を一緒に使うと、その部分を自動で追います。図を押したり、なぞったりして、別の場所も拡大できます。分泌の具体例では、「拡大」を押した後、見たい構造を名前で選べます。</p>
 <h3>具体例を選ぶ</h3>
 <p>「具体例」を押して、6つの場面から選びましょう。食作用と細胞内共生説を見比べるには、取り込んだ後の細菌に注目します。「膜の動きを見る」で、対応する基本の図に戻れます。</p>
@@ -742,9 +770,11 @@ function protein(c,x,y,rot,chain,scale,t,tracked=false){
   if(chain){
     const f=sin(t*1.8+x*.08)*1.7;
     c.save();c.translate(1,-20);c.rotate(f*.04);c.lineWidth=2.6;
-    let branches=[[[-1,0],[-2,-9],[4,-17],[1,-26]],[[4,-17],[14,-20],[19,-28]],[[-2,-9],[-10,-15],[-12,-24]]];
+    const compact=chain==='short';
+    const branches=compact?[[[0,0],[0,-6],[-6,-11]],[[0,-6],[7,-11]]]:
+      [[[-1,0],[-2,-9],[4,-17],[1,-26]],[[4,-17],[14,-20],[19,-28]],[[-2,-9],[-10,-15],[-12,-24]]];
     for(let b of branches)line(c,b,tracked?'#ae315e':'#7554a4',2.45);
-    for(let [u,v] of branches.flat())bead(c,u,v,3.8,color);
+    for(let [u,v] of branches.flat())bead(c,u,v,compact?2.9:3.8,color);
     c.restore();
   }
   for(let j=-1;j<=1;j++){
@@ -756,6 +786,40 @@ function protein(c,x,y,rot,chain,scale,t,tracked=false){
     line(c,[[-5,-18],[-5.7,-15],[-5,-12]],'#fff7ff88',2.7);c.restore();
   }
   c.restore();
+}
+// Reproducible, independent lateral motion at three time scales. The same
+// protein has the same position during playback, scrubbing and magnification.
+function lateral(t,id){
+  function noise(rate,salt){
+    const p=t*rate+seed(id+salt),i=Math.floor(p),k=id*173+salt+i;
+    return mix(seed(k),seed(k+1),ease(0,1,p-i));
+  }
+  return .72*noise(.74,0)+.20*noise(2.1,41)+.08*noise(5.2,95);
+}
+function membraneProteins(m,visible){
+  const id=m.ex?1:1001;
+  // A material point on the right-hand arc. Its positive normal stays
+  // cytosolic, even when a closed vesicle becomes part of the surface.
+  const distance=25+45*lateral(m.t,id);
+  const a=m.flat?0:distance/m.R;
+  const proteins=[{x:m.flat?distance:m.cx+m.R*sin(a),y:m.flat?0:m.cy+m.R*cos(a),
+    rot:-a,chain:'short',size:.825}];
+  // The outside runs are mirror images of the left-hand membrane profile.
+  // Keep their diffusion ranges clear of the neck and within the viewport.
+  const wave=x=>m.wave(-Math.abs(x));
+  const start=clamp(visible*.43,254,352);
+  for(let i=0;;i++){
+    const lo=start+225*i-46,hi=Math.min(visible-26,lo+98);
+    if(hi<lo+10)break;
+    for(const sign of [-1,1]){
+      const n=id+4*i+sign+2;
+      const x=sign*mix(lo,hi,lateral(m.t,n));
+      const rot=Math.atan((wave(x+1)-wave(x-1))*.5);
+      proteins.push({x,y:wave(x),rot,chain:(i%2===0)===(sign<0),
+        size:.90+.13*seed(n+104),lo,hi});
+    }
+  }
+  return proteins;
 }
 function markerPosition(m){
   // Follow a blue head group on the luminal/exoplasmic leaflet.
@@ -770,21 +834,13 @@ function tracer(c,m){
   disk(c,x,y,11.75,'#ffffff16','#cc2769',3.2);
   bead(c,x,y,4.25,'blue');
 }
-function art(c,m,w,tracking,visible){
-  const {surface,bubble,particles,t,wave}=m;
+function art(c,m,w,tracking,visible,proteins){
+  const {surface,bubble,particles,t}=m;
   c.lineCap=c.lineJoin='round';
   surroundings(c,w,t,pathFrom(surface),bubble,visible);
   membrane(c,surface,t);
   if(bubble)membrane(c,circlePoints(bubble),t,true);
-  for(let sign of [-1,1]){
-    const margin=Math.min(343,Math.max(219,visible*.51));
-    for(let i=0;i<Math.floor((w-margin+65)/223)+1;i++){
-      const x=sign*(margin+i*223+(sign===1?27:-6)+sin(t*.74+i)*3);
-      if(Math.abs(x)>visible-26)break;
-      const a=Math.atan((wave(x+1)-wave(x-1))*.5);
-      protein(c,x,wave(x),a,(i===0)===(sign<0),.92+.16*seed(i+sign*4),t);
-    }
-  }
+  for(const p of proteins)protein(c,p.x,p.y,p.rot,p.chain,p.size,t);
   if(tracking)tracer(c,m);
   for(const [x,y,r] of particles){
     if(Math.abs(x)>visible+r)continue;
@@ -802,10 +858,11 @@ function leader(c,caption,x,y,tx,ty,size,side=1,color='#254c67'){
   const gap=7,arm=clamp(Math.abs(tx-x)*.46,10,38);
   const end=tx-side*gap;
   c.save();c.lineJoin='round';c.lineCap='round';
-  const path=[[x,y],[end-side*arm,ty],[end,ty]];
+  const path=side===0?[[x,y],[x,y+(ty-y)*.44],[tx,ty-size*.83]]:
+    [[x,y],[end-side*arm,ty],[end,ty]];
   line(c,path,'#fff',3.65);line(c,path,color,1.28);
   disk(c,x,y,3.05,color,'#fff',1.24);
-  paintText(c,caption,tx,ty,size,color,side===1?'left':'right',620);c.restore()
+  paintText(c,caption,tx,ty,size,color,side===0?'center':side===1?'left':'right',620);c.restore()
 }
 function labels(c,m,V,trace,on,lens){
   let {w,h,scale,oy,ox}=V,small=w<615,tiny=w<430,fw=small?13.5:16,fs=tiny?12.6:small?13.5:16;
@@ -819,16 +876,19 @@ function labels(c,m,V,trace,on,lens){
     if(!tiny||!lens){
       const edge=Math.min(ox-8,X(-196));
       let ax=crowded?Math.min(ox-191*scale,pad+11):clamp(w*.20,pad+58,edge-18);
-      const visible=ox/scale,margin=Math.min(343,Math.max(219,visible*.51));
-      for(let i=0;i<4;i++){
-        let proteinX=ox-(margin+i*223-6)*scale;
-        if(proteinX>18&&Math.abs(proteinX-ax)<26*scale)ax=proteinX+32*scale;
+      // Keep the leader stationary and clear of the entire lateral path.
+      for(const p of V.proteins){
+        if(p.x>=0||p.lo===undefined)continue;
+        const left=X(-p.hi-29),right=X(-p.lo+26);
+        if(ax>left&&ax<right)ax=left>pad&&ax-left<right-ax?left:right;
       }
       let targetY=m.wave((ax-ox)/scale);
-      if(crowded){
-        leader(c,'細胞膜',ax,Y(targetY+14),Math.min(pad+44,ax+17),Y(60),fs,1);
+      const labelX=ax+Math.min(58,w*.078);
+      if(labelX+fs*3>X(-140)){
+        const center=clamp(ax,8+fs*1.5,X(-136)-fs*1.5);
+        leader(c,'細胞膜',ax,Y(targetY+12),center,Y(71),fs,0);
       }else{
-        leader(c,'細胞膜',ax,Y(targetY+11),ax+Math.min(58,w*.078),Y(72),fs,1);
+        leader(c,'細胞膜',ax,Y(targetY+11),labelX,Y(72),fs,1);
       }
     }
     let rCol=Math.min(w-pad-fs*4,X(204)),pivot=X(cx+94);
@@ -858,7 +918,7 @@ function labels(c,m,V,trace,on,lens){
         }
       }else if(!ex&&t<=9.2){
         if(t>3){
-          leader(c,'くぼみ',X(0),Y(depth-1),Math.min(w-pad-fs*3,X(182)),Y(depth+53),fs);
+          leader(c,'くぼみ',X(0),Y(depth+6),X(0),Y(depth+54),fs,0);
         }else if(!crowded){
           let p=particles[6];leader(c,name,X(p[0]),Y(p[1]),Math.min(w-pad-fs*2,X(136)),Y(-40),fs);
         }
@@ -887,16 +947,18 @@ function sizeCanvas(canvas){
   c.setTransform(W/w,0,0,H/h,0,0);c.lineCap=c.lineJoin='round';
   return {c,w,h,dpr:W/w};
 }
-function scene(canvas,mode,t,trace,on,lens){
+function scene(canvas,mode,t,trace,on,lens,showProteins=true){
   const V=sizeCanvas(canvas);if(!V)return;
   const {w,h,c,dpr}=V;
   const scale=Math.min(h/458,w/423),oy=(h-458*scale)*.5+140*scale,ox=w/2;
   Object.assign(V,{scale,oy,ox});
   const space=w/(2*scale);
   let m=model(mode,t,Math.max(660,space+48));
+  V.proteins=membraneProteins(m,space);
+  const drawn=showProteins?V.proteins:[];
   const draw=(ctx,s,x,y)=>{
     ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-    art(ctx,m,Math.max(660,space+48),trace,space);ctx.restore();
+    art(ctx,m,Math.max(660,space+48),trace,space,drawn);ctx.restore();
   };
   c.fillStyle='#e7f5ff';c.fillRect(0,0,w,oy);c.fillStyle='#d6f0e8';c.fillRect(0,oy,w,h-oy);
   draw(c,scale,ox,oy);
@@ -2201,7 +2263,7 @@ function updateStep(){
 }
 function render(){
   if(isExample(mode)){exampleView($('caseView'),mode,t,$('labels').checked,zoom?lenses.case:null);return}
-  for(let key of ['exo','endo']) if(key===mode||mode==='both')scene($(key+'View'),key,t,$('track').checked,$('labels').checked,zoom?lenses[key]:null);
+  for(let key of ['exo','endo']) if(key===mode||mode==='both')scene($(key+'View'),key,t,$('track').checked,$('labels').checked,zoom?lenses[key]:null,$('memProteins').checked);
 }
 function goto(value){
   t=clamp(value,0,20);
@@ -2304,6 +2366,7 @@ $('next').onclick=()=>{setPlaying(false);goto(at<4?stages[mode][at+1][1]:20)};
 $('seek').onpointerdown=()=>setPlaying(false);$('seek').oninput=e=>{setPlaying(false);goto(Number(e.target.value))};
 $('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop)};
 $('labels').onchange=render;
+$('memProteins').onchange=render;
 function trace(){
   $('traceNote').hidden=!$('track').checked||zoom||isExample(mode);
   $('traceNote').textContent='ピンクの輪で囲んだ青い頭部は、細胞外または小胞の内側を向きます。';
