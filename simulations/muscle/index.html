@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>見える筋肉｜骨格筋の構造と筋収縮のしくみ｜見える生物学</title>
-<meta name="description" content="骨格筋から筋線維束、筋線維、筋原線維、筋節へと拡大。ミオシンの頭部がアクチンを引く動きと、筋節が短くなるしくみをアニメーションで観察できます。">
+<meta name="description" content="骨格筋から筋原線維までを3Dで回転・拡大。筋小胞体とT管の位置関係、カルシウムイオンの放出、ミオシン頭部がアクチンを引いて筋節が短くなるしくみを観察できます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/muscle/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:title" content="見える筋肉｜骨格筋の構造と筋収縮のしくみ｜見える生物学">
-<meta property="og:description" content="骨格筋から筋線維束、筋線維、筋原線維、筋節へと拡大。ミオシンの頭部がアクチンを引く動きと、筋節が短くなるしくみをアニメーションで観察できます。">
+<meta property="og:description" content="骨格筋から筋原線維までを3Dで回転・拡大。筋小胞体とT管の位置関係、カルシウムイオンの放出、ミオシン頭部がアクチンを引いて筋節が短くなるしくみを観察できます。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/muscle/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-muscle.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="骨格筋の断面とミオシン頭部がアクチンを引くしくみ">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える筋肉","url":"https://mieru-biology.github.io/simulations/muscle/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-muscle.jpg","description":"骨格筋から筋線維束、筋線維、筋原線維、筋節へと拡大。ミオシンの頭部がアクチンを引く動きと、筋節が短くなるしくみをアニメーションで観察できます。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える筋肉","url":"https://mieru-biology.github.io/simulations/muscle/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true,"image":"https://mieru-biology.github.io/assets/og/simulations-muscle.jpg","description":"骨格筋から筋原線維までを3Dで回転・拡大。筋小胞体とT管の位置関係、カルシウムイオンの放出、ミオシン頭部がアクチンを引いて筋節が短くなるしくみを観察できます。"}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <style>
 :root{--paper:#fff;--ink:#122c3e;--muted:#526978;--line:#dce5e9;--green:#076f68;--active:#047a70;--light:#e9f7f4;--white:#fff;color-scheme:light;font:100%/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif}
@@ -178,6 +178,49 @@ dialog b{display:block;margin-bottom:3px;color:var(--green)}
  #speed{min-height:36px;font-size:.8rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.stage{display:flex;flex-direction:column}
+.viewport{flex:1;position:relative;min-height:0}
+#scene.orbiting{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-3px}
+#scene.orbiting:active{cursor:grabbing}
+.orbit,.choice,#camera,.parts{display:flex;align-items:center;gap:7px}
+.orbit,.parts{padding:14px 18px;color:#365665;font-size:.87rem}
+.orbit{justify-content:space-between}
+.choice{gap:2px;border-radius:10px;background:#e9f0f2;padding:3px}
+.choice button{min-height:32px;min-width:55px;border-radius:8px}
+.choice button[aria-pressed=true]{background:white;color:#006f65;box-shadow:0 1px 4px #1f4c5520}
+.tip{font-size:.82rem;color:#526b7a;margin-right:6px}
+#camera{flex:1;justify-content:flex-end}
+#camera button,.parts button{border-radius:10px;min-height:37px;min-width:37px;border:1px solid #cfdee3;gap:6px}
+#camera button:hover,.parts button:hover{background:#f2faf8}
+#camera button:disabled{opacity:.42;cursor:default}
+#home,.parts button{padding:0 13px}
+#home svg,.parts svg{width:17px}
+.parts{justify-content:center;gap:10px}
+.parts button{color:#426174}
+.parts button i{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--dot);display:grid;place-items:center}
+.parts button[aria-pressed=true]{border-color:var(--dot);background:var(--wash);color:var(--tone)}
+.parts button[aria-pressed=true] i{background:var(--dot)}
+.parts button[aria-pressed=true] i:before{content:'';width:7px;height:4px;transform:translateY(-1px) rotate(-45deg);border-bottom:2px solid white;border-left:2px solid white}
+#sr{--dot:#0b9086;--tone:#00645b;--wash:#e9f9f6}
+#tubes{--dot:#ce7806;--tone:#935100;--wash:#fff7e8}
+#triad{--dot:#397394;--tone:#255879;--wash:#edf7fd}
+@media(max-width:840px) and (min-height:541px){
+ .board[data-mode=structure]{grid-template-rows:auto clamp(337px,45svh,480px) auto auto auto}
+}
+@media(max-width:610px),(max-height:540px){
+ .orbit,.parts{padding:9px 8px;font-size:clamp(.73rem,3.35vw,.85rem);gap:6px}
+ .choice button{min-height:30px;min-width:41px}
+ #camera{gap:5px}.tip{font-size:clamp(.68rem,3.07vw,.79rem);margin:auto;letter-spacing:-.015em}
+ #camera button,.parts button{min-height:35px;min-width:35px;gap:4px;border-radius:9px}
+ #home{padding:0}#home span{display:none}.parts button{padding:0 clamp(7px,2.5vw,17px)}
+ .parts button i{width:14px;height:14px}.parts svg{width:15px}
+}
+@media(max-width:357px){.parts button{padding:0 6px}.choice button{min-width:34px}#camera{gap:3px}.tip{font-size:.64rem}}
+@media(max-height:540px) and (orientation:landscape){
+ .orbit,.parts{padding:4px 10px}.choice button{min-height:24px}#camera button,.parts button{min-height:29px}
+}
+.tip.calcium{color:#795000;font-weight:700}
+.tip.calcium:before{content:'';display:inline-block;vertical-align:baseline;width:.68em;height:.68em;background:#ffe052;border:1px solid #925500;border-radius:50%;margin-right:.3em}
 </style>
 </head>
 <body>
@@ -197,7 +240,25 @@ dialog b{display:block;margin-bottom:3px;color:var(--green)}
  </div>
  <section class="board" aria-label="骨格筋の構造と筋収縮のシミュレーション">
   <div class="stage" id="stage">
+   <div class="orbit" id="orbitBar">
+    <div class="choice" role="group" aria-label="表示方法">
+     <button id="solid" aria-pressed="true">3D</button><button id="flat" aria-pressed="false">図解</button>
+    </div>
+    <div id="camera">
+     <span class="tip" id="orbitTip">ドラッグで回転</span>
+     <button id="less" aria-label="3Dモデルを縮小" title="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+     <button id="more" aria-label="3Dモデルを拡大" title="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+     <button id="home" aria-label="向きと倍率を戻す" title="向きと倍率を戻す"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5V17l-8 4.5L4 17V7.5L12 3Zm-8 4.5 8 4.6 8-4.6M12 12v9"/></svg><span>向きを戻す</span></button>
+    </div>
+   </div>
+   <div class="viewport">
    <canvas id="scene" role="img" aria-label="骨格筋の構造" aria-describedby="note">骨格筋を筋節まで拡大し、筋収縮のしくみを観察します。</canvas>
+   </div>
+   <div class="parts" id="parts" role="group" aria-label="筋原線維の周囲の構造" hidden>
+    <button id="sr" aria-pressed="true"><i></i>筋小胞体</button>
+    <button id="tubes" aria-pressed="true"><i></i>T管</button>
+    <button id="triad" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path id="glass" d="M10 7v6"/></svg><span>三つ組を拡大</span></button>
+   </div>
   </div>
   <section class="panel">
    <div class="steps">
@@ -232,16 +293,22 @@ dialog b{display:block;margin-bottom:3px;color:var(--green)}
    <h2>筋肉のどこが短くなる？</h2>
    <p>ここでは、骨を動かす骨格筋が力を出して短くなる場合を扱います。骨格筋をつくる筋線維の中には、筋原線維が何本も並んでいます。筋原線維のZ膜（Z線）から次のZ膜までが、収縮の単位となる筋節（サルコメア）です。Z膜はタンパク質でできた仕切りです。</p>
    <p>「筋節の収縮」で「横紋の幅」を表示し、刺激前と収縮時を見比べましょう。太いミオシンフィラメントの長さに相当する暗帯（A帯）の幅は一定です。細いアクチンフィラメントだけがある明帯（I帯）と、太いフィラメントだけがあるH帯は狭くなります。中央のM線を目印に、左右のZ膜がどう動くか観察しましょう。</p>
+   <h2>筋線維の奥に興奮が伝わるしくみは？</h2>
+   <p>筋線維の細胞膜が内側に入り込んだ管がT管（横行小管）です。その内腔は細胞の外とつながっています。一方、筋小胞体は筋原線維を網状に包み、Ca²⁺を蓄えています。</p>
+   <p>ヒトの骨格筋では、暗帯と明帯の境界付近にT管が通ります。T管を筋小胞体のふくらんだ部分（終末槽）が両側から挟んだ構造を三つ組（トライアド）といいます。T管と終末槽の膜は接近していますが、それぞれの内腔はつながっていません。</p>
    <h2>なぜ、引いたり離したりできる？</h2>
-   <p>運動ニューロンからの刺激で筋線維が興奮すると、筋小胞体から細胞質にカルシウムイオン（Ca²⁺）が放出されます。Ca²⁺がトロポニンに結合するとトロポミオシンの位置が変わり、ミオシンの頭部がアクチンに結合できるようになります。</p>
+   <p>運動ニューロンからの刺激で筋線維の細胞膜に生じた興奮がT管を伝わると、筋小胞体から細胞質にカルシウムイオン（Ca²⁺）が放出されます。Ca²⁺がトロポニンに結合するとトロポミオシンの位置が変わり、ミオシンの頭部がアクチンに結合できるようになります。</p>
    <p>頭部が傾いてアクチンを引き、新しいATPが結合すると頭部が離れます。ATPの加水分解で次に引く準備が整います。Piは無機リン酸です。筋小胞体がATPを使ってCa²⁺を取り込むと、細胞質のCa²⁺濃度が下がり、筋が弛緩します。図では外から引かれて元の長さに戻る例を示しています。</p>
    <h2>図で簡略化したところ</h2>
-   <p>黄色の印は同じアクチン分子を追うための目印です。筋節の左側を拡大して、ミオシンⅡの多数の頭部のうち一つを濃く描きました。右側では引く向きが逆になります。頭部の動きと筋節の短縮の対応を示すため、移動量を大きくし、反復を3回にまとめています。実際には多くの頭部が異なるタイミングで繰り返し働きます。</p>
-   <p>各図は大きさと時間の尺度を変えた模式図です。筋小胞体や調節タンパク質などは省略しています。筋肉が力を出していても、長さが変わらない場合があります。</p>
+   <p>筋原線維の3Dモデルでは、筋線維の表面近くの筋原線維を1本だけ取り出し、細胞膜の一部と周囲の管を残しました。周りの筋原線維へ続く管の枝分かれや太さは簡略化しています。T管に沿った光は興奮の伝わり方を、筋小胞体から出る黄色い粒はCa²⁺の動きを表します。</p>
+   <p>「頭部の動き」の黄色の印は同じアクチン分子を追うための目印です。筋節の左側を拡大して、ミオシンⅡの多数の頭部のうち一つを濃く描きました。右側では引く向きが逆になります。頭部の動きと筋節の短縮の対応を示すため、移動量を大きくし、反復を3回にまとめています。実際には多くの頭部が異なるタイミングで繰り返し働きます。</p>
+   <p>各図は大きさと時間の尺度を変えた模式図です。筋節や頭部の拡大図では筋小胞体や調節タンパク質などを省略しています。筋肉が力を出していても、長さが変わらない場合があります。</p>
    <div class="refs">
     <a href="https://www.ncbi.nlm.nih.gov/books/NBK537236/" target="_blank" rel="noopener">骨格筋の構造 ↗</a>
     <a href="https://www.ncbi.nlm.nih.gov/books/NBK537140/" target="_blank" rel="noopener">筋収縮とATP ↗</a>
     <a href="https://faculty.etsu.edu/forsman/histology-of-muscle.pdf#page=6" target="_blank" rel="noopener">横紋の変化（PDF）↗</a>
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5240595/" target="_blank" rel="noopener">三つ組と興奮収縮連関 ↗</a>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/2443041/" target="_blank" rel="noopener">ヒトの筋小胞体の立体構造 ↗</a>
     <a href="../motor-proteins/#mitosis-ring">関連教材　細胞質分裂の収縮環 →</a>
    </div>
   </div>
@@ -250,6 +317,8 @@ dialog b{display:block;margin-bottom:3px;color:var(--green)}
 <dialog id="help" aria-labelledby="helpTitle">
  <h2 id="helpTitle">使い方<button id="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></h2>
  <p><b>筋肉を内側までたどる</b>「筋肉の構造」で図または拡大ボタンを押すたびに、筋線維束、筋線維、筋原線維、筋節の順に拡大します。見たい構造の名前を選んで直接移動することもできます。</p>
+ <p><b>3Dで観察する</b>モデルを左右・上下にドラッグすると回転します。2本の指を広げたり閉じたりするか、＋と−で倍率を変えます。図にフォーカスを合わせると矢印キーで回転できます。「図解」では平面図に切り替わります。</p>
+ <p><b>筋小胞体とT管を見分ける</b>「筋原線維」でそれぞれの名前を押して表示を切り替えます。「三つ組を拡大」でT管の両側を確かめ、再生してCa²⁺の動きを追いましょう。</p>
  <p><b>筋節の長さを見比べる</b>「筋節の収縮」で「刺激前」と「収縮」を切り替えます。点線は刺激前のZ膜の位置です。「横紋の幅」を表示して、暗帯や明帯の変化を観察できます。</p>
  <p><b>ミオシン頭部を追う</b>「頭部の動き」で「次の場面」を押すと、一つずつ動きを確認できます。黄色の印が動くのは、どの場面でしょうか。</p>
  <p><b>再生と一時停止</b>スライダーで時点を選べます。スペースキーで再生・一時停止、右矢印キーで次の場面に進みます。</p>
@@ -1090,6 +1159,742 @@ const Heads=(()=>{
  return {draw}
 })();
 
+// Parametric meshes in a common space. X is the fibre axis, Y is up.
+const MuscleMesh=(()=>{
+ const {sin,cos,PI,abs,max,min,hypot}=Math,T=2*PI;
+ const unit=a=>{const d=hypot(...a)||1;return a.map(v=>v/d)};
+ const diff=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function build(level){
+  const batches=[],tags=[];let focus=[0,0,0],group;
+  function part(name){
+   group=batches.find(b=>b.name===name);
+   if(!group){group={name,pos:[],nor:[],rgb:[],idx:[],move:[]};batches.push(group)}
+  }
+  part(level===3?'rod':'main');
+  // Keep the thick filament and both A–I junctions fixed. Each half I
+  // band shortens while the thin filaments move towards the M line.
+  function delta(x,kind){
+   if(level!==3)return macroShift(level,x,kind);
+   const u=abs(x);
+   if(u<=1.77)return kind==='rod'?-.66*Math.sign(x)*min(u/.708,max(0,(1.77-u)/1.062)):0;
+   return -.66*Math.sign(x)*min(2,max(0,(u-2.16)/.84))
+  }
+  function vertex(p,n,col){
+   group.pos.push(...p);group.nor.push(...n);
+   const a=typeof col==='number'?col:parseInt(col.slice(1),16);
+   group.rgb.push((a>>16&255)/255,(a>>8&255)/255,(a&255)/255);
+   group.move.push(delta(p[0],group.name))
+  }
+  function grid(n,m,at,color){
+   const a=group.pos.length/3,D=m+1,points=[];
+   for(let i=0;i<=n;i++)for(let j=0;j<=m;j++)points.push(at(i/n,j/m));
+   const eq=(a,b)=>a.every((v,k)=>abs(v-b[k])<1e-6);
+   const wrapU=eq(points[0],points[n*D])&&eq(points[m>>1],points[n*D+(m>>1)]);
+   const wrapV=eq(points[0],points[m])&&eq(points[(n>>1)*D],points[(n>>1)*D+m]);
+   for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+    const k=i*D+j;
+    const du=diff(points[k+(i<n?D:wrapU?(1-n)*D:0)],points[k-(i?D:wrapU?(1-n)*D:0)]);
+    const dv=diff(points[k+(j<m?1:wrapV?1-m:0)],points[k-(j?1:wrapV?1-m:0)]);
+    let normal=cross(du,dv);
+    if(hypot(...normal)<1e-10){
+     const h=k+(i===0?D:-D);
+     normal=cross(du,diff(points[h+(j<m?1:0)],points[h-(j?1:0)]));
+     if(hypot(...normal)<1e-10)normal=[1,0,0]
+    }
+    vertex(points[k],unit(normal),typeof color==='function'?color(i/n,j/m):color);
+    if(i<n&&j<m){const x=k+a;group.idx.push(x,x+D,x+D+1,x,x+D+1,x+1)}
+   }
+  }
+  function tube(path,r,col,sides=8){
+   const n=path.length-1,loop=hypot(...diff(path[n],path[0]))<1e-6;
+   let prev;const frames=path.map((p,i)=>{
+    const tangent=unit(diff(path[i<n?i+1:loop?1:n],path[i?i-1:loop?n-1:0]));
+    let up=prev||[0,1,0];
+    if(abs(up.reduce((v,x,j)=>v+x*tangent[j],0))>.995)up=abs(tangent[0])<.8?[1,0,0]:[0,0,1];
+    const side=unit(cross(tangent,up));prev=cross(side,tangent);
+    return [prev,side]
+   });
+   if(loop)frames[n]=frames[0];
+   grid(n,sides,(u,v)=>{
+    const i=Math.round(u*n),[a,b]=frames[i],R=typeof r==='function'?r(u):r;
+    return path[i].map((s,j)=>s+R*(a[j]*cos(T*v)+b[j]*sin(T*v)))
+   },col)
+  }
+  function disk(x,y,z,r,col,n=28){
+   const start=group.pos.length/3,normal=[1,0,0];
+   vertex([x,y,z],normal,typeof col==='function'?col(0,0):col);
+   for(let i=0;i<n;i++){
+    vertex([x,y+r*cos(T*i/n),z+r*sin(T*i/n)],normal,typeof col==='function'?col(1,i/n):col);
+    group.idx.push(start,start+1+i,start+1+(i+1)%n)
+   }
+  }
+  function cyl(x,X,y,z,r,col,n=32,cap=col){
+   grid(1,n,(u,v)=>[x+u*(X-x),y+r*cos(T*v),z+r*sin(T*v)],col);
+   if(cap){disk(x,y,z,r,cap,n);disk(X,y,z,r,cap,n)}
+  }
+  function ball([x,y,z],[a,b,d],color,n=12){
+   grid(max(4,Math.floor(n/2)),n,(u,v)=>[x+a*cos(PI*u),y+b*sin(PI*u)*cos(T*v),z+d*sin(PI*u)*sin(T*v)],color)
+  }
+  const api={part,grid,tube,cyl,disk,ball,focus:p=>focus=p,label:(s,p,col,side,alternatives)=>tags.push({s,p,col,side,alternatives,name:group.name})};
+  if(level===3)myofibrilMesh(api);else macroMesh(api,level);
+  for(const b of batches){
+   for(const k of ['pos','nor','rgb','move'])b[k]=Float32Array.from(b[k]);
+   b.idx=Uint32Array.from(b.idx)
+  }
+  return {level,batches,tags,focus,delta}
+ }
+ return {build}
+})();
+
+// Depth-buffered CPU renderer for devices without WebGL. The projection is
+// orthographic, so depth and shaded vertex colours vary linearly on each span.
+const muscleRaster=(()=>{
+ let image,depth,light=new Float32Array(0);
+ const {min,max,ceil,sqrt}=Math;
+ const l=1/Math.hypot(-.38,.72,.57),lx=-.38*l,ly=.72*l,lz=.57*l;
+ const h=1/Math.hypot(lx,ly,1+lz),hx=lx*h,hy=ly*h,hz=(lz+1)*h;
+ function shade(nor,rgb){
+  if(light.length<rgb.length)light=new Float32Array(rgb.length);
+  for(let i=0;i<rgb.length;i+=3){
+   let x=nor[i],y=nor[i+1],z=nor[i+2];
+   const s=(z<0?-1:1)/(sqrt(x*x+y*y+z*z)||1);
+   x*=s;y*=s;z*=s;
+   const intensity=255*(.61+.44*max(0,x*lx+y*ly+z*lz)+.07*z);
+   let a=max(0,x*hx+y*hy+z*hz);
+   a*=a;a*=a;a*=a;
+   const rim=1-z,spec=255*(.19*a*a*a+.05*rim*rim*rim);
+   light[i]=rgb[i]*intensity+spec;
+   light[i+1]=rgb[i+1]*intensity+spec;
+   light[i+2]=rgb[i+2]*intensity+spec
+  }
+ }
+ function paint(w,h,p,idx,bytes){
+  for(let k=0;k<idx.length;k+=3){
+   let a=idx[k]*3,b=idx[k+1]*3,c=idx[k+2]*3,t;
+   if(p[a+1]>p[b+1]){t=a;a=b;b=t}
+   if(p[b+1]>p[c+1]){t=b;b=c;c=t}
+   if(p[a+1]>p[b+1]){t=a;a=b;b=t}
+   const ay=p[a+1],by=p[b+1],cy=p[c+1];
+   const y0=max(0,ceil(ay-.5)),y2=min(h,ceil(cy-.5));
+   if(y0>=y2)continue;
+   const ax=p[a],bx=p[b],cx=p[c];
+   if(max(ax,bx,cx)<.5||min(ax,bx,cx)>=w-.5)continue;
+   const ac=1/(cy-ay),slope=(cx-ax)*ac;
+   // Width at the middle vertex determines all horizontal gradients.
+   const width=bx-ax-slope*(by-ay);
+   if(Math.abs(width)<1e-7)continue;
+   const inv=1/width;
+   const z0=p[a+2],r0=light[a],g0=light[a+1],b0=light[a+2];
+   const zy=(p[c+2]-z0)*ac,ry=(light[c]-r0)*ac,gy=(light[c+1]-g0)*ac,bb=(light[c+2]-b0)*ac;
+   const dz=(p[b+2]-z0-zy*(by-ay))*inv,dr=(light[b]-r0-ry*(by-ay))*inv;
+   const dg=(light[b+1]-g0-gy*(by-ay))*inv,db=(light[b+2]-b0-bb*(by-ay))*inv;
+   const y1=min(y2,max(y0,ceil(by-.5)));
+   for(let side=0;side<2;side++){
+    const start=side?y1:y0,end=side?y2:y1;
+    if(start>=end)continue;
+    const sy=side?by:ay,sx=side?bx:ax,step=side?(cx-bx)/(cy-by):(bx-ax)/(by-ay);
+    for(let y=start;y<end;y++){
+     const v=y+.5-ay,x= ax+v*slope,other=sx+(y+.5-sy)*step;
+     // Half-open intervals ensure a shared edge is drawn once.
+     const left=max(0,ceil(min(x,other)-.5)),right=min(w,ceil(max(x,other)-.5));
+     if(left>=right)continue;
+     const u=left+.5-x;
+     let z=z0+zy*v+dz*u,r=r0+ry*v+dr*u,g=g0+gy*v+dg*u,blue=b0+bb*v+db*u;
+     for(let i=y*w+left,stop=y*w+right;i<stop;i++,z+=dz,r+=dr,g+=dg,blue+=db){
+      if(z<=depth[i])continue;
+      depth[i]=z;
+      const j=i*4;
+      bytes[j]=r;bytes[j+1]=g;bytes[j+2]=blue
+     }
+    }
+   }
+  }
+ }
+ return function(c,w,h,batches){
+  if(w<1||h<1)return;
+  if(!image||image.width!==w||image.height!==h){
+   image=c.createImageData(w,h);depth=new Float32Array(w*h)
+  }
+  image.data.fill(255);depth.fill(-Infinity);
+  for(const {pos,nor,rgb,idx} of batches){
+   shade(nor,rgb);paint(w,h,pos,idx,image.data)
+  }
+  c.putImageData(image,0,0)
+ }
+})();
+
+const macroAxis={start:-4.5,cut:.54,tip:4.43,bodyRepeats:12,pulledRepeats:[0,11,4]};
+// Full-contraction vertex displacement. Distances here are relative to
+// the M line of the local sarcomere. Keep both A-band boundaries fixed
+// relative to that line, absorbing the change in length in the I band.
+// The lighter H zone narrows by the same amount as the Z-to-Z distance.
+function macroShift(level,x,kind){
+ const shortening=[.12,.16,.22][level];
+ if(kind!=='bands'||level===0)return -x*shortening;
+ const {start,cut,tip,bodyRepeats,pulledRepeats}=macroAxis;
+ const pitch=x<cut?(cut-start)/bodyRepeats:(tip-cut)/pulledRepeats[level];
+ const u=(x-cut)/pitch,f=u-Math.floor(u)-.5,d=Math.abs(f);
+ const edge=Math.min(.5,.5*(.5-d)/.193);
+ const overlap=Math.max(0,Math.min(1,d/.114,(.283-d)/.161));
+ const relative=Math.sign(f)*(edge-.5-.5*overlap);
+ return shortening*(pitch*(f+relative)-x)
+}
+// A cut cylinder exposes its contents. The isolated member is enlarged
+// progressively as it emerges, preserving the direction of all fibres.
+function macroMesh(g,level){
+ const {PI,sin,cos,round,min,max,sqrt,hypot}=Math,T=2*PI;
+ const navy='#17384f',teal='#006e65',purple='#633777';
+ const {start,cut,tip,bodyRepeats,pulledRepeats}=macroAxis,R=1.49,r=[.456,.398,.369][level];
+ let seed=103+level;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const clamp=t=>max(0,min(1,t));
+ const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+ const mix=(a,b,t)=>a+(b-a)*t;
+ function blend(a,b,t){
+  const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);
+  const ch=s=>round(mix(A>>s&255,B>>s&255,clamp(t)))<<s;
+  return '#'+(ch(16)|ch(8)|ch(0)).toString(16).padStart(6,'0');
+ }
+ const pt=(x,h,a)=>[x,h*cos(a),h*sin(a)];
+ const pulled=(x)=>r*mix([.77,.58,.439][level],1,smooth((x-cut+.09)/2.26));
+ // Rounded polygonal profiles with a raised rim, separated by connective
+ // tissue. Seeded sampling keeps all views of a section consistent.
+ function profiles(x,h,kind,sign=1,back=false){
+  const count=[18,32,72][kind],outer=h*[.957,.966,.953][kind];
+  const m=back?32:h<1?36:64;
+  const sides=h>1?[276,205,48][kind]:[0,112,28][kind];
+  const shell=kind===2?'#ffd0b5':'#ffefd2';
+  g.disk(x,0,0,h,shell,sides);
+  // A narrow bevel at the cut gives the enclosing tissue a visible edge.
+  g.grid(2,sides,(u,v)=>pt(x+sign*h*(u-.71)*.028,h*(1.002+.004*sin(u*PI)-.019*u**4),T*v),
+   u=>blend(kind===2?'#bb5149':'#bd7866',shell,smooth(u*1.6)));
+  const cells=[[0,0]];
+  for(let i=1;i<count;i++){
+   let best=0,p;
+   for(let k=0;k<46;k++){
+    const a=rand()*T,d=sqrt(rand())*outer*.96,y=d*cos(a),z=d*sin(a);
+    const score=min(1.85*(outer-d),...cells.map(([u,v])=>hypot(y-u,z-v)));
+    if(score>best){best=score;p=[y,z]}
+   }
+   cells.push(p)
+  }
+  function clip(i){
+   const [y,z]=cells[i];
+   let poly=Array.from({length:m},(_,j)=>[outer*cos(T*j/m),outer*sin(T*j/m)]);
+   for(let j=0;j<count;j++)if(i!==j){
+    const [Y,Z]=cells[j],A=Y-y,B=Z-z,C=(Y*Y+Z*Z-y*y-z*z)/2;
+    const f=([u,v])=>u*A+v*B-C;
+    const clipped=[];
+    let p=poly[poly.length-1],dp=f(p);
+    for(const q of poly){
+     const dq=f(q);
+     if((dp<0)!==(dq<0)){
+      const s=dp/(dp-dq);
+      clipped.push([mix(p[0],q[0],s),mix(p[1],q[1],s)])
+     }
+     if(dq<0)clipped.push(q);
+     p=q;dp=dq
+    }
+    poly=clipped
+   }
+   return poly
+  }
+  // Relax cell locations to prevent narrow slivers near the perimeter.
+  for(let step=0;step<2;step++){
+   const centroids=cells.map((_,i)=>{
+    const poly=clip(i);
+    let y=0,z=0,area=0;
+    for(let j=0;j<poly.length;j++){
+     const [a,b]=poly[j],[A,B]=poly[(j+1)%poly.length],w=a*B-b*A;
+     area+=w;y+=(a+A)*w;z+=(b+B)*w
+    }
+    return [y/(3*area),z/(3*area)]
+   });
+   for(let i=1;i<count;i++)cells[i]=centroids[i]
+  }
+  for(let i=0;i<count;i++){
+   const [y,z]=cells[i],poly=clip(i);
+   const margin=[.953,.963,.95][kind],corner=[.195,.255,.254][kind],rim=[];
+   for(let j=0;j<poly.length;j++){
+    const [a,b]=poly[j];
+    for(const s of back?[-1]:[-1,1]){
+     const [A,B]=poly[(j+poly.length+s)%poly.length];
+     const u=margin*(mix(a,A,back?.09:corner)-y),v=margin*(mix(b,B,back?.09:corner)-z);
+     const scale=kind===2?mix(1,.886*outer/(sqrt(count)*hypot(u,v)),.59):1;
+     rim.push([u*scale,v*scale])
+    }
+   }
+   const red=blend(['#cd3939','#ec5e59','#b83146'][kind],['#ff8b70','#ff8b75','#f57873'][kind],rand());
+   const depth=sign*h*([.023,.019,.011][kind]+rand()*.006),cap=back?1:h<1?2:3;
+   g.grid(cap,rim.length,(u,v)=>{
+    const [a,b]=rim[round(v*rim.length)%rim.length];
+    const s=cap===3?[0,.654,.924,1][round(3*u)]:cap===2?[0,.88,1][round(2*u)]:u;
+    return [x+depth*(1-.91*s**5),y+s*a,z+s*b];
+   },(u,v)=>u>.89?blend(red,'#75162b',.65):blend(red,'#ffbfa3',.30-.19*u+.16*cos(v*T)));
+   if(i===0&&!back&&h>1)continue;
+   // Small cross-sections nested inside each fascicle.
+   if(kind<2&&!back&&h>1){
+    const step=h*(kind===0?.056:.053);
+    for(let k=-6;k<=6;k++)for(let l=-6;l<=6;l++){
+     const a=step*(k+.5*(l&1)+rand()*.13),b=step*(l*.866+rand()*.14);
+     if(!rim.every(([u,v],j)=>{
+      const [U,V]=rim[(j+1)%rim.length];
+      return (U-u)*(b-v)-(V-v)*(a-u)>step*.49*hypot(U-u,V-v)
+     }))continue;
+     g.disk(x+depth+.001,y+a,z+b,step*(kind===0?.38+.10*rand():.21+.095*rand()),(s)=>blend(red,s?'#8f1c30':'#ffedbb',s?.42:.91),kind===0?7:5)
+    }
+   }
+  }
+ }
+ // The muscle tapers into tendon, with nonuniform insertion of collagen.
+ function belly(){
+  function point(u,v,extra=0){
+   const a=v*T;
+   const h=(.187+1.303*smooth((u-.066)/.864))*(1+(.011*cos(15*a)+.007*sin(48*a)+.0019*cos(103*a))*sin(PI*u))+extra;
+   const [x,y,z]=pt(mix(start,cut,u),h,a+.094*sin(PI*u)+.034*sin(T*u+2*a)*sin(PI*u));
+   return [x,y-.49*(1-smooth(u/.865)),z]
+  }
+  function color(u,v){
+   const a=v*T;
+   const collagen=smooth((u-.19-.061*cos(5*a)-.053*sin(13*a)-.037*sin(33*a))/.28);
+   const strands=.49+.17*sin(16*a)+.18*cos(51*a)+.24*sin(112*a)+.09*sin(11*u-4*a);
+   return blend(blend('#ba897b','#fff8e2',.62+.33*sin(53*a)),blend('#8e1c32','#fe8466',strands),collagen)
+  }
+  g.grid(22,276,point,color);
+  for(let i=0;i<68;i++){
+   const v=(i+rand()*.42)/68,t=i%4===0?.998:.32+rand()*.44;
+   const path=Array.from({length:17},(_,j)=>point(j*t/16,v,.001));
+   g.tube(path,u=>(i%4===0?.009:.013)*(1-.95*u**3),u=>blend('#ffefd0',i%4===0?'#ffad88':'#ec856d',smooth((u-.26)/.73)),4)
+  }
+  g.disk(start,-.49,0,.187,'#f5e0c1',276)
+ }
+ function fascicle(a,b,h,small){
+  const surface=(u,v)=>pt(mix(a,b,u),small?pulled(mix(a,b,u)):h,T*v);
+  g.grid(small?12:32,small?112:205,surface,(u,v)=>{
+   const t=T*v,n=small?12:21;
+   return blend('#a02737','#fb9774',.48+.175*sin(n*t)+.19*cos((n*3+1)*t)+.119*cos((n*4-1)*t)+.06*sin(3*t+u*8)+.067*cos(PI*round(32*u)))
+  });
+  const n=small?14:27;
+  for(let i=0;i<n;i++){
+   const v=(i+rand()*.46)/n;
+   const path=Array.from({length:12},(_,j)=>surface(j/11,v+.0025*sin(j*.56+i)));
+   g.tube(path,small?.0054:.009,i%3?'#f59878':'#ffb598',4)
+  }
+ }
+ // I band, Z disc, dark A band, central H zone and M line.
+ function striped(a,b,periods,sides,small){
+  const strong=level===2&&small;
+  const profile=[0,.038,.193,.217,.378,.386,.476,.5,.524,.614,.622,.783,.807,.962,1];
+  const palette=['#68203b','#fac196','#ffca99','#b34544','#ad3841','#db7b68','#e38b75','#862642','#e38b75','#db7b68','#ad3841','#b34544','#ffca99','#fac196','#68203b'];
+  const n=profile.length-1;
+  function pos(u){
+   const i=round(u*periods*n);
+   return (Math.floor(i/n)+profile[i%n])/periods
+  }
+  g.part('bands');
+  g.grid(n*periods,sides,(u,v)=>{
+   const x=mix(a,b,pos(u)),h=small?pulled(x):R;
+   return pt(x,h,T*v)
+  },(u,v)=>{
+   const tint=palette[round(u*periods*n)%n];
+   const grain=.53+.26*sin(v*T*11)+.17*sin(v*T*19)+.1*cos(v*T*4+u*3);
+   return blend(tint,blend('#8d1737','#ffad88',grain),strong?.19:.53)
+  });
+  g.part('main')
+ }
+ function nucleus(x,a,rx,w){
+  const h=(level===1?pulled(x):R)-.14*w;
+  // Flatten the nucleus radially against the inner face of the sarcolemma.
+  g.grid(9,20,(u,v)=>{
+   const k=w*sin(PI*u),b=k*cos(T*v),d=.68*k*sin(T*v),p=pt(x+rx*cos(PI*u),h+d,a);
+   return [p[0],p[1]-b*sin(a),p[2]+b*cos(a)]
+  },(u,v)=>blend('#533466','#d3a1dc',.2+.56*sin(PI*u)*sin(T*v)+.09*cos(T*3*v)));
+  g.ball(pt(x-.23*rx,h+.56*w,a+.10*w/h),[.19*rx,.192*w,.192*w],'#713587',8);
+  return pt(x,h+.68*w,a)
+ }
+ if(level===0){
+  belly();fascicle(cut,tip,r,true);
+  g.label('腱',[-3.97,-.58,.186],navy,1);
+  g.label('骨格筋',[-1.24,.66,.96],navy,-1)
+ }else{
+  profiles(start,R,level,-1,true);
+  if(level===1){
+   fascicle(start,cut,R,false);striped(cut,tip,pulledRepeats[level],28,true);
+   const p=nucleus(2.49,1.77,.212,.076);
+   const others=[nucleus(3.65,.81,.178,.066),nucleus(1.43,4.27,.175,.063),nucleus(3.64,3.29,.192,.07),nucleus(2.92,5.86,.18,.066)];
+   g.label('筋線維束',[-2.23,.84,1.23],navy,-1);
+   g.label('核',p,purple,1,others)
+  }else{
+   striped(start,cut,bodyRepeats,48,false);striped(cut,tip,pulledRepeats[level],36,true);
+   const p=nucleus(-1.83,1.99,.346,.132);
+   const others=[[-3.77,2.37],[-2.62,1.07],[-1.45,.59],[-.24,1.4],[-3.1,4.6],[-.83,4],[-3.98,5.64],[-1.82,5.81]].map(([x,a])=>nucleus(x,a,.304,.117));
+   g.label('筋線維',[-3.47,.52,1.39],navy,-1);
+   g.label('核',p,purple,1,others);
+   g.label('横紋',[-.97,.16,1.48],navy,-1)
+  }
+ }
+ profiles(cut,R,level);
+ if(level<2)profiles(tip,r,level+1);
+ else{
+  g.disk(tip,0,0,r,'#a63b4e',36);
+  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
+   const y=(i+.5*(j&1))*.078,z=j*.0675;
+   if(hypot(y,z)<r-.024)g.disk(tip+.003,y,z,.022,'#ffbea1',8)
+  }
+ }
+ g.label(['筋線維束','筋線維（筋細胞）','筋原線維'][level],pt(3.24,r,1.31),teal,-1);
+ g.focus([2.91,0,0])
+}
+
+// Human skeletal muscle. Coordinates are relative, the membrane systems are
+// exaggerated in thickness. A band edges are always at ±0.295 × rest length.
+function myofibrilMesh(g){
+ const {PI,sin,cos,round,abs,max,min,hypot}=Math,T=PI*2,A=1.77;
+ let seed=341;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const polar=(x,r,t)=>[x,r*cos(t),r*sin(t)];
+ const tint=(col,k)=>{const num=parseInt(col.slice(1),16),c=j=>min(255,round((num>>j&255)*k));return (c(16)<<16)+(c(8)<<8)+c(0)};
+ const sr='#32b5a7',dark='#147a7c',gold='#ffaf2b',mem='#8ebacf';
+ const ring=(x,r,rw,rh,col)=>g.grid(56,12,(u,v)=>polar(x+rw*cos(v*T),r+rh*sin(v*T),u*T),col);
+ // Striated myofibril. The H zone narrows as its two actin fronts advance.
+ const stops=[[-3.99,-3.06,'#e99678'],[-3.06,-2.94,'#824056'],[-2.94,-A,'#ffb394'],[-A,-.708,'#c54c54'],[-.708,-.03,'#ef8677'],[-.03,.03,'#8d344a'],[.03,.708,'#ef8677'],[.708,A,'#c54c54'],[A,2.94,'#ffb394'],[2.94,3.06,'#824056'],[3.06,3.99,'#e99678']];
+ const shade=Array.from({length:144},(_,i)=>(.84+rand()*.18)*(i%2?.95:1.1));
+ for(const [a,b,col] of stops)g.grid(3,144,(u,v)=>polar(a+(b-a)*u,.946+.008*cos(v*T*72),T*v),(u,v)=>tint(col,shade[round(v*144)%144]*(u===0||u===1?.95:1)));
+ for(let d of [-1,1]){
+  // Closely packed thin filaments in the exposed I-band section.
+  g.disk(d*3.99,0,0,.946,'#c66259',64);
+  for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){
+   const y=(i+(j%2)*.5)*.111,z=.096*j;
+   if(hypot(y,z)<.907)g.disk(d*3.998,y,z,.044,tint('#ffc19d',.89+rand()*.19),8)
+  }
+  ring(d*3,.949,.043,.026,'#773c55')
+ }
+ g.focus([0,.12,.84]);
+ // The SR has two enlarged cisternae flanking each T tubule. They do
+ // not share a lumen with it. Longitudinal tubules branch and rejoin.
+ g.part('sr');
+ for(let d of [-1,1])for(let e of [-1,1]){
+  const x=d*A+e*.237;
+  g.grid(64,16,(u,v)=>{
+   const a=T*u,h=1+.06*sin(12*a+1.2*x)+.04*sin(7*a+x);
+   return polar(x+.114*h*cos(v*T),1.142+.141*h*sin(v*T),a)
+  },(u,v)=>tint('#49c5b5',.99+.06*cos(u*T*12)+.038*cos(v*T*3)))
+ }
+ const curve=(a,b,t,s,k,j,phase)=>{
+  const pts=[];for(let i=0;i<=6;i++){
+   const u=i/6,v=sin(u*PI);
+   pts.push(polar(a+(b-a)*u,1.093+.051*cos(phase+u*3.5)*v+.038*(1-v),t+s*u+k*v+.045*sin(phase+8*u)*v))
+  }
+  g.tube(pts,u=>j*(1+.16*cos(2*PI*u)),sr,8);
+  if(abs(b)>3.9)g.ball(pts[pts.length-1],[j,j,j],sr,8)
+ };
+ for(let i=0;i<12;i++){
+  const u=T*i/12,a=u+.057*sin(5*i),b=u+.035*cos(i*3.4),c=u+.04*sin(i*1.82);
+  for(const d of [-1,1]){
+   curve(d*1.533,d*.18,a,b-a,.09*sin(i*7+d),.051,i+2*d);
+   if(i%3!==1)curve(d*1.533,d*.18,a+.274,b-a-.274,-.063,.044,i+1.4);
+   if(d>0)curve(.18,-.18,b,0,.015,.061,i);
+   curve(d*2.007,d*2.93,c,a-c,.04,.052,i+3);
+   curve(d*2.93,d*3.91,a,b-a,.08*cos(i*3.9),.05,i);
+   if(i%3!==1)curve(d*2.007,d*2.93,c+.235,a-c-.235,.067,.041,i);
+   curve(d*2.93,d*3.91,a,T/12+b-a,-.04,.039,i+1)
+  }
+ }
+ for(const d of [-1,1]){
+  ring(d*.176,1.129,.058,.054,sr);
+  ring(d*2.93,1.12,.043,.043,sr);
+  for(let j=0;j<12;j++){
+   const a=T*j/12+.04*sin(j*1.82),b=T*(j+1)/12+.04*sin((j+1)*1.82);
+   curve(d*.176,-d*.176,a,b-a,.03,.041,j)
+  }
+ }
+ // A cut-away patch of sarcolemma has two actual openings. Each gold
+ // invagination starts at the rim of its opening and follows the A–I plane.
+ for(let d of [-1,1]){
+  const x=d*A;
+  g.part('surface');
+  const hole=.21,top=1.99;
+  g.grid(46,5,(u,v)=>{
+   const X=cos(u*T),Z=sin(u*T),r=hole+(1/max(abs(X)/A,abs(Z)/.83)-hole)*v;
+   const z=r*Z;return [x+X*r,top-.10*z*z,z]
+  },mem);
+  for(const side of [-1,1])g.tube([[x-A,top-.069,side*.83],[x+A,top-.069,side*.83]],.029,'#4a829f',8);
+  g.tube([[d*A*2,top-.069,-.83],[d*A*2,top,0],[d*A*2,top-.069,.83]],.023,'#689ab5',8);
+  g.part('t');
+  const neck=[[.213,top],[.167,top-.025],[.127,top-.07],[.112,top-.125],[.102,top-.23],[.096,1.14]];
+  g.grid(neck.length-1,36,(u,v)=>{
+   const [r,y]=neck[round(u*(neck.length-1))];return [x+r*cos(v*T),y,r*sin(v*T)]
+  },(u,v)=>tint(gold,.85+.14*cos(v*T)));
+  g.grid(36,8,(u,v)=>[x+(.211+.025*cos(T*v))*cos(u*T),top+.023*sin(v*T),(.211+.025*cos(T*v))*sin(u*T)],'#ffca45');
+  g.grid(1,32,(u,v)=>[x+.064*cos(v*T),1.71+u*.26,.064*sin(v*T)],'#9b5209');
+  g.grid(1,32,(u,v)=>[x+.064*u*cos(v*T),1.935,.064*u*sin(v*T)],'#754315');
+  ring(x,1.148,.093,.1,gold)
+ }
+}
+// Labels follow the visible side instead of pointing through the cylinder.
+function fibrilTags(tags,s,cam){
+ const {rz}=cam,{cos,sin,atan2,PI}=Math,items=[];
+ const phi=atan2(rz[2],rz[1]);
+ function add(t,p,col,side,name){
+  if(cam.visible(p,name))items.push({s:t,p,col,side,name})
+ }
+ const ring=(x,r,a)=>[x,r*cos(a),r*sin(a)];
+ const dark='#145b74',aqua='#006f67',amber='#99530a',red='#a23b46';
+ if(Math.abs(rz[0])>.91){
+  const side=Math.sign(rz[0]);
+  add('筋原線維',[3.998*side,.18,.06],red,1,'rod');
+  if(s.sr)add('筋小胞体',ring(2.93*side,1.125,phi-.2),aqua,-1,'sr');
+  if(s.tubes&&Math.abs(rz[0])>.98)add('T管',[1.77*side,1.67,0],amber,-1,'t');
+  return items
+ }
+ const top=rz[1]>.68&&Math.abs(rz[2])<.65;
+ if(s.triad){
+  if(top)add('T管',[1.77,2,0],amber,-1,'t');else add('T管',ring(1.77,1.25,phi-.2),amber,-1,'t');
+  for(const d of [-1,1])add('終末槽',ring(1.77+d*.237,1.282,phi+.34),aqua,1,'sr');
+  if(cam.project([1.08,1.99,.7])[1]>1)add('細胞膜',[1.08,1.99,.7],dark,-1,'surface');
+  return items
+ }
+ add('筋線維の細胞膜',[-.57,1.969,.45],dark,-1,'surface');
+ if(s.tubes)add('T管',top?[1.77,2,0]:ring(1.77,1.245,phi-.48),amber,-1,'t');
+ if(s.sr)add('筋小胞体',ring(-1.533,1.27,phi+.46),aqua,1,'sr');
+ add('筋原線維',ring(2.63,.96,phi+.68),red,1,'rod');
+ if(!s.sr&&!s.tubes){
+  add('Z膜',ring(-3,.96,phi+.72),'#693853',1,'rod');
+  add('暗帯',ring(.97,.96,phi-.52),'#8a3245',-1,'rod')
+ }
+ return items
+}
+function couplingOverlay(c,cam,s){
+ const {p,sr,tubes,triad}=s,{project,k}=cam;
+ if(p<.06||p>.98)return;
+ const {min,max,cos,sin,PI}=Math,sat=u=>min(1,max(0,u));
+ function luminous(pt,r,color,outer){
+  const [x,y]=project(pt,'sr');
+  const g=c.createRadialGradient(x,y,0,x,y,r*2.65);
+  g.addColorStop(0,color);g.addColorStop(1,outer);
+  c.fillStyle=g;c.beginPath();c.arc(x,y,r*2.65,0,PI*2);c.fill();
+  c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,PI*2);c.fill();
+  c.strokeStyle='#5c380c';c.lineWidth=.8;c.stroke()
+ }
+ const theta=Math.atan2(cam.rz[2],cam.rz[1]);
+ for(let d of triad?[1]:[-1,1]){
+  if(tubes&&p<.167){
+   const u=sat((p-.061)/.098);
+   for(let i=0;i<4;i++){
+    const q=sat(u-i*.046);
+    const a=(q-.25)*PI/.75;
+    const v=q<.25?[d*1.77,2-.86*q*4,0]:[d*1.77,1.15*cos(a),1.15*sin(a)];
+    if((q<.25||cos(a-theta)>0)&&cam.visible(v,'t'))luminous(v,max(2.5,k*.069)*(1-.12*i),'#fffebf','#ffdc2900')
+   }
+  }
+  if(sr&&p>.131){
+   for(let i=0;i<46;i++){
+    const side=i%2?1:-1,angle=2*PI*i/46+.031*sin(7*i+d);
+    if(cos(angle-theta)<.32)continue;
+    const phase=(i*.382)%1,extent=sat((p-.131-phase*.066)/.105)*(1-sat((p-.746-phase*.077)/.139));
+    if(extent<.02)continue;
+    const x=d*1.77+side*(.244+extent*(.24+.73*phase))+.04*sin(87*p+i)*extent;
+    const r=1.27-extent*(.09+.197*phase);
+    const v=[x,r*cos(angle),r*sin(angle)];
+    if(cam.visible(v,'sr'))luminous(v,max(2.15,k*.044)*min(1,extent*4),'#ffe052','#ffc00000')
+   }
+  }
+ }
+}
+
+// One depth-tested 3D scene, rendered on a detached canvas. A software
+// z-buffer uses the same vertices and normals if WebGL isn't available.
+const MuscleView=(()=>{
+ const {sin,cos,min,max,abs,PI,hypot}=Math;
+ let models=[],gpu=null,surface=null,soft=false;
+ const vertexSource=`attribute vec3 position,normal,base;attribute float dx;
+ uniform vec3 rx,ry,rz;uniform vec3 bias;uniform vec3 scale;uniform vec2 deform;
+ varying vec3 n;varying vec3 color;
+ void main(){
+ vec3 v=vec3(position.x+dx*deform.x,position.yz*deform.y);
+ vec3 p=vec3(dot(rx,v),dot(ry,v),dot(rz,v));
+ gl_Position=vec4(p*scale+bias,1.);
+ n=vec3(dot(rx,normal),dot(ry,normal),dot(rz,normal));color=base;
+ }`;
+ const fragmentSource=`precision mediump float;varying vec3 n;varying vec3 color;
+ uniform float glow;
+ void main(){
+ vec3 N=normalize(n);if(N.z<0.)N*=-1.;
+ vec3 L=normalize(vec3(-.38,.72,.57));
+ float light=.61+.44*max(0.,dot(N,L))+.07*N.z;
+ float gloss=.19*pow(max(0.,dot(N,normalize(L+vec3(0.,0.,1.)))),24.)+.05*pow(max(0.,1.-N.z),3.);
+ vec3 rgb=color*light+gloss;
+ gl_FragColor=vec4(mix(rgb,vec3(1.,.91,.19),glow*.60),1.);
+ }`;
+ function makeGPU(el){
+  const gl=el.getContext('webgl',{antialias:true,alpha:false,premultipliedAlpha:false,preserveDrawingBuffer:false});
+  if(!gl||!gl.createShader||!gl.getExtension('OES_element_index_uint'))return null;
+  const program=gl.createProgram();
+  for(const [type,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
+   const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))return null;
+   gl.attachShader(program,shader);gl.deleteShader(shader)
+  }
+  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.clearColor(1,1,1,1);
+  const uniforms={};
+  for(const k of ['rx','ry','rz','bias','scale','deform','glow'])uniforms[k]=gl.getUniformLocation(program,k);
+  const attrs=['position','normal','base','dx'].map(k=>gl.getAttribLocation(program,k));
+  const cached=new WeakMap();
+  return function render(batches,cam){
+   if(gl.isContextLost())return false;
+   const {rx,ry,rz,ox,oy,k,w,h,q,bulk,flash}=cam;
+   gl.viewport(0,0,el.width,el.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   for(const [i,row] of [[0,rx],[1,ry],[2,rz]])gl.uniform3fv(uniforms[['rx','ry','rz'][i]],row);
+   gl.uniform3f(uniforms.bias,2*ox/w-1,1-2*oy/h,0);gl.uniform3f(uniforms.scale,2*k/w,2*k/h,-.11);
+   gl.uniform2f(uniforms.deform,q,bulk);
+   for(const b of batches){
+    if(!cached.has(b)){
+     const buffers=[b.pos,b.nor,b.rgb,b.move,b.idx].map((data,i)=>{
+      const buf=gl.createBuffer(),kind=i===4?gl.ELEMENT_ARRAY_BUFFER:gl.ARRAY_BUFFER;
+      gl.bindBuffer(kind,buf);gl.bufferData(kind,data,gl.STATIC_DRAW);return buf
+     });cached.set(b,buffers)
+    }
+    const buf=cached.get(b);
+    gl.uniform1f(uniforms.glow,b.name==='t'?flash:0);
+    attrs.forEach((loc,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf[i]);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,i===3?1:3,gl.FLOAT,false,0,0)});
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf[4]);gl.drawElements(gl.TRIANGLES,b.idx.length,gl.UNSIGNED_INT,0)
+   }
+   return true
+  }
+ }
+ function cpuBatches(batches,cam,d){
+  const {rx:a,ry:b,rz:r,ox,oy,k,q,bulk,flash}=cam;
+  return batches.map(v=>{
+   if(!v.soft)v.soft={pos:new Float32Array(v.pos.length),nor:new Float32Array(v.pos.length),rgb:v.rgb,idx:v.idx};
+   const {pos:p,nor:n}=v.soft,s=v.pos,t=v.nor;
+   for(let i=0,j=0;i<s.length;i+=3,j++){
+    const x=s[i]+v.move[j]*q,y=s[i+1]*bulk,z=s[i+2]*bulk;
+    p[i]=d*(ox+k*(a[0]*x+a[1]*y+a[2]*z));p[i+1]=d*(oy-k*(b[0]*x+b[1]*y+b[2]*z));
+    p[i+2]=r[0]*x+r[1]*y+r[2]*z;
+    const X=t[i],Y=t[i+1],Z=t[i+2];n[i]=a[0]*X+a[1]*Y+a[2]*Z;n[i+1]=b[0]*X+b[1]*Y+b[2]*Z;n[i+2]=r[0]*X+r[1]*Y+r[2]*Z
+   }
+   if(v.name==='t'&&flash>0){
+    const rgb=v.tint||(v.tint=new Float32Array(v.rgb.length));
+    for(let j=0;j<rgb.length;j++)rgb[j]=v.rgb[j]*(1-flash*.6)+flash*.6*(j%3===0?1:j%3===1?.91:.19);
+    v.soft.rgb=rgb
+   }else v.soft.rgb=v.rgb;
+   return v.soft
+  })
+ }
+ function camera(model,w,h,s){
+  const {level,p,q}=s;
+  const angle=s.yaw,turn=s.roll,tilt=(s.triad?.22:level===3?.27:.15)*min(1,abs(cos(angle))*1.3);
+  const A=cos(angle),B=sin(angle),C=cos(turn),D=sin(turn),E=cos(tilt),F=sin(tilt);
+  const axis=[A,-B*D,-B*C],up=[-B*F,C*E-A*D*F,-D*E-A*C*F];
+  const rz=[B*E,C*F+A*D*E,-D*F+A*C*E],skew=s.triad?0:level===3?.055:.135;
+  const rx=axis.map((v,i)=>v*cos(skew)-up[i]*sin(skew)),ry=up.map((v,i)=>v*cos(skew)+axis[i]*sin(skew));
+  const f=max(12,min(20,w/32,h/18.5)),gap=f*1.96;
+  let x0=100,x1=-100,y0=100,y1=-100;
+  for(const v of model.batches){
+   const a=v.pos;
+   for(let i=0;i<a.length;i+=15){
+    const x=rx[0]*a[i]+rx[1]*a[i+1]+rx[2]*a[i+2],y=ry[0]*a[i]+ry[1]*a[i+1]+ry[2]*a[i+2];
+    x0=min(x,x0);x1=max(x,x1);y0=min(y,y0);y1=max(y,y1)
+   }
+  }
+  const factor=min(w*.92/(x1-x0),(h-2*gap)*.91/(y1-y0));
+  let k=factor*s.magnify,ox=w*.5-(x0+x1)*k*.5,oy=h*.5+(y0+y1)*k*.5;
+  if(s.triad){
+   const edge=min(1,max(0,(abs(rz[0])-.71)/.265)),ease=edge*edge*(3-2*edge);
+   k=(min(w*.88/2.58,(h-2*gap)/1.32)*(1-ease)+factor*ease)*s.magnify;
+   ox=w/2-k*((rx[0]*1.77+rx[1]*.18)*(1-ease)+ease*(x0+x1)/2);oy=h/2+k*((ry[0]*1.77+ry[1]*.18)*(1-ease)+ease*(y0+y1)/2)
+  }
+  const bulk=1+q*(level===3?.033:.082);
+  const project=([x,y,z],name='main')=>{
+   x+=q*model.delta(x,name);y*=bulk;z*=bulk;
+   return [ox+k*(rx[0]*x+rx[1]*y+rx[2]*z),oy-k*(ry[0]*x+ry[1]*y+ry[2]*z),rz[0]*x+rz[1]*y+rz[2]*z]
+  };
+  // Test the line of sight to an anchor against the surface membrane,
+  // then against the solid cylinder of the myofibril.
+  const visible=([x,y,z],name)=>{
+   if(level!==3)return true;
+   x+=q*model.delta(x,name);y*=bulk;z*=bulk;
+   const [a,b,c]=rz;
+   if(name!=='surface'&&b>.015){
+    const t=(1.95*bulk-y)/b;
+    if(t>.012&&abs(x+t*a)<3.54+q*model.delta(3.54,'surface')&&abs(z+t*c)<.83*bulk)return false
+   }
+   const t=max(.001,-(b*y+c*z)/(b*b+c*c||1));
+   const r=.935*bulk;
+   if((y+t*b)**2+(z+t*c)**2<r*r&&abs(x+t*a)<3.99-1.32*q)return false;
+   return true
+  };
+  return {w,h,k,ox,oy,rx,ry,rz,project,visible,f,q,bulk,flash:p<.065||p>.186?0:sin((p-.065)*PI/.121)}
+ }
+ function reset(level,triad=false){
+  return {yaw:triad?.13:level===3?.38:.57,roll:0,magnify:1,triad}
+ }
+ function draw(c,w,h,s){
+  const model=models[s.level]||(models[s.level]=MuscleMesh.build(s.level));
+  const cam=camera(model,w,h,s),{project,f,k}=cam,active=v=>(v.name!=='t'||s.tubes)&&(v.name!=='sr'||s.sr);
+  const batches=model.batches.filter(active);
+  if(!surface){
+   surface=document.createElement('canvas');
+   try{gpu=makeGPU(surface)}catch(e){gpu=null}
+   if(!gpu){surface=document.createElement('canvas');soft=true}
+  }
+  const ratio=min(c.canvas.width/w,Math.sqrt((soft?950000:2700000)/(w*h)),soft?1.68:2.2);
+  const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
+  if(surface.width!==width||surface.height!==height){surface.width=width;surface.height=height}
+  if(gpu&&!gpu(batches,cam)){gpu=null;soft=true;surface=document.createElement('canvas');return draw(c,w,h,s)}
+  if(!gpu)muscleRaster(surface.getContext('2d'),width,height,cpuBatches(batches,cam,ratio));
+  c.save();c.fillStyle='#fff';c.fillRect(0,0,w,h);c.drawImage(surface,0,0,w,h);
+  if(s.level===3)couplingOverlay(c,cam,s);
+  if(s.labels)captions(c,cam,s,model.tags.filter(active));
+  c.restore();
+  const [x,y]=project(model.focus);return {x,y,r:k*.74}
+ }
+ function captions(c,cam,s,tags){
+  const {w,h,f,project}=cam;c.save();c.lineCap=c.lineJoin='round';c.textBaseline='middle';c.textAlign='center';
+  const font='px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif';
+  const visible=s.level===3?fibrilTags(tags,s,cam):tags;
+  for(const side of [-1,1]){
+   const arr=visible.filter(t=>t.side===side).map(t=>{
+    let pt=t.p;
+    if(t.alternatives){
+     const score=([,y,z])=>(cam.rz[1]*y+cam.rz[2]*z)/(hypot(y,z)||1);
+     if(score(pt)<.4)pt=t.alternatives.reduce((a,b)=>score(a)>score(b)?a:b,pt)
+    }
+    if(abs(cam.rz[0])>.93&&s.level!==3&&pt[0]*cam.rz[0]>0){
+     const end=cam.rz[0]>0;
+     if(t.s==='核'||t.s==='横紋')return {...t,x:-1};
+     pt=end?[4.43,.08,0]:[-4.5,s.level?.52:-.58,.19]
+    }
+    const [x,y,depth]=project(pt,t.name);return {...t,x,y,depth}
+   }).filter(t=>(s.level===3||abs(cam.rz[0])<.91||t.depth>0)&&t.x>=0&&t.x<=w&&t.y>1&&t.y<h-1).sort((a,b)=>a.x-b.x);
+   if(!arr.length)continue;
+   const F=min(f,(w-16-(arr.length-1)*12)/arr.reduce((n,t)=>n+t.s.length,0));
+   c.font='bold '+F+font;
+   const y=side<0?f*.83:h-f*.83;
+   let left=7;
+   for(let i=0;i<arr.length;i++){
+    const t=arr[i];t.d=c.measureText(t.s).width/2+2;
+    t.tx=max(t.d+left,min(w-t.d-7,t.x*.68+w*.32*(i+.5)/arr.length));
+    left=t.tx+t.d+12
+   }
+   let right=w-7;
+   for(let i=arr.length-1;i>=0;i--){const t=arr[i];t.tx=min(t.tx,right-t.d);right=t.tx-t.d-12}
+   for(const t of arr){
+    const tx=t.tx,color=t.col||'#16374c';
+    c.beginPath();c.moveTo(tx,y-side*f*.68);c.lineTo(tx,y-side*f*.99);c.lineTo(t.x,t.y);
+    c.strokeStyle='#ffffffdc';c.lineWidth=3.6;c.stroke();c.strokeStyle=color;c.lineWidth=1.35;c.stroke();
+    c.fillStyle=color;c.beginPath();c.arc(t.x,t.y,max(2.6,f*.186),0,2*PI);c.fill();c.lineWidth=1.3;c.strokeStyle='white';c.stroke()
+   }
+   for(const t of arr){
+    c.lineWidth=f*.24;c.strokeStyle='#fff';c.strokeText(t.s,t.tx,y);c.fillStyle=t.col||'#16374c';c.fillText(t.s,t.tx,y)
+   }
+  }
+  c.restore()
+ }
+ return {draw,reset}
+})();
+
 (()=>{
  'use strict';
  const id=x=>document.getElementById(x),all=x=>[...document.querySelectorAll(x)];
@@ -1126,7 +1931,7 @@ const Heads=(()=>{
   'ミオシンの頭部がアクチンから<strong>離れます</strong>。ほかの頭部は別のタイミングで働きます。',
   'アクチンから離れた頭部が、次の結合に備えて<strong>元の向き</strong>に戻ります。'
  ];
- const state={mode:0,level:0,p:0,t:0,bands:false,labels:true,chem:true};
+ const state={mode:0,level:0,p:0,t:0,bands:false,labels:true,chem:true,solid:true,sr:true,tubes:true,...MuscleView.reset(0)};
  const pages=['structure','bundle','fiber','myofibril','sarcomere','heads'];
  const contractionStops=[0,.143,.68,.87],headStops=[.16,.515,.71,.958];
  const stepPoints=[.143,.34,.52,.68,.87,1];
@@ -1137,7 +1942,7 @@ const Heads=(()=>{
  let width=0,height=0,playing=false,raf=0,prev=0,stepTo=null,zooming=null,thumbs=false,key='';
  function draw(ctx,s){
   const q=qOf(s),data={...s,q};
-  if(s.mode===0)return Anatomy.draw(ctx,width,height,data);
+  if(s.mode===0)return s.solid?MuscleView.draw(ctx,width,height,data):Anatomy.draw(ctx,width,height,data);
   if(s.mode===1)return Sarcomere.draw(ctx,width,height,data);
   const top=Math.round(Math.min(height*.308,Math.max(71,width*.28)));
   ctx.save();ctx.beginPath();ctx.rect(0,0,width,top);ctx.clip();
@@ -1164,9 +1969,28 @@ const Heads=(()=>{
    '筋線維の中で、並んだ<strong>筋原線維</strong>が短くなっています。横紋の間隔にも注目しましょう。',
    '隣り合うZ膜が近づいて、<strong>筋節</strong>が一つずつ短くなります。その積み重ねで筋原線維が短くなります。'
   ][i];
+  if(m===0&&i===3&&state.solid){
+   const {sr,tubes,triad}=state;
+   if(!sr&&!tubes)note=p>.19&&p<.77?'両側の<strong>Z膜</strong>が近づき、中央の筋節が短くなります。暗帯の幅は変わりません。':structure[3];
+   else if(!sr)note='橙色の<strong>T管</strong>は、筋線維の細胞膜が内側に入り込んだ管です。上から見ると、細胞の外につながる入口が見えます。';
+   else if(!tubes)note='青緑の<strong>筋小胞体</strong>が筋原線維を包んでいます。ふくらんだ部分が終末槽です。中にCa²⁺を蓄えています。';
+   else if(triad)note='橙色のT管を、筋小胞体のふくらんだ部分（終末槽）が両側から挟みます。この3つを合わせて<strong>三つ組</strong>と呼びます。';
+   else note='筋原線維を網状に包むのが<strong>筋小胞体</strong>です。筋線維の細胞膜から内側へ入り込む<strong>T管</strong>を、回してたどってみましょう。';
+   if(p>=.06&&p<.135&&tubes)note='筋線維の細胞膜で生じた<strong>興奮</strong>が、T管の膜に沿って筋線維の奥まで伝わります。光の動きを追いましょう。';
+   if(p>=.135&&p<.31&&sr)note='興奮がT管を伝わると、<strong>筋小胞体の終末槽</strong>から細胞質へCa²⁺（黄色の粒）が放出されます。';
+   if(p>=.31&&p<.75&&sr)note='Ca²⁺（黄色の粒）がトロポニンに結合し、ミオシンがアクチンを引けるようになります。<strong>筋節</strong>が短くなります。';
+   if(p>=.75&&p<.98&&sr)note='<strong>筋小胞体</strong>がCa²⁺（黄色の粒）を取り込むと筋が弛緩します。ここでは外から引かれて元の長さに戻ります。'
+  }
   if(m===1&&p>=.98)note='筋が弛緩し、元の長さに戻りました。<strong>刺激前と収縮時</strong>を切り替え、Z膜の位置を比べましょう。';
   if(m===2&&t>=3)note='頭部は結合と引き寄せを繰り返します。ここでは動きを<strong>3回</strong>にまとめ、筋節の短縮を大きく示しました。';
-  const signature=[m,i,note,round].join('|');if(key===signature)return;
+  let hint='ドラッグで回転',ca=false;
+  if(m===0&&state.solid&&state.labels&&i===3){
+   if(state.sr&&p>=.135&&p<.97){
+    hint=p<.31?'Ca²⁺放出':p<.75?'Ca²⁺':'Ca²⁺回収';ca=true
+   }else if(state.tubes&&p>=.06&&p<.135)hint='T管の興奮'
+  }
+  const signature=[m,i,note,round,hint].join('|');if(key===signature)return;
+  id('orbitTip').textContent=hint;id('orbitTip').classList.toggle('calcium',ca);
   key=signature;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));
   id('cycle').textContent=round+' / 3 回';
   id('note').innerHTML=note;
@@ -1208,7 +2032,10 @@ const Heads=(()=>{
   const d=Math.min(2.35,window.devicePixelRatio||1,Math.sqrt(3500000/(width*height)));
   canvas.width=Math.round(width*d);canvas.height=Math.round(height*d);
   c.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-  if(zooming&&(Math.abs(width-zooming.width)>2||Math.abs(height-zooming.height)>2))zooming=null;
+  if(zooming&&(Math.abs(width-zooming.width)>2||Math.abs(height-zooming.height)>2)){
+   if(Math.abs(width-zooming.width)>2)zooming=null;
+   else{zooming.spot.y*=height/zooming.height;zooming.height=height}
+  }
   drawThumbs();drawFrame()
  }
  function clock(){
@@ -1246,7 +2073,7 @@ const Heads=(()=>{
  function step(){
   if(stepTo)setP(stepTo.b);stop();
   if(P()>=1)setP(0);
-  const a=P(),targets=state.mode===2?[0,1,2].flatMap(j=>headStops.map(u=>(j+u)/3)):stepPoints;
+  const a=P(),targets=state.mode===2?[0,1,2].flatMap(j=>headStops.map(u=>(j+u)/3)):orbiting()&&state.level===3?[.112,.222,.42,.68,.86,1]:stepPoints;
   const b=targets.find(v=>v>a+.00001)??1;
   if(small.matches){seek(b);return}
   stepTo={a,b,dur:Math.max(.4,Math.min(1.9,(b-a)*(state.mode===2?17.4:13.4))),elapsed:0};
@@ -1254,7 +2081,7 @@ const Heads=(()=>{
  }
  function sync(){
   const {mode:m,level,bands,chem,labels}=state;key='';
-  board.dataset.mode=views[m].dataset.view;
+  syncCamera();board.dataset.mode=views[m].dataset.view;
   views.forEach((b,j)=>b.setAttribute('aria-pressed',m===j?'true':'false'));
   id('groupTitle').textContent=titles[m];id('cycle').hidden=m!==2;
   buttons.forEach((b,j)=>b.querySelector('span').textContent=names[m][j]);
@@ -1268,7 +2095,7 @@ const Heads=(()=>{
  }
  function route(){
   const n=state.mode?state.mode+3:state.level;
-  history.replaceState(null,'',location.pathname+location.search+(n?'#'+pages[n]:''))
+  history.replaceState(null,'',location.pathname+location.search+(n===3&&state.solid&&state.triad?'#triad':n?'#'+pages[n]:''))
  }
  // Match the same Z-to-Z length when returning to the sarcomere.
  function position(q){return .19+.47*(.5-Math.sin(Math.asin(1-2*q)/3))}
@@ -1276,7 +2103,15 @@ const Heads=(()=>{
   const old={...state},was=playing;stop();
   const m=n<4?0:n-3;
   if(old.mode===2&&m!==2)state.p=position(qOf(old));
-  state.mode=m;if(!m)state.level=n;
+  state.mode=m;
+  if(!m){
+   state.level=n;
+   const triad=fromLink&&location.hash==='#triad';
+   if(fromLink||old.level!==n){
+    Object.assign(state,MuscleView.reset(n,triad));state.sr=state.tubes=true;
+    if(fromLink)state.solid=true
+   }
+  }
   if(m===2)state.t=0;
   if(fromLink){state.p=0;state.t=0}
   if(lens&&width&&height&&!small.matches){
@@ -1292,7 +2127,7 @@ const Heads=(()=>{
   change(state.mode===1?5:state.level+1,true,true)
  }
  function load(){
-  const n=pages.indexOf(location.hash.slice(1));
+  const n=location.hash==='#triad'?3:pages.indexOf(location.hash.slice(1));
   change(n<0?0:n,false,false,true)
  }
  views.forEach((b,j)=>b.onclick=()=>{if(j!==state.mode)change(j?j+3:state.level)});
@@ -1301,7 +2136,86 @@ const Heads=(()=>{
   else if(state.mode===1)seek(contractionStops[j]);
   else seek((Math.min(2,Math.floor(state.t))+headStops[j])/3)
  });
- id('zoom').onclick=jump;canvas.onclick=jump;
+ id('zoom').onclick=jump;
+ const points=new Map();
+ let moved=false,gesture,redraw=0;
+ const orbiting=()=>state.mode===0&&state.solid;
+ const clampZoom=a=>Math.max(.65,Math.min(2.4,a));
+ function syncCamera(){
+  const active=orbiting(),detail=active&&state.level===3;
+  id('orbitBar').hidden=state.mode!==0;
+  id('camera').hidden=!active;id('parts').hidden=!detail;
+  canvas.classList.toggle('orbiting',active);
+  canvas.tabIndex=active?0:-1;
+  for(const [name,on] of [['solid',state.solid],['flat',!state.solid],['sr',state.sr],['tubes',state.tubes],['triad',state.triad]])id(name).setAttribute('aria-pressed',String(on));
+  id('triad').querySelector('span').textContent=state.triad?'全体に戻る':'三つ組を拡大';
+  id('glass').setAttribute('d',state.triad?'':'M10 7v6');
+  limits()
+ }
+ function limits(){
+  id('less').disabled=state.magnify<=.65;
+  id('more').disabled=state.magnify>=2.4
+ }
+ function adjust(){
+  zooming=null;limits();
+  if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;drawFrame()})
+ }
+ function magnify(v){state.magnify=clampZoom(state.magnify*v);adjust()}
+ id('more').onclick=()=>magnify(1.2);id('less').onclick=()=>magnify(1/1.2);
+ id('home').onclick=()=>{Object.assign(state,MuscleView.reset(state.level,state.triad));adjust()};
+ function setView(solid){
+  if(solid===state.solid)return;
+  zooming=null;state.solid=solid;
+  if(state.triad)Object.assign(state,MuscleView.reset(state.level));
+  route();sync()
+ }
+ id('solid').onclick=()=>setView(true);id('flat').onclick=()=>setView(false);
+ for(const name of ['sr','tubes'])id(name).onclick=()=>{
+  zooming=null;
+  if(state.triad)Object.assign(state,MuscleView.reset(3));
+  state[name]=!state[name];route();sync()
+ };
+ id('triad').onclick=()=>{
+  zooming=null;state.sr=state.tubes=true;
+  Object.assign(state,MuscleView.reset(3,!state.triad));route();sync()
+ };
+ function startGesture(){
+  const [a,b]=points.values();
+  gesture=a&&{x:a.x,y:a.y,angle:state.yaw,roll:state.roll,scale:state.magnify,dist:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):0}
+ }
+ canvas.addEventListener('pointerdown',e=>{
+  if(!orbiting()||e.button!==0||points.size>=2)return;
+  canvas.setPointerCapture(e.pointerId);moved=!!points.size;
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});startGesture()
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!points.has(e.pointerId)||!orbiting())return;
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const [a,b]=points.values(),dx=a.x-gesture.x,dy=a.y-gesture.y;
+  if(!moved&&Math.hypot(dx,dy)<5)return;
+  moved=true;
+  if(b)state.magnify=clampZoom(gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist);
+  else{state.yaw=gesture.angle-dx*Math.PI/Math.min(width*.84,464);state.roll=gesture.roll+dy*Math.PI/Math.min(height,340)}
+  adjust()
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
+  if(points.delete(e.pointerId))startGesture()
+ });
+ canvas.onclick=()=>{if(!orbiting()||!moved)jump();moved=false};
+ canvas.addEventListener('keydown',e=>{
+  if(!orbiting()||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowRight')state.yaw-=.18;
+  else if(e.key==='ArrowLeft')state.yaw+=.18;
+  else if(e.key==='ArrowUp')state.roll-=.18;
+  else if(e.key==='ArrowDown')state.roll+=.18;
+  else if(e.key==='+'||e.key==='=')magnify(1.2);
+  else if(e.key==='-')magnify(1/1.2);
+  else if(e.key==='Home')id('home').click();
+  else if(e.key==='Enter')jump();
+  else return;
+  e.preventDefault();e.stopPropagation();adjust()
+ });
+
  id('option').onclick=()=>{zooming=null;if(state.mode===1)state.bands=!state.bands;else state.chem=!state.chem;sync()};
  id('labels').onclick=()=>{zooming=null;state.labels=!state.labels;sync()};
  id('play').onclick=play;id('step').onclick=step;id('reset').onclick=()=>seek(0);slider.oninput=()=>seek(Number(slider.value)/12000);
