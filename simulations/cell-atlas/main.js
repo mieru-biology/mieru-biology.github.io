@@ -1,3 +1,4 @@
+import {lessonLinks,cellMap,markLocation,prepareLoupe,closeUp,magnifyLabel} from './observe.js?v=1'
 import {showNotes} from '../cell-extra.js?v=unified1'
 import {cutaway} from './cutaways.js?v=2'
 import {plates} from './data.js?v=yeastpaint1'
@@ -41,17 +42,34 @@ let type,id,pins,current,organs,zoom=1,dx=0,dy=0,labels=true,drag=null,suppressC
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n))
 const zoomSteps=[.75,1,1.25,1.5,1.75,2,2.5,3]
 const canvas=$('canvas'),body=document.body
-function reset(){zoom=1;dx=dy=0;layout()}
-function route(target,restore=false){
+let following=false,hasContext=false
+const wide=matchMedia('(min-width:1080px)')
+function placeMap(){
+ if(!hasContext)return
+ const btn=$('focusPart')
+ if(btn){
+  const where=small.matches?document.querySelector('.bottom'):$('reading')
+  if(btn.parentElement!==where){if(small.matches)where.prepend(btn);else where.append(btn)}
+ }
+ const parent=wide.matches?$('context'):$('heading').querySelector('.hero')
+ if($('locate').parentElement!==parent){
+  if(wide.matches) parent.prepend($('locate'))
+  else parent.append($('locate'))
+ }
+}
+small.addEventListener('change',placeMap)
+wide.addEventListener('change',()=>{placeMap();layout()})
+function reset(){following=false;zoom=1;dx=dy=0;layout()}
+function route(target,restore=false,origin=null){
  if(body.classList.contains('enlarged'))exitFull()
- history.pushState({returnView:restore},'', '#'+target)
+ history.pushState({returnView:restore,origin},'', '#'+target)
  build()
 }
 function goBack(){
  if(history.state?.returnView)history.back()
  else route(type)
 }
-function choose(key){
+function choose(key,origin=null){
  if(id){
   if(!pins.some(p=>p.key===key))return
   current=key
@@ -59,16 +77,23 @@ function choose(key){
   explain()
   layout()
   if(small.matches){
-   const r=$('reading').getBoundingClientRect()
-   if(r.bottom>window.innerHeight-2)$('reading').scrollIntoView({block:'end',behavior:'instant'})
+   let end=$('reading')
+   if(hasContext&&!$('studyLinks').hidden){
+    const links=$('studyLinks').getBoundingClientRect()
+    const top=canvas.getBoundingClientRect().top
+    if(links.height&&links.bottom-top<=window.innerHeight-12)end=$('studyLinks')
+   }
+   if(end.getBoundingClientRect().bottom>window.innerHeight-2)end.scrollIntoView({block:'end',behavior:'instant'})
   }
  }else if((plates[type]||cells[type]).pins.some(p=>p[0]===key)){
   const el=organs[key]
   history.replaceState({...history.state,zoom,dx,dy,labels,focusKey:key,offset:scrollY},'')
-  route(type+'/'+(el.target?el.target+'/'+el.part:key),true)
+  route(type+'/'+(el.target?el.target+'/'+el.part:key),true,origin)
  }
 }
 function build(back=false){
+ if(hasContext){$('focusPart')?.remove();$('context').prepend($('locate'))}
+ following=false;hasContext=false
  let [a,b,c]=location.hash.slice(1).split('/')
  const page=document.body.dataset.plate
  const destinations={para:'protist-observe.html',phage:'viruses.html'}
@@ -152,15 +177,38 @@ function build(back=false){
  $('back').onclick=goBack
  $('heading').querySelector('select').onchange=e=>{const k=e.target.value;if(!k)return
  let el=organs[k]
- history.replaceState(history.state,'','#'+type+'/'+(el.target?el.target+'/'+el.part:k))
+ history.replaceState({...history.state,origin:null},'','#'+type+'/'+(el.target?el.target+'/'+el.part:k))
  build()}
  }
 
  document.title=!location.hash?pageTitle:(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
- $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':'図や名称を選ぶと、内部を観察できます。'
+ if(!id&&!isPlate)$('mode').innerHTML=icon('scope')+'<span class="watchLabel">自由観察</span><span class="tapTip">タップで拡大</span>'
+ $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':isPlate?'図や名称を選ぶと、内部を観察できます。':'図や名前を選ぶと、その構造の拡大図が開きます。'
  $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?(item.draw?item.draw():drawing(type,id)):(cell.draw?cell.draw():illustration(type))
  $('canvas').setAttribute('aria-label',(item||cell).name+'の模式図')
+ hasContext=!!(id&&!isPlate&&$('context'))
+ if($('context'))$('context').hidden=!hasContext
+ body.classList.toggle('observe',hasContext)
+ if(hasContext){
+  cellMap($('locate'),cell,cell.draw?cell.draw():illustration(type),goBack)
+  prepareLoupe($('art').firstElementChild)
+  $('reading').innerHTML='<svg aria-hidden="true" class="loupe" id="loupe" viewBox="0 0 90 90"><use href="#atlas-anatomy"/></svg><div class="partCopy"><h3></h3><p></p></div><button id="focusPart" type="button" aria-controls="canvas"></button>'
+  placeMap()
+  $('focusPart').onclick=()=>{
+   if(following)return reset()
+   following=true;zoom=2;hover('');layout()
+   if(small.matches){
+    const view=canvas.getBoundingClientRect()
+    if(view.top<0||view.bottom>innerHeight)canvas.scrollIntoView({block:'start',behavior:'instant'})
+   }
+  }
+  $('hint').textContent='部位を選ぶと、下の拡大図と解説が変わります。'
+ }else if($('context')){
+  $('locate').replaceChildren()
+  $('studyLinks').replaceChildren()
+  $('reading').replaceChildren()
+ }
  $('reading').hidden=!id
  $('note').innerHTML=icon('info')+(id?'学習用の模式図です。色や大きさの比率は実際とは異なります。':cell.note+' 図は模式図で、各構造の縮尺は統一していません。')
  const shortName={archLayer:'S層',archMem:'細胞膜',archDNA:'核様体',bud:'芽・出芽痕'}
@@ -206,7 +254,13 @@ function build(back=false){
 }
 function explain(){
  let p=pins.find(p=>p.key===current)
- $('reading').innerHTML='<h3>'+p.label+'</h3><p>'+p.desc+'</p>'
+ if(hasContext){
+  $('reading').querySelector('h3').textContent=p.label
+  $('reading').querySelector('p').textContent=p.desc
+  markLocation($('locate'),cells[type],id,current,organs,history.state?.origin)
+  lessonLinks($('studyLinks'),type,id,current)
+  $('focusPart').setAttribute('aria-label',p.label+'の拡大表示')
+ }else $('reading').innerHTML='<h3>'+p.label+'</h3><p>'+p.desc+'</p>'
  pins.forEach(t=>{
   t.btn.setAttribute('aria-pressed',String(t===p))
   t.btn.classList.toggle('active',t===p)
@@ -220,7 +274,7 @@ function highlight(){
   p.btn.classList.toggle('hover',on)
   p.line.classList.toggle('hot',on||p.key===current)
  }
- for(let el of all('[data-spot]',$('art')))el.classList.toggle('lit',el.dataset.spot===focus)
+ for(let el of all('[data-spot]',$('art')))el.classList.toggle('lit',el.dataset.spot===(focus||(hasContext&&labels?current:'')))
 }
 function hover(k){if(k!==focus){focus=k;highlight()}}
 function toggleLabels(){
@@ -235,8 +289,17 @@ function layout(){
  const reserve=mobile?0:w>1100?398:w>920?345:298
  scale0=Math.min((w-reserve)/800,h/600)
  const scale=scale0*zoom
- const maxX=Math.max(0,scale*400-w/2+reserve/2+10)
- const maxY=Math.max(0,scale*300-h/2+10)
+ if(hasContext){
+  const p=pins.find(p=>p.key===current)
+  if(following){
+   const [cx,cy]=({archMem:{ether:[190,142],ester:[610,142]},mem:{bilayer:[665,330],channel:[486,304],protein:[260,225]}})[id]?.[current]||[p.x,p.y]
+   dx=(400-cx)*scale;dy=(300-cy)*scale
+  }
+  closeUp($('loupe'),id,p,scale0)
+  magnifyLabel($('focusPart'),following)
+ }
+ const maxX=Math.max(0,scale*400-w/2+reserve/2+10,following?Math.abs(dx):Math.abs(drag?.dx||0))
+ const maxY=Math.max(0,scale*300-h/2+10,following?Math.abs(dy):Math.abs(drag?.dy||0))
  dx=zoom>1?clamp(dx,-maxX,maxX):0;dy=zoom>1?clamp(dy,-maxY,maxY):0
  const model=$('art').firstElementChild
  model.style.width=800*scale0+'px';model.style.height=600*scale0+'px'
@@ -284,7 +347,7 @@ function layout(){
   if(id==='archMem'&&['ether','ester'].includes(p.key)&&zoom===1)ly=y
   if(id==='nuc'&&p.key==='core')ly=h*.57
   if(id==='rer'&&p.key==='sheet')ly=h*.84
-  if(id==='mem')ly=h*({head:.31,tail:.71,protein:.115,channel:.76,bilayer:.415}[p.key]||t)
+  if(id==='mem')ly=h*({head:.31,tail:.71,protein:hasContext?.19:.115,channel:.76,bilayer:.415}[p.key]||t)
   if(id==='mito')ly=h*({outer:.27,gap:.54,inner:.805,matrix:.21,fold:.48,dna:.76}[p.key]||t)
   let inset=margin+Math.max(0,Math.abs(ratio-.5)-.17)*Math.max(0,Math.min(155,(w-800*scale0-340)*.53))
   const width=dims[i]
@@ -300,11 +363,12 @@ function layout(){
  })
 }
 function changeZoom(inc){
+ following=false
  const old=zoom
  zoom=zoomSteps[clamp(zoomSteps.indexOf(old)+inc,0,zoomSteps.length-1)]
  dx*=zoom/old;dy*=zoom/old;layout()
 }
-$('toggle').onclick=()=>{labels=!labels;toggleLabels();hover('');layout()}
+$('toggle').onclick=()=>{labels=!labels;toggleLabels();hover('');highlight();layout()}
 $('out').onclick=()=>changeZoom(-1)
 $('in').onclick=()=>changeZoom(1)
 $('reset').onclick=reset
@@ -333,7 +397,17 @@ document.querySelector('.space').addEventListener('pointerover',e=>{if(!drag&&e.
 document.querySelector('.space').addEventListener('pointerleave',()=>hover(''))
 canvas.addEventListener('click',e=>{
  if(suppressClick){suppressClick=false;return}
- let k=keyOf(e.target);if(k)choose(k)
+ let k=keyOf(e.target)
+ if(!k)return
+ let origin=null
+ if(!id&&cells[type]&&e.target.closest('#art [data-spot]')&&e.isTrusted){
+  const matrix=$('art').firstElementChild.getScreenCTM()
+  if(matrix){
+   const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
+   if(x>=0&&x<=800&&y>=0&&y<=600)origin={key:k,x,y}
+  }
+ }
+ choose(k,origin)
 })
 canvas.addEventListener('pointerdown',e=>{
  suppressClick=false
@@ -344,7 +418,7 @@ canvas.addEventListener('pointermove',e=>{
  const x=e.clientX-drag.x,y=e.clientY-drag.y
  if(!suppressClick&&Math.hypot(x,y)<5)return
  if(!suppressClick){canvas.setPointerCapture(e.pointerId);hover('');canvas.classList.add('busy')}
- suppressClick=true
+ suppressClick=true;following=false
  dx=drag.dx+x;dy=drag.dy+y
  layout()
 })

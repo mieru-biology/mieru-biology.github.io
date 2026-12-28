@@ -288,3 +288,138 @@ dialog form{position:absolute;right:19px;top:20px}
 #studyText h3{margin:16px 0 3px}
 #studyText p{font-size:.94rem}
 #savePlate{display:inline-block;padding:7px 0}
+/* Atlas detail. The locator uses the same underlying drawing and coordinates
+   as the main specimen. Keep the reading area in view on short screens. */
+#context[hidden],#studyLinks[hidden]{display:none!important}
+.observe .board{display:grid;grid-template-columns:minmax(0,1fr) clamp(225px,19vw,275px);grid-template-rows:auto 1fr auto auto;grid-template-areas:"bar info" "image info" "controls info" "reading reading"}
+.observe .bar{grid-area:bar}
+.observe .bottom{grid-area:controls}
+.observe .space{grid-area:image}
+#context{grid-area:info;display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding:12px clamp(14px,1.35vw,24px);gap:14px;background:linear-gradient(145deg,#f8fbf9,#f2f8f4);border-left:1px solid #dce8df}
+#locate{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:0;border-radius:13px;flex-grow:0}
+#locate .mapTitle,.mapLabel{display:flex;align-items:center;gap:6px;font-size:.94rem;letter-spacing:.04em}
+#locate .mapTitle{align-self:flex-start;color:#255945}
+.mapLabel{font-size:.855rem;color:#426454}
+#locate .specimen{width:96%;max-width:226px;position:relative;display:block;aspect-ratio:4/3;line-height:0}
+#locate .model{position:static;overflow:visible;filter:none;width:100%;height:100%}
+#locate .model *{pointer-events:none!important}
+#locate:hover .mapLabel{text-decoration:underline;text-underline-offset:4px}
+#studyLinks{display:grid;gap:9px;border-top:1px solid #d7e4da;padding-top:clamp(12px,2.5vh,23px)}
+#studyLinks h3{font-size:.94rem;color:#225342;letter-spacing:.01em;margin-block:0 3px}
+#studyLinks a{min-height:46px;padding:9px 11px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #a5cdbc;text-decoration:none;color:#155a46;border-radius:11px;font-size:.902rem;font-weight:660;line-height:1.5}
+#studyLinks .icon{width:20px;height:20px}
+#studyLinks .icon:last-child{margin-left:auto;width:16px;height:16px}
+#studyLinks a:first-of-type{background:#14644e;color:white;border-color:#14644e}
+#studyLinks a:hover{background:#e7f5eb}
+#studyLinks a:first-of-type:hover{background:#094d3b}
+.observe #reading{grid-area:reading;gap:20px;padding:15px 24px;display:flex;align-items:center;min-height:120px}
+.observe .partCopy{flex:1;min-width:0}
+.observe #reading h3{max-width:none;min-width:0;margin:0 0 3px;font-size:1.12rem}
+.observe #reading p{padding:0;border:none;font-size:.98rem;line-height:1.72;max-width:none}
+.loupe{flex:none;width:88px;height:88px;background:white;box-shadow:0 0 0 3px white,0 0 0 4px #cddfd4,0 2px 8px #0c57361a;border-radius:50%;pointer-events:none;overflow:hidden}
+#focusPart{flex:none;padding:8px 14px;gap:7px;font-size:.925rem;min-height:44px;color:var(--green);background:white;border:1px solid #9bc3b2;border-radius:12px}
+#focusPart[aria-pressed=true],#focusPart:hover{background:var(--green);color:white;border-color:var(--green)}
+.observe .hit{max-width:21%;padding-inline:13px}
+.observe .hot .anchor{r:6.5px;stroke-width:2.6;filter:drop-shadow(0 0 1px #0c5d4b)}
+.observe #canvas{height:clamp(408px,calc(100svh - 449px),640px)}
+.observe .instruction{font-size:.885rem}
+.observe .model [data-spot].lit{filter:brightness(1.04) drop-shadow(0 0 4px #75583b66)}
+@media(min-width:1080px) and (max-height:810px){
+ .observe #canvas{height:clamp(349px,calc(100svh - 405px),490px)}
+ #locate .specimen{max-width:170px}
+ #context{gap:9px;padding-block:10px}
+ #studyLinks{padding-top:13px;gap:7px}
+ .observe #reading{padding-block:12px;min-height:109px}
+ .loupe{width:76px;height:76px}
+}
+@media(max-width:1079px){
+ .observe .board{display:flex}
+ .observe .hero{grid-template-columns:auto 1fr auto;gap:3px 15px}
+ .observe .way{grid-row:1;grid-column:1}
+ .observe .title-line{grid-column:1/3;grid-row:2}
+ .observe .drawer{grid-column:2;grid-row:1;justify-self:end;font-size:.9rem}
+ .observe .drawer select{height:39px;padding-block:6px}
+ .observe .intro{grid-row:3;grid-column:1/3}
+ #locate{grid-row:1/4;grid-column:3;width:150px;align-self:center;gap:0}
+ #locate .specimen{width:100%}
+ #locate .mapTitle{display:none}
+ #locate .mapLabel{font-size:.77rem;line-height:1.3}
+ #context{order:2;display:block;background:#fff;border-left:none;padding:0}
+ #studyLinks{padding:14px 20px;display:flex;gap:12px;align-items:center;justify-content:flex-end}
+ #studyLinks h3{margin-right:auto;margin-bottom:0}
+ #studyLinks a{min-width:180px}
+ .observe #reading{padding:14px 20px;gap:17px;min-height:106px}
+ .loupe{width:76px;height:76px}
+ .observe .hit{max-width:19%;padding-inline:10px}
+}
+@media(max-width:780px){
+ .observe .hero{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(60px,auto) auto;gap:6px 8px;padding:9px 0 11px}
+ .observe .way{grid-row:1;grid-column:1;align-self:center}
+ .observe .drawer{grid-column:1/3;justify-self:end;font-size:.845rem}
+ .observe .drawer select{height:42px}
+ .observe .title-line{grid-column:1;grid-row:2;gap:3px 12px;align-content:center}
+ .observe .title-line .en{font-size:.68rem;letter-spacing:.12em}
+ .observe h1{font-size:clamp(1.25rem,6.2vw,1.63rem);letter-spacing:.015em}
+ .observe .intro{font-size:.905rem;line-height:1.63}
+ #locate{grid-row:2;grid-column:2;width:clamp(78px,24vw,110px)}
+ #locate .mapLabel{font-size:.665rem}
+ .observe #canvas{height:auto}
+ .observe .hit{max-width:none;padding:5px 7px;gap:6px;font-size:.885rem}
+ .observe .hot .anchor{r:4px;stroke-width:1.9}
+ .observe #reading{display:grid;grid-template-columns:65px 1fr;grid-template-rows:auto auto;align-items:center;gap:9px 14px;padding:12px 14px 14px;min-height:0}
+ .observe #reading .loupe{width:62px;height:62px;grid-row:1/3;grid-column:1;align-self:start;margin-top:3px}
+ .observe .partCopy{display:contents}
+ .observe #reading h3{grid-column:2;grid-row:1;font-size:1.02rem;align-self:center;margin:0}
+ .observe #reading p{grid-column:2;grid-row:2;font-size:.928rem;line-height:1.62}
+ #focusPart{font-size:.845rem;min-height:42px;padding:6px 10px;gap:4px}
+ .observe .bottom{gap:8px;justify-content:space-between;padding:5px 12px 11px}
+ .observe .zoom .only{width:38px}
+ .observe .zoom output{min-width:44px}
+ .observe .zoom .divider{margin-inline:1px}
+ #studyLinks{display:flex;flex-wrap:wrap;padding:12px 14px 14px;gap:8px}
+ #studyLinks h3{font-size:.91rem;flex:1 0 100%}
+ #studyLinks a{min-width:0;flex:1 1 134px;padding:8px;gap:5px;font-size:.84rem}
+ #studyLinks .icon{width:18px;height:18px}
+ #studyLinks .icon:last-child{width:14px;height:14px}
+}
+@media(max-width:370px){
+ .observe .bottom{gap:5px;padding-inline:7px}
+ .observe .zoom .only{width:33px}
+ .observe .zoom{gap:1px}
+ #focusPart{padding:6px 7px;font-size:.765rem}
+ .observe .drawer select{width:10em}
+ .observe .hit{padding-inline:6px;font-size:.81rem}
+ #studyLinks{padding-inline:8px}
+ #studyLinks a{padding:7px;font-size:.8rem}
+ #studyLinks .icon:last-child{display:none}
+}
+.enlarged.observe .board,.observe .board:fullscreen{display:flex}
+.enlarged.observe #context,.observe .board:fullscreen #context{display:none}
+@media(min-width:781px){
+ .enlarged.observe #canvas,.observe .board:fullscreen #canvas{height:calc(100dvh - 183px)}
+}
+.observe .bottom #focusPart{pointer-events:auto}
+/* Keep the cell itself within reach before the invitation to switch views. */
+.approved-cells .cell-motion-callout{margin:0 0 22px}
+.approved-cells .tapTip{display:none}
+.approved-cells #canvas{height:clamp(475px,calc(100svh - 300px),730px)}
+@media(max-width:780px){
+ .approved-cells #canvas{height:auto}
+ .approved-cells .tapTip{display:inline}
+ .approved-cells .watchLabel{display:none}
+ .approved-cells #mode{font-size:.88rem}
+ .approved-cells .bar{padding-inline:12px 8px}
+ .approved-cells .tools{gap:9px}
+ .approved-cells #toggle{gap:6px}
+ .approved-cells .zoomed #mode{box-shadow:none}
+}
+@media(max-width:350px){
+ .approved-cells #mode .icon{display:none}
+ .approved-cells .tools{gap:7px}
+ .approved-cells #mode{font-size:.78rem}
+}
+@media(min-width:781px){
+ .approved-cells.enlarged #canvas{height:calc(100dvh - 64px)}
+}
+#locate .specimen{mix-blend-mode:multiply}
+.observe .loupe{stroke-linejoin:round;stroke-linecap:round}
