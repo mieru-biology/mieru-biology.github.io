@@ -1011,10 +1011,11 @@ window.makeCyto=function(root,api){
     };
   }
   const modes=[],builders=[enterocyte,fibro,transport,centrosome,actin,
-    ...[1,2,3,4,5].map(n=>g=>adhesion(g,n)),anchorPair];
+    ...[1,2,3,4,5].map(n=>g=>adhesion(g,n)),anchorPair,
+    g=>window.makeFiberStructure(g,api,{T,V,group,material,mesh,balls,tau,sin,cos})];
   let hold=null,mode=-1,delay=0,previous=0;
   return function(t,o){
-    const i=o.mode===3?2+o.motion:o.mode===2&&o.join?4+o.join:o.mode===1?1:0;
+    const i=o.mode===4?builders.length-1:o.mode===3?2+o.motion:o.mode===2&&o.join?4+o.join:o.mode===1?1:0;
     if(mode!==i){
       if(mode!==-1)modes[mode].node.visible=false;
       mode=i;hold=null;delay=0;

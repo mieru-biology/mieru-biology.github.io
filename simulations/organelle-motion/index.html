@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=still4">
+<link rel="stylesheet" href="style.css?v=fibers1">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -46,6 +46,9 @@
 </div>
 <div class="cytoTabs" id="fiberSelect" role="group" aria-label="細胞骨格を選んで観察" hidden>
 <button>すべて</button><button aria-label="アクチンフィラメント"><i></i>アクチン<span>フィラメント</span></button><button><i></i>微小管</button><button aria-label="中間径フィラメント"><i></i>中間径<span>フィラメント</span></button>
+</div>
+<div class="cytoTabs" id="fiberDetail" role="group" aria-label="繊維の構造を拡大" hidden>
+<button><i></i>微小管</button><button aria-label="アクチンフィラメント"><i></i>アクチン<span>フィラメント</span></button><button aria-label="中間径フィラメント"><i></i>中間径<span>フィラメント</span></button><button>太さ比較</button>
 </div>
 <div class="cytoTabs" id="joinSelect" role="group" aria-label="細胞の結合を拡大" hidden>
 <button>全体</button><button>① 密着結合</button><button>② 接着結合</button><button>③ デスモソーム</button><button>④ ギャップ結合</button><button>⑤ ヘミデスモソーム</button>
@@ -78,7 +81,7 @@
 <button id="anchorCompare" hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></svg><span id="compareText">③と⑤を比較</span></button>
 <div id="hint">ドラッグで回転<span> ・ </span>ピンチで拡大</div>
 </div>
-<div class="caption"><strong id="phase">読み込み中…</strong><span id="explain"></span></div>
+<div class="caption"><button id="unit" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg><span>構成単位</span></button><strong id="phase">読み込み中…</strong><span id="explain"></span></div>
 <div class="player">
 <button id="play" aria-label="一時停止" title="一時停止"><svg viewBox="0 0 24 24"><path id="playIcon" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none"/></svg></button>
 <button id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
@@ -161,6 +164,14 @@
 <p>「すべて」で3種類を重ね、上の色付きボタンで1種類だけを観察できます。「重ねて見る」では、見たい繊維を自由に選べます。同じ繊維を選んだまま細胞を切り替え、正面と上からの見え方を比べてみましょう。</p>
 <p><b>腸上皮細胞</b>　小腸の吸収上皮細胞を例にしています。頂端は腸の内腔に向き、基底側は基底膜に接します。アクチンフィラメントは微絨毛の芯や細胞膜のすぐ内側、接着帯に集まります。中間径フィラメントのケラチンは頂端のすぐ下に多く、側面や基底側にも分布します。分化した小腸上皮で観察される微小管のうち、頂端側に−端、基底方向に＋端を向けるものを示しました。</p>
 <p><b>線維芽細胞</b>　培養面に広がった細胞の例です。核の近くの中心体から伸びる微小管と、細胞膜の下や細胞の底面に分布するアクチン、核の周りから細胞質へ広がる中間径フィラメント（ビメンチン）を比較できます。分布は細胞の種類や状態で変わります。</p>
+<h3>細胞骨格をつくる繊維の構造</h3>
+<p>分布図で繊維を1種類だけ表示してから「繊維の構造」を選ぶと、その種類を拡大できます。「構成単位」でタンパク質の組み方を、「端から」で繊維の形を観察しましょう。</p>
+<p><a href="#cytoskeleton-microtubule">微小管</a>　αチューブリンとβチューブリンの組が縦につながって、原繊維（プロトフィラメント）になります。典型的な微小管では13本の原繊維が筒をつくり、内側は空洞です。</p>
+<p><a href="#cytoskeleton-actin">アクチンフィラメント</a>　球状のアクチンが同じ向きに並び、2列がねじれたように見えます。2列を目で追いやすいように、同じアクチンを赤の濃淡で区別しています。</p>
+<p><a href="#cytoskeleton-intermediate">中間径フィラメント</a>　2本のタンパク質鎖が同じ向きに巻きつき、二量体になります。二量体が逆向きにずれて重なり、さらに集まって丈夫な繊維をつくります。微小管やアクチンフィラメントにある＋端と−端の区別はありません。</p>
+<p><a href="#cytoskeleton-diameters">同じ縮尺で太さを比較</a>　直径の目安は微小管が約25 nm、中間径フィラメントが約10 nm、アクチンフィラメントが約7 nmです。1 nm（ナノメートル）は100万分の1 mmです。形や配列は構造の違いを見分けやすくした模式図で、個別の拡大図では倍率が異なります。</p>
+<p>参考　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/">Microtubules and Microtubule-Associated Proteins ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9908/">アクチンフィラメントの構造 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9834/">中間径フィラメント ↗</a></p>
+<h3>細胞どうしの結合と基底膜への接着</h3>
 <p><b>細胞の結合</b>　①〜④は隣り合う細胞の間、⑤は細胞と基底膜の間にあります。密着結合と接着結合は帯状に、デスモソームは点状に分布します。ギャップ結合の位置や数は一定ではありません。拡大図では構成分子の種類・形・数を簡略化しています。</p>
 <p><b>③と⑤の共通点</b>　橙色の中間径フィラメント（ケラチン）が、細胞膜の内側にある紫色の接着板につながります。紫色は同じ役割を示していますが、接着板をつくるタンパク質には違いがあります。「③と⑤を比較」で向きをそろえ、同時に回転・拡大できます。</p>
 <p><b>③ デスモソーム</b>　細胞の側面にあり、隣り合う両方の細胞に接着板があります。細胞内ではデスモプラキンなどがケラチンを支え、細胞間ではカドヘリンの仲間（デスモグレインやデスモコリン）が結合します。</p>
@@ -176,13 +187,13 @@
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK9833/">Microtubule Motors and Movements ↗</a>
 </details>
 <noscript>この教材の表示にはJavaScriptが必要です。</noscript>
-<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>核膜から小胞体へ続く膜をたどり、リボソームの構造と、tRNAが運ぶアミノ酸どうしがペプチド結合でつながる様子を観察しましょう。ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../autophagy/">見えるオートファジー</a></li><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
+<section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>核膜から小胞体へ続く膜をたどり、リボソームの構造と、tRNAが運ぶアミノ酸どうしがペプチド結合でつながる様子を観察しましょう。ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察し、3種類の繊維の形や太さを比べましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../autophagy/">見えるオートファジー</a></li><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script src="../dna-atlas/three.min.js"></script>
-<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=still3"></script><script src="cyto.js?v=hemiplaque1"></script>
+<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=still3"></script><script src="fibers.js?v=fibers1"></script><script src="cyto.js?v=fibers1"></script>
 <script src="nucleus.js?v=still4"></script><script src="ribosome.js?v=still3"></script><script src="smooth-er.js?v=still4"></script>
 <script src="lysosome.js?v=still4"></script><script src="plants.js?v=erarc1"></script>
 <script src="projection.js?v=organelles6b"></script>
 <script src="structure.js?v=still1"></script>
-<script src="viewer.js?v=still4"></script>
+<script src="viewer.js?v=fibers1"></script>
 </body></html>
