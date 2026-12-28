@@ -1,7 +1,7 @@
 Experimental structure data for 見えるタンパク質
 
-The original PDB coordinate files are stored unchanged from RCSB PDB.
-Retrieved 2026-12-14.
+The original coordinate files for 1SMD and 4HHB are stored unchanged
+from RCSB PDB, retrieved 2026-12-14.
 
 1SMD — HUMAN SALIVARY AMYLASE
 Data: https://files.rcsb.org/download/1SMD.pdb
@@ -40,7 +40,31 @@ deposited asymmetric unit, so no symmetry copies are added. The structure
 contains four hemes with iron and no bound oxygen molecules. Water and
 phosphate are omitted from the educational rendering.
 
-For both entries, educational chain colors and visual styles are supplied
+4EUL — ENHANCED GREEN FLUORESCENT PROTEIN (EGFP)
+Data: https://files.rcsb.org/download/4EUL.pdb
+Entry: https://www.rcsb.org/structure/4EUL
+PDB DOI: https://doi.org/10.2210/pdb4EUL/pdb
+Arpino J.A.J., Rizkallah P.J., Jones D.D. (2012).
+Crystal Structure of Enhanced Green Fluorescent Protein to 1.35 Å
+Resolution Reveals Alternative Conformations for Glu222.
+PLOS ONE 7(10), e47132. https://doi.org/10.1371/journal.pone.0047132
+Retrieved 2026-12-28. SHA-256 of original RCSB file:
+8166825b6061427b035efaaee90e5e514fcc9335129c228474c442fa70414f00
+SHA-256 of local display derivative 4eul.pdb:
+8b8b1f8232bb9755faff3f85e47e8b11f9fd078c8631075634c92f124a4cd392
+
+Chain A, resolved positions 3–231 only (229 Cα sites, 1,818 atoms).
+The local file retains the deposited coordinates of the protein and
+mature chromophore, using altloc A where multiple positions exist.
+It omits water, ions, other small molecules and anisotropic factors.
+For a continuous backbone trace, the 22 atoms of CRO A 66 are indexed
+by their three precursor residues Thr65, Tyr66 and Gly67 (REMARK 950).
+Serial numbers and CONECT records preserve both peptide links and the
+five-membered ring, including the bond between atoms 498 and 500.
+The SHEET record for 12–22 occurs twice to indicate barrel closure.
+There are 11 distinct strands.
+
+For all entries, educational chain colors and visual styles are supplied
 by this site; they are not measured molecular colors. The cartoon is an
 abstract representation of the backbone. Surface rendering uses atomic
 van der Waals radii. Missing atoms (including most hydrogens) are not added.

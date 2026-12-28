@@ -7,9 +7,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>タンパク質の一次〜四次構造｜3D分子模型｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大し、フォールディングと自由エネルギーの関係や、温度・pHによる変性をシミュレーションできる無料の高校生物教材。">
+<meta name="description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、ヘモグロビン・アミラーゼ・GFPの実際の立体構造を回転・拡大し、フォールディングと自由エネルギーの関係や、温度・pHによる変性をシミュレーションできる無料の高校生物教材。">
 <meta property="og:title" content="タンパク質の一次〜四次構造｜3D分子模型｜見える生物学">
-<meta property="og:description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大し、フォールディングと自由エネルギーの関係や、温度・pHによる変性をシミュレーションできる無料の高校生物教材。">
+<meta property="og:description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、ヘモグロビン・アミラーゼ・GFPの実際の立体構造を回転・拡大し、フォールディングと自由エネルギーの関係や、温度・pHによる変性をシミュレーションできる無料の高校生物教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -33,9 +33,15 @@
     .protein-labs a{background:var(--green);color:white;text-decoration:none;font-weight:750;padding:10px 18px;border-radius:9px}
     .protein-labs a:hover{background:var(--green-dark)}
     @media(max-width:650px){.protein-labs a{font-size:14px;padding:10px 12px;text-align:center;flex:1 1 100%}}
-    @media(max-width:760px){.px-explorer[data-protein="amylase"] .px-toolbar [data-style]{flex:1 1 45%}}
+    @media(max-width:760px){
+      .px-explorer[data-protein="gfp"] .px-summary h3{font-size:clamp(18px,5.7vw,23px)}
+      .px-selector{display:grid;grid-template-columns:1.35fr 1.12fr .72fr;gap:5px}
+      .px-selector button{padding-inline:2px;font-size:clamp(11px,3.4vw,13px)}
+      .px-explorer:is([data-protein="amylase"],[data-protein="gfp"]) .px-toolbar [data-style],
+      .px-explorer[data-protein="gfp"] .px-toolbar [data-action]{flex:1 1 45%;min-height:44px}
+    }
   </style>
-  <script defer src="viewer.js?v=4"></script>
+  <script defer src="viewer.js?v=5"></script>
   <script defer src="secondary-geometry.js?v=1"></script>
   <script defer src="secondary-viewer.js?v=1"></script>
   <script defer src="primary-viewer.js?v=1"></script>
@@ -43,7 +49,7 @@
   <script defer src="fold-geometry.js?v=2"></script>
   <script defer src="fold-renderer.js?v=1"></script>
   <script defer src="fold-viewer.js?v=2"></script>
-  <script defer src="hierarchy.js?v=4"></script>
+  <script defer src="hierarchy.js?v=5"></script>
 </head>
 <body>
   <header class="page-header">
@@ -129,6 +135,7 @@
           <li><a href="https://www.rcsb.org/structure/1UBQ" target="_blank" rel="noopener noreferrer">RCSB PDB 1UBQ — ユビキチン</a></li>
           <li><a href="https://www.rcsb.org/structure/1SMD" target="_blank" rel="noopener noreferrer">RCSB PDB 1SMD — ヒト唾液αアミラーゼ</a></li>
           <li><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener noreferrer">RCSB PDB 4HHB — ヒトデオキシヘモグロビン</a></li>
+          <li><a href="https://www.rcsb.org/structure/4EUL" target="_blank" rel="noopener noreferrer">RCSB PDB 4EUL — 改良型緑色蛍光タンパク質（EGFP）</a></li>
           <li><a href="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/protein-hierarchical-structure" target="_blank" rel="noopener noreferrer">PDB-101 — タンパク質の構造の階層</a></li>
           <li><a href="https://www.ebi.ac.uk/training/online/courses/foundations-protein-structure/principles-of-protein-folding-and-architecture/secondary-structure-%CE%B1-helices-and-%CE%B2-sheets/" target="_blank" rel="noopener noreferrer">EMBL-EBI — αヘリックスとβシート</a></li>
           <li><a href="https://it.iucr.org/Gb/ch4o11v0001/Cchem_link_bond.html" target="_blank" rel="noopener noreferrer">IUCr — ペプチド主鎖の標準結合長</a></li>
@@ -136,7 +143,7 @@
         <p class="credit">分子表示：<a href="https://3dmol.org/" target="_blank" rel="noopener noreferrer">3Dmol.js</a>（<a href="vendor/3Dmol-LICENSE.txt">ライセンス</a>）。構造データ：<a href="https://www.wwpdb.org/about/usage-policies" target="_blank" rel="noopener noreferrer">wwPDB</a>。</p>
       </div>
     </details>
-  <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>タンパク質はアミノ酸の配列（一次構造）をもち、局所的な二次構造や全体の三次構造を形成します。複数のポリペプチド鎖が会合するタンパク質では四次構造も見られます。</p><p class="mieru-question"><strong>観察・考察：</strong>アミラーゼとヘモグロビンの立体構造を回転し、形の違いを言葉や図で記録しよう。</p><h3>関連教材</h3><ul><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="folding/">フォールディングと自由エネルギー</a></li><li><a href="denaturation/">タンパク質の変性</a></li><li><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a></li></ul></section>
+  <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>タンパク質はアミノ酸の配列（一次構造）をもち、局所的な二次構造や全体の三次構造を形成します。複数のポリペプチド鎖が会合するタンパク質では四次構造も見られます。</p><p class="mieru-question"><strong>観察・考察：</strong>ヘモグロビン、アミラーゼ、GFPの立体構造を回転し、形の違いを言葉や図で記録しよう。</p><h3>関連教材</h3><ul><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="folding/">フォールディングと自由エネルギー</a></li><li><a href="denaturation/">タンパク質の変性</a></li><li><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a></li></ul></section>
 </main>
   <footer class="page-footer"><a href="../../#library">教材一覧に戻る</a><span>見える生物学 · Visual Biology</span></footer>
 </body>

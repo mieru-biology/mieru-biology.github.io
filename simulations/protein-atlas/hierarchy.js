@@ -120,7 +120,7 @@
     modeButtons.forEach(button=>{const selected=button.dataset.mode===mode;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});
     $('#panel-hierarchy').hidden=mode!=='hierarchy';
     $('#panel-molecules').hidden=mode!=='molecules';
-    if(updateHash)setHash(mode==='hierarchy'?['primary','secondary','tertiary','quaternary'][stage]:protein||'molecules');
+    if(updateHash)setHash(mode==='hierarchy'?['primary','secondary','tertiary','quaternary'][stage]:protein||explorer?.getState().protein||'molecules');
     if(mode==='molecules'){
       const api=await ensureExplorer(protein);
       if(api&&current===modeVersion){
@@ -159,9 +159,16 @@
     const hash=location.hash.slice(1);
     const index=['primary','secondary','tertiary','quaternary'].indexOf(hash);
     if(index>=0){selectStage(index,false);setMode('hierarchy',null,false);}
-    else if(['molecules','amylase','hemoglobin'].includes(hash))setMode('molecules',hash==='molecules'?null:hash,false);
+    else if(['molecules','amylase','hemoglobin','gfp'].includes(hash)){
+      setMode('molecules',hash==='molecules'?null:hash,false);
+      if(hash==='gfp')$('#protein-explorer').scrollIntoView({block:'start',behavior:'instant'});
+    }
     else {selectStage(0,false);setMode('hierarchy',null,false);}
   }
+  $('#protein-explorer').addEventListener('click',event=>{
+    const protein=event.target.closest('button[data-protein]');
+    if(protein&&mode==='molecules')setHash(protein.dataset.protein);
+  });
   window.addEventListener('hashchange',restoreHash);
   selectStage(0,false);
   restoreHash();

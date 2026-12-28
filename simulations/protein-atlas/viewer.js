@@ -35,14 +35,30 @@
       featureNote: '桃色の棒は触媒に関わるAsp197・Glu233・Asp300。青い球はカルシウム、緑の球は塩化物イオンです。基質のデンプンは含まれていません。',
       citation: 'Ramasubbu N. et al. (1996), Acta Crystallogr. D 52, 435–446.',
       doi: 'https://doi.org/10.1107/S0907444995014119'
+    },
+    gfp: {
+      pdb: '4EUL', title: 'GFP（緑色蛍光タンパク質）', subtitle: 'オワンクラゲ由来の改良型（EGFP）・1本のポリペプチド鎖',
+      description: '11本のβストランドが樽の壁をつくります。内側の発色団が青い光を吸収し、緑色の蛍光を放ちます。',
+      feature: '発色団を強調', resolution: '1.35 Å', expectedResidues: 229,
+      chains: [{ id: 'A', label: 'EGFPの鎖', color: '#52c6bb', residues: 229 }],
+      note: '「二次構造で色分け」を選び、青い部分がどのように発色団を囲んでいるか、模型を回して確かめましょう。',
+      featureNote: '黄緑色で示した発色団は、鎖の中で隣り合う3つのアミノ酸（65番のトレオニン、66番のチロシン、67番のグリシン）が反応してできます。',
+      citation: 'Arpino J. A. J. et al. (2012), PLOS ONE 7, e47132.',
+      doi: 'https://doi.org/10.1371/journal.pone.0047132'
     }
   };
 
   const secondaryColors = { alpha: '#e85e49', beta: '#267acb', other: '#6d9288' };
 
-  // 1SMD has a single chain A without insertion codes. Its HELIX records
-  // include 3₁₀ helices (class 5), which are folded into "other" here.
-  function amylaseColors(pdb) {
+  // In the local 4EUL derivative, the mature CRO group is indexed by its
+  // three precursor positions. See REMARK 950 for the retained ring bond.
+  const chromophore = { chain: 'A', resi: [65, 66, 67] };
+  const chromophoreColor = '#b1ff48';
+  const elementColors = { C: '#909090', N: '#3050f8', O: '#ff0d0d' };
+
+  // Both single-chain structures have no insertion codes. Only class 1
+  // helices are red. 3₁₀ helices (class 5) appear as "other".
+  function secondaryColorsFor(pdb) {
     const colors = new Map();
     for (const line of pdb.split('\n')) {
       const alpha = line.startsWith('HELIX ') && Number(line.slice(38, 40)) === 1;
@@ -117,6 +133,7 @@
       <div class="px-selector" role="group" aria-label="観察するタンパク質">
         <button type="button" data-protein="hemoglobin" aria-pressed="true">ヘモグロビン</button>
         <button type="button" data-protein="amylase" aria-pressed="false">アミラーゼ</button>
+        <button type="button" data-protein="gfp" aria-pressed="false">GFP</button>
       </div>
       <div class="px-summary">
         <div><p class="px-eyebrow" data-px="subtitle"></p><h3 data-px="title"></h3><p class="px-description" data-px="description"></p></div>
@@ -128,6 +145,7 @@
         <button type="button" data-style="atoms" aria-pressed="false">原子・結合</button>
         <button type="button" data-style="surface" aria-pressed="false">表面</button>
         <button type="button" class="px-feature" data-action="feature" aria-pressed="true">ヘムを強調</button>
+        <button type="button" data-action="chromophore" hidden>発色団を拡大</button>
       </div>
       <div class="px-stage">
         <div class="px-canvas" tabindex="0" role="group" aria-label="タンパク質の立体模型。矢印キーで回転、プラス・マイナスで拡大縮小、Homeキーで全体に戻します。" style="position:relative;width:100%;height:var(--protein-canvas-height,clamp(340px,52vw,500px));touch-action:none"></div>
@@ -171,6 +189,8 @@
     let feature = true;
     let spinning = false;
     let initialView = null;
+    let wholeView = null; // saved pose while viewing the chromophore
+    let fit = 1;
     let stats = null;
     let frame = 0;
     let resizeObserver;
@@ -189,11 +209,23 @@
       spinButton.textContent = '自動回転';
     }
 
+    // The orthographic WebGL camera fits by width. Use the shorter side to
+    // keep EGFP large on phones and preserve relative zoom on rotation.
+    function fitScale() {
+      if (renderer !== 'webgl' || !canvas.clientWidth || !canvas.clientHeight) return 1;
+      return Math.min(1, canvas.clientHeight / canvas.clientWidth);
+    }
+
     function resize() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(function () {
         if (!destroyed && viewer && canvas.clientWidth && canvas.clientHeight) {
           viewer.resize();
+          if (selected === 'gfp' && model) {
+            const next = fitScale();
+            if (next !== fit) viewer.zoom(next / fit);
+            fit = next;
+          }
           viewer.render();
         }
       });
@@ -214,11 +246,16 @@
       featureButton.setAttribute('aria-pressed', String(feature));
       node('source').textContent = 'PDB: ' + entry.pdb + ' ↗';
       node('source').href = 'https://www.rcsb.org/structure/' + entry.pdb;
-      container.querySelector('[data-style="secondary"]').hidden = selected !== 'amylase';
+      const focusButton = container.querySelector('[data-action="chromophore"]');
+      focusButton.hidden = selected !== 'gfp';
+      focusButton.textContent = wholeView ? '元の表示に戻る' : '発色団を拡大';
+      featureButton.disabled = !!wholeView;
+      container.dataset.focus = wholeView ? 'chromophore' : 'whole';
+      container.querySelector('[data-style="secondary"]').hidden = entry.chains.length !== 1;
       const shape = renderer === 'canvas' ? '主鎖' : 'リボン';
-      container.querySelector('[data-style="cartoon"]').textContent = selected === 'amylase' ? '単色の' + shape : shape;
-      if (style === 'atoms') {
-        node('legend').innerHTML = legendItem('#909090', '炭素') + legendItem('#3050f8', '窒素') + legendItem('#ff0d0d', '酸素') + legendItem('#ffff30', '硫黄') + '<span class="px-legend-label">元素の種類で色分け</span>';
+      container.querySelector('[data-style="cartoon"]').textContent = entry.chains.length === 1 ? '単色の' + shape : shape;
+      if (style === 'atoms' || wholeView) {
+        node('legend').innerHTML = legendItem(elementColors.C, '炭素') + legendItem(elementColors.N, '窒素') + legendItem(elementColors.O, '酸素') + (wholeView ? '' : legendItem('#ffff30', '硫黄')) + '<span class="px-legend-label">元素の種類で色分け</span>';
       } else if (style === 'secondary') {
         node('legend').innerHTML = legendItem(secondaryColors.alpha, 'αヘリックス') + legendItem(secondaryColors.beta, 'βシート') + legendItem(secondaryColors.other, 'その他');
         node('note').textContent = '1本の鎖の中で、赤いらせんと、青い部分が並んだシートを探しましょう。緑はこの2種類以外の部分です。';
@@ -227,11 +264,20 @@
       }
       if (feature && selected === 'hemoglobin') node('legend').innerHTML += legendItem('#ffd65a', 'ヘム') + legendItem('#ff913d', '鉄');
       if (feature && selected === 'amylase') node('legend').innerHTML += legendItem('#ff80b5', '触媒に関わる残基');
+      if (selected === 'gfp') {
+        if (wholeView) {
+          node('feature-note').textContent = '発色団だけを取り出して表示しています。五角形と六角形の2つの環を探してみましょう。';
+          node('note').textContent = '実際の発色団は、ポリペプチド鎖の一部です。「元の表示に戻る」で樽の中の位置を確認できます。';
+        } else {
+          if (feature) node('legend').innerHTML += legendItem(chromophoreColor, '発色団');
+          if (style === 'secondary') node('note').textContent = '青い部分が樽の壁をつくっています。模型を上から見たとき、樽の中央には何が見えますか？';
+        }
+      }
       container.dataset.protein = selected;
       container.dataset.style = style;
       container.dataset.chain = chain;
       container.querySelectorAll('[data-protein]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.protein === selected)); });
-      container.querySelectorAll('[data-style]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.style === style)); });
+      container.querySelectorAll('[data-style]').forEach(function (button) { button.setAttribute('aria-pressed', String(!wholeView && button.dataset.style === style)); });
     }
 
     function showFeatures() {
@@ -242,6 +288,11 @@
         viewer.addStyle(sel, { stick: { radius: 0.22, color: '#ffd65a' } });
         const iron = Object.assign({}, sel, { elem: 'Fe' });
         viewer.addStyle(iron, { sphere: { radius: 0.85, color: '#ff913d' } });
+      } else if (selected === 'gfp') {
+        viewer.addStyle(chromophore, {
+          stick: { radius: 0.27, color: chromophoreColor },
+          sphere: { radius: 0.38, color: chromophoreColor }
+        });
       } else {
         viewer.addStyle({ chain: 'A', resi: [197, 233, 300] }, { stick: { radius: 0.25, color: '#ff80b5' } });
         viewer.addStyle({ resn: 'CA', hetflag: true }, { sphere: { radius: 1.0, color: '#65b9ff' } });
@@ -264,21 +315,44 @@
         const item = entry.chains.find(function (c) { return c.id === atom.chain; });
         return item ? item.color : '#c3d2db';
       };
+      if (wholeView) {
+        // Keep both rings visible head-on, with the surroundings omitted.
+        viewer.addStyle(chromophore, { stick: { radius: 0.12, color: '#d5dee4' } });
+        for (const [elem, color] of Object.entries(elementColors)) {
+          viewer.addStyle({ ...chromophore, elem }, { sphere: { radius: 0.34, color } });
+        }
+        viewer.zoomTo(chromophore);
+        fit = fitScale();
+        viewer.zoom(renderer === 'canvas' ? 1 : 1.67 * fit);
+        viewer.setView(viewer.getView().slice(0, 4).concat([0.58011453, 0.00055660, 0.25879098, 0.77233027]));
+        viewer.render();
+        resize();
+        container.dataset.displayedResidues = '3';
+        setStatus('EGFPの発色団 · 65〜67番の3残基に由来する部分を表示', false);
+        container.dataset.ready = 'true';
+        return;
+      }
       if (style === 'atoms') {
         viewer.setStyle(selection, { stick: { radius: 0.12, colorscheme: 'Jmol' }, sphere: { scale: 0.22, colorscheme: 'Jmol' } });
       } else {
-        viewer.setStyle(selection, { cartoon: { colorfunc: style === 'secondary' ? secondaryColor : chainColor, arrows: true, opacity: style === 'surface' ? 0.7 : 1 } });
+        const opacity = selected === 'gfp' && feature ? 0.84 : style === 'surface' ? 0.7 : 1;
+        viewer.setStyle(selection, { cartoon: { colorfunc: style === 'secondary' ? secondaryColor : chainColor, arrows: true, opacity } });
       }
       showFeatures();
       if (reset) {
         viewer.zoomTo(selection);
-        viewer.zoom(0.9);
+        if (selected === 'gfp') {
+          fit = fitScale();
+          viewer.zoom(renderer === 'canvas' ? 1.04 : 1.83 * fit);
+          // Tilt the barrel so the chromophore and the surrounding strands are both visible.
+          viewer.setView(viewer.getView().slice(0, 4).concat([0.33512591, -0.45932197, 0.05356251, 0.82088063]));
+        } else viewer.zoom(0.9);
       }
       viewer.render();
       if (style === 'surface') {
         setStatus('原子の大きさから表面を計算しています…', true);
         try {
-          await viewer.addSurface(library().SurfaceType.VDW, { opacity: feature ? 0.45 : 0.88, colorfunc: chainColor }, selection, selection);
+          await viewer.addSurface(library().SurfaceType.VDW, { opacity: feature ? (selected === 'gfp' ? 0.73 : 0.45) : 0.88, colorfunc: chainColor }, selection, selection);
         } catch (error) {
           if (token !== styleToken || destroyed) return;
           style = 'cartoon';
@@ -295,7 +369,7 @@
       setStatus(entry.title + ' · ' + chainLabel + ' · ' + count + '残基を表示', false);
       container.dataset.ready = 'true';
       container.dataset.displayedResidues = String(count);
-      if (reset && chain === 'all' && !initialView) initialView = viewer.getView().slice();
+      if (selected !== 'gfp' && reset && chain === 'all' && !initialView) initialView = viewer.getView().slice();
     }
 
     async function selectProtein(id) {
@@ -311,6 +385,8 @@
       stats = null;
       model = null;
       initialView = null;
+      wholeView = null;
+      secondaryColor = null;
       container.dataset.ready = 'false';
       container.dataset.error = '';
       stopSpin();
@@ -320,7 +396,8 @@
       chainSelect.disabled = entry.chains.length === 1;
       node('data').innerHTML = '<p>構造データ：<a href="https://www.rcsb.org/structure/' + entry.pdb + '" target="_blank" rel="noopener">RCSB PDB ' + entry.pdb + '</a>。X線結晶構造解析、分解能' + entry.resolution + '。</p><p><a href="' + entry.doi + '" target="_blank" rel="noopener">' + entry.citation + '</a></p><p>実験データに基づく原子座標から描画しています。色は見分けるために付けています。水分子や一部の小分子は省略し、原子表示にはデータに含まれない水素原子などは補っていません。表面は原子の大きさに基づく表現です。</p>';
       setStatus(entry.title + 'の立体構造を読み込んでいます…', true);
-      if (id === 'amylase') node('data').innerHTML += '<p>二次構造の色分けは、PDB 1SMDのHELIX欄にある右巻きαヘリックス（クラス1）と、SHEET欄の各ストランドに基づきます。</p>';
+      if (entry.chains.length === 1) node('data').innerHTML += '<p>二次構造の色分けは、PDB ' + entry.pdb + 'のHELIX欄にある右巻きαヘリックス（クラス1）と、SHEET欄の各ストランドに基づきます。</p>';
+      if (id === 'gfp') node('data').innerHTML += '<p>改良型GFP（EGFP）の鎖Aで位置が分かっている3〜231番（229残基分）を示します。複数の配置がある部分は配置Aを採用しました。PDBでCROと記録される発色団は、原子の位置と環をつくる結合を保ち、もとの3残基（Thr65・Tyr66・Gly67）に対応させています。黄緑色は位置を示す強調色です。</p>';
       try {
         const mol = await ensureLibrary();
         if (token !== loadToken || destroyed) return;
@@ -372,7 +449,7 @@
           cache.set(id, pdb);
         }
         if (token !== loadToken || destroyed) return;
-        secondaryColor = id === 'amylase' ? amylaseColors(pdb) : null;
+        secondaryColor = entry.chains.length === 1 ? secondaryColorsFor(pdb) : null;
         model = viewer.addModel(pdb, 'pdb', { keepH: false });
         const atoms = model.selectedAtoms(polymerSelection());
         const residues = residueCount(atoms);
@@ -396,8 +473,17 @@
       }
     }
 
+    function leaveCloseup() {
+      if (!wholeView) return;
+      stopSpin();
+      viewer.setView(wholeView.pose);
+      if (wholeView.fit !== fit) viewer.zoom(fit / wholeView.fit);
+      wholeView = null;
+    }
+
     function resetView() {
       stopSpin();
+      wholeView = null;
       chain = 'all';
       chainSelect.value = 'all';
       applyStyle(true);
@@ -410,8 +496,13 @@
       if (!button || !container.contains(button)) return;
       if (button.dataset.protein) { selectProtein(button.dataset.protein); return; }
       if (!viewer || !model) return;
-      if (button.dataset.style) { style = button.dataset.style; applyStyle(false); return; }
+      if (button.dataset.style) { leaveCloseup(); style = button.dataset.style; applyStyle(false); return; }
       const action = button.dataset.action;
+      if (action === 'chromophore' && selected === 'gfp') {
+        if (wholeView) leaveCloseup();
+        else { stopSpin(); wholeView = { pose: viewer.getView().slice(), fit }; }
+        applyStyle(false);
+      }
       if (action === 'feature') { feature = !feature; applyStyle(false); }
       if (action === 'reset') resetView();
       if (action === 'spin') {
