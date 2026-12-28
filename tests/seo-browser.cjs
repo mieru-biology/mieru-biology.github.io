@@ -10,7 +10,8 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),3);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),31);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),63);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),64);
+  assert.equal(await bare.locator('#cards [data-id="protein"] a[href="simulations/protein-atlas/folding/"]').count(),1);
   assert.deepEqual(await bare.locator('#cards [data-id="muscle"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/muscle/','simulations/muscle/#myofibril','simulations/muscle/#sarcomere']);
   assert.deepEqual(await bare.locator('#cards [data-id="motor-proteins"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
@@ -91,10 +92,37 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.locator('[data-life="plant"]').click();
   await p.locator('#lifeOptions [data-variant="1"]').click();
   assert.match(await p.locator('#note').textContent(),/ミオシンXI.*葉緑体/);
-  for(const path of ['', 'topics/','topics/cells/','simulations/autophagy/','simulations/vesicle-transport/','simulations/biomagnification/','simulations/selective-permeability/','simulations/osmosis/','topics/metabolism/','simulations/metabolism/','simulations/enzyme-substrate/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/','simulations/blood-coagulation/','simulations/succession/']){
+  for(const path of ['', 'topics/','topics/cells/','simulations/protein-atlas/folding/','simulations/autophagy/','simulations/vesicle-transport/','simulations/biomagnification/','simulations/selective-permeability/','simulations/osmosis/','topics/metabolism/','simulations/metabolism/','simulations/enzyme-substrate/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/','simulations/blood-coagulation/','simulations/succession/']){
    await p.goto(new URL(path,root).href);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/motor-proteins/"]').count(),1);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/autophagy/"]').count(),1);
+   if(path==='simulations/protein-atlas/folding/'){
+    for(const route of [0,1]){
+     await p.locator('[data-route="'+route+'"]').click();
+     const levels=[];
+     for(const [i,phase] of ['ほどけた鎖','浅い谷','山を越える','天然状態'].entries()){
+      await p.locator('[data-stop="'+i+'"]').click();
+      assert.equal(await p.locator('#phase').textContent(),phase);
+      levels.push(await p.evaluate(r=>{
+       const w=window.FoldingWalks[r];
+       return w.at(Number(document.querySelector('#time').value)/1000).g;
+      },route));
+     }
+     // A temporary climb is followed by a lower native basin.
+     assert.ok(levels[0]>levels[2] && levels[2]>levels[1] && levels[1]>levels[3]);
+     const position=await p.locator('#time').inputValue();
+     await p.locator('[data-plot="line"]').click();
+     assert.equal(await p.locator('#time').inputValue(),position);
+     assert.ok(await p.locator('.views canvas').evaluateAll(cs=>cs.length===2 && cs.every(c=>
+      c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0))));
+     await p.locator('[data-plot="map"]').click();
+    }
+    await p.locator('#rewind').click();
+    await p.locator('#play').click();
+    await p.waitForFunction(()=>Number(document.querySelector('#time').value)>0);
+    await p.locator('#play').click();
+    assert.equal(await p.locator('#play').innerText(),'再生');
+   }
    if(path==='simulations/biomagnification/'){
     assert.equal(await p.locator('#chain button').count(),5);
     assert.equal(await p.locator('#animal').textContent(),'海水');

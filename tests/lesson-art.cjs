@@ -40,7 +40,11 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['organelles','motor-proteins','muscle','autophagy','virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis','chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+   ['organelles','motor-proteins','muscle','autophagy','virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+  await page.fill('#search','フォールディング 自由エネルギー')
+  assert.deepEqual(await page.locator('#cards .art img').evaluateAll(imgs=>imgs.map(img=>img.src)),[icon('07-protein')])
+  assert.deepEqual(await page.locator('#cards .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+   ['simulations/protein-atlas/','simulations/protein-synthesis/','simulations/protein-atlas/folding/','simulations/protein-atlas/denaturation/'])
   await page.fill('#search','筋小胞体 T管')
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(imgs=>imgs.map(img=>img.src)),[icon('muscle')])
   assert.deepEqual(await page.locator('#cards .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
