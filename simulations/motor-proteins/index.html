@@ -387,6 +387,10 @@ body.cell-view .aside{gap:16px;padding-block:18px}
  #ringFocus svg{display:none}
 }
 
+@media(max-width:840px) and (orientation:portrait), (max-width:840px) and (min-height:541px){
+ #lifeOptions[aria-label="分泌の段階"]{grid-template-columns:1.13fr 1.13fr 1.32fr .936fr .936fr;gap:clamp(2px,.8vw,6px)}
+ #lifeOptions[aria-label="分泌の段階"] button{min-width:0;padding-inline:0;letter-spacing:-.025em;font-size:clamp(10px,3.08vw,14px);line-height:1.3}
+}
 </style>
 </head>
 <body>
@@ -485,10 +489,10 @@ body.cell-view .aside{gap:16px;padding-block:18px}
 <li>体細胞分裂は染色体を4本とした動物細胞の例です。紡錘体の矢印は微小管が滑る向きや引かれる向きを示します。染色体の移動には微小管の脱重合も関わります。</li>
 <li>動物細胞の細胞質分裂では、後期から終期にかけて、細胞の赤道面に沿って細胞膜のすぐ内側に収縮環ができます。非筋ミオシンⅡがATPを使ってアクチンフィラメントを引くと、輪が縮んで細胞がくびれます。最後に、細胞どうしをつなぐ細い部分が切り離されます。</li>
 <li>「収縮環を拡大」では、上の点線が拡大開始時の輪の大きさを示します。下の図では、網目の一部を逆向きの2本のアクチンフィラメントで表しました。矢印はフィラメントが滑る向きです。実際には多くの分子が働き、アクチンの分解や再編成も起こります。</li>
-<li>タンパク質の分泌は、ゴルジ体が核の近くにある動物細胞の例です。小胞体からの出芽、ゴルジ体内の加工・移動、膜融合を簡略化しています。膜の内側の黄色の粒が、分泌されるタンパク質です。</li>
+<li>タンパク質の分泌は、ゴルジ体が核の近くにある動物細胞の例です。黄色の粒は分泌タンパク質です。小胞体からゴルジ体への輸送を簡略化し、ゴルジ体ではタンパク質を内側に保ったまま袋が変化する「槽の成熟」モデルを示しました。2本の微小管は、ゴルジ体の側がどちらも－端になるように配置しています。</li>
 <li>体色変化はツメガエルの黒色素胞に注目した例です。実際の体色にはほかの色素胞や光の反射も関わります。各現象の速度や大きさは比較用の実測値ではありません。</li>
 </ul>
-<p><a href="https://www.mbi.nus.edu.sg/mbinfo/how-do-motor-proteins-transport-cargo-along-the-cytoskeleton/" target="_blank" rel="noopener">小胞輸送のしくみ</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/" target="_blank" rel="noopener">微小管と細胞内での配置</a><a href="https://pubmed.ncbi.nlm.nih.gov/14684828/" target="_blank" rel="noopener">キネシンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/31501589/" target="_blank" rel="noopener">ダイニンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/12791999/" target="_blank" rel="noopener">ミオシンⅤの歩行</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4191751/" target="_blank" rel="noopener">キネシンとリン酸の放出</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1236595/" target="_blank" rel="noopener">ミオシンⅤの反応</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12350074/" target="_blank" rel="noopener">ダイニンの構造変化</a><a href="https://microscopy.or.jp/archive/magazine/44_2/pdf/44-2-93.pdf" target="_blank" rel="noopener">軸糸ダイニンの尾部・頭部・ストーク（図1b、PDF）</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2688467/" target="_blank" rel="noopener">分泌小胞の輸送</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9932/" target="_blank" rel="noopener">微小管の重合と脱重合</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7021488/" target="_blank" rel="noopener">微小管の＋端の構造と変化</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6996143/" target="_blank" rel="noopener">神経細胞の軸索輸送</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7017329/" target="_blank" rel="noopener">繊毛の屈曲</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10755412/" target="_blank" rel="noopener">植物の原形質流動</a><a href="https://www.jstage.jst.go.jp/article/biophys/64/3/64_132/_html/-char/ja" target="_blank" rel="noopener">原形質流動の3つの説（図4）</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8232732/" target="_blank" rel="noopener">キネシン5と紡錘体</a><a href="https://chihara-lab.hiroshima-u.ac.jp/research03/" target="_blank" rel="noopener">動物細胞の細胞質分裂</a><a href="https://pubmed.ncbi.nlm.nih.gov/29106370/" target="_blank" rel="noopener">収縮環のアクチンの再編成</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1974873/" target="_blank" rel="noopener">ゴルジ体と小胞輸送</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2173315/" target="_blank" rel="noopener">色素顆粒の輸送</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6588485/" target="_blank" rel="noopener">中心小体の構造</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3972880/" target="_blank" rel="noopener">軸糸の構造</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3114296/" target="_blank" rel="noopener">ダイニン腕と微小管の滑り</a><a href="https://jspp.org/hiroba/q_and_a/detail.html?id=4327" target="_blank" rel="noopener">オオカナダモの葉緑体と原形質流動</a></p></div></details>
+<p><a href="https://www.mbi.nus.edu.sg/mbinfo/how-do-motor-proteins-transport-cargo-along-the-cytoskeleton/" target="_blank" rel="noopener">小胞輸送のしくみ</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5983186/" target="_blank" rel="noopener">微小管と細胞内での配置</a><a href="https://pubmed.ncbi.nlm.nih.gov/14684828/" target="_blank" rel="noopener">キネシンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/31501589/" target="_blank" rel="noopener">ダイニンの歩行</a><a href="https://pubmed.ncbi.nlm.nih.gov/12791999/" target="_blank" rel="noopener">ミオシンⅤの歩行</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4191751/" target="_blank" rel="noopener">キネシンとリン酸の放出</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1236595/" target="_blank" rel="noopener">ミオシンⅤの反応</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12350074/" target="_blank" rel="noopener">ダイニンの構造変化</a><a href="https://microscopy.or.jp/archive/magazine/44_2/pdf/44-2-93.pdf" target="_blank" rel="noopener">軸糸ダイニンの尾部・頭部・ストーク（図1b、PDF）</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2688467/" target="_blank" rel="noopener">分泌小胞の輸送</a><a href="https://www.ncbi.nlm.nih.gov/books/NBK9932/" target="_blank" rel="noopener">微小管の重合と脱重合</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7021488/" target="_blank" rel="noopener">微小管の＋端の構造と変化</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6996143/" target="_blank" rel="noopener">神経細胞の軸索輸送</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7017329/" target="_blank" rel="noopener">繊毛の屈曲</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10755412/" target="_blank" rel="noopener">植物の原形質流動</a><a href="https://www.jstage.jst.go.jp/article/biophys/64/3/64_132/_html/-char/ja" target="_blank" rel="noopener">原形質流動の3つの説（図4）</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8232732/" target="_blank" rel="noopener">キネシン5と紡錘体</a><a href="https://chihara-lab.hiroshima-u.ac.jp/research03/" target="_blank" rel="noopener">動物細胞の細胞質分裂</a><a href="https://pubmed.ncbi.nlm.nih.gov/29106370/" target="_blank" rel="noopener">収縮環のアクチンの再編成</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1974873/" target="_blank" rel="noopener">ゴルジ体と小胞輸送</a><a href="https://www.riken.jp/press/2019/20190311_4/index.html" target="_blank" rel="noopener">ゴルジ体でのタンパク質輸送</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2173315/" target="_blank" rel="noopener">色素顆粒の輸送</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6588485/" target="_blank" rel="noopener">中心小体の構造</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3972880/" target="_blank" rel="noopener">軸糸の構造</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3114296/" target="_blank" rel="noopener">ダイニン腕と微小管の滑り</a><a href="https://jspp.org/hiroba/q_and_a/detail.html?id=4327" target="_blank" rel="noopener">オオカナダモの葉緑体と原形質流動</a></p></div></details>
 </main>
 <dialog id="help" aria-labelledby="howtitle"><h2 id="howtitle">使い方<button id="close" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></h2>
 <p><b>生命現象を選ぶ</b><br>「細胞全体」で観察したい現象を選びます。「体細胞分裂」と「タンパク質の分泌」では段階名を選ぶとその場面で止まります。「再生」で続きが見られます。各現象の「拡大」を選ぶと、同じ時点でどの分子が働くかを観察できます。</p>
@@ -1592,7 +1596,7 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
   const tau = Math.PI*2, sin=Math.sin, cos=Math.cos, clamp=(n,a,b)=>Math.max(a, Math.min(n,b));
   let cache;
   function geometry(w,h,motor) {
-    const rx=Math.min(w*.45,h*1.005),ry=Math.min(h*.435,rx*1.16),cx=w/2,cy=h/2;
+    const rx=Math.min(w*.45,h*1.005),ry=Math.min(h*.388,rx*1.105),cx=w/2,cy=h*.513;
     const u=clamp(Math.min(ry/192,rx/310),.67,1.7);
     const s=clamp(Math.min(ry/212,rx/412),.85,1.46);
     const X=x=>cx+x*rx, Y=y=>cy+y*ry;
@@ -1601,12 +1605,12 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
     const contour=t=>1+.019*sin(3*t+.2)+.023*sin(4*t-.65)-.013*cos(5*t+.72)+.008*cos(9*t+.14);
     const rim=(t,k=1)=>[X(k*contour(t)*cos(t)),Y(k*contour(t)*sin(t))];
     const path=myo ? t=>rim(1.59-1.58*t,.855) :
-      t=>[X(.008+.88*t),Y(.073-.186*t+.065*sin(t*Math.PI))];
+      t=>[X(.018+.853*t),Y(.135-.142*t+.039*sin(t*Math.PI))];
     const frame=t=>{
       const p=path(t),q=path(t+.0001),a=Math.atan2(q[1]-p[1],q[0]-p[0]);
       return {x:p[0],y:p[1],a,offset:(d,b=0)=>[p[0]+sin(a)*d+cos(a)*b,p[1]-cos(a)*d+sin(a)*b]};
     };
-    const f=clamp(Math.min(rx/17,ry/9.6),13,22);
+    const f=clamp(Math.min(rx/18.6,ry/9.65),12.4,21);
     return {delivery:motor==="delivery",w,h,rx,ry,cx,cy,X,Y,u,s,f,color,myo,rev,rim,path,frame};
   }
   function ink(c){
@@ -1628,11 +1632,11 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       c.save(); c.font='bold '+size+'px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif';
       c.textAlign='center';c.textBaseline='middle'; c.lineJoin='round'; c.lineWidth=3.2;
       c.strokeStyle='#ffffffed';c.shadowColor='#fff';c.shadowBlur=1;c.strokeText(txt,x,y);
-      c.shadowBlur=0;c.fillStyle=txt==='小胞'?'#8f4207':txt.startsWith('アクチン')?'#a43834':'#11364e';c.fillText(txt,x,y);c.restore();
+      c.shadowBlur=0;c.fillStyle=({'小胞':'#8d4608','粗面小胞体':'#165d87','ゴルジ体':'#614183','微小管':'#00617c','細胞膜':'#12685e'}[txt]||(txt.startsWith('アクチン')?'#9c3550':'#11364e'));c.fillText(txt,x,y);c.restore();
     }
     return {rad,lin,ellipse,dot,haze,trace,stroke,line,title};
   }
-  function motorCenter(g){return g.delivery?.155:.073}
+  function motorCenter(g){return g.delivery?.155:.135}
   function backdrop(c,g,labels,zooming) {
     const {w,h,rx,ry,cx,cy,X,Y,u,s,f,color,myo,rev,rim,path,frame}=g;
     const {rad,lin,ellipse,dot,haze,trace,stroke,line,title}=ink(c);
@@ -1644,18 +1648,19 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
     c.save();c.shadowBlur=16*u;c.shadowOffsetY=6*u;c.shadowColor='#05486032';
     c.fillStyle='#fff';c.fill(wall);c.restore();
     c.save();c.clip(wall);
-    c.fillStyle=lin(cx,Y(-1),cx,Y(1),'#aad7db','#e6f8f6','#edfaf7','#d6f0ef','#99cbd3');
+    c.fillStyle=lin(cx,Y(-1),cx,Y(1),'#b0dfdf','#ebf9f8','#f5fcfb','#ebf8f6','#a7d5db');
     c.fillRect(0,0,w,h);
-    for(let i=0;i<50;i++)haze(w*rnd(),h*rnd(),(.16+rnd()*.4)*ry,rnd()>.5?'#b2d0eb2a':'#5fa3b52a');
-    for(let i=0;i<2600;i++){
+    for(let i=0;i<22;i++)haze(w*rnd(),h*rnd(),(.16+rnd()*.4)*ry,rnd()>.5?'#b2d0eb2a':'#5fa3b52a');
+    for(let i=0;i<1100;i++){
       const a=rnd()*tau,r=Math.sqrt(rnd());
       const [x,y]=rim(a,r),sz=(.16+Math.pow(rnd(),4)*1.26)*u;
       dot(x,y,sz,['#48acbd33','#53ac9941','#38567933','#bda3652e'][i%4]);
     }
     // Peripheral vesicles and lysosomes.
-    for(let i=0;i<145;i++){
+    for(let i=0;i<48;i++){
       const [x,y]=rim(rnd()*tau, .18+rnd()*.7);
-      const r=(1.3+rnd()**5*10)*u;
+      if(x>X(-.07)&&y>Y(-.58)&&y<Y(.49))continue;
+      const r=(1.65+rnd()**4*6.5)*u;
       dot(x,y,r,rad(x-r*.16,y-r*.16,r*1.23,'#f6f9ec88','#ddd5875e','#73c2bb70','#18556c77'));
       dot(x-r*.42,y-r*.57,r*.18,'#99e7ef44');
     }
@@ -1668,96 +1673,86 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       stroke(arc,2.09*r,lin(0,-r*1.49,0,r,'#ffc7aa','#d28a62','#b35e41','#803e32'));
       stroke(arc,1.77*r,lin(0,-r*1.48,0,r,'#ffe5ae','#f4ab70','#e68654','#c35634'));
       stroke(arc,1.48*r,lin(0,-r,0,r,'#a44124','#c96336','#dd8351'));
-      for(let i=0;i<9;i++){
-        const t=i/8, [x,y]=bend(t),dir=i%2?-1:1;
+      for(let i=0;i<8;i++){
+        const t=i/7, [x,y]=bend(t),dir=i%2?-1:1;
         const k=new Path2D();k.moveTo(x-r*.24,y+r*.67*dir);
         k.bezierCurveTo(x,y+r*.47*dir,x-r*.32,y-r*.42*dir,x,y-r*(.29+rnd()*.24)*dir);
         k.quadraticCurveTo(x+r*.22,y-r*.5*dir,x+r*.17,y+r*.58*dir);
-        stroke(k,r*.17,'#ffc593');stroke(k,r*.066,'#fff4dfb0');
+        stroke(k,r*.24,'#964528');stroke(k,r*.169,'#ffc593');stroke(k,r*.063,'#fff4dfce');
+      }
+      const gloss=trace(t=>{const [x,y]=bend(t);return [x,y-r*.72]},35);
+      stroke(gloss,.26*r,'#fff5c391');stroke(gloss,.11*r,'#fff6d499');
+      for(let i=0;i<30;i++){
+        const [x,y]=bend(.5+.48*sin(i*3.41));dot(x,y+.65*r*cos(i*2.53),r*.039,'#ffcb926d');
       }
       c.restore();
     }
-    c.save();c.globalAlpha=.9;
-    [[-.68,-.48,.229,-.56],[-.744,.354,.208,1.04],[.385,-.48,.229,.87],[.674,.323,.205,-.96],[.235,.648,.218,.18],[-.28,.725,.186,.24],[.689,-.438,.156,.54]].forEach(q=>mitochondrion(...q));
-    c.restore();
-    const nx=X(-.48),ny=Y(-.018),nr=Math.min(.282*rx,.466*ry),nrX=nr*1.087;
-    // Rough ER profiles around the nuclear envelope.
-    for(let k=0;k<10;k++){
-      const a=k<5?-2.75+rnd()*.33:.42+rnd()*.3;
-      const b=k<5?-.46-rnd()*.25:2.76-rnd()*.2;
-      const R=nr*(1.086+(k%5)*.085);
-      const fn=t=>[nx+R*1.115*cos(t)+u*2.5*sin(9*t+k*.4),ny+R*sin(t)+3*u*cos(6*t+k*.51)];
-      const p=trace(fn,85,a,b);
-      stroke(p,nr*.093,'#34547d99');stroke(p,nr*.068,'#98cfea');stroke(p,nr*.036,'#577fb5');
-      for(let t=a;t<b;t+=.04+rnd()*.12){const [x,y]=fn(t);dot(x,y,nr*.014,'#303460bd')}
-    }
-    // Golgi stack.
-    for(let i=0;i<6;i++){
-      const ang=i*.16;
-      const p=trace(t=>[X(-.13+.138*t+.018*i),Y(-.746+.045*i+.088*(1-t*t)+.025*sin(t*5+ang)+.02*i*t)],48,-1,1);
-      stroke(p,u*9,'#625287bf');stroke(p,u*7.2,'#c7b6e3');stroke(p,u*3.9,'#9275b8');stroke(p,u*1,'#f6dbff');
-    }
-    const cu=clamp(.07*rx,9,28);
-    const c0=[X(.008)-12.4*s-cu*.80-1.4*u,Y(motorCenter(g))];
+    const nx=X(-.493),ny=Y(.012),nr=Math.min(.262*rx,.415*ry),nrX=nr*1.065;
+    const art=Detail.art(c,w,h);
+    // Leave the sector above the selected rail clear for the moving cargo.
+    const cu=clamp(.059*rx,8,26);
+    const c0=[X(-.087),Y(motorCenter(g))];
     // Radial microtubules are viewed behind the nucleus on the far side.
-    const n=Math.round(clamp(rx/11.1,24,39));
+    const n=Math.round(clamp(rx/14,17,26));
     for(let i=0;i<n;i++){
       const a=((i+rnd()*.39)*tau/n)+.135;
       const end=rim(a,.895+.067*rnd()),b=a+.21*sin(a*5)+.34*(rnd()-.5),d=(rnd()-.5)*.65;
       const q=rim(b,.28),r=rim(a+d,.68);
-      if(a>tau-.32||a<.22)continue;
+      if(a>tau-.42||a<.28)continue;
       const p=new Path2D();p.moveTo(...c0);p.bezierCurveTo(...q,...r,...end);
       const v=(1.18+rnd()*1.47)*u;
-      c.save();c.globalAlpha=(.49+rnd()*.36)*(myo?.59:.84);
+      c.save();c.globalAlpha=(.45+rnd()*.27)*(myo?.46:.72);
       stroke(p,v*3.6,'#46dfff0b');
       stroke(p,v*1.62,'#07516f8c');
       stroke(p,v,lin(...c0,...end,'#0a7e94','#1a94b8','#15a9b8','#1478a7'));
       stroke(p,v*.31,'#befdffb4');
       c.setLineDash([.2*u,3.05*u]);stroke(p,v*.89,'#1748705c');c.restore();
     }
-    // Nuclear body with chromatin, nucleoli and an interrupted envelope.
-    c.save();c.translate(nx,ny);c.scale(nrX/nr,1);
-    haze(0,0,nr*1.36,'#34255a9c');
-    dot(0,0,nr*1.037,rad(0,0,nr*1.037,'#28345f','#22496e','#77abbc'));
-    dot(0,0,nr*1.008,'#122545');dot(0,0,nr*.989,'#818cc7');
-    dot(0,0,nr*.964,rad(-.27*nr,-.38*nr,nr*1.53,'#deddf6','#b2acdf','#9288ce','#685aa8','#443d7a'));
-    for(let i=0;i<44;i++){
-      const a=rnd()*tau,rr=nr*.815*Math.sqrt(rnd()),x=rr*cos(a),y=rr*sin(a);
-      haze(x,y,nr*(.13+rnd()*.29),i%2?'#9697ea42':'#21184859');
-      for(let j=0;j<33;j++){
-        const b=rnd()*tau,l=nr*rnd()*.137;
-        dot(x+cos(b)*l,y+sin(b)*l,(.22+rnd()*.91)*u,j%3?'#bfc0ff30':'#140d416a');
+    c.save();c.globalAlpha=.84;
+    [[-.826,.028,.157,-1.33],[.308,-.69,.167,.36],
+      [-.229,.723,.152,-.45],[.558,-.639,.120,.47]]
+      .forEach(q=>mitochondrion(...q));
+    c.restore();
+    CellPlate.nucleus(c,art,nx,ny,nr,nrX/nr);
+    // Curved profiles and small surface ribosomes. The innermost membrane
+    // connects with the outer nuclear envelope.
+    for(const side of [-1,1]){
+      const branch=new Path2D();
+      branch.moveTo(nx-.72*nrX,ny+side*.715*nr);
+      branch.quadraticCurveTo(nx-nrX,ny+side*nr,nx-.52*nrX,ny+side*1.066*nr);
+      stroke(branch,.092*nr,'#306e8f');stroke(branch,.058*nr,'#bdeaf4');
+      for(let i=2;i>=0;i--){
+       const fn=t=>{
+        const a=(t-.5)*(1.94-.164*i)+(side>0?.085:-.046);
+        const d=1.132+i*.19+.028*sin(7*a+1.21*i);
+        return [nx+nrX*d*sin(a),ny+side*nr*d*cos(a)];
+       };
+       CellPlate.er(c,art,fn,.103*nr,14+i,-side);
       }
     }
-    for(const [ax,ay,k] of [[-.3,-.32,.22],[.29,.28,.145],[-.26,.48,.095]]){
-      const x=ax*nr,y=ay*nr,r=k*nr;
-      dot(x,y,r*1.05,'#261544a0');
-      dot(x,y,r,rad(x-r*.36,y-r*.47,r*1.55,'#bba1e1','#906db0','#63418d','#382b70','#222042'));
-      for(let j=0;j<100;j++){
-        const a=rnd()*tau,d=r*.93*Math.sqrt(rnd());dot(x+d*cos(a),y+d*sin(a),.78*u,j%2?'#eecbff32':'#1a114f59');
-      }
-    }
-    for(let a=.05;a<tau;a+=.087+rnd()*.185){
-      const x=nr*cos(a),y=nr*sin(a);
-      ellipse(x,y,nr*.04,nr*.057,'#a1bfe0',a);ellipse(x,y,nr*.034,nr*.042,'#39386a',a);
-      ellipse(x,y,nr*.022,nr*.023,'#1d2442',a);
+    const gw=Math.min(.164*rx,.296*ry),gh=Math.min(.4*ry,.278*rx);
+    c.save();c.translate(X(-.078),Y(-.554));c.rotate(.28);
+    CellPlate.stack(c,art,-.5*gw,0,gw,gh);
+    for(const [a,b,r] of [[.27,-.66,.075],[.59,-.58,.119],[.96,-.34,.101],[.84,.09,.065],[.84,.35,.078],[.56,.56,.067],[-.28,.58,.072]]){
+      const x=a*gw,y=b*gh,R=r*gw;
+      dot(x,y,R,rad(x-.38*R,y-.33*R,1.47*R,'#fbf3ff','#d6c7f5','#9270b7','#4f4e89'))
     }
     c.restore();
     // Cortical actin network follows the cell contour.
-    for(let i=0;i<96;i++){
+    for(let i=0;i<57;i++){
       const a=tau*rnd(),b=a+.2+.73*rnd(),phase=tau*rnd();
-      const fn=t=>rim(t,.89+.055*sin((t-a)*8+phase)+.018*cos(19*t+phase));
+      const fn=t=>rim(t,.915+.036*sin((t-a)*8+phase)+.018*cos(19*t+phase));
       const p=trace(fn,26,a,b);
-      stroke(p,u*1.72,myo?'#ad345a91':'#b1395859');stroke(p,u*.84,'#ff9188a3');
+      stroke(p,u*1.72,myo?'#ad345a98':'#b1395852');stroke(p,u*.84,'#ff91887f');
       const z=a+(b-a)*.65;
-      const fork=trace(t=>rim(t,.89+.055*sin((z-a)*8+phase)+.018*cos(19*z+phase)+.043*sin(20*(t-z))),18,z,z+.11);
-      stroke(fork,u*1.12,'#b643638a');
+      const fork=trace(t=>rim(t,.915+.036*sin((z-a)*8+phase)+.018*cos(19*z+phase)+.043*sin(20*(t-z))),18,z,z+.11);
+      stroke(fork,u*1.12,'#b6436354');
     }
     c.restore();
     // Bilayer edge, with two headgroup ridges and fine tails.
-    stroke(wall,13*u,'#0a344484');stroke(wall,9*u,'#78e1dd84');
-    stroke(wall,6.5*u,'#07506c');stroke(wall,u*2.8,'#114354');
-    const count=Math.round(Math.PI*(rx+ry)/(3.3*u));
+    stroke(wall,11.4*u,'#0a344484');stroke(wall,9*u,'#78e1dd84');
+    stroke(wall,6.5*u,'#07506c');stroke(wall,u*2.8,'#568f9c');
+    const count=Math.round(Math.PI*(rx+ry)/(3.1*u));
     for(let i=0;i<count;i++){
       const a=tau*i/count,[x,y]=rim(a),[x1,y1]=rim(a+.001),th=Math.atan2(x-x1,y1-y);
       const dx=u*cos(th),dy=u*sin(th),n=3.81;
@@ -1792,6 +1787,18 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       }
       c.restore()
     }
+    if(labels&&!zooming){
+      const cap=Math.max(11.65,Math.min(f*.96,.08*rx)),top=Math.max(f*.94,Y(-1.179));
+      for(const [str,tx,p,col] of [
+       ['粗面小胞体',X(-.64),[nx-.27*nrX,ny-1.46*nr],'#296585'],
+       ['ゴルジ体',X(-.047),[X(-.068),Y(-.682)],'#6b4996'],
+       ['細胞膜',X(.712),rim(-.814),'#17645c']]){
+        const q=[tx,top+.67*cap];
+        line(p,q,3.6*s,'#fffffff0');line(p,q,1.28*s,col);
+        dot(...p,3.15*s,'#fff');dot(...p,2.1*s,col);
+        title(str,tx,top,cap);
+      }
+    }
     if(g.delivery)return;
     // Only one track is foregrounded, so polarity and direction stay distinct.
     const route=trace(path),beam=myo?'#ff9a98':'#6eecf8';
@@ -1821,13 +1828,13 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       dot(x,y,r+1.6*s,'#041b2c');dot(x,y,r,beam);dot(x,y,r-1.75*s,'#08283a');
       line([x-r*.49,y],[x+r*.49,y],2.6*s,'#efffff');
       if(which>0)line([x,y-.49*r],[x,y+.49*r],2.6*s,'#efffff');
-      if(!myo&&labels)title(which>0?'細胞膜側':'核側',which>0?Math.min(w-2*f-6,x):x,y+r+f*.95,f);
+      if(!myo&&labels)title(which>0?'細胞膜側':'核側',which>0?Math.min(w-2*f-5,x):x,y+r+f*.93,f*.93);
     }
     marker(0,-1);marker(1,1);
     // Direction arrow sits parallel to the selected track, beside the moving cargo.
-    const off=myo?-.079*ry:-clamp(.117*ry,13,42);
+    const off=myo?-.082*ry:-clamp(.144*ry,14,46);
     const q=t=>frame(t).offset(off);
-    const a0=myo?.36:rx<245?.30:.258,a1=myo?.76:rx<245?.648:.72;
+    const a0=myo?.36:rx<245?.30:.26,a1=myo?.76:rx<245?.616:.695;
     const arrow=trace(q,48,rev?a1:a0,rev?a0:a1);
     const [tx,ty]=q(rev?a0:a1),[px,py]=q(rev?a0+.035:a1-.035),theta=Math.atan2(ty-py,tx-px);
     stroke(arrow,6.8*s,'#ffffffeb');stroke(arrow,3.8*s,color);
@@ -1841,47 +1848,29 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       dot(...p,2.45*s,'#1c4c60');title(txt,x1,y,f,tint);
     }
     title('核',nx,ny,f*1.26,'#f3edff');
-    note('中心体',[c0[0]-.42*cu,c0[1]+cu*.67],X(-.313),Y(.43),'#fff3d6');
-    note('細胞膜',rim(-.748),X(.763),Y(-.95),'#bcf8ef');
-    if(myo){
-      note('アクチンフィラメント',frame(.219).offset(-3*u),X(.483),Y(1.016),'#ffcdc6');
-    }else{
-      note('微小管',frame(.208).offset(-5*u),X(.236),Y(.498),'#a2f7fe');
-    }
+    const yb=Math.min(h-.83*f,Y(1.129));
+    note('中心体',[c0[0]-.42*cu,c0[1]+cu*.67],X(-.243),Y(.542));
+    if(myo)note('アクチンフィラメント',frame(.279).offset(-3*u),X(.489),yb);
+    else note('微小管',frame(.214).offset(-4*u),X(.307),Y(.537));
   }
+  // Use the same motor, adaptor and cargo as the molecular zoom.
   function cargo(c,g,p,labels){
-    const {rx,ry,myo,rev,s,u,color,frame,f}=g;
-    const {dot,line,rad,haze,ellipse,title}=ink(c);
+    const {rx,ry,myo,rev,s,u,frame,f}=g,{haze,title}=ink(c);
     const t=clamp(p,0,1),ph=rev?1-t:t;
-    const margin=clamp(22*s/(rx*(myo?1.31:.882)),.066,.23);
-    const v=frame(margin+ph*(1-2*margin));
-    const walk=t*tau*(myo?10:16),r=clamp(Math.min(rx*.076,ry*.102),11.2,35);
-    const neck=r+Math.max(11.8,16.3*u)+.7*u*sin(walk*2);
-    const [x,y]=v.offset(neck);
-    c.save();c.lineCap='round';
-    line(v.offset(12*u),v.offset(neck-r+1.4*u),6*u,'#ffffff');
-    line(v.offset(12*u),v.offset(neck-r+1.4*u),3.6*u,color);
-    for(let j=0;j<2;j++){
-      const b=walk+j*(rev?2.17:Math.PI);
-      const foot=v.offset((5+Math.max(0,2*sin(b)))*u,(rev?-1:1)*(myo?8:5)*u*cos(b));
-      if(rev){
-        const ring=v.offset((10.8+.48*cos(b))*u,(j?4:-4)*u);
-        line(v.offset(14*u),ring,3.75*u,color);line(ring,foot,1.75*u,color);
-        dot(...ring,4.17*u,'#541c28');dot(...ring,3.6*u,color);dot(...ring,1.4*u,'#853038');
-      }else line(v.offset(12*u),foot,2.9*u,color);
-      dot(...foot,3.1*u,'#052034');dot(...foot,2.4*u,j?color:'#ffe9af');
+    const key=myo?'myosin':rev?'dynein':'kinesin';
+    const margin=clamp(24*s/(rx*(myo?1.18:.853)),.085,.21);
+    const v=frame(margin+ph*(1-2*margin)),pose=Bio.pose(key,t);
+    const r=clamp(Math.min(rx*.079,ry*.109),9.2,36),z=r/85;
+    const edge=(myo?4.3:5.2)*u;
+    const [x,y]=v.offset(edge-pose.cy*z,pose.cx*z);
+    c.save();
+    haze(x,y,1.8*r,'#ffcc54b0');
+    c.translate(...v.offset(edge));c.rotate(v.a);c.scale(z,z);
+    Bio.renderMotor[key](c,pose);c.restore();
+    if(labels){
+     const [lx,ly]=v.offset(edge-pose.cy*z+r+f*1.01,pose.cx*z);
+     title('小胞',lx,ly,f)
     }
-    // Adaptors span the cargo surface and the motor tail.
-    Bio.cargo(c,x,y,r);
-    const [ax,ay]=v.offset(neck-r);
-    c.save();c.translate(ax,ay);c.rotate(v.a);
-    for(const d of [-1,1]){
-      line([d*3*u,-u],[0,2.6*u],3*u,'#21665b');
-      dot(d*3*u,-u,u*2.53,rad(d*3*u-u,-2*u,4*u,'#a3ffd7','#3ba887','#125049'))
-    }
-    c.restore();
-    c.restore();
-    if(labels)title('小胞',x,y-r-f*.98,f,'#ffe7a6');
     return {x,y,r,angle:v.a};
   }
   // One tracked vesicle. A short actin strand is drawn along the local
@@ -1918,7 +1907,7 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       c.beginPath();c.rect(0,-2*u,len,14*u);c.clip();
       for(let i=0;i<len;i+=s.w*d)c.drawImage(s.a,i,-10*d,s.w*d+.12,s.h*d);c.restore()
     }
-    const proximal=[X(-.077),Y(.10)];
+    const proximal=[X(-.058),Y(.222)];
     line(proximal,[x0,yK+4*u],7*u,'#0a6d86ab');
     line(proximal,[x0,yK+4*u],3*u,'#7dcedb');
     rail(x0,M,yK,false);rail(L,R,yA,true);
@@ -1954,9 +1943,9 @@ return {draw,steps,thumbnail,handoff,tubeView,reaction,dynamicTube,lattice,pose,
       }
       title('核',X(-.48),Y(-.018),f*1.21);
       call('中心体',[X(-.084),Y(.13)],X(-.29),Y(.53),'#65420b');
-      call(w<500?'アクチン':'アクチンフィラメント',[L+(R-L)*.4,yA-3*u],X(.56),Y(-.78),'#ab3d48');
-      call('微小管',[x0+.14*rx,yK+6*u],X(.28),Y(.65),'#056682');
-      call('細胞膜',rim(.61),X(.775),Y(.89),'#09645c');
+      call(w<500?'アクチン':'アクチンフィラメント',[L+(R-L)*.4,yA-3*u],X(.523),Y(-.523),'#ab3d48');
+      call('微小管',[x0+.19*rx,yK+6*u],X(.351),Y(.747),'#056682');
+
       for(const [xx,yy,sign] of [[L,yA-1.1*tf,'−'],[R,yA-1.1*tf,'＋'],[x0,yK+1.46*tf,'−'],[M,yK+1.46*tf,'＋']]){
        title(sign,xx,yy,tf*1.14)
       }
@@ -2027,6 +2016,102 @@ const Detail=(()=>{
   return {f,rng,grad,lin,fill,pen,line,dot,text,arrow,background,nucleus}
  }
  return {tau,sin,cos,PI,abs,min,max,sqrt,hypot,clamp,mix,ease,random,gold,coral,teal,white,art}
+})();
+
+// Shared organelles. All lengths are in the local plane of the section.
+const CellPlate=(()=>{
+ const {sin,cos,PI,tau,mix,ease,clamp,random,min}=Detail;
+ function curve(at,n=42){
+  const path=new Path2D();path.moveTo(...at(0));
+  for(let j=1;j<=n;j++)path.lineTo(...at(j/n));
+  return path
+ }
+ function nucleus(c,g,x,y,r,stretch=1){
+  const {dot,grad,pen,lin}=g,rnd=random(377);
+  c.save();c.translate(x,y);c.scale(stretch*r,r);
+  dot(0,.047,1.145,grad(0,.048,1.145,'#24406172','#38588542','#20508400'));
+  dot(0,0,1,grad(-.32,-.44,1.6,'#f1eefc','#c6bce8','#a395d7','#7968b3','#534986'));
+  // Discontinuous chromatin around the periphery and fine strands in the interior.
+  for(let i=0;i<68;i++){
+   const a=tau*rnd(),d=.83*Math.sqrt(rnd()),X=d*cos(a),Y=d*sin(a);
+   const D=.055+rnd()*.114;
+   dot(X,Y,D,grad(X,Y,D,i%2?'#fcf8ff70':'#3d306752','#62518900'));
+   const strand=curve(q=>[X+.8*D*sin(q*5+a)+.17*D*cos(q*23),Y+.61*D*cos(q*9)+D*.18*sin(q*25)],20);
+   pen(strand,.012,'#5a468a2c');
+   for(let k=0;k<6;k++)dot(X+.15*(rnd()-.5),Y+.15*(rnd()-.5),.004+.008*rnd(),k%2?'#36295c60':'#fbfcff87')
+  }
+  for(const [X,Y,b] of [[-.308,-.309,.246],[.322,.34,.147]]){
+   dot(X,Y,b*1.09,'#5d478875');
+   dot(X,Y,b,grad(X-b*.34,Y-b*.46,b*1.58,'#d7b2ef','#966eb8','#583878','#332a60'));
+   for(let i=0;i<85;i++){
+    const a=tau*rnd(),d=.9*b*Math.sqrt(rnd());
+    dot(X+d*cos(a),Y+d*sin(a),b*(.019+.056*rnd()),i%2?'#f9dfff44':'#3020513d')
+   }
+  }
+  const env=new Path2D();env.arc(0,0,1,0,tau);
+  pen(env,.099,'#295679');pen(env,.071,lin(0,-1,0,1,'#abebfa','#589dbf','#a0dae1'));
+  pen(env,.039,'#d7f7fa');
+  for(let i=0;i<24;i++){
+   const a=(i+.25*rnd())*tau/24,X=cos(a),Y=sin(a);
+   dot(X,Y,.052,'#254a71',.057,a);dot(X,Y,.041,'#83bad4',.043,a);
+   dot(X,Y,.035,'#343656',.023,a)
+  }
+  c.restore()
+ }
+ function ribosome(g,x,y,r){
+  const {dot,grad}=g;
+  dot(x,y,r*.85,grad(x-.3*r,y-.4*r,r*1.2,'#ffdfeb','#bb5c8b','#762844'),r*.7);
+  dot(x+.09*r,y-.88*r,.64*r,grad(x-.15*r,y-1.11*r,.88*r,'#ffecff','#b592d4','#734984'),r*.47,-.24)
+ }
+ function er(c,g,at,t,count,side=1,end=.96){
+  const {pen,lin}=g;
+  const face=curve(at),[x,y]=at(0),[X,Y]=at(1);
+  const back=curve(u=>{const [a,b]=at(u);return [a-t*.45,b-side*t*(.27+.14*sin(u*PI))]});
+  pen(back,t,'#36779a');pen(back,.82*t,lin(x,y,X,Y,'#71b9d0','#a4dcea','#458eaf'));
+  pen(face,t,'#215c81');pen(face,.82*t,'#75c8e0');pen(face,.57*t,'#397c9a');pen(face,.409*t,'#d8f5f7');
+  for(let i=0;i<count;i++){
+   const u=(i+.5)*end/count,[X,Y]=at(u),[A,B]=at(u+.001);
+   c.save();c.translate(X,Y);c.rotate(Math.atan2(B-Y,A-X));c.scale(1,side);
+   ribosome(g,0,-t*.61,.302*t);c.restore()
+  }
+ }
+ // Curved cisternae, viewed edge-on. A highlighted sac can be drawn
+ // separately while neighbouring cisternae enter and leave the stack.
+ function stack(c,g,x,y,W,H,travel=0,active=null){
+  const {pen,fill,grad,lin,dot}=g;
+  const draw=(i,a)=>{
+   if(a<=.001)return;
+   c.save();c.globalAlpha*=a;
+   const z=clamp(i/3),X=x+i*W/3,half=H*(.51-.066*z);
+   const t=min(W*.194,H*.116),bow=min(W*.199,H*.15);
+   const axis=q=>[X+bow*(q*q+.041*sin(4*q+3*z)),y+half*q];
+   const front=u=>axis(2*u-1),rear=u=>{
+    const [U,V]=front(u);return [U+t*(.38+.33*sin(PI*u)),V-t*(.58+.24*cos(PI*u))]
+   };
+   const a0=curve(front),a1=curve(rear);
+   const skin=curve(front);
+   for(let j=42;j>=0;j--)skin.lineTo(...rear(j/42));
+   skin.closePath();
+   pen(a1,t*.95,'#554883');pen(a1,t*.794,'#c2afe6');
+   fill(skin,lin(X,y-half,X,y+half,'#ded4f7','#9982c5','#6c5b9e','#9476bf','#e6c8ee'));
+   pen(a0,t*1.08,'#584780');
+   pen(a0,t*.91,lin(X,y-half,X,y+half,'#eee1ff','#c1afe7','#b997d4','#9776c2','#dccafa'));
+   pen(a0,t*.625,'#7d60a4');pen(a0,t*.46,'#eee4fe');
+   for(let d of [-1,1]){
+    const [U,V]=axis(d),r=t*(d<0?.616:.65);
+    dot(U,V,r,grad(U-.29*r,V-.47*r,1.51*r,'#f9eaff','#d4b9ec','#9578bd','#534577'),.81*r,d*.774);
+    dot(U,V,.37*r,'#ead9f6',.27*r,d*.73)
+   }
+   c.restore()
+  };
+  for(let i=3;i>=-3;i--){
+   if(i===0&&active)continue;
+   const a=i+3*travel;
+   draw(a,ease(a,-.87,0)*(1-ease(a,3,3.87)))
+  }
+  if(active)active(x+travel*W)
+ }
+ return {nucleus,er,stack,ribosome}
 })();
 
 Life.delivery={
@@ -3877,14 +3962,16 @@ Life.delivery={
 // One group of proteins through the lumina of ER, Golgi, carriers and fusion pore.
 (()=>{
  const {PI,tau,cos,sin,sqrt,min,max,mix,hypot,clamp,ease,gold,coral,white,teal,art,random}=Detail;
- const stages=[['粗面小胞体',0],['ゴルジ体へ',.19],['分泌小胞',.56],['細胞外へ',.83]];
+ const stages=[['粗面小胞体',0],['ゴルジ体へ',.19],['加工・仕分け',.36],['分泌小胞',.56],['細胞外へ',.83]];
  function note({phase:p}){
-  if(p<.117)return '粗面小胞体の表面の<strong>リボソーム</strong>がタンパク質を合成します。伸びていく黄色の鎖は、小胞体の内側に入ります。';
+  if(p<.117)return '粗面小胞体の表面の<strong>リボソーム</strong>が分泌タンパク質を合成します。黄色の鎖は、伸びながら小胞体の内側に入ります。';
   if(p<.19)return '小胞体の膜の一部がふくらみ、根元がくびれて、タンパク質を包んだ<strong>輸送小胞</strong>ができます。';
-  if(p<.36)return '小胞体から出たタンパク質を含む膜の袋が、<strong>細胞質ダイニン</strong>の働きで微小管の－端側にあるゴルジ体へ向かいます。';
-  if(p<.52)return '<strong>ゴルジ体</strong>の内側で糖鎖の加工などが行われ、送り先に応じてタンパク質が仕分けされます。';
+  if(p<.36)return '<strong>細胞質ダイニン</strong>が輸送小胞を微小管の<strong>－端</strong>へ運びます。この図では、ゴルジ体の側が－端です。';
+  if(p<.39)return '輸送小胞の膜が<strong>ゴルジ体</strong>の入口側の膜と融合し、黄色のタンパク質が袋の内側に入ります。';
+  if(p<.504)return '<strong>ゴルジ体</strong>では糖鎖の加工などが行われ、タンパク質が送り先ごとに仕分けされます。図では、黄色の粒を包む袋が入口側から出口側へと変化します。';
   if(p<.59)return 'ゴルジ体の出口側の膜がふくらみ、タンパク質を包んだ<strong>分泌小胞</strong>が出芽します。';
-  if(p<.83)return '分泌小胞が、<strong>キネシン</strong>によって微小管の＋端へ運ばれ、細胞膜に近づきます。';
+  if(p<.83)return '<strong>キネシン</strong>が分泌小胞を別の微小管の<strong>＋端</strong>へ運びます。細胞膜に近い側が＋端です。';
+  if(p<.86)return '分泌小胞が細胞膜に近づきます。黄色のタンパク質は、まだ小胞の内側にあります。';
   return '分泌小胞の膜と細胞膜が融合し、中のタンパク質が細胞外へ放出されます。これを<strong>エキソサイトーシス（開口放出）</strong>といいます。'
  }
  function detailNote(s){
@@ -3962,214 +4049,342 @@ Life.delivery={
   }
  }
  function tether(g,c,x,y,R,q,dynein){
-  const {line,dot,grad}=g;
-  const color=dynein?'#df6251':'#f29e1f',dark=dynein?'#9e302e':'#a7610d';
-  for(let k of [-1,1]){
-   const u=q*12*PI+.5*PI*(k+1),X=x+R*(.319*k+.266*sin(u)),Y=y+R*(2.22-.26*max(0,cos(u)));
-   const H=x+k*R*(dynein?.27:.08);
-   line(x,y+R*.96,H,y+R*1.54,R*.184,dark);line(x,y+R*.96,H,y+R*1.54,R*.113,color);
-   line(H,y+R*1.54,X,Y,R*.092,dark);line(H,y+R*1.54,X,Y,R*.058,color);
-   if(dynein){dot(H,y+R*1.55,.29*R,dark);dot(H,y+R*1.52,.26*R,color);dot(H,y+R*1.55,.132*R,'#963345')}
-   dot(X,Y,R*.19,grad(X-.08*R,Y-.12*R,R*.32,'#fff9ca',color,dark),R*.16)
+  const {line,dot,grad}=g,key=dynein?'dynein':'kinesin';
+  const pose=Bio.pose(key,q),z=R*(dynein?.0081:.0091);
+  pose.headsOnly=true;
+  c.save();c.translate(x,y+2.24*R);c.scale(dynein?-z:z,z);
+  if(dynein)c.translate(-40,0);
+  else{
+   line(0,-140,0,pose.base,10,'#934500');
+   for(let i=0;i<17;i++){
+    const U=2.32*sin(i*1.55),V=mix(-138,pose.base,i/16);
+    dot(U,V,5.46,grad(U-2,V-2,8,'#fff6b0','#ffb221','#a56003'))
+   }
   }
-  dot(x,y+R*.98,R*.237,'#268c77',R*.125)
+  Bio.renderMotor[key](c,pose,true);c.restore();
+  dot(x,y+R,R*.211,'#1d625d',R*.124);
+  for(let d of [-1,1])dot(x+d*.106*R,y+.986*R,.098*R,'#55bf96')
  }
- function rail(c,w,x,X,y,b){
-  const z=b/116,tile=Bio.railTile(false);
-  c.save();c.beginPath();c.rect(x,y,X-x,b);c.clip();
-  for(let j=0;j<(X-x)/(tile.w*z);j++)c.drawImage(tile.a,x+j*z*tile.w,y-10*z,tile.w*z+.35,tile.h*z);
-  c.restore()
+ // Coordinates of the two rails and the same luminal cargo at both scales.
+ // The left rail points in towards the Golgi and the right one out to the cortex.
+ function sample(p,w,h,close=false){
+  const R=close?min(w*.101,h*.141):min(w*.038,h*.054);
+  const m=w*.842,cy=h*(close?.538:.532),ey=h*(close?.465:.373),lx=w*.205;
+  const cis=w*(close?.304:.421),trans=w*(close?.549:.561);
+  const travel=ease(p,.383,.504),y=mix(ey,cy,travel),base=mix(cis,trans,travel);
+  const pocket=.59*R,rx=trans+pocket,entry=cis-pocket;
+  const fusion=ease(p,.36,.393),bud=ease(p,.504,.57);
+  const toBud=ease(p,.116,.157),toSac=ease(p,.367,.392),fromSac=ease(p,.51,.553);
+  const x=p<.174?mix(w*.161,lx+R,toBud):
+   p<.36?mix(lx+R,entry-R,ease(p,.18,.353)):
+   p<.504?mix(entry-R,base,toSac):
+   p<.57?mix(base,rx+R,fromSac):close?rx+R+w*.065*ease(p,.57,.59):mix(rx+R,m-R,ease(p,.58,.843));
+  return {R,m,cy,ey,lx,rx,entry,cis,trans,travel,base,pocket,x,y,fusion,bud,toBud,toSac,fromSac}
  }
- // A continuous outer nuclear membrane entering the rough ER.
- function cellER(c,g,w,h,nx,ny,ng,ex,ey,R){
-  const {pen,dot,lin,grad,nucleus}=g;
-  const tube=h*.034,uw=min(w*.013,h*.022);
-  nucleus(nx,ny,ng);
-  const env=new Path2D();env.arc(nx,ny,ng*1.07,0,tau);
-  const coat=p=>{
-   pen(p,tube*1.04,'#3483a0');pen(p,tube*.86,'#8bd1de');pen(p,tube*.65,'#377c9b');pen(p,tube*.53,'#b5e3e7');pen(p,tube*.24,'#e2f7f2')
+ // The far face of the ER is shaded. The upper and lower edges of the
+ // section meet the same continuous outline as the neck of the emerging vesicle.
+ function cellER(c,g,w,h,p,S){
+  const {R,lx,ey}=S,{lin,pen,fill}=g;
+  const nx=.136*w,ny=.629*h,nr=min(w*.10,h*.144),t=R*.253;
+  CellPlate.nucleus(c,g,nx,ny,nr);
+  const ribbon=new Path2D();
+  ribbon.moveTo(nx-.64*nr,ny-.78*nr);
+  ribbon.bezierCurveTo(nx-1.17*nr,ny-.93*nr,.038*w,ey+R*1.21,.062*w,ey+R*.14);
+  pen(ribbon,t*1.47,'#326d8c');pen(ribbon,t*1.11,'#86cddf');pen(ribbon,t*.57,'#d8f5f6');
+  // Follow the nuclear envelope with additional ER profiles, especially on tall screens.
+  const free=ny-1.04*nr-(ey+R);
+  if(free>R*.82){
+   const count=free>R*2.4?3:free>R*1.54?2:1;
+   for(let j=0;j<count;j++){
+    const at=u=>[w*(.047+(.128-.005*j)*u),ey+R+free*(j+.5)/count+R*(.51*(1-u)**2-.075*sin(2*PI*u))];
+    CellPlate.er(c,g,at,min(free/(count+1)*.68,R*.456),7,1)
+   }
+  }
+  const contour=(j,u)=>[w*(.033+.004*j+(.152+.002*j)*u),ey-1.03*R-(3-j)*h*.048+h*(.035*(1-u)**2-.015*sin(u*PI)+.005*sin(6*u+j*.43))];
+  for(let i=0;i<3;i++){
+   for(const a of [.1,.71]){
+    const p0=contour(i,a),p1=contour(i+1,a-.04),stem=new Path2D();
+    stem.moveTo(...p0);stem.lineTo(...p1);
+    pen(stem,t*1.24,'#5084a4');pen(stem,t*.8,'#9eddeb')
+   }
+   CellPlate.er(c,g,u=>contour(i,u),min(.0295*h,R*.814),7);
+  }
+  const top=ey-1.025*R,btm=ey+1.025*R;
+  const curve=.388*R*(1-ease(p,.097,.12)+ease(p,.173,.205));
+  const upper=u=>[w*.025+(lx-curve-.025*w)*u,top+R*(1-u)**2*(.82+.29*cos(u*2*PI))];
+  const lower=u=>[w*.025+(lx-curve-.025*w)*u,btm-R*(1-u)**2*(.036+.495*sin(u*PI))];
+  const unroll=Array.from({length:33},(_,i)=>upper(i/32));
+  const cap=p>=.109&&p<.173?opening(lx,ey,R,1-ease(p,.109,.173),1,top,btm):[[lx,top],[lx,btm]];
+  const corner=(v,d)=>Array.from({length:9},(_,i)=>{
+   const a=i*PI/16;
+   return [lx-curve+curve*sin(a),v+d*curve*(1-cos(a))]
+  });
+  if(curve>0){
+   cap[0][1]=top+curve;
+   cap[cap.length-1][1]=btm-curve
+  }
+  const pts=[...unroll,...corner(top,1),...cap,...corner(btm,-1).reverse(),...Array.from({length:33},(_,i)=>lower(1-i/32))];
+  const U=upper(0),B=lower(0);
+  for(let i=0;i<=24;i++){
+   const a=PI*i/24;
+   pts.push([U[0]-min(.015*w,R*.48)*sin(a),mix(B[1],U[1],.5-.5*cos(a))])
+  }
+  fill(polyline(pts),lin(0,top,0,btm,'#68a8c5','#c6ebf5','#f7fdff','#b2dfea','#78b5cd'));
+  membrane(c,g,pts,t,false);
+  for(let j=0;j<5;j++){
+   const [X,Y]=upper(.086+.112*j);
+   CellPlate.ribosome(g,X,Y-.16*R,.20*R)
+  }
+  const ribX=.158*w,sz=.452*R;
+  subunits(c,g,ribX,top-.043*R,sz);
+  for(let d of [-1,1])g.dot(ribX+d*.156*R,top,R*.119,'#277864',.176*R);
+  return {nx,ny,nr,ribX,top}
+ }
+ function vesicle(c,g,x,y,R,B,close){
+  g.dot(x,y,R,g.grad(x-.28*R,y-.35*R,1.53*R,'#ffffff','#def7f9','#a2d8e3','#74b7ca','#e7faf7'));
+  membrane(c,g,ring(x,y,R),B,close)
+ }
+ // The two sides of a single cisterna surround the highlighted contents
+ // through entry, maturation and budding. No particle passes through a bilayer.
+ function stackAt(c,g,w,h,p,S,close=false){
+  const {R,cis,trans,travel,pocket,y,ey,cy,fusion,bud}=S;
+  const {lin,grad,dot,pen,fill}=g,W=trans-cis,H=close?min(h*.618,w*.702):min(h*.431,w*.374);
+  const mid=(cy+ey)*.5,t=R*(close?.161:.217);
+  const chosen=X=>{
+   const half=H*(.51-.066*travel),top=mid-half,btm=mid+half;
+   const extent=min(1.13*R,.96*min(y-top,btm-y));
+   const above=y-extent,below=y+extent;
+   function edge(d){
+    const a=X+d*pocket;
+    const end=q=>{
+     const z=q<0?above:below,Y=mix(z,q<0?top:btm,Math.abs(q));
+     const shift=min(W*.21,H*.12)*q*q,distance=mix(pocket,min(W*.108,.311*R),ease(Math.abs(q),0,.94));
+     return [X+shift+d*distance,Y]
+    };
+    const pts=Array.from({length:20},(_,i)=>end(i/20-1));
+    if(d<0&&p>=.36&&p<.393)pts.push(...opening(a,y,R,fusion,-1,above,below));
+    else if(d>0&&p>=.504&&p<.57)pts.push(...opening(a,y,R,1-bud,1,above,below));
+    else pts.push([a,above],[a,below]);
+    for(let i=1;i<=20;i++)pts.push(end(i/20));
+    return pts
+   }
+   const left=edge(-1),right=edge(1),outline=left.slice(),r=min(W*.108,.311*R);
+   for(let k=1;k<20;k++){
+    const a=k*PI/20;
+    outline.push([left.at(-1)[0]+r*(1-cos(a)),btm+r*sin(a)])
+   }
+   outline.push(...right.reverse());
+   for(let k=1;k<=20;k++){
+    const a=k*PI/20;
+    outline.push([right.at(-1)[0]-r*(1-cos(a)),top-r*sin(a)])
+   }
+   const path=polyline(outline);path.closePath();
+   fill(path,lin(X-1.65*R,y,X+1.65*R,y,'#dfedf8','#e2d3fc','#fcf9ff','#e4d3f9','#e1ecf8'));
+   pen(path,t*1.09,'#563a80');pen(path,t*.78,'#9774c0');pen(path,t*.3,'#efe6ff');
+   if(close)membrane(c,g,outline,t*.985,true)
   };
-  coat(env);
-  const hX=nx-ng*.704,hY=ny-ng*.81;
-  const wire=new Path2D();wire.moveTo(hX,hY);
-  wire.bezierCurveTo(nx-ng*1.36,ny-ng*.32,nx-ng*1.07,ey+.027*h,nx-ng*.66,ey+.006*h);
-  coat(wire);
-  for(let i=0;i<4;i++){
-   const y=ey-(3-i)*h*.055,bx=.046*w+i*.006*w,xx=ex-(3-i)*w*.013;
-   const pt=q=>[mix(bx,xx,q),y+h*(.024*(1-q)**2-.013*sin(PI*q))];
-   const slab=Array.from({length:37},(_,j)=>pt(j/36)),l=polyline(slab);
-   const under=polyline(slab.map(([a,b])=>[a-uw*.68,b-uw*.54]));
-   pen(under,tube,'#387490');pen(under,tube*.88,'#7cbecf');
-   coat(l);
-   for(let j=0;j<9;j++){
-    if(i===3&&j>5)continue;
-    const [x,Y]=pt((j+.3)/9);subunits(c,g,x,Y-tube*.48,uw*.56)
-   }
+  CellPlate.stack(c,g,cis,mid,W,H,travel,chosen);
+  if(close)return;
+  const rng=random(201);
+  for(let j=0;j<7;j++){
+   const x=cis+W*(.14+(j%2?.93:.57)*rng()),Y=mid+(j%2?-1:1)*H*(.557+.093*rng());
+   const r=min(R*.25,W*.073)*(.46+.56*rng());
+   dot(x,Y,r,grad(x-.28*r,Y-.39*r,1.5*r,'#fdf2ff','#d3c5f0','#9672c1','#695294'))
   }
  }
- // Cisternae are flattened, tilted sacs with rounded rims and a cut surface.
- function golgi(g,x,y,w,h){
-  const {fill,pen,lin,grad,dot}=g;
-  for(let i=4;i>=0;i--){
-   const ox=x+i*w*.172,hh=h*(.5-.027*i),t=w*.138;
-   const edge=q=>[ox+w*(.26*(2*q-1)**2+.021*sin(q*8+i)),y+hh*(2*q-1)];
-   const pts=Array.from({length:65},(_,j)=>edge(j/64));
-   const back=pts.map(([a,b])=>[a+t*.67,b-min(t*.99,h*.111)]),ribbon=polyline([...pts,...back.slice().reverse()]);
-   ribbon.closePath();
-   pen(polyline(back),t*.973,'#6757a0');pen(polyline(back),t*.77,'#b7a5df');
-   fill(ribbon,lin(x,y-hh,x,y+hh,'#dacdfa','#9587ca','#6f65a7','#7466a7','#daccfe'));
-   for(let j=0;j<8;j++){
-    const [px,py]=back[j*8];dot(px,py,.045*t,'#f4f1fe8f')
-   }
-   const l=polyline(pts);pen(l,t*1.06,'#524c90');pen(l,t*.928,lin(x,y-hh,x,y+hh,'#dccdff','#bcb2eb','#8077bd','#baa9df'));
-   pen(l,t*.595,'#5f5598');pen(l,t*.394,'#e1d7fa');
-   for(let q of [0,1]){
-    const [X,Y]=edge(q);
-    dot(X,Y,.568*t,grad(X-t*.21,Y-t*.27,t*.846,'#fdf4ff','#c4b5e7','#7f6ab0','#564492'),.662*t,q?.857:-.857)
+ // Preserve the order of the four proteins as they spread beyond the pore.
+ const releaseOrder=[0,2,3,1],releaseHeight=[.5,1.5,-.5,-1.5];
+ function proteins(g,w,h,p,S,close=false){
+  const {R,x,y,ey,m,lx,toBud,toSac,fromSac}=S,{dot,grad,line}=g;
+  const fold=ease(p,.081,.116),rib=.158*w,top=ey-1.025*R;
+  if(!close&&p<.116){
+   const n=4+Math.floor(13*ease(p,0,.096));
+   let prev;
+   for(let j=0;j<=n;j++){
+    const f=j/n;
+    const X=rib+R*mix(.235*sin(j*.71)*ease(j,3,6),.13*cos(j*2),fold);
+    const Y=mix(top-.28*R+R*min(j*.098,1.63),ey+.11*R*sin(j*2),fold);
+    if(prev)line(...prev,X,Y,.108*R,'#ba6012');
+    dot(X,Y,.092*R,grad(X-.042*R,Y-.043*R,.16*R,'#fffbc1','#ffbd23','#ac520a'));
+    prev=[X,Y]
    }
   }
- }
- function sample(p,w,h){
-  const R=min(w*.033,h*.053),m=w*.846,cy=h*.545,ey=h*.355,lx=w*.229,rx=w*.568;
-  const first=ease(p,.178,.362),last=ease(p,.572,.842),q=ease(p,.36,.555);
-  const x=p<.36?mix(lx+R,w*.427,first):p<.555?mix(w*.427,rx+R,q):mix(rx+R,m-R,last);
-  const y=mix(ey,cy,q);return {R,m,cy,ey,lx,rx,x,y}
+  const pack=toSac*(1-fromSac),rel=ease(p,.877,.994);
+  for(let j=0;j<4;j++){
+   const a=.326+PI*.5*j,side=j===0||j===3?.16:-.16;
+   let X=x+R*mix(.411*cos(a),side,pack),Y=y+R*mix(.411*sin(a),([.22,.66,-.22,-.66][j]),pack);
+   if(p<.173){
+    const sx=j?lx-min(R*(j===1?.95:2.53),w*(j===1?.05:.097)):rib,sy=ey+R*[0,.439,.35,-.279][j];
+    X=mix(sx,lx+R*(1+.411*cos(a)),toBud);Y=mix(sy,Y,toBud)
+   }else if(p>.86){
+    const rank=releaseOrder[j],q=ease(rel,.037*rank,.868+.044*rank),release=ease(p,.86,.97);
+    const lip=m-R*2*(1-ease(release,.41,1));
+    X=max(lip+.39*R,mix(X,m+w*(.136-.027*rank),q));
+    Y=y+(Y-y)*(1-q)+releaseHeight[j]*min(.097*h,.089*w)*q**1.82;
+   }
+   const size=R*mix(.254,.222,pack)*(j?1:fold);
+   if(size>.01)glob(g,X,Y,size,j)
+  }
  }
  function draw(c,w,h,s){
-  const g=art(c,w,h),{f,background,lin,grad,dot,pen,line,fill,text,arrow,rng}=g;
-  const p=s.phase,{R,m,cy,ey,lx,rx,x,y}=sample(p,w,h),nx=.15*w,ny=.64*h,ng=min(.107*w,h*.151);
-  const X=q=>q*w,Y=q=>q*h,th=R*.27,y1=ey+2.38*R,y2=cy+2.38*R;
+  const g=art(c,w,h),{background,lin,grad,dot,pen,line,fill,text,arrow}=g;
+  const p=s.phase,S=sample(p,w,h),{R,m,cy,ey,lx,rx,x,y,entry,base}=S;
+  const X=q=>q*w,Y=q=>q*h,th=R*.222,y1=ey+2.24*R,y2=cy+2.24*R;
+  const f=clamp(min(w/34,h/24),11.6,21);
   background();
-  const pore=p>=.86?opening(m,cy,R,ease(p,.86,.965),-1,h*.08,h*.88):[[m,h*.08],[m,h*.88]];
-  const inner=polyline(pore);inner.lineTo(0,Y(.88));inner.lineTo(0,Y(.08));inner.closePath();
-  fill(inner,lin(m*.68,h*.5,m,h*.5,'#ffffff','#edf9fa'));
-  membrane(c,g,pore,th,false);
-  rail(c,w,X(.26),X(.409),y1,R*.48);rail(c,w,X(.562),m-R*.96,y2,R*.48);
-  cellER(c,g,w,h,nx,ny,ng,lx,ey,R);
-  golgi(g,.422*w,.482*h,.18*w,.458*h);
-  for(let j=0;j<12;j++){
-   const a=X(.429+.17*rng()),b=Y((j%2?.73:.176)+.036*rng());
-   dot(a,b,R*(.13+.204*rng()),grad(a-1,b-1,R*.42,'#eadffc','#9b7fc0','#4f508a'))
-  }
-  const first=p<.36,bud1=p>=.109&&p<.174,bud2=p>=.500&&p<.568;
-  const bud=first?ease(p,.109,.174):ease(p,.500,.568);
-  if(bud1||bud2){
-   const bx=first?lx:rx,cap=opening(bx,y,R,1-bud,1,y-R*.88,y+R*.88);
-   const shell=polyline(cap);shell.closePath();
-   fill(shell,'#e1f8f6');membrane(c,g,cap,th,false)
-  }
-  const roll=first?clamp((p-.178)/.184):clamp((p-.572)/.27);
-  if(roll>0&&roll<1){
-   c.save();c.globalAlpha=ease(roll,0,.09)*(1-ease(roll,.86,1));tether(g,c,x,y,R,roll,first);c.restore()
-  }
-  if(p>=.174&&p<.367||p>=.568&&p<.86){
-   dot(x,y,R,grad(x-.27*R,y-.34*R,R*1.53,'#fcfff8','#b6e5ea','#6fafbd','#bdf2f2'));
-   membrane(c,g,ring(x,y,R),th,false)
-  }else if(p>=.367&&p<.533){
-   dot(x,y,R*.738,'#544788',R*1.264);dot(x,y,R*.66,'#e4d4ff',R*1.114)
-  }
-  if(p<.117){
-   const p0=X(.19),l=ease(p,-.008,.10),b=min(R*.162,h*.007);
-   subunits(c,g,p0,ey-h*.027,R*.504);
-   for(let i=0;i<2+Math.floor(l*14);i++)dot(p0+i*.0018*w,ey-h*.022+h*.025*min(1,i/5)+.006*h*sin(i*1.4),b,'#ec8e10')
-  }
-  if(p>=.098){
-   const release=ease(p,.877,.996);
-   for(let i=0;i<4;i++){
-    const a=i*PI*.5+.33;
-    const start=p<.36?X(.214):X(.541);
-    const q=p<.174?ease(p,.10,.157):p>=.464&&p<.55?(p<.50?1-ease(p,.464,.50):ease(p,.50,.55)):1;
-    const A=mix(start,x,q)+R*.42*cos(a)*q,B=y+R*.44*sin(a)*q;
-    const xx=max(mix(A,m+w*(.045+.029*i),release),p>.86?m-R*2*(1-ease(ease(p,.86,.965),.41,1))+.38*R:0),yy=B+(i-1.5)*h*.093*release**1.85;
-    glob(g,xx,yy,R*.263*ease(p,.096,.123),i)
+  // A continuous patch of plasma membrane with a straight docking zone.
+  const wing=(q,d)=>[m-w*.033*q*q,cy+d*(1.46*R+q*((d<0?cy-.035*h:.838*h-cy)-1.46*R))];
+  const pore=p>=.86?opening(m,cy,R,ease(p,.86,.97),-1,cy-1.46*R,cy+1.46*R):[[m,cy-1.46*R],[m,cy+1.46*R]];
+  const wall=[...Array.from({length:25},(_,i)=>wing(1-i/24,-1)),...pore,...Array.from({length:25},(_,i)=>wing(i/24,1))];
+  const inner=polyline(wall);inner.lineTo(0,Y(.838));inner.lineTo(0,Y(.035));inner.closePath();
+  c.save();c.clip(inner);
+  fill(inner,lin(0,Y(.03),0,Y(.84),'#ffffff','#eff9fb','#eaf8f9','#e2f4f5','#f2fbfb','#ffffff'));
+  fill(inner,lin(m-w*.123,0,m,0,'#bef0ee00','#85cec450'));
+  const rng=random(219);
+  for(let j=0;j<235;j++)dot(rng()*m,Y(.15+.64*rng()),R*(.009+.036*rng()),j%2?'#497f9f24':'#5caaa737');
+  c.restore();
+  membrane(c,g,wall,th*1.24,false);
+  // Quiet inactive tracks remain visible for comparing the two polarities.
+  const dy=p>=.173&&p<.36,kin=p>=.57&&p<.843;
+  function trackRail(a,b,Y,on){
+   c.save();c.globalAlpha=on?1:.62;
+   const n=Math.ceil((b-a)/(.172*R));
+   line(a,Y+.206*R,b,Y+.206*R,.402*R,'#064d67');
+   for(let j=0;j<n;j++){
+    const xx=mix(a,b,(j+.5)/n);
+    for(let i=0;i<3;i++){
+     const u=xx+.032*R*i,v=Y+R*(.078+.123*i);
+     const col=(j%2?['#adebed','#42c2d4','#168199']:['#83d9eb','#2699bf','#116784'])[i];
+     dot(u,v,.085*R,col,.067*R)
+    }
    }
+   line(a,Y+.085*R,b,Y+.085*R,.022*R,'#e9ffff');
+   c.restore()
   }
+  const L1=lx+.599*R,M1=entry-.39*R,L2=max(rx+.493*R,.607*w),M2=m-.89*R;
+  trackRail(L1,M1,y1,dy);trackRail(L2,M2,y2,kin);
+  const {nx,ny,ribX,top}=cellER(c,g,w,h,p,S);
+  stackAt(c,g,w,h,p,S);
+  if(dy||kin){
+   const q=dy?clamp((p-.18)/.173):clamp((p-.58)/.263);
+   c.save();c.globalAlpha=ease(q,0,.079)*(1-ease(q,.872,1));tether(g,c,x,y,R,q,dy);c.restore()
+  }
+  if(dy||p>=.57&&p<.86)vesicle(c,g,x,y,R,th,false);
+  proteins(g,w,h,p,S);
   if(!s.labels)return;
-  for(const [sign,u,v] of [['＋',.272,y1],['－',.390,y1],['－',.615,y2],['＋',.805,y2]])text(sign,X(u),v+R*.55+f*.74,teal);
-  const title=p<.117?'タンパク質の合成':p<.19?'輸送小胞の出芽':p<.36?'ダイニンで輸送':p<.52?'加工と仕分け':p<.59?'分泌小胞の出芽':p<.83?'キネシンで輸送':'開口放出';
-  text('粗面小胞体',X(.143),Y(.095),'#225a83');text('ゴルジ体',X(.499),Y(.091),'#544680');
-  text('細胞膜',X(.745),Y(.11),teal);line(X(.774),Y(.146),m-4,Y(.183),1.2,teal);
-  text('細胞外',w-5,Y(.259),white,f,'right');text('核',nx,ny);
-  if(p<.13){text('リボソーム',X(.310),Y(.214),'#813966',f*.965);line(X(.312),Y(.244),X(.191),ey-h*.05,1.2,'#9d5580')}
-  if(p>=.175&&p<.36)arrow(X(.28),Y(.249),X(.40),Y(.249),coral,2,f*.52);
-  if(p>=.52&&p<.835)arrow(X(.628),Y(.35),X(.797),Y(.35),gold,2,f*.55);
-  if(p>=.56&&p<.845)text('分泌小胞',X(.706),Y(.429),gold,f);
-  text('微小管',X(.71),y2+.55*R+.74*f,teal,f);
-  text(title,X(.489),Y(.921),p>=.19&&p<.36?coral:gold,1.12*f)
+  const leader=(a,b,X,Y,col)=>{
+   line(a,b,X,Y,3.4,'#ffffffef');line(a,b,X,Y,1.2,col);dot(X,Y,2.18,col)
+  };
+  const ty=max(h*.073,.91*f),fs=min(w*.037,f);
+  for(const [str,u,col,tX,tY] of [['粗面小胞体',.122,'#196188',X(.116),ey-1.03*R-.143*h],
+    ['ゴルジ体',.493,'#644487',X(.487),Y(.268)],['細胞膜',.722,teal,...wing(.73,-1)]]){
+   leader(X(u),ty+fs*.74,tX,tY,col);text(str,X(u),ty,col,fs*1.036)
+  }
+  text('細胞外',X(.92),Y(.274),white,fs);
+  text('核',nx,ny,white,f*1.08);
+  const pw=clamp(w*.03,11.5,f),mark=(a,Y,sign)=>{
+   const col='#12647c';
+   text(sign,a,Y+.45*R+.73*f,col,pw*1.1)
+  };
+  mark(L1+.126*R,y1,'＋');mark(M1-.21*R,y1,'－');
+  mark(L2+.169*R,y2,'－');mark(M2-.085*R,y2,'＋');
+  text('微小管',(L2+M2)*.5,y2+.45*R+.73*f,teal,min(f,(M2-L2)*.188));
+  if(p<.117){
+   const tx=X(.305),ty=ey-R*1.92-f*.565;
+   leader(tx-.48*f,ty+f*.59,ribX+.26*R,top-.38*R,'#90466d');
+   text('リボソーム',tx,ty,'#8b365d',fs*.98)
+  }else if(p<.36){
+   const ux=(L1+M1)*.5;
+   text('輸送小胞',ux,ey-1.56*R-.95*f,teal,fs);
+   if(dy)arrow(L1+.1*R,ey-1.39*R,M1-.1*R,ey-1.39*R,coral,max(1.65,.125*f),.57*f)
+  }else if(p>=.504&&p<.86){
+   text('分泌小胞',X(.705),cy-1.58*R-.98*f,teal,fs);
+   if(kin)arrow(rx+.55*R,cy-1.4*R,m-.95*R,cy-1.4*R,gold,max(1.65,.125*f),f*.59)
+  }
+  if(p>=.36&&p<.504){
+   const ux=X(.68),uy=Y(.284);
+   leader(ux-.86*f,uy+f*.65,base+.55*R,y-.54*R,'#694689');
+   text('袋の内側',ux,uy,'#664687',fs)
+  }
+  const title=p<.117?'リボソームで合成':p<.19?'輸送小胞の出芽':p<.36?'ダイニンで輸送':p<.504?'加工と仕分け':p<.59?'分泌小胞の出芽':p<.83?'キネシンで輸送':p<.86?'細胞膜に接近':'開口放出';
+  const tone=p<.117?'#195b82':p<.19?teal:p<.36?coral:p<.57?'#664686':p<.83?gold:teal;
+  const size=min(f*1.073,w*.046),v=Y(.924);
+  const label='分泌タンパク質',legend=min(fs,w*.034),gap=.94*legend;
+  const centre=w/2+((label.length+1.65)*legend-title.length*size)/2;
+  line(centre,v-f*.68,centre,v+f*.68,1.2,'#adc7ce');
+  glob(g,centre-gap-(label.length+.89)*legend,v,legend*.514);
+  text(label,centre-gap,v,gold,legend,'right');
+  text(title,centre+gap,v,tone,size,'left')
  }
  function build(c,g,w,h,s){
-  const p=s.phase,{line,dot,pen,fill,text,grad,lin,f}=g;
-  const er=p<.19,m=w*(er?.543:.562),x=w*.281,y=h*.56,R=min(.158*w,.16*h);
-  const B=R*.222,ry=y-1.03*R,by=y+1.04*R,a=er?.095:.503,b=er?.172:.571;
-  const bud=ease(p,a,b),pinched=p>=b,drift=ease(p,b,b+.03)*w*.113;
-  const top=er?ry:h*.260,bot=er?by:h*.78;
-  const mouth=pinched?[[m,top],[m,bot]]:opening(m,y,R,1-bud,1,top,bot);
-  if(er){
-   mouth.unshift([-B,ry]);mouth.push([-B,by]);
-   fill(polyline(mouth),lin(x,ry,x,by,'#ebfbff','#bee7ee','#e5f7fc'))
-  }else{
-   golgi(g,m-min(.50*w,.857*h)*.94,y,min(.50*w,.857*h),min(.583*h,.63*w));
-   const l=polyline(mouth);l.lineTo(m-R*.37,bot);l.lineTo(m-R*.37,top);l.closePath();
-   fill(l,'#ede8fc');
+  const {phase:p,labels}=s,{line,dot,pen,fill,text,grad,lin,f,arrow}=g;
+  if(p>=.36){
+   const S=sample(p,w,h,true);
+   const {x,y,R,base}=S;
+   stackAt(c,g,w,h,p,S,true);
+   if(p>=.57)vesicle(c,g,x,y,R,.16*R,true);
+   proteins(g,w,h,p,S,true);
+   if(!labels)return;
+   const fs=min(w*.039,f);
+   text('ゴルジ体',w*.35,h*.065,'#604887',fs*1.05);
+   const col=p<.504?'#694989':teal;
+   const cap=p<.39?'輸送小胞の融合':p<.504?'加工と仕分け':'分泌小胞の出芽';
+   text(cap,w*.8,h*.18,col,fs);
+   if(p<.504){
+    const tx=.775*w,ty=.52*h;
+    text('袋の内側',tx,ty,col,fs);
+    line(tx-1.34*fs,ty+.61*fs,base+R*.289,y-.18*R,3.4,'white');
+    line(tx-1.34*fs,ty+.61*fs,base+R*.289,y-.18*R,1.35,col);
+    dot(base+R*.289,y-.18*R,2.3,col)
+   }
+   text('入口側',.135*w,h*.933,'#6b4c93',fs);text('出口側',.67*w,h*.933,'#6b4c93',fs);
+   arrow(.232*w,h*.933,.563*w,h*.933,'#8765ab',1.9,.5*fs);
+   return
   }
+  const m=w*.543,x=w*.281,y=h*.56,R=min(.158*w,.16*h);
+  const B=R*.222,ry=y-1.03*R,by=y+1.04*R;
+  const bud=ease(p,.109,.173),pinched=p>=.173,drift=ease(p,.173,.203)*w*.113;
+  const mouth=pinched?[[m,ry],[m,by]]:opening(m,y,R,1-bud,1,ry,by);
+  mouth.unshift([-B,ry]);mouth.push([-B,by]);
+  fill(polyline(mouth),lin(x,ry,x,by,'#ebfbff','#bee7ee','#e5f7fc'));
   membrane(c,g,mouth,B);
-  if(pinched){
-   dot(m+R+drift,y,R,'#ecfbff');membrane(c,g,ring(m+R+drift,y,R),B)
+  if(pinched)vesicle(c,g,m+R+drift,y,R,B,true);
+  const u=min(.114*h,.104*w),ty=ry-1.37*u;
+  const rna=new Path2D();rna.moveTo(.052*w,ty+.1*u);
+  rna.bezierCurveTo(.126*w,ty-.52*u,x-.47*u,ty+.34*u,x,ty);
+  rna.bezierCurveTo(x+u,ty-.55*u,w*.493,ty+.48*u,w*.539,ty);
+  pen(rna,u*.084,'#3578ad');pen(rna,u*.04,'#6db9d9');
+  subunits(c,g,x,ry-.093*R,u);
+  for(let k of [-1,1])dot(x+k*B*.58,ry,.52*B,grad(x+k*B*.58-1,ry-2,B,'#a6dec3','#478771','#1d4958'),.84*B);
+  const t=ease(p,0,.108),q=ease(p,.078,.123),n=5+Math.floor(24*t);
+  for(let j=n;j>=0;j--){
+   const k=j/n,t0=k*2.4+q;
+   const xx=mix(x+R*(.31*sin(j*.75)+.34)*ease(j,4,14),x+R*(.65+.27*sin(t0)*(1-k)),q);
+   const yy=mix(ry-.35*u+min(1.52*R,j*R*.085)+R*.079*sin(j*.88),y+R*.29*cos(t0)*(1-k),q);
+   const u0=.076*R*(1-ease(p,.111,.129));
+   dot(xx,yy,u0,grad(xx-.04*R,yy-.04*R,.13*R,'#fff5bb','#f6b524','#ad570a'))
   }
-  if(er){
-   const u=min(.114*h,.104*w),ty=ry-1.37*u;
-   const rna=new Path2D();rna.moveTo(.052*w,ty+.1*u);
-   rna.bezierCurveTo(.126*w,ty-.52*u,x-.47*u,ty+.34*u,x,ty);
-   rna.bezierCurveTo(x+u,ty-.55*u,w*.493,ty+.48*u,w*.539,ty);
-   pen(rna,u*.084,'#3578ad');pen(rna,u*.04,'#6db9d9');
-   subunits(c,g,x,ry-.093*R,u);
-   for(let k of [-1,1])dot(x+k*B*.58,ry,.52*B,grad(x+k*B*.58-1,ry-2,B,'#a6dec3','#478771','#1d4958'),.84*B);
-   const t=ease(p,0,.108),q=ease(p,.078,.123),n=5+Math.floor(24*t);
-   for(let j=n;j>=0;j--){
-    const k=j/n,t0=k*2.4+q;
-    const xx=mix(x+R*(.31*sin(j*.75)+.34)*ease(j,4,14),x+R*(.65+.27*sin(t0)*(1-k)),q);
-    const yy=mix(ry-.35*u+min(1.52*R,j*R*.085)+R*.079*sin(j*.88),y+R*.29*cos(t0)*(1-k),q);
-    const u0=.076*R*(1-ease(p,.111,.129));
-    dot(xx,yy,u0,grad(xx-.04*R,yy-.04*R,.13*R,'#fff5bb','#f6b524','#ad570a'))
-   }
-   if(s.labels){
-    const fs=min(f,w*.039);
-    text('mRNA',w*.104,ty-.38*u,'#275a81',fs);
-    line(x+.28*u,ty-.34*u,w*.52,h*.106,1.26,'#714580');
-    text('小サブユニット',w*.55,h*.092,'#714580',fs);
-    line(x+.3*u,ry-.72*u,w*.52,h*.26,1.26,'#944564');
-    text('大サブユニット',w*.55,h*.244,'#944564',fs);
-    text('小胞体の内側',w*.261,by+h*.088,teal,fs);
-    if(p<.103){
-     text('ポリペプチド鎖',w*.754,h*.554,gold,fs);
-     line(w*.619,h*.592,x+R*.48,ry+R*(.21+1.14*t),1.2,gold)
-    }else if(p>.12)text('輸送小胞',w*.766,h*.87,teal)
-   }
+  if(s.labels){
+   const fs=min(f,w*.039);
+   text('mRNA',w*.104,ty-.38*u,'#275a81',fs);
+   line(x+.28*u,ty-.34*u,w*.52,h*.106,1.26,'#714580');
+   text('小サブユニット',w*.55,h*.092,'#714580',fs);
+   line(x+.3*u,ry-.72*u,w*.52,h*.26,1.26,'#944564');
+   text('大サブユニット',w*.55,h*.244,'#944564',fs);
+   text('小胞体の内側',w*.261,by+h*.088,teal,fs);
+   if(p<.103){
+    text('ポリペプチド鎖',w*.754,h*.554,gold,fs);
+    line(w*.619,h*.592,x+R*.48,ry+R*(.21+1.14*t),1.2,gold)
+   }else if(p>.12)text('輸送小胞',w*.766,h*.87,teal)
   }
-  const target=m+R+drift,load=er?ease(p,.108,.154):ease(p,.36,.56);
-  const gcX=m-min(.50*w,.857*h)*.735;
-  const sacX=p<.501?mix(gcX,m-.218*R,ease(p,.36,.501)):mix(m-.218*R,target,ease(p,.501,.550));
-  if(!er&&p<.516){
-   c.save();c.globalAlpha=1-ease(p,.493,.516);
-   const sacY=y+.075*h*sin(load*PI);
-   dot(sacX,sacY,R*.46,'#574286',.865*R);dot(sacX,sacY,R*.417,grad(sacX-.2*R,sacY-.29*R,.96*R,'#f4eafa','#c5b7e7','#8e84c4'),.818*R);c.restore()
-  }
-  {
-   for(let j=0;j<4;j++){
-    const alpha=j*PI*.5+.12;
-    const xx=er?mix(x+R*.67,target,load):sacX;
-    const yy=er?y:y+.075*h*sin(load*PI);
-    const fx=xx+R*cos(alpha)*(.18+.206*(er?load:ease(p,.5,.555))),fy=yy+R*.404*sin(alpha);
-    if(er&&j!==0){
-      const merge=ease(p,.073,.137);
-      glob(g,mix(x+R*(.59*max(0,j-2)-.96),fx,merge),mix(y+R*(j===1?-.43:.36),fy,merge),R*.236,j)
-    }else glob(g,fx,fy,R*.236*(er?ease(p,.103,.121):1),j)
-   }
-  }
-  if(!er&&s.labels){
-   text('ゴルジ体',.32*w,h*.071,'#544680');
-   text(p<.515?'加工と仕分け':'分泌小胞の出芽',.768*w,h*.261,gold);
-   if(p<.515)g.arrow(.652*w,h*.55,.887*w,h*.55,teal,2,f*.55)
+  const target=m+R+drift,load=ease(p,.116,.155);
+  for(let j=0;j<4;j++){
+   const alpha=j*PI*.5+.326;
+   const xx=mix(x+R*.67,target,load),fx=xx+R*cos(alpha)*(.18+.231*load),fy=y+R*.411*sin(alpha);
+   if(j!==0){
+    const merge=ease(p,.083,.152);
+    glob(g,mix(x+R*(.59*max(0,j-2)-.96),fx,merge),mix(y+R*(j===1?-.43:.36),fy,merge),R*.236,j)
+   }else glob(g,fx,fy,R*.236*ease(p,.103,.121),j)
   }
  }
  function fuse(c,g,w,h,s){
@@ -4186,11 +4401,11 @@ Life.delivery={
   membrane(c,g,wall,u);
   for(let i=0;i<4;i++){
    const a=.326+i*PI*.5,b=.411,dx=cos(a)*R*b,dy=sin(a)*R*b;
-   const q=ease(released,.046*(3-i),.85+.048*i);
-   const N=mix(m-R-gap*(1-ease(p,.859,.868))+dx,m+w*(.106+.246*((i*97)%7)/7),q);
+   const rank=releaseOrder[i],q=ease(released,.037*rank,.868+.044*rank);
+   const N=mix(m-R-gap*(1-ease(p,.859,.868))+dx,m+w*(.333-.074*rank),q);
    const lip=m-R*2*(1-ease(collapse,.41,1));
    const X=fused?max(N,lip+R*(.377+.06*(i%3))):N;
-   const Y=y+dy*(1-.74*sin(q*PI))*(1-q)+(i-1.5)*min(h*.129,w*.103)*q**1.5;
+   const Y=y+dy*(1-q)+releaseHeight[i]*min(h*.129,w*.112)*q**1.62;
    glob(g,X,Y,R*.225,i)
   }
   if(!s.labels)return;
@@ -4237,7 +4452,9 @@ Life.delivery={
   [build,carry,build,carry,fuse][track(s.phase)](c,g,w,h,s)
  }
  Life.secretion={draw,stages,duration:19,note,detail:()=> '分泌の過程を拡大',detailNote,drawDetail,
-  anchor:(s,w,h)=>{const {x,y}=sample(s.phase,w,h);return [x,y]}};
+  anchor:(s,w,h)=>{const p=s.phase,{x,y,m,ey,R}=sample(p,w,h);
+   if(p<.109)return [.158*w,ey-1.04*R];
+   return [p>=.86?m:x,y]}};
 })();
 
 /* Xenopus melanophores. The same granules run along the same radial
@@ -4638,7 +4855,7 @@ function prepareTopics(){
  // Each thumbnail is a still of the corresponding model.
  const tmp=document.createElement('canvas');tmp.width=396;tmp.height=242;
  const g=tmp.getContext('2d');
- const crops={cell:[24,1,230],axon:[35,1,111],cilia:[102,0,152],plant:[21,15,153],mitosis:[73,0,242],secretion:[74,45,156],pigment:[198,66,162]};
+ const crops={cell:[24,1,230],axon:[35,1,111],cilia:[102,0,152],plant:[21,15,153],mitosis:[73,0,242],secretion:[132,46,129],pigment:[198,66,162]};
  for(const b of phenomena){
   const k=b.dataset.life,art=Life[k],o=b.querySelector('canvas');
   if(!art&&k!=='cell')continue;
