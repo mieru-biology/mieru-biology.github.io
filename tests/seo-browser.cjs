@@ -156,6 +156,27 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     await p.locator('[data-topic="energy"]').click();
     await p.locator('#chain').waitFor({state:'visible'});
     assert.equal(await p.locator('#time').inputValue(),energyPosition);
+    await p.locator('[data-topic="hsp70"]').click();
+    await p.locator('#hsp-panel').waitFor({state:'visible'});
+    assert.equal(new URL(p.url()).hash,'#hsp70');
+    for(const [i,name] of ['熱による変性','鎖の一部をつかむ','鎖を離す','立体構造が回復'].entries()){
+     await p.locator('[data-stop="'+i+'"]').click();
+     assert.equal(await p.locator('#phase').textContent(),name);
+    }
+    await p.locator('[data-hsp-path="degrade"]').click();
+    assert.equal(await p.locator('#time').inputValue(),'1000');
+    assert.equal(await p.locator('#phase').textContent(),'短いペプチドに分解');
+    assert.ok(await p.locator('#hsp-proteasome').isVisible());
+    await p.locator('[data-stop="2"]').click();
+    assert.equal(await p.locator('#phase').textContent(),'ユビキチン化');
+    assert.ok(await p.locator('#hsp-tag').isVisible());
+    await p.locator('#hsp-labels').click();
+    assert.equal(await p.locator('#hsp-labels').getAttribute('aria-pressed'),'false');
+    assert.ok(await p.locator('#hsp-view').evaluate(c=>
+     c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0)));
+    await p.locator('[data-topic="energy"]').click();
+    await p.locator('#chain').waitFor({state:'visible'});
+    assert.equal(await p.locator('#time').inputValue(),energyPosition);
    }
    if(path==='simulations/biomagnification/'){
     assert.equal(await p.locator('#chain button').count(),5);

@@ -268,3 +268,55 @@ body:has(#dapa-dialog[open]){overflow:hidden}
   .dapa-controls{padding:5px 0}
   .dapa-controls>span{display:none}
 }
+
+/* Cytosolic Hsp70. Keep both pathways on the same player and time scale. */
+#hsp70{scroll-margin-top:64px}
+#hsp-panel{background:radial-gradient(ellipse at 50% 46%,#f2f9f8,white 69%)}
+.hsp-stage{position:relative;height:clamp(335px,48svh,510px);max-width:1040px;margin:0 auto}
+#hsp-view{touch-action:none;cursor:grab;outline-offset:-3px}
+#hsp-view:active{cursor:grabbing}
+#hsp-labels[aria-pressed=true]{background:#edf5ee;border-color:#a6c9ae;color:var(--green-dark)}
+#hsp-legends{flex-wrap:wrap;gap:5px 16px}
+#hsp-legends span{gap:5px;font-weight:600}
+#hsp-legends span:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--key)}
+#hsp-panel figcaption{margin-top:6px;gap:6px}
+#hsp-notes details p:last-child{margin-bottom:2px}
+@media(min-width:691px) and (max-width:1090px){
+  .lab.hsp-active .narrative{min-height:80px}
+}
+@media(max-width:820px){
+  .page-header{display:flex;flex-wrap:wrap;gap:4px 12px}
+  .page-header .site-name{display:none}
+  .topics a{padding:8px 10px;font-size:13px}
+  #hsp-panel .hint{display:none}
+}
+@media(max-width:690px){
+  #hsp-panel{padding:10px}
+  .hsp-stage{height:clamp(276px,39svh,384px)}
+  #hsp-panel .fig-head{flex-wrap:wrap;gap:4px}
+  #hsp-panel h2{font-size:16px}
+  #hsp-panel h2 small{font-size:12px}
+  #hsp-panel .gro-tools{gap:5px}
+  #hsp-panel .reset{padding:4px 8px}
+  #hsp-legends{gap:4px 10px;font-size:11px}
+  #hsp-legends span{gap:4px}
+  #hsp-legends span:before{width:8px;height:8px}
+  .lab.hsp-active .narrative{min-height:97px}
+}
+@media(max-width:490px){
+  .page-header .site-name{display:block;font-size:11px}
+  .topics{order:3;width:100%;gap:2px}
+  .topics a{text-align:center;flex:1 1 auto;white-space:nowrap;padding:7px 3px;font-size:clamp(11px,3.4vw,14px)}
+  #hsp-panel .fig-head{align-items:flex-start}
+  #hsp-panel h2 small{display:block;font-size:11px;margin:1px 0 0}
+  #hsp-panel .gro-tools{margin:0;align-self:center}
+  #hsp-panel .reset{padding:4px 7px}
+  .lab.hsp-active .narrative{min-height:112px}
+}
+@media(max-width:370px){
+  #hsp-panel .fig-head h2{font-size:14px}
+  #hsp-panel .reset{font-size:11px;padding-inline:5px}
+  #hsp-panel .reset svg{display:none}
+  #hsp-panel figcaption{min-height:44px}
+  #hsp-legends{gap:4px 9px;font-size:11px}
+}

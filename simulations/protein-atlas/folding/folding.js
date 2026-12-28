@@ -42,6 +42,10 @@
   ];
   const groStart=()=>({x:.18,y:0,zoom:1});
   let groView=groStart(),assisting=false,helper=true,cut=true,labels=true,energyTime=0,groTime=0;
+  const hspCanvas=$('#hsp-view'), drawHsp=Hsp70Scene.viewer(hspCanvas);
+  const hspStart=()=>({x:.13,y:-.09,zoom:1}), hspView=hspStart();
+  const pathButtons=all('[data-hsp-path]');
+  let hsp=false,hspTime=0,degrade=false,hspLabels=true;
   let duration=26;
   let view=startView(),route=0,graph=false,position=0,phase=-1,running=false,frame=0,lastTime=0;
   const walk=()=>FoldingWalks[route];
@@ -59,7 +63,19 @@
     seek.setAttribute('aria-valuetext',Math.round(position*100)+'%　'+name);
   }
   function draw(){
-    if(assisting){
+    if(hsp){
+      const frames=Hsp70Scene.steps(degrade);
+      const next=frames.filter(row=>row[0]<=position).length-1;
+      const [,step,name,message]=frames[next];
+      drawHsp(position,hspView,degrade,hspLabels);
+      if(phase!==next)$('#hsp-client').textContent=degrade&&position>=.965?'短いペプチド':'タンパク質';
+      updateCaption(next,step,name,message);
+      $('#hsp-chip').hidden=!degrade||position<.463||position>.689;
+      $('#hsp-tag').hidden=!degrade||position<.505||position>.914;
+      $('#hsp-proteasome').hidden=!degrade||position<.716;
+      $('#hsp-helper').hidden=degrade&&position>.734;
+      $('#hsp-exposed').hidden=position<.1||position>(degrade?.665:.788);
+    }else if(assisting){
       drawGro(position,groView,helper,cut,labels);
       const scenes=helper?withGro:withoutGro;
       const next=scenes.filter(row=>row[0]<=position).length-1;
@@ -102,7 +118,7 @@
   $('#rewind').addEventListener('click',()=>jump(0));
   seek.addEventListener('input',()=>jump(Number(seek.value)/1000));
   seek.addEventListener('pointerdown',()=>setPlay(false));
-  stops.forEach((btn,i)=>btn.addEventListener('click',()=>jump(assisting?groStops[i]:walk().stops[i]/walk().length)));
+  stops.forEach((btn,i)=>btn.addEventListener('click',()=>jump(hsp?Hsp70Scene.stops(degrade)[i]:assisting?groStops[i]:walk().stops[i]/walk().length)));
   routes.forEach((btn,i)=>btn.addEventListener('click',()=>{
     if(i===route)return;
     // Keep the same teaching moment when comparing stopped pathways.
@@ -122,7 +138,9 @@
     draw();
   }));
   function refreshTools(){
-    const names=assisting?(helper?groLabels:offLabels):energyLabels;
+    pathButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.hspPath==='degrade')===degrade)));
+    $('#hsp-labels').setAttribute('aria-pressed',String(hspLabels));
+    const names=hsp?Hsp70Scene.labels(degrade):assisting?(helper?groLabels:offLabels):energyLabels;
     stops.forEach((b,i)=>b.lastChild.textContent=names[i]);
     helperButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.helper==='on')===helper)));
     shellButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.shell==='cut')===cut)));
@@ -135,23 +153,34 @@
     phase=-1;
   }
   function selectTopic(){
-    if(assisting)groTime=position;else energyTime=position;
+    if(hsp)hspTime=position;else if(assisting)groTime=position;else energyTime=position;
     if(dialog.open)dialog.close();
     assisting=location.hash==='#chaperone';
-    position=assisting?groTime:energyTime;
-    duration=assisting?30:26;
+    hsp=location.hash.toLowerCase()==='#hsp70';
+    position=hsp?hspTime:assisting?groTime:energyTime;
+    duration=hsp?36:assisting?30:26;
     setPlay(false);
     topics.forEach(a=>{
-      if(a.dataset.topic===(assisting?'chaperone':'energy'))a.setAttribute('aria-current','page');
+      if(a.dataset.topic===(hsp?'hsp70':assisting?'chaperone':'energy'))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
     $('.lab').classList.toggle('assisting',assisting);
-    $('.lead').textContent=assisting?'大腸菌のシャペロンの一つ、GroELはどう働く？':originalLead;
-    $('.views').hidden=$('.routes').hidden=$('#energy-notes').hidden=assisting;
+    $('.lab').classList.toggle('hsp-active',hsp);
+    $('#hsp-panel').hidden=$('#hsp-paths').hidden=$('#hsp-notes').hidden=!hsp;
+    $('.lead').textContent=hsp?'変性したタンパク質は、そのあとどうなる？':assisting?'大腸菌のシャペロンの一つ、GroELはどう働く？':originalLead;
+    $('.views').hidden=$('.routes').hidden=$('#energy-notes').hidden=assisting||hsp;
     $('#gro-panel').hidden=$('#compare-gro').hidden=$('#gro-notes').hidden=!assisting;
     refreshTools();draw();
   }
   window.addEventListener('hashchange',selectTopic);
+  pathButtons.forEach(b=>b.addEventListener('click',()=>{
+    const next=b.dataset.hspPath==='degrade';
+    if(next===degrade)return;
+    degrade=next;
+    // Keep the slider and camera fixed for direct comparisons of the two fates.
+    setPlay(false);refreshTools();draw();
+  }));
+  $('#hsp-labels').addEventListener('click',()=>{hspLabels=!hspLabels;refreshTools();draw()});
   helperButtons.forEach(b=>b.addEventListener('click',()=>{
     helper=b.dataset.helper==='on';refreshTools();draw();
   }));
@@ -210,6 +239,8 @@
   }
   orbit(chain,view,startView);
   orbit(groCanvas,groView,groStart);
+  orbit(hspCanvas,hspView,hspStart);
+  bindReset($('#hsp-reset'),hspView,hspStart);
   bindReset($('#reset-view'),view,startView);
   bindReset($('#gro-reset'),groView,groStart);
   // Inspect the actual subunit and its tetramer without changing the paused scene.
@@ -247,7 +278,7 @@
   window.addEventListener('pageshow',draw);
   if('ResizeObserver' in window){
     const observer=new ResizeObserver(draw);
-    observer.observe(chain);observer.observe(landscape);observer.observe(groCanvas);
+    observer.observe(chain);observer.observe(landscape);observer.observe(groCanvas);observer.observe(hspCanvas);
   }else window.addEventListener('resize',draw);
   selectTopic();
 })();
