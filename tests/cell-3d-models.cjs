@@ -3,7 +3,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const T=require('../simulations/dna-atlas/three.min.js');
 (async()=>{
- for(const [type,factory,count] of [['animal','buildAnimal',17],['plant','buildPlant',18],['bacteria','buildBacteria',11],['arch','buildArch',5],['yeast','buildYeast',10]]){
+ for(const [type,factory,count] of [['animal','buildAnimal',17],['plant','buildPlant',18],['bacteria','buildBacteria',12],['arch','buildArch',5],['yeast','buildYeast',10]]){
   const microbe=['arch','yeast'].includes(type);
   const module=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/models',(microbe?'microbes':type)+'.js')));
   const model=module[factory](T),keys=model.parts.map(p=>p.id),ribosomes=[],centrioles=[];
@@ -17,6 +17,12 @@ const T=require('../simulations/dna-atlas/three.min.js');
    if(object.isMesh){const p=object.geometry.attributes.position;assert.ok(p?.count>2);for(let i=0;i<p.array.length;i++)assert.ok(Number.isFinite(p.array[i]),type+' finite vertex');}
   });
   assert.ok(ribosomes.length>=30,'Separate ribosomes are represented');for(const rib of ribosomes)assert.equal(rib.children.filter(c=>c.isMesh).length,2,'Each ribosome has a large and a small subunit');
+  if(type==='animal'||type==='plant'){
+   assert.ok(model.group.getObjectByName('pore-unit').getObjectByName('basket-ring'));
+   const mito=model.group.getObjectByName(type==='animal'?'mitochondrion-3':'mitochondrion-1');
+   assert.ok(mito.getObjectByName('inner-membrane'));
+   assert.ok(mito.userData.labels.some(([name,point])=>name==='クリステ'&&point.every(Number.isFinite)));
+  }
   if(type==='animal'){
    for(const id of ['pore','chrom','micro','actin','inter','cyto'])assert.ok(keys.includes(id));
    assert.ok(model.metrics.nuclearPores>0 && model.metrics.smoothERConnections>0);
@@ -27,7 +33,15 @@ const T=require('../simulations/dna-atlas/three.min.js');
   if(type==='plant'){assert.equal(centrioles.length,0);assert.ok(keys.includes('chl')&&keys.includes('vac'));assert.equal(model.metrics.chloroplastCount,5);assert.ok(keys.includes('pd')&&keys.includes('perox'));assert.ok(model.group.getObjectByName('tonoplast'));}
   if(type==='bacteria'){assert.ok(!keys.includes('nuc')&&!keys.includes('mito')&&!keys.includes('rer'));assert.equal(model.metrics.piliCount,32);assert.equal(model.metrics.flagellaCount,2);
    const positive=module[factory](T,'positive');
-   assert.equal(positive.parts.length,9);
+   assert.equal(positive.parts.length,10);
+   const common=['pili','pg','mem','plasmid','flag','rib','dna','cyto','capsule','motor'];
+   for(const cell of [model,positive]){
+    const ids=cell.parts.map(p=>p.id);
+    for(const id of common)assert.ok(ids.includes(id),id);
+    const motor=cell.group.getObjectByName('motor-1');
+    for(const component of ['rotor','stator','drive-shaft'])assert.ok(motor.getObjectByName(component),component);
+    assert.equal(!!motor.getObjectByName('basal-ring-L'),cell===model);
+   }
    for(const id of ['outer','peri']){assert.ok(keys.includes(id));assert.ok(!positive.parts.some(p=>p.id===id));}
    assert.equal(model.metrics.plasmidLoopCount,2);
   }
@@ -35,6 +49,8 @@ const T=require('../simulations/dna-atlas/three.min.js');
    assert.ok(keys.includes('mem')&&keys.includes('rib'));
    assert.equal(keys.includes('nuc'),type==='yeast');
    assert.ok(type==='arch'?model.metrics.hexamers>100:model.metrics.scars===3);
+   if(type==='arch')assert.ok(model.metrics.pentamers>0);
+   if(type==='yeast')assert.ok(model.metrics.nuclearPores>0&&model.group.getObjectByName('yeast-nucleolus'));
    const {processes,createMotion}=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/five-motion.js')));
    const p=processes.find(item=>item.cell===type);
    const {group,update}=createMotion(T,p.id);

@@ -2,7 +2,7 @@
 // Geometry, clipping, instance colours and picking remain unchanged.
 export class SoftwareRenderer {
   constructor(T,canvas){
-    this.T=T;this.canvas=canvas;this.context=canvas.getContext('2d');this.width=1;this.height=1;this.pixelRatio=1;
+    this.T=T;this.canvas=canvas;this.context=canvas.getContext('2d',{willReadFrequently:true});this.width=1;this.height=1;this.pixelRatio=1;
     this.geometryCache=new WeakMap();this.meshCache=new WeakMap();this.paletteCache=new Map();
     this.facePool=[];this.order=[];this.faceCount=0;this.pv=new T.Matrix4();
     this.lastPV=new Float64Array(16).fill(NaN);this.projectionVersion=0;

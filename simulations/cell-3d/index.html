@@ -24,14 +24,14 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
- <link rel="stylesheet" href="style.css?v=atlas33">
+ <link rel="stylesheet" href="style.css?v=atlas34">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=atlas33"></script>
+ <script type="module" src="viewer.js?v=atlas34"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
 <main class="wrap">
- <div class="heading"><h1>見える<span>3D</span>細胞</h1>
+ <div class="heading"><h1>見える<span>3D</span>細胞<small>精密版</small></h1>
  <nav role="tablist" aria-label="細胞の種類">
   <button role="tab" aria-controls="explorer" data-cell="animal" aria-pressed="true"><svg viewBox="0 0 32 28"><path d="M3 14C3 7 12 2 19 3C30 4 33 17 24 23C14 29 2 23 3 14Z"/><circle cx="13" cy="13" r="5"/><path d="m21 9 3 2m-5 8 3-2"/></svg>動物細胞</button>
   <button role="tab" aria-controls="explorer" data-cell="yeast" aria-selected="false" aria-pressed="false"><svg viewBox="0 0 32 28"><ellipse cx="12" cy="16" rx="9" ry="10"/><ellipse cx="24" cy="8" rx="5.5" ry="6"/><circle cx="12" cy="13" r="3"/></svg>酵母</button>
@@ -74,7 +74,7 @@
    <aside>
     <div id="gram" hidden><div class="row"><button data-gram="negative">グラム陰性菌</button><button data-gram="positive">グラム陽性菌</button></div><p id="gramNote"></p></div>
     <div id="observe"><p id="specimen" hidden></p>
-     <div id="info" aria-live="polite"><h2 id="partName"></h2><p id="partDescription"></p>
+     <div id="info" aria-live="polite"><h2 id="partName"></h2><p id="partDescription"></p><div id="spots" aria-label="注目する構造を取り出す"></div>
       <div class="actions"><button id="isolate"></button><button id="linked" hidden>核と小胞体のつながり</button><button id="clearSelection" aria-label="選択を解除" hidden>解除</button><a id="detailLink" aria-label="構造の図解を見る" hidden>図解 ↗</a></div>
      </div>
      <div id="quick" class="actions" hidden><button id="quickCompare"></button></div>
@@ -93,7 +93,7 @@
      </details>
     </div>
     <div id="compare" hidden><h2>細胞を比べる</h2>
-     <div class="row" id="collection"><button data-collection="pair">2つを選ぶ</button><button data-collection="cells">従来の3細胞</button><button data-collection="botany">植物の種類</button><button data-collection="microbes">細菌の種類</button></div>
+     <div class="row" id="collection"><button data-collection="pair">2つを選ぶ</button><button data-collection="cells">3種類を比べる</button><button data-collection="botany">植物の種類</button><button data-collection="microbes">細菌の種類</button></div>
      <div id="varieties" hidden><div id="specimens" class="actions"></div><div class="story"><h3 id="varTitle"></h3><p id="varText"></p><a id="varSource" hidden>参考資料 ↗</a></div><p>形が見えるよう、模型ごとに倍率を変えています。</p></div>
      <div id="threeCells">
       <div id="pairPanel" hidden>
@@ -115,6 +115,15 @@
  <label>描画品質<select id="quality"><option value="auto">自動</option><option value="high">高画質</option><option value="low">軽量</option></select></label>
  <span id="qualityText">動作が重いときは「軽量」を選択</span>
  <details><summary>模型の参考資料</summary>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4625866/">クリステと内膜</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7758637/">核膜孔複合体</a>
+ <a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/">小胞体とリボソーム</a>
+ <a href="https://www.ncbi.nlm.nih.gov/books/NBK6268/">ゴルジ体の膜と小胞</a>
+ <a href="https://pubmed.ncbi.nlm.nih.gov/1764970/">出芽酵母の核小体</a>
+ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6825288/">グラナとストロマラメラ</a>
+ <a href="https://www.nature.com/articles/s41586-020-2236-6">グラム陽性菌の細胞壁</a>
+ <a href="https://pubmed.ncbi.nlm.nih.gov/1689255/">大腸菌のポリン</a>
+ <a href="https://journals.asm.org/doi/full/10.1128/jb.00557-19">鞭毛の回転子と固定子</a>
  <a href="https://www.ncbi.nlm.nih.gov/books/NBK9861/">光合成とチラコイド膜</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1190192/">液胞膜と原形質分離</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2634205/">葉緑体の定位運動</a>

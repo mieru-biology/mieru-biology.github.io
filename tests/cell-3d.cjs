@@ -14,7 +14,7 @@ const url=p=>new URL(p,base).href;
    assert.ok(await page.locator('#stage').isVisible());
   };
   await page.goto(url('simulations/cell-3d/'));await page.locator('#loading').waitFor({state:'hidden'});await page.waitForFunction(()=>!!document.querySelector('#stage').dataset.orientation);
-  for(const [type,name,count] of [['animal','動物細胞',17],['plant','植物細胞',18],['bacteria','細菌細胞',11]]){
+  for(const [type,name,count] of [['animal','動物細胞',17],['plant','植物細胞',18],['bacteria','細菌細胞',12]]){
    await page.getByRole('tab',{name,exact:true}).click();await page.waitForFunction(type=>document.querySelector('#stage').dataset.cell===type,type);assert.equal(await page.locator('#parts button').count(),count);
    await checkObservation(type);
    assert.match(await page.locator('#stage').getAttribute('data-engine'),/^(webgl|software)$/);
@@ -30,11 +30,17 @@ const url=p=>new URL(p,base).href;
    await page.getByRole('button',{name:'拡大',exact:true}).click();await page.waitForFunction(()=>Number(document.querySelector('#stage').dataset.zoom)>1);
    await page.getByRole('button',{name:'向きを戻す',exact:true}).click();await page.getByRole('button',{name:'選択を解除',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'false');
    assert.ok((await page.locator('#scene').screenshot()).length>2000,'The cell is drawn');
+   const [spot,label]=({animal:['pore','中央の通路'],plant:['pd','細胞質の通路'],bacteria:['motor','回転子']})[type];
+   await page.locator('[data-spot="'+spot+'"]').click();
+   assert.equal(await page.locator('#stage').getAttribute('data-selected'),spot);
+   assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
+   await page.locator('#labels .static').filter({hasText:label}).waitFor({state:'visible'});
+   await page.locator('#clearSelection').click();
   }
   await page.locator('[data-gram="positive"]').click();
-  assert.equal(await page.locator('#parts button').count(),9);
+  assert.equal(await page.locator('#parts button').count(),10);
   await page.locator('[data-gram="negative"]').click();
-  assert.equal(await page.locator('#parts button').count(),11);
+  assert.equal(await page.locator('#parts button').count(),12);
   await page.locator('button[data-tool="observe"]').click();
   await page.locator('#quickCompare').click();
   await page.locator('#specimens button').nth(5).waitFor({state:'visible'});

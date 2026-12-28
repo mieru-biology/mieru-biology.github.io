@@ -1,5 +1,5 @@
 import {kit} from '../geometry.js';
-import {buildAnimal} from './animal.js?v=atlas30';
+import {buildAnimal} from './animal.js?v=atlas34';
 
 // A mature photosynthetic leaf cell. The cutaway accentuates the thin layer
 // of cytoplasm between the tonoplast and the plasma membrane.
@@ -20,7 +20,15 @@ export function buildPlant(T) {
     const pts=geo.attributes.position;
     const limit=new T.Vector3(x-r,y-r,z-r),neg=limit.clone().negate();
     for(let i=0;i<pts.count;i++){
-      const pt=new T.Vector3().fromBufferAttribute(pts,i),q=pt.clone().clamp(neg,limit);
+      const pt=new T.Vector3().fromBufferAttribute(pts,i);
+      // Put samples on the curved shoulders instead of spanning a corner
+      // with a single bevel. Leave the pore centres at their original indices.
+      for(const [axis,h,j] of [['x',x,0],['y',y,1],['z',z,2]]){
+        const d=2*h/segments[j],a=h-Math.abs(pt[axis]);
+        if(a>d*.9&&a<d*1.1)pt[axis]=Math.sign(pt[axis])*(h-.51*r);
+        if(a>d*1.9&&a<d*2.1&&a<r)pt[axis]=Math.sign(pt[axis])*(h-r);
+      }
+      const q=pt.clone().clamp(neg,limit);
       pt.sub(q).normalize().multiplyScalar(r).add(q);
       if(reshape)reshape(pt);
       pts.setXYZ(i,pt.x,pt.y,pt.z);
@@ -87,6 +95,17 @@ export function buildPlant(T) {
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
     geo.setIndex(faces);geo.computeVertexNormals();mesh.geometry=geo;
+    // The six BoxGeometry faces have separate vertices at the same seam.
+    // Share normals at the seams, never across the two sides of a membrane.
+    const normals=geo.attributes.normal, shared=new Map();
+    for(let i=0;i<normals.count;i++){
+      const key=vertices.slice(3*i,3*i+3).map(n=>n.toFixed(4)).join('/');
+      const other=shared.get(key);
+      if(other===undefined){shared.set(key,i);continue;}
+      const a=new T.Vector3().fromBufferAttribute(normals,i);
+      a.add(new T.Vector3().fromBufferAttribute(normals,other)).normalize();
+      normals.setXYZ(i,a.x,a.y,a.z);normals.setXYZ(other,a.x,a.y,a.z);
+    }
     return strand;
   }
   const channels=[[1,13,.25],[1,15,-.25],[1,17,-.75],[-1,8,1.50],[-1,6,2.00]];
@@ -111,8 +130,13 @@ export function buildPlant(T) {
     const {x,y,z}=p, depth=Math.exp(-((z/.94)**4));
     const bulge=Math.exp(-((p.y*(1-.138*depth)/2.90)**8))*Math.exp(-((z/1.23)**4));
     const side=(x/4.25+1)/2;
-    p.x+=(1-2*side)*(.30*depth-.43*(1-depth))+2.79*(1-side)**2*bulge;
+    p.x+=(1-2*side)*(.30*depth-.43*(1-depth))+2.987*(1-side)**2*bulge;
     p.y*=1-.138*depth+.164*(1-depth);
+    // Gently indent the tonoplast alongside peripheral organelles.
+    const relief=(t,c,r)=>Math.exp(-(((t-c)/r)**2));
+    p.x+=depth*(side**4*(.105*relief(y,.28,.55)-.12*relief(y,2.0,.7))+
+      (1-side)**4*(.14*relief(y,1.55,.72)-.19*relief(y,-.88,.9)));
+    p.y+=depth*(y/2.78)**5*(.064*Math.cos(1.8*x+.3*y)-.126*relief(x,1.48,1.34)+.096*relief(x,-.03,.67));
     p.z+=.009*Math.sin(1.33*x)*Math.cos(y);
   }
   const vac=roundedBody('vac',[4.25,2.78,1.975],.43,'#499bb2',
@@ -164,9 +188,9 @@ export function buildPlant(T) {
     m.name=layer+'-cut';Object.assign(m.userData,{cutawayOnly:true,layer,skipPick:true});
     return m;
   }
-  cutBand('wall','wall','#cddd90',outline(5.05,3.675,.49),outline(5.004,3.629,.444),-.132).name='middle-lamella-cut';
-  cutBand('wall','wall','#81a957',outline(5.004,3.629,.444),outline(4.883,3.508,.40),-.132);
-  cutBand('mem','mem',palette.mem,outline(4.87,3.495,.39),outline(4.838,3.463,.38),-.132);
+  cutBand('wall','wall','#cddd90',outline(5.05,3.675,.49),outline(5.004,3.629,.444),.245).name='middle-lamella-cut';
+  cutBand('wall','wall','#81a957',outline(5.004,3.629,.444),outline(4.883,3.508,.40),.245);
+  cutBand('mem','mem',palette.mem,outline(4.87,3.495,.39),outline(4.838,3.463,.38),.245);
   cutBand('cyto','cyto','#eff4ce',outline(4.836,3.461,.38),boundary,-.18);
   cutBand('vac','sap','#b8e5ec',boundary,null,-.18);
   const edge=k.tube(obj.vac,boundary,.029,'#55a6b7',{closed:true,segments:112,radialSegments:5});
@@ -186,10 +210,10 @@ export function buildPlant(T) {
   obj.rib.add(bound);
   const free=[
     [-4.68,1.15,.18],[-4.61,.49,.15],[-4.65,-.18,.03],[-4.41,-1.13,.26],
-    [-4.43,-2.98,.35],[-3.39,1.91,.25],[-2.67,2.95,.10],[-2.23,2.69,.04],
+    [-4.43,-2.98,.35],[-3.26,1.96,.25],[-2.67,2.95,.10],[-2.23,2.69,.04],
     [-1.75,3.17,.36],[-.06,3.14,.17],[.23,2.82,.12],[.51,3.23,.32],
     [2.64,3.13,.13],[3.67,2.89,.25],[4.43,2.69,.25],[4.64,.80,.18],
-    [4.43,.24,.18],[4.64,-.84,.08],[4.41,-2.48,.03],[2.20,-2.91,.31],
+    [4.43,.24,.18],[4.14,-.89,.189],[4.25,-2.46,.03],[2.20,-2.91,.31],
     [1.67,-3.19,.04],[.77,-2.88,.39],[-.76,-3.13,-.08],[-3.78,-2.98,.29]
   ];
   let freeIndex=0;
@@ -213,10 +237,14 @@ export function buildPlant(T) {
 
   // Distinct envelope membranes and an aqueous gap. Restore the front halves
   // when slicing, so sections can trace the entire outline of each plastid.
-  const halfSphere=new T.SphereGeometry(1,28,12,Math.PI,Math.PI);
-  const discMats=['#23763d','#378947','#539e43'].map(c=>k.mat(c,{shininess:24}));
-  const diskGeo=new T.LatheGeometry([[0,-.5],[.88,-.5],[1,0],[.88,.5],[0,.5]]
-    .map(([x,y])=>new T.Vector2(x,y)),14);
+  const halfSphere=new T.SphereGeometry(1,32,14,Math.PI,Math.PI);
+  const fineSphere=new T.SphereGeometry(1,52,26,Math.PI,Math.PI);
+  const discMats=['#1c814a','#268a48','#358d45'].map(c=>k.mat(c,{shininess:21,specular:0x2c4131}));
+  // The edges of thylakoids are rounded membranes. The small dishing on
+  // both faces and the rolled profile make the stacked discs legible edge-on.
+  const diskProfile=[[0,-.45],[.82,-.50],[.956,-.43],[1,-.17],
+    [1,.16],[.961,.44],[.83,.50],[0,.43]].map(([x,y])=>new T.Vector2(x,y));
+  const diskGeo=new T.LatheGeometry(diskProfile,13),fineDisk=new T.LatheGeometry(diskProfile,24);
   function chloroplast(pos,size,rotation,variant){
     const g=k.part(obj.chl,'chl',pos);g.name='chloroplast-'+(variant+1);
     g.scale.set(...size);g.rotation.set(...rotation);
@@ -224,96 +252,184 @@ export function buildPlant(T) {
     for(const outside of [true,false]){
       const [rx,ry,rz]=outside?[1,.405,.33]:[.92,.342,.276];
       const layer=outside?'chlOuter':'chlInner';
-      const half=new T.Mesh(halfSphere,k.mat(outside?'#87ae67':'#d5e9af',{shininess:25}));
+      const half=new T.Mesh(variant?halfSphere:fineSphere,k.mat(outside?'#87ae67':'#d5e9af',{shininess:25}));
       half.scale.set(rx,ry,rz);g.add(half);tag(half,layer);
       const front=half.clone();front.rotation.y=Math.PI;front.userData.sectionOnly=true;g.add(front);
-      const points=Array.from({length:56},(_,j)=>[rx*Math.cos(j*tau/56),ry*Math.sin(j*tau/56),0]);
+      const n=variant?56:100;
+      const points=Array.from({length:n},(_,j)=>[rx*Math.cos(j*tau/n),ry*Math.sin(j*tau/n),0]);
       const rim=k.tube(g,points,outside?.019:.012,outside?'#387440':'#629e40',
-        {closed:true,segments:56,radialSegments:6});
+        {closed:true,segments:n,radialSegments:6});
       rim.userData.rimOnly=true;tag(rim,layer,layer+'-rim');
     }
     const gap=k.surface(g,(u,v)=>[(1-.08*v)*Math.cos(tau*u),(.405-.063*v)*Math.sin(tau*u),0],
-      56,1,'#b3d8a6',{shininess:12});
+      variant?56:100,1,'#b3d8a6',{shininess:12});
     tag(gap,'chlOuter','plastid-intermembrane-space');gap.userData.rimOnly=true;
     // Vary stack height, width and depth without moving the label anchors.
     // Join lamellae at the actual heights of the adjacent thylakoids.
-    const stacks=[[-.56,-.03,5],[-.2,.047,6],[.17,-.060,6],[.54,.034,5]]
+    const stacks=[[-.55,-.022,5],[-.2,.047,6],[.17,-.043,6],[.53,.03,5]]
       .map(([x,y,n],j)=>({
-        x,y,n:n+((variant+2*j+1)%3-1),z:.034*Math.sin(1.4*(j+variant)),
-        r:.131+.012*Math.sin(variant+2*j),step:.044+.002*Math.sin(j+variant)
+        x,y,n:n+((variant+2*j+1)%3-1),z:.047*Math.sin(1.4*(j+variant)),
+        r:.127+.009*Math.sin(variant+2*j),step:.042+.001*Math.sin(j+variant),
+        tilt:.105*Math.sin(1.16+j*1.91+variant),lean:.10*Math.cos(1.27*j+variant)
       }));
-    const level=(s,d)=>s.y+(d-(s.n-1)/2)*s.step;
+    // Express disks, peripheral connections and lamella endpoints in the
+    // same tilted reference frame, allowing entire stacks to lean together.
+    const at=(s,d,x=0,z=0)=>{
+      const y=(d-(s.n-1)/2)*s.step;
+      return [s.x+x-s.tilt*y,s.y+y+s.tilt*x-s.lean*z,s.z+z+s.lean*y];
+    };
     for(const [j,s] of stacks.entries()){
       for(let d=0;d<s.n;d++){
-        const disk=tag(new T.Mesh(diskGeo,discMats[(d+variant)%3]),'grana','granum-'+(j+1)+'-thylakoid-'+(d+1));
-        const r=s.r*(1+.035*Math.sin(3*j+d));
-        disk.position.set(s.x+.004*Math.sin(d),level(s,d),s.z);
-        disk.scale.set(r,.033,r*.9);g.add(disk);
+        const disk=tag(new T.Mesh(variant?diskGeo:fineDisk,discMats[(d+variant)%3]),'grana','granum-'+(j+1)+'-thylakoid-'+(d+1));
+        const r=s.r*(1+.028*Math.sin(3*j+d));
+        disk.position.set(...at(s,d));
+        disk.rotation.set(s.lean,0,s.tilt);
+        disk.scale.set(r,.033,r*.92);g.add(disk);
+      }
+      // Inclined, flattened ribbons wind around the edges. Only a few
+      // sectors are shown so that the appressed faces remain visible.
+      for(const offset of [0,Math.PI]){
+        tag(k.surface(g,(u,v)=>{
+          const d=(s.n-1)*u,theta=offset+.42-d*Math.PI*.56;
+          const r=s.r+.006+.014*Math.cos(tau*v);
+          return at(s,d+.204*Math.sin(tau*v),r*Math.cos(theta),.92*r*Math.sin(theta));
+        },(s.n-1)*5,6,'#65a63f',{shininess:18}),'lamella','granum-margin');
       }
       if(!j)continue;
       const p=stacks[j-1];
-      for(const f of [.26,.73]){
-        const a=level(p,Math.round((p.n-1)*f)),b=level(s,Math.round((s.n-1)*f));
-        // Flattened, gently twisting sheets meet both adjacent stacks
-        // at their individual thylakoid heights, without sealing the stroma.
+      for(const f of [.22,.76]){
+        const da=Math.round((p.n-1)*f),db=Math.round((s.n-1)*f);
         tag(k.surface(g,(u,v)=>{
           const arc=Math.sin(u*Math.PI),q=2*f-1;
-          const width=(.061+.014*arc)*Math.cos(v*tau);
-          const twist=.19*q*arc*Math.cos(j+variant);
-          return [
-            (p.x+.72*p.r)*(1-u)+(s.x-.72*s.r)*u,
-            a+(b-a)*u+.011*Math.sin(v*tau)+width*twist+.011*arc,
-            p.z*(1-u)+s.z*u+width+.041*q*arc
-          ];
-        },8,8,'#659d48'),'lamella');
+          const width=(.066+.015*arc)*Math.cos(v*tau),h=.011*Math.sin(v*tau);
+          const a=at(p,da,.76*p.r,width),b=at(s,db,-.76*s.r,width);
+          const w=u*u*(3-2*u);
+          return [a[0]+(b[0]-a[0])*u,
+            a[1]+(b[1]-a[1])*w+h+arc*(.014+.25*q*width*Math.cos(j+variant)),
+            a[2]+(b[2]-a[2])*u+.041*q*arc];
+        },10,8,'#69aa49'),'lamella','stroma-lamella');
       }
     }
     // Starch granules are inclusions in the stroma. Different plastids
     // need not have identical volumes or numbers of such inclusions.
     const starchScale=[1,.68,.92,.76,.83][variant];
-    const starch=tag(k.ellipsoid(g,[-.234,-.193,-.027],
+    const starch=tag(k.ellipsoid(g,[-.234,-.203,-.027],
       [.145*starchScale,.070*starchScale,.078*starchScale],'#ffedb7',{segments:16,shininess:18}),'starch');
     starch.rotation.z=.135*Math.sin(variant+.75);
     if(variant===1||variant===3){
-      tag(k.ellipsoid(g,[.50,-.166,-.046],[.093,.052,.056],'#fff3c7',{segments:12,shininess:15}),'starch');
+      tag(k.ellipsoid(g,[.485,-.163,-.036],[.093,.052,.056],'#fff3c7',{segments:12,shininess:15}),'starch');
     }
     // A folded DNA strand depicts each nucleoid, not a count of genomes.
-    for(const [x,y,z,w] of [[.202,.192,-.02,.112],[-.416,.173,-.068,.062]]){
+    for(const [x,y,z,w] of [[.202,.192,-.02,.112],[-.429,.179,-.057,.058]]){
       const points=Array.from({length:40},(_,j)=>{
         const a=j*tau/40;
         return [x+w*(Math.cos(a)+.17*Math.cos(3*a)),y+w*(.41*Math.sin(3*a+.59)+.18*Math.sin(2*a)),z+w*.4*Math.sin(a)];
       });
       tag(k.tube(g,points,.0085,'#884d91',{segments:40,closed:true,radialSegments:5}),'plastidDNA','plastid-nucleoid');
     }
-    const loci=[[-.774,.063,-.031],[-.783,-.036,-.012],[-.70,-.136,.055],[.756,-.09,.045],[.787,.024,-.008],[.706,.149,-.033]];
+    const loci=[[-.774,.063,-.031],[-.783,-.036,-.012],[-.729,-.120,.035],[.756,-.09,.045],[.787,.024,-.008],[.715,.131,-.034]];
     loci.forEach((p,i)=>{
       const small=k.ribosome(g,p,.028,'#67479a',[.32,.2,i*1.2+variant]);
       small.name='plastid-ribosome-'+i;small.children.forEach(m=>m.userData.layer='plastidRib');
     });
   }
-  chloroplast([1.43,2.99,0],[1.00,.92,1],[.18,-.05,-.02],0);
-  chloroplast([-3.65,2.72,.04],[.92,1.06,1.05],[.11,-.09,.19],1);
+  chloroplast([1.43,2.99,0],[1.00,.92,1],[.34,-.05,-.02],0);
+  chloroplast([-3.65,2.72,.04],[.92,1.06,1.05],[.27,-.09,.19],1);
   chloroplast([4.40,1.79,.13],[.884,.89,.98],[.22,-.09,-1.41],2);
-  chloroplast([3.25,-2.94,.04],[.99,.98,1.04],[.16,.10,.095],3);
+  chloroplast([3.25,-2.94,.04],[.99,.98,1.04],[.29,.10,.095],3);
   chloroplast([-4.01,-2.03,-.02],[.795,1.05,1.12],[.08,-.05,1.11],4);
 
-  // The membrane lining sits inside an open pore through the wall. The
-  // central strand of ER leaves a cytoplasmic sleeve around it.
+  // One half of each channel, up to the interface with the adjoining
+  // cell. Open a window in its membrane so the cytoplasmic sleeve and
+  // central tube can be traced together in the isolated view.
   channels.forEach(([s,row,y],i)=>{
-    const a=[s*4.85,y,0],b=[s*5.055,y,0];
-    const neck=k.hollowTube(obj.pd,a,b,.122,.094,palette.pd,8);
-    neck.name='plasmodesma-'+(i+1);
-    const stem=k.tube(obj.pd,[[s*4.69,y-.049,-.036],[s*4.76,y,0],a,b],.025,'#448ca3',{segments:10,radialSegments:8});
+    const g=k.part(obj.pd,'pd',[0,y,0]);g.name='plasmodesma-'+(i+1);
+    const label=(m,name,x,h,z)=>{
+      if(i===1)m.userData.callout={name,anchor:[s*x,y+h,z]};
+    };
+    const nu=i===1?24:8,nv=i===1?36:14;
+    const alpha=.34,theta=v=>Math.PI-alpha+v*(Math.PI+2*alpha);
+    const radius=(u,q)=>.091+.012*u+.008*Math.cos(tau*u)+q*.018;
+    const ring=(u,v,q)=>{
+      const r=radius(u,q),t=theta(v);
+      return [s*(4.839+.211*u),r*Math.cos(t),r*Math.sin(t)];
+    };
+    // Keep both surfaces of the membrane and seal its exposed edges.
+    const membrane=k.surface(g,(u,v)=>ring(u,v,1),nu,nv,palette.mem);
+    membrane.name='plasma-membrane-lining';
+    label(membrane,'細胞膜',4.987,.101,.034);
+    k.surface(g,(u,v)=>ring(u,v,0),nu,nv,'#f4b8bf');
+    for(const edge of [0,1]){
+      k.surface(g,(u,v)=>ring(u,edge,v),nu,1,'#cc597c');
+      k.surface(g,(u,v)=>ring(edge,u,v),nv,1,'#e68291');
+    }
+    // The narrow desmotubule flares into the ER on the cytoplasmic side.
+    // Sweep a single varying-radius surface so there is no seam at the neck.
+    const profile=new T.CatmullRomCurve3([
+      [4.616,-.094,0],[4.618,-.094,.014],[4.625,-.094,.025],[4.641,-.092,.035],[4.70,-.075,.044],[4.775,-.032,.025],
+      [4.84,0,.023],[4.925,0,.023],[5.05,0,.023]
+    ].map(q=>new T.Vector3(...q)));
+    const stem=k.surface(g,(u,v)=>{
+      const {x,y:h,z:r}=profile.getPoint(u);
+      const axis=profile.getTangent(u),len=Math.hypot(axis.x,axis.y);
+      const angle=tau*v,dr=r*Math.cos(angle);
+      return [s*(x-dr*axis.y/len),h+dr*axis.x/len,.47*h+r*Math.sin(angle)];
+    },i===1?56:24,i===1?24:10,'#398eb0');
     stem.name='desmotubule';
+    // Show the appressed ER membranes at the exposed end. Their narrow
+    // lumen remains distinct from the much wider cytoplasmic passage.
+    const lip=k.surface(g,(u,v)=>{
+      const r=.023-.017*v;
+      return [s*5.05,r*Math.cos(tau*u),r*Math.sin(tau*u)];
+    },i===1?24:10,1,'#76bfd6');
+    lip.name='desmotubule-rim';
+    label(stem,'小胞体由来の管',4.775,-.032,.005);
+    // A few radial tethers leave the sleeve open. No diaphragm seals it.
+    const tethers=[];
+    for(const x of [4.88,5.018]){
+      for(const t of [3.24,4.75,6.23]){
+        const r=radius((x-4.839)/.211,0),a=Math.cos(t),b=Math.sin(t);
+        tethers.push([[s*x,.02*a,.02*b],[s*(x+.004),a*r,b*r]]);
+      }
+    }
+    const rods=new T.InstancedMesh(new T.CylinderGeometry(.003,.004,1,7),k.mat('#ab778c'),tethers.length);
+    rods.name='membrane-tethers';
+    tethers.forEach(([a,b],j)=>{
+      const v=new T.Vector3(...a),d=new T.Vector3(...b).sub(v),len=d.length();
+      const center=v.addScaledVector(d,.5),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+      rods.setMatrixAt(j,new T.Matrix4().compose(center,q,new T.Vector3(1,len,1)));
+    });
+    g.add(rods);
+    label(rods,'細胞質の通路',4.951,-.055,0);
   });
-  const peroxisomes=[[3.07,2.83,.07,.226],[1.143,-3.04,.05,.20],[-3.95,-1.04,.04,.19],[4.42,-.47,-.12,.217]];
+  const peroxisomes=[[3.07,2.83,.07,.226],[1.143,-3.04,.05,.20],[-3.95,-1.04,.04,.17],[4.42,-.47,-.12,.195]];
+  // Peroxisomal enzymes are inside the single membrane, not studs
+  // on its exterior. Open one face and place enzyme models at varying depths.
+  const peroxShell=new T.SphereGeometry(1,28,15,Math.PI,Math.PI);
+  const contour=new T.TorusGeometry(.982,.031,7,56);
+  const enzyme=new T.IcosahedronGeometry(1,1);
   peroxisomes.forEach(([x,y,z,r],j)=>{
     const g=k.part(obj.perox,'perox',[x,y,z]);g.name='peroxisome-'+(j+1);
-    k.ellipsoid(g,[0,0,0],[r,r*.94,r],palette.perox,{segments:16,shininess:32});
-    for(let i=0;i<5;i++){
-      const a=i*tau/5;
-      k.ellipsoid(g,[.44*r*Math.cos(a),.44*r*Math.sin(a),.89*r],[.13*r,.13*r,.115*r],'#f9d294',{segments:8});
-    }
+    g.scale.set(r,r*.94,r);
+    const shell=new T.Mesh(peroxShell,k.mat('#cb8041'));
+    shell.name='peroxisome-membrane';g.add(shell);
+    const rim=new T.Mesh(contour,k.mat('#904621'));g.add(rim);
+    if(!j)rim.userData.callout={name:'膜',anchor:[x+r*.70,y+r*.65,z]};
+    const matrix=k.ellipsoid(g,[0,0,-.19],[.92,.92,.39],'#ffdab0',{segments:j?16:36,transparent:true,opacity:.20,depthWrite:false});
+    matrix.name='peroxisome-matrix';
+    const clusters=[[.24,.42,-.13],[-.43,.27,-.18],[.5,-.21,-.12],[-.28,-.35,-.08],[.06,-.08,-.58],[-.525,-.14,-.45],[.025,.43,-.51],[.14,-.56,-.37]];
+    const enzymes=new T.InstancedMesh(j?enzyme:new T.IcosahedronGeometry(1,2),k.mat('#f3c464',{shininess:21}),clusters.length*4);
+    enzymes.name='matrix-enzymes';
+    clusters.forEach(([dx,dy,dz],i)=>{
+      const q=new T.Quaternion().setFromEuler(new T.Euler(.77*i,.14*i,1.08*i));
+      for(let a=0;a<4;a++){
+        const offset=new T.Vector3(a%2?.092:-.092,a>1?.092:-.092,a%3?.048:-.048).applyQuaternion(q);
+        const center=offset.add(new T.Vector3(dx,dy,dz));
+        enzymes.setMatrixAt(i*4+a,new T.Matrix4().compose(center,q,new T.Vector3(.121,.125,.132)));
+      }
+    });
+    g.add(enzymes);
+    if(!j)enzymes.userData.callout={name:'酵素',anchor:[x-.28*r,y-.35*r,z-.08*r]};
   });
   // Cortical microtubules run parallel under the membrane, without a
   // centrosome. Actin cables lie in the peripheral cytoplasm.
@@ -340,7 +456,7 @@ export function buildPlant(T) {
     rer:['粗面小胞体',[-2.28,-.60,.21],'扁平な袋がつながった部分です。細胞質側に付いたリボソームで、膜タンパク質や分泌タンパク質などがつくられます。'],
     ser:['滑面小胞体',[-1.74,1.37,.16],'表面にリボソームが付いていない小胞体で、脂質の合成などに関わります。管が枝分かれし、粗面小胞体とつながっています。'],
     gol:['ゴルジ体',[-2.49,-2.50,.31],'小胞体から届く物質を加工・仕分けします。細胞壁を構成するペクチンなどの多糖類もつくります。'],
-    chl:['葉緑体',[1.43,2.99,.11],'外膜と内膜の間に膜間腔があります。緑の積み重なりはグラナで、ストロマラメラがつなぎます。周囲のストロマには、DNAとタンパク質が集まった核様体や70Sリボソーム、デンプン粒が見られます。'],
+    chl:['葉緑体',[1.43,2.99,.11],'外膜と内膜の間が膜間腔です。濃い緑の円盤状のチラコイドが積み重なった部分をグラナといい、薄緑のストロマラメラがグラナ同士をつなぎます。周囲のストロマにはDNAや70Sリボソーム、デンプン粒があります。'],
     vac:['液胞',[1.13,.12,.12],'液胞膜に包まれ、細胞液で満たされた空間です。水や溶質を蓄え、膨圧の維持に関わります。液胞を横切る細胞質索の周りも、液胞膜で隔てられています。'],
     rib:['リボソーム',[-4.61,.49,.15],'大小のサブユニットからなり、タンパク質を合成します。ここでは細胞質基質中と粗面小胞体上のものに注目します。'],
     mito:['ミトコンドリア',[-.045,-2.98,.18],'植物細胞も昼夜を通じて細胞呼吸を行います。ミトコンドリアの内膜が折れ込んだひだをクリステといいます。'],
@@ -349,8 +465,8 @@ export function buildPlant(T) {
     cyto:['細胞質基質',[-3.69,-1.46,.07],'細胞小器官の間を満たします。核の周りから、液胞膜に囲まれた細い細胞質索を通って、細胞の周辺まで続きます。索の中にアクチンフィラメントが通っています。',null],
     micro:['微小管',[.62,3.30,-.02],'細胞膜のすぐ内側を走る微小管は、細胞壁のセルロース繊維が並ぶ向きに関わります。一般的な被子植物の葉の細胞には中心小体がありません。',null],
     actin:['アクチンフィラメント',[1.03,-3.27,.61],'細胞質内に広がる細い繊維です。ミオシンがこの繊維に沿って移動することが、原形質流動を生み出します。',null],
-    pd:['原形質連絡',[5.02,-.25,.02],'細胞壁を貫いて隣の細胞と細胞質をつなぐ通路です。孔を覆う細胞膜と、中心を通る小胞体由来の細い管の間を物質が移動します。',null],
-    perox:['ペルオキシソーム',[3.07,2.83,.19],'さまざまな酸化反応を行い、生じた過酸化水素をカタラーゼなどで分解します。葉では葉緑体やミトコンドリアとともに光呼吸にも関わります。',null]
+    pd:['原形質連絡',[5.02,-.25,.02],'細胞壁を貫き、隣の細胞と細胞質をつなぎます。ピンクの細胞膜と中央の青い管のすき間が、物質の通り道です。ここでは膜の手前を開き、隣の細胞との境界までを示しています。',null],
+    perox:['ペルオキシソーム',[3.07,2.83,.19],'一重の膜に包まれ、内部にさまざまな酵素があります。酸化反応で生じた過酸化水素をカタラーゼなどで分解します。葉では葉緑体やミトコンドリアとともに光呼吸にも関わります。',null]
   };
   const order=['wall','nuc','nucleolus','rer','gol','ser','mem','chl','vac','rib','mito','pore','chrom','cyto','micro','actin','pd','perox'];
   const parts=order.map(id=>{
@@ -358,10 +474,10 @@ export function buildPlant(T) {
     return {id,name,anchor,description,color:palette[id],detailKey,noDetail:!detailKey};
   });
   group.updateMatrixWorld(true);
-  let meshes=0,triangles=0;
-  group.traverse(o=>{if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  let meshes=0,triangles=0,instances=0;
+  group.traverse(o=>{if(o.isMesh){meshes++;instances+=o.isInstancedMesh?o.count:1;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});
   return {group,parts,radius:6.6,center:[0,0,0],
     note:'成熟した葉の細胞の一例です。隣の細胞と接する部分の中葉を強調し、隣の細胞本体は省略しています。膜の厚さや小器官の大きさ・数・色を調整し、葉緑体とミトコンドリアの一部を開いています。',
-    metrics:{roughERLayers:3,nuclearERContinuous:true,intercisternalConnections:4,nuclearPores:common.metrics.nuclearPores,chloroplastCount:5,granaPerChloroplast:4,mitochondrionCount:3,ribosomeCount:ribosomes.length,ribosomeSubunits:2,centrioles:0,meshes,triangles,instances:meshes}};
+    metrics:{roughERLayers:3,nuclearERContinuous:true,intercisternalConnections:4,nuclearPores:common.metrics.nuclearPores,chloroplastCount:5,granaPerChloroplast:4,mitochondrionCount:3,ribosomeCount:ribosomes.length,ribosomeSubunits:2,centrioles:0,meshes,triangles,instances}};
 }
 

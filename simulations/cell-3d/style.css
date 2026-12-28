@@ -116,3 +116,35 @@ footer{margin:18px 0 30px;align-items:start}footer p{font-size:12px;max-width:75
  .heading nav button[data-cell=arch] svg{display:none}
 }
 @media(max-width:360px){.heading nav button svg{display:none}.heading nav button{min-height:44px}}
+
+h1 small{display:inline-block;padding:3px 8px;margin:0 0 2px 10px;vertical-align:middle;color:#186d54;background:#e1efe7;font-size:12px;letter-spacing:.06em;border-radius:7px}
+#spots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 13px}
+#spots button{color:var(--green);background:#eef7f2;min-height:34px;padding:6px 10px;border-color:#deece4;font-size:13px;border-radius:9px}
+#spots button:hover{background:#e3f0e9;border-color:#9dbfaf}
+#spots button svg{width:15px;height:15px}
+#info #partDescription{margin-bottom:8px}
+#isolate:not([aria-pressed=true]){background:var(--green);color:white;border-color:var(--green)}
+#tools button{height:49px}
+#parts .part-button[aria-pressed=true] b{background:white}
+#parts .part-button[aria-pressed=true]{color:white}
+#labels .tag{box-shadow:0 2px 4px #0a41230d}
+@media(max-width:640px){
+ #tools button{height:40px}
+ #spots button{padding:5px 9px;font-size:12px}
+ #spots{margin:7px 0 9px}
+ #info p{line-height:1.55}
+ #partDescription{overflow-wrap:anywhere}
+ .control button{min-height:35px}
+ #stageTitle{font-size:12px}
+ #labels .static{font-size:10px}
+}
+
+#labels .tag{width:max-content}
+#labels .tag.num{width:28px}
+@media(max-width:640px){
+ #labels .tag.num{width:23px}
+ #labels .tag.static{max-width:44%;white-space:nowrap;font-size:10px}
+ #stage[data-isolated=true] #stageBadge{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #stage[data-isolated=true] #cellName{display:none}
+ #stage[data-isolated=true] #stageBadge{padding:0;background:transparent;color:var(--green);font-size:13px;font-weight:bold}
+}
