@@ -5,11 +5,11 @@
   <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>タンパク質のフォールディング｜自由エネルギーの地形と3Dシミュレーション｜見える生物学</title>
-  <meta name="description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。大腸菌のGroELによる凝集の防止や、ヒトのHsp70が折りたたみ直しや分解に関わる仕組みを学べます。">
+  <meta name="description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。大腸菌のGroELによる凝集の防止や、Hsp70の有無による違い、ユビキチン鎖とプロテアソームによる分解を比べられます。">
   <link rel="canonical" href="https://mieru-biology.github.io/simulations/protein-atlas/folding/">
   <meta property="og:url" content="https://mieru-biology.github.io/simulations/protein-atlas/folding/">
   <meta property="og:title" content="タンパク質のフォールディング｜自由エネルギーの地形と3Dシミュレーション｜見える生物学">
-  <meta property="og:description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。大腸菌のGroELによる凝集の防止や、ヒトのHsp70が折りたたみ直しや分解に関わる仕組みを学べます。">
+  <meta property="og:description" content="ユビキチンの折りたたみを、3Dの鎖と自由エネルギーの地形で同時に観察。大腸菌のGroELによる凝集の防止や、Hsp70の有無による違い、ユビキチン鎖とプロテアソームによる分解を比べられます。">
   <meta property="og:site_name" content="見える生物学">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <link rel="stylesheet" href="../style.css?v=3">
-  <link rel="stylesheet" href="folding.css?v=4">
+  <link rel="stylesheet" href="folding.css?v=5">
   <script defer src="../../protein-synthesis/ubiquitin.js"></script>
   <script defer src="chain.js?v=1"></script>
   <script defer src="landscape.js?v=1"></script>
@@ -29,8 +29,11 @@
   <script defer src="dapa-data.js?v=1"></script>
   <script defer src="dapa.js?v=1"></script>
   <script defer src="chaperone.js?v=2"></script>
-  <script defer src="hsp70.js?v=1"></script>
-  <script defer src="folding.js?v=4"></script>
+  <script defer src="hsp-domains.js?v=1"></script>
+  <script defer src="hsp-ub.js?v=1"></script>
+  <script defer src="hsp-proteasome.js?v=1"></script>
+  <script defer src="hsp70.js?v=2"></script>
+  <script defer src="folding.js?v=5"></script>
 </head>
 <body>
 <header class="page-header" id="energy">
@@ -57,6 +60,7 @@
       <button data-helper="off" aria-pressed="false">なし</button>
     </div>
     <div class="switch routes" id="hsp-paths" role="group" aria-label="変性後の経路を比べる" hidden>
+      <button data-hsp-path="aggregate" aria-pressed="false">Hsp70なし</button>
       <button data-hsp-path="fold" aria-pressed="true">折りたたみ直す</button>
       <button data-hsp-path="degrade" aria-pressed="false">分解に進む</button>
     </div>
@@ -116,7 +120,7 @@
     </figure>
     <figure id="hsp-panel" hidden>
       <div class="fig-head">
-        <h2>分子シャペロン Hsp70 <small>ヒトの細胞質</small></h2>
+        <h2><span id="hsp-heading">Hsp70あり</span> <small>ヒトの細胞質</small></h2>
         <div class="gro-tools">
           <button id="hsp-labels" class="reset" aria-pressed="true">ラベル</button>
           <button id="hsp-reset" class="reset" aria-label="視点を戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>視点を戻す</button>
@@ -128,13 +132,26 @@
       <figcaption>
         <span id="hsp-legends">
           <span style="--key:#e74759" id="hsp-client">タンパク質</span>
+          <span style="--key:#6b77bf" id="hsp-other" hidden>別の鎖</span>
           <span style="--key:#f6b026" id="hsp-exposed">疎水性部分</span>
           <span style="--key:#168e95" id="hsp-helper">Hsp70</span>
           <span style="--key:#df792c" id="hsp-chip" hidden>CHIP</span>
           <span style="--key:#855acf" id="hsp-tag" hidden>ユビキチン</span>
           <span style="--key:#407eac" id="hsp-proteasome" hidden>プロテアソーム</span>
         </span>
-        <span class="hint">ドラッグで回転</span>
+        <span id="hsp-cycle" class="hsp-extra" role="group" aria-label="Hsp70の開閉を比べる">
+          <button data-cycle="0">ATPで開く</button><span aria-hidden="true">→</span>
+          <button data-cycle="1">ADPで保持</button><span aria-hidden="true">→</span>
+          <button data-cycle="2">再び開く</button>
+        </span>
+        <span id="hsp-aggregate" class="hsp-extra" hidden>黄色い部分がどの鎖に触れるか見てみよう。</span>
+        <span id="hsp-degrade" class="hsp-extra" hidden>
+          <button id="open-ub" class="reset" aria-haspopup="dialog" aria-controls="ub-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>ユビキチン鎖を拡大</button>
+          <span class="switch plots" role="group" aria-label="プロテアソームの切断場面を観察">
+            <button id="hsp-cut" aria-pressed="true" title="プロテアソームの内部を見る">断面を見る</button>
+            <button id="hsp-full" aria-pressed="false" title="プロテアソームを外から見る">外観</button>
+          </span>
+        </span>
       </figcaption>
     </figure>
     <div class="narrative" role="status" aria-atomic="true">
@@ -252,21 +269,55 @@
       </details>
     </section>
   </div>
+  <dialog id="ub-dialog" aria-labelledby="ub-title">
+    <div class="dapa-heading">
+      <h2 id="ub-title">ポリユビキチン鎖</h2>
+      <button id="close-ub" class="reset" autofocus>閉じる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+    </div>
+    <div class="dapa-body">
+      <div class="dapa-stage">
+        <canvas id="ub-view" tabindex="0" role="img" aria-label="ユビキチン4分子をつないだ拡大図。ドラッグまたは矢印キーで回転、ピンチまたはプラス・マイナスキーで拡大縮小。"></canvas>
+      </div>
+      <div class="dapa-text">
+        <div class="dapa-controls">
+          <div class="dapa-zoom" role="group" aria-label="ユビキチン鎖の拡大と縮小">
+            <button class="reset" id="ub-less" aria-label="縮小">−</button>
+            <button class="reset" id="ub-more" aria-label="拡大">＋</button>
+            <button class="reset" id="ub-reset">視点を戻す</button>
+          </div>
+          <span>ドラッグで回転</span>
+        </div>
+        <div class="dapa-legend"><span>ユビキチン</span><span>分子どうしの結合</span></div>
+        <p>紫色のリボンのまとまりが、アミノ酸76個からなるユビキチン1分子です。この例では4分子がつながり、分解の目印になります。</p>
+        <small>各分子は<a href="https://www.rcsb.org/structure/1UBQ" target="_blank" rel="noopener">PDB 1UBQ ↗</a> に基づきます。つなぎ方と配置は模式的に示しています。</small>
+      </div>
+    </div>
+  </dialog>
   <div id="hsp-notes" hidden>
-    <p class="note">同じ位置で経路を切り替えて、赤い鎖の形やつながりを比べてみましょう。2つの経路は代表例です。分子の形や反応にかかる時間は簡略化しています。</p>
+    <p class="note">ドラッグで回転、ピンチで拡大できます。経路を切り替えて、同じ再生位置で赤い鎖を比べましょう。反応の速さや分子の大きさは模式的に示しています。</p>
     <section class="lesson" aria-label="Hsp70とタンパク質の品質管理">
       <h2>変性と分解では、鎖の何が違う？</h2>
-      <p><strong>変性</strong>で立体構造が崩れても、この段階ではペプチド結合は保たれています。Hsp70は外に出た疎水性の部分を一時的につかみ、別の鎖とくっつくのを防ぎます。離したあと、鎖が再び折りたたまれて働きを取り戻すことがあります。</p>
+      <p><strong>変性</strong>で立体構造が崩れても、この段階ではペプチド結合は保たれています。分子シャペロンの一つである<strong>Hsp70</strong>は、外に出た疎水性の部分を一時的につかみ、別の鎖とくっつくのを防ぎます。離したあと、鎖が再び折りたたまれて働きを取り戻すことがあります。</p>
       <p>修復が難しい場合には、Hsp70と協力する酵素<strong>CHIP</strong>などが、対象のタンパク質にユビキチンの鎖を付けることがあります。その目印を認識した<strong>プロテアソーム</strong>がペプチド結合を切り、短いペプチドに分けます。これがここで示す<strong>分解</strong>です。</p>
       <details>
+        <summary>Hsp70がないと、必ず凝集する？</summary>
+        <p>自力で折りたたまれるタンパク質もあります。ここでは、熱で変性した複数の鎖が近くにある場合を取り上げました。同じ鎖の内側に集まるはずの疎水性部分が、ほかの鎖の疎水性部分とくっつき、凝集する例です。</p>
+        <p>「Hsp70なし」で「接触」を選んだ後に「折りたたみ直す」に切り替え、赤い鎖の黄色い部分に何が触れているかを比べましょう。</p>
+      </details>
+      <details>
         <summary>Hsp70はどうやってつかんだり離したりする？</summary>
-        <p>ATPが結合したHsp70では、鎖をつかむ部分が開き、鎖が出入りしやすくなります。Hsp40などの補助タンパク質がATPの加水分解を促すと、ADPが結合した状態になり、鎖をしっかり保持します。</p>
+        <p>Hsp70の青い部分はATP結合ドメイン、青緑の部分は基質結合ドメインです。ATPが結合すると、青緑の部分のふたが開き、鎖が出入りしやすくなります。Hsp40などの補助タンパク質がATPの加水分解を促すと、ADPが結合した状態になり、鎖をしっかり保持します。</p>
         <p>ヌクレオチド交換因子（NEF）がADPの放出を助け、新しいATPが結合すると、鎖は離れやすくなります。このサイクルが何度も繰り返されることがあります。Hsp70は、合成中や合成直後のタンパク質の折りたたみも助けます。</p>
       </details>
       <details>
         <summary>折りたたみ直すか、分解するかは、何で決まる？</summary>
         <p>鎖の状態や、Hsp70と一緒に働くタンパク質の種類などが関係します。Hsp70だけで行き先が決まるわけではなく、結合の回数や経過時間だけで一律に分岐するわけでもありません。</p>
         <p>この例のCHIPはユビキチンを付ける酵素の一種（E3）です。ほかの酵素と協力して目印を付けます。プロテアソームはユビキチン鎖を外し、対象の鎖をほどきながら内部へ引き込みます。外れたユビキチンは再利用されます。</p>
+      </details>
+      <details>
+        <summary>ユビキチン鎖とプロテアソームを詳しく見るには？</summary>
+        <p>「分解に進む」で「ユビキチン鎖を拡大」を押すと、「自由エネルギー」で観察したユビキチンが、分解の目印としてつながる様子を確認できます。ここでは、ある分子の末端のグリシン（76番）と隣の分子のリシン（48番）の側鎖が結合する例を示します。</p>
+        <p>「断面を見る」と「外観」でプロテアソームを見比べましょう。入り口の19S調節粒子がタンパク質をほどいて送り込み、筒状の20S本体の内側で鎖が切られます。20S本体では、それぞれ7個のタンパク質からなるリングが4段重なっています。</p>
       </details>
       <details>
         <summary>GroELや大腸菌のDnaKとはどう違う？</summary>
@@ -280,12 +331,16 @@
     <summary>モデルの仕組み・参考資料</summary>
     <div class="source-content">
       <p>この教材では、1本のポリペプチド鎖が、そのタンパク質に特有の立体構造をとる過程をフォールディング（折りたたみ）と呼んでいます。天然状態が安定な条件を仮定しました。すべてのタンパク質が特定の立体構造をとるわけではありません。</p>
-      <p>「Hsp70」では、ヒトの細胞質のHsp70ファミリーと、仮想の基質タンパク質を描きました。青緑色の部分が鎖を保持し、青い部分にATPやADPが結合します。補助因子や一部の酵素（Hsp40、NEF、E1、E2など）は動く模型では省略しました。紫色の粒の数は目印の模式例です。プロテアソームは内部の取り込みを見せるために手前を一部省略し、ペプチドの放出位置は簡略化しました。</p>
+      <p>「Hsp70」はヒトの細胞質で起こり得る3つの例です。赤い鎖は仮想のタンパク質です。らせんはαヘリックス、並んだ矢印はβシートを表します。黄色は疎水性部分を目立たせるための色です。折りたたみの順序や鎖の動きは一例で、実際の分子運動を計算したものではありません。</p>
+      <p>Hsp70のドメインとふたの配置を簡略化しました。Piは無機リン酸を表します。補助因子や一部の酵素（Hsp40、NEF、E1、E2など）は省略しています。ユビキチンは1分子ずつPDB 1UBQのα炭素座標から描き、鎖の長さや分子間の配置は模式的に示しました。26Sプロテアソームは19S調節粒子が片側に付く例です。断面では手前を一部省略し、切断の回数やペプチドの放出経路を簡略化しました。</p>
       <p>「GroEL・GroES」では、大腸菌のGroELとGroESが片側にふたをするサイクルの一例を示します。折りたたまれた鎖は、大腸菌の酵素DapAの結晶構造（PDB 1YXC）のA鎖をもとにしています。拡大画面では、α炭素をたどった主鎖をリボンと矢印で表し、4本の配置には結晶構造に記録された生物学的集合体の情報を使いました。折りたたみ途中の形や疎水性部分の位置、凝集の過程は模式的に描いています。分子の形・大きさ・時間は簡略化し、紫の粒はATPやADPの位置を見やすく表しています。「断面」では上のリングの手前を一部省略しています。</p>
       <p>「自由エネルギー」の主鎖の表示にはユビキチンの結晶構造（PDB 1UBQ）のα炭素の座標を使い、天然状態に熱による小さなゆらぎを加えました。鎖は画面に収まるよう倍率を自動調整しています。リボンはαヘリックス、矢印はβシートをつくる鎖の部分を表します。側鎖や水分子は省略しています。</p>
       <p>地形の高さは、似た形をまとめた各状態の相対的な自由エネルギーです。奥が見えるよう、手前を一部切り取っています。赤い点とグラフは同じ状態の変化を示し、グラフの横軸は再生中の時間を表します。</p>
       <p>模式的な地形の上で、近くの状態への移動を試す確率モデルを使っています。低い方へは移りやすく、高い方へは上り幅が大きいほど移りにくくしています。繰り返し比べられるように、乱数の初期値を固定した2例を使い、途中の鎖は隣り合うα炭素の間隔をほぼ一定に保ちながら模式的に描いています。ユビキチンの実際の反応経路や自由エネルギーを測定・予測したものではありません。</p>
       <ul>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5352603/">Hsp70のドメインとATPによる開閉</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2898474/">リシン48を介してつながるユビキチン鎖</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8096638/">プロテアソームが基質を認識する仕組み</a></li>
         <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6369304/">Hsp70の構造変化とATPの役割</a></li>
         <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8243209/">Hsp70と補助因子による細胞質のタンパク質品質管理</a></li>
         <li><a href="https://pubmed.ncbi.nlm.nih.gov/11743028/">Murata ほか（2001年）</a>（CHIPによる変性タンパク質のユビキチン化）</li>

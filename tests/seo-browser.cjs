@@ -170,6 +170,44 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     await p.locator('[data-stop="2"]').click();
     assert.equal(await p.locator('#phase').textContent(),'ユビキチン化');
     assert.ok(await p.locator('#hsp-tag').isVisible());
+    const tagTime=await p.locator('#time').inputValue();
+    await p.locator('#open-ub').click();
+    await p.locator('#ub-dialog').waitFor({state:'visible'});
+    const ubImage=()=>p.locator('#ub-view').evaluate(c=>c.toDataURL());
+    const originalUb=await ubImage();
+    assert.ok(await p.locator('#ub-view').evaluate(c=>
+     c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0)));
+    await p.locator('#ub-more').click();
+    assert.ok(await ubImage()!==originalUb);
+    await p.locator('#ub-reset').click();
+    assert.ok(await ubImage()===originalUb);
+    await p.locator('#close-ub').click();
+    assert.equal(await p.locator('#time').inputValue(),tagTime);
+    await p.locator('#hsp-full').click();
+    assert.equal(await p.locator('#phase').textContent(),'ペプチド結合を切る');
+    const barrel=await p.locator('#hsp-view').evaluate(c=>c.toDataURL());
+    await p.locator('#hsp-cut').click();
+    assert.equal(await p.locator('#hsp-cut').getAttribute('aria-pressed'),'true');
+    assert.equal(await p.locator('#time').inputValue(),'880');
+    assert.ok(await p.locator('#hsp-view').evaluate(c=>c.toDataURL())!==barrel);
+    await p.locator('[data-hsp-path="aggregate"]').click();
+    for(const [i,name] of ['熱による変性','別の鎖が近づく','疎水性部分が接触','凝集'].entries()){
+     await p.locator('[data-stop="'+i+'"]').click();
+     assert.equal(await p.locator('#phase').textContent(),name);
+    }
+    assert.ok(!await p.locator('#hsp-helper').isVisible());
+    assert.ok(await p.locator('#hsp-other').isVisible());
+    await p.locator('[data-stop="2"]').click();
+    const contactTime=await p.locator('#time').inputValue();
+    await p.locator('[data-hsp-path="fold"]').click();
+    assert.equal(await p.locator('#time').inputValue(),contactTime);
+    assert.equal(await p.locator('#phase').textContent(),'鎖の一部をつかむ');
+    for(const [i,name] of ['Hsp70が近づく','鎖の一部をつかむ','新しいATPが結合'].entries()){
+     const cycle=p.locator('[data-cycle="'+i+'"]');
+     await cycle.click();
+     assert.equal(await cycle.getAttribute('aria-current'),'step');
+     assert.equal(await p.locator('#phase').textContent(),name);
+    }
     await p.locator('#hsp-labels').click();
     assert.equal(await p.locator('#hsp-labels').getAttribute('aria-pressed'),'false');
     assert.ok(await p.locator('#hsp-view').evaluate(c=>

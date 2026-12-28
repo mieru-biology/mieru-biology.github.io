@@ -1,4 +1,4 @@
-/* Hsp70 in the human cytosol. The client is a schematic helix bundle,
+/* Hsp70 in the human cytosol. The client is a schematic alpha/beta protein,
  * not the ubiquitin molecule in the free-energy tab. All geometry and
  * annotations are functions of the playhead, including reverse seeking. */
 window.Hsp70Scene=(()=>{
@@ -7,25 +7,32 @@ window.Hsp70Scene=(()=>{
     [0,0,'変性する前','赤い鎖が折りたたまれています。熱で立体構造が崩れると、内側にあった疎水性の部分はどうなるでしょうか。'],
     [.061,0,'熱による変性','立体構造が崩れ、疎水性の部分（黄色）が外に出ます。ペプチド結合は切れていません。'],
     [.196,1,'Hsp70が近づく','ATPが結合したHsp70が、外に出た疎水性の部分に結合します。'],
-    [.307,1,'鎖の一部をつかむ','ATPがADPとリン酸に分解されると、Hsp70は鎖をしっかり保持します。別の鎖との凝集を防ぎます。']
+    [.307,1,'鎖の一部をつかむ','ATPがADPと無機リン酸（Pi）に分解され、ふたが閉じます。Hsp70が疎水性部分をおおい、別の鎖との凝集を防ぎます。']
   ];
   const recover=shared.concat([
-    [.438,2,'新しいATPが結合','ADPが離れ、新しいATPが結合すると、Hsp70が開いて鎖が離れやすくなります。'],
+    [.438,2,'新しいATPが結合','ADPが離れ、新しいATPが結合すると、ふたが再び開きます。黄色い部分はどうなるでしょう。'],
     [.54,2,'鎖を離す','Hsp70が離れ、鎖は再び折りたたまれる機会を得ます。つかんだり離したりする過程を何度も繰り返すこともあります。'],
-    [.661,3,'折りたたみ直し','疎水性の部分が再び内側に集まり、鎖がまとまっていきます。Hsp70が完成形を指定するわけではありません。'],
+    [.661,3,'折りたたみ直し','離れた鎖の一部がらせん状に巻き、ほかの部分も折り返して並び始めます。'],
+    [.796,3,'二次構造が集まる','αヘリックス（らせん）とβシート（並んだ矢印）が近づき、疎水性の部分が内側に集まります。'],
     [.899,3,'立体構造が回復','この例では、タンパク質は元の形に戻りました。変性の前後で、赤い鎖は1本につながったままです。']
   ]);
   const discard=shared.concat([
     [.438,2,'CHIPが結合','元の形に戻りにくい場合の一例です。ユビキチンを付ける酵素の一つ、CHIP（オレンジ色）がHsp70に結合します。'],
-    [.51,2,'ユビキチン化','CHIPがほかの酵素と協力して、対象のタンパク質にユビキチンの鎖（紫色）を付けます。これが分解の目印になります。'],
+    [.51,2,'ユビキチン化','CHIPがほかの酵素と協力して、対象のタンパク質にユビキチンの鎖（紫色のリボン）を付けます。これが分解の目印になります。'],
     [.662,2,'目印を認識','Hsp70とCHIPが離れます。プロテアソームが、赤い鎖に付いたユビキチンの鎖を認識します。'],
-    [.78,3,'鎖を引き込む','プロテアソームは目印を外し、ATPを使って対象のタンパク質をほどきながら内部に引き込みます。ユビキチンは再利用されます。'],
+    [.78,3,'鎖を引き込む','プロテアソームが目印を外し、ATPを使って赤い鎖を内部に引き込みます。外れたユビキチンは再利用されます。'],
     [.846,3,'ペプチド結合を切る','プロテアソームの内部でペプチド結合が切られ、短いペプチドが出てきます。'],
     [.965,3,'短いペプチドに分解','赤い鎖は短いペプチドに分かれました。Hsp70は分解へ導く過程に関わり、鎖を切ったのはプロテアソームです。']
   ]);
-  const steps=degrade=>degrade?discard:recover;
-  const labels=degrade=>['変性','結合',...(degrade?['目印を付ける','分解']:['鎖を離す','回復'])];
-  const stops=degrade=>[.18,.405,degrade?.644:.614,1];
+  const aggregate=shared.slice(0,2).concat([
+    [.196,1,'別の鎖が近づく','Hsp70がない場合です。赤い鎖に、別の変性したタンパク質が近づいてきます。'],
+    [.395,2,'疎水性部分が接触','異なる鎖の黄色い部分どうしがくっつきました。この状態で「折りたたみ直す」に切り替えると、何が違うでしょう。'],
+    [.633,3,'さらに鎖が集まる','ほかの鎖の疎水性部分も加わり、鎖どうしが集まっていきます。'],
+    [.904,3,'凝集','別の鎖とくっついて、元の形に戻りにくくなりました。これは一例で、Hsp70がなくても自力で折りたためる場合があります。']
+  ]);
+  const steps=route=>route==='aggregate'?aggregate:route==='degrade'?discard:recover;
+  const labels=route=>route==='aggregate'?['変性','接近','接触','凝集']:['変性','結合',...(route==='degrade'?['目印を付ける','分解']:['鎖を離す','回復'])];
+  const stops=route=>route==='aggregate'?[.18,.308,.405,1]:[.18,.405,route==='degrade'?.644:.614,1];
   const {max,min,sin,cos,PI,hypot,pow}=Math;
   const {fit,Surface,spline}=FoldingViews;
   function ease(a,b,x){const t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -48,37 +55,109 @@ window.Hsp70Scene=(()=>{
     [3.2,1.78,.14],[2.76,1.04,.42],[2.49,.37,.29],[2.88,-.18,.21],
     [3.86,.05,-.25],[4.19,.84,-.13],[4.76,1.14,.38],[5.06,.49,.5]
   ];
-  const native=[];
-  const segments=180;
-  for(let i=0;i<=segments;i++){
-    const t=i/segments*3.4,k=min(2,Math.floor(t/1.2)),u=t-1.2*k,dir=k===1?-1:1;
-    const a=6*PI*u;
-    if(u<=1)native.push([(k-1)*1.35+.48*sin(a),dir*(u-.5)*2.79,dir*(.48*cos(a)-.41)]);
-    else{
-      const b=(u-1)*5*PI;
-      native.push([(k-.5-.5*cos(b))*1.35,dir*(1.395+.49*sin(b)),dir*.07*cos(b)]);
+  const segments=180,strands=[[78,104],[112,138],[146,172]];
+  // A single idealised alpha/beta fold. The series index never changes:
+  // the same residues are followed from native ribbon to extended chain.
+  function nativePoint(i){
+    if(i<=64){
+      const t=i/64,a=6*PI*t;
+      return [-1.22+.545*sin(a),3.14*t-1.67,.46+.545*cos(a)];
     }
+    if(i<78){
+      const b=(i-64)*PI/14;
+      return [-.66-.56*cos(b),1.47+.64*sin(b),.33+.675*cos(b)];
+    }
+    const k=min(2,Math.floor((i-78)/34)),j=i-78-34*k,dir=k===1?-1:1;
+    const edge=-.1+1.01*k;
+    if(j<=26){
+      const y=(1-2*j/26)*dir;
+      return [edge+.08*(y*y-1),1.47*y,-.355+.26*y*k+.11*(1-y*y)];
+    }
+    if(k===2){
+      const a=(j-26)/8;
+      return [edge+.58*a,-1.47-.46*sin(a*1.86),-.875+.65*a];
+    }
+    const a=(j-26)*PI/8,d=(1-cos(a))/2;
+    return [edge+1.01*d,-dir*(1.47+.52*sin(a)),-.355-dir*.26*(k+d)];
   }
-  function client(f,degrade){
-    const t=f*36,unfold=ease(.065,.181,f),fold=degrade?0:ease(.658,.906,f);
-    const amount=unfold-fold,motion=amount*(1-ease(.65,.72,f)*Number(degrade));
-    const path=[];
+  const native=Array.from({length:segments+1},(_,i)=>nativePoint(i));
+  const gold=i=>ease(73,76,i)*(1-ease(93,96,i));
+  function client(f,degrade,absent){
+    const t=f*36,unfold=ease(.066,.18,f);
+    const fold=!degrade&&!absent,wrap=fold?ease(.662,.815,f):0;
+    const dock=fold?ease(.773,.905,f):0;
+    const motion=unfold*(1-wrap)*(1-ease(.65,.72,f)*Number(degrade));
+    const path=[],widths=[];
     for(let i=0;i<=segments;i++){
-      const u=i/segments;
-      const p=spline(loose,u*23),wave=motion*ease(.04,.23,Math.abs(u-.47));
+      const u=i/segments,p=spline(loose,u*23),wave=motion*ease(.04,.23,Math.abs(u-.47));
       p[0]+=.072*wave*sin(t*2.9+u*30);
       p[1]+=.1*wave*cos(t*2.3+u*29);
-      // Keep the released end clear of the open lid in the default view.
-      if(!degrade)p[1]+=.83*ease(.525,.658,f)*(1-ease(.15,.44,u));
       p[2]+=.1*wave*sin(t*1.8+u*24);
-      const v=native[i],a=.17+.29*amount+.027*sin(t);
-      const start=[2.1+v[0]*cos(a)-v[1]*sin(a),.3+v[0]*sin(a)+v[1]*cos(a),v[2]];
-      const target=ease(.6,.9,f);
-      const end=plus(start,[-.65*target,.03*target,0]);
-      const blend=fold?ease(.655+.06*u,.85+.064*u,f):ease(.066+.017*u,.158+.023*u,f);
-      path.push(fold?mix(p,end,blend):mix(start,p,blend));
+      // Leave the open lid visible behind the client as it docks.
+      if(!absent){
+        const lift=ease(.196,.282,f)*(1-ease(.54,.64,f));
+        p[1]+=1.68*lift*ease(.15,.285,u)*(1-ease(.31,.41,u));
+        p[0]-=.55*lift*ease(.1,.19,u)*(1-ease(.22,.27,u));
+      }
+      if(fold)p[1]+=.83*ease(.525,.658,f)*(1-ease(.15,.44,u));
+      const v=native[i],a=.13+.033*sin(t*.65)+.08*unfold*(1-dock);
+      const x=v[0]*cos(a)-v[1]*sin(a),y=v[0]*sin(a)+v[1]*cos(a);
+      const nativePose=[1.9+x,.32+y,v[2]];
+      const looseAt=ease(.066+.012*u,.154+.026*u,f);
+      // First organise short stretches. Later bring the helix to the sheet
+      // and bury their contact surface. Each phase can be scrubbed backwards.
+      const local=fold?ease(.654+.062*u,.78+.073*u,f):0;
+      const separate=(1-dock)*local;
+      const sheet=ease(63,80,i);
+      const q=[1.57+x+(-1.19+1.55*sheet+.51*ease(104,176,i))*(1-dock),
+        .39+y+.55*(1-dock),v[2]+.65*separate*sin(u*14)];
+      const from=mix(nativePose,p,looseAt);
+      const pos=mix(from,q,local);
+      pos[2]+=.91*(sin(PI*looseAt)+sin(PI*local))*sin(i*.113+.3);
+      path.push(pos);
+      widths.push(1-ease(.04,.58,looseAt)+ease(.55,.97,local));
     }
-    return {path,amount};
+    return {path,widths,exposed:unfold*(1-dock)};
+  }
+
+  // Matched aggregation example. The first hydrophobic contact occurs at
+  // the same slider position as the closed, protective Hsp70 conformation.
+  const partners=[
+    [[-4.8,-.79,-.3],[-4.26,-1.29,-.16],[-3.87,-.36,.31],[-3.24,-.26,.13],[-2.82,-.78,-.28],
+     [-3.03,-1.57,.07],[-2.45,-2.04,.63],[-1.6,-1.67,.68],[-1.78,-.73,.4],[-1.55,.33,.27],
+     [-.93,.58,.28],[.14,.59,.33],[1.04,.57,.3],[1.55,.16,-.41],[1.38,-.67,-.37],
+     [1.9,-.94,.32],[2.46,-.57,.92],[3.16,-.99,.3],[3.12,-1.81,-.33],[3.86,-2.09,-.55],
+     [4.36,-1.48,-.12],[4.12,-.73,.28],[4.45,-.35,.08],[4.95,-.56,-.04]],
+    [[-3.35,.66,1.6],[-3.5,-.42,1.24],[-4.1,-1.25,.82],[-3.65,-2.26,.13],[-2.9,-2.64,-.44],
+     [-2.18,-2.29,-.71],[-2.25,-1.28,-.51],[-1.33,-.86,-.11],[-1.35,-.3,.35],[-1.06,.12,.61],
+     [-.54,.33,.49],[.28,.32,.47],[.91,.33,.47],[1.32,-.28,.58],[.8,-.94,.22],
+     [.91,-1.89,-.27],[1.54,-2.4,-.62],[2.22,-2.32,-.39],[2.55,-1.48,.12],[2.12,-.64,.62],
+     [2.41,.23,1.26],[3.48,.53,1.49],[3.9,-.22,1.02],[3.55,-.76,.86]]
+  ];
+  function aggregatePaths(f,main){
+    const crowd=ease(.428,.94,f);
+    function gather([x,y,z],u,k){
+      const a=crowd*ease(.065,.34,Math.abs(u-.47));
+      const b=1.38*a*(k===1?-1:1);
+      return [x*(1-.36*a)+.4*z*sin(b),y+.45*a*cos(14*u+k*2.42)-.5*crowd,
+              z*cos(b)+.43*x*sin(b)+a*.21*sin(u*22+k)];
+    }
+    const all=[main.map((p,i)=>gather(p,i/segments,0))];
+    for(let k=0;k<2;k++){
+      const t=k?ease(.62,.821,f):ease(.196,.403,f);
+      if(t<=0)break;
+      const points=[];
+      for(let i=0;i<=segments;i++){
+        const u=i/segments,p=spline(partners[k],u*23);
+        const drift=(1-t)*1.25,side=k?1:-1;
+        p[0]+=side*drift+.09*sin(14*f+23*u)*ease(.08,.31,Math.abs(u-.47));
+        p[1]-=(1-t)*(k?4.8:3.8);
+        p[2]+=side*(1-t)*1.38;
+        points.push(gather(p,u,k+1));
+      }
+      all.push(points);
+    }
+    return all;
   }
   // Parametric domain envelopes shared across frames. Small surface
   // undulations distinguish protein domains from nucleotide symbols.
@@ -104,7 +183,8 @@ window.Hsp70Scene=(()=>{
   }
   function viewer(canvas){
     let surface;
-    return (f,view,degrade,showLabels)=>{
+    return (f,view,route,showLabels,cut=true)=>{
+      const degrade=route==='degrade',absent=route==='aggregate';
       const size=fit(canvas,1.85);
       if(!size)return;
       const {W,H,w,h,ctx,d}=size;
@@ -119,7 +199,8 @@ window.Hsp70Scene=(()=>{
       const pass=degrade?ease(.662,.776,f):0;
       const relax=ease(.53,.65,f);
       const bind=ease(.16,.297,f),closed=ease(.298,.382,f)*(1-(degrade?ease(.65,.701,f):ease(.477,.54,f)));
-      const s=min(W/(narrow?12.6:15.1),H/9.6)*view.zoom;
+      const focus=narrow?0:ease(.16,.284,f)*(1-ease(.443,.58,f));
+      const s=min(W/(narrow?12.6:15.1),H/(9.6-1.14*focus))*view.zoom*(degrade?1+.12*ease(.83,.945,f):1);
       function screen(p){
         const [x,y,z]=spin(p);
         return [W*.5+x*s,H*.5+y*s,z*s];
@@ -148,8 +229,8 @@ window.Hsp70Scene=(()=>{
         }
       }
       function bead(at,r,color){blob(at,[r,r,r],color)}
-      // Sweep a circular tube, or broaden helices into a flattened ribbon.
-      function tube(points,r,color,ribbon=0){
+      // Sweep a tube and continuously broaden ordered stretches into ribbons and arrows.
+      function tube(points,r,color,ribbon=null){
         if(points.length<2||r<.001)return;
         let v=[0,1,0],last;
         for(let i=0;i<points.length;i++){
@@ -158,15 +239,27 @@ window.Hsp70Scene=(()=>{
           const n=unit(cross(t,v));
           v=unit(cross(n,t));
           let a=v,b=n,wide=0;
-          if(ribbon){
-            const u=i/(points.length-1)*3.4%1.2;
-            wide=ribbon*ease(0,.095,u)*(1-ease(.92,1,u));
-            b=unit(cross(t,[-.17,.986,0]));
-            a=unit(cross(b,t));
-            if(a[0]*v[0]+a[1]*v[1]+a[2]*v[2]<0){a=times(a,-1);b=times(b,-1)}
-            a=unit(mix(v,a,wide));b=unit(cross(t,a));v=a;
+          let breadth=1.61;
+          if(ribbon&&ribbon[i]){
+            const strand=strands.find(([a,b])=>i>=a&&i<=b);
+            let axis;
+            if(i<=64){
+              wide=ribbon[i]*ease(0,4,i)*(1-ease(60,64,i));
+              axis=[-.13,.991,0];
+            }else if(strand){
+              const [lo,hi]=strand,k=hi-i;
+              wide=ribbon[i]*ease(lo,lo+2,i)*ease(0,2,k);
+              breadth=k<6?2.82*k/5:1.59;
+              axis=[1,.14,(i-lo-13)*.019];
+            }
+            if(wide){
+              const across=unit(cross(cross(t,axis),t));
+              const sign=across[0]*v[0]+across[1]*v[1]+across[2]*v[2]<0?-1:1;
+              a=unit(mix(v,times(across,sign),wide));
+              b=unit(cross(t,a));v=a;
+            }
           }
-          const radius=r*(1+1.61*wide),depth=r*(1-.37*wide);
+          const radius=r*(1+breadth*wide),depth=r*(1-.51*wide);
           const paint=typeof color==='function'?color(i):color;
           const row=circle.map(([x,y])=>vertex(plus(p,plus(times(a,x*radius),times(b,y*depth))),
             unit(plus(times(a,x*depth),times(b,y*radius))),paint));
@@ -186,57 +279,15 @@ window.Hsp70Scene=(()=>{
       function nt(text,p,color){
         badges.push({text,p,color});
       }
-      const {path,amount}=client(f,degrade);
-      const release=degrade?ease(.66,.749,f):relax;
+      const {path,widths,exposed}=client(f,degrade,absent);
+      const release=degrade?ease(.675,.749,f):relax;
       const origin=mix([-2.28,-1.06,-.65],[.04,.89,.38],bind);
       const anchor=plus(origin,times(degrade?[-5.3,-7,-.45]:[-2.63,-2.49,-1.18],release));
       const hsp=p=>plus(p,anchor);
 
-      if(!degrade||f<.75){
-        // An ATP-binding lobe (blue) linked to a peptide-binding cleft
-        // (teal). The lid closes above a short segment, not the whole chain.
-        const nbd=hsp([-1.93-.68*closed,-.89-.91*closed,-.15]);
-        const at=p=>plus(nbd,p);
-        link([at([.75,-.08,0]),hsp([-1.05,-1.06-.51*closed,-.25]),hsp([-.38,-.67,-.14])],.118,deep);
-        blob(nbd,[1.06,.97,.8],deep,3,0,.86);
-        blob(at([-.71,.16,.09]),[.73,.91,.76],blue,4,-.26);
-        blob(at([.52,.23,.12]),[.61,.75,.7],blue,1,.25);
-        blob(at([-.21,-.61,.16]),[.91,.6,.69],blue,5,.17);
-        blob(at([-.07,-.27,.47]),[.61,.36,.43],deep,6);
-        const exchange=degrade?.65:.44,leave=ease(exchange,exchange+.04,f);
-        const incoming=ease(exchange+.035,exchange+.081,f);
-        const hydro=ease(.302,.352,f);
-        if(leave<1){
-          const pos=at([-.05-.65*leave,.31+1.29*leave,.74+.34*leave]);
-          bead(pos,.32*(1-leave),atp);
-          if(leave<.57)nt(hydro<.6?'ATP':'ADP',pos,'#5e419c');
-          if(hydro>0&&f<.43){
-            const out=ease(.334,.423,f);
-            const phosphate=at([.12+.33*out,.47+1.25*out,.88+.28*out]);
-            bead(phosphate,.16*hydro*(1-out),[201,136,234]);
-            if(hydro>.66&&out<.9&&Math.abs(screen(pos)[1]-screen(phosphate)[1])>d*(narrow?19:26))nt('Pi',phosphate,'#83469c');
-          }
-        }
-        if(incoming>0){
-          const pos=at([-.05-1.17*(1-incoming),.31+1.1*(1-incoming),.74]);
-          bead(pos,.32*incoming,atp);
-          if(incoming>.56)nt('ATP',pos,'#5e419c');
-        }
-        blob(hsp([0,-.76,-.11]),[1.37,.62,.76],deep,4,.08);
-        blob(hsp([-.1,-.57,-.45]),[1.26,.65,.5],teal,6);
-        for(let i=-2;i<=2;i++){
-          const y=-.51+.032*i*i;
-          blob(hsp([i*.438,y,.18]),[.305,.41,.56],teal,2+i,.14*i);
-        }
-        const rise=1-closed;
-        const lid=hsp([-.36*rise,.42+.82*rise,-.04-.72*rise]);
-        link([hsp([-.86,-.51,-.34]),hsp([-.93,.08,-.68]),plus(lid,[-.8,.04,-.18])],.19,deep);
-        blob(lid,[1.27,.39,.56],teal,2,.04+.47*rise);
-        blob(plus(lid,[.05,.3,-.19]),[1.08,.31,.47],teal,3,.05+.47*rise);
-        blob(plus(lid,[-.09,.08,.35]),[1.04,.21,.29],[54,181,173],6,.04+.47*rise);
-        if(!degrade||f<.695)tag('Hsp70',hsp([-.29,-.79,.47]),-1,2,'#09696d');
+      if(!absent&&(!degrade||f<.75)){
+        HspDomains({f,degrade,closed,bind,release,hsp,atp,deep,blue,teal,blob,tube,bead,tag,nt,link,plus,minus,mix,unit,times,cross,ease,screen,narrow,d,vertex,surface});
       }
-
       // A distinct E3 ligase docks on the chaperone's C-terminal region.
       // E1 and E2 are omitted. The Ub chain is attached to the client only.
       const chipIn=degrade?ease(.435,.503,f):0;
@@ -260,98 +311,33 @@ window.Hsp70Scene=(()=>{
       const entry=barrel(0);
       const toGate=degrade?ease(.683,.779,f):0;
       const feed=degrade?ease(.779,.973,f):0;
-      const freeUb=degrade?ease(.781,.829,f):0;
+      const freeUb=degrade?ease(.779,.813,f):0;
       const mapped=p=>plus(entry,times(minus(p,path[segments]),.452));
-      const chainColor=i=>mix(red,yellow,amount*ease(.407,.422,i/segments)*(1-ease(.515,.53,i/segments))*(1-pass));
-      if(!degrade||f<.78){
-        const moving=path.map(p=>mix(p,mapped(p),toGate));
-        tube(moving,.126*(1-.28*toGate),chainColor,1-ease(0,.38,amount));
-        if(amount<.4)tag('折りたたまれた鎖',moving[146],1,0,'#ac3246','元の立体構造');
-        else if(!degrade||f<.702){
+      const chainColor=i=>mix(red,yellow,exposed*gold(i)*(1-pass));
+      if(!feed){
+        const group=absent?aggregatePaths(f,path):null;
+        const moving=group?group[0]:path.map(p=>mix(p,mapped(p),toGate));
+        tube(moving,.126*(1-.28*toGate),chainColor,widths);
+        if(f<.103||(!absent&&!degrade&&f>=.799)){
+          tag('αヘリックス',moving[26],-1,0,'#ac3246');
+          tag('βシート',moving[119],1,0,'#ac3246');
+        }else if(!degrade||f<.702){
           tag('変性したタンパク質',moving[34],-1,0,'#ac3246','変性した鎖');
-          if(f<.32||(!degrade&&f>.516))tag('露出した疎水性部分',moving[87],1,0,'#a5620b','疎水性部分');
-          else if(f<.496)tag('鎖をつかむ部分',hsp([.3,.61,.35]),1,0,'#09696d','鎖を保持');
+          if(absent||f<.307||(!degrade&&f>=.53))
+            tag(absent&&f>=.395?'疎水性部分の接触':'露出した疎水性部分',moving[87],1,0,'#9a5904',absent&&f>=.395?'疎水性部分の接触':'疎水性部分');
+        }
+        if(group&&group.length>1){
+          const colors=[[98,112,195],[111,143,208]];
+          for(let k=1;k<group.length;k++)tube(group[k],.126,i=>mix(colors[k-1],yellow,gold(i)));
+          if(f>.242)tag('別のタンパク質',group[1][45],-1,2,'#47559f','別の鎖');
+          if(f>.697)tag('さらに別の鎖',group[2][132],1,2,'#375da5');
         }
       }
       if(degrade&&f>.505&&f<.927){
-        const site=path[148];
-        let tail=plus(mix(site,mapped(site),toGate),times([-.71,1.39,.12],freeUb));
-        const split=ease(.827,.902,f);
-        const fade=1-ease(.883,.927,f);
-        const factor=1-.28*toGate;
-        let leader;
-        for(let i=0;i<4;i++){
-          const born=ease(.505+i*.0305,.535+i*.0305,f);
-          if(!born)break;
-          const dir=[[.55,.46,.52],[.53,.53,.08],[.69,.21,-.24],[.46,.58,-.03]][i];
-          const shift=times([-.46-.19*i,.09*cos(i*2)+.37,.11],split);
-          const point=plus(tail,plus(times(dir,factor*(1+split*.54)),shift));
-          const r=born*fade*factor;
-          if(!i?freeUb<1:split<1)tube([tail,point],.079*r*(1-(i?split:freeUb)),ub);
-          blob(point,[.4*r,.32*r,.33*r],ub,1+i,i%2?-.48:.4);
-          blob(plus(point,[.04*r,-.10*r,.15*r]),[.31*r,.23*r,.24*r],[148,104,222],3+i,-.28);
-          if(i===1||!leader)leader=point;
-          tail=point;
-        }
-        if(leader&&fade>.3)tag(freeUb>.56?'ユビキチンを再利用':'ユビキチン鎖',leader,toGate>.67?-1:1,0,'#7142af',freeUb>.56?'再利用へ':'ユビキチン鎖');
+        HspUb({f,path,mapped,toGate,freeUb,ub,plus,minus,mix,unit,times,cross,ease,screen,narrow,d,vertex,surface,tag,blob,bead,tube,link,spline});
       }
       if(degrade&&pass>.01){
-        const slide=times([6,-4,-.7],1-pass);
-        const bp=(...args)=>plus(barrel(...args),slide);
-        const tilt=Math.atan2(axis[1],axis[0]);
-        // A 19S particle at the entrance and four stacked heptamer rings
-        // of the 20S core. Omit near subunits for the longitudinal cutaway.
-        function layer(x,n,r,rx,ry,color,shift){
-          for(let i=0;i<n;i++){
-            const a=2*PI*(i+shift)/n;
-            if(sin(a)>.52)continue;
-            const p=bp(x,r*cos(a),r*sin(a));
-            blob(p,[rx,ry,ry],color,i%3+2,tilt+.08*sin(a),.82+.16*sin(a));
-          }
-        }
-        layer(.31,6,.86,.59,.57,[27,122,149],.1);
-        layer(1.0,6,.78,.62,.52,[36,154,163],.6);
-        for(const [x,y,z] of [[.05,1.18,-.77],[.66,1.54,-.55],[1.2,1.42,-.39],[.25,1.32,.14]]){
-          blob(bp(x,y,z),[.6,.57,.49],deep,4,tilt);
-        }
-        for(let i=0;i<4;i++){
-          const center=1.8+.91*i;
-          const outer=i===0||i===3;
-          layer(center,7,.985,.563,.54,outer?[68,149,195]:[61,106,169],i%2?.55:.1);
-        }
-        if(pass>.82)tag('プロテアソーム',bp(3.42,1.07,.25),1,0,'#295d90');
-        if(feed>0&&feed<1){
-          const inside=[];
-          // Pull the still exposed part towards the pore. Residues that
-          // have entered move along the channel up to the catalytic core.
-          const length=11.4,head=feed*(length+3.12);
-          for(let i=0;i<=segments;i++){
-            const u=i/segments,x=head-(1-u)*length;
-            if(x>3.12)break;
-            if(x>=0)inside.push(barrel(x,.075*sin(x*5-f*95),.09*cos(x*3)));
-            else {
-              const t=max(0,min(segments,segments*(1+x/length)));
-              const coil=mapped(spline(path,t));
-              inside.push(mix(coil,barrel(.83*x),ease(-1.02,.0,x)*ease(0,.09,feed)));
-            }
-          }
-          tube(inside,.093,red);
-          if(inside.length>20&&feed>.05&&f<.922)tag('引き込まれる鎖',inside[Math.floor(inside.length*.4)],-1,2,'#ac3246','引き込み');
-        }
-        for(let i=0;i<6;i++){
-          const a=ease(.837+i*.020,.913+i*.0168,f);
-          if(a<=0)continue;
-          const t=ease(.26,1,a);
-          const out=barrel(3.12+2.15*min(1,a/.38));
-          const pos=mix(out,[2.87-1.11*i,-3.37+.44*sin(i*2.1),.63*cos(i*1.87)],t);
-          const points=Array.from({length:13},(_,j)=>{
-            const u=j/12,angle=i*1.93*t+tilt;
-            const x=.8*(u-.5),y=.12*sin(6.28*u+i);
-            return plus(pos,[x*cos(angle)-y*sin(angle),x*sin(angle)+y*cos(angle),.087*cos(u*4)]);
-          });
-          tube(points,.106*min(1,a*5),red);
-          if(i===2&&a>.74)tag('短いペプチド',points[6],-1,2,'#ac3246');
-        }
+        HspProteasome({f,pass,feed,barrel,axis,mapped,path,segments,spline,red,plus,minus,mix,unit,times,cross,blob,tube,bead,tag,ease,cut,narrow,link,vertex,surface});
       }
       ctx.putImageData(surface.image,0,0);
       if(!showLabels)return;

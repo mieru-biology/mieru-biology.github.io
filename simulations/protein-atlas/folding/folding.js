@@ -45,7 +45,8 @@
   const hspCanvas=$('#hsp-view'), drawHsp=Hsp70Scene.viewer(hspCanvas);
   const hspStart=()=>({x:.13,y:-.09,zoom:1}), hspView=hspStart();
   const pathButtons=all('[data-hsp-path]');
-  let hsp=false,hspTime=0,degrade=false,hspLabels=true;
+  let hsp=false,hspTime=0,hspPath='fold',hspLabels=true,hspCut=true;
+  const cycles=all('[data-cycle]');
   let duration=26;
   let view=startView(),route=0,graph=false,position=0,phase=-1,running=false,frame=0,lastTime=0;
   const walk=()=>FoldingWalks[route];
@@ -64,17 +65,25 @@
   }
   function draw(){
     if(hsp){
-      const frames=Hsp70Scene.steps(degrade);
+      const degrade=hspPath==='degrade',absent=hspPath==='aggregate';
+      const frames=Hsp70Scene.steps(hspPath);
       const next=frames.filter(row=>row[0]<=position).length-1;
       const [,step,name,message]=frames[next];
-      drawHsp(position,hspView,degrade,hspLabels);
+      drawHsp(position,hspView,hspPath,hspLabels,hspCut);
+      const state=position<.307?0:position<.49?1:2;
+      if(hspPath==='fold')cycles.forEach((btn,i)=>{
+        if((i===state)===btn.hasAttribute('aria-current'))return;
+        if(i===state)btn.setAttribute('aria-current','step');
+        else btn.removeAttribute('aria-current');
+      });
       if(phase!==next)$('#hsp-client').textContent=degrade&&position>=.965?'短いペプチド':'タンパク質';
       updateCaption(next,step,name,message);
       $('#hsp-chip').hidden=!degrade||position<.463||position>.689;
       $('#hsp-tag').hidden=!degrade||position<.505||position>.914;
       $('#hsp-proteasome').hidden=!degrade||position<.716;
-      $('#hsp-helper').hidden=degrade&&position>.734;
-      $('#hsp-exposed').hidden=position<.1||position>(degrade?.665:.788);
+      $('#hsp-helper').hidden=absent||(degrade&&position>.734);
+      $('#hsp-other').hidden=!absent||position<.196;
+      $('#hsp-exposed').hidden=position<.1||(!absent&&position>(degrade?.72:.879));
     }else if(assisting){
       drawGro(position,groView,helper,cut,labels);
       const scenes=helper?withGro:withoutGro;
@@ -118,7 +127,7 @@
   $('#rewind').addEventListener('click',()=>jump(0));
   seek.addEventListener('input',()=>jump(Number(seek.value)/1000));
   seek.addEventListener('pointerdown',()=>setPlay(false));
-  stops.forEach((btn,i)=>btn.addEventListener('click',()=>jump(hsp?Hsp70Scene.stops(degrade)[i]:assisting?groStops[i]:walk().stops[i]/walk().length)));
+  stops.forEach((btn,i)=>btn.addEventListener('click',()=>jump(hsp?Hsp70Scene.stops(hspPath)[i]:assisting?groStops[i]:walk().stops[i]/walk().length)));
   routes.forEach((btn,i)=>btn.addEventListener('click',()=>{
     if(i===route)return;
     // Keep the same teaching moment when comparing stopped pathways.
@@ -138,9 +147,17 @@
     draw();
   }));
   function refreshTools(){
-    pathButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.hspPath==='degrade')===degrade)));
+    pathButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hspPath===hspPath)));
+    const description={aggregate:'Hsp70がない場合に、異なる鎖の疎水性部分が接触して凝集する例',fold:'Hsp70が変性したタンパク質をつかんで離し、折りたたみ直しを助ける例',degrade:'CHIPがユビキチン化に関わり、プロテアソームが鎖を分解する例'};
+    hspCanvas.setAttribute('aria-label',description[hspPath]+'。ドラッグまたは矢印キーで回転、ピンチまたはプラス・マイナスキーで拡大縮小。');
+    $('#hsp-heading').textContent=hspPath==='aggregate'?'Hsp70なし':'Hsp70あり';
+    $('#hsp-cycle').hidden=hspPath!=='fold';
+    $('#hsp-aggregate').hidden=hspPath!=='aggregate';
+    $('#hsp-degrade').hidden=hspPath!=='degrade';
+    $('#hsp-cut').setAttribute('aria-pressed',String(hspCut));
+    $('#hsp-full').setAttribute('aria-pressed',String(!hspCut));
     $('#hsp-labels').setAttribute('aria-pressed',String(hspLabels));
-    const names=hsp?Hsp70Scene.labels(degrade):assisting?(helper?groLabels:offLabels):energyLabels;
+    const names=hsp?Hsp70Scene.labels(hspPath):assisting?(helper?groLabels:offLabels):energyLabels;
     stops.forEach((b,i)=>b.lastChild.textContent=names[i]);
     helperButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.helper==='on')===helper)));
     shellButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.shell==='cut')===cut)));
@@ -155,6 +172,7 @@
   function selectTopic(){
     if(hsp)hspTime=position;else if(assisting)groTime=position;else energyTime=position;
     if(dialog.open)dialog.close();
+    if(ubDialog.open)ubDialog.close();
     assisting=location.hash==='#chaperone';
     hsp=location.hash.toLowerCase()==='#hsp70';
     position=hsp?hspTime:assisting?groTime:energyTime;
@@ -174,12 +192,21 @@
   }
   window.addEventListener('hashchange',selectTopic);
   pathButtons.forEach(b=>b.addEventListener('click',()=>{
-    const next=b.dataset.hspPath==='degrade';
-    if(next===degrade)return;
-    degrade=next;
-    // Keep the slider and camera fixed for direct comparisons of the two fates.
+    const next=b.dataset.hspPath;
+    if(next===hspPath)return;
+    hspPath=next;
+    // Compare different outcomes at the same playhead and camera angle.
     setPlay(false);refreshTools();draw();
   }));
+  cycles.forEach((btn,i)=>btn.addEventListener('click',()=>jump([.29,.405,.536][i])));
+  for(const id of ['#hsp-cut','#hsp-full']){
+    $(id).addEventListener('click',()=>{
+      hspCut=id==='#hsp-cut';
+      refreshTools();
+      // Go directly to the cutting scene if the proteasome hasn't arrived yet.
+      jump(position<.779?.88:position);
+    });
+  }
   $('#hsp-labels').addEventListener('click',()=>{hspLabels=!hspLabels;refreshTools();draw()});
   helperButtons.forEach(b=>b.addEventListener('click',()=>{
     helper=b.dataset.helper==='on';refreshTools();draw();
@@ -243,6 +270,25 @@
   bindReset($('#hsp-reset'),hspView,hspStart);
   bindReset($('#reset-view'),view,startView);
   bindReset($('#gro-reset'),groView,groStart);
+  // The ubiquitin inspector is independent of playback, zoom and rotation.
+  const ubDialog=$('#ub-dialog'),ubCanvas=$('#ub-view');
+  const ubStart=()=>({x:0,y:0,zoom:1}),ubView=ubStart();
+  function inspectUb(){if(ubDialog.open)HspUb.inspect(ubCanvas,ubView)}
+  $('#open-ub').addEventListener('click',()=>{
+    setPlay(false);
+    Object.assign(ubView,ubStart());
+    ubDialog.showModal();
+    ubDialog.scrollTop=0;
+    inspectUb();
+  });
+  $('#close-ub').addEventListener('click',()=>ubDialog.close());
+  for(const [id,factor] of [['#ub-more',1.2],['#ub-less',1/1.2]]){
+    $(id).addEventListener('click',()=>{ubView.zoom=clamp(ubView.zoom*factor,.6,2.5);inspectUb()});
+  }
+  bindReset($('#ub-reset'),ubView,ubStart,inspectUb);
+  orbit(ubCanvas,ubView,ubStart,inspectUb);
+  if('ResizeObserver' in window)new ResizeObserver(inspectUb).observe(ubCanvas);
+  else window.addEventListener('resize',inspectUb);
   // Inspect the actual subunit and its tetramer without changing the paused scene.
   const dialog=$('#dapa-dialog'),molecule=$('#dapa-view'),display=DapA.viewer(molecule);
   let tetramer=false;
