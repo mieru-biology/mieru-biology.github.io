@@ -7,9 +7,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>タンパク質の一次〜四次構造｜3D分子模型｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大し、温度やpHによる変性をシミュレーションできる無料の高校生物教材。">
+<meta name="description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大し、フォールディングと自由エネルギーの関係や、温度・pHによる変性をシミュレーションできる無料の高校生物教材。">
 <meta property="og:title" content="タンパク質の一次〜四次構造｜3D分子模型｜見える生物学">
-<meta property="og:description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大し、温度やpHによる変性をシミュレーションできる無料の高校生物教材。">
+<meta property="og:description" content="タンパク質の一次構造・二次構造・三次構造・四次構造を図と立体模型でたどり、アミラーゼとヘモグロビンの実際の立体構造を回転・拡大し、フォールディングと自由エネルギーの関係や、温度・pHによる変性をシミュレーションできる無料の高校生物教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -27,6 +27,12 @@
   <link rel="stylesheet" href="style.css?v=3">
   <link rel="stylesheet" href="secondary.css?v=1">
   <link rel="stylesheet" href="fold.css?v=1">
+  <style>
+    .protein-labs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .protein-labs a{background:var(--green);color:white;text-decoration:none;font-weight:750;padding:10px 18px;border-radius:9px}
+    .protein-labs a:hover{background:var(--green-dark)}
+    @media(max-width:650px){.protein-labs a{font-size:14px;padding:10px 12px;text-align:center;flex:1 1 100%}}
+  </style>
   <script defer src="viewer.js?v=3"></script>
   <script defer src="secondary-geometry.js?v=1"></script>
   <script defer src="secondary-viewer.js?v=1"></script>
@@ -46,7 +52,10 @@
       <p class="lead">配列から、立体構造へ。</p>
       <p class="intro-copy">四つの階層をたどり、実際の分子を手で回して観察しましょう。</p>
       <p class="intro-copy"><a href="../protein-synthesis/">アミノ酸の結合からタンパク質合成までを見る</a></p>
-      <p class="intro-copy"><a href="denaturation/" style="display:inline-block;background:#17694f;color:white;text-decoration:none;font-weight:750;padding:10px 18px;border-radius:9px;margin-top:12px">変性シミュレーション（温度・pH）</a></p>
+      <nav class="intro-copy protein-labs" aria-label="タンパク質のシミュレーション">
+        <a href="folding/">フォールディングと自由エネルギー</a>
+        <a href="denaturation/">変性シミュレーション（温度・pH）</a>
+      </nav>
     </div>
 
     <div class="mode-switch" role="tablist" aria-label="タンパク質の学び方">
@@ -118,7 +127,7 @@
         <p class="credit">分子表示：<a href="https://3dmol.org/" target="_blank" rel="noopener noreferrer">3Dmol.js</a>（<a href="vendor/3Dmol-LICENSE.txt">ライセンス</a>）。構造データ：<a href="https://www.wwpdb.org/about/usage-policies" target="_blank" rel="noopener noreferrer">wwPDB</a>。</p>
       </div>
     </details>
-  <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>タンパク質はアミノ酸の配列（一次構造）をもち、局所的な二次構造や全体の三次構造を形成します。複数のポリペプチド鎖が会合するタンパク質では四次構造も見られます。</p><p class="mieru-question"><strong>観察・考察：</strong>アミラーゼとヘモグロビンの立体構造を回転し、形の違いを言葉や図で記録しよう。</p><h3>関連教材</h3><ul><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="denaturation/">タンパク質の変性</a></li><li><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a></li></ul></section>
+  <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>タンパク質はアミノ酸の配列（一次構造）をもち、局所的な二次構造や全体の三次構造を形成します。複数のポリペプチド鎖が会合するタンパク質では四次構造も見られます。</p><p class="mieru-question"><strong>観察・考察：</strong>アミラーゼとヘモグロビンの立体構造を回転し、形の違いを言葉や図で記録しよう。</p><h3>関連教材</h3><ul><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="folding/">フォールディングと自由エネルギー</a></li><li><a href="denaturation/">タンパク質の変性</a></li><li><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a></li></ul></section>
 </main>
   <footer class="page-footer"><a href="../../#library">教材一覧に戻る</a><span>見える生物学 · Visual Biology</span></footer>
 </body>
