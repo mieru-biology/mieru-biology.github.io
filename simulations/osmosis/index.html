@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5f9fc">
 <title>見える浸透圧｜赤血球・植物細胞と水の移動｜見える生物学</title>
-<meta name="description" content="低張液・等張液・高張液で赤血球と植物細胞を比べ、水分子と溶質粒子の動き、溶血、膨圧、原形質分離を観察する高校生物の教材です。ナメクジに塩をかけたときやキュウリの塩漬けも細胞レベルで確かめられます。">
+<meta name="description" content="全透膜と半透膜の違いを砂糖水で比べ、U字管で浸透と浸透圧を学びます。低張液・等張液・高張液で赤血球と植物細胞を比べ、水分子と溶質粒子の動き、溶血、膨圧、原形質分離を観察する高校生物の教材です。ナメクジに塩をかけたときやキュウリの塩漬けも細胞レベルで確かめられます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/osmosis/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:site_name" content="見える生物学">
@@ -13,7 +13,7 @@
 <meta property="og:title" content="見える浸透圧｜赤血球・植物細胞と水の移動｜見える生物学">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/osmosis/">
-<meta property="og:description" content="低張液・等張液・高張液で赤血球と植物細胞を比べ、水分子と溶質粒子の動き、溶血、膨圧、原形質分離を観察する高校生物の教材です。ナメクジに塩をかけたときやキュウリの塩漬けも細胞レベルで確かめられます。">
+<meta property="og:description" content="全透膜と半透膜の違いを砂糖水で比べ、U字管で浸透と浸透圧を学びます。低張液・等張液・高張液で赤血球と植物細胞を比べ、水分子と溶質粒子の動き、溶血、膨圧、原形質分離を観察する高校生物の教材です。ナメクジに塩をかけたときやキュウリの塩漬けも細胞レベルで確かめられます。">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-osmosis.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -90,7 +90,6 @@ footer{gap:12px;margin:16px 3px 0;color:#526b80;font-size:.83rem}
 footer>div{gap:25px;flex-shrink:0}footer a,footer button{color:#496680;gap:6px;text-decoration:none;font-size:.875rem;font-weight:550}footer img{object-fit:contain}
 dialog{color:var(--ink);background:white;border:0;border-radius:21px;box-shadow:0 22px 110px #0019395e;max-width:min(94vw,630px);padding:0;max-height:92dvh}dialog::backdrop{background:#12355480;backdrop-filter:blur(4px)}
 dialog header{padding:16px 22px 14px 27px;position:sticky;top:0;background:white;border-bottom:1px solid var(--line);z-index:1}dialog h2{gap:11px}dialog .content{padding:18px 28px 24px;line-height:1.85}dialog b{color:#005fae}
-#tank{margin:15px 0 12px;border-radius:14px;background:#edf8ff}#demo{width:100%;display:block}
 #pressure{display:flex;gap:8px}#pressure button{flex:1;padding:10px 6px;border:1px solid #bfd2df;border-radius:10px;font-size:.96rem}#pressure button[aria-pressed=true]{background:#096cc5;border-color:#096cc5;color:white}
 #pressureCaption{font-weight:600;color:#0a63aa;margin:13px 0}
 details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:.9rem;color:#425f76}summary{cursor:pointer;font-weight:600;font-size:.96rem}details p{margin:10px 0}details ul{padding-left:1.3rem;margin-bottom:0}
@@ -185,6 +184,140 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
  aside:has(#plantScenes:not([hidden])) #why{min-height:5.4em}
 }
 
+#principle svg{width:57px;height:47px;stroke:none}
+#lesson{display:grid;gap:20px}
+.lessonPanel{padding:clamp(20px,2.1vw,30px) clamp(22px,2.6vw,36px)}
+.lessonHead,.terms,.terms>span,.tubeControls,.bridge{display:flex;align-items:center}
+.lessonHead,.bridge{justify-content:space-between;gap:12px}
+#lesson h2{font-size:clamp(1.4rem,2.1vw,1.72rem);letter-spacing:.02em;line-height:1.4}
+#lesson .lead{margin:8px 0 0;line-height:1.7;color:#304e68;font-size:1.05rem}
+#lesson .quietBtn{border:1px solid #bdd1e0;background:#fff;min-height:40px;border-radius:10px;color:#245171;gap:5px;font-size:.95rem;padding:7px 14px}
+#lesson .quietBtn svg{width:19px;height:19px}
+#lesson .quietBtn:hover,#pressure button[aria-pressed=false]:hover{background:#eff8ff}
+.terms{margin-top:13px;gap:8px 36px;flex-wrap:wrap}
+.terms>span{gap:9px;color:#354e62}.terms b{font-size:1.08rem;color:#075eac}
+.terms>span+span b{color:#9b4b00}
+.blueBall,.goldBall{width:18px;height:18px;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 35% 25%,white 3%,#99efff 16%,#40bafa 42%,#098bd7 67%,#91e0fb 100%);box-shadow:inset 0 0 0 1px #198dc868,0 1px 2px #0873bd28}
+.goldBall{width:21px;height:21px;background:radial-gradient(circle at 32% 24%,#fffdd4 4%,#ffd261 23%,#ffa61e 53%,#df7400 80%);box-shadow:inset 0 0 0 1px #e892238a}
+.pair,.takeaways{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3.5vw,46px);position:relative}
+.pair:before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--line)}
+#lesson figure{margin:0;min-width:0;text-align:center}
+.membranes{border-top:1px solid var(--line);padding-top:21px;margin-top:20px}
+.membranes:before{top:21px}
+#lesson figure h3{display:block;font-size:1.38rem;color:var(--ink);line-height:1.45;letter-spacing:.045em}
+#lesson rt{font-size:.78rem;color:#526f87;letter-spacing:.035em;font-weight:500}
+.membranes figure p{font-size:clamp(1rem,1.45vw,1.13rem);margin:3px 0 12px}
+#lesson canvas{display:block;width:100%;height:auto;margin:auto}
+.membranes canvas{border-radius:13px;background:linear-gradient(155deg,#effbff,#ddf4ff 70%,#d2ecff)}
+.tubes{margin-top:20px;border-block:1px solid var(--line);padding:15px 0 5px;background:linear-gradient(180deg,#f6fbff,#fafdff);border-radius:12px}
+#lesson .tubes h3{font-size:1.15rem;letter-spacing:.02em;color:#17456b}
+.tubes canvas{max-width:515px}
+#lesson #pressure{gap:5px;background:#eef4f9;padding:4px;border-radius:12px}
+#lesson #pressure button{border:none;font-size:1rem;border-radius:9px;padding:9px 18px;color:#3d5871;min-height:42px}
+#lesson #pressure button[aria-pressed=true]{background:#086dc5;color:#fff;box-shadow:0 2px 6px #0a477a24}
+.tubeControls{padding:12px 0 2px;gap:9px}
+#tubePlay,#tryCell{background:#0871cf;color:white}
+#tubePlay:hover,#tryCell:hover{background:#0059aa}
+#tubeTime{flex:1;width:0;min-width:40px;margin:0 11px 0 2px;accent-color:#0871cf;height:36px}
+#lesson #pressureCaption{background:#edf7ff;color:#124e81;font-size:1.06rem;padding:13px 17px;border-radius:9px;margin:10px 0 20px;line-height:1.7}
+.takeaways h3{font-size:1.35rem;margin-bottom:4px}
+.takeaways p,.bridge p{font-size:1.03rem;line-height:1.8;color:#324e67}
+.takeaways b{color:#0c568e}
+.bridge{margin-top:20px;border-top:1px solid var(--line);padding-top:17px;gap:20px}
+#tryCell{padding:12px 20px;border-radius:11px;font-size:1rem}
+@media(max-width:930px){
+ #samples button{flex-direction:column;gap:1px}#samples .long{display:none}
+ #lesson .lead,.takeaways p,.bridge p{font-size:1rem}
+ .terms{column-gap:18px}
+ #lesson #pressure button{padding:8px 12px}
+}
+@media(max-width:720px){
+ .lessonPanel{padding:18px}
+ #lesson{gap:14px}
+ .lessonHead{flex-wrap:wrap;gap:9px}
+ #lesson h2{font-size:1.25rem}
+ #experiment .lessonHead{display:contents}
+ #experiment{display:flex;flex-direction:column}
+ #experiment h2{order:-3}
+ #experiment .lead{order:-2;margin-bottom:13px}
+ #lesson #pressure{order:-1;width:100%}
+ #lesson #pressure button{padding-inline:5px}
+ .takeaways,.membranes{grid-template-columns:1fr;gap:18px}
+ .membranes:before{display:none}
+ #lesson .membranes figure h3{font-size:1.25rem}
+ #lesson .membranes figure p{margin:2px 0 9px;line-height:1.55;text-wrap:balance}
+ .terms{display:grid;gap:6px}
+ .terms>span{display:grid;grid-template-columns:20px 2.3em auto;gap:6px}
+ .terms i{justify-self:center}
+ .terms b{font-size:1rem}
+ .bridge{flex-direction:column;align-items:stretch;gap:12px}
+ .tubes{gap:0}
+ #lesson .tubes h3{font-size:1rem}
+ #lesson #pressureCaption{padding:11px 13px;font-size:1rem;margin-bottom:15px}
+ .tubeControls{gap:4px}
+ #tubeTime{margin:0 7px 0 0}
+ #lesson .quietBtn{padding-inline:9px;font-size:.91rem}
+}
+@media(max-width:610px){
+ #principle svg{height:38px;width:44px}
+ #samples button{gap:0;font-size:clamp(.77rem,3.56vw,.94rem);letter-spacing:0}
+ .lessonPanel{padding:15px 13px}
+ #lesson h2{font-size:clamp(1.05rem,4.9vw,1.25rem);letter-spacing:0}
+ #lesson .lead{margin-top:7px}
+ .membranes{margin-top:13px;padding-top:16px}
+ .tubes{grid-template-columns:1fr;margin-top:13px;padding-top:12px}
+ #tubeInitial,.tubes:before{display:none}
+ #lesson .tubeControls .icon{width:37px;height:37px}
+ #lesson #memPlay{min-width:38px;min-height:38px;padding-inline:7px;gap:2px}
+ .terms{margin-top:8px}
+ #samples{margin-bottom:10px}
+ .takeaways h3{font-size:1.16rem}
+}
+@media(max-width:389px){
+ #memPlay span{display:none}
+ .terms>span{grid-template-columns:18px 2em auto;gap:5px;font-size:.935rem}
+ #samples #principle .tabLong{display:none}
+}
+@media(max-width:350px){
+ .headTools #openInfo{font-size:.75rem}
+ .terms>span{grid-template-columns:18px 1fr;gap:0 6px;font-size:1rem}
+ .terms>span>span{grid-column:2}
+}
+body.focus #principle .tabLong{display:none}
+@media(max-width:390px){body.focus #samples button{font-size:.7rem}}
+#lesson .terms rt{font-size:.65rem}
+.tubeKey,.tubeKey span{display:flex;align-items:center;gap:7px}
+.tubeKey{margin:12px 0 10px;gap:12px 28px;color:#30516e;font-weight:550;flex-wrap:wrap}
+.tubeKey i{height:16px;width:16px}
+.tubeKey i.goldBall{height:18px;width:18px}
+.tubeKey .levelLine{width:29px;height:0;border-top:2px dashed #6c879c}
+.tubes{margin-top:0}
+@media(max-width:610px){
+ .tubeKey{font-size:.875rem;gap:7px 12px;justify-content:center}
+ .tubeKey span{gap:4px}.tubeKey i{width:13px;height:13px}.tubeKey i.goldBall{width:15px;height:15px}
+ .tubeKey .levelLine{width:21px}
+}
+@media(max-width:400px){
+ .terms>span{font-size:.94rem}
+}
+@media(max-width:425px){
+ #memPlay span{display:none}
+ #lesson #memPlay{flex-shrink:0}
+}
+@media(max-width:720px){
+ .tubes{overflow:hidden}
+ #lesson .tubes canvas{width:122%;margin-inline:-11%;max-width:none}
+}
+@media(min-width:451px) and (max-width:610px){
+ #lesson .tubes canvas{width:100%;margin-inline:auto}
+}
+@media(max-width:360px){
+ .tubeKey{font-size:.82rem;gap:6px}
+ .tubeKey .levelLine{width:15px}
+}
+.fluxKey{font-size:.94rem;color:#385b78;text-align:center;margin:9px 0 0;text-wrap:balance}
+@media(max-width:370px){#lesson .membranes figure p{font-size:.95rem}}
+
 </style>
 </head>
 <body>
@@ -207,17 +340,84 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
 <header>
   <h1><svg viewBox="0 0 42 48" aria-hidden="true" id="brand"><defs><linearGradient id="bh" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#47e4ec"/><stop offset="1" stop-color="#0087e6"/></linearGradient><linearGradient id="bl" x1="0" y1=".4" x2="1" y2=".65"><stop stop-color="#0762c1"/><stop offset="1" stop-color="#069fe4"/></linearGradient></defs><path fill="url(#bh)" d="M21 1C18 8 2.6 21 2.6 28.8a18.4 18.4 0 1 0 36.8 0C39.4 20 27 10 21 1Z"/><path fill="url(#bl)" d="M2.6 28.8Q9.8 20 22 28T39.4 26.6A18.45 18.45 0 1 1 2.6 28.8"/><path d="M9 30.3c.4 4.2 3.3 8.5 8.4 9.8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="27.1" cy="20" r="2.65" fill="white" opacity=".8"/></svg>見える浸透圧</h1>
   <div class="headTools">
-    <button id="openInfo"><svg><use href="#book"/></svg>浸透圧とは？</button>
+    <button id="openInfo"><svg><use href="#book"/></svg>モデルと資料</button>
     <button class="icon" id="fullBtn" aria-label="全画面で見る" title="全画面で見る"><svg><use href="#full"/></svg></button>
   </div>
 </header>
 <nav id="samples" aria-label="観察対象">
-<button aria-pressed="true"><canvas width="210" height="146"></canvas><span>赤血球</span></button>
+<button type="button" id="principle" aria-pressed="true" aria-label="膜と浸透圧" aria-controls="lesson"><svg viewBox="0 0 58 48" aria-hidden="true">
+<defs><linearGradient id="tubeg" x2="0" y2="1"><stop stop-color="#74e3fa"/><stop offset="1" stop-color="#149ce1"/></linearGradient></defs>
+<path d="M13 6v17a16 16 0 1 0 32 0V6" fill="none" stroke="#427fa5" stroke-width="14" stroke-linecap="butt"/>
+<path d="M13 6v17a16 16 0 1 0 32 0V6" fill="none" stroke="#e7f8ff" stroke-width="11" stroke-linecap="butt"/>
+<path d="M13 21v2a16 16 0 1 0 32 0V12" fill="none" stroke="url(#tubeg)" stroke-width="11" stroke-linecap="butt"/>
+<path d="M6 5h14M38 5h14" stroke-width="2.5" stroke="#427fa5"/><path d="M29 34v10" stroke="#126f73" stroke-width="3"/>
+<g fill="#ffab1b" stroke="#dd7404" stroke-width=".8"><circle cx="44" cy="16" r="2.5"/><circle cx="47" cy="23" r="2.5"/><circle cx="41" cy="28" r="2.5"/><circle cx="39" cy="36" r="2.5"/></g></svg><span><span class="tabLong">膜と</span>浸透圧</span></button>
+<button aria-pressed="false"><canvas width="210" height="146"></canvas><span>赤血球</span></button>
 <button aria-pressed="false"><canvas width="210" height="146"></canvas><span>植物細胞</span></button>
 <button aria-pressed="false"><canvas width="210" height="146"></canvas><span>ナメクジ<span class="long">に塩</span></span></button>
 <button aria-pressed="false"><canvas width="210" height="146"></canvas><span>キュウリ<span class="long">の塩漬け</span></span></button>
 </nav>
-<div class="layout">
+<section id="lesson" aria-label="膜と浸透圧">
+  <section class="paper lessonPanel" id="membranes" aria-labelledby="memQuestion">
+    <div class="lessonHead">
+      <h2 id="memQuestion">水と砂糖は、膜を通れる？</h2>
+      <button class="quietBtn" id="memPlay" type="button"><svg aria-hidden="true"><use href="#pause"/></svg><span>一時停止</span></button>
+    </div>
+    <p class="lead">水も砂糖も、小さな粒（分子）でできています。砂糖水を薄い膜で仕切って、粒の動きを比べましょう。</p>
+    <div class="terms">
+      <span><i class="blueBall"></i><b>水</b><span>砂糖を溶かす液体（<ruby>溶媒<rt>ようばい</rt></ruby>）</span></span>
+      <span><i class="goldBall"></i><b>砂糖</b><span>水に溶けている物質（<ruby>溶質<rt>ようしつ</rt></ruby>）</span></span>
+    </div>
+    <div class="pair membranes">
+      <figure>
+        <h3><ruby>全透膜<rt>ぜんとうまく</rt></ruby></h3>
+        <p>水も砂糖の粒も通します。</p>
+        <canvas id="passBoth" role="img" width="1040" height="360" aria-label="全透膜の両側を、青い水分子もオレンジ色の砂糖の粒も行き来する。"></canvas>
+      </figure>
+      <figure>
+        <h3><ruby>半透膜<rt>はんとうまく</rt></ruby></h3>
+        <p>水だけを通し、砂糖は通しません。</p>
+        <canvas id="passWater" role="img" width="1040" height="360" aria-label="青い水分子は半透膜を通り、オレンジ色の砂糖の粒は膜の手前で引き返す。"></canvas>
+      </figure>
+    </div>
+  </section>
+  <section class="paper lessonPanel" id="experiment" aria-labelledby="tubeTitle">
+    <div class="lessonHead">
+      <h2 id="tubeTitle">U字管で見る浸透と浸透圧</h2>
+      <div id="pressure" role="group" aria-label="実験条件を選ぶ">
+        <button type="button" aria-pressed="true">押さない</button>
+        <button type="button" aria-pressed="false">砂糖水側を押す</button>
+      </div>
+    </div>
+    <p class="lead">半透膜の左に純水（水だけ）、右に砂糖水（溶液）を入れます。左右の液面の高さはどう変わるでしょうか。</p>
+    <div class="tubeKey"><span><i class="blueBall"></i>水分子</span><span><i class="goldBall"></i>砂糖の粒</span><span><i class="levelLine"></i>はじめの液面</span></div>
+    <div class="pair tubes">
+      <figure id="tubeInitial">
+        <h3>はじめ</h3>
+        <canvas id="startTube" role="img" width="960" height="660" aria-label="最初は純水と砂糖水の液面の高さが同じ。"></canvas>
+      </figure>
+      <figure>
+        <h3 id="tubeStage">はじめ</h3>
+        <canvas id="demo" width="960" height="660" role="img" aria-label="半透膜を通る水分子と液面の変化"></canvas>
+      </figure>
+    </div>
+    <p class="fluxKey">青い矢印が太いほど、その向きに移動する水の量が多くなります。</p>
+    <div class="tubeControls">
+      <button id="tubePlay" class="icon" type="button" aria-label="一時停止"><svg><use href="#pause"/></svg></button>
+      <button id="tubeReset" class="icon" type="button" aria-label="実験を最初に戻す" title="実験を最初に戻す"><svg><use href="#reset"/></svg></button>
+      <input type="range" min="0" max="1000" value="0" id="tubeTime" aria-label="U字管の実験の進み具合">
+      <button type="button" id="tubeEnd" class="quietBtn">結果を見る</button>
+    </div>
+    <p id="pressureCaption" aria-live="polite"></p>
+    <div class="takeaways">
+      <div><h3>浸透</h3><p>水分子は半透膜を両方向に通ります。両側の圧力が同じとき、全体として水が薄い側から濃い側へ移動することを<b>浸透</b>といいます。</p></div>
+      <div><h3>浸透圧</h3><p>左右の液面を同じ高さに保つには、はじめから砂糖水側を押す必要があります。このとき、砂糖水側に余分に加える圧力が<b>浸透圧</b>です。</p></div>
+    </div>
+    <div class="bridge"><p>細胞膜も、水を通しやすい膜です。細胞の外の液を濃くすると、水はどちらへ動くでしょうか。</p>
+      <button id="tryCell" type="button">赤血球で確かめる</button></div>
+  </section>
+</section>
+<div id="observe" class="layout" hidden>
   <section id="viewer" class="paper" aria-label="観察画面">
     <div id="water">
       <canvas id="scene" role="img" aria-label="赤血球を出入りする水の動き"></canvas>
@@ -267,13 +467,15 @@ body.focus header{position:absolute;right:8px;top:8px;z-index:10}body.focus nav{
 <footer><p id="note"></p><div><button id="savePage" title="オフラインでも使えるHTMLを保存"><svg><use href="#save"/></svg>教材を保存</button><a href="https://mieru-biology.github.io/#library" target="_blank" rel="noopener"><img width="30" height="30" alt="" src="data:image/png;base64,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">見える生物学</a></div></footer>
 </main>
 <dialog id="info" aria-labelledby="concept">
-  <header><h2 id="concept"><svg><use href="#book"/></svg>浸透と浸透圧</h2><button class="icon" id="closeInfo" aria-label="閉じる"><svg><use href="#close"/></svg></button></header>
+  <header><h2 id="concept"><svg><use href="#book"/></svg>モデルと資料</h2><button class="icon" id="closeInfo" aria-label="閉じる"><svg><use href="#close"/></svg></button></header>
   <div class="content">
-    <p>水は通して溶質を通さない膜を<b>半透膜</b>といいます。両側の圧力が同じなら、膜を通る水は全体として薄い側から濃い側へ移動します。これが<b>浸透</b>です。</p>
-    <div id="tank"><canvas id="demo" width="1140" height="400" role="img" aria-label="半透膜で隔てた純水と溶液の間の水の移動"></canvas></div>
-    <div id="pressure" role="group" aria-label="溶液に加える圧力"><button aria-pressed="true">圧力を加えない</button><button aria-pressed="false">溶液側を押す</button></div>
-    <p id="pressureCaption" aria-live="polite"></p>
-    <p>純水と溶液を半透膜で隔てたとき、水の正味の移動を止めるために溶液側に余分に加える圧力が<b>浸透圧</b>です。</p>
+    <p>最初の図は、膜の両側に同じ濃さの砂糖水を置き、水と砂糖の粒が膜を通れるかを示したものです。水は青色、砂糖などの溶質はオレンジ色で表しています。</p>
+    <p>U字管は、左右の管の太さが同じで、純水と薄い砂糖水の密度の差を無視できるとしたモデルです。青い矢印の太さは、それぞれの向きに移動する水の量を示します。破線ははじめの液面です。</p>
+    <p>「砂糖水側を押す」では、はじめの砂糖水の浸透圧と同じ大きさの圧力を、最初から加えます。押さずに液面が上がった場合は砂糖水が薄まるため、つり合ったときの液面差が示すのは、薄まった後の砂糖水の浸透圧です。</p>
+    <ul>
+      <li><a href="https://apec.aichi-c.ed.jp/kyouka/rika/seibutsu/2018/renzoku/makunoseisitu/makunoseisitu.htm" target="_blank" rel="noopener">愛知県総合教育センター｜膜の性質</a></li>
+      <li><a href="https://kinki.chemistry.or.jp/pre/a-432.html" target="_blank" rel="noopener">日本化学会近畿支部｜U字管における浸透圧</a></li>
+    </ul>
     <details><summary>細胞のモデルと参考資料</summary>
       <p>外液の濃さは、細胞膜を通りにくい溶質の粒子の濃度をもとに、観察前の細胞内と比べています。低張液には純水を使い、植物細胞は最初の膨圧をほぼゼロとしています。水に戻す操作では、膜が傷んでいない場合を示します。</p>
       <p>細胞や粒子の大きさ、数、時間は模式的です。膜を通りにくい溶質は、細胞膜が破れるまでは細胞内にとどまります。水分子は両方向に出入りし、移動量の差によって細胞内の水の量が変わります。細胞の図では、青い矢印が太いほど多くの水が移動します。「膜を拡大」では、水の通り道の一例としてアクアポリンを描いています。</p>
@@ -712,17 +914,17 @@ function drawSlug(ctx,p,t) {
     const [l,y]=a[i],[r,z]=a[i+1], [u,v]=a[i-1]||a[i],[f,g]=a[i+2]||a[i+1],d=unit((x-l)/(r-l)),h=1-d;
     return mix(y,z,d*d*(1+2*h))+(r-l)*d*h*(h*(z-v)/(r-u)-d*(g-y)/(f-l));
   };
-  const back=curve([[183,253],[186,241],[197,229],[213,219],[230,216],[247,219],[269,226],[289,223],[330,207],[378,202],[413,209],[451,223],[519,248],[566,268],[613,286],[651,295],[665,300]]);
+  const back=curve([[183,253],[186,241],[197,229],[213,219],[230,216],[247,219],[265,223],[287,218],[330,204],[368,198],[407,204],[451,223],[519,248],[566,268],[613,286],[651,295],[665,300]]);
   const sole=curve([[183,253],[187,266],[204,277],[228,290],[246,307],[258,322],[274,329],[320,332],[369,331],[450,325],[532,318],[619,313],[648,309],[661,304],[665,300]]);
-  const roof=curve([[266,238],[270,229],[280,217],[301,199],[333,187],[366,183],[389,185],[416,194],[437,209],[445,222],[445.6,226]]);
-  const edge=curve([[266,238],[272,241],[288,240],[310,246],[336,253],[370,257],[402,253],[429,246],[441,238],[445.6,226]]);
+  // The mantle is a smoother patch of skin sharing the back’s contour and light.
+  const edge=curve([[261,225],[273,237],[305,246],[354,253],[396,250],[421,242],[442,225]]);
   // Cache the illuminated, longitudinal network of tubercles once. Body geometry
   // and the two pairs of feelers are articulated independently below.
   if(!drawSlug.skin){
     const can=document.createElement('canvas'), k=2, w=can.width=490*k,h=can.height=156*k;
     const g=can.getContext('2d'), a=g.createImageData(w,h), pix=a.data;
     const rnd=(i,j)=>{let n=Math.imul(i,192871)+Math.imul(j,68459);n=Math.imul(n^(n>>>12),14387639);return ((n^(n>>>15))>>>0)/4294967296};
-    function skin(x,y,z,m){
+    function skin(x,y,z,fold,fade){
       let u=x/15+0.35*sin(z*10)+0.22*sin(y*.13),v=z*13.2+0.16*cos(x*.15)+.10*sin(x*.27+y*.2);
       let d1=7,d2=8,A=0,dx=0,dy=0,bx=0,by=0;
       const U=Math.floor(u),V=Math.floor(v);
@@ -736,39 +938,38 @@ function drawSlug(ctx,p,t) {
       let ridge=S(.01,.25,dist)*(1-S(.23,.57,dist)), normal=(dx-bx)*.36-(dy-by)*.8;
       let bump=-trench*14+ridge*normal*20+(A-.5)*14;
       let water=(ridge*Math.max(0,normal)*.58+S(.67,.0,d1)*.36);
-      if(m){
-        const f=Math.sqrt((x-348)**2/3.1+(y-220)**2);
-        bump=bump*.38+sin(f*2+sin(x*.15)*.4)*4;
-        water*=.64;
+      const m=fade*(1-S(-3,4,fold));
+      if(m>0){
+        const f=Math.sqrt((x-348)**2/3.1+(y-221)**2);
+        bump=mix(bump,bump*.32+sin(f*1.7+sin(x*.15)*.4)*4,m);
+        water*=1-.5*m;
       }
-      const stripe=m ? .455+.05*sin(x/25):.37+.085*sin((x-265)*.016)+.023*sin(x/19);
+      const stripe=.37+.085*sin((x-265)*.016)+.023*sin(x/19);
       const mark=Math.abs(z-stripe+(A-.5)*.043+.011*sin(x*.37+y*.41));
-      let brown=(1-S(.045,.124,mark))*(m?1:.81)*S(183,237,x)*(1-S(560,656,x));
-      if(x>201 && !m) brown+=(1-S(.00,.04,Math.abs(z-.127)))*.35;
-      const foot=m?0:S(.82,.89,z)*S(207,269,x);
+      let brown=(1-S(.045,.124,mark))*(.81-.21*m)*S(183,237,x)*(1-S(560,656,x));
+      if(x>201) brown+=(1-S(.00,.04,Math.abs(z-.127)))*.35;
+      const foot=S(.82,.89,z)*S(207,269,x);
       let light=sin((1-z)*2.53)*.71+.21*sin((1-z)*3.4)+.15;
       light+=.07*sin(x*.039)+.024*cos(y*.24+x*.153)+.03*sin(x*.106);
       const glare=Math.exp(-((z-.15)*(z-.15))/.007);
       const glint=glare*(.8+.28*cos(x*.092))*(20+water*163)+Math.max(0,water-.56)*235;
       let lum=light*132-brown*78+bump+(rnd(Math.floor(2*x),Math.floor(2*y))-.5)*14;
-      if(!m&&x>260&&x<454)lum-=38*Math.exp(-Math.max(0,y-edge(x))*.091)*S(260,283,x)*(1-S(433,454,x));
-      if(m)lum+=4-32*S(.92,1,z);
+      if(fade>0)lum+=fade*(6*Math.exp(-((fold+2)**2)/11)-12*Math.exp(-(fold**2)/4));
       const rim=(1-S(.0,.035,z))*44;
       const pale=foot*(1-S(.97,1,z));
       let base=lum+glint+rim;
       return [mix(72+base,228-39*S(.91,1,z)+bump*.36,pale),mix(35+lum*.74+glint+rim,174-52*S(.91,1,z)+bump*.58,pale),mix(19+lum*.42+glint+rim,106-42*S(.91,1,z)+bump*.61,pale)];
     }
     for(let i=0;i<w;i++){
-      const x=i/k+178, b=back(x),s=sole(x), f=roof(x),e=edge(x);
-      if(x<=183||x>=665) continue;
-      const lo=x>266&&x<445.6?Math.min(f,b):b;
-      for(let j=Math.floor((lo-179)*k);j<(s-177.5)*k;j++){
-        const y=j/k+178, m=x>266&&x<445.6&&y>=f-.5&&y<=e;
-        const z=m?(y-f)/(e-f):(y-b)/(s-b), at=(j*w+i)*4;
-        if(!m&&y<b-.5)continue;
-        const [r,G,B]=skin(x,y,unit(z),m);
+      const x=i/k+178;
+      if(x<=183||x>=665)continue;
+      const b=back(x),s=sole(x),e=edge(x),fade=S(261,276,x)*(1-S(420,442,x));
+      for(let j=Math.floor((b-179)*k);j<(s-177.5)*k;j++){
+        const y=j/k+178, at=(j*w+i)*4;
+        if(y<b-.5)continue;
+        const [r,G,B]=skin(x,y,unit((y-b)/(s-b)),y-e,fade);
         pix[at]=r;pix[at+1]=G;pix[at+2]=B;
-        pix[at+3]=unit(Math.min(y-lo+.5,s-y+.5)*2)*255;
+        pix[at+3]=unit(Math.min(y-b+.5,s-y+.5)*2)*255;
       }
     }
     g.putImageData(a,0,0);drawSlug.skin=can;
@@ -841,27 +1042,26 @@ function drawSlug(ctx,p,t) {
   }
   feeler(244,234,-20,-120,13,false,true,0);
   feeler(222,271,-42,20,8,false,false,1);
-  c.save();c.translate(397,239);c.rotate(-.36);
-  oval(0,1,13,9,'#6030176b');
-  oval(0,0,11,8,grad(c.createLinearGradient(0,-8,0,8),['#93572d','#dfac72','#ffe1a6','#ae7547']));
-  oval(-.5,-.6,7.6,5.9-.85*pull,grad(c.createLinearGradient(0,-7,0,5),['#301d14','#3c2112','#80522d']));
-  oval(-2,5.5,4.5,.9,'#ffebc19a',.08);
+  c.save();c.translate(394,238);c.rotate(-.32);
+  oval(0,.6,7.7,5.3,'#6030173c');
+  oval(0,0,6.9,4.9,grad(c.createLinearGradient(0,-5,0,5),['#824c2e','#b08055','#e4b280','#aa6f43']));
+  oval(-.25,-.3,4.6,3.3-.65*pull,grad(c.createLinearGradient(0,-4,0,3),['#402217','#542f19','#85512c']));
+  oval(-1,3.4,2.5,.5,'#ffebc164',.08);
   c.restore();
-  stroke('M297 208 Q310 196 328 194 M339 192 Q363 186 377 191 M411 203 Q419 206 421 210 M454 231 Q461 233 466 236 M483 243 L491 245','#fff2d8a6',1.8);
+  stroke('M297 222 Q310 216 328 212 M339 209 Q363 202 377 205 M411 211 Q419 214 427 219 M454 231 Q461 233 466 236 M483 243 L491 245','#fff2d88a',1.65);
   stroke('M264 321 Q276 327 298 327 M306 328 Q323 329 332 327 M470 319 Q500 314 535 313','#ffeac190',1.3);
   seed=8493;
   for(let i=0;i<52;i++){
-    const x=279+rand()*311,y=(x<441?roof(x):back(x))+rand()*25+3;
+    const x=279+rand()*311,y=back(x)+rand()*25+3;
     oval(x,y,.6+rand()*2.5,.35+rand()*.55,'#fff4dc9b',x<355?-.3:.38);
   }
   c.restore();
   c.restore();
   // Positions and tangent angles of the two salted parts of the moving skin.
   return [491,350].map((x,i)=>{
-    const y=i?roof:back;
-    const a=Math.atan((y(x-13)-y(x+13))*sy/(26*sx));
-    return {x:395-(x-405)*sx,y:331+(y(x)-331)*sy,a,
-            width:54-11*q,depth:i?107-14*q:65-6*q};
+    const a=Math.atan((back(x-13)-back(x+13))*sy/(26*sx));
+    return {x:395-(x-405)*sx,y:331+(back(x)-331)*sy,a,
+            width:54-11*q,depth:i?(292-back(x))*sy:65-6*q};
   });
 }
 
@@ -2456,7 +2656,7 @@ function thumbnails(){
   });
 }
 
-const sampleTabs=all('#samples button'),solutions=all('#solutions button'),steps=all('#moments button');
+const sampleTabs=all('#samples button:not(#principle)'),solutions=all('#solutions button'),steps=all('#moments button');
 const timeline=byId('timeline'),info=byId('info'),toggle=byId('toggle');
 const sampleNames=['赤血球','植物細胞','ナメクジに塩','キュウリの塩漬け'];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2587,8 +2787,10 @@ function duration(){return sample>1?9.6:env!==0&&(sample===1||dual||env<0)?10:8}
 plantSteps.forEach((btn,i)=>btn.onclick=()=>seek([0,.34,1][i]));
 phases.forEach((btn,i)=>btn.onclick=()=>seek([0,.65,.916][i]));
 sampleTabs.forEach((button,i)=>button.onclick=()=>{
-  if(sample===i&&!dual&&!zoomed)return;
-  if((sample>1)!==(i>1)||recovery)env=0;
+  const fromLesson=!lesson.hidden;
+  if(fromLesson)openLesson(false);
+  if(!fromLesson&&sample===i&&!dual&&!zoomed)return;
+  if(fromLesson||(sample>1)!==(i>1)||recovery)env=0;
   sample=i;dual=micro=recovery=zoomed=false;restart(i<2&&!reduceMotion);
 });
 solutions.forEach((button,i)=>button.onclick=()=>{env=i-1;recovery=false;restart(true)});
@@ -2633,7 +2835,11 @@ document.addEventListener('fullscreenchange',syncFull);document.addEventListener
 document.addEventListener('keydown',e=>{
   if(info.open)return;
   if(e.key==='Escape'&&document.body.classList.contains('focus')){document.body.classList.remove('focus');syncFull()}
-  if(e.code==='Space'&&e.target===document.body){e.preventDefault();flipPlay()}
+  if(e.code==='Space'&&e.target===document.body){
+    e.preventDefault();
+    if(lesson.hidden)flipPlay();
+    else (tubeVisible?tubePlay:memPlay).click();
+  }
 });
 function offlineCopy(){
   const copy=document.documentElement.cloneNode(true);
@@ -2645,42 +2851,246 @@ byId('savePage').onclick=()=>{
   const url=URL.createObjectURL(new Blob([pristine],{type:'text/html;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='見える浸透圧.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 };
-function pressureSet(value){
-  pressed=value;all('#pressure button').forEach((b,i)=>pressedState(b,i===Number(value)));
-  byId('pressureCaption').textContent=pressed?'浸透圧に等しい圧力を加えると、両方向に動く水の量がつり合います。':'水は両方向に動きますが、純水から溶液へ移動する量の方が多くなります。';
-  demoDraw(performance.now()*.001);
+// The introductory view runs independently of the four observation timelines.
+const lesson=byId('lesson'), observe=byId('observe'), introTab=byId('principle');
+const memPlay=byId('memPlay'), tubePlay=byId('tubePlay'), tubeTime=byId('tubeTime');
+const memPane=byId('membranes');
+let memMoving=!reduceMotion, tubeMoving=!reduceMotion;
+let memClock=0, tubeClock=0, advance=0, memVisible=true, tubeVisible=false;
+function openLesson(on) {
+  lesson.hidden=!on;observe.hidden=on;
+  pressedState(introTab,on);
+  sampleTabs.forEach((btn,i)=>pressedState(btn,!on&&i===sample));
+  if(on){
+    byId('note').textContent='水分子や砂糖の粒、膜の大きさ、液面の差は、見やすいように調整しています。';
+    drawMembranes();drawExperiment(true);
+  }else{
+    updateUI();resize();render();
+  }
 }
-function demoDraw(t){
-  const c=byId('demo').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,570,200);
-  c.lineWidth=3;c.strokeStyle='#5b819e';c.fillStyle='#cef0ff';
-  c.fillRect(33,63,504,103);
-  c.beginPath();c.moveTo(33,43);c.lineTo(33,166);c.lineTo(537,166);c.lineTo(537,43);c.stroke();
-  c.strokeStyle='#52bae3';c.beginPath();c.moveTo(34,64);c.lineTo(536,64);c.stroke();
-  for(let i=0;i<2;i++){
-    for(let j=0;j<24;j++){
-      const x=53+i*315+(j%6)*28+Math.sin(j*6.7+t*1.6)*6,y=80+Math.floor(j/6)*23+4*Math.cos(j*1.5+t*2);
-      bead(c,x,y,6,'water',.8);
-      if(i===1&&j%2===0)bead(c,x+12,y+6,7,'solute');
+introTab.onclick=()=>openLesson(true);
+byId('tryCell').onclick=()=>{
+  sampleTabs[0].click();
+  sampleTabs[0].focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+};
+function setLessonPlay(btn,run,subject){
+  const label=run?'一時停止':'再生';
+  btn.setAttribute('aria-label',subject+'を'+label);btn.title=label;
+  btn.querySelector('use').setAttribute('href',run?'#pause':'#play');
+  if(btn===memPlay)btn.querySelector('span').textContent=label;
+}
+memPlay.onclick=()=>{memMoving=!memMoving;setLessonPlay(memPlay,memMoving,'膜の比較')};
+tubePlay.onclick=()=>{tubeMoving=!tubeMoving;setLessonPlay(tubePlay,tubeMoving,'U字管の実験')};
+function scrubTube(value){
+  advance=value;tubeClock=value*8;tubeMoving=false;
+  setLessonPlay(tubePlay,false,'U字管の実験');drawExperiment();
+}
+tubeTime.oninput=()=>scrubTube(+tubeTime.value/1000);
+byId('tubeReset').onclick=()=>scrubTube(0);
+byId('tubeEnd').onclick=()=>scrubTube(1);
+all('#pressure button').forEach((btn,i)=>btn.onclick=()=>{
+  pressed=i===1;all('#pressure button').forEach(b=>pressedState(b,b===btn));
+  advance=0;tubeClock=0;tubeMoving=true;
+  setLessonPlay(tubePlay,true,'U字管の実験');drawExperiment(true);
+});
+function lessonFrame(element,width,height){
+  const c=byId(element).getContext('2d');
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,width,height);
+  c.lineCap='round';c.lineJoin='round';return c;
+}
+function barrier(c,x,y,end,w){
+  const g=c.createLinearGradient(x-w/2,0,x+w/2,0);
+  g.addColorStop(0,'#158c89');g.addColorStop(.24,'#9be5d7');
+  g.addColorStop(.61,'#52c9ba');g.addColorStop(1,'#148e8b');
+  c.fillStyle=g;c.strokeStyle='#157b7c';c.lineWidth=1.3;
+  c.beginPath();
+  if(c.roundRect)c.roundRect(x-w/2,y,w,end-y,Math.min(5,w/2));
+  else c.rect(x-w/2,y,w,end-y);
+  c.fill();c.stroke();
+  c.fillStyle='#12665c47';
+  for(let j=y+6;j<end-2;j+=7){
+    c.beginPath();c.arc(x+w*.13,j,1.45,0,TAU);c.fill();
+  }
+}
+function drawMembranes(){
+  const t=memClock;
+  for(const open of [true,false]){
+    const c=lessonFrame(open?'passBoth':'passWater',520,180);
+    // Identical solutions on both sides isolate the question of permeability.
+    const group=[[28,27],[80,42],[56,74],[27,110],[88,143],[40,157],[90,94],[136,86],[122,20],[122,160]];
+    for(let i=0;i<20;i++){
+      const [x,y]=group[i%10],sg=i<10?1:-1,isSugar=[0,2,5,7].includes(i%10);
+      bead(c,260+sg*(x-260)+Math.sin(t*1.42+i*4.7)*5,y+Math.sin(t*1.21+i*2.3)*6,isSugar?13:9,isSugar?'solute':'water',.79);
+    }
+    c.save();c.globalAlpha=.28;barrier(c,260,-6,186,19);c.restore();
+    const slots=open?[[-7,16],[43,53],[80,99],[130,139],[169,187]]:[[-7,16],[43,53],[80,187]];
+    for(const [a,b] of slots)barrier(c,260,a,b,19);
+    function trace(sugar,reverse,row){
+      const color=sugar?'#bd5b00':'#0473c6',locked=sugar&&!open;
+      const u=(t*(sugar?.27:.34)+(reverse?.55:.15))%1;
+      c.save();c.translate(260,row);if(reverse)c.scale(-1,1);
+      const start=-117,end=locked?-26:117;
+      const fx=locked?1-Math.abs(1-2*u):u;
+      const y=locked?0:Math.sin(u*Math.PI*2)*3.2;
+      c.lineWidth=4;c.strokeStyle='#ffffff';c.beginPath();c.moveTo(start,0);c.lineTo(end,0);c.stroke();
+      c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();c.moveTo(start,0);c.lineTo(end,0);
+      if(!locked){c.lineTo(end-11,-7);c.moveTo(end,0);c.lineTo(end-11,7)}
+      c.stroke();
+      if(locked){
+        c.fillStyle='#fff';c.beginPath();c.arc(-18,0,11,0,TAU);c.fill();
+        c.strokeStyle='#b14c12';c.lineWidth=3.7;c.beginPath();
+        c.moveTo(-23,-5);c.lineTo(-13,5);c.moveTo(-13,-5);c.lineTo(-23,5);c.stroke();
+      }
+      const x=move(start,end-(locked?11:0),fx);
+      c.save();c.translate(x,y);if(reverse)c.scale(-1,1);
+      bead(c,0,0,sugar?17:13,sugar?'solute':'water',locked?1:.28+.72*clamp(Math.min(u,1-u)*10));c.restore();c.restore();
+    }
+    trace(false,false,29);trace(false,true,66);
+    trace(true,false,115);trace(true,true,154);
+  }
+}
+// Both tubes start at equal levels. The piston is applied from the outset
+// in the pressure trial, independently of the open-tube trial.
+function drawTube(id,phase,t,reference){
+  const c=lessonFrame(id,480,330),base=117;
+  const drift=pressed?0:1-(1-phase)**2;
+  const head=drift*39,flux=pressed?0:1-phase;
+  const glass=new Path2D('M92 46 V158 A148 148 0 0 0 388 158 V46 H292 V158 A52 52 0 0 1 188 158 V46 Z');
+  const drawLine=(x,y,X,Y,color,w,dash=[])=>{
+    c.save();c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash);
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.restore();
+  };
+  const oval=(x,y,rx,ry,fill,edge)=>{
+    c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);
+    c.fillStyle=fill;c.fill();c.lineWidth=1.7;c.strokeStyle=edge;c.stroke();
+  };
+  const tubePath=(radius,color,line)=>{
+    c.lineWidth=line;c.strokeStyle=color;c.beginPath();c.moveTo(240-radius,46);c.lineTo(240-radius,158);
+    c.arc(240,158,radius,Math.PI,0,true);c.lineTo(240+radius,46);c.stroke();
+  };
+  c.save();c.clip(glass);c.fillStyle='#edf6fc';c.fillRect(86,37,304,280);
+  for(const dir of [-1,1]){
+    const cx=240+dir*100,h=base-dir*head;
+    const waterTint=c.createLinearGradient(0,h,0,303);
+    waterTint.addColorStop(0,'#aff0fc');waterTint.addColorStop(1,'#7ecbf4');
+    c.fillStyle=waterTint;c.fillRect(dir<0?86:240,h,154,310-h);
+    oval(cx,h,48,6,'#bff2fd','#319fc4');
+    const shine=c.createLinearGradient(cx-48,0,cx+48,0);
+    for(const [v,k] of [[0,'#0b659622'],[.09,'#ffffff9c'],[.22,'#ffffff32'],[.56,'#ffffff05'],[.94,'#2b7ca818'],[1,'#34759a32']])shine.addColorStop(v,k);
+    c.fillStyle=shine;c.fillRect(cx-48,46,96,115);
+    // Sugar particles stay on the solution side as its volume changes.
+    const arm=[[113,136],[150,135],[172,151],[131,154],[109,175],[149,178],[175,188],[128,194],
+               [143,213],[165,203],[182,219],[126,228],[158,235],[146,250],[169,259],[202,258],[217,291]];
+    for(let j=0;j<arm.length;j++){
+      let [x,y]=arm[j];
+      const gold=dir>0&&[0,3,5,6,8,10,13,15].includes(j);
+      const fade=dir<0&&[0,1,2,3].includes(j)?clamp(1-2.4*drift+j*.46):1;
+      if(dir<0){
+        if(j>=4)y+=Math.max(0,183-y)*.22*drift;
+        else y+=Math.max(0,h+11-y);
+      }else if(j<8)y-=Math.min(1,(213-y)/77)*head*.15;
+      if(dir>0)x=480-x;
+      const ix=j+dir*2;
+      bead(c,x+Math.cos(t*1.7+ix*1.8)*2.4,y+Math.sin(t*1.5+ix*2.7)*2.35,
+        gold?10.9:8.4,gold?'solute':'water',fade);
+    }
+    if(dir>0){
+      for(let j=0;j<4;j++){
+        const alpha=clamp(2.4*drift-j*.46);
+        bead(c,[311,346,327,370][j]+2*Math.cos(t*1.8+j),h+[20,18,31,29][j]+2*Math.sin(t*2+j),8.4,'water',alpha);
+      }
     }
   }
-  c.strokeStyle='#1b7185';c.setLineDash([4,5]);c.lineWidth=5;c.beginPath();c.moveTo(285,40);c.lineTo(285,165);c.stroke();c.setLineDash([]);
-  write(c,'純水',148,39,20);write(c,'溶液',412,39,20);write(c,'半透膜',285,184,17);
-  if(pressed){
-    c.fillStyle='#537996';c.fillRect(290,55,245,10);
-    flow(c,349,8,349,54,9,t,1,null);flow(c,480,8,480,54,9,t,1,null);
+  tubePath(142,'#fff8',4.7);tubePath(55,'#fff6',2.8);c.restore();
+  tubePath(148,'#517895',2.7);tubePath(52,'#517895',2.7);
+  for(const [x,name] of [[140,'純水'],[340,'砂糖水']]){
+    oval(x,46,48,6.5,'#e6f2fbca','#547d98');write(c,name,x,18,21,'center','#123d60',false);
   }
-  flow(c,214,94,355,94,pressed?9:14,t);flow(c,355,137,214,137,pressed?9:4,t);
+  if(pressed){
+    const metal=c.createLinearGradient(294,0,386,0);
+    metal.addColorStop(0,'#506989');metal.addColorStop(.34,'#becfdf');metal.addColorStop(1,'#465775');
+    c.fillStyle=metal;c.fillRect(294,105,92,12);
+    oval(340,105,46,5.2,'#cbdae8','#647794');
+    flow(c,340,42,340,99,13,t,1,null);
+    drawLine(266,67,330,67,'#745284',1.7);
+    write(c,'押す',240,66,21,'center','#65447d',false);
+  }
+  drawLine(54,base,426,base,'#315c808f',1.9,[6,6]);
+  if(head>9){
+    drawLine(240,base-head,290,base-head,'#006bac',1.6,[4,4]);
+    drawLine(190,base+head,240,base+head,'#006bac',1.6,[4,4]);
+    drawLine(240,base-head,240,base+head,'#0871c5',2.3);
+    for(const dir of [-1,1])for(const s of [-1,1])
+      drawLine(240,base+dir*head,240+6*s,base+dir*(head-7),'#0871c5',2.3);
+    if(head>21)write(c,'液面差',240,base,21,'center','#005fae',true);
+  }
+  barrier(c,240,210,306,14);
+  write(c,'半透膜',240,317,21,'center','#15716e',false);
+  // The two opposing fluxes become equal, even though individual molecules keep moving.
+  if(!reference){
+    flow(c,190,237,290,237,7+6*flux,t,1,false);
+    flow(c,286,276,194,276,7-4*flux,t,1,false);
+    for(let i=0;i<2;i++){
+      const elapsed=pressed?t:tubeClockFlux(t,phase,i);
+      const pos=(elapsed*.49+(i?.73:.26))%1;
+      bead(c,move(i?286:190,i?194:290,pos),i?276:237,9.7,'water',clamp(Math.min(pos,1-pos)*11));
+    }
+  }else{
+    for(let i=0;i<2;i++)bead(c,i?268:212,237,9.7,'water');
+  }
 }
-byId('openInfo').onclick=()=>{info.showModal();pressureSet(false)};
+function tubeClockFlux(t,phase,backward){
+  // Integrate the changing rate so a molecule never reverses direction on its path.
+  const extra=8*(phase-.5*phase*phase);
+  return t+(backward?-.52:1)*extra;
+}
+function drawExperiment(initial=false){
+  if(initial)drawTube('startTube',0,0,true);
+  drawTube('demo',advance,tubeClock,false);
+  tubeTime.value=Math.round(1000*advance);
+  const stage=advance===0?'はじめ':advance>=1?'しばらくたつと':pressed?'押している間':'水が移動中';
+  const msg=pressed?'砂糖水側に浸透圧と同じ大きさの圧力を加えると、両方向に移動する水の量がつり合います。水分子は動き続けますが、液面はそろったままです。':
+    advance>=1?'砂糖水側の液面が上がると、液面の差による圧力が水の流入を抑えます。やがて水の出入りがつり合い、液面の高さが変わらなくなります。':
+    '砂糖の粒は半透膜を通れません。水は両方向に動きますが、純水から砂糖水へ移動する量のほうが多く、砂糖水側の液面が上がります。';
+  if(byId('tubeStage').textContent!==stage)byId('tubeStage').textContent=stage;
+  if(byId('pressureCaption').textContent!==msg){
+    byId('pressureCaption').textContent=msg;byId('demo').setAttribute('aria-label',msg);
+  }
+}
+function startLesson(){
+  setLessonPlay(memPlay,memMoving,'膜の比較');
+  setLessonPlay(tubePlay,tubeMoving,'U字管の実験');
+  if('IntersectionObserver' in window){
+    const watch=new IntersectionObserver(entries=>{
+      for(const item of entries){
+        if(item.target===memPane)memVisible=item.isIntersecting;
+        else tubeVisible=item.isIntersecting&&item.intersectionRatio>=.4;
+      }
+    },{threshold:[0,.4]});
+    watch.observe(memPane);watch.observe(byId('demo'));
+  }else tubeVisible=true;
+  openLesson(true);
+}
+function tickLesson(dt){
+  if(memMoving&&memVisible){memClock+=dt;drawMembranes()}
+  if(tubeMoving&&tubeVisible){
+    tubeClock+=dt;
+    advance=Math.min(1,tubeClock/8);
+    drawExperiment();
+  }
+}
+
+byId('openInfo').onclick=()=>{info.showModal();info.scrollTop=0};
 byId('closeInfo').onclick=()=>info.close();
-all('#pressure button').forEach((btn,i)=>btn.onclick=()=>pressureSet(i===1));
 info.addEventListener('click',e=>{if(e.target===info){let r=info.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)info.close()}});
 let last=0;
 function animate(now){
   requestAnimationFrame(animate);
   if(now-last<1000/35)return;
   const dt=Math.min(.08,(now-last)*.001)*rate;last=now;
-  if(info.open){if(!reduceMotion)demoDraw(now*.001);return}
+  if(info.open)return;
+  if(!lesson.hidden){tickLesson(dt/rate);return}
   if(playing){
     clock+=dt;p+=dt/duration();
     if(p>=1){
@@ -2692,7 +3102,7 @@ function animate(now){
   }
   if(redraw)render();
 }
-beads();resize();updateUI();render();thumbnails();
+beads();thumbnails();startLesson();
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(water);
 window.addEventListener('resize',resize);
 requestAnimationFrame(animate);
