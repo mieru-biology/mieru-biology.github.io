@@ -29,8 +29,8 @@ const lessonRoutes={
  ribosome:['ribosome','ribosome-trna','ribosome-bond'],
  'smooth-er':['smooth-er','smooth-er-lipids','smooth-er-metabolism','smooth-er-calcium'],
  lysosome:['lysosome'],
- mitochondria:['mitochondria','mitochondria-respiration','mitochondria-network','mitochondria-structure'],
- chloroplast:['chloroplast','chloroplast-photosynthesis','chloroplast-structure']
+ mitochondria:['mitochondria-division','mitochondria-respiration','mitochondria-network','mitochondria-structure'],
+ chloroplast:['chloroplast-movement','chloroplast-photosynthesis','chloroplast-structure']
 };
 const motionInfo=[
  ['小胞輸送','キネシンを追う','ATP供給を止める','同じ微小管を使って、小胞が反対方向に進めるのはなぜだろう。',
@@ -503,7 +503,7 @@ function start(){
   duration=isModel()?24:route?40:30;
   $('time').max=duration;$('duration').textContent=duration;
 
-  Array.from($('modes').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  for(const b of $('modes').children)b.setAttribute('aria-pressed',i===Number(b.dataset.mode));
   if(atlas()&&i===2){join=detail;singleJoin=detail===3?3:5}
   modeUI();
   $('cut').checked=true;$('follow').checked=route;$('transparent').checked=$('blocked').checked=false;
@@ -519,11 +519,11 @@ function start(){
   const detail=joinLinks.indexOf(key);
   const which=detail>=0?2:cytoLinks.indexOf(key);
   const route=Object.keys(lessonRoutes).find(id=>Object.hasOwn(catalog,id)&&lessonRoutes[id].includes(key));
-  const sub=route?lessonRoutes[route].indexOf(key):0;
-  const entry=route&&sub<catalog[route].modes.length?sub:0;
   const next=route?route:which>=0?'cytoskeleton':model?'secretion':Object.hasOwn(catalog,key)?key:'mitochondria';
+  const sub=route?lessonRoutes[route].indexOf(key):-1;
+  const entry=sub>=0&&sub<catalog[next].modes.length?sub:(catalog[next].structureMode??0);
   if(current===next){
-   if(route&&mode!==entry)setMode(entry);
+   if((route||active.structureMode!==undefined)&&mode!==entry)setMode(entry);
    if(current==='secretion'&&model!==isModel())setMode(model?1:0);
    if(cyto()&&(mode!==which||which===2&&join!==detail))setMode(which,Math.max(0,detail));
    return;
@@ -537,13 +537,16 @@ function start(){
   if(cyto()){layers.forEach(input=>input.checked=true);$('neighbors').checked=false;motion=0;}
   frame=active.factory(group,api);
   document.querySelectorAll('[data-key]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===current));
-  $('modes').replaceChildren(...active.modes.map(([name],i)=>{const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{
+  // Put the cutaway first without renumbering the animation modes.
+  const buttons=active.modes.map(([name],i)=>{const btn=document.createElement('button');btn.dataset.mode=i;btn.textContent=name;btn.onclick=()=>{
    if(lessonRoutes[current])history.replaceState(null,'','#'+(lessonRoutes[current][i]||current));
    if(cyto())history.replaceState(null,'','#'+cytoLinks[i]);
    if(current==='secretion')history.replaceState(null,'',i===1?'#secretion-structure':'#secretion');
    setMode(i);
-  };return btn}));
-  setMode(route?entry:which>=0?which:model?1:0,Math.max(0,detail));
+  };return btn});
+  if(active.structureMode!==undefined)buttons.unshift(...buttons.splice(active.structureMode,1));
+  $('modes').replaceChildren(...buttons);
+  setMode(which>=0?which:model?1:entry,Math.max(0,detail));
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
