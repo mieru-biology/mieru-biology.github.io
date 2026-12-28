@@ -39,93 +39,173 @@
       dot(c,x,y,r,i%2?'#ffffffa1':'#58b3cb26')
     }
   }
-  function nucleotide(c,key,dir){
-    // Local origin at the sugar. The base faces the other strand.
-    const [light,mid,dark,ink]=colors[key],y=dir*65;
-    line(c,-52*dir,-5*dir,0,0,'#4c8596',7);
-    line(c,0,0,0,y,'#47758c',8);
-    line(c,0,0,0,y,'#87b5c2',3);
-    pearl(c,-52*dir,-5*dir,12,'#fff','#eedcac','#b18a47');
-    let g=c.createLinearGradient(0,-22,0,22);g.addColorStop(0,'#fff');g.addColorStop(1,'#a4d8e3');
+  const step=104, xOf=i=>190+step*i;
+  const top=133,bottom=377,ink='#184853',teal='#007970',bond='#386b7f';
+  function ribose(c,x,y,dir){
+    let g=c.createLinearGradient(x,y-24,x,y+24);
+    g.addColorStop(0,'#fff');g.addColorStop(1,'#8fd2df');
     c.beginPath();
     for(let j=0;j<5;j++){
       let a=2*PI*j/5;
-      c.lineTo(22*sin(a),22*cos(a)*dir)
+      c.lineTo(x+24*sin(a),y+24*cos(a)*dir)
     }
-    c.closePath();c.fillStyle=g;c.fill();c.lineWidth=3.5;c.strokeStyle='#407384';c.stroke();
-    const fill=c.createLinearGradient(0,y-30,0,y+30);
-    fill.addColorStop(0,light);fill.addColorStop(.44,mid);fill.addColorStop(1,dark);
-    c.beginPath();c.roundRect(-35,y-26,70,60,18);c.fillStyle='#16445620';c.fill();
-    c.beginPath();c.roundRect(-35,y-30,70,60,18);c.fillStyle=fill;c.fill();
-    c.strokeStyle=dark;c.lineWidth=2.5;c.stroke();
-    c.beginPath();c.roundRect(-31,y-26,62,52,15);
-    c.strokeStyle='#ffffff46';c.lineWidth=2;c.stroke();
-    tag(c,0,y+1,key,38,ink,.3);
-    tag(c,0,y-1,key,38,key==='G'?ink:'#fff')
+    c.closePath();c.fillStyle=g;c.fill();c.lineWidth=3.6;c.strokeStyle=bond;c.stroke();
   }
-  function chain(c,t,s,seq,dir,mode){
-    // Incoming strand always extends 5′ to 3′, so the lower row grows right to left.
-    let first=mode==='first',second=mode==='second';
-    let leave=first?ramp(15.12,17.25,t):0;
-    let alpha=first?1-ramp(15.8,17.24,t):second?ramp(7.2,7.84,t):ramp(16.5,17.4,t);
-    if(alpha<=0)return;
-    const y=first?lerp(213,142,ramp(5.2,7.45,t))-leave*252:second?368:142;
-    c.save();c.globalAlpha*=alpha;
-    let progress=[];
-    for(let j=0;j<6;j++){
-      const i=dir===1?j:5-j;
-      const start=(first?.48:second?7.65:16.98)+j*(first?.66:second?.86:.735);
-      const u=ramp(start,start+(first?1.64:1.35),t),free=1-u;
-      const x=190+i*104,b=i*42+s*3+dir;
-      let dy=first?95*sin(b)+35*sin(1.2*t+b):dir*(35+10*cos(b+1.4*t));
-      if(!first)dy=-dy;
-      let angle=(.6*sin(b+1.7*t)+.16*sin(t*4+b))*free;
-      progress[i]=u;
-      if(j){
-        let q=ramp(.87,1,u);
-        if(q>0)line(c,x-86*dir,y-1,x+(-86+34*q)*dir,y-5*q,'#4c8596',7);
-      }
-      c.save();
-      c.translate(x+(26*cos(.95*t+b)+6*sin(t*4+b))*free,y+dy*free);
-      c.rotate(angle);nucleotide(c,seq[i],dir);c.restore()
+  function phosphate(c,x,y){
+    pearl(c,x,y,14,'#fff9d5','#ffce6b','#b07c22')
+  }
+  function tile(c,x,y,key){
+    const [light,mid,dark,fg]=colors[key];
+    const g=c.createLinearGradient(x,y-32,x,y+32);
+    g.addColorStop(0,light);g.addColorStop(.44,mid);g.addColorStop(1,dark);
+    c.beginPath();c.roundRect(x-37,y-28,74,64,17);c.fillStyle='#16445626';c.fill();
+    c.beginPath();c.roundRect(x-37,y-32,74,64,17);c.fillStyle=g;c.fill();
+    c.strokeStyle=dark;c.lineWidth=2.5;c.stroke();
+    c.beginPath();c.roundRect(x-33,y-28,66,56,14);
+    c.strokeStyle='#ffffff50';c.lineWidth=2;c.stroke();
+    tag(c,x,y+2,key,42,fg,.6);
+    tag(c,x,y,key,42,key==='G'?fg:'#fff')
+  }
+  function nucleotide(c,key,dir){
+    // The lower strand is rotated 180 degrees; only the letter stays upright.
+    // Sugar vertices from the base around to the phosphate: 1′, 2′, 3′, 4′.
+    line(c,-52*dir,-8*dir,-32*dir,-19*dir,bond,7);
+    line(c,-32*dir,-19*dir,-14*dir,-19*dir,bond,7);
+    line(c,0,20*dir,0,46*dir,bond,8);
+    phosphate(c,-52*dir,-8*dir);
+    ribose(c,0,0,dir);
+    tile(c,0,67*dir,key)
+  }
+  function bridge(c,x,y,dir,join,flare){
+    if(join<=0)return;
+    // From the previous sugar's 3′ corner to this unit's 5′ phosphate.
+    const a=x-90*dir,b=y-19*dir,end=x-52*dir;
+    line(c,a,b,lerp(a,end,join),lerp(b,y-8*dir,join),flare>.15?teal:bond,8);
+    if(flare>0){
+      c.save();c.globalAlpha*=flare;
+      c.beginPath();c.ellipse(x-72*dir,y-13*dir,31,24,.25,0,2*PI);
+      c.strokeStyle=teal;c.lineWidth=4;c.stroke();c.restore()
     }
-    tag(c,78,y,dir===1?'5′':'3′',34,'#184854',progress[0]);
-    tag(c,822,y,dir===1?'3′':'5′',34,'#184854',progress[5]);
+  }
+  function pairs(c,i,key,alpha){
+    if(alpha<=0)return;
+    c.save();c.globalAlpha*=alpha;
+    const n='GC'.includes(key)?3:2;
+    c.setLineDash([4,8]);
+    for(let k=0;k<n;k++){
+      const x=xOf(i)+(k-(n-1)/2)*14;
+      line(c,x,235,x,275,'#47637b',4.5)
+    }
+    c.restore()
+  }
+  function ends(c,y,d,complete=1){
+    tag(c,73,y,d===1?'5′':'3′',38,ink,d===1?1:complete);
+    tag(c,827,y,d===1?'3′':'5′',38,ink,d===1?complete:1)
+  }
+  function direction(c,x,y,end,d){
+    if((end-x)*d<25)return;
+    line(c,x,y,end,y,teal,5);
+    line(c,end-14*d,y-8,end,y,teal,5);
+    line(c,end-14*d,y+8,end,y,teal,5)
+  }
+  function key(c,seq){
+    const y=446;
+    phosphate(c,150,y);tag(c,217,y,'リン酸',30);
+    ribose(c,343,y,1);tag(c,495,y,'糖（リボース）',30);
+    c.save();c.translate(655,y);c.scale(.74,.74);tile(c,0,0,seq[0]);c.restore();
+    tag(c,735,y,'塩基',30)
+  }
+  function formation(c,t,s,seq){
+    const y=lerp(207,top,ramp(5.5,7.5,t));
+    tag(c,450,44,t<5.35?'ヌクレオチドがつながる':'１本の RNA 鎖',32);
+    for(let i=0;i<6;i++){
+      const b=i*42+s*3,arrival=.91+i*.83;
+      const u=ramp(arrival-1.08,arrival,t),free=1-u,x=xOf(i);
+      const dx=free*((i%2?20:0)+6*cos(2*t+b)+3*sin(t*4+b));
+      const dy=free*((i%2?1:-1)*71+14*sin(1.7*t+b));
+      const join=ramp(arrival,arrival+.22,t);
+      if(i)bridge(c,x,y,1,join,join*(1-ramp(arrival+.28,arrival+.67,t)));
+      c.save();
+      c.translate(x+dx,y+dy);c.rotate(.17*free*sin(1.6*t+b));
+      nucleotide(c,seq[i],1);c.restore()
+    }
+    c.save();c.globalAlpha*=ramp(.94,1.24,t);ends(c,y,1,ramp(5.25,5.55,t));c.restore();
+    key(c,seq)
+  }
+  function strand(c,seq,y,d){
+    for(let j=0;j<6;j++){
+      const i=d===1?j:5-j,x=xOf(i);
+      if(j)bridge(c,x,y,d,1,0);
+      c.save();c.translate(x,y);nucleotide(c,seq[i],d);c.restore()
+    }
+    ends(c,y,d)
+  }
+  function extension(c,t,s,seq,d){
+    // Both copying passes begin with a short primer. Pairing and covalent
+    // incorporation have separate time windows, including when scrubbing.
+    const y=d===1?top:bottom,start=d===1?16.66:7.5,period=d===1?1.04:1.17;
+    const i0=d===1?0:5,approach=ramp(start,start+.88,t);
+    const origin=xOf(i0),arrival=start+.88;
+    if(t<start)return;
+    c.save();c.globalAlpha*=ramp(start,start+.4,t);
+    c.translate(0,-d*(1-approach)*49);
+    bridge(c,origin+d*step,y,d,1,0);
+    for(let i of [i0,i0+d]){
+      c.save();c.translate(xOf(i),y);
+      nucleotide(c,seq[i],d);c.restore()
+    }
+    ends(c,y,d,ramp(arrival+4*period-.14,arrival+4*period+.02,t));
     c.restore();
-    return progress
+    for(let i of [i0,i0+d])pairs(c,i,seq[i],ramp(.92,1,approach));
+    let tip=origin+d*step;
+    for(let j=2;j<6;j++){
+      const i=i0+j*d,x=xOf(i),a=(t-arrival)/period-(j-2);
+      if(a<=0)continue;
+      const free=1-ramp(0,.46,a),paired=ramp(.44,.57,a),join=ramp(.72,.87,a);
+      pairs(c,i,seq[i],paired);
+      bridge(c,x,y,d,join,join*(1-ramp(.95,1.25,a)));
+      c.save();c.globalAlpha*=ramp(0,.26,a);
+      c.translate(x+free*d*(20+7*sin(t*4+i+s)),y-free*d*(41+5*cos(t*5+i+s)));
+      c.rotate(free*.20*sin(t*2+s+i));nucleotide(c,seq[i],d);c.restore();
+      tip+=step*d*join
+    }
+    direction(c,origin,y-d*54,lerp(origin,tip,approach),d)
+  }
+  function bondLabels(c,d,alpha){
+    if(alpha<=0)return;
+    c.save();c.globalAlpha*=alpha;
+    tag(c,830,255,'水素結合',28);
+    line(c,740,255,760,255,bond,2.5);
+    // Use the stationary template for the backbone callout.
+    const y=d===1?top:bottom;
+    const x=d===1?224:264;
+    tag(c,95,y-d*88,'共有結合',28);
+    line(c,95,y-d*64,x,y-d*49,bond,2.5);
+    line(c,x,y-d*49,x,y-d*19,bond,2.5);
+    dot(c,x,y-d*15,5,teal)
+    c.restore()
   }
   function copy(c,t,s,seq){
-    const rev=seq.map(v=>match[v]);
-    const lower=chain(c,t,s,rev,-1,'second');
-    chain(c,t,s,seq,1,'first');
-    const upper=chain(c,t,s,seq,1,'copy');
-    let p=t<15.8?lower:upper;
-    if(p){
-      c.save();c.setLineDash([4,6]);
-      for(let i=0;i<6;i++){
-        let x=190+i*104,n='GC'.includes(seq[i])?3:2;
-        c.save();c.globalAlpha*=ramp(.94,1,p[i])*(t<15.8?1-ramp(15,15.31,t):1);
-        for(let k=0;k<n;k++){
-          let dx=(k-(n-1)/2)*14;
-          line(c,x+dx,242,x+dx,268,'#4e727e',3.5)
-        }
-        c.restore()
-      }
-      c.restore()
-    }
-    if(t<7.5){
-      tag(c,450,54,t<5.25?'ヌクレオチドがつながる':'１本の RNA 鎖',29);
-      if(t>5.32){
-        let a=ramp(5.32,5.88,t)*(1-ramp(6.62,7.42,t));
-        tag(c,450,418,'糖とリン酸が交互に並び、鎖の骨格になる',25,'#245464',a)
-      }
+    if(t<7.5){formation(c,t,s,seq);return}
+    const comp=seq.map(v=>match[v]);
+    if(t<15){
+      strand(c,seq,top,1);
+      extension(c,t,s,comp,-1);
+      tag(c,450,42,'鋳型の RNA',32);
+      tag(c,450,469,t<8.52?'短い鎖（プライマー）':t<13.06?'相補鎖が伸びる':'相補鎖',31,teal);
+      bondLabels(c,1,ramp(8.38,8.75,t))
     }else{
-      tag(c,450,43,t<15.7?'鋳型の RNA':'元と同じ配列の RNA',29,'#184854',t<15.7?1-ramp(14.94,15.5,t):ramp(17,17.8,t));
-      tag(c,450,466,t<15.62?'相補鎖':'相補鎖を新しい鋳型にする',27,'#185f69',t<15.62?1-ramp(15.1,15.62,t):ramp(15.62,16.02,t));
-      if((t>9.12&&t<15.1)||(t>21.93&&t<22.5)){
-        line(c,739,255,753,255,'#618696',2.5);
-        tag(c,814,255,'水素結合',23,'#356071')
+      strand(c,comp,bottom,-1);
+      const leave=ramp(15.29,16.65,t);
+      if(leave<1){
+        for(let i=0;i<6;i++)pairs(c,i,seq[i],1-ramp(15,15.3,t));
+        c.save();c.globalAlpha*=1-ramp(15.6,16.59,t);
+        strand(c,seq,top-255*leave,1);c.restore()
       }
+      tag(c,450,469,t<16.32?'２本の鎖が離れる':'相補鎖が新しい鋳型になる',31);
+      extension(c,t,s,seq,1);
+      tag(c,450,38,t<17.69?'短い鎖（プライマー）':t<21.69?'相補鎖を写す':'元と同じ配列の RNA',31,teal,ramp(16.48,16.79,t));
+      bondLabels(c,-1,ramp(21.15,21.45,t))
     }
   }
   // A separate, longer catalytic RNA. This diagram illustrates ligation,
@@ -133,35 +213,49 @@
   const enzyme=[[198,265],[176,285],[153,303],[129,289],[104,302],[101,331],[124,349],[150,335],[179,323],[205,309],[229,292],[253,309],[272,331],[258,357],[231,369],[226,397],[250,413],[279,405],[293,382],[303,352],[319,324],[301,296],[315,269],[345,263],[375,267],[405,270],[435,278],[465,278],[495,270],[525,267],[555,263],[585,269],[599,296],[581,324],[597,352],[607,382],[621,405],[650,413],[674,397],[669,369],[642,357],[628,331],[647,309],[671,292],[695,309],[721,323],[750,335],[776,349],[799,331],[796,302],[771,289],[747,303],[724,285],[702,265]];
   function catalyst(c,t,o,s){
     const on=o.catalyst!==false;
-    const fold=ramp(22.63,25.6,t),join=on?ramp(25.1,27.58,t):0,release=on?ramp(28.3,29.78,t):0;
+    const fold=ramp(22.72,25.14,t);
+    const dock=on?ramp(24.96,26.72,t):0;
+    const link=on?ramp(27.1,27.46,t):0;
+    const release=on?ramp(28.29,29.58,t):0;
+    const bound=dock*(1-release);
     if(on){
       const points=enzyme.map(([x,y],i)=>[
-        lerp(46+808*i/(enzyme.length-1),x,fold)+sin(3*t+i*.32)*2.2,
-        lerp(344+24*sin(.44*i+t*2),y,fold)+cos(4*t+i*.62)*1.9
+        lerp(46+808*i/(enzyme.length-1),x,fold)+sin(3*t+i*.32)*2,
+        lerp(339+31*sin(.44*i+t*2),y,fold)+cos(4*t+i*.62)*1.9
       ]);
       for(let i=1;i<points.length;i++)line(c,...points[i-1],...points[i],'#257978',7);
-      for(let i=0;i<points.length;i++){
-        let [x,y]=points[i];pearl(c,x,y,11,'#d5fffa','#45c4b4','#147270')
-      }
+      // Temporary contacts hold the fragments in position for ligation.
+      c.save();c.globalAlpha*=ramp(.83,1,bound);c.setLineDash([3,7]);
+      for(let k=0;k<6;k++)line(c,335+46*k,229,...points[[23,24,26,27,29,30][k]],'#427880',4);
+      c.restore();
+      for(let [x,y] of points)pearl(c,x,y,11,'#d5fffa','#45c4b4','#147270')
     }
-    let ends=[];
+    const cy=lerp(163,210,dock)-release*47;
     for(let d of [-1,1]){
-      const cx=450+d*(23+103*(1-join)+11*sin(2*t+s+d)*(1-join));
-      const y=lerp(149+16*cos(2.4*t+d+s),213,join)-release*65;
-      const a=(1-join)*(.28*sin(1.3*t+d+s))+.035*sin(t*4);
-      c.save();c.translate(cx,y);c.rotate(a);
+      const x=450+d*(23+103*(1-dock)+11*sin(2*t+s+d)*(1-dock));
+      const y=cy+(1-dock)*8*cos(2.4*t+d+s);
+      const a=.125*sin(1.3*t+d+s)*(1-dock);
+      tag(c,x-d*44,y,d===-1?'3′':'5′',31,'#684695',1-ramp(.46,.78,dock));
+      tag(c,x+d*186,y+d*138*sin(a),d===-1?'5′':'3′',31,'#684695');
+      c.save();c.translate(x,y);c.rotate(a);
       line(c,0,0,d*138,0,'#665393',10);
       for(let k=0;k<4;k++)pearl(c,k*d*46,0,18,'#fff4ff','#bba1ef','#7355ae');
-      c.restore();ends.push([cx,y])
+      c.restore()
     }
-    if(t>=27.5&&on){
-      line(c,ends[0][0]+16,ends[0][1],ends[1][0]-16,ends[1][1],'#805598',10);
-      const shine=1-ramp(27.56,28.36,t);
-      c.save();c.globalAlpha*=shine;c.beginPath();c.arc(450,213,11+46*(1-shine),0,2*PI);c.strokeStyle='#eb9e1e';c.lineWidth=5;c.stroke();c.restore()
+    if(link>0){
+      line(c,442,cy,442+16*link,cy,'#665393',10);
+      const shine=link*(1-ramp(27.6,28.3,t));
+      c.save();c.globalAlpha*=shine;c.beginPath();c.arc(450,cy,14+34*(1-shine),0,2*PI);
+      c.strokeStyle='#e99a16';c.lineWidth=5;c.stroke();c.restore()
     }
-    tag(c,450,42,'別の RNA の例  ·  反応を助けるリボザイム',26);
-    tag(c,450,93,on&&t>=27.58?'つながった RNA':'２本の RNA 断片',25,'#684695');
-    tag(c,450,464,on?(t<25.6?'長い RNA が折りたたまれる':'リボザイムが断片の連結を助ける'):'リボザイムなしでは、連結しにくい',25,'#136561')
+    tag(c,450,41,'別の例　触媒として働く RNA',31);
+    tag(c,450,96,link===1?'つながった RNA':'２本の RNA 断片',29,'#684695');
+    const message=!on?'リボザイムがないと、断片はつながりにくい':
+      t<25.14?'特定の RNA が折りたたまれる':
+      t<27.1?'２本の断片がリボザイムに結合する':
+      t<28.43?'断片の端どうしに共有結合ができる':
+      'つながった RNA がリボザイムから離れる';
+    tag(c,450,465,message,30,'#136561')
   }
   window.lessons.rna={draw(c,t,o,seed){
     const seq=/^[AUGC]{6}$/.test(o.seq)?[...o.seq]:[...'AUGCAG'];

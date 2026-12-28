@@ -22,10 +22,11 @@
 {"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える化学進化","url":"https://mieru-biology.github.io/simulations/chemical-evolution/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=9523b8b55e">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="molecule" viewBox="0 0 24 24"><path d="M8 8l2.9 3.5M15 13l3-2M10 16l-2 2"/><circle cx="6" cy="6" r="3"/><circle cx="12.5" cy="14" r="3.8"/><circle cx="19" cy="9" r="2.3"/><circle cx="6" cy="19" r="2.4"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
 <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
@@ -42,14 +43,15 @@
 <main class="wrap">
 <div class="intro"><div><h1>見える化学進化</h1>
 <p id="question">生物がいなくても、アミノ酸はできるのだろうか？</p></div>
-<button id="guide"><svg class="icon"><use href="#book"/></svg>しくみを読む</button></div>
+<div class="learn"><button id="models" aria-haspopup="dialog"><svg class="icon"><use href="#molecule"/></svg><span><span class="long">分子を3Dで見る</span><span class="short">分子3D</span></span></button>
+<button id="guide"><svg class="icon"><use href="#book"/></svg><span>しくみ<span class="long">を読む</span></span></button></div></div>
 <noscript><p>ミラーの実験と熱水環境での有機物の合成、有機物の重合、膜の形成、RNAの複製、原始細胞の分裂を観察する教材です。シミュレーションを動かすにはJavaScriptを有効にしてください。</p></noscript>
 <nav id="chapters" aria-label="観察テーマ"></nav>
 <div class="grid">
 <section id="viewer" aria-label="脂肪酸の自己集合シミュレーション">
 <div class="water">
 <canvas id="world" width="900" height="510" aria-label="水中の断面。丸い青緑の頭と黄色い尾をもつ脂肪酸が二重層をつくり、周囲を動く紫色の分子を包み込みます。"></canvas>
-<div class="waterTitle"><svg class="icon"><use href="#drop"/></svg>水中の断面</div>
+<div class="waterTitle"><svg class="icon"><use href="#drop"/></svg><span id="waterCaption">水中の断面</span></div>
 <button id="wide" class="square" aria-label="拡大表示" title="拡大表示"><svg class="icon"><use href="#expand"/></svg></button>
 <div class="hint"><svg class="icon"><use href="#mouse"/></svg><span id="touch">タップで分子を追加</span></div>
 <output id="count" hidden></output>
@@ -95,14 +97,34 @@
 <h3>膜が閉じると何が変わる？</h3>
 <p>膜の端では尾部が水に触れやすくなります。十分に大きな膜では、曲がって端がなくなる方が安定な場合があります。袋状に閉じた膜をもつ構造が<b>小胞（ベシクル）</b>です。</p>
 <p>そのとき、たまたま内側にあった水や分子も一緒に包まれます。こうして内外が分かれることを<b>区画化</b>といいます。内側では外側と異なる条件で化学反応が進む可能性があります。小胞ができただけでは、生命が誕生したとはいえません。</p>
+<h3>pHで集合体の形が変わるのはなぜ？</h3>
+<p>炭素が10個ある脂肪酸、デカン酸を例にします。頭部が水素イオンを放すと、−COOH は負の電荷をもつ −COO⁻ に変わります。「負電荷を表示」で頭部につく白い線は、この負電荷を表します。</p>
+<p>pHが低いと電荷をもたない分子が多くなり、油滴をつくることがあります。両方の形が混在すると、二重層をつくりやすくなります。pHが高いと負の電荷をもつ頭部どうしが反発し、頭部が広がった配置をとれる小さな集合体（ミセル）ができやすくなります。ミセルの中心には尾部が集まります。小胞と違い、内部に水を包む空間はありません。</p>
 <h3>このモデルの見方</h3>
-<p>脂肪酸の種類や濃度、pHなどが小胞の形成に適した条件を想定しています。実際にはさまざまな集合のしかたがあります。ここでは、膜の形の変化をあらかじめ設定し、熱運動を乱数で表しています。分子間の力から形を予測する計算ではありません。</p>
-<p>紫は膜を通りにくい分子の例です。このモデルでは膜を通り抜けません。「再実験」で分子の初期配置や動きが変わります。小胞が閉じる前なら、水中をタップして分子を追加できます。</p>
+<p>３つのpHは別々の水溶液の例です。脂肪酸が十分にあり、低いpHでも油滴が液体でいられる温度を想定しています。脂肪酸の種類・濃度・温度・塩の種類によって集合体は変わります。電離の割合や集合体の大きさ・数は模式的に表しています。ここでは、膜の形の変化をあらかじめ設定し、熱運動を乱数で表しています。分子間の力から形を予測する計算ではありません。</p>
+<p>紫は膜を通りにくい分子の例です。このモデルでは膜を通り抜けません。「再実験」で分子の初期配置や動きが変わります。どのpHでも、４番目の場面に入る前なら、水中をタップして分子を追加できます。追加した分子はそれぞれの条件で別々に記録されます。</p>
 <h3>参考資料</h3>
+<a href="https://doi.org/10.1016/S0927-7757(02)00336-9" target="_blank" rel="noopener">Morigaki ほか（2003）デカン酸のミセルと小胞の形成条件</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8172239/" target="_blank" rel="noopener">脂肪酸小胞の自己集合と水溶液の条件</a>
 <a href="https://www.statedclearly.com/videos/what-is-chemical-evolution/" target="_blank" rel="noopener">Stated Clearly「What Is Chemical Evolution?」</a>
 <a href="https://doi.org/10.3390/life6030033" target="_blank" rel="noopener">Black &amp; Blosser（2016）脂肪酸の膜と原始細胞の起源</a>
 </div><div class="body" id="newText"></div></dialog>
-<script src="model.js"></script><script>window.lessons={}</script>
-<script src="miller.js"></script><script src="vent.js"></script><script src="poly.js"></script>
-<script src="rna.js"></script><script src="cell.js"></script><script src="topics.js"></script><script src="app.js"></script>
+<dialog id="explore" aria-labelledby="molHeading">
+<div class="dialogHeading"><h2 id="molHeading">分子を3Dで見る</h2><button class="square" autofocus aria-label="閉じる" id="molDismiss"><svg class="icon"><use href="#close"/></svg></button></div>
+<div id="molecules" class="choices" role="group" aria-label="分子を選ぶ"></div>
+<div class="space3d">
+<canvas id="structure" tabindex="0" aria-label="立体構造。ドラッグまたは矢印キーで回転"></canvas>
+<div class="moltitle"><b id="molName"></b><span id="formula"></span></div>
+<button id="molReset" title="向きと倍率を戻す" aria-label="向きと倍率を戻す" class="square"><svg class="icon"><use href="#reset"/></svg></button>
+<div class="rotateNote">ドラッグで回転</div><div class="zoom"><button aria-label="縮小" id="molMinus">−</button><button aria-label="拡大" id="molPlus">＋</button></div>
+</div>
+<div id="molKey" class="keys"></div>
+<div id="groups" class="choices" role="group" aria-label="強調して観察"></div>
+<p id="molNote" aria-live="polite"></p>
+<details id="molFoot"><summary>立体モデルの見方</summary>球は原子、棒は共有結合です。カルボン酸イオンの２本の C–O 結合は、どちらも実線と破線の組で表しました。分子の大きさは個別に調整しています。<br>立体配置は構造式から RDKit で計算した一例です。水溶液中では分子の形や電離の状態が変わります。アミノ酸やヌクレオチドは、結合の比較のため電離を省いた構造式に合わせています。</details>
+</dialog>
+<script src="model.js?v=272a0ff340"></script><script>window.lessons={}</script>
+<script src="miller.js?v=3bfdddffd4"></script><script src="vent.js?v=bf893bc661"></script><script src="poly.js?v=830af2d8ea"></script>
+<script src="rna.js?v=33bf027e6a"></script><script src="cell.js?v=6ddf5281c2"></script><script src="topics.js?v=bc31219bb5"></script><script src="app.js?v=bed9ebcb52"></script>
+<script src="structures.js?v=79c62cbdf5"></script><script src="explore.js?v=88f4847dd8"></script>
 </body></html>

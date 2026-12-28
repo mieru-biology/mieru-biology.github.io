@@ -3,6 +3,11 @@ const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext(
 const steps=[...document.querySelectorAll('#steps button')];
 const initial=0;
 let run=null,t=initial,cover=true,running=false,speed=1,last=0,frame=0;
+let runCache={},lipSeed=4;
+function useLipidRun(){
+  if(!runCache[opts.ph])runCache[opts.ph]=makeRun(lipSeed,opts.ph);
+  run=runCache[opts.ph];added=run.particles.filter(p=>p.manual).length
+}
 let flashUntil=0,flash='',added=0,camera,wide=false;
 function circle(c,x,y,r,fill){
   c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=fill;c.fill()
@@ -20,7 +25,7 @@ function lipid(c,x,y,a,flex=0,r=6.3){
   c.save();c.translate(x,y);c.rotate(-a);
   c.lineCap='round';c.lineJoin='round';
   c.beginPath();c.moveTo(0,-3);
-  for(let j=0;j<6;j++)c.lineTo((j%2===0?2:-2)+flex*j/4,-7-j*3.94);
+  for(let j=0;j<9;j++)c.lineTo((j%2===0?1.5:-1.5)+flex*j/6,-4.6-j*2.785);
   c.lineWidth=4.45;c.strokeStyle='#ca801c';c.stroke();
   c.strokeStyle='#ffca54';c.lineWidth=3.18;c.stroke();
   c.translate(-.45,0);c.strokeStyle='#ffe797';c.lineWidth=1.05;c.stroke();
@@ -52,10 +57,16 @@ function prepare(){
   const b=canvas.getBoundingClientRect(),dpr=min(2.5,window.devicePixelRatio||1);
   let W=Math.round(b.width*dpr),H=Math.round(b.height*dpr);
   if(W!==canvas.width||H!==canvas.height){canvas.width=W;canvas.height=H}
-  const z=topic==="lipid"?smooth(14.5,23,t):0,sc=min(W/(900-245*z),H/(510-94*z));
-  camera={sc,W,H,b};
-  ctx.setTransform(sc,0,0,sc,W*.5-450*sc,H*.5-255*sc);
-  ctx.clearRect(450-W/sc/2,255-H/sc/2,W/sc,H/sc)
+  const lip=topic==='lipid',z=lip?smooth(14.5,23,t):0;
+  let cx=450,cy=255,sc=min(W/(900-245*z),H/(510-94*z));
+  if(lip&&opts.ph!=='mid'&&z){
+    const oil=opts.ph==='low',target=run.geometry(t).clusters[oil?0:4];
+    cx=mix(cx,target.x,z);cy=mix(cy,target.y,z);
+    sc=min(W/mix(900,oil?492:231,z),H/mix(510,oil?307:146,z))
+  }
+  camera={sc,W,H,b,cx,cy};
+  ctx.setTransform(sc,0,0,sc,W*.5-cx*sc,H*.5-cy*sc);
+  ctx.clearRect(cx-W/sc/2-1,cy-H/sc/2-1,W/sc+2,H/sc+2)
 }
 function membrane(c,geo){
   if(t<6)return;
@@ -77,16 +88,26 @@ function membrane(c,geo){
   c.restore()
 }
 function draw(){
+  if(topic==='lipid'&&!run)useLipidRun();
   prepare();
   if(topic!=="lipid"){
     ctx.save();ctx.beginPath();ctx.rect(0,0,900,510);ctx.clip();
     window.lessons[topic].draw(ctx,t,opts,seed);
     ctx.restore();updateControls();return
   }
-  if(!run)run=makeRun(4);
   water(ctx,t);
   const geo=run.geometry(t);
-  membrane(ctx,geo);
+  const bilayer=opts.ph==='mid';
+  const label=$('waterCaption'),what=t>18?'水中の断面・拡大':'水中の断面';
+  if(label.textContent!==what)label.textContent=what;
+  if(bilayer)membrane(ctx,geo);
+  else for(let b of geo.clusters){
+    const oil=opts.ph==='low';
+    if(b.r<1)continue;
+    const wash=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+    wash.addColorStop(0,oil?'#f5ac3e':'#ffcd5e');wash.addColorStop(1,oil?'#ffdd78':'#fff2ae');
+    ctx.save();ctx.globalAlpha=b.progress*.91;circle(ctx,b.x,b.y,b.r,wash);ctx.restore()
+  }
   const k=min(floor(t*FPS),N-1),q=t*FPS-k;
   for(let p of run.particles){
     if(p.k0>t*FPS+.0001)continue;
@@ -96,18 +117,23 @@ function draw(){
     }
     solute(ctx,x,y,p.angle+t*.56+.65*sin(5*t+p.angle))
   }
-  for(let l of run.lipids){
+  for(let [i,l] of run.lipids.entries()){
     const p=geo.lipid(l);
-    lipid(ctx,p.x,p.y,p.a,p.flex,p.r)
+    lipid(ctx,p.x,p.y,p.a,p.flex,p.r);
+    if(opts.charge&&(opts.ph==='high'||(bilayer&&i%2===0))){
+      ctx.beginPath();ctx.moveTo(p.x-p.r*.68,p.y);ctx.lineTo(p.x+p.r*.68,p.y);
+      ctx.lineWidth=p.r*.39;ctx.strokeStyle='#fff';ctx.stroke()
+    }
   }
   if(t>=CLOSE){
     let total=run.particles.filter(p=>p.inside).length;
-    const label='内側の分子  '+total+' 個';
+    const marked=run.particles.filter(p=>p.manual&&p.inside).length;
+    const label=bilayer?'内側 '+total+' 個'+(added?'（追加分 '+marked+' 個）':' ・ 外側 '+(run.particles.length-total)+' 個'):'水を包む空間なし';
     if($('count').textContent!==label)$('count').textContent=label
   }
   $('count').hidden=t<CLOSE;
   canvas.style.cursor=t>=CLOSE?'default':'crosshair';
-  let msg=t>=CLOSE?'膜が閉じました':'タップで分子を追加';
+  let msg=t>=CLOSE?(bilayer?'膜が閉じました':opts.ph==='low'?'油滴':'ミセル'):'タップで分子を追加';
   if(performance.now()<flashUntil)msg=flash;
   if($('touch').textContent!==msg)$('touch').textContent=msg;
   document.querySelector('.hint svg').style.display=t>=CLOSE?'none':'';
@@ -147,7 +173,12 @@ function seek(to,play=false){
 $('toggle').onclick=()=>seek(cover||t>=END?0:t,!running);
 $('pos').oninput=e=>seek(Number(e.target.value)/100);
 $('resetBtn').onclick=()=>seek(0);
-$('trial').onclick=()=>{seed=floor(Math.random()*4294967296);if(topic==='lipid'){run=makeRun(seed);added=0}seek(0,true)};
+$('trial').onclick=()=>{
+  const next=floor(Math.random()*4294967296);
+  if(topic==='lipid'){lipSeed=next;runCache={};useLipidRun()}
+  else seed=next;
+  seek(0,true)
+};
 $('speed').onchange=e=>speed=Number(e.target.value);
 steps.forEach((b,i)=>{b.onclick=()=>seek(data[topic].stops[i])});
 function renderMarks(){
@@ -161,9 +192,9 @@ function message(s){
 }
 canvas.addEventListener('click',e=>{
   if(topic!=='lipid'||t>=CLOSE)return;
-  const {W,H,sc}=camera,b=canvas.getBoundingClientRect();
-  let x=450+((e.clientX-b.left)/b.width-.5)*W/sc;
-  let y=255+((e.clientY-b.top)/b.height-.5)*H/sc;
+  const {W,H,sc,cx,cy}=camera,b=canvas.getBoundingClientRect();
+  let x=cx+((e.clientX-b.left)/b.width-.5)*W/sc;
+  let y=cy+((e.clientY-b.top)/b.height-.5)*H/sc;
   if(added>=40){message('追加は40個までです');return}
   if(x<12||x>888||y<12||y>498){message('中央の水中に置いてみよう');return}
   let k=floor(t*FPS);
@@ -183,7 +214,7 @@ $('wide').onclick=()=>{
   draw()
 };
 document.addEventListener('keydown',e=>{
-  if($('info').open)return;
+  if($('info').open||$('explore').open)return;
   if(e.key==='Escape'&&wide)$('wide').click();
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('toggle').click()}
 });

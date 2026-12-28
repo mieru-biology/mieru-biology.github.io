@@ -22,6 +22,16 @@
       c.font=weight+' '+z+'px "Hiragino Sans", "Noto Sans CJK JP", sans-serif';
       c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(s,x,y)
     }
+    function arrow(x1,y1,x2,y2,color,size=11,w=4){
+      const d=Math.hypot(x2-x1,y2-y1);
+      if(d<2)return;
+      c.save();c.translate(x1,y1);c.rotate(Math.atan2(y2-y1,x2-x1));
+      let a=min(d*.45,size);
+      const p=new Path2D();
+      p.moveTo(0,0);p.lineTo(d,0);p.lineTo(d-a,-.68*a);
+      p.moveTo(d,0);p.lineTo(d-a,.68*a);
+      drawPath(p,null,'#ffffffdb',w+3);drawPath(p,null,color,w);c.restore()
+    }
     function glow(x,y,r,color){
       const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');circle(x,y,r,g)
     }
@@ -121,32 +131,45 @@
     pipe('M492 324L534 347',17);
     rect(431,177,76,177,17,grad(431,0,507,0,'#76c2da','#d1f5ff','#67c7eb','#86dcfa','#b4edff','#54adcc'),steel,2.6);
     rect(439,182,6,166,3,glass);
-    for(let i=0;i<7;i++){
-      let y=197+22*i;
-      drawPath('M445 '+(y-9)+' Q471 '+(y+3)+' 497 '+(y+1),null,'#438eb9aa',4);
+    // Cooling water is a separate stream, outside the central tube.
+    c.save();c.beginPath();c.rect(450,175,38,182);c.clip();
+    pipe('M469 157V374',27);c.restore();
+    const coolant='#0669a2',flow='#087560';
+    for(let x of [443,495]){
+      for(let j=0;j<4;j++){
+        const f=frac(t*.32+j*.25);
+        circle(x,335-139*f,3,'#efffffbb','#58b6db',1)
+      }
+      arrow(x,282,x,246,coolant,8,3.5)
     }
-    pipe('M469 164V364',27);
-    for(let i=0;i<7;i++){
-      let y=196+i*22;
-      drawPath('M445 '+y+' Q471 '+(y+10)+' 497 '+(y+12),null,'#fff9',3);
-    }
+    arrow(508,199,536,183,coolant,9,4);
+    arrow(536,348,508,333,coolant,9,4);
+    text('出口',518,150,23,coolant);
+    text('入口',518,383,23,coolant);
     // Return channel and condensate.
     if(water){
       let f=clamp((t-15.7)/4.5),h=463-116*f;
-      c.save();c.beginPath();c.rect(300,h,210,500-h);c.clip();
+      c.save();c.beginPath();c.rect(331,h,179,500-h);c.clip();
       drawPath(right,null,full?'#f5cd74':'#5bcbed',21);
       drawPath(right,null,'#ffffff78',6);c.restore();
       for(let j=0;j<3;j++){
         let u=frac(t*.92+j/3);
-        drop(469,211+u*(h-215),3.2+u*5)
+        const dy=211+u*(h-215);
+        drop(469,dy,3.2+u*5);
+        if(full&&j!==1)atom(469,dy,2.8,'X')
       }
       if(full&&t>16.6)for(let j=0;j<min(8,floor((t-15)*.78));j++){
         atom(367+11*j+3*sin(2*t+j),451+4*sin(3*t+j*4),4.4,'X')
       }
-      if(f>=1)drawPath('M350 360Q350 345 330 345H200',null,full?'#f5cd74':'#5bcbed',16);
-      if(f>=1)for(let j=0;j<4;j++){
-        let a=frac(t*.34+j/4);
-        molecule('H2O',340-138*a,345+2*sin(2*t+j),.41,t+j)
+      if(f>=1){
+        const elapsed=t-20.2;
+        c.save();c.beginPath();c.rect(340-144*clamp(elapsed),320,185,50);c.clip();
+        drawPath('M350 360Q350 345 330 345H200',null,full?'#f5cd74':'#5bcbed',16);
+        c.restore();
+        for(let j=0;j<4;j++){
+          const u=elapsed*.34-j/4;
+          if(u>=0)molecule('H2O',340-138*frac(u),345+2*sin(2*t+j),.41,t+j)
+        }
       }
     }
     if(hot)for(let j=0;j<6;j++){
@@ -161,9 +184,15 @@
     drawPath('M118 273V254H150V273',glass);
     drawPath('M190 92H205V120H190 M385 134H406V156H385 M206 334H224V356H206',glass);
     if(hot){
-      let x=409+45*frac(t*.95);
-      molecule('H2O',x,145,.54,t*2);
-      if(water&&full)atom(405+49*frac(t*.95+.5),143,3.8,'X');
+      // Follow the elbow into the central tube before condensation.
+      for(let j=0;j<2;j++){
+        const travel=frac(t*1.38+j*.5)*120;
+        const a=clamp((travel-42)/(27*PI/2))*PI/2;
+        const x=400+min(42,travel)+27*sin(a);
+        const y=172-27*cos(a)+max(0,travel-42-27*PI/2);
+        molecule('H2O',x,y,.51,t*2+j);
+        if(full&&j===0)atom(x+7*cos(a),y+7*sin(a),3.5,'X')
+      }
     }
     drawPath('M118 261V272M150 261V272',null,'#b7e4ef',2);
     for(let x of [247,339]){
@@ -189,11 +218,17 @@
     // Labels stay in the gaps between components.
     text(o.spark?'火花放電':'放電なし',91,43,23,energy?'#624591':ink);
     drawPath('M149 44H179L243 126',null,'#688797',1.7);
-    if(hot)text('水蒸気',56,184);
+    if(hot){
+      text('水蒸気',56,184);
+      arrow(177,227,177,162,flow);
+      arrow(403,113,450,113,flow);
+      if(water)arrow(409,183,409,231,flow);
+      if(t>=20.2)arrow(316,311,316-77*clamp(t-20.2),311,flow)
+    }
     text(hot?'加熱':'加熱なし',hot?46:48,456,hot?23:20,hot?'#a95716':ink);
-    text('冷却',380,271,23,water?'#136599':ink);
-    drawPath('M407 271H431',null,steel,1.7);
-    text('回収液',271,417);
+    text('冷却水',365,271,24,coolant);
+    drawPath('M407 271H433',null,coolant,2);
+    text(water&&t>15.7?'回収液':'回収部',271,417);
     drawPath('M309 418L340 447H359',null,steel,1.7);
     // Molecular magnification.
     rect(555,22,324,466,22,'#ffffffda','#a9d0da',2);
@@ -211,10 +246,51 @@
         formula(k,x,y+53)
       })
     }
+    // Miller (1953), Fig. 2. Show two selected spots only. These normalized
+    // positions preserve the two solvent directions; intensity is illustrative.
+    function chromatogram(){
+      const elapsed=t-22.5, v=clamp(elapsed/.58), h=clamp((elapsed-.58)/.64);
+      const stain=clamp((elapsed-1.22)/.45);
+      const x=601, y=167, w=235, height=181;
+      text('ろ紙で２方向に分離',cx,120,25);
+      rect(578,145,278,222,5,grad(580,149,860,365,'#fffdf5','#fcf4dd'),'#d8caa8',2);
+      c.save(); c.globalAlpha=.32;
+      for(let j=0;j<100;j++)circle(588+frac(j*.1473)*258,153+frac(j*.3761)*206,.9,'#c0a774');
+      c.restore();
+      if(h<1){
+        // Successive solvent fronts, followed by development of the color.
+        if(v<1){
+          rect(x,y,w,v*height,0,'#bee2ed45');
+          drawPath('M601 '+(y+height*v)+'h235',null,'#82bdd2',2.5)
+        }else{
+          rect(x,y,h*w,height,0,'#bee2ed45');
+          drawPath('M'+(x+h*w)+' 167v181',null,'#82bdd2',2.5)
+        }
+      }
+      arrow(x,y+10,x,y+10+(height-16)*v,'#527b89',10,3.5);
+      arrow(x+10,y,x+10+(w-16)*h,y,'#527b89',10,3.5);
+      circle(x,y,4.5,'#527b89');
+      function spot(u,v,r,a){
+        c.save();c.translate(x+w*u,y+height*v);c.rotate(a);c.scale(1.25,.87);
+        let g=c.createRadialGradient(0,0,1,0,0,r);
+        g.addColorStop(0,'#4e337d');g.addColorStop(.58,'#6f4399df');g.addColorStop(1,'#79448400');
+        c.globalAlpha=stain;circle(0,0,r,g);
+        c.restore()
+      }
+      spot(.31,.28,24,0);spot(.55,.52,21,.4);
+      c.save();c.globalAlpha=clamp((elapsed-1.57)/.38);
+      const purple='#573175';
+      text('グリシン',760,214,24,purple);
+      drawPath('M730 286V300',null,purple,2);
+      text('α-アラニン',730,322,24,purple);
+      c.restore();
+      text('模式図（２種を抜粋）',cx,392,21,'#526c74',500);
+      text(elapsed<1.22?'溶媒を順にしみ込ませる':elapsed<2.25?'ニンヒドリンで発色':'標準試料と位置が一致',cx,445,24,'#13775d')
+    }
     function amino(y,ala){
       c.save();c.translate(cx,y+sin(t*1.7)*2);
       const atoms=[[-71,3,'N'],[-101,-14,'H'],[-90,32,'H'],[-29,-14,'C'],[-32,-46,'H'],[18,6,'C'],[56,-21,'O'],[64,25,'O'],[99,10,'H'],[-28,22,ala?'C':'H']];
-      if(ala)atoms.push([-58,32,'H'],[-7,46,'H'],[-27,54,'H']);
+      if(ala)atoms.push([-54,43,'H'],[0,40,'H'],[-25,57,'H']);
       for(let [a,b] of [[0,1],[0,2],[0,3],[3,4],[3,5],[5,6],[5,7],[7,8],[3,9],[9,10],[9,11],[9,12]]){
         if(!atoms[b])continue;
         let [x,y]=atoms[a],[u,v]=atoms[b],p='M'+x+' '+y+'L'+u+' '+v;
@@ -253,9 +329,11 @@
       }
       if(energy&&classic)for(let i=0;i<3;i++)atom(cx+23*sin(2*i+t),267+20*cos(2*i+t),8,'X');
       lines(energy&&classic?['冷えて水になり、','反応で生じた物質の','一部が溶け込む。']:['水蒸気が冷やされ、','液体の水に戻る。'],371)
+    }else if(frame===3&&full&&t<26.5){
+      chromatogram()
     }else if(frame===3&&full){
       amino(157,false);text('グリシン',cx,225);
-      amino(307,true);text('アラニン',cx,397);
+      amino(307,true);text('α-アラニン',cx,397);
       text('アミノ酸を検出',cx,452,24,'#13775d',700)
     }else{
       gasGrid();

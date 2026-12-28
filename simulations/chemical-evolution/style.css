@@ -180,3 +180,68 @@ body[data-topic=rna] .keys{display:grid;grid-template-columns:repeat(2,auto);gap
 @media(max-width:380px){
 #chapters a:nth-child(-n+2) span{max-width:4.3em;white-space:normal;word-break:keep-all;line-height:1.28;text-align:center}
 }
+
+/* Rotatable structures */
+.learn,.choices,.zoom,.moltitle{display:flex;align-items:center;gap:8px}
+#models{color:#076954;border:1px solid #9cc8b9;background:#e7f6ef;padding:0 15px;font-size:.94rem}
+#models:hover{background:#d9eee4}
+.learn{flex-shrink:0}
+#explore{width:min(94%,695px);max-height:92dvh}
+#explore .dialogHeading{z-index:2;padding-block:11px}
+.choices{justify-content:center;flex-wrap:wrap;padding:14px 12px;gap:6px}
+.choices:empty{display:none}
+.choices button{padding:5px 12px;min-height:38px;font-size:.92rem;border:1px solid #cddfd6;background:#fff}
+.choices button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.space3d{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#faffff,#d6eef5)}
+#structure{display:block;width:100%;height:clamp(235px,43dvh,385px);touch-action:none;cursor:grab}
+#structure:active{cursor:grabbing}
+.moltitle,.rotateNote{position:absolute;pointer-events:none;left:19px;top:14px;gap:12px;font-size:1.06rem;color:#15475a}
+.moltitle span{letter-spacing:.04em;font-weight:600}
+#molReset,.zoom{position:absolute;right:12px;top:10px;background:#ffffffca;min-height:38px;width:38px;color:#185460}
+.zoom{top:auto;bottom:10px;gap:0;width:auto;border-radius:10px;border:1px solid #bdd7de}
+.zoom button{min-height:38px;width:41px;font-size:1.2rem}
+.zoom button:disabled{opacity:.35;cursor:default}
+.rotateNote{top:auto;bottom:15px;color:#44636c;font-size:.86rem}
+#molKey{margin:14px 4px;gap:6px 13px}
+#groups{padding:0 12px 12px}
+#molNote,#molFoot{margin:0 22px 15px;font-size:.96rem;line-height:1.8}
+#molFoot{color:#537166;font-size:.86rem}
+#molFoot summary{cursor:pointer;color:var(--green);font-weight:bold}
+@media(max-width:790px){
+.long{display:none}
+.learn{gap:5px}
+.learn #guide,.learn #models{position:static;padding:0 9px;gap:4px;font-size:.86rem;min-height:38px}
+}
+@media(max-width:640px){
+.learn{position:absolute;top:-3px;right:0}
+.learn #guide,.learn #models{font-size:.82rem;padding:0 7px}
+.learn svg{width:17px}
+.choices{padding:10px 6px;gap:5px}.choices button{font-size:.8rem;padding:4px 9px;min-height:35px}
+#molKey{font-size:.77rem;gap:4px 7px}.keys i{margin-right:4px}
+.moltitle{left:12px;gap:6px;font-size:.92rem}
+#molNote,#molFoot{margin-inline:14px}
+#chapters a{text-align:center;line-height:1.24;white-space:normal}
+#chapters a:nth-child(-n+2) span{max-width:4em;word-break:keep-all}
+}
+@media(max-width:370px){.learn svg,#guide .icon{display:none}.learn #models,.learn #guide{font-size:.76rem}.moltitle{font-size:.82rem}}
+body[data-topic=lipid] .legend{padding-block:9px}
+#phRow{gap:7px 16px}
+.phSwitch{display:flex;align-items:center;gap:4px;background:#eef5f1;padding:3px;border-radius:11px}
+.phSwitch button{padding:5px 12px;min-height:37px;font-size:.91rem;color:#356058}
+.phSwitch button[aria-pressed=true]{color:white;background:var(--green)}
+#phInfo{font-weight:560;font-size:.94rem;text-align:center;color:#25574e;margin:8px auto 0}
+body[data-topic=lipid] #setting{padding-block:10px}
+body[data-topic=lipid]:not([data-ph=mid]) #steps canvas{display:none}
+body[data-topic=lipid]:not([data-ph=mid]) #steps i{display:grid}
+body[data-topic=rna] #molKey{display:flex}
+@media(max-width:640px){
+#phRow{gap:5px 8px}#phInfo{font-size:.83rem}
+.phSwitch button{font-size:.82rem;padding-inline:9px}
+body[data-topic=lipid] #world{aspect-ratio:900/690}
+body[data-topic=lipid] .hint,body[data-topic=lipid] .waterTitle,body[data-topic=lipid] #count{font-size:.72rem;padding:3px 7px}
+}
+.short{display:none}
+#phRow b{font-size:.91rem}
+@media(max-width:790px){.short{display:inline}}
+@media(max-width:640px){#phRow b{font-size:.8rem}#phRow{gap:4px 6px}.phSwitch button{padding-inline:6px}.phSwitch{gap:2px}}
+@media(max-width:370px){#phRow b{width:100%;text-align:center}}
