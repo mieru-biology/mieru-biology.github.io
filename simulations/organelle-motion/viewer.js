@@ -26,6 +26,9 @@ window.addStructureViews(catalog);
 // Several cutaways share meshes with their animations.
 // Keep their original numeric modes and select the new view on entry.
 const stillViews={
+ vacuole:{name:'液胞',...catalog.vacuole},
+ centrosome:{name:'中心体',...catalog.centrosome},
+ peroxisome:{name:'ペルオキシソーム',...catalog.peroxisome},
  nucleus:{name:'核・核小体',parts:['全体','核膜・核膜孔','核小体','粗面小胞体'],oblique:[.24,-.42,-.03],above:.48},
  'smooth-er':{name:'滑面小胞体',parts:['全体','管の網目','内腔','粗面との境目'],oblique:[.24,-.41,-.02],above:.53},
  lysosome:{name:'リソソーム',parts:['全体','膜・輸送体','分解酵素','H⁺ポンプ'],oblique:[.2,-.36,-.03],above:.52},
@@ -51,6 +54,9 @@ addStillMode(catalog.lysosome,'H⁺ポンプと分解酵素は、それぞれど
  ['9256c9 リソソーム膜','009c68 分解酵素','fa8215 タンパク質・アミノ酸','e72d83 H⁺（水素イオン）','117f95 H⁺ポンプ','265ba9 アミノ酸の輸送体']);
 // Keep existing bookmarks and allow direct links to individual observations.
 const lessonRoutes={
+ vacuole:['vacuole-turgor','vacuole-structure'],
+ centrosome:['centrosome-spindle','centrosome-structure'],
+ peroxisome:['peroxisome-oxidation','peroxisome-catalase','peroxisome-structure'],
  nucleus:['nucleus-envelope','nucleus-transcription','nucleus-nucleolus','nucleus-structure'],
  ribosome:['ribosome-rrna','ribosome-trna','ribosome-bond','ribosome-structure'],
  secretion:['secretion-pathway','secretion-structure','secretion-translation','secretion-overview'],
@@ -222,7 +228,7 @@ function start(){
   }
   $('fiberViews').children[1].textContent=detail||lightMode()?'横から':'正面';
   $('lightPanel').hidden=!lightMode();
-  $('cellLink').href='../cell-3d/#'+(current==='chloroplast'?'plant':'animal');
+  $('cellLink').href='../cell-3d/#'+(current==='chloroplast'||current==='vacuole'?'plant':'animal');
   $('joinSelect').hidden=!joining;
   const anchor=joining&&(join===3||join===5||join===6),pair=anchor&&join===6;
   $('studio').classList.toggle('anchorScene',anchor);
@@ -255,6 +261,13 @@ function start(){
   $('transparent').parentElement.hidden=detail||ribo()&&mode===2;
   $('transparentText').textContent=current==='ribosome'?
     (still()||mode===0?'タンパク質を透過':'リボソームも表示'):still()?'膜を透過':'透過表示';
+  if(current==='vacuole'){
+   $('cutText').textContent='手前を切り開く';
+   $('transparentText').textContent='細胞壁と膜を透過'
+  }
+  if(current==='centrosome'||(current==='peroxisome'&&!still())){
+   $('cut').parentElement.hidden=$('transparent').parentElement.hidden=true
+  }
   const key=detail?fiberInfo[fiber][2]:joining&&join?[
     [],['7546ad クローディン','dd4158 アクチンフィラメント','4585bd 裏打ちタンパク質'],
     ['cf2964 カドヘリン','7950ac カテニンなど','dd4158 アクチンフィラメント'],
@@ -639,7 +652,7 @@ function start(){
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
- document.querySelectorAll('details a[href$="-structure"], details a[href="#secretion-overview"], details a[href^="#cytoskeleton-"]').forEach(link=>link.addEventListener('click',()=>{
+ document.querySelectorAll('details a[href$="-structure"], details a[href="#secretion-overview"], details a[href^="#cytoskeleton-"], details a[href^="#vacuole-"], details a[href^="#centrosome-"], details a[href^="#peroxisome-"]').forEach(link=>link.addEventListener('click',()=>{
   requestAnimationFrame(()=>$('studio').scrollIntoView({block:'start'}))
  }));
  $('routeView').onclick=()=>{$('follow').checked=!$('follow').checked;center()};

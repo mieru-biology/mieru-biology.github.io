@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>細胞小器官の働き｜核・小胞体・葉緑体などの3D教材｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="核膜と小胞体のつながり、リボソームの構造とrRNA、tRNAとペプチド結合、ゴルジ体を経た分泌、リソソームでの分解、滑面小胞体、ミトコンドリア、細胞骨格、葉緑体を回転・拡大して観察する高校生物の3D教材。">
+<meta name="description" content="核膜と小胞体のつながり、リボソームの構造とrRNA、tRNAとペプチド結合、ゴルジ体を経た分泌、リソソームでの分解、滑面小胞体、ミトコンドリア、細胞骨格、葉緑体、液胞、中心体、ペルオキシソームを回転・拡大して観察する高校生物の3D教材。">
 <meta property="og:title" content="細胞小器官の働き｜核・小胞体・葉緑体などの3D教材｜見える生物学">
-<meta property="og:description" content="核膜と小胞体のつながり、リボソームの構造とrRNA、tRNAとペプチド結合、ゴルジ体を経た分泌、リソソームでの分解、滑面小胞体、ミトコンドリア、細胞骨格、葉緑体を回転・拡大して観察する高校生物の3D教材。">
+<meta property="og:description" content="核膜と小胞体のつながり、リボソームの構造とrRNA、tRNAとペプチド結合、ゴルジ体を経た分泌、リソソームでの分解、滑面小胞体、ミトコンドリア、細胞骨格、葉緑体、液胞、中心体、ペルオキシソームを回転・拡大して観察する高校生物の3D教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=fibers1">
+<link rel="stylesheet" href="style.css?v=cell11a">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -36,6 +36,9 @@
 <button data-key="lysosome"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#a24974" fill="#f7c3d7" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="15" r="12"/><path d="M12 12l3 2 2-3M20 20l3 1 2-3M23 9l-1 3 3 1" fill="none" stroke-width="2.5"/><circle cx="15" cy="20" r="1.5"/></svg>リソソーム</button>
 <button data-key="cytoskeleton"><svg viewBox="0 0 38 30" stroke-width="2" fill="none" stroke="#6d598c"><path d="M3 20L35 9M4 24L36 13M5 28L37 17M14 14L14 9L20 11L23 7"/><circle cx="11" cy="7" r="5" fill="#c7b1ea"/></svg>細胞骨格</button>
 <button data-key="chloroplast"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#2d7953" fill="#b9e49a" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-20 19 15)"><ellipse cx="19" cy="15" rx="16" ry="10"/><path d="M6 15h25M9 12h6m-6 6h6m2-8h5m-5 3h5m-5 5h5m-5 2.5h5M25 12h4m-4 6h4" fill="none" stroke-width="1.9"/></g></svg>葉緑体</button>
+<button data-key="vacuole"><svg aria-hidden="true" viewBox="0 0 38 30" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="3" width="33" height="24" rx="5" stroke="#537f54" fill="#e4f0cb"/><path d="M11 6H28Q32 6 32 11V19Q32 24 28 24H16Q12 24 12 20Q12 15 8 14C4 13 5 6 11 6Z" fill="#e3acf0" stroke="#9656a7"/><ellipse cx="7.7" cy="20.3" rx="2.4" ry="3.3" fill="#9068bf" stroke="#785599"/></svg>液胞</button>
+<button data-key="centrosome"><svg aria-hidden="true" viewBox="0 0 38 30" stroke="#177887" stroke-width="1.4" stroke-linecap="round"><ellipse cx="19" cy="15" rx="18" ry="13" fill="#e5e6fc" stroke="#a69fda" stroke-dasharray="2 3"/><g transform="rotate(-21 19 15)"><g id="centrioleIcon"><path d="M8 6h9v15q-4 2-9 0Z" fill="#94dfcc"/><path d="M11 7v14M14 7v14"/><ellipse cx="12.5" cy="6" rx="4.5" ry="2" fill="#d9f7eb"/></g><use href="#centrioleIcon" transform="translate(41 5) rotate(90)"/></g></svg>中心体</button>
+<button data-key="peroxisome"><svg aria-hidden="true" viewBox="0 0 38 30" stroke-width="1.55" stroke-linecap="round"><ellipse cx="19" cy="15" rx="14" ry="12" fill="#ffe9b1" stroke="#b66a24"/><path d="M10 12l3 2 2-4m6 9 2-4 4 1" fill="none" stroke="#23756f" stroke-width="3"/><circle cx="14" cy="20" r="2" fill="#eb8151"/><circle cx="23" cy="9" r="2.4" fill="#be6697"/></svg>ペルオキシソーム</button>
 </div></div>
 <section id="studio" aria-label="3D観察">
 <div class="viewer">
@@ -160,6 +163,19 @@
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9838/">The Golgi Apparatus — Protein Glycosylation within the Golgi ↗</a></p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26892/">Transport from the Trans Golgi Network to the Cell Exterior: Exocytosis ↗</a></p>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK26941/">Transport from the ER through the Golgi Apparatus ↗</a>
+<h3>液胞</h3>
+<p><a href="#vacuole-structure">液胞の内部構造</a>　紫タマネギの表皮細胞を例に、液胞膜と細胞膜を見分けましょう。紫色の色素アントシアニンが溶けているのは、液胞膜に囲まれた細胞液です。成熟した植物細胞では、大きな液胞が細胞の大部分を占めることがあります。</p>
+<p><a href="#vacuole-turgor">水の出入りと膨圧</a>　水が細胞に入り、液胞が膨らむと、細胞の中から細胞壁を押す圧力（膨圧）が高まります。外液の濃さを自分で変えるには<a href="../osmosis/">見える浸透圧</a>を使いましょう。</p>
+<p>参考　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6963288/">紫タマネギの液胞に含まれるアントシアニン ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4057694/">植物の液胞の働き ↗</a></p>
+<h3>中心体</h3>
+<p><a href="#centrosome-structure">中心体の内部構造</a>　典型的な哺乳類の細胞では、2本の中心小体とそれを取り囲む中心小体周辺物質が中心体をつくります。中心小体を端から見ると、三連微小管が9組、輪状に並んでいます。細胞質に伸びる微小管の多くは、周辺物質にあるγチューブリン環複合体を足場にしてできます。</p>
+<p><a href="#centrosome-spindle">紡錘体の形成</a>　分裂に先立って複製された中心体が離れていく様子と、染色体の動原体に結合する微小管に注目しましょう。ここでは動物細胞の例を示します。多くの陸上植物の体細胞は、中心小体をもつ中心体がなくても紡錘体をつくります。</p>
+<p>参考　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6588485/">中心小体とその周辺の構造 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK26934/">有糸分裂と紡錘体 ↗</a></p>
+<h3>ペルオキシソーム</h3>
+<p><a href="#peroxisome-structure">ペルオキシソームの内部構造</a>　一重の膜で囲まれた内部には、酸化反応を進める酵素や、過酸化水素を分解するカタラーゼがあります。リソソームと見比べ、内部の酵素と働きの違いを確認しましょう。</p>
+<p><a href="#peroxisome-oxidation">脂肪酸の分解</a>　哺乳類では、炭素鎖がとても長い脂肪酸の分解にペルオキシソームが関わります。脂肪酸が活性化された後、複数の反応を経て炭素鎖が炭素原子2個分ずつ短くなります。最初の酸化反応では過酸化水素が生じます。</p>
+<p><a href="#peroxisome-catalase">カタラーゼ</a>　過酸化水素2分子から水2分子と酸素1分子ができます。反応の前後で酸素原子と水素原子を数えてみましょう。模型では、1分子目と2分子目が順に反応する過程を簡略化しています。</p>
+<p>参考　<a href="https://www.ncbi.nlm.nih.gov/books/NBK26858/">ペルオキシソームとカタラーゼ ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8566112/">ペルオキシソームでの脂肪酸の代謝 ↗</a></p>
 <h3>細胞骨格の分布</h3>
 <p>「すべて」で3種類を重ね、上の色付きボタンで1種類だけを観察できます。「重ねて見る」では、見たい繊維を自由に選べます。同じ繊維を選んだまま細胞を切り替え、正面と上からの見え方を比べてみましょう。</p>
 <p><b>腸上皮細胞</b>　小腸の吸収上皮細胞を例にしています。頂端は腸の内腔に向き、基底側は基底膜に接します。アクチンフィラメントは微絨毛の芯や細胞膜のすぐ内側、接着帯に集まります。中間径フィラメントのケラチンは頂端のすぐ下に多く、側面や基底側にも分布します。分化した小腸上皮で観察される微小管のうち、頂端側に−端、基底方向に＋端を向けるものを示しました。</p>
@@ -193,7 +209,10 @@
 <script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=still3"></script><script src="fibers.js?v=fibers1"></script><script src="cyto.js?v=fibers1"></script>
 <script src="nucleus.js?v=still4"></script><script src="ribosome.js?v=still3"></script><script src="smooth-er.js?v=still4"></script>
 <script src="lysosome.js?v=still4"></script><script src="plants.js?v=erarc1"></script>
+<script src="vacuole.js?v=cell11a"></script>
+<script src="centrosome.js?v=cell11a"></script>
+<script src="peroxisome.js?v=cell11a"></script>
 <script src="projection.js?v=organelles6b"></script>
 <script src="structure.js?v=still1"></script>
-<script src="viewer.js?v=fibers1"></script>
+<script src="viewer.js?v=cell11a"></script>
 </body></html>
