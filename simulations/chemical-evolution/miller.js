@@ -3,8 +3,8 @@
   function draw(c,t,o,seed=1){
     c.save();
     const {PI,sin,cos,max,min,abs,floor}=Math,TAU=PI*2;
-    const ink='#144655',steel='#467a8d',white='#ffffff',classic=o.gas==='classic';
-    const hot=o.heat,energy=o.spark&&t>=7.5,water=hot&&t>=15,full=hot&&energy&&classic;
+    const ink='#144655',steel='#467a8d',white='#ffffff';
+    const hot=o.heat,energy=o.spark&&t>=7.5,water=hot&&t>=15,full=hot&&energy;
     const frame=min(3,floor(t/7.5)),phase=(Number(seed)||1)%357;
     const frac=x=>x-floor(x),clamp=x=>min(1,max(0,x));
     function grad(x,y,X,Y,...colors){
@@ -47,16 +47,14 @@
       H2O:[[-13,10,'H'],[13,10,'H'],[0,0,'O']],
       H2:[[-6,0,'H'],[6,0,'H']],
       CH4:[[-11,-10,'H'],[15,-6,'H'],[-12,11,'H'],[0,0,'C'],[7,12,'H']],
-      NH3:[[-15,4,'H'],[14,4,'H'],[0,-4,'N'],[-2,10,'H']],
-      CO2:[[-17,0,'O'],[17,0,'O'],[0,0,'C']],
-      N2:[[-8,0,'N'],[8,0,'N']]
+      NH3:[[-15,4,'H'],[14,4,'H'],[0,-4,'N'],[-2,10,'H']]
     };
     function molecule(kind,x,y,s,a){
       c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);
       for(let [u,v,k] of molecules[kind])atom(u,v,k==='H'?7.8:10.6,k);
       c.restore()
     }
-    const gas=classic?['CH4','NH3','H2','H2O']:['CO2','N2','H2O'];
+    const gas=['CH4','NH3','H2','H2O'];
     function formula(s,x,y){
       const width=letter=>/[0-9]/.test(letter)?12:19;
       let start=x-[...s].reduce((v,k)=>v+width(k),0)/2;
@@ -241,7 +239,7 @@
     }
     function gasGrid(){
       gas.forEach((k,i)=>{
-        let x=gas.length===3&&i===2?cx:648+138*(i%2),y=153+128*floor(i/2);
+        let x=648+138*(i%2),y=153+128*floor(i/2);
         molecule(k,x,y,1.74,.38*sin(t*1.7+i));
         formula(k,x,y+53)
       })
@@ -272,7 +270,7 @@
         // A bond in a gas molecule can break upon discharge.
         const u=frac((t-7.5)*.44), gap=7+41*clamp(3*u-1);
         c.save();c.globalAlpha=clamp(10*u)*clamp(7*(1-u));
-        for(let side of [-1,1])atom(cx+side*gap,174+clamp(3*u)*40+clamp(3*u-1)*58,9,classic?'H':'N');
+        for(let side of [-1,1])atom(cx+side*gap,174+clamp(3*u)*40+clamp(3*u-1)*58,9,'H');
         c.restore();
       }
       lines(energy?['放電のエネルギーで','分子の結合が切れ、','新たな結合ができる。']:['放電によるエネルギーが','供給されない。'],374)
@@ -286,15 +284,15 @@
         let a=j*TAU/5+t*.26;
         molecule('H2O',cx+sin(a)*44,270+cos(a)*42,.79,a)
       }
-      if(energy&&classic)for(let i=0;i<3;i++)atom(cx+23*sin(2*i+t),267+20*cos(2*i+t),8,'X');
-      lines(energy&&classic?['冷えて水になり、','反応で生じた物質の','一部が溶け込む。']:['水蒸気が冷やされ、','液体の水に戻る。'],371)
+      if(energy)for(let i=0;i<3;i++)atom(cx+23*sin(2*i+t),267+20*cos(2*i+t),8,'X');
+      lines(energy?['冷えて水になり、','反応で生じた物質の','一部が溶け込む。']:['水蒸気が冷やされ、','液体の水に戻る。'],371)
     }else if(frame===3&&full){
       amino(157,false);text('グリシン',cx,225);
       amino(307,true);text('α-アラニン',cx,397);
       text('アミノ酸を検出',cx,452,24,'#13775d',700)
     }else{
       gasGrid();
-      lines(!hot?['加熱を止めたため、','このモデルでは','水の循環が進まない。']:!energy?['放電していないため、','放電による生成物は','示していない。']:['気体が変わると、','生成物の種類や量も','変わりうる。'],377)
+      lines(!hot?['加熱を止めたため、','このモデルでは','水の循環が進まない。']:['放電していないため、','放電による生成物は','示していない。'],377)
     }
     c.restore()
   }

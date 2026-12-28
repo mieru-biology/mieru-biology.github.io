@@ -4,7 +4,7 @@
   const dialog=$('explore'), view=$('structure'), c=view.getContext('2d');
   const menus={
     miller:['methane','ammonia','h2','h2o','gly','ala'],vent:['co2','h2','formate','h2o'],
-    poly:['gly','lac','es','gly2'],lipid:['dec','decIon'],
+    poly:['gly','ala','gly2'],lipid:['dec','decIon'],
     rna:['A','U','G','C'],cell:['dec','decIon','A','U','G','C']
   };
   const elements={
@@ -40,7 +40,9 @@
     group=null;reset()
   }
   function reset(){
-    drag=null;zoom=1;xyz=mol.atoms.map(a=>a.slice(1));
+    drag=null;zoom=1;// Canvas y points down and the nearest atoms have positive depth.
+    // Flip depth to preserve the handedness of the 3D molecular coordinates.
+    xyz=mol.atoms.map(([,x,y,z])=>[x,y,-z]);
     if(mol===chemStructures.methane)rotate(.35,-.32);
     else paint()
   }
@@ -117,16 +119,21 @@
     const dir={ArrowDown:[0,.18],ArrowUp:[0,-.18],ArrowLeft:[-.18,0],ArrowRight:[.18,0]}[e.key];
     if(dir){e.preventDefault();rotate(...dir)}
   };
-  $('models').onclick=()=>{
+  window.openStructure=(requested)=>{
     setPlay(false);
     let menu=menus[topic],key=menu[0];
-    if(topic==='miller'&&opts.gas==='neutral')menu=['co2','n2','h2o'];
-    if(topic==='miller')key=opts.gas==='neutral'?'co2':t>=22.5&&opts.heat&&opts.spark?'gly':t>=15?'h2o':'methane';
+    if(topic==='poly'){
+      menu={peptide:menus.poly,nucleotide:menus.rna,sugar:['glucose'],fatty:menus.lipid,cycle:['gly','lac','es','gly2']}[opts.example];
+      key=opts.example==='nucleotide'?opts.seq[0]:menu[0]
+    }
+    if(topic==='miller')key=t>=22.5&&opts.heat&&opts.spark?'gly':t>=15?'h2o':'methane';
     if(topic==='vent'&&opts.mineral&&opts.hydrogen&&t>18)key='formate';
     if(topic==='rna')key=opts.seq[0];
+    if(menu.includes(requested))key=requested;
     choices($('molecules'),menu.map(k=>[k,chemStructures[k].name]),key,choose);
     dialog.showModal();$('molFoot').open=false;dialog.scrollTop=0;choose(key)
   };
+  $('models').onclick=()=>window.openStructure();
   $('molDismiss').onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
   new ResizeObserver(paint).observe(view)
