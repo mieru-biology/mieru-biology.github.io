@@ -26,13 +26,13 @@
   // Matched playback positions allow direct comparison of two possible outcomes.
   const groStops=[.20,.397,.675,.985];
   const withGro=[
-    [0,0,'折りたたみ途中の鎖','赤い鎖が、筒状のシャペロニンに近づきます。紫の粒はGroELに結合するATPです。'],
+    [0,0,'折りたたみ途中の鎖','大腸菌のシャペロニンGroELに、折りたたみ途中の鎖が近づきます。紫の粒はATPです。'],
     [.137,0,'鎖をとらえる','鎖の外に出ている疎水性の部分（黄色）が、GroELの入り口付近に結合します。'],
     [.228,1,'ふたをする','ATPが結合したGroELに、ふたの役割をもつGroESが結合し、空洞が広がります。'],
     [.404,2,'空洞に隔離','鎖が内壁から離れます。空洞の中では、ほかの鎖と接触せずに折りたたまれます。'],
-    [.51,2,'折りたたみ','隔離された鎖が折りたたまれます。上のリングではATPがADPとリン酸に分解されます。'],
+    [.51,2,'折りたたみ','鎖が折りたたまれ、αヘリックスやβシートができます。上のリングではATPがADPとリン酸に分解されます。'],
     [.704,3,'ふたが外れる','反対側のリングにATPが結合すると、上のリングからGroESが離れます。'],
-    [.865,3,'鎖の放出','この例では、折りたたまれた鎖が出てきます。途中で放出された鎖は、再び助けを受けることもあります。']
+    [.865,3,'鎖の放出','折りたたまれた鎖が1本出てきます。大腸菌の酵素DapAは、こうした鎖が4本集まって働きます。']
   ];
   const withoutGro=[
     [0,0,'別々の鎖','赤い鎖の近くに別の鎖があります。黄色い部分は、外に出ている疎水性の部分です。'],
@@ -127,14 +127,16 @@
     helperButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.helper==='on')===helper)));
     shellButtons.forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.shell==='cut')===cut)));
     $('#gro-shell').hidden=!helper;
+    $('#open-dapa').hidden=!helper;
     $('#gro-labels').setAttribute('aria-pressed',String(labels));
-    $('#gro-heading').innerHTML=helper?'シャペロニン <small>GroEL・GroES</small>':'凝集が起こる例';
+    $('#gro-heading').innerHTML=helper?'大腸菌のシャペロニン <small>GroEL・GroES</small>':'凝集が起こる例';
     $('#gro-key').textContent=helper?(cut?'上のリングの手前を一部省略':'外観を表示中'):'黄色は露出した疎水性部分';
     groCanvas.setAttribute('aria-label',(helper?'GroELとGroESの立体模型':'折りたたみ途中の鎖が凝集する一例')+'。ドラッグか矢印キーで回転、ピンチかプラス・マイナスキーで拡大縮小。');
     phase=-1;
   }
   function selectTopic(){
     if(assisting)groTime=position;else energyTime=position;
+    if(dialog.open)dialog.close();
     assisting=location.hash==='#chaperone';
     position=assisting?groTime:energyTime;
     duration=assisting?30:26;
@@ -144,7 +146,7 @@
       else a.removeAttribute('aria-current');
     });
     $('.lab').classList.toggle('assisting',assisting);
-    $('.lead').textContent=assisting?'シャペロンはどうやって折りたたみを助ける？':originalLead;
+    $('.lead').textContent=assisting?'大腸菌のシャペロンの一つ、GroELはどう働く？':originalLead;
     $('.views').hidden=$('.routes').hidden=$('#energy-notes').hidden=assisting;
     $('#gro-panel').hidden=$('#compare-gro').hidden=$('#gro-notes').hidden=!assisting;
     refreshTools();draw();
@@ -157,12 +159,12 @@
     cut=b.dataset.shell==='cut';refreshTools();draw();
   }));
   $('#gro-labels').addEventListener('click',()=>{labels=!labels;refreshTools();draw()});
-  function bindReset(button,state,defaults){
+  function bindReset(button,state,defaults,repaint=draw){
     const reset=()=>{
       const initial=defaults();
       if(state.x===initial.x&&state.y===initial.y&&state.zoom===initial.zoom)return;
       Object.assign(state,initial);
-      draw();
+      repaint();
     };
     // Mobile browsers can suppress the synthesized click just after a drag.
     // A subsequent click or keyboard activation is safe: reset is idempotent.
@@ -171,7 +173,7 @@
     });
     button.addEventListener('click',reset);
   }
-  function orbit(target,state,defaults){
+  function orbit(target,state,defaults,repaint=draw){
     const contacts=new Map();
     const separation=()=>{
       const [a,b]=contacts.values();return Math.hypot(a.x-b.x,a.y-b.y)||1;
@@ -188,7 +190,7 @@
         state.y+=(e.clientX-prev.x)*.012;
         state.x+=(e.clientY-prev.y)*.012;
       }else if(distance)zoomBy(separation()/distance);
-      if(!running)draw();
+      if(!running)repaint();
     });
     for(const event of ['pointerup','lostpointercapture','pointercancel'])
       target.addEventListener(event,e=>contacts.delete(e.pointerId));
@@ -203,13 +205,43 @@
         case 'Home':Object.assign(state,defaults());break;
         default:return;
       }
-      e.preventDefault();draw();
+      e.preventDefault();repaint();
     });
   }
   orbit(chain,view,startView);
   orbit(groCanvas,groView,groStart);
   bindReset($('#reset-view'),view,startView);
   bindReset($('#gro-reset'),groView,groStart);
+  // Inspect the actual subunit and its tetramer without changing the paused scene.
+  const dialog=$('#dapa-dialog'),molecule=$('#dapa-view'),display=DapA.viewer(molecule);
+  let tetramer=false;
+  const initial=()=>tetramer?{x:.18,y:.06,zoom:1}:{x:.45,y:.42,zoom:1};
+  const camera=initial();
+  function inspect(){if(dialog.open)display(camera,tetramer)}
+  function showAssembly(four){
+    tetramer=four;
+    Object.assign(camera,initial());
+    all('[data-assembly]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.assembly==='four')===four)));
+    $('#dapa-one').hidden=four;
+    $('#dapa-four').hidden=!four;
+    molecule.setAttribute('aria-label',(four?'DapAの四次構造。4本の鎖を色分け。':'DapAの三次構造。赤はαヘリックス、青はβシート。')+'ドラッグまたは矢印キーで回転、ピンチまたはプラス・マイナスキーで拡大縮小。');
+    inspect();
+  }
+  $('#open-dapa').addEventListener('click',()=>{
+    setPlay(false);
+    dialog.showModal();
+    dialog.scrollTop=0;
+    showAssembly(false);
+  });
+  $('#close-dapa').addEventListener('click',()=>dialog.close());
+  for(const b of all('[data-assembly]'))b.addEventListener('click',()=>showAssembly(b.dataset.assembly==='four'));
+  for(const [id,factor] of [['#dapa-more',1.2],['#dapa-less',1/1.2]]){
+    $(id).addEventListener('click',()=>{camera.zoom=clamp(camera.zoom*factor,.6,2.5);inspect()});
+  }
+  bindReset($('#dapa-reset'),camera,initial,inspect);
+  orbit(molecule,camera,initial,inspect);
+  if('ResizeObserver' in window)new ResizeObserver(inspect).observe(molecule);
+  else window.addEventListener('resize',inspect);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlay(false)});
   window.addEventListener('pagehide',()=>setPlay(false));
   window.addEventListener('pageshow',draw);

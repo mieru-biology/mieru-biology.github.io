@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 175" width="300" height="175" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="gro-aqua" cx=".31" cy=".22" r=".90"><stop stop-color="#94e4dd"/><stop offset=".48" stop-color="#35aeac"/><stop offset=".9" stop-color="#157477"/><stop offset="1" stop-color="#105762"/></radialGradient>
+<radialGradient id="gro-blue" cx=".31" cy=".22" r=".90"><stop stop-color="#8cc7e9"/><stop offset=".48" stop-color="#468cba"/><stop offset=".9" stop-color="#28618a"/><stop offset="1" stop-color="#1e4868"/></radialGradient>
+<radialGradient id="gro-gold" cx=".31" cy=".22" r=".90"><stop stop-color="#ffdf84"/><stop offset=".48" stop-color="#f2ae36"/><stop offset=".9" stop-color="#c87b11"/><stop offset="1" stop-color="#965109"/></radialGradient>
+<radialGradient id="gro-inside" cx=".5" cy=".66" r=".65"><stop stop-color="#439da1"/><stop offset=".8" stop-color="#1c696f"/><stop offset="1" stop-color="#114856"/></radialGradient>
+<path id="gro-base" d="M0 0C-2-6 4-9 14-9C25-10 32-6 33 1C34 9 30 11 32 16C37 23 36 26 33 30C29 36 27 37 31 44C34 50 30 54 19 55C10 56 1 54-2 48C-7 38 2 35-2 28C-6 21-7 17-2 12Q2 8 0 0Z"/>
+<path id="gro-ring" d="M0 0C-1-7 2-11 10-18C18-24 29-23 31-16C35-8 30-3 28 6C25 14 33 18 29 27C27 33 27 35 30 39C32 44 27 48 16 49C2 51-7 46-4 39C-2 34 0 29-3 25C-8 18-2 12 0 10Q3 7 0 0Z"/>
+</defs>
+<g fill="url(#gro-blue)" stroke="#29608b" stroke-width=".8">
+ <rect x="89" y="99" width="122" height="57" rx="25" fill="#265876"/>
+ <use href="#gro-base" transform="translate(89 103) scale(.78 .92)"/>
+ <use href="#gro-base" transform="translate(191 103) scale(.75 .92)"/>
+ <use href="#gro-base" transform="translate(107 107) scale(1 1)"/>
+ <use href="#gro-base" transform="translate(163 107) scale(1 1)"/>
+ <use href="#gro-base" transform="translate(135 109) scale(1.07 1)"/>
+</g>
+<path d="M92 94Q150 119 209 93" stroke="#143f58" stroke-width="6"/>
+<rect x="93" y="28" width="113" height="73" rx="29" fill="url(#gro-inside)"/>
+<path d="M119 34C142 54 115 68 135 91M143 38C163 55 142 69 158 92M169 35C187 50 165 66 181 87" stroke="#65c9bf" stroke-width="6" opacity=".23"/>
+<ellipse cx="151" cy="93" rx="50" ry="8.5" fill="#19535e"/>
+<g fill="url(#gro-aqua)" stroke="#18666b" stroke-width=".8">
+ <use href="#gro-ring" transform="translate(89 54)"/>
+ <use href="#gro-ring" transform="translate(211 54) scale(-1 1)"/>
+</g>
+<path id="gro-chain" d="M129 55C132 47 146 49 143 55C141 61 127 59 129 66C131 72 146 65 143 72C140 79 130 78 133 84C137 90 151 89 151 81C151 73 145 52 155 51Q166 50 169 57C174 63 178 82 170 84C162 87 166 59 159 61Q153 63 160 83" /><use href="#gro-chain" stroke="#a12738" stroke-width="5.7"/><use href="#gro-chain" stroke="#ef4b56" stroke-width="4.4" transform="translate(0 -.35)"/><use href="#gro-chain" stroke="#ff9291" stroke-width="1.4" transform="translate(-.3 -1.65)" opacity=".87"/>
+<g fill="url(#gro-aqua)" stroke="#126970" stroke-width=".8">
+ <path d="M84 97C80 88 93 82 102 85C114 88 122 85 123 95C123 107 91 108 84 97Z"/>
+ <path d="M178 96C180 89 182 90 197 86C208 82 222 90 216 97C210 104 176 110 178 96Z"/>
+ <path d="M103 99C102 88 115 90 127 92C140 93 144 93 144 102C143 112 105 111 103 99Z"/>
+ <path d="M158 101C160 92 172 94 183 91C194 89 201 93 198 101C194 111 157 112 158 101Z"/>
+ <path d="M131 100Q133 93 151 94C162 94 171 94 172 101C172 109 163 111 149 111C137 111 128 109 131 100Z"/>
+</g>
+<g fill="url(#gro-gold)" stroke="#b87316" stroke-width=".8">
+ <path d="M95 32Q147-11 205 31L189 37L106 38Z"/>
+ <path d="M140 16Q123 16 104 24C84 35 97 46 114 39L140 24Z"/>
+ <path d="M154 17C169 10 216 25 205 38C197 45 179 35 169 28Z"/>
+ <path d="M144 16C129 14 103 36 113 41C126 48 146 39 149 25Z"/>
+ <path d="M150 17C165 11 196 34 190 42C183 49 159 42 152 35Z"/>
+ <path d="M148 16C139 19 126 39 135 44C141 48 166 47 168 42C171 35 159 16 148 16Z"/>
+</g>
+</svg>

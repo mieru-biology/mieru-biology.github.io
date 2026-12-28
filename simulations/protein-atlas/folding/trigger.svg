@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 175" width="300" height="175" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="trigger-aqua" cx=".31" cy=".22" r=".90"><stop stop-color="#94e4dd"/><stop offset=".48" stop-color="#35aeac"/><stop offset=".9" stop-color="#157477"/><stop offset="1" stop-color="#105762"/></radialGradient>
+<radialGradient id="trigger-teal" cx=".31" cy=".22" r=".90"><stop stop-color="#68d2c7"/><stop offset=".48" stop-color="#2d979b"/><stop offset=".9" stop-color="#166370"/><stop offset="1" stop-color="#11475a"/></radialGradient>
+<radialGradient id="trigger-blue" cx=".31" cy=".22" r=".90"><stop stop-color="#8cc7e9"/><stop offset=".48" stop-color="#468cba"/><stop offset=".9" stop-color="#28618a"/><stop offset="1" stop-color="#1e4868"/></radialGradient>
+<radialGradient id="trigger-lilac" cx=".31" cy=".22" r=".90"><stop stop-color="#e5e4fb"/><stop offset=".48" stop-color="#b1b3da"/><stop offset=".9" stop-color="#8a85b2"/><stop offset="1" stop-color="#736d9b"/></radialGradient>
+<radialGradient id="trigger-pale" cx=".31" cy=".22" r=".90"><stop stop-color="#f2ebf9"/><stop offset=".48" stop-color="#ccc3e1"/><stop offset=".9" stop-color="#9a8cb5"/><stop offset="1" stop-color="#82739d"/></radialGradient>
+</defs>
+<g stroke="#83759e" stroke-width=".9" fill="url(#trigger-pale)">
+ <path d="M56 114Q39 94 62 81Q69 55 104 63Q124 49 143 69Q178 73 177 102Q190 116 168 126Q129 131 100 125Q68 135 56 114Z" fill="#9083ae"/>
+ <path d="M62 121C42 118 40 94 54 87C55 74 67 67 85 74Q105 86 98 103Q93 128 62 121Z"/>
+ <path d="M65 97C55 85 65 69 76 69C85 59 101 57 112 67C124 63 139 72 142 82Q147 96 135 110C127 123 111 118 102 107C90 121 70 113 65 97Z"/>
+ <path d="M117 89C115 80 126 75 137 68C150 61 167 70 169 88C182 88 187 109 176 116C170 127 143 127 135 118C121 119 113 110 117 89Z"/>
+ <path d="M68 122C62 112 76 95 87 98C96 92 106 99 109 106Q133 100 137 115C131 127 112 132 89 129Q71 129 68 122Z"/>
+ <path d="M153 95C159 86 176 90 180 102Q184 118 166 122C160 130 146 128 143 121Q140 109 153 95Z"/>
+ <path d="M116 86C115 75 124 69 137 68C151 68 159 78 153 86Q145 94 134 94C122 94 116 92 116 86Z"/>
+ <ellipse cx="136" cy="77" rx="12" ry="6" transform="rotate(-15 136 77)" fill="#645c87"/>
+</g>
+<path id="trigger-mrna" d="M21 138C43 140 43 123 68 123Q121 126 168 123C201 119 212 127 235 128Q255 128 275 112"/><use href="#trigger-mrna" stroke="#234873" stroke-width="5.7"/><use href="#trigger-mrna" stroke="#386e9d" stroke-width="4.4" transform="translate(0 -.35)"/><use href="#trigger-mrna" stroke="#75b1d4" stroke-width="1.4" transform="translate(-.3 -1.65)" opacity=".87"/>
+<path d="M24 139L24 146M33 137L36 143M43 131L46 137M54 125L56 131M66 124L67 129M180 123L181 129M190 123L190 130M200 124L199 131M210 125L209 132M220 127L220 134M230 128L230 135M240 128L240 135M250 125L252 132M259 122L262 128M268 117L272 123M275 112L279 117" stroke="#386e9d" stroke-width="3.5"/>
+<g stroke="#756b9b" stroke-width=".8" fill="url(#trigger-lilac)">
+ <path d="M62 131Q69 120 97 129Q127 123 139 128Q171 118 174 134Q180 145 161 150Q148 164 129 159Q99 170 83 154C66 153 54 146 62 131Z"/>
+ <path d="M119 135Q133 121 148 127C166 119 181 131 174 142Q170 152 151 151C145 162 131 159 123 152Q117 143 119 135Z"/>
+ <path d="M74 126C94 120 112 127 118 137C118 148 111 158 97 159C85 161 76 156 74 148C59 144 60 129 74 126Z"/>
+</g>
+<g fill="url(#trigger-teal)" stroke="#126370" stroke-width=".9">
+ <path d="M142 31C157 22 178 26 191 36Q213 54 209 76C206 92 187 93 184 76C182 59 169 50 154 48C144 48 138 40 142 31Z"/>
+</g>
+<path id="trigger-chain" d="M136 77C130 56 152 45 165 55C179 67 153 76 171 87C180 93 197 95 211 83C225 71 243 68 249 85Q254 98 272 91"/><use href="#trigger-chain" stroke="#a12738" stroke-width="6.6"/><use href="#trigger-chain" stroke="#ef4b56" stroke-width="5.3" transform="translate(0 -.35)"/><use href="#trigger-chain" stroke="#ff9291" stroke-width="1.6" transform="translate(-.3 -1.65)" opacity=".87"/>
+<g stroke="#156271" stroke-width=".9">
+ <path d="M96 68Q87 42 117 28C131 14 160 16 175 31C192 33 196 54 193 66C188 74 180 74 176 66C172 52 166 45 150 43C133 41 121 49 119 64Q105 79 96 68Z" fill="url(#trigger-aqua)"/>
+ <path d="M85 64C77 51 94 42 103 42Q124 41 122 58Q121 70 110 75C95 82 82 73 85 64Z" fill="url(#trigger-aqua)"/>
+ <path d="M130 22Q152 10 170 27C186 31 199 48 193 66C191 71 181 76 177 66C173 51 166 43 154 39C138 34 126 43 120 36Q114 27 130 22Z" fill="url(#trigger-aqua)"/>
+ <path d="M161 27Q183 18 199 24L210 37Q191 32 176 42Z" fill="url(#trigger-teal)"/>
+ <path d="M203 16C220 6 241 23 236 36C243 45 228 58 216 58C200 58 193 51 194 43C182 30 194 19 203 16Z" fill="url(#trigger-blue)"/>
+ <path d="M200 32C202 19 213 15 225 21Q239 33 222 37Q202 48 200 32Z" fill="url(#trigger-blue)"/>
+</g>
+</svg>

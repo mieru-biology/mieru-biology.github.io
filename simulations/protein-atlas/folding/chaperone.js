@@ -52,7 +52,7 @@ window.GroScene = (() => {
     return circles[n] ||= Array.from({length:n+1},(_,j)=>[cos(j*2*PI/n),sin(j*2*PI/n)]);
   }
   function viewer(canvas){
-    let surface;
+    let surface,scaffold;
     return (f,view,helper,cut,labels)=>{
       const size=fit(canvas,1.8);
       if(!size)return;
@@ -165,18 +165,38 @@ window.GroScene = (() => {
       }
       if(helper){
         const expand=s.expand*(1-s.reset);
-        const upper=wall(1,expand),lower=wall(-1,.15*s.trans);
-        const base=[...upper.slice(0,4),[.87,2.37,.71,.395,-.065],[.88,2.37,.03,.02,0]];
-        lining(true,expand);lining(false,0);
-        for(let i=-3;i<=3;i++){
-          subunit(lower,i*step+step/2,ringBase,i);
-          subunit(cut&&abs(i)<=1?base:upper,i*step,ringTop,i);
+        // The shell is stationary during capture and most of the folding
+        // interval. Reuse both colour and depth so the moving chain can
+        // still go behind the rim when the viewing angle changes.
+        const steady=f<=.23||(f>=.455&&f<=.697)||f>=.97;
+        const key=steady?[W,H,scale,centerY,view.x,view.y,expand,free,s.trans,cut].join(','):null;
+        if(steady&&scaffold?.key===key){
+          surface.image.data.set(scaffold.color);
+          surface.depth.set(scaffold.depth);
+        }else{
+          const upper=wall(1,expand),lower=wall(-1,.15*s.trans);
+          const base=[...upper.slice(0,4),[.87,2.37,.71,.395,-.065],[.88,2.37,.03,.02,0]];
+          lining(true,expand);lining(false,0);
+          for(let i=-3;i<=3;i++){
+            subunit(lower,i*step+step/2,ringBase,i);
+            subunit(cut&&abs(i)<=1?base:upper,i*step,ringTop,i);
+          }
+          // A shallow floor represents the boundary between the two cavities.
+          sphere([0,.27,0],1.89,[60,144,159],.12);
+          for(let i=0;i<7;i++)subunit(roof,i*step,lid,i,true);
+          const capCenter=[lidX+.26*free,lidY+.90,0];
+          sphere(capCenter,.48,lid,.63);
+
+          if(steady){
+            if(!scaffold||scaffold.depth.length!==surface.depth.length){
+              scaffold={color:surface.image.data.slice(),depth:surface.depth.slice()};
+            }else{
+              scaffold.color.set(surface.image.data);
+              scaffold.depth.set(surface.depth);
+            }
+            scaffold.key=key;
+          }
         }
-        // A shallow floor represents the boundary between the two cavities.
-        sphere([0,.27,0],1.89,[60,144,159],.12);
-        for(let i=0;i<7;i++)subunit(roof,i*step,lid,i,true);
-        const capCenter=[lidX+.26*free,lidY+.90,0];
-        sphere(capCenter,.48,lid,.63);
 
         // Bound nucleotides are drawn as enlarged symbols on the outside
         // of each equatorial domain for visibility in the cutaway.
@@ -191,14 +211,21 @@ window.GroScene = (() => {
           }
           sphere(polar(3.35+1.1*(1-s.trans),a+step/2,-.60),.215*s.trans,atp);
         }
-        const q=.25*s.catch+.15*s.drop+.60*s.fold;
+        const q=.25*s.catch+.15*s.drop;
         const rise=s.exit;
-        const x=-1.64*(1-s.catch)-1.53*rise;
-        const y=5.25-2.52*s.catch-.53*s.drop+3.05*rise+.055*sin(4*t);
-        const path=ClientChain.sample(q,t).map(([a,b,c])=>[x+a,y+b,c]);
-        tube(path,.119,client);
-        // Mark the same exposed patch in both examples until it is buried.
-        if(s.fold<1)sphere(path[49],.206*(1-s.fold),patch);
+        const x=-1.64*(1-s.catch)-1.53*smooth(.91,.986,f);
+        const y=5.25-2.52*s.catch-.58*s.drop+3.11*rise+.04*sin(4*t);
+        const coil=ClientChain.sample(q,t);
+        let path;
+        if(s.fold>0){
+          path=DapA.inChamber(surface,vertex,coil,s.fold,x,y);
+        }else{
+          path=coil.map(([a,b,c])=>[x+a,y+b,c]);
+          tube(path,.119,client);
+        }
+        // The yellow marker denotes one exposed region of the schematic coil.
+        const marker=path[Math.round(49*(path.length-1)/(coil.length-1))];
+        sphere(marker,.206*(1-smooth(0,.5,s.fold)),patch);
         if(labels){
           // Keep the leader on a visible stretch of chain when it passes
           // behind the rim. Omit it if the shell is blocking the view.
@@ -211,7 +238,7 @@ window.GroScene = (() => {
             if(surface.image.data[4*index]<surface.image.data[4*index+1]*1.6)continue;
             left=x;edge=point;
           }
-          if(edge)label(s.fold>.99?'折りたたまれた鎖':'ポリペプチド鎖',edge,-1,.105,'#b63445',s.fold>.99?'折りたたまれた鎖':'鎖');
+          if(edge)label(s.fold>.95?'DapA（1本の鎖）':'ポリペプチド鎖',edge,-1,.105,'#b63445',s.fold>.95?'DapAの鎖':'鎖');
         }
         label('GroES（ふた）',[lidX+1.37,lidY+.68,1.28],1,.105,'#906014','GroES');
         label('GroEL（本体）',[-2.95,-1.28,1.1],-1,.81,'#136879','GroEL');

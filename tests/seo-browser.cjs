@@ -133,6 +133,17 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.ok(await p.locator('#gro-view').evaluate(c=>
      c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0)));
     const releasePosition=await p.locator('#time').inputValue();
+    assert.equal(await p.locator('#chaperone-types article').count(),3);
+    await p.locator('#open-dapa').click();
+    await p.locator('#dapa-dialog').waitFor({state:'visible'});
+    for(const count of ['one','four']){
+     await p.locator('[data-assembly="'+count+'"]').click();
+     assert.ok(await p.locator('#dapa-'+count).isVisible());
+     assert.ok(await p.locator('#dapa-view').evaluate(c=>
+      c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>0)));
+    }
+    await p.locator('#close-dapa').click();
+    assert.equal(await p.locator('#time').inputValue(),releasePosition);
     await p.locator('[data-helper="off"]').click();
     assert.equal(await p.locator('#time').inputValue(),releasePosition);
     assert.equal(await p.locator('#phase').textContent(),'凝集の始まり');

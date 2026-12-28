@@ -20,14 +20,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
   <link rel="stylesheet" href="../style.css?v=3">
-  <link rel="stylesheet" href="folding.css?v=2">
+  <link rel="stylesheet" href="folding.css?v=3">
   <script defer src="../../protein-synthesis/ubiquitin.js"></script>
   <script defer src="chain.js?v=1"></script>
   <script defer src="landscape.js?v=1"></script>
   <script defer src="render.js?v=2"></script>
-  <script defer src="client-chain.js?v=1"></script>
-  <script defer src="chaperone.js?v=1"></script>
-  <script defer src="folding.js?v=2"></script>
+  <script defer src="client-chain.js?v=2"></script>
+  <script defer src="dapa-data.js?v=1"></script>
+  <script defer src="dapa.js?v=1"></script>
+  <script defer src="chaperone.js?v=2"></script>
+  <script defer src="folding.js?v=3"></script>
 </head>
 <body>
 <header class="page-header" id="energy">
@@ -85,7 +87,7 @@
     </div>
     <figure id="gro-panel" hidden>
       <div class="fig-head">
-        <h2 id="gro-heading">シャペロニン <small>GroEL・GroES</small></h2>
+        <h2 id="gro-heading">大腸菌のシャペロニン <small>GroEL・GroES</small></h2>
         <div class="gro-tools">
           <div class="switch plots" id="gro-shell" role="group" aria-label="立体模型の表示">
             <button data-shell="cut" aria-pressed="true">断面</button>
@@ -98,7 +100,13 @@
       <div class="gro-stage">
         <canvas id="gro-view" tabindex="0" role="img" aria-label="GroELとGroESの立体模型。ドラッグか矢印キーで回転、ピンチかプラス・マイナスキーで拡大縮小。"></canvas>
       </div>
-      <figcaption><span id="gro-key">上のリングの手前を一部省略</span><span class="hint">ドラッグで回転</span></figcaption>
+      <figcaption>
+        <span id="gro-key">上のリングの手前を一部省略</span>
+        <button id="open-dapa" class="reset" aria-haspopup="dialog" aria-controls="dapa-dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg>タンパク質を拡大
+        </button>
+        <span class="hint">ドラッグで回転</span>
+      </figcaption>
     </figure>
     <div class="narrative" role="status" aria-atomic="true">
       <strong id="phase">ほどけた鎖</strong><span id="explanation">鎖はさまざまな形をとれます。自由エネルギーは高く、赤い点は上の方にあります。</span>
@@ -132,12 +140,69 @@
     </details>
   </section>
   </div>
+  <dialog id="dapa-dialog" aria-labelledby="dapa-title">
+    <div class="dapa-heading">
+      <h2 id="dapa-title">大腸菌の酵素 DapA</h2>
+      <button id="close-dapa" class="reset" autofocus>閉じる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button>
+    </div>
+    <div class="switch dapa-options" role="group" aria-label="DapAの構造を選ぶ">
+      <button data-assembly="one" aria-pressed="true">1本の鎖（三次構造）</button>
+      <button data-assembly="four" aria-pressed="false">4本の鎖（四次構造）</button>
+    </div>
+    <div class="dapa-body">
+      <div class="dapa-stage">
+        <canvas id="dapa-view" tabindex="0" role="img" aria-label="DapAの立体構造。ドラッグや矢印キーで回転できます。"></canvas>
+      </div>
+      <div class="dapa-text">
+        <div class="dapa-controls">
+          <div class="dapa-zoom" role="group" aria-label="拡大と縮小">
+            <button class="reset" id="dapa-less" aria-label="縮小">−</button>
+            <button class="reset" id="dapa-more" aria-label="拡大">＋</button>
+            <button class="reset" id="dapa-reset">視点を戻す</button>
+          </div>
+          <span>ドラッグで回転</span>
+        </div>
+        <div aria-live="polite">
+          <div id="dapa-one">
+            <div class="dapa-legend"><span>αヘリックス</span><span>βシート</span><span>つなぎの部分</span></div>
+            <p>292個のアミノ酸がつながった1本の鎖です。βシートをつくる8か所（青い矢印）が筒状に並び、その周りをαヘリックス（赤）が囲んでいます。</p>
+          </div>
+          <div id="dapa-four" hidden>
+            <div class="dapa-legend"><span>鎖 1</span><span>鎖 2</span><span>鎖 3</span><span>鎖 4</span></div>
+            <p>シャペロニンから出た後、折りたたまれた同じ種類の鎖が4本集まり、酵素として働きます。どこまでが1本の鎖かを色分けしています。</p>
+          </div>
+        </div>
+        <small>側鎖を省略したリボン模型　<a href="https://www.rcsb.org/structure/1YXC" target="_blank" rel="noopener">PDB 1YXC ↗</a></small>
+      </div>
+    </div>
+  </dialog>
   <div id="gro-notes" hidden>
-    <p class="note">赤い鎖はタンパク質の模式模型です。鎖の黄色い部分は、外に出ている疎水性の部分です。シャペロンの有無を切り替えると、同じ再生位置で二つの例を比べられます。</p>
+    <p class="note">赤い鎖は大腸菌の酵素DapAをつくる1本の鎖です。黄色は外に出た疎水性の部分です。「あり」「なし」で同じ時点を比べられます。</p>
     <section class="lesson" aria-label="シャペロンの働き">
-      <h2>シャペロンは、鎖が折りたたまれるのをどう助ける？</h2>
-      <p><strong>分子シャペロン</strong>は、ほかのタンパク質の折りたたみなどを助けるタンパク質です。折りたたみ途中の鎖では、疎水性の部分が外に出ていることがあります。別の鎖の疎水性部分とくっつくと、複数の鎖が集まって<strong>凝集</strong>しやすくなります。</p>
-      <p>大腸菌の<strong>シャペロニン</strong>は、分子シャペロンの一種です。樽の形をしたGroELにGroESがふたをすると、空洞の中で鎖はほかの鎖から隔てられ、折りたたみを進められます。</p>
+      <h2>シャペロンとシャペロニンはどう違う？</h2>
+      <p><strong>分子シャペロン</strong>は、ほかのタンパク質の折りたたみなどを助けるタンパク質の総称です。そのうち、筒状の空洞に鎖を取り込んで折りたたみを助けるものを<strong>シャペロニン</strong>と呼びます。</p>
+      <p>大腸菌がもつシャペロニンが<strong>GroEL</strong>です。補助タンパク質の<strong>GroES</strong>がふたをすると、空洞の中の鎖は、ほかの鎖から隔てられます。このため、鎖の疎水性の部分どうしがくっついて集まる<strong>凝集</strong>を防ぎながら、折りたたみを進められます。</p>
+      <section id="chaperone-types" aria-labelledby="types-title">
+        <h3 id="types-title">大腸菌のシャペロンを比べよう</h3>
+        <div class="type-grid">
+          <article>
+            <img src="gro.svg" width="300" height="175" alt="GroESがふたをし、GroELの空洞に赤い鎖が隔離されている">
+            <div><h4>GroEL <small>シャペロニン・Hsp60</small></h4>
+            <p><strong>空洞に取り込む</strong>。GroESと協力して、鎖がほかの鎖と接触せずに折りたたまれる場所をつくります。</p></div>
+          </article>
+          <article>
+            <img src="dnak.svg" width="300" height="175" alt="DnaKが赤い鎖の途中の黄色い部分をつかんでいる">
+            <div><h4>DnaK <small>Hsp70</small></h4>
+            <p><strong>鎖の一部をつかむ</strong>。露出した疎水性の部分を、ATPを使ってつかんだり離したりし、凝集を防ぎます。</p></div>
+          </article>
+          <article>
+            <img src="trigger.svg" width="300" height="175" alt="リボソームから出てきた赤い鎖をトリガーファクターが覆っている">
+            <div><h4>トリガーファクター <small>TF</small></h4>
+            <p><strong>合成中の鎖を守る</strong>。リボソームの出口で、新しくできた鎖に触れて保護します。自身はATPを使いません。</p></div>
+          </article>
+        </div>
+        <p>この3種類が必ず順番に働くわけではありません。鎖の種類や状態によって、複数のシャペロンが協力することもあります。</p>
+      </section>
       <details>
         <summary>ATPは何に使われる？</summary>
         <p>GroELは、7個のサブユニットからなるリングが2段重なった構造です。この例では、上のリングにATPが結合し、GroESがついて空洞が広がります。ATPがADPとリン酸に分解された後、反対側のリングにATPが結合すると、上のふたと鎖が離れます。</p>
@@ -150,7 +215,11 @@
       </details>
       <details>
         <summary>すべてのタンパク質にシャペロンが必要？</summary>
-        <p>自力で折りたたまれるタンパク質もあります。「なし」で示したのは凝集が起こる一例です。また、シャペロンには、Hsp70のように鎖の一部に一時的に結合して凝集を防ぐタイプもあります。</p>
+        <p>自力で折りたたまれるタンパク質もあります。「なし」で示したのは凝集が起こる一例です。</p>
+      </details>
+      <details>
+        <summary>シャペロニンは大腸菌だけにある？</summary>
+        <p>植物や動物などの細胞にもあります。たとえば、ミトコンドリアや葉緑体には、GroELとよく似たシャペロニンがあります。</p>
       </details>
     </section>
   </div>
@@ -158,11 +227,17 @@
     <summary>モデルの仕組み・参考資料</summary>
     <div class="source-content">
       <p>この教材では、1本のポリペプチド鎖が、そのタンパク質に特有の立体構造をとる過程をフォールディング（折りたたみ）と呼んでいます。天然状態が安定な条件を仮定しました。すべてのタンパク質が特定の立体構造をとるわけではありません。</p>
-      <p>「シャペロン」では、大腸菌のGroELとGroESが片側にふたをするサイクルの一例を示します。ここでの鎖は「自由エネルギー」で扱うユビキチンとは別の模式模型です。分子の形・大きさ・時間は簡略化し、紫の粒はATPやADPの位置を見やすく表しています。「断面」では上のリングの手前を一部省略しています。</p>
+      <p>「シャペロン」では、大腸菌のGroELとGroESが片側にふたをするサイクルの一例を示します。折りたたまれた鎖は、大腸菌の酵素DapAの結晶構造（PDB 1YXC）のA鎖をもとにしています。拡大画面では、α炭素をたどった主鎖をリボンと矢印で表し、4本の配置には結晶構造に記録された生物学的集合体の情報を使いました。折りたたみ途中の形や疎水性部分の位置、凝集の過程は模式的に描いています。分子の形・大きさ・時間は簡略化し、紫の粒はATPやADPの位置を見やすく表しています。「断面」では上のリングの手前を一部省略しています。</p>
       <p>「自由エネルギー」の主鎖の表示にはユビキチンの結晶構造（PDB 1UBQ）のα炭素の座標を使い、天然状態に熱による小さなゆらぎを加えました。鎖は画面に収まるよう倍率を自動調整しています。リボンはαヘリックス、矢印はβシートをつくる鎖の部分を表します。側鎖や水分子は省略しています。</p>
       <p>地形の高さは、似た形をまとめた各状態の相対的な自由エネルギーです。奥が見えるよう、手前を一部切り取っています。赤い点とグラフは同じ状態の変化を示し、グラフの横軸は再生中の時間を表します。</p>
       <p>模式的な地形の上で、近くの状態への移動を試す確率モデルを使っています。低い方へは移りやすく、高い方へは上り幅が大きいほど移りにくくしています。繰り返し比べられるように、乱数の初期値を固定した2例を使い、途中の鎖は隣り合うα炭素の間隔をほぼ一定に保ちながら模式的に描いています。ユビキチンの実際の反応経路や自由エネルギーを測定・予測したものではありません。</p>
       <ul>
+        <li><a href="https://www.rcsb.org/structure/1YXC">RCSB PDB 1YXC</a>（Dobson ほか、2005年。大腸菌のDapA、分解能1.90 Å）</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4071350/">Georgescauld ほか（2014年）</a>（GroEL・GroESによるDapAの折りたたみ）</li>
+        <li><a href="https://seikagaku.jbsoc.or.jp/10.14952/SEIKAGAKU.2016.880406/data/index.html">日本生化学会「生化学」第88巻第3号</a>（大腸菌の分子シャペロン）</li>
+        <li><a href="https://web.tuat.ac.jp/~yohda/research/research/research/chperonin.html">東京農工大学「シャペロニン」</a>（生物における分布）</li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8215388/">The Hsp70-Chaperone Machines in Bacteria</a>（細菌のDnaKの働き）</li>
+        <li><a href="https://www.nature.com/articles/s41467-022-31767-6">トリガーファクターの働き</a>（Nature Communications、2022年）</li>
         <li><a href="https://numon.pdbj.org/mom/032">PDBj「今月の分子 032 シャペロン」</a>（シャペロンの種類と立体構造）</li>
         <li><a href="https://pubmed.ncbi.nlm.nih.gov/23183375/">Saibil ほか「Structure and Allostery of the Chaperonin GroEL」</a>（ATPと構造変化）</li>
         <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3745308/">Chaperonin-mediated Protein Folding</a>（GroEL・GroESのサイクル）</li>

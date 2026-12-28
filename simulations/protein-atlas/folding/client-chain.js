@@ -1,6 +1,6 @@
-/* A generic client protein, independent of the ubiquitin example.
-   Units are illustrative. Reversibly scrub a geometric interpolation
-   between an irregular coil and a small, three-helix bundle. */
+/* Coarse control points for the initial loose coil and the aggregation
+   example. Only the loose range (q = 0 to .4) is drawn. Its mathematical
+   seed is not the end structure. For the folded protein see dapa.js. */
 window.ClientChain = (() => {
   'use strict';
   const {sin, cos, PI, sqrt, min, max} = Math;

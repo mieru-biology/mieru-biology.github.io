@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 175" width="300" height="175" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="dnak-aqua" cx=".31" cy=".22" r=".90"><stop stop-color="#94e4dd"/><stop offset=".48" stop-color="#35aeac"/><stop offset=".9" stop-color="#157477"/><stop offset="1" stop-color="#105762"/></radialGradient>
+<radialGradient id="dnak-teal" cx=".31" cy=".22" r=".90"><stop stop-color="#68d2c7"/><stop offset=".48" stop-color="#2d979b"/><stop offset=".9" stop-color="#166370"/><stop offset="1" stop-color="#11475a"/></radialGradient>
+<radialGradient id="dnak-blue" cx=".31" cy=".22" r=".90"><stop stop-color="#8cc7e9"/><stop offset=".48" stop-color="#468cba"/><stop offset=".9" stop-color="#28618a"/><stop offset="1" stop-color="#1e4868"/></radialGradient>
+<radialGradient id="dnak-gold" cx=".31" cy=".22" r=".90"><stop stop-color="#ffdf84"/><stop offset=".48" stop-color="#f2ae36"/><stop offset=".9" stop-color="#c87b11"/><stop offset="1" stop-color="#965109"/></radialGradient>
+</defs>
+<g stroke="#175b74" stroke-width=".95">
+ <path d="M114 123Q144 128 150 106" stroke="#17586a" stroke-width="10"/>
+ <path d="M114 122Q143 127 149 105" stroke="#4b9fa5" stroke-width="6"/>
+ <path d="M124 84C112 63 118 49 138 47C151 25 168 45 176 49C197 49 209 70 200 86C200 109 179 111 164 102C150 113 131 105 124 84Z" fill="url(#dnak-teal)"/>
+</g>
+<g stroke="#275978" stroke-width=".8" fill="url(#dnak-blue)">
+ <path d="M51 119Q55 95 87 94Q114 81 122 111Q136 139 106 148Q88 165 69 153Q45 151 51 119Z"/>
+ <path d="M61 142C45 138 41 113 52 105C53 95 65 87 77 92C91 94 82 109 83 115C87 132 76 146 61 142Z"/>
+ <path d="M77 92C68 86 57 101 64 109C74 120 67 126 81 131C93 138 96 124 91 112C87 106 99 96 92 91C87 87 82 90 77 92Z"/>
+ <path d="M99 90C107 81 121 90 125 98C136 110 130 125 121 129C118 145 92 150 90 133C100 118 97 108 99 90Z"/>
+ <path d="M71 132C81 130 80 118 93 119C99 121 106 127 108 137C110 147 101 156 87 158C68 160 55 146 61 140C64 134 67 134 71 132Z"/>
+</g>
+<path id="dnak-chain" d="M21 64C39 46 58 80 72 67C88 51 55 29 77 23C102 16 91 61 109 68C119 72 136 74 151 75L205 77C217 77 210 54 222 47C238 37 253 52 243 68C230 90 242 108 261 103Q272 101 274 89"/><use href="#dnak-chain" stroke="#a12738" stroke-width="6.6"/><use href="#dnak-chain" stroke="#ef4b56" stroke-width="5.3" transform="translate(0 -.35)"/><use href="#dnak-chain" stroke="#ff9291" stroke-width="1.6" transform="translate(-.3 -1.65)" opacity=".87"/>
+<path d="M146 75L169 76" stroke="#9e580f" stroke-width="8.2"/><path d="M146 74.7L169 75.7" stroke="#ffbd21" stroke-width="6.5"/><path d="M146 73L169 74" stroke="#ffed7b" stroke-width="1.7"/>
+<g fill="url(#dnak-gold)" stroke="#a66108" stroke-width=".6"><circle cx="150" cy="75" r="5.1"/><circle cx="161" cy="75" r="5.4"/><circle cx="172" cy="76" r="4.9"/></g>
+<g stroke="#10616e" stroke-width=".85">
+ <path d="M122 85C118 74 128 68 139 76Q147 84 161 83Q175 83 182 75C191 70 201 76 199 89C195 102 188 110 177 109C170 119 155 120 146 112C132 114 121 100 122 85Z" fill="url(#dnak-aqua)"/>
+ <path d="M131 80Q134 101 147 106M148 89Q150 107 159 111M166 90Q169 103 176 104M182 84Q182 94 191 93" stroke="#147478" stroke-width="3.5" opacity=".45"/>
+ <path d="M125 60C117 61 111 53 115 46C123 31 145 33 154 25C164 16 176 15 185 24C197 31 202 40 203 54C206 64 202 72 190 72Q181 70 172 66L146 66Q132 73 125 60Z" fill="url(#dnak-aqua)"/>
+ <path d="M118 54C129 37 154 40 168 42C182 44 192 52 190 63C189 70 182 73 172 69C160 64 144 67 137 69C125 73 112 65 118 54Z" fill="url(#dnak-aqua)"/>
+ <path d="M157 26C172 20 185 30 188 41C193 53 186 57 175 53C164 49 155 49 145 44C135 39 143 31 157 26Z" fill="url(#dnak-aqua)"/>
+</g>
+</svg>
