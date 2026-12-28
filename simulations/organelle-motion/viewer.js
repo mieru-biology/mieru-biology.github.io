@@ -27,6 +27,7 @@ window.addStructureViews(catalog);
 // Keep their original numeric modes and select the new view on entry.
 const stillViews={
  vacuole:{name:'液胞',...catalog.vacuole},
+ plasmodesmata:{name:'原形質連絡',...catalog.plasmodesmata},
  centrosome:{name:'中心体',...catalog.centrosome},
  peroxisome:{name:'ペルオキシソーム',...catalog.peroxisome},
  nucleus:{name:'核・核小体',parts:['全体','核膜・核膜孔','核小体','粗面小胞体'],oblique:[.24,-.42,-.03],above:.48},
@@ -54,8 +55,9 @@ addStillMode(catalog.lysosome,'H⁺ポンプと分解酵素は、それぞれど
  ['9256c9 リソソーム膜','009c68 分解酵素','fa8215 タンパク質・アミノ酸','e72d83 H⁺（水素イオン）','117f95 H⁺ポンプ','265ba9 アミノ酸の輸送体']);
 // Keep existing bookmarks and allow direct links to individual observations.
 const lessonRoutes={
- vacuole:['vacuole-turgor','vacuole-structure'],
- centrosome:['centrosome-spindle','centrosome-structure'],
+ vacuole:['vacuole-turgor','vacuole-structure','vacuole-growth'],
+ plasmodesmata:['plasmodesmata-transport','plasmodesmata-structure'],
+ centrosome:['centrosome-microtubules','centrosome-spindle','centrosome-structure'],
  peroxisome:['peroxisome-oxidation','peroxisome-catalase','peroxisome-structure'],
  nucleus:['nucleus-envelope','nucleus-transcription','nucleus-nucleolus','nucleus-structure'],
  ribosome:['ribosome-rrna','ribosome-trna','ribosome-bond','ribosome-structure'],
@@ -68,8 +70,6 @@ const lessonRoutes={
 const motionInfo=[
  ['小胞輸送','キネシンを追う','ATP供給を止める','同じ微小管を使って、小胞が反対方向に進めるのはなぜだろう。',
  ['128794 微小管','f19a26 キネシン1と小胞','9474db ダイニンと小胞']],
- ['中心体と微小管','＋端を追う','','微小管が急に短くなるとき、チューブリンが外れるのはどちらの端だろう。',
- ['128794 微小管','8d99dd 中心小体周辺物質','f2ac46 微小管の形成起点']],
  ['アクチン','ミオシンを追う','ATP供給を止める','長さが変わらなくても、フィラメントをつくる分子は入れ替わっているだろうか。',
  ['de525e アクチン','139588 ミオシンⅤと小胞','ffbc4e 加わる分子','b9608e 外れる分子']]];
 function start(){
@@ -103,7 +103,9 @@ function start(){
  let stops=routeStops;
  const lesson=()=>Object.hasOwn(lessons,current);
  let section=0,previousTransparency=false;
- const still=()=>active?.structureMode===mode;
+ const growth=()=>current==='vacuole'&&mode===2;
+ const microtubules=()=>current==='centrosome'&&mode===0;
+ const still=()=>active?.structureMode===mode||growth();
  const lightMode=()=>current==='chloroplast'&&mode===0;
  const isModel=()=>current==='secretion'&&mode===1;
  const ribo=()=>current==='ribosome'&&!still();
@@ -221,14 +223,15 @@ function start(){
   $('studio').classList.toggle('hasStill',active.structureMode!==undefined);
   $('studio').classList.toggle('still',still());
   $('fiberViews').children[2].textContent=detail?'端から':still()&&current!=='chloroplast'?'斜め上':'上から';
-  $('stillParts').hidden=$('stillNote').hidden=!still();
-  if(still()){
+  $('stillNote').hidden=!still();
+  $('stillParts').hidden=!still()||growth();
+  if(!$('stillParts').hidden){
    stillViews[current].parts.forEach((title,i)=>$('stillParts').children[i].textContent=title);
    pressed('stillParts',section)
   }
   $('fiberViews').children[1].textContent=detail||lightMode()?'横から':'正面';
   $('lightPanel').hidden=!lightMode();
-  $('cellLink').href='../cell-3d/#'+(current==='chloroplast'||current==='vacuole'?'plant':'animal');
+  $('cellLink').href='../cell-3d/#'+(['chloroplast','vacuole','plasmodesmata'].includes(current)?'plant':'animal');
   $('joinSelect').hidden=!joining;
   const anchor=joining&&(join===3||join===5||join===6),pair=anchor&&join===6;
   $('studio').classList.toggle('anchorScene',anchor);
@@ -251,9 +254,9 @@ function start(){
   $('target').textContent=track;$('condition').textContent=condition;$('intervention').hidden=!condition;
   $('cut').parentElement.hidden=detail||(current==='mitochondria'&&mode!==0)||(joining&&join!==4);
   $('cutText').textContent=model?(joining?'通路の断面':'手前の膜を開く'):
-   cyto()?(motion===1?'中心小体の断面':'小胞の断面'):'断面を表示';
+   microtubules()?'中心小体の断面':cyto()?'小胞の断面':'断面を表示';
   if(still()){
-   $('model').setAttribute('aria-label',stillViews[current].name+'の内部構造。静止した立体模型をドラッグや矢印キーで回転、ピンチで拡大します。');
+   $('model').setAttribute('aria-label',(growth()?'若い細胞と成熟した細胞の液胞の比較':stillViews[current].name+'の内部構造')+'。静止した立体模型をドラッグや矢印キーで回転、ピンチで拡大します。');
    $('cut').parentElement.hidden=false;
    $('cutText').textContent=current==='ribosome'?'内部を表示':'手前の膜を開く';
   }
@@ -261,11 +264,11 @@ function start(){
   $('transparent').parentElement.hidden=detail||ribo()&&mode===2;
   $('transparentText').textContent=current==='ribosome'?
     (still()||mode===0?'タンパク質を透過':'リボソームも表示'):still()?'膜を透過':'透過表示';
-  if(current==='vacuole'){
+  if(current==='vacuole'||current==='plasmodesmata'){
    $('cutText').textContent='手前を切り開く';
    $('transparentText').textContent='細胞壁と膜を透過'
   }
-  if(current==='centrosome'||(current==='peroxisome'&&!still())){
+  if((current==='centrosome'&&!microtubules())||(current==='peroxisome'&&!still())){
    $('cut').parentElement.hidden=$('transparent').parentElement.hidden=true
   }
   const key=detail?fiberInfo[fiber][2]:joining&&join?[
@@ -288,6 +291,7 @@ function start(){
    else if(section===3)box.checked=previousTransparency;
   }
   section=i;
+  if(current==='plasmodesmata')$('cut').parentElement.hidden=$('transparent').parentElement.hidden=i===3;
   $('cut').checked=true;
   pressed('stillParts',section);
   center()
@@ -409,7 +413,7 @@ function start(){
   const bound=(n,min,max)=>Math.max(min,Math.min(max,n));
   // Use stable positions throughout each tracking shot. Short leaders leave
   // the molecule unobstructed, even when it occupies only a few pixels.
-  if(staged()||atlas()||lesson()||still()){
+  if(staged()||atlas()||(lesson()&&!microtubules())||still()){
    const gap=W<490?7:16;
    for(const p of points){
     const {slot="t50",w,u,v,tint}=p, top=slot[0]==='t';
@@ -646,13 +650,14 @@ function start(){
    setMode(i);
   };return btn});
   if(active.structureMode!==undefined)buttons.unshift(...buttons.splice(active.structureMode,1));
+  if(current==='vacuole')buttons.splice(1,0,buttons.pop());
   if(cyto())buttons.splice(2,0,buttons.pop());
   $('modes').replaceChildren(...buttons);modeTitles();
   setMode(which>=0?which:entry,selected);
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
- document.querySelectorAll('details a[href$="-structure"], details a[href="#secretion-overview"], details a[href^="#cytoskeleton-"], details a[href^="#vacuole-"], details a[href^="#centrosome-"], details a[href^="#peroxisome-"]').forEach(link=>link.addEventListener('click',()=>{
+ document.querySelectorAll('details a[href$="-structure"], details a[href="#secretion-overview"], details a[href^="#cytoskeleton-"], details a[href^="#vacuole-"], details a[href^="#centrosome-"], details a[href^="#peroxisome-"], details a[href^="#plasmodesmata-"]').forEach(link=>link.addEventListener('click',()=>{
   requestAnimationFrame(()=>$('studio').scrollIntoView({block:'start'}))
  }));
  $('routeView').onclick=()=>{$('follow').checked=!$('follow').checked;center()};

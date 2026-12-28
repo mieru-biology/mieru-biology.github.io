@@ -242,7 +242,7 @@ li i{width:10px;height:10px;flex:none}
 /* All topics remain visible without a horizontal scroller. */
 .heading{display:block;margin:15px 0 14px}
 .heading h1{font-size:clamp(23px,2.3vw,30px);margin-bottom:11px}
-#tabs{display:grid;align-items:stretch;grid-template-columns:1.2fr 1fr 1fr 1.64fr 1fr 1fr .92fr .82fr .72fr .82fr 1.38fr;gap:5px}
+#tabs{display:grid;align-items:stretch;grid-template-columns:1.24fr 1fr 1fr 1.78fr 1fr 1fr .9fr .79fr .65fr .76fr 1.42fr 1fr;gap:5px}
 #tabs button{flex-direction:column;gap:2px;min-width:0;min-height:57px;line-height:1.3;padding:5px 2px;white-space:nowrap;font-size:clamp(12px,1.1vw,14px)}
 #tabs svg{width:27px;height:25px}
 #tabs button[aria-pressed=true]{background:#e0f0e7}
@@ -257,16 +257,14 @@ li i{width:10px;height:10px;flex:none}
 #studio.lesson .legend i{flex:none}
 #studio.lesson #stage{background:radial-gradient(ellipse at 48% 41%,#fff 8%,#f3f8f7 65%,#e5f1f1)}
 #studio.lesson button#full{flex:none}
-@media(min-width:881px) and (max-width:1059px){
+@media(min-width:881px) and (max-width:1149px){
  #tabs{grid-template-columns:repeat(6,1fr);gap:5px}
  #tabs button{min-height:44px;flex-direction:row;gap:4px;font-size:13px}
  #tabs button[data-key=secretion]>span{white-space:normal;max-width:5.1em}
  #tabs .dot{display:none}
- #tabs button[data-key=peroxisome]{grid-column:span 2}
 }
 @media(max-width:880px){
- #tabs{grid-template-columns:1.18fr 1fr 1fr 1fr}
- #tabs button[data-key=peroxisome]{grid-column:span 2}
+ #tabs{grid-template-columns:1.15fr .96fr 1.26fr .98fr}
  #tabs button{min-height:43px;flex-direction:row;font-size:14px;gap:6px;padding-block:2px}
  #tabs button[data-key=secretion]>span{white-space:normal;max-width:5.1em}
  #tabs .dot{display:none}
@@ -279,6 +277,7 @@ li i{width:10px;height:10px;flex:none}
  #tabs{gap:4px}
  #tabs button{min-height:49px;flex-direction:column;gap:1px;font-size:clamp(10.5px,3.05vw,13px);letter-spacing:-.04em}
  #tabs svg{width:clamp(19px,5.7vw,25px);height:21px}
+ #tabs button[data-key=peroxisome]{font-size:clamp(10px,2.95vw,13px)}
  #lightPanel{padding:1px 10px;gap:8px}
  #lightPanel label,#lightReadout{font-size:12px}
  #studio.lesson #modes{flex:1;gap:3px}
@@ -355,6 +354,7 @@ li i{width:10px;height:10px;flex:none}
 #stillParts button{min-width:0;padding-inline:1px}
 #studio.secretion #stillParts{grid-template-columns:.72fr 1.18fr 1fr 1fr}
 #studio.ribosome #stillParts{grid-template-columns:repeat(4,1fr)}
+#studio[data-topic=plasmodesmata] #stillParts,
 #studio[data-topic=vacuole] #stillParts,
 #studio[data-topic=centrosome] #stillParts,
 #studio[data-topic=peroxisome] #stillParts{grid-template-columns:.72fr 1fr 1.16fr 1.18fr}

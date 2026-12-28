@@ -17,10 +17,11 @@ window.makeVacuole=function(parent,api){
  const wall=0x88ad47,green=0x0e927d,purple=0x803fb7,berry=0xc82b7a,water=0x158ddd;
  // Cast rays from the centre to a softly rounded rectangular cell. The
  // indentation on the left leaves a pocket of cytoplasm around the nucleus.
- function boundary(g,a,b,d,w,shell,inner,edge){
-   const vac=g===sap,outer=g===cell,N=120,M=19;
+ function boundary(g,a,b,d,w,shell,inner,edge,kind){
+   const vac=g===sap||kind==='large',outer=g===cell||kind==='wall',small=kind==='small';
+   const N=small?32:kind?88:120,M=small?9:kind?15:19;
    const contour=(u,l=1,ext=0)=>{
-     const x=cos(u),y=sin(u),p=vac?4.0:6;
+     const x=cos(u),y=sin(u),p=small?2.18:vac?4.0:6;
      const k=1/pow(pow(abs(x),p)+pow(abs(y),p),1/p);
      const r=(vac?1+.016*sin(4*u)+.011*cos(7*u):1)*l*k;
      const yy=(b+ext)*r*y;
@@ -53,7 +54,7 @@ window.makeVacuole=function(parent,api){
    function ring(ext,r,col){
      const pts=Array.from({length:N},(_,i)=>new T.Vector3(...contour(tau*i/N,1,ext),0));
      const path=new T.CatmullRomCurve3(pts,true);
-     add(rim,new T.Mesh(new T.TubeGeometry(path,180,r,8,true),mat(col)));
+     add(rim,new T.Mesh(new T.TubeGeometry(path,small?48:180,r,8,true),mat(col)));
      return path
    }
    const line=ring(0,w,shell);
@@ -62,7 +63,7 @@ window.makeVacuole=function(parent,api){
      ring(w*.67,w*.31,0xa0bd50)
    }else{
      // A row of lipid heads on each face of the single membrane.
-     const n=vac?196:232;
+     const n=small?24:vac?196:232;
      const heads=add(rim,new T.InstancedMesh(new T.SphereGeometry(1,7,5),mat(edge),2*n));
      const transform=new T.Matrix4();
      for(let i=0;i<n;i++){
@@ -155,8 +156,72 @@ window.makeVacuole=function(parent,api){
      api.status('紫タマネギの表皮細胞','中央の赤紫色の部分が液胞です。液胞膜に囲まれた内部は細胞液で満たされ、核や細胞質基質は細胞の周辺に見えます。')
    }
  }
+ // Two representative cells from the same root tissue, at a shared scale.
+ // Keep the pair separated on screen while rotating both local frames.
+ function development(){
+   const young=group(parent),mature=group(parent);
+   const edges=[];
+   for(const [g,a,b,d] of [[young,2.37,1.98,1.65],[mature,3,3.65,2.19]]){
+     edges.push(boundary(g,a,b,d,.14,wall,0xd9e99e,null,'wall'));
+     edges.push(boundary(g,a-.265,b-.265,d-.26,.055,green,0xffebb2,0x098977,'plasma'));
+   }
+   const y=group(young),m=group(mature);
+   for(const [g,x,yy] of [[y,-.08,.11],[m,-2.14,.42]]){
+     ball(g,0x9897dd,x,yy,-.24,g===y?.59:.48,.59,.42);
+     ball(g,0x605ba8,x+.12,yy+.12,.11,.16)
+   }
+   for(const [g,x,yy,r] of [[y,-1.16,.15,.69],[y,1.18,.06,-1.2],[y,.35,-1.34,-.47],
+       [m,-2.48,-1.35,1.19],[m,2.48,1.8,-1.38],[m,-.72,3.09,.13],[m,.88,-3.09,.14]]){
+     const o=group(g,x,yy,-.17);o.rotation.z=r;
+     ball(o,0xe69139,0,0,0,.215,.106,.1);
+     for(let i=-1;i<2;i++)ball(o,0xffce66,.08*i,0,.085,.02,.066,.025)
+   }
+   // Small profiles visible in a cut section can connect behind it.
+   const profiles=[[-1.15,.96,.57,.32,.21],[.31,1.06,.43,.32,-.36],[1.36,.87,.34,.42,-.42],
+      [1.19,-.81,.58,.42,.27],[-.61,-1.02,.54,.35,-.25],[-1.49,-.59,.31,.4,.21]];
+   const path=profiles.map(([x,yy,a,b,tilt])=>{
+     const ves=group(y,x,yy,0);ves.rotation.z=tilt;
+     edges.push(boundary(ves,a,b,.42,.047,purple,0xf7afd4,0x7d42b2,'small'));
+     return new T.Vector3(x,yy,-.489)
+   });
+   add(y,new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path,true),90,.069,8,true),mat(0x9956b6)));
+   edges.push(boundary(group(m,.18,0,0),2.23,2.92,1.63,.072,purple,0xf7afd4,0x7d42b2,'large'));
+   function rowSpan(a,b,d,u,v,w){
+     return pow(pow(abs(u*a),1.2)+pow(abs(v*b),1.2)+pow(abs(w*d),1.2),1/1.2)
+   }
+   const show=o=>{
+     young.visible=mature.visible=true;
+     const inv=o.rotation.clone().invert(),e=new T.Matrix4().makeRotationFromQuaternion(o.rotation).elements;
+     const left=rowSpan(2.37,1.98,1.65,e[0],e[4],e[8]),right=rowSpan(3,3.65,2.19,e[0],e[4],e[8]);
+     const high=rowSpan(3,3.65,2.19,e[1],e[5],e[9]);
+     young.position.set(-right-.54,0,0).applyQuaternion(inv);
+     mature.position.set(left+.54,0,0).applyQuaternion(inv);
+     api.fit(0,0,0,2*(left+right)+2.55,high*2+1.08);
+     for(const render of edges)render(o);
+     const inside=o.transparent||o.cut&&e[10]>.23;
+     const tag=(g,text,x,yy,z,slot,col)=>label(text,g.position.x+x,g.position.y+yy,g.position.z+z,slot,col);
+     tag(young,'若い細胞',-.24,1.98,0,'t23','wall');
+     tag(mature,'成熟した細胞',.12,3.65,0,'t73','wall');
+     if(inside){
+       tag(young,'小さな液胞',-.61,-1.02,-.24,'b22','sap');
+       tag(mature,'大きな液胞',.4,-1.35,-.54,'b73','sap')
+     }
+     api.status('細胞の成長と液胞の大きさ',inside?
+      '根の細胞を同じ倍率で比べた例です。若い細胞でいくつかに分かれて見える小さな液胞は、細い管でつながっていることがあります。成熟した細胞では、大きな液胞が内部の大部分を占めています。':
+      '正面から断面を見るか、細胞壁と膜を透過させ、液胞が細胞の中で占める割合を比べましょう。')
+   };
+   show.hide=()=>{young.visible=mature.visible=false};
+   return show
+ }
+ let growth;
  const ease=(a,b,t)=>{const x=min(1,max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
  return (t,o)=>{
+   cell.visible=o.mode!==2;
+   if(!cell.visible){
+     if(!growth)growth=development();
+     growth(o);return
+   }
+   if(growth)growth.hide();
    const still=o.mode===1;
    const loss=still?0:ease(1,11,t)-ease(15,25,t);
    const c=1-.227*loss,v=1-.105*loss;
@@ -200,6 +265,8 @@ window.organelleLessons.vacuole={
   ['水の出入りと膨圧','','','水が出ていくとき、細胞壁と細胞膜はどちらも縮むだろうか。',
    ['158ddd 水','88ad47 細胞壁','0e927d 細胞膜','803fb7 液胞膜','f7afd4 細胞液']],
   ['内部構造','','','紫タマネギの色素を包む膜は、細胞壁のすぐ内側にある膜と同じだろうか。',
-   ['88ad47 細胞壁','0e927d 細胞膜','803fb7 液胞膜','f7afd4 細胞液','c82b7a アントシアニン','f49d14 糖などの溶質','158ddd 水','9897dd 核']]
+   ['88ad47 細胞壁','0e927d 細胞膜','803fb7 液胞膜','f7afd4 細胞液','c82b7a アントシアニン','f49d14 糖などの溶質','158ddd 水','9897dd 核']],
+  ['若い細胞と成熟細胞','','','左と右の細胞で、液胞の大きさと核の位置はどう違うだろう。どちらも同じ倍率で見比べてみよう。',
+   ['88ad47 細胞壁','0e927d 細胞膜','803fb7 液胞膜','f7afd4 細胞液（模式色）','9897dd 核']]
  ]
 };

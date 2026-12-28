@@ -132,98 +132,6 @@ window.makeCyto=function(root,api){
       else api.status('ダイニンは−端側へ進む','同じ微小管でも、結合したモータータンパク質によって小胞の進む向きが変わります。')
     }
   }
-  function centrosome(g){
-    const pcm=group(g),cloud=mesh(pcm,new T.SphereGeometry(1,48,28),material(0x8d99dd,.11));
-    cloud.scale.set(3.92,2.15,1.8);
-    const speck=balls(pcm,305,8),fiber=sticks(g,100),tip=balls(g,360,10);
-    for(let i=0;i<300;i++){
-      const a=i*2.4,y=1-(2*i+1)/300,s=Math.sqrt(1-y*y),d=.51+.48*frac(i*.61201);
-      speck.dot(i%2?0xa198d8:0x80bddb,3.94*d*s*cos(a),2.13*d*y,1.74*d*s*sin(a),.024+.042*frac(i*.321))
-    }
-    speck.flush();
-    // Perpendicular axes. A, B and C tubules form overlapping blades.
-    const axis=V(.85,.46,.192).normalize(),axis2=V(0,0,1).addScaledVector(axis,-axis.z).normalize();
-    const layers=[];
-    for(let k=0;k<2;k++){
-      const cent=group(pcm);cent.position.set(k?1.89:-1.87,k?-.25:.19,k?.18:0);
-      cent.quaternion.setFromUnitVectors(yAxis,k?axis2:axis);
-      const wall=batch(cent,new T.CylinderGeometry(1,1,1,18,1,true),27);
-      const bore=batch(cent,new T.CylinderGeometry(1,1,1,18,1,true),27);
-      const rings=batch(cent,new T.TorusGeometry(.135,.027,6,18).rotateX(Math.PI/2),54);
-      const bands=batch(cent,new T.TorusGeometry(.15,.009,4,14).rotateX(Math.PI/2),405);
-      const ties=sticks(cent,30);
-      const col=[0x087789,0x20adad,0x59d8b8];
-      for(let i=0;i<9;i++){
-        const a=i*tau/9,rad=V(cos(a),0,sin(a)),tangent=V(-sin(a),0,cos(a));
-        for(let j=0;j<3;j++){
-          const pt=rad.clone().multiplyScalar(.935+.145*(j-1)).addScaledVector(tangent,.207*(j-1));
-          const {x,z}=pt,c=col[j];
-          wall.dot(c,x,0,z,.155,1,.155);
-          bore.dot(0x165164,x,0,z,.112,1,.112);
-          for(const s of [-1,1])rings.dot(c,x,s*.5,z,1);
-          for(let r=0;r<14;r++)bands.dot(c,x,(r-6.5)/14,z,1);
-          if(j===2)for(const y of [-.32,0,.32]){
-            const other=V(.79*cos(a+tau/9)+.207*sin(a+tau/9),y,.79*sin(a+tau/9)-.207*cos(a+tau/9));
-            ties.rod(0x9296c9,V(x,y,z),other,.033)
-          }
-        }
-      }
-      for(const b of [wall,bore,rings,bands,ties])b.flush();
-      layers.push({k,cent,wall,bore,rings,bands,ties,parts:cent.children.slice()})
-    }
-    const rays=[];
-    for(let i=0;i<18;i++){
-      const a=i*tau/18+.061,z=i===0?.055:-.22+.47*sin(i*3.57);
-      const dir=V(cos(a),sin(a),z).normalize(),start=V(3.61*cos(a),1.89*sin(a),i===0?.23:-.69+.36*sin(6*a));
-      const size=Math.min(7.1/abs(cos(a)),3.95/abs(sin(a)));
-      rays.push({dir,start,size:size-start.length(),normal:V(-sin(a),cos(a),0)})
-    }
-    function growing(t){
-      for(const [l,r,u,v] of [[0,9,.45,1],[9,13,1,.18],[13,21,.18,.93],[21,24,.93,.12],[24,30,.12,.45]])
-        if(t<r)return [u+(v-u)*(t-l)/(r-l),v<u,Math.min(t-l,r-t)];
-    }
-    return (t,o)=>{
-      for(const l of layers){
-        const h=o.cut&&l.k?1.04:2.91;
-        l.cent.scale.y=h;
-        for(const item of l.parts){
-          item.material.transparent=o.transparent;item.material.opacity=o.transparent?.46:1;
-          item.material.depthWrite=!o.transparent
-        }
-      }
-      pcm.rotation.y=.035*sin(t*.838);pcm.rotation.z=.026*sin(t*1.257);
-      let target;
-      rays.forEach(({dir,start,size,normal},i)=>{
-        const [s,shrink,d]=growing((t+i*8.61)%30),end=start.clone().addScaledVector(dir,s*size);
-        const c=i?0x6bbbc4:0x018d9b;
-        if(!i)target=end;
-        fiber.rod(c,start,end,i?.058:.104);
-        for(let j=0;j<7;j++){
-          const p=start.clone().addScaledVector(normal,.108*cos(j*tau/7));p.z+=.108*sin(tau*j/7);
-          tip.dot(0xf2ac46,p.x,p.y,p.z,.067)
-        }
-        if(!shrink){
-          let p=end.clone().addScaledVector(dir,-.15);
-          fiber.rod(0x5ae3c5,p,end,i?.066:.113);
-          p=end.clone().addScaledVector(dir,.07+.54*(1-frac(t*3.7+i)));
-          tip.dot(0x1faaa5,p.x,p.y,p.z,.066)
-        }else for(const side of [-1,1]){
-          const h=Math.min(.26,d*.7),p=end.clone().addScaledVector(normal,side*h*.53);
-          const q=p.clone().addScaledVector(dir,-h*.4).addScaledVector(normal,side*h*.56);
-          if(h>0){fiber.rod(c,end,p,.04);fiber.rod(c,p,q,.04)}
-          q.addScaledVector(normal,side*frac(t*4)*.41);
-          tip.dot(0x36a9ac,q.x,q.y,q.z,.062)
-        }
-      });
-      fiber.flush();tip.flush();
-      api.label('中心小体',-1.75,.12,.94);api.label('三連微小管 × 9',1.99,.67,o.cut?.85:1.65);
-      api.label('中心小体周辺物質',-.22,-1.52,.23);api.label('微小管',-4.14,-.14,-.73);
-      api.label('＋端',target.x,target.y,target.z);
-      if(o.follow)api.focus(target.x-.81,target.y,0,2.22);
-      if(growing(t%30)[1])api.status('微小管が急速に短くなる','＋端でチューブリンが次々に外れます。伸長と短縮が切り替わる性質を動的不安定性といいます。');
-      else api.status('中心体から微小管が伸びる','中心小体の周りで形成された微小管の＋端に、チューブリンが加わります。')
-    }
-  }
   function actin(g){
     const bead=balls(g,400,16),lever=sticks(g,80),
       pack=cargo(g,1.02,0x139588,[0x7eeab9,0x2dc0b1,0xcdeb63]);
@@ -1010,12 +918,12 @@ window.makeCyto=function(root,api){
       api.pair(left,right);
     };
   }
-  const modes=[],builders=[enterocyte,fibro,transport,centrosome,actin,
+  const modes=[],builders=[enterocyte,fibro,transport,actin,
     ...[1,2,3,4,5].map(n=>g=>adhesion(g,n)),anchorPair,
     g=>window.makeFiberStructure(g,api,{T,V,group,material,mesh,balls,tau,sin,cos})];
   let hold=null,mode=-1,delay=0,previous=0;
   return function(t,o){
-    const i=o.mode===4?builders.length-1:o.mode===3?2+o.motion:o.mode===2&&o.join?4+o.join:o.mode===1?1:0;
+    const i=o.mode===4?builders.length-1:o.mode===3?2+o.motion:o.mode===2&&o.join?3+o.join:o.mode===1?1:0;
     if(mode!==i){
       if(mode!==-1)modes[mode].node.visible=false;
       mode=i;hold=null;delay=0;

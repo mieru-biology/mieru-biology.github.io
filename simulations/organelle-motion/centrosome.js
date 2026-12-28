@@ -28,7 +28,7 @@ function batch(g,geo,count){
  let k=0;
  function put(c){pose.updateMatrix();b.setMatrixAt(k,pose.matrix);b.setColorAt(k++,color.set(c))}
  return {
-   dot(p,r,c){pose.position.copy(p);pose.scale.setScalar(r);pose.quaternion.identity();put(c)},
+   dot(p,r,c,h=r,d=r){pose.position.copy(p);pose.scale.set(r,h,d);pose.quaternion.identity();put(c)},
    line(p,q,r,c){rod(pose,p,q,r);put(c)},
    flush(){b.count=k;b.instanceMatrix.needsUpdate=true;if(k)b.instanceColor.needsUpdate=true;k=0}
  }
@@ -260,21 +260,119 @@ function spindle(root,api){
   else api.status('分裂中期の紡錘体','染色体が両極のほぼ中間に並んでいます。各染色体の動原体から紡錘糸をたどると、左右の極につながります。')
  }
 }
-function factory(root,api){
- const fixed=group(root),moving=group(root);
- const show=model(fixed,api);let animate;
- return (t,o)=>{
-  fixed.visible=o.mode===1;moving.visible=!fixed.visible;
-  if(fixed.visible)show(o);
-  else{
-   if(!animate)animate=spindle(moving,api);
-   animate(t,o)
+// The former cytoskeleton animation keeps its 30 s cycle and tip tracking.
+function microtubules(g,api){
+    const frac=x=>x-Math.floor(x);
+    const balls=(parent,n,d)=>batch(parent,new T.SphereGeometry(1,d,Math.max(6,d*2/3)),n);
+    const sticks=(parent,n)=>batch(parent,new T.CylinderGeometry(1,1,1,10),n);
+    const pcm=group(g),cloud=mesh(pcm,new T.SphereGeometry(1,48,28),0x8d99dd,.11);
+    cloud.scale.set(3.92,2.15,1.8);
+    const speck=balls(pcm,305,8),fiber=sticks(g,100),tip=balls(g,360,10);
+    for(let i=0;i<300;i++){
+      const a=i*2.4,y=1-(2*i+1)/300,s=Math.sqrt(1-y*y),d=.51+.48*frac(i*.61201);
+      speck.dot(V(3.94*d*s*cos(a),2.13*d*y,1.74*d*s*sin(a)),.024+.042*frac(i*.321),i%2?0xa198d8:0x80bddb)
+    }
+    speck.flush();
+    // Perpendicular axes. A, B and C tubules form overlapping blades.
+    const axis=V(.85,.46,.192).normalize(),axis2=V(0,0,1).addScaledVector(axis,-axis.z).normalize();
+    const layers=[];
+    for(let k=0;k<2;k++){
+      const cent=group(pcm);cent.position.set(k?1.89:-1.87,k?-.25:.19,k?.18:0);
+      cent.quaternion.setFromUnitVectors(Y,k?axis2:axis);
+      const wall=batch(cent,new T.CylinderGeometry(1,1,1,18,1,true),27);
+      const bore=batch(cent,new T.CylinderGeometry(1,1,1,18,1,true),27);
+      const rings=batch(cent,new T.TorusGeometry(.135,.027,6,18).rotateX(Math.PI/2),54);
+      const bands=batch(cent,new T.TorusGeometry(.15,.009,4,14).rotateX(Math.PI/2),405);
+      const ties=sticks(cent,30);
+      const col=[0x087789,0x20adad,0x59d8b8];
+      for(let i=0;i<9;i++){
+        const a=i*tau/9,rad=V(cos(a),0,sin(a)),tangent=V(-sin(a),0,cos(a));
+        for(let j=0;j<3;j++){
+          const pt=rad.clone().multiplyScalar(.935+.145*(j-1)).addScaledVector(tangent,.207*(j-1));
+          const {x,z}=pt,c=col[j];
+          wall.dot(V(x,0,z),.155,c,1,.155);
+          bore.dot(V(x,0,z),.112,0x165164,1,.112);
+          for(const s of [-1,1])rings.dot(V(x,s*.5,z),1,c);
+          for(let r=0;r<14;r++)bands.dot(V(x,(r-6.5)/14,z),1,c);
+          if(j===2)for(const y of [-.32,0,.32]){
+            const other=V(.79*cos(a+tau/9)+.207*sin(a+tau/9),y,.79*sin(a+tau/9)-.207*cos(a+tau/9));
+            ties.line(V(x,y,z),other,.033,0x9296c9)
+          }
+        }
+      }
+      for(const b of [wall,bore,rings,bands,ties])b.flush();
+      layers.push({k,cent,wall,bore,rings,bands,ties,parts:cent.children.slice()})
+    }
+    const rays=[];
+    for(let i=0;i<18;i++){
+      const a=i*tau/18+.061,z=i===0?.055:-.22+.47*sin(i*3.57);
+      const dir=V(cos(a),sin(a),z).normalize(),start=V(3.61*cos(a),1.89*sin(a),i===0?.23:-.69+.36*sin(6*a));
+      const size=Math.min(7.1/abs(cos(a)),3.95/abs(sin(a)));
+      rays.push({dir,start,size:size-start.length(),normal:V(-sin(a),cos(a),0)})
+    }
+    function growing(t){
+      for(const [l,r,u,v] of [[0,9,.45,1],[9,13,1,.18],[13,21,.18,.93],[21,24,.93,.12],[24,30,.12,.45]])
+        if(t<r)return [u+(v-u)*(t-l)/(r-l),v<u,Math.min(t-l,r-t)];
+    }
+    return (t,o)=>{
+      for(const l of layers){
+        const h=o.cut&&l.k?1.04:2.91;
+        l.cent.scale.y=h;
+        for(const item of l.parts){
+          item.material.transparent=o.transparent;item.material.opacity=o.transparent?.46:1;
+          item.material.depthWrite=!o.transparent
+        }
+      }
+      pcm.rotation.y=.035*sin(t*.838);pcm.rotation.z=.026*sin(t*1.257);
+      let target;
+      rays.forEach(({dir,start,size,normal},i)=>{
+        const [s,shrink,d]=growing((t+i*8.61)%30),end=start.clone().addScaledVector(dir,s*size);
+        const c=i?0x6bbbc4:0x018d9b;
+        if(!i)target=end;
+        fiber.line(start,end,i?.058:.104,c);
+        for(let j=0;j<7;j++){
+          const p=start.clone().addScaledVector(normal,.108*cos(j*tau/7));p.z+=.108*sin(tau*j/7);
+          tip.dot(p,.067,0xf2ac46)
+        }
+        if(!shrink){
+          let p=end.clone().addScaledVector(dir,-.15);
+          fiber.line(p,end,i?.066:.113,0x5ae3c5);
+          p=end.clone().addScaledVector(dir,.07+.54*(1-frac(t*3.7+i)));
+          tip.dot(p,.066,0x1faaa5)
+        }else for(const side of [-1,1]){
+          const h=Math.min(.26,d*.7),p=end.clone().addScaledVector(normal,side*h*.53);
+          const q=p.clone().addScaledVector(dir,-h*.4).addScaledVector(normal,side*h*.56);
+          if(h>0){fiber.line(end,p,.04,c);fiber.line(p,q,.04,c)}
+          q.addScaledVector(normal,side*frac(t*4)*.41);
+          tip.dot(q,.062,0x36a9ac)
+        }
+      });
+      fiber.flush();tip.flush();
+      api.label('中心小体',-1.75,.12,.94);api.label('三連微小管 × 9',1.99,.67,o.cut?.85:1.65);
+      api.label('中心小体周辺物質',-.22,-1.52,.23);api.label('微小管',-4.14,-.14,-.73);
+      api.label('＋端',target.x,target.y,target.z);
+      if(o.follow)api.focus(target.x-.81,target.y,0,2.22);
+      if(growing(t%30)[1])api.status('微小管が急速に短くなる','＋端でチューブリンが次々に外れます。伸長と短縮が切り替わる性質を動的不安定性といいます。');
+      else api.status('中心体から微小管が伸びる','中心小体の周りで形成された微小管の＋端に、チューブリンが加わります。')
+    }
   }
+function factory(root,api){
+ const builders=[microtubules,spindle,model],modes=[];
+ return (t,o)=>{
+  if(!modes[o.mode]){
+   const node=group(root);
+   modes[o.mode]={node,frame:builders[o.mode](node,api)}
+  }
+  modes.forEach(({node},i)=>node.visible=i===o.mode);
+  const show=modes[o.mode].frame;
+  if(o.mode===2)show(o);else show(t,o)
  }
 }
 window.organelleLessons=window.organelleLessons||{};
 window.organelleLessons.centrosome={
- factory,structureMode:1,parts:['全体','中心小体','三連微小管','周辺物質'],oblique:[.28,-.53,.05],above:.68,modes:[
+ factory,structureMode:2,parts:['全体','中心小体','三連微小管','周辺物質'],oblique:[.28,-.53,.05],above:.68,modes:[
+ ['中心体と微小管','＋端を追う','','微小管が急に短くなるとき、チューブリンが外れるのはどちらの端だろう。',
+ ['128794 微小管','8d99dd 中心小体周辺物質','f2ac46 微小管の形成起点']],
   ['紡錘体の形成','左の中心体を追う','微小管の形成を阻害する','左右の中心体から伸びた微小管は、染色体のどこにつながるだろう。',
    ['116899 中心小体','007b8a 動原体につながる微小管','46b9ae その他の微小管','9853b1 染色体','fb9b23 動原体']],
   ['内部構造','','','1本の中心小体を端から見たとき、微小管の3本組はいくつあるだろう。',
