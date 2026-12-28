@@ -12,7 +12,7 @@ function setStory(){
  const guest=green?'シアノバクテリア':'好気性細菌';
  story=[
  [0,'出会い',green?'ミトコンドリアをもつ真核細胞とシアノバクテリア':'宿主細胞と好気性細菌の出会い',green?'ミトコンドリアをもつ真核生物の一部の系統で、光合成をするシアノバクテリアとの共生が始まった。':'宿主となったのはアーキア（古細菌）の仲間と考えられている。ミトコンドリアの祖先は、酸素を使って呼吸する細菌の仲間だった。'],
- [5.6,'取り込み','細菌が宿主の中に入る',green?'真核細胞がシアノバクテリアを包み込む様子を模式的に示している。この細菌は、取り込まれた後も光合成を続けたと考えられている。':'ここでは、宿主の膜が伸びて細菌を包むという仮説を描いている。細菌が入り込んだ詳しい仕組みや、核ができた時期との前後関係はまだわかっていない。'],
+ [5.6,'取り込み','細菌が宿主の中に入る',green?'シアノバクテリアはもともと内膜と外膜をもち、宿主に取り込まれた後も光合成を続けたと考えられる。この取り込みの模式図だけでは、どの膜が葉緑体の外膜になったかはわからない。':'ここでは、宿主の膜が伸びて細菌を包むという仮説を描いている。細菌が入り込んだ詳しい仕組みや、核ができた時期との前後関係はまだわかっていない。'],
  [14,'細胞内共生','細菌が細胞の中で分裂する','細胞内で生き続けた'+guest+'は、分裂して数を増やした。宿主の子孫にも共生する細菌が受け継がれ、共生関係が続いた。'],
  [21,'遺伝子の移行','共生した細菌の遺伝子の一部が核に移る','長い進化の間に、共生した細菌の遺伝子の一部は宿主の核のDNAに組み込まれ、別の遺伝子は失われた。細菌がもつ遺伝子の数は減っていった。'],
  [25.1,null,'細胞質でつくられたタンパク質が運び込まれる','核に移った遺伝子の一部は、細胞質でのタンパク質合成に使われるようになった。つくられたタンパク質が共生相手の内部で働くと、両者の結びつきがさらに強まる。'],
@@ -43,7 +43,7 @@ function setStory(){
  $('.markers').replaceChildren(...sequence.slice(1).map(([start])=>{
     const z=document.createElement('span');z.style.left=start/duration*100+'%';return z;
  }));
- $('#note span').textContent=page===1?'二つの現象は比較のために時間と大きさをそろえています。共生に至った経路が、現在の食作用と同じだったかはわかっていません。':green?'多くの世代にわたる進化を縮めた模式図です。細胞や構造の大きさの比、色、時間の長さは実際と異なります。':'細菌の取り込み方や、細胞膜の陥入から核膜と小胞体が生じる過程は、仮説の一例です。核の成立とミトコンドリアの祖先との共生のどちらが先かは、まだわかっていません。大きさや時間の比は実際と異なります。';
+ $('#note span').textContent=page===1?'二つの現象は比較のために時間と大きさをそろえています。共生に至った経路が、現在の食作用と同じだったかはわかっていません。':green?'葉緑体の内膜と外膜の両方がシアノバクテリアに由来するという説があります。根拠は「共生の証拠」で紹介しています。図は長い進化を縮めたもので、大きさや時間の比は実際と異なります。':'細菌の取り込み方や、細胞膜の陥入から核膜と小胞体が生じる過程は、仮説の一例です。核の成立とミトコンドリアの祖先との共生のどちらが先かは、まだわかっていません。大きさや時間の比は実際と異なります。';
 }
 function layout(){
  if(page===2)return;
@@ -115,7 +115,12 @@ function changePage(n){
    })
  }else load();
 }
-all('[data-page]').forEach((b,i)=>b.onclick=()=>changePage(i));
+all('[data-page]').forEach((b,i)=>b.onclick=()=>{
+ changePage(i);
+ if(i===2||location.hash==='#evidence'||location.hash==='#envelope'){
+  history.replaceState(history.state,'',location.pathname+location.search+(i===2?'#evidence':''));
+ }
+});
 all('[data-kind]').forEach((b,i)=>{
  const c=b.querySelector('canvas');paintOrganelle(c.getContext('2d'),i?'chloro':'mito',49,36,92,-.38);
  b.onclick=()=>{
@@ -166,12 +171,19 @@ mac.onload=()=>{if(page===1)paint()};
 new ResizeObserver(layout).observe(art);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)play(false)});
 load();
-// A link for opening the lesson at the very beginning of the fold.
-function openFormation(){
+// Shareable links for class use. Preserve the existing #nucleus entry.
+function openLessonSection(){
+ if(location.hash==='#evidence'||location.hash==='#envelope'){
+   if(large)expand(false);
+   changePage(2);
+   if(location.hash==='#envelope')$('#envelope').scrollIntoView();
+   else window.scrollTo(0,0);
+   return;
+ }
  if(location.hash!=='#nucleus')return;
  changePage(0);
  if(green)$('[data-kind="0"]').click();
  play(false);jump(formation.start);
 }
-window.addEventListener('hashchange',openFormation);
-openFormation();
+window.addEventListener('hashchange',openLessonSection);
+openLessonSection();

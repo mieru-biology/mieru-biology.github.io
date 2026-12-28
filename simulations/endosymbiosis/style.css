@@ -208,3 +208,34 @@ dialog a{display:block;margin-top:13px;color:#235c65}
  .right{gap:3px}
  #labels{padding-inline:4px}
 }
+
+/* Evidence, from the historical proposal to the origin of the envelope. */
+#evidence{scroll-margin-top:200px}
+#evidence h2,#evidence h3{text-wrap:pretty}
+#evidence strong{color:#174d4c}
+#evidence .history{border-left:4px solid #4ea697;padding:1px 0 2px 19px;margin:22px 0 28px}
+#evidence .history h3,.genetic-evidence h3,#envelope h3{margin-top:0}
+#evidence .paper{font-size:.92rem;color:#4e6d70;margin-top:10px}
+.paper a{color:#006c62;text-decoration-thickness:1px}
+#evidence .minor{margin-top:10px}
+.genetic-evidence{display:grid;grid-template-columns:1fr 1fr;gap:4%;margin:26px 0}
+.experiment{border-left:1px solid var(--edge);padding-left:8%}
+#envelope{border-top:1px solid var(--edge);padding-top:23px;scroll-margin-top:18px}
+.membrane-pairs{background:#eef8f7;padding:3px 18px;border-radius:12px;margin:14px 0}
+.membrane-pairs div{display:grid;grid-template-columns:9em 1fr;gap:14px;padding:10px 0}
+.membrane-pairs div+div{border-top:1px solid #cfe6e2}
+.membrane-pairs dt{font-weight:700;color:#006d63}
+.membrane-pairs dd{margin:0}
+#evidence .conclusion{border-top:1px solid var(--edge);margin-top:24px;padding-top:18px}
+@media(max-width:800px){
+ .genetic-evidence{grid-template-columns:1fr;gap:20px}
+ .experiment{padding-left:0;border-left:none}
+ #evidence .history{padding-left:13px}
+}
+@media(max-width:640px){
+ #evidence h3{font-size:1rem}
+ #evidence p{font-size:.96rem}
+ #evidence .paper,#evidence .minor{font-size:.85rem}
+ .membrane-pairs{padding-inline:12px;font-size:.92rem}
+ .membrane-pairs div{grid-template-columns:1fr;gap:2px}
+}
