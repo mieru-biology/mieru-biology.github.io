@@ -476,6 +476,8 @@
     function leaveCloseup() {
       if (!wholeView) return;
       stopSpin();
+      // The fallback stores its bounding radius separately from getView().
+      if (renderer === 'canvas') viewer.zoomTo(polymerSelection(chain));
       viewer.setView(wholeView.pose);
       if (wholeView.fit !== fit) viewer.zoom(fit / wholeView.fit);
       wholeView = null;
