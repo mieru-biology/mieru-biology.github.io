@@ -75,6 +75,7 @@ module.exports = async function checkFold(browser, base) {
     const uniqueChains = () => scene.locator('[data-chain-id]').evaluateAll(elements => [...new Set(elements.map(el => el.dataset.chainId))])
     await root.locator('.fx-viewer[data-ready="true"][data-kind="tertiary"]').waitFor()
     assert.equal((await state()).counts.chains, 1)
+    await scene.locator('[data-chain-id]').first().waitFor({state: 'attached'})
     assert.equal((await uniqueChains()).length, 1)
     assert.equal(await scene.getAttribute('role'), 'img')
     await checkLayout(page)
@@ -108,6 +109,8 @@ module.exports = async function checkFold(browser, base) {
     await page.locator('.stage-picker [data-stage="4"]').click()
     assert.equal((await state()).kind, 'quaternary')
     assert.equal((await state()).counts.chains, 4)
+    // The model changes immediately, but its SVG chain labels render on the next frame.
+    await scene.locator('[data-chain-id="D"]').first().waitFor({state: 'attached'})
     assert.equal((await uniqueChains()).length, 4)
     const assembled = await state()
     await root.locator('[data-fx-action="explode"]').click()
