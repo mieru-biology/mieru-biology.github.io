@@ -219,11 +219,21 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    }
    if(path==='simulations/chemical-evolution/'){
     assert.equal(await p.locator('#chapters a').count(),5);
+    assert.equal(await p.locator('#tab-miller').textContent(),'ミラーの実験');
     for(const topic of ['miller','vent','poly','lipid','rna','cell']){
-     await p.locator(topic==='vent'?'#setting a[href="#vent"]':'#tab-'+topic).click();
+     if(topic==='vent'){
+      await p.locator('#guide').click();
+      await p.locator('#info a[href="#vent"]').click();
+     }else{
+      await p.locator('#tab-'+topic).click();
+     }
      await p.locator('body[data-topic="'+topic+'"] #steps button').last().click();
      assert.equal(await p.locator('#steps button[aria-current=true]').count(),1);
      assert.ok(Number(await p.locator('#pos').inputValue())>=2250);
+     if(topic==='lipid'){
+      assert.equal(await p.locator('#setting').isVisible(),false);
+      assert.equal(await p.locator('[data-ph]').count(),0);
+     }
     }
     assert.equal(await p.locator('#world').isVisible(),true);
    }
