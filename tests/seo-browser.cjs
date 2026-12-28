@@ -9,8 +9,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),3);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),30);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),60);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),31);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),63);
+  assert.deepEqual(await bare.locator('#cards [data-id="muscle"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+   ['simulations/muscle/','simulations/muscle/#myofibril','simulations/muscle/#sarcomere']);
   assert.deepEqual(await bare.locator('#cards [data-id="motor-proteins"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/motor-proteins/','simulations/motor-proteins/#cell']);
   assert.deepEqual(await bare.locator('#cards [data-id="enzyme-substrate"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
@@ -45,6 +47,16 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),0);
   await p.getByRole('button',{name:'すべて',exact:true}).click();
   assert.equal(await p.locator('#cards .item').count(),cardCount);
+  await p.locator('#cards [data-id="muscle"] a[href$="#myofibril"]').click();
+  await p.waitForURL('**/simulations/muscle/#myofibril');
+  assert.equal(await p.locator('#solid').getAttribute('aria-pressed'),'true');
+  await p.locator('#triad').click();
+  assert.equal(new URL(p.url()).hash,'#triad');
+  assert.match(await p.locator('#note').textContent(),/終末槽/);
+  await p.locator('#sr').click();
+  assert.equal(await p.locator('#sr').getAttribute('aria-pressed'),'false');
+  assert.equal(await p.locator('#tubes').getAttribute('aria-pressed'),'true');
+  await p.goto(root.href);
   await p.locator('#cards [data-id="motor-proteins"] a[href$="#cell"]').click();
   await p.waitForURL('**/simulations/motor-proteins/#cell');
   assert.equal(await p.locator('[data-view="cell"]').getAttribute('aria-pressed'),'true');
