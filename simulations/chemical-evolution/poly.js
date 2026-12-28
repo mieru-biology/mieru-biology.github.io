@@ -1,14 +1,22 @@
-// Illustrative wet–dry cycles. Each bead is one unit in the same pool.
-// Only connectivity is shown. Chain lengths and timings are not fitted data.
+// A single glycine chain, shown across three illustrative wet–dry cycles.
 (() => {
   const {sin, cos, PI, max, min, floor} = Math, tau=2*PI;
   const mix=(a,b,f)=>a+(b-a)*f, ease=(a,b,t)=>{let v=max(0,min(1,(t-a)/(b-a)));return v*v*(3-2*v)};
   const ink='#164b50';
+  function wetState(t,o){
+    const cycle=o.cycle,round=cycle?min(3,1+floor(t/10)):1;
+    const clock=cycle?t-(round-1)*10:0;
+    const hydro=cycle&&o.hydrolysis&&round===3;
+    const reverse=hydro?ease(7.75,9.75,clock):0;
+    const rx=hydro?min(clock,7-3.1*reverse):clock;
+    const linked=ease(5.77,6.19,rx);
+    return {cycle,round,clock,hydro,rx,linked,length:round+(linked>.82?1:0)}
+  }
   function drawWetDry(c,t,o,seed=0){
     c.save();
-    const cycle=!!o.cycle, round=cycle?min(3,max(1,floor(Number(o.round)||1))):1;
-    const startLength=2*round-1;
-    let clock=cycle?t:0, dry=ease(7.4,15,clock)-ease(22.6,27,clock),rain=cycle?ease(22.4,24,clock)-ease(26.8,29,clock):0;
+    const {cycle,round,clock,hydro,rx,linked}=wetState(t,o);
+    const dry=ease(1.7,4.55,clock)-ease(7.5,9.16,clock);
+    const rain=ease(7.47,7.98,clock)-ease(9.2,9.89,clock);
     const line=(points,col,w=2,close=false)=>{
       c.beginPath();
       for(let i=0;i<points.length;i+=2)i?c.lineTo(points[i],points[i+1]):c.moveTo(points[i],points[i+1]);
@@ -32,7 +40,7 @@
     }
     c.lineCap='round';c.lineJoin='round';
     // A shallow basin, with the waterline driven by the current phase.
-    c.save();c.scale(1,.97);
+    c.save();c.scale(1,.805);
     const level=88+77*dry, ground=178;
     box(0,0,900,ground,grad(0,160,'#91dcec','#d1f4f3','#ffeac2'));
     c.globalAlpha=dry;
@@ -55,8 +63,8 @@
         if(y<level-13)line([x,y,x-3,y+12],'#edfcff',2)
       }c.globalAlpha=1
     }
-    if(clock>7 && clock<22.5){
-      c.globalAlpha=(ease(7,9,clock)-ease(15.4,20.6,clock))*.78;
+    if(clock>1.7 && clock<7.5){
+      c.globalAlpha=(ease(1.7,2.53,clock)-ease(4.8,6.4,clock))*.78;
       for(let j=0;j<10;j++){
         const x=198+56*j,y=level-6-22*((3*j+t*1.5)%4);
         c.beginPath();c.moveTo(x,y);
@@ -97,11 +105,11 @@
     line([427,156,345,181],'#fff',2);line([473,156,555,181],'#fff',2);
     c.restore();
     capsule(15,12,212,47,'#f9ffff');
-    txt(!cycle?'常に水中':t<7.5?'水中で分散':t<15?'加熱・蒸発':t<22.5?'加熱・乾燥':'再び水中へ',121,36,27);
-    if(cycle){capsule(741,12,143,47,'#fff9ee');txt(round+' 周目',812,36,27)}
+    txt(!cycle?'水中のまま':clock<1.8?'水中で分散':clock<4.25?'蒸発・濃縮':clock<7.5?'乾燥・重合':'再び湿潤',121,36,29);
+    if(cycle){capsule(687,12,198,47,'#fff9ee');txt(round+' 回目 / 3 回',786,36,28)}
 
-    // The same eight units are followed through all three cycles.
-    const top=173, bottom=432;
+    // The magnified region follows the reacting end of one chain.
+    const top=143, bottom=429;
     box(0,top,900,bottom-top,grad(top,255,'#effbfc','#c4e9f2'));
     c.globalAlpha=dry;box(0,top,900,bottom-top,grad(top,255,'#fff8ea','#f7e2bf'));c.globalAlpha=1;
     box(0,top,900,4,'#fff');
@@ -109,50 +117,115 @@
       let x=450+435*sin(i*987.1123)+7*cos(i+t),y=305+117*cos(i*11.29)+3*sin(i+t*2);
       disc(x,y,1.7+1.4*sin(i+5),'#4b958e25')
     }
-    const endLength=startLength+3;
-    const cut=ease(24.2,25.2,clock);
-    const points=[],bonds=[];
-    for(let i=0;i<8;i++){
-      const order=i-startLength;
-      const join=15.65+2.08*order;
-      const prior=order<0, incoming=order>=0&&order<3, last=i===endLength-1;
-      const split=last?ease(25,27.65,clock):0;
-      const dock=prior?1:incoming?ease(join-.9,join+.45,clock)-split:0;
-      const strength=prior?1:incoming?ease(join+.2,join+.82,clock)-(last?cut:0):0;
-      const phase=s+3.17*i;
-      const drift=sin(1.4*t+phase)+.47*cos(4.7*t+phase);
-      // Unlinked particles move closer as the water evaporates.
-      const x0=450+(i-3.5)*mix(108,93,dry)+(11-5*dry)*drift;
-      const y0=305+(i%2===0?-1:1)*mix(64,38,dry)+15*sin(phase+.84*t)+5*cos(4.3*t+i);
-      const dx=450+(i-3.5)*87+7*sin(t*.8+s);
-      const dy=304+15*cos(i*2.9+t*.75+s)+4*sin(3*t+phase);
-      // Move a pre-existing chain as a unit rather than stretching old bonds.
-      const x=mix(x0,dx,dock);
-      points.push([x,mix(y0,dy,dock)]);
-      bonds.push(strength)
+    // Shared timeline: grow the SAME peptide through three successive dry intervals.
+    // Zoom out a little to make space for the next glycine; keep the residues in order.
+    const inkN='#185496',carbon='#153d48',oxygen='#ba3933',edge='#42636a',green='#00735e',accent='#9c4709';
+    const rep=round-1;
+    const e=(a,b)=>ease(a,b,clock);
+    const transition=cycle&&rep?e(0,1.1):1;
+    const a=(lo,hi)=>ease(lo,hi,rx);
+    const approach=a(1.5,4.21),shed=a(4.32,5.42),converge=a(4.96,6.02);
+    const product=linked>.82;
+    const scale=[1.20,1.065,.956];
+    const step=174,tail=120;
+    const total=n=>step*n+tail;
+    const center=(n,k)=>450-(total(n)+25)*k/2;
+    const k=mix(scale[max(0,rep-1)],scale[rep],transition);
+    const extra=mix([242,194,125][rep],108,approach)*(1-converge)+(hydro?16*e(9.45,10):0);
+    const left=mix(center(rep,scale[max(0,rep-1)]),center(round,k)-k*extra*.5,transition);
+    const x1=left+k*total(rep);
+    const x2=left+k*step*round+k*extra+(1-transition)*300;
+    const sway=(1-approach)*transition;
+    const y=306+3*sin(1.6*t+s);
+    const ya=y+sway*(13+6*sin(t*2.43+s)),yb=y-sway*(10+4*cos(t*2.8+s));
+    const gap=(x1+x2)*.5;
+    const alpha=(v,fn)=>{if(v<=0)return;c.save();c.globalAlpha*=min(1,v);fn();c.restore()};
+    const seg=(x,y,u,v,col=edge,w=5)=>line([x,y,u,v],col,w);
+    const word=(v,x,y,sz=34,col=carbon)=>txt(v,x,y,sz,'center',col);
+    function ring(x,y,w,h,r,color,outline){
+      c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();
+      c.lineWidth=2.4;c.strokeStyle=outline;c.stroke()
     }
-    for(let i=1;i<8;i++){
-      const a=points[i-1],b=points[i],q=bonds[i];
-      if(q>0){
-        c.save();c.globalAlpha=q;
-        line([...a,...b],'#17636a',17);
-        line([a[0],a[1]-3,b[0],b[1]-3],'#68b2b0',4);
-        c.restore()
+    function molecule(x,y,first,last){
+      c.save();c.translate(x,y);c.scale(k,k);
+      if(first)word('H₂N',-19,0,34,inkN);
+      else{
+        word('N',0,0,34,inkN);
+        seg(0,-22,0,-39);word('H',0,-59,31)
       }
-      if((q>0 && q<1)||(i===endLength-1&&clock>=22.5&&clock<=25.25)){
-        const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
-        c.save();c.setLineDash([7,6]);c.lineWidth=3;c.strokeStyle='#b56a10';
-        c.beginPath();c.arc(x,y,23,0,tau);c.stroke();c.restore()
-      }
+      seg(17,0,29,0);
+      word('CH₂',60,0,34);
+      seg(93,0,103,0);
+      word('C',tail,0,34);
+      for(const d of [-5,5])seg(tail+d,-22,tail+d,-38,edge,4);
+      word('O',tail,-59,33,oxygen);
+      if(last){seg(tail+17,0,tail+28,0);word('OH',tail+56,0,33,oxygen)}
+      c.restore()
     }
-    for(const [x,y] of points)unit(x,y,29);
-    box(0,bottom,900,510-bottom,'#fbfefd');
-    const caption=!cycle?'水中では、分子は分散したまま':clock<7.5?
-      (round===1?'水の中を、小さな分子が動く':'前の周で残った鎖に注目しよう'):
-      clock<15?'水が減ると、分子どうしが近づく':
-      clock<22.5?'分子が次々につながり、鎖が伸びる':
-      clock<25.2?'水が戻り、結合の一部が切れる':'短くなった鎖が水中に残る';
-    txt(caption,450,469,32);
+    // Completed links remain visible when fresh water returns.
+    const highlight=(1-a(4.2,4.94))*transition;
+    alpha(highlight,()=>{
+      ring(x1-24*k,ya-82*k,108*k,153*k,15*k,'#fff0d7bf','#c97a22');
+      ring(x2-67*k,yb-82*k,92*k,153*k,15*k,'#ddebffb5','#4581b3')
+    });
+    for(let j=1;j<=rep;j++){
+      const n=left+step*j*k;
+      seg(n-38*k,ya,n-17*k,ya,green,8*k)
+    }
+    const newInk=hydro&&clock>7.5?'#b64824':green;
+    alpha(linked,()=>{
+      ring(x1-23*k,y-83*k,x2-x1+46*k,114*k,16*k,'#ffffffca',newInk);
+      seg(x1+16*k,y,x2-17*k,y,newInk,9*k)
+    });
+    for(let j=0;j<=rep;j++)molecule(left+j*step*k,ya,j===0,false);
+    alpha(transition,()=>molecule(x2,yb,false,true));
+    const h1=x1+53*k,h2=x2-46*k;
+    alpha(1-a(4.32,4.85),()=>{
+      seg(x1+13*k,ya+15*k,x1+33*k,ya+36*k);
+      alpha(transition,()=>seg(x2-12*k,yb+14*k,x2-33*k,yb+36*k))
+    });
+    const release=a(5.16,5.55);
+    alpha(1-release,()=>{
+      word('OH',mix(h1,gap-21,shed),mix(ya+51*k,385,shed),33*k,oxygen);
+      alpha(transition,()=>word('H',mix(h2,gap+30,shed),mix(yb+51*k,385,shed),33*k,oxygen))
+    });
+    const leave=a(5.4,6.55);
+    const waterAlpha=hydro?min(release,1-e(7.28,7.7)+e(7.78,8.3)):release*(1-e(7.26,8.22));
+    alpha(waterAlpha,()=>{
+      const wx=gap-127*leave,wy=386-4*sin(s+t*3);
+      ring(wx-58,wy-28,116,56,28,'#f7fdff','#509cc2');
+      word('H₂O',wx,wy,35,'#165c9d')
+    });
+    const units=['グリシン','ジペプチド','トリペプチド','テトラペプチド'];
+    const head=clock>=7.5&&product?units[round]+'（グリシン'+(round+1)+'個）':
+      product?(round===1?'ペプチド結合':'新しいペプチド結合'):
+      shed>.15?'水１分子が取れる':units[rep]+' ＋ グリシン';
+    const split=hydro&&clock>=7.5;
+    word(split?(clock<9.42?'水が加わる（加水分解）':'トリペプチド ＋ グリシン'):
+      !cycle?'水中のグリシン':head,450,172,31,split?accent:product?green:ink);
+    if(product&&clock<7.5){
+      const kx=min(580,max(448,gap));
+      seg(kx,202,gap,218,green,3);seg(gap,218,gap,y-15,green,3);
+      disc(gap,y-12,4.2,green)
+    }
+    // Count the glycine residues that stay together after rewetting.
+    if(!hydro&&cycle)alpha(e(8.05,8.59)*(round===3?1:1-e(9.64,10)),()=>{
+      for(let i=0;i<=round;i++){
+        const x=left+step*i*k,mid=x+60*k;
+        const l=x-(i?16:55)*k,r=x+(i===round?196:136)*k;
+        line([l,347,l,356,r,356,r,347],'#267f76',3);
+        disc(mid,389,21,'#176e65');word(String(i+1),mid,390,27,'#fff')
+      }
+    });
+    box(0,429,900,81,'#fbfefd');
+    const phrase=!cycle?'水中のままでは、乾燥による濃縮は起こらない':
+      clock<1.8?(round===1?'水中にアミノ酸の一種、グリシンがある':'前の鎖の近くに、別のグリシンがある'):
+      clock<4.25?'水が蒸発し、分子どうしが近づく':
+      clock<5.82?'−OH と −H が取れて水１分子になる':
+      clock<7.5?'炭素（C）と窒素（N）がつながり、鎖が伸びる':
+      split?(clock<9.42?'水が加わると、結合が切れることもある':'鎖が短くなり、グリシン１個が離れた'):
+      round===3?'乾燥と湿潤を経て、４個がつながった鎖が残った':'水が戻っても、'+(round+1)+'個がつながった鎖が残る';
+    word(phrase,450,469,31,ink);
     c.restore()
   }
 // Compare where units connect, then widen the field of view to show the chain.
@@ -521,7 +594,7 @@ function drawFatty(c,t,o,seed){
   c.restore()
 }
 
-  window.lessons.poly={draw(c,t,o,seed=0){
+  window.lessons.poly={wetState,draw(c,t,o,seed=0){
     if(o.example==='cycle')return drawWetDry(c,t,o,seed);
     if(o.example==='fatty')return drawFatty(c,t,o,seed);
     drawChains(c,t,o,seed)

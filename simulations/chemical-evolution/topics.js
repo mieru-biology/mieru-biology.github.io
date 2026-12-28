@@ -1,5 +1,5 @@
 'use strict';
-const opts={spark:true,heat:true,example:'peptide',hydrogen:true,mineral:true,cycle:true,round:1,seq:'AUGCAG',catalyst:true,rna:true,feed:true,shear:true};
+const opts={spark:true,heat:true,example:'cycle',hydrolysis:false,hydrogen:true,mineral:true,cycle:true,round:1,seq:'AUGCAG',catalyst:true,rna:true,feed:true,shear:true};
 let topic='miller',seed=4;
 const data={
 miller:{
@@ -21,13 +21,13 @@ vent:{
   refs:[['Preiner ほか（2020）熱水環境と炭素の固定','https://doi.org/10.1038/s41559-020-1125-6']]
 },
 poly:{
-  nav:'有機物の重合',heading:'乾燥と湿潤',cover:21.8,stops:[4,13,21.8,28.6],
-  question:'水たまりが乾いて、また水が戻ると、分子の鎖はどうなる？',
-  steps:[['水中の分子','小さな有機分子が水中を動いている。'],['濃縮','水が蒸発すると、分子どうしの距離が近くなる。'],['重合','条件がそろうと、小さな分子が次々につながり、鎖が伸びる。'],['加水分解','水が戻ると一部の結合が切れ、短くなった鎖が残る。']],
-  tip:'１周目と３周目の最後の場面を比べよう。水が戻った後、いくつの粒が鎖につながっているだろう？',
-  science:['特定の有機物を使った実験では、加熱・乾燥と再加水を繰り返すと、ペプチド結合を含む鎖ができた。','乾燥と湿潤を繰り返す環境で、生命に関わる分子の鎖が生じた可能性がある。','粒は分子の単位を表す。分子の種類や反応の途中は省いている。つながる個数や切れる位置は模式例で、実測値ではない。'],
-  guide:['分子が鎖になるまで','水が蒸発すると、同じ数の分子がより狭い範囲に集まり、濃度が上がります。分子が近づくだけで必ず結合するわけではありません。反応が起きるには、材料となる分子の性質や温度などの条件がそろう必要があります。','小さな分子が次々に結びつき、大きな分子になる反応を重合といいます。図では１つの粒が１つの単位を表し、単位どうしをつなぐ線が結合を表します。','水が関わって結合が切れる反応を加水分解といいます。図では、鎖の一部が切れても残りの部分はつながったままです。２周目以降は、前の周で残った鎖から始まります。'],
-  refs:[['Forsythe ほか（2015）乾湿サイクルとペプチド結合','https://doi.org/10.1002/anie.201503792']]
+  nav:'有機物の重合',heading:'乾湿と重合',cover:26.9,stops:[1.48,3.99,6.89,9.62],
+  question:'水たまりが乾いて、また水が戻ると、グリシンの鎖はどうなる？',
+  steps:[['水中','ミラーの実験でもできたアミノ酸、グリシンに注目する。'],['濃縮','水が蒸発すると、狭い範囲にグリシンが集まる。'],['脱水縮合','カルボキシ基とアミノ基から水１分子分が取れ、ペプチド結合ができる。'],['再び湿潤','水が戻っても結合の一部は残り、次の乾燥で鎖が伸びることがある。']],
+  tip:'水が戻ったとき、つながっているグリシンは何個？　１回目と３回目で比べよう。画面上部の3Dボタンで、そのときの鎖を回して観察できる。',
+  science:['グリシンと塩類を含む混合物を、加熱して乾かし、再び水を含ませる操作を繰り返すと、グリシンが数個つながった短いペプチドができた。','原始地球の水辺で乾燥と湿潤が繰り返され、短い分子の鎖ができた可能性がある。','１本の鎖が伸びる例を示す。１回ごとに必ず１個ずつ増えるわけではない。鎖の長さや反応の進み方は温度や共存する物質に左右される。'],
+  guide:['乾湿を繰り返すと鎖が伸びるのはなぜ？','ミラーの実験で検出されたアミノ酸の一つがグリシン（H₂N−CH₂−COOH）です。ここでは、グリシンが水辺に集まったと仮定し、次にどんな変化が起こりうるかを考えます。','水が蒸発すると分子が濃縮されます。加熱などの条件がそろい、水が少なくなると、分子がつながる脱水縮合が進みやすくなります。図の黄色い枠はカルボキシ基（−COOH）、青い枠はアミノ基（−NH₂）です。','一方の −OH と、もう一方の −H に相当する水１分子分が取れて、炭素と窒素の間にペプチド結合ができます。小さな分子が次々につながり、大きな分子になる反応が重合です。','水が戻ると、残った鎖や未反応の分子が再び動き、混ざります。結合が残れば、次に乾いたときに鎖がさらに伸びる可能性があります。一方で、水が関わって結合が切れる加水分解も起こりえます。','図では２個がつながるとジペプチド、３個でトリペプチド、４個でテトラペプチドになります。構造式は反応の前後を比べるため、電離の状態や途中の反応を省いています。水たまりは想像図です。','ほかの４項目では分子のつながり方や集まり方を比較できます。同じ水たまりでRNAやデンプン、膜がすべて生じたという意味ではありません。'],
+  refs:[['Campbell ほか（2019）乾湿の繰り返しによるグリシンの重合','https://doi.org/10.1038/s41467-019-11834-1']]
 },
 lipid:{
   nav:'膜の形成',heading:'小胞ができるまで',cover:21.1,stops:[2,12.3,21.1,27],
@@ -56,6 +56,7 @@ cell:{
 // The first three examples compare covalent links. The fourth compares self-assembly.
 const chainRefs=[['Cooper『The Cell』細胞を構成する分子','https://www.ncbi.nlm.nih.gov/books/NBK9879/']];
 const examples={
+ cycle:{...data.poly,label:'乾湿と重合'},
  peptide:{
   label:'アミノ酸',heading:'ポリペプチド',cover:12.5,stops:[4,12.5,21.95,28.6],
   question:'アミノ酸どうしは、どの部分でつながる？',
@@ -92,10 +93,9 @@ const examples={
   guide:['脂肪酸の合成と膜の自己集合','デカン酸は炭素を10個含む脂肪酸です。親水性の頭部にはカルボキシ基があり、残り９個の炭素を含む炭化水素鎖が疎水性の尾部になります。図は骨格に注目したもので、炭素原子が１個ずつ付加する反応を仮定していません。','小さな分子が共有結合で次々につながり、大きな分子になる反応を重合といいます。一方、脂肪酸が膜をつくるとき、一つひとつの分子は独立したまま、尾部と水の接触が少なくなるように集まります。これが自己集合です。','「膜の形成」では、二重層が曲がって閉じ、水中の分子を包み込む様子を観察できます。'],
   refs:[['原始地球で膜をつくる脂肪酸の起源に関する総説','https://doi.org/10.1021/acsearthspacechem.2c00168'],['Black・Blosser（2016）脂肪酸の膜と原始細胞の起源','https://doi.org/10.3390/life6030033']]
  },
- cycle:{...data.poly,label:'乾湿実験'}
 };
 for(const scene of Object.values(examples))scene.nav=data.poly.nav;
-data.poly=examples.peptide;
+data.poly=examples.cycle;
 const baseColors={A:'#208254',U:'#c5434b',C:'#226aba',G:'#a46b00'};
 const glyphs={
 miller:'<path d="M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7.5 14h9"/><path d="M14 6h6v6"/><circle cx="11" cy="17" r=".65"/>',
@@ -105,7 +105,15 @@ rna:'<path d="M3 4C3 15 20 9 20 21M21 3C21 15 4 9 4 21M5 6h14M5 18h14M8 9h8M8 15
 cell:'<path d="M5 5C0 8 1 18 6 19s5-3 7-2 3 3 6 1 5-12-1-13-5 3-7 2S8 3 5 5Z"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="11" r="2"/>'
 };
 const icons=name=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+glyphs[name]+'</svg>';
-const currentPhase=()=>topic==='lipid'?phase(t):Math.min(3,Math.floor(t/7.5));
+const wetDryView=()=>topic==='poly'&&opts.example==='cycle';
+const wetRound=()=>Math.min(3,1+Math.floor(t/10));
+const wetTime=()=>t-10*(wetRound()-1);
+const currentPhase=()=>{
+  if(topic==='lipid')return phase(t);
+  if(!wetDryView())return Math.min(3,Math.floor(t/7.5));
+  const tm=wetTime();return tm<1.8?0:tm<4.25?1:tm<7.5?2:3
+};
+const cacheKey=()=>wetDryView()?'wetDry':topic;
 const posCache={};
 function initLessons(){
   data.lipid.steps=steps.map(b=>[b.querySelector('strong').textContent,b.querySelector('small').textContent]);
@@ -121,16 +129,17 @@ function initLessons(){
     b.textContent=scene.label;b.dataset.example=key;
     b.onclick=()=>{
       if(topic!=='poly'||opts.example===key)return;
-      // Keep the same stage so learners can compare the examples side by side in time.
+      // Molecule examples share a time position. The three-cycle timeline is independent.
+      posCache[cacheKey()]=[t,cover];
       opts.example=key;data.poly=scene;
-      route();
+      route(true);
     };
     chooser.append(b)
   }
   steps.forEach(b=>{b.prepend(document.createElement('i'))});
-  function route(){
+  function route(fromExample=false){
     const key=location.hash.slice(1);
-    if(document.body.dataset.topic)posCache[topic]=[t,cover];
+    if(fromExample!==true&&document.body.dataset.topic)posCache[cacheKey()]=[t,cover];
     topic=Object.hasOwn(data,key)?key:'miller';
     if(wide)$('wide').click();
     if($('info').open)$('info').close();if($('explore').open)$('explore').close();
@@ -147,6 +156,8 @@ function initLessons(){
     $('world').setAttribute('aria-label',d.question+' '+d.steps.map(s=>s[0]).join('、'));
     $('question').textContent=d.question;$('topic').textContent=lip?'脂肪酸から小胞へ':d.guide[0];
     document.querySelector('.sidehead h2').textContent=d.heading;
+    $('trial').lastChild.textContent=topic==='poly'?'再生し直す':'再実験';
+    document.querySelector('.evidence h3').textContent=topic==='poly'?'確かめられていること':'実験で確認されたこと';
     $('trial').title=lip?'分子の配置を変えて最初から再生':topic==='cell'?'RNAの分配を決め直して最初から再生':'選んだ条件で最初から再生';
     document.querySelector('.note span').textContent=d.tip;
     for(let link of $('chapters').children){
@@ -161,8 +172,9 @@ function initLessons(){
        (topic==='miller'?'<h3>関連する実験</h3><a href="#vent">熱水環境と鉱物の働きを見る</a>':'');
     }
     [ 'observed','hypothesis','simplified' ].forEach((k,i)=>{$(k).textContent=d.science[i]});
-    [t,cover]=posCache[topic]||[d.cover,true];
+    [t,cover]=posCache[cacheKey()]||[d.cover,true];
     if(cover)t=d.cover;
+    if(wetDryView())opts.round=wetRound();
     settings();renderMarks();setPlay(false);draw()
   }
   window.addEventListener('hashchange',route);route()
@@ -180,10 +192,20 @@ function refreshSteps(){
     change(2,'反応の比較','この条件では、モデルが扱う反応経路は表示しない。');
     change(3,'条件の比較','何を戻せば、このモデルの反応が進むだろう？')
   }
-  if(topic==='poly'&&s.example==='cycle'&&!s.cycle){
-    change(1,'水中を維持','水が減らないので、乾燥による濃縮は起こらない。');
-    change(2,'分散の継続','このモデルでは乾燥時の反応が起こらない。');
-    change(3,'条件の比較','乾湿を繰り返したときと、水中の分子の状態を比べよう。')
+  if(wetDryView()){
+    const r=s.round;
+    if(!s.cycle){
+      change(1,'水中のまま','水が蒸発しないと、乾燥による濃縮は起きない。');
+      change(2,'分散','この図では、２個のグリシンが離れたまま動いている。');
+      change(3,'比較','同じ場面で、乾湿を繰り返す条件に戻して比べよう。')
+    }else{
+      if(r>1)change(0,'水中','前の回でグリシンが'+r+'個つながった鎖に、別のグリシンが近づく。');
+      change(1,'濃縮','水が蒸発し、'+(r===1?'グリシンどうし':'鎖の末端と次のグリシン')+'が近づく。');
+      change(2,'脱水縮合','水１分子分が取れ、炭素と窒素の間にペプチド結合ができる。');
+      change(3,'再び湿潤','水が戻ってもグリシン'+(r+1)+'個の鎖が残る。'+(r<3?'次の乾燥でさらに伸びる。':''));
+      if(r===3&&s.hydrolysis)change(3,'加水分解','水が加わってペプチド結合が１か所切れ、グリシンが１個離れる。')
+    }
+    document.querySelector('.note span').textContent=s.cycle?data.poly.tip:'「乾湿を繰り返す」にチェックを入れ、同じ時点で水の量と分子の位置を比べよう。'
   }
   if(topic==='rna'&&!s.catalyst)change(3,'触媒なし','連結を助けるRNAがない条件で、２本の断片を観察する。');
   if(topic==='cell'){
@@ -214,7 +236,10 @@ function settings(){
     let el=l.firstChild;
     el.onchange=()=>{
       d[key]=el.checked;refreshSteps();
-      if(key==='cycle')$('round').disabled=!d.cycle;
+      if(key==='cycle'){
+        $('round').disabled=!d.cycle;$('hydrolysis').disabled=!d.cycle;
+        if(!d.cycle){d.hydrolysis=false;branchLabel()}
+      }
       if(key==='catalyst')seek(28.8);
       else seek(t)
     };
@@ -224,8 +249,15 @@ function settings(){
     let l=document.createElement('label');l.className='rate';
     l.innerHTML='<select id="'+key+'" aria-label="'+name+'">'+Object.entries(values).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select>';
     let el=l.firstChild;el.value=d[key];
-    el.onchange=()=>{d[key]=key==='round'?+el.value:el.value;refreshSteps();seek(t)};
+    el.onchange=()=>{
+      const num=+el.value;
+      seek((num-1)*10+Math.min(9.9,wetTime()))
+    };
     row.append(l)
+  }
+  function branchLabel(){
+    $('hydrolysis').textContent=d.hydrolysis?'鎖が残る場合':'加水分解を見る';
+    $('hydrolysis').title='３回目に水が戻ったときの変化を比較する'
   }
   function colorKey(keys){
     const l=document.createElement('div');l.className='keys';
@@ -254,8 +286,14 @@ function settings(){
     if(link)el.href=target;else el.onclick=()=>window.openStructure(target);
     el.textContent=label;row.append(el)
   }else if(topic==='poly'){
-    check('cycle','乾燥と湿潤を繰り返す');select('round','乾湿サイクルの回数',{1:'１周目',2:'２周目',3:'３周目'});$('round').disabled=!d.cycle;
-    colorKey([['有機分子の単位','#18aaa5'],['分子どうしの結合','#17636a']])
+    row.classList.add('wetOptions');
+    check('cycle','乾湿を繰り返す');
+    select('round','乾湿の回を選ぶ',{1:'１回目',2:'２回目',3:'３回目'});$('round').disabled=!d.cycle;
+    const branch=document.createElement('button');branch.id='hydrolysis';
+    branch.disabled=!d.cycle;row.append(branch);branchLabel();
+    branch.onclick=()=>{
+      d.hydrolysis=!d.hydrolysis;branchLabel();refreshSteps();seek(27.15,true)
+    }
   }else if(topic==='rna'){
     let edit=document.createElement('div');edit.className='bases';edit.append('5′');
     for(let i=0;i<6;i++){

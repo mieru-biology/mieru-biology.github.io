@@ -118,10 +118,13 @@ function draw(){
   updateControls()
 }
 function updateControls(){
+  if(wetDryView()&&opts.round!==wetRound()){
+    opts.round=wetRound();$('round').value=opts.round;refreshSteps()
+  }
   const p=currentPhase();
   const line=$('pos');line.value=Math.round(t*100);
   line.style.setProperty('--percent',(100*t/END)+'%');
-  line.setAttribute('aria-valuetext',steps[p].querySelector('strong').textContent+' '+Math.round(t/END*100)+'%');
+  line.setAttribute('aria-valuetext',(wetDryView()&&opts.cycle?opts.round+'回目 ':'')+steps[p].querySelector('strong').textContent+' '+Math.round(t/END*100)+'%');
   if(steps[p].getAttribute('aria-current')!=='true'){
     steps.forEach((b,i)=>b.setAttribute('aria-current',String(i===p)));
     description()
@@ -158,10 +161,10 @@ $('trial').onclick=()=>{
   seek(0,true)
 };
 $('speed').onchange=e=>speed=Number(e.target.value);
-steps.forEach((b,i)=>{b.onclick=()=>seek(data[topic].stops[i])});
+steps.forEach((b,i)=>{b.onclick=()=>seek(data[topic].stops[i]+(wetDryView()?10*(wetRound()-1):0))});
 function renderMarks(){
   $("marks").replaceChildren();
-  for(let p of (topic==="lipid"?phases.slice(1):[7.5,15,22.5])){
+  for(let p of (topic==="lipid"?phases.slice(1):wetDryView()?[10,20]:[7.5,15,22.5])){
   const m=document.createElement('i');m.style.left=100*p/END+'%';$('marks').append(m)
 }
 }

@@ -123,8 +123,9 @@
     setPlay(false);
     let menu=menus[topic],key=menu[0];
     if(topic==='poly'){
-      menu={peptide:menus.poly,nucleotide:menus.rna,sugar:['glucose'],fatty:menus.lipid,cycle:['gly','lac','es','gly2']}[opts.example];
-      key=opts.example==='nucleotide'?opts.seq[0]:menu[0]
+      menu={peptide:menus.poly,nucleotide:menus.rna,sugar:['glucose'],fatty:menus.lipid,cycle:['gly','gly2','gly3','gly4']}[opts.example];
+      key=opts.example==='nucleotide'?opts.seq[0]:menu[0];
+      if(wetDryView())key=menu[window.lessons.poly.wetState(t,opts).length-1]
     }
     if(topic==='miller')key=t>=22.5&&opts.heat&&opts.spark?'gly':t>=15?'h2o':'methane';
     if(topic==='vent'&&opts.mineral&&opts.hydrogen&&t>18)key='formate';
