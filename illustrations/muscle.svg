@@ -1,0 +1,20 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="120" height="100" aria-label="骨格筋の断面から筋線維束と筋線維を引き出した模式図" role="img">
+ <defs>
+  <linearGradient id="r" x2="0" y2="1"><stop stop-color="#af4548"/><stop offset=".25" stop-color="#ffb19b"/><stop offset=".46" stop-color="#e87868"/><stop offset=".88" stop-color="#bf514d"/><stop offset="1" stop-color="#963d45"/></linearGradient>
+  <linearGradient id="t" x2="1" y2="0"><stop stop-color="#fffdeb"/><stop offset=".7" stop-color="#ffefc9" stop-opacity=".83"/><stop offset="1" stop-color="#ffdeb6" stop-opacity=".42"/></linearGradient>
+  <g id="b"><ellipse rx="4.4" ry="6.4" fill="#ee8876" stroke="#f9c4aa"/><path d="M-2-2h.1M1-3h.1M1 1h.1M-2 2h.1M0 4h.1" stroke="#a63e42" stroke-width="1.9" stroke-linecap="round"/></g>
+  <g id="f"><path d="M0-4V4" stroke="#913b50" stroke-width="1.4"/><path d="M1.7-4V4" stroke="#ffd6a6"/></g>
+ </defs>
+ <g transform="rotate(-21 60 50)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 45C24 45 29 20 62 20v60C29 80 25 55 4 55Z" fill="url(#r)" stroke="#973946" stroke-width="1.4"/>
+  <path d="M14 47Q36 27 58 25M15 48Q37 34 57 34M12 49Q35 40 58 43M14 51Q34 57 56 53M13 52Q37 68 61 65M17 55Q41 75 63 75" fill="none" stroke="#ffcfab" stroke-width="1.5" opacity=".8"/>
+  <path d="M3 45C19 45 22 37 36 30C28 39 28 42 18 47L34 43 21 50 33 58 17 54Q24 57 36 70C27 66 16 55 3 55Z" fill="url(#t)" stroke="#ce9975" stroke-width=".9"/>
+  <ellipse cx="62" cy="50" rx="15" ry="30" stroke="#993849" stroke-width="1.4" fill="#ffe0b6"/>
+  <use xlink:href="#b" x="62" y="28"/><use xlink:href="#b" x="55" y="39"/><use xlink:href="#b" x="65" y="40"/><use xlink:href="#b" x="53" y="52"/><use xlink:href="#b" x="55.8" y="65"/><use xlink:href="#b" x="65" y="71"/><use xlink:href="#b" x="71" y="61"/>
+  <path d="M64 42h31v16H64c-7 0-7-16 0-16Z" fill="url(#r)" stroke="#9c4240" stroke-width="1.3"/>
+  <path d="M65 46h27M65 50h27M65 54h27" stroke="#ffbe9d" stroke-width="1.2"/>
+  <ellipse cx="95" cy="50" rx="5" ry="8" fill="#faa585" stroke="#a64247" stroke-width="1.4"/>
+  <path d="M95 46h20v8H95c-3 0-3-8 0-8Z" fill="url(#r)" stroke="#943b41"/>
+  <use xlink:href="#f" x="99" y="50"/><use xlink:href="#f" x="104" y="50"/><use xlink:href="#f" x="109" y="50"/><ellipse cx="115" cy="50" rx="2.4" ry="4" fill="#e26f5e" stroke="#973749"/>
+ </g>
+</svg>
