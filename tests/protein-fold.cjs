@@ -8,6 +8,13 @@ function checkGeometry() {
   for (const [kind, expected] of [['tertiary', 1], ['quaternary', 4]]) {
     const model = geometry.build(kind)
     assert.equal(model.kind, kind)
+    assert.equal(model.meta.pdb,expected===1?'1UBQ':'4HHB')
+    assert.equal(model.chains.reduce((n,c)=>n+c.points.length,0),expected===1?76:574)
+    if(expected===1){
+      const regions=model.chains[0].regions
+      assert.deepEqual(regions.filter(r=>r.kind==='helix').map(r=>[r.from+1,r.to+1]),[[23,34]])
+      assert.equal(regions.filter(r=>r.kind==='sheet').length,5)
+    }
     assert.equal(model.chains.length, expected)
     assert.equal(new Set(model.chains.map(c => c.id)).size, expected, 'Every independent chain has its own identity')
     for (const chain of model.chains) {
@@ -84,6 +91,15 @@ module.exports = async function checkFold(browser, base) {
     await root.locator('[data-fx-action="reset"]').click()
     assert.deepEqual((await state()).rotation, initial.rotation)
     assert.equal((await state()).zoom, initial.zoom)
+    for (const part of ['helix','sheet','loop']){
+      await root.locator('[data-fx-part="'+part+'"]').click()
+      assert.equal((await state()).region,part)
+      assert.equal(await root.locator('[data-fx-part="'+part+'"]').getAttribute('aria-pressed'),'true')
+    }
+    await root.locator('[data-fx-action="sheet-view"]').click()
+    assert.notDeepEqual((await state()).rotation,initial.rotation)
+    await root.locator('[data-fx-action="reset"]').click()
+    assert.equal((await state()).region,null)
     await scene.focus()
     await page.keyboard.press('ArrowRight')
     assert.notDeepEqual((await state()).rotation, initial.rotation, 'Keyboard rotates the folded chain')

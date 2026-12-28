@@ -38,6 +38,22 @@
     }
   };
 
+  const secondaryColors = { alpha: '#e85e49', beta: '#267acb', other: '#6d9288' };
+
+  // 1SMD has a single chain A without insertion codes. Its HELIX records
+  // include 3₁₀ helices (class 5), which are folded into "other" here.
+  function amylaseColors(pdb) {
+    const colors = new Map();
+    for (const line of pdb.split('\n')) {
+      const alpha = line.startsWith('HELIX ') && Number(line.slice(38, 40)) === 1;
+      if (!alpha && !line.startsWith('SHEET ')) continue;
+      const start = Number(alpha ? line.slice(21, 25) : line.slice(22, 26));
+      const end = Number(line.slice(33, 37));
+      for (let i = start; i <= end; i++) colors.set(i, alpha ? secondaryColors.alpha : secondaryColors.beta);
+    }
+    return atom => colors.get(atom.resi) || secondaryColors.other;
+  }
+
   function library() {
     return window.$3Dmol || window['3Dmol'];
   }
@@ -108,6 +124,7 @@
       </div>
       <div class="px-toolbar" role="group" aria-label="立体構造の表示方法">
         <button type="button" data-style="cartoon" aria-pressed="true">リボン</button>
+        <button type="button" data-style="secondary" aria-pressed="false" hidden>二次構造で色分け</button>
         <button type="button" data-style="atoms" aria-pressed="false">原子・結合</button>
         <button type="button" data-style="surface" aria-pressed="false">表面</button>
         <button type="button" class="px-feature" data-action="feature" aria-pressed="true">ヘムを強調</button>
@@ -149,6 +166,7 @@
     let styleToken = 0;
     let selected = options.protein in proteins ? options.protein : 'hemoglobin';
     let style = 'cartoon';
+    let secondaryColor = null;
     let chain = 'all';
     let feature = true;
     let spinning = false;
@@ -196,8 +214,14 @@
       featureButton.setAttribute('aria-pressed', String(feature));
       node('source').textContent = 'PDB: ' + entry.pdb + ' ↗';
       node('source').href = 'https://www.rcsb.org/structure/' + entry.pdb;
+      container.querySelector('[data-style="secondary"]').hidden = selected !== 'amylase';
+      const shape = renderer === 'canvas' ? '主鎖' : 'リボン';
+      container.querySelector('[data-style="cartoon"]').textContent = selected === 'amylase' ? '単色の' + shape : shape;
       if (style === 'atoms') {
         node('legend').innerHTML = legendItem('#909090', '炭素') + legendItem('#3050f8', '窒素') + legendItem('#ff0d0d', '酸素') + legendItem('#ffff30', '硫黄') + '<span class="px-legend-label">元素の種類で色分け</span>';
+      } else if (style === 'secondary') {
+        node('legend').innerHTML = legendItem(secondaryColors.alpha, 'αヘリックス') + legendItem(secondaryColors.beta, 'βシート') + legendItem(secondaryColors.other, 'その他');
+        node('note').textContent = '1本の鎖の中で、赤いらせんと、青い部分が並んだシートを探しましょう。緑はこの2種類以外の部分です。';
       } else {
         node('legend').innerHTML = entry.chains.filter(function (c) { return chain === 'all' || chain === c.id; }).map(function (c) { return legendItem(c.color, c.label + '（' + c.id + '）'); }).join('') + '<span class="px-legend-label">ポリペプチド鎖ごとの色</span>';
       }
@@ -227,7 +251,7 @@
 
     async function applyStyle(reset) {
       if (!viewer || !model || destroyed) return;
-      if (renderer === 'canvas') style = 'cartoon';
+      if (renderer === 'canvas' && style !== 'secondary') style = 'cartoon';
       const token = ++styleToken;
       container.dataset.ready = 'false';
       viewer.removeAllSurfaces();
@@ -243,7 +267,7 @@
       if (style === 'atoms') {
         viewer.setStyle(selection, { stick: { radius: 0.12, colorscheme: 'Jmol' }, sphere: { scale: 0.22, colorscheme: 'Jmol' } });
       } else {
-        viewer.setStyle(selection, { cartoon: { colorfunc: chainColor, arrows: true, opacity: style === 'surface' ? 0.7 : 1 } });
+        viewer.setStyle(selection, { cartoon: { colorfunc: style === 'secondary' ? secondaryColor : chainColor, arrows: true, opacity: style === 'surface' ? 0.7 : 1 } });
       }
       showFeatures();
       if (reset) {
@@ -296,6 +320,7 @@
       chainSelect.disabled = entry.chains.length === 1;
       node('data').innerHTML = '<p>構造データ：<a href="https://www.rcsb.org/structure/' + entry.pdb + '" target="_blank" rel="noopener">RCSB PDB ' + entry.pdb + '</a>。X線結晶構造解析、分解能' + entry.resolution + '。</p><p><a href="' + entry.doi + '" target="_blank" rel="noopener">' + entry.citation + '</a></p><p>実験データに基づく原子座標から描画しています。色は見分けるために付けています。水分子や一部の小分子は省略し、原子表示にはデータに含まれない水素原子などは補っていません。表面は原子の大きさに基づく表現です。</p>';
       setStatus(entry.title + 'の立体構造を読み込んでいます…', true);
+      if (id === 'amylase') node('data').innerHTML += '<p>二次構造の色分けは、PDB 1SMDのHELIX欄にある右巻きαヘリックス（クラス1）と、SHEET欄の各ストランドに基づきます。</p>';
       try {
         const mol = await ensureLibrary();
         if (token !== loadToken || destroyed) return;
@@ -313,7 +338,6 @@
           }
           container.dataset.renderer = renderer;
           if (renderer === 'canvas') {
-            container.querySelector('[data-style="cartoon"]').textContent = '主鎖';
             ['atoms', 'surface'].forEach(function (name) {
               const button = container.querySelector('[data-style="' + name + '"]');
               button.disabled = true;
@@ -348,6 +372,7 @@
           cache.set(id, pdb);
         }
         if (token !== loadToken || destroyed) return;
+        secondaryColor = id === 'amylase' ? amylaseColors(pdb) : null;
         model = viewer.addModel(pdb, 'pdb', { keepH: false });
         const atoms = model.selectedAtoms(polymerSelection());
         const residues = residueCount(atoms);

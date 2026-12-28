@@ -26,19 +26,24 @@
   <link rel="stylesheet" href="../../illustrations/headings.css">
   <link rel="stylesheet" href="style.css?v=3">
   <link rel="stylesheet" href="secondary.css?v=1">
-  <link rel="stylesheet" href="fold.css?v=1">
+  <link rel="stylesheet" href="primary.css?v=1">
+  <link rel="stylesheet" href="fold.css?v=2">
   <style>
     .protein-labs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
     .protein-labs a{background:var(--green);color:white;text-decoration:none;font-weight:750;padding:10px 18px;border-radius:9px}
     .protein-labs a:hover{background:var(--green-dark)}
     @media(max-width:650px){.protein-labs a{font-size:14px;padding:10px 12px;text-align:center;flex:1 1 100%}}
+    @media(max-width:760px){.px-explorer[data-protein="amylase"] .px-toolbar [data-style]{flex:1 1 45%}}
   </style>
-  <script defer src="viewer.js?v=3"></script>
+  <script defer src="viewer.js?v=4"></script>
   <script defer src="secondary-geometry.js?v=1"></script>
   <script defer src="secondary-viewer.js?v=1"></script>
-  <script defer src="fold-geometry.js?v=1"></script>
-  <script defer src="fold-viewer.js?v=1"></script>
-  <script defer src="hierarchy.js?v=3"></script>
+  <script defer src="primary-viewer.js?v=1"></script>
+  <script defer src="fold-traces.js?v=1"></script>
+  <script defer src="fold-geometry.js?v=2"></script>
+  <script defer src="fold-renderer.js?v=1"></script>
+  <script defer src="fold-viewer.js?v=2"></script>
+  <script defer src="hierarchy.js?v=4"></script>
 </head>
 <body>
   <header class="page-header">
@@ -114,11 +119,14 @@
     <details class="source-details">
       <summary>表示の読み方・出典</summary>
       <div class="source-content">
-        <p>「構造の階層」の図は、各階層の特徴を説明する模式図です。同じ分子が時間とともに折りたたまれる過程を再現したものではありません。丸・線・色や大きさは、見分けやすくするために簡略化しています。</p>
+        <p>四つの階層はそれぞれ別の例で示しています。同じ分子が時間とともに折りたたまれる過程は、<a href="folding/">フォールディング</a>で観察できます。</p>
+        <p>一次構造では、例として8個のアミノ酸をつないだペプチドを示します。球棒模型は主鎖と側鎖の結合が見えるように鎖を伸ばした理想化模型です。水素原子は省略し、末端と側鎖はイオン化していない形で描いています。</p>
         <p>二次構造の立体模型は、標準的な結合長・結合角と主鎖のねじれ角をもとに組み立てた理想化モデルです。C・N・O・Hは主鎖などの原子、Rは側鎖をまとめた記号です。C=Oは二重結合、金色の点線は水素結合、半透明のリボンは形を読み取るための補助表示です。αヘリックスでは同じ鎖の4残基先との水素結合を、βシートでは逆平行に並ぶ2本のストランドの間の水素結合を示します。ストランドは、同じポリペプチド鎖の異なる部分の場合も、別の鎖の場合もあります。模型は鎖の一部分を切り出したもので、端の先に続く原子やストランドをつなぐループは省略しています。</p>
-        <p>三次構造・四次構造の立体模型は、鎖のつながりと空間的な配置を理解するための模式模型です。主鎖の形を太い線で簡略化し、原子や側鎖は省略しています。四次構造は4本の鎖が集まる一例で、鎖を離して見る表示は、各サブユニットを見分けるために位置をずらしたものです。</p>
+        <p>三次構造はユビキチン（1UBQ）、四次構造は酸素を結合していないヒトのヘモグロビン（4HHB）です。どちらもX線結晶構造解析で得たα炭素（Cα）の座標に沿って滑らかに描き、側鎖やヘムなどを省きました。鎖を離す表示では各鎖の形を保ったまま、位置を説明用にずらします。</p>
+        <p>ユビキチンでは、PDBの記録に基づき、αヘリックスを赤いリボンで、βシートをつくる各ストランドをN末端側からC末端側に向かう青い矢印で示します。緑はそれ以外の部分で、短い3₁₀ヘリックスも含みます。ヘモグロビンでは、リボンの色は鎖を区別します。</p>
         <p>「実際の分子」は、Protein Data Bank（PDB）で公開されているX線結晶構造解析の座標を使用しています。リボンは主鎖の形、原子表示は座標が記録された原子、表面表示は分子の外形を見やすくしたものです。簡易表示では、各アミノ酸残基のCα原子の位置を線で結び、主鎖の軌跡を示します。分子の実際の色を示すものではありません。</p>
         <ul>
+          <li><a href="https://www.rcsb.org/structure/1UBQ" target="_blank" rel="noopener noreferrer">RCSB PDB 1UBQ — ユビキチン</a></li>
           <li><a href="https://www.rcsb.org/structure/1SMD" target="_blank" rel="noopener noreferrer">RCSB PDB 1SMD — ヒト唾液αアミラーゼ</a></li>
           <li><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener noreferrer">RCSB PDB 4HHB — ヒトデオキシヘモグロビン</a></li>
           <li><a href="https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/protein-hierarchical-structure" target="_blank" rel="noopener noreferrer">PDB-101 — タンパク質の構造の階層</a></li>
