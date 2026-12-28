@@ -23,10 +23,28 @@ const catalog={
 const lessons=window.organelleLessons||{};
 Object.assign(catalog,lessons);
 window.addStructureViews(catalog);
+// The secretion and ribosome cutaways share meshes with their animations.
+// Keep their original numeric modes and select the new view on entry.
+const stillViews={
+ mitochondria:{name:'ミトコンドリア',parts:['全体','二重膜','クリステ','DNA・リボソーム'],oblique:[-.26,-.48,-.035],above:.61},
+ chloroplast:{name:'葉緑体',parts:['全体','二重膜','チラコイド','DNA・リボソーム'],oblique:[.26,-.48,-.035],above:Math.PI/2-.57},
+ secretion:{name:'粗面小胞体・ゴルジ体',parts:['全体','粗面小胞体','ゴルジ体','輸送小胞'],oblique:[.23,-.45,-.03],above:.5},
+ ribosome:{name:'リボソーム',parts:['全体','大 60S','小 40S','rRNA'],oblique:[.2,-.46,0],above:.5}
+};
+function addStillMode(entry,question,legend){
+ entry.structureMode=entry.modes.length;
+ entry.modes.push(['内部構造','','',question,legend])
+}
+addStillMode(catalog.secretion,'核膜から粗面小胞体の膜をたどってみよう。ゴルジ体の膜まで続いているだろうか。',
+ ['9299cd 核','68ace0 粗面小胞体','5b489e リボソーム','94ccff 輸送小胞',
+  '90d9b7 ゴルジ体のシス側','9084cf ゴルジ体のトランス側','96e3cd 分泌小胞','ff8211 タンパク質','ed356d 糖鎖','3050df 付加された糖']);
+addStillMode(catalog.ribosome,'「大 60S」と「小 40S」を見比べよう。どちらのサブユニットにも含まれる物質は何だろう。',
+ catalog.ribosome.modes[0][4]);
 // Keep existing bookmarks and allow direct links to individual observations.
 const lessonRoutes={
  nucleus:['nucleus','nucleus-transcription','nucleus-nucleolus'],
- ribosome:['ribosome','ribosome-trna','ribosome-bond'],
+ ribosome:['ribosome-rrna','ribosome-trna','ribosome-bond','ribosome-structure'],
+ secretion:['secretion-pathway','secretion-structure','secretion-translation','secretion-overview'],
  'smooth-er':['smooth-er','smooth-er-lipids','smooth-er-metabolism','smooth-er-calcium'],
  lysosome:['lysosome'],
  mitochondria:['mitochondria-division','mitochondria-respiration','mitochondria-network','mitochondria-structure'],
@@ -69,11 +87,11 @@ function start(){
  });
  let stops=routeStops;
  const lesson=()=>Object.hasOwn(lessons,current);
- let section=0;
+ let section=0,previousTransparency=false;
  const still=()=>active?.structureMode===mode;
  const lightMode=()=>current==='chloroplast'&&mode===0;
  const isModel=()=>current==='secretion'&&mode===1;
- const ribo=()=>current==='ribosome';
+ const ribo=()=>current==='ribosome'&&!still();
  const staged=()=>isRoute()||isModel()||ribo();
  const symbols=[];
  const isRoute=()=>current==='secretion'&&mode===0;
@@ -140,8 +158,9 @@ function start(){
  function applyView(i){
   view=i;group.quaternion.identity();
   if(still()){
-   if(i===0)group.rotation.set(current==='mitochondria'?-.26:.26,-.48,-.035,'XYZ');
-   if(i===2)group.rotation.set(current==='chloroplast'?Math.PI/2-.57:.61,0,0,'XYZ');
+   const preset=stillViews[current];
+   if(i===0)group.rotation.set(...preset.oblique,'XYZ');
+   if(i===2)group.rotation.set(preset.above,0,0,'XYZ');
   }else if(lightMode()){
    group.rotation.set(i===2?Math.PI/2:i===0?.29:0,i===0?-.25:0,0,'XYZ');
   }else if(compare()){
@@ -161,10 +180,10 @@ function start(){
   $('fiberViews').hidden=!(layersOn||lightMode()||still());
   $('studio').classList.toggle('hasStill',active.structureMode!==undefined);
   $('studio').classList.toggle('still',still());
-  $('fiberViews').children[2].textContent=still()&&current==='mitochondria'?'斜め上':'上から';
+  $('fiberViews').children[2].textContent=still()&&current!=='chloroplast'?'斜め上':'上から';
   $('stillParts').hidden=$('stillNote').hidden=!still();
   if(still()){
-   $('stillParts').children[2].textContent=current==='mitochondria'?'クリステ':'チラコイド';
+   stillViews[current].parts.forEach((title,i)=>$('stillParts').children[i].textContent=title);
    pressed('stillParts',section)
   }
   $('fiberViews').children[1].textContent=lightMode()?'横から':'正面';
@@ -193,13 +212,14 @@ function start(){
   $('cutText').textContent=model?(joining?'通路の断面':'手前の膜を開く'):
    cyto()?(motion===1?'中心小体の断面':'小胞の断面'):'断面を表示';
   if(still()){
-   $('model').setAttribute('aria-label',(current==='mitochondria'?'ミトコンドリア':'葉緑体')+'の内部構造。静止した立体模型をドラッグや矢印キーで回転、ピンチで拡大します。');
+   $('model').setAttribute('aria-label',stillViews[current].name+'の内部構造。静止した立体模型をドラッグや矢印キーで回転、ピンチで拡大します。');
    $('cut').parentElement.hidden=false;
-   $('cutText').textContent='手前の膜を開く';
+   $('cutText').textContent=current==='ribosome'?'内部を表示':'手前の膜を開く';
   }
   if(ribo())$('cutText').textContent=['内部を表示','塩基を表示','元素記号を表示'][mode];
   $('transparent').parentElement.hidden=ribo()&&mode===2;
-  $('transparentText').textContent=still()?'膜を透過':ribo()?(mode===0?'タンパク質を透過':'リボソームも表示'):'透過表示';
+  $('transparentText').textContent=current==='ribosome'?
+    (still()||mode===0?'タンパク質を透過':'リボソームも表示'):still()?'膜を透過':'透過表示';
   const key=joining&&join?[
     [],['7546ad クローディン','dd4158 アクチンフィラメント','4585bd 裏打ちタンパク質'],
     ['cf2964 カドヘリン','7950ac カテニンなど','dd4158 アクチンフィラメント'],
@@ -213,6 +233,12 @@ function start(){
  }
  function connect(id,fn){Array.from($(id).children).forEach((btn,i)=>btn.onclick=()=>fn(i))}
  connect('stillParts',i=>{
+  if(current==='ribosome'){
+   const box=$('transparent');
+   if(section!==3&&i===3)previousTransparency=box.checked;
+   if(i===3)box.checked=true;
+   else if(section===3)box.checked=previousTransparency;
+  }
   section=i;
   $('cut').checked=true;
   pressed('stillParts',section);
@@ -489,7 +515,7 @@ function start(){
   mode=i;chapter=-1;section=0;
   const route=isRoute();
   $('studio').classList.toggle('pathway',staged()&&!ribo());
-  $('studio').classList.toggle('ribosome',ribo());
+  $('studio').classList.toggle('ribosome',current==='ribosome');
   $('studio').classList.toggle('maturation',isModel());
   $('studio').classList.toggle('secretion',current==='secretion');
   $('routeView').hidden=!route;
@@ -515,16 +541,14 @@ function start(){
   if(/^ribosome-(secretion|membrane|lysosome)$/.test(key)){
    key='ribosome';history.replaceState(null,'','#'+key)
   }
-  const model=key==='secretion-structure';
   const detail=joinLinks.indexOf(key);
   const which=detail>=0?2:cytoLinks.indexOf(key);
   const route=Object.keys(lessonRoutes).find(id=>Object.hasOwn(catalog,id)&&lessonRoutes[id].includes(key));
-  const next=route?route:which>=0?'cytoskeleton':model?'secretion':Object.hasOwn(catalog,key)?key:'mitochondria';
+  const next=route?route:which>=0?'cytoskeleton':Object.hasOwn(catalog,key)?key:'mitochondria';
   const sub=route?lessonRoutes[route].indexOf(key):-1;
   const entry=sub>=0&&sub<catalog[next].modes.length?sub:(catalog[next].structureMode??0);
   if(current===next){
    if((route||active.structureMode!==undefined)&&mode!==entry)setMode(entry);
-   if(current==='secretion'&&model!==isModel())setMode(model?1:0);
    if(cyto()&&(mode!==which||which===2&&join!==detail))setMode(which,Math.max(0,detail));
    return;
   }
@@ -541,16 +565,15 @@ function start(){
   const buttons=active.modes.map(([name],i)=>{const btn=document.createElement('button');btn.dataset.mode=i;btn.textContent=name;btn.onclick=()=>{
    if(lessonRoutes[current])history.replaceState(null,'','#'+(lessonRoutes[current][i]||current));
    if(cyto())history.replaceState(null,'','#'+cytoLinks[i]);
-   if(current==='secretion')history.replaceState(null,'',i===1?'#secretion-structure':'#secretion');
    setMode(i);
   };return btn});
   if(active.structureMode!==undefined)buttons.unshift(...buttons.splice(active.structureMode,1));
   $('modes').replaceChildren(...buttons);
-  setMode(which>=0?which:model?1:entry,Math.max(0,detail));
+  setMode(which>=0?which:entry,Math.max(0,detail));
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
  window.addEventListener('hashchange',choose);
- document.querySelectorAll('details a[href$="-structure"]').forEach(link=>link.addEventListener('click',()=>{
+ document.querySelectorAll('details a[href$="-structure"], details a[href="#secretion-overview"]').forEach(link=>link.addEventListener('click',()=>{
   requestAnimationFrame(()=>$('studio').scrollIntoView({block:'start'}))
  }));
  $('routeView').onclick=()=>{$('follow').checked=!$('follow').checked;center()};
@@ -562,7 +585,7 @@ function start(){
  $('time').onpointerdown=()=>dragTime=true;
  for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,()=>dragTime=false);
  document.querySelectorAll('aside input').forEach(input=>input.onchange=()=>{
-  if(still()&&!$('cut').checked&&!$('transparent').checked&&section){
+  if(still()&&(current==='mitochondria'||current==='chloroplast')&&!$('cut').checked&&!$('transparent').checked&&section){
    section=0;pressed('stillParts',0);center()
   }
   if(layers.includes(input))updatePanels();if(input===$('follow')){

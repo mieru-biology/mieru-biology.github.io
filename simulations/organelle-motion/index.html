@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=still1">
+<link rel="stylesheet" href="style.css?v=still3">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -105,7 +105,7 @@
 <div class="question"><h2>考えてみよう</h2><p id="question"></p></div>
 </aside>
 </section>
-<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="stillNote" hidden>静止した3D模型です。ドラッグで回転、ピンチで拡大できます。色や膜の厚さ、構造の数や大きさは観察用に調整しています。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
+<div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="stillNote" hidden>静止した3D模型です。ドラッグで回転、ピンチで拡大できます。色や各部の大きさ、構造の数は観察用に調整しています。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
 <p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。WebGLが使えない環境では、同じ立体模型を簡易表示します。陰影や透け方が異なり、端末によっては動きが遅くなります。</p>
 <h3>核・核小体</h3>
@@ -114,6 +114,7 @@
 <p>核内では、DNAの情報がRNAに転写されます。ここではRNAの加工を簡略化し、成熟したmRNAが核膜孔を通って細胞質へ出る様子を示します。核小体はリボソームの大小のサブユニットが組み立てられる場所です。それぞれが核外に運ばれ、最終的な成熟を経て翻訳に使われます。</p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9927/">核膜と核膜孔を介した物質の移動 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/">小胞体とタンパク質の合成 ↗</a></p>
 <h3>リボソーム</h3>
+<p><a href="#ribosome-structure">リボソームの内部構造</a>　「大 60S」「小 40S」でそれぞれの形を観察できます。「rRNA」を選ぶとタンパク質が透けて、折りたたまれたRNAが見えます。</p>
 <p><b>構造とrRNA</b>　ヒトの細胞質にある80Sリボソームを例にしています。大サブユニット（60S）は28S・5.8S・5Sの3種類のrRNA（リボソームRNA）とタンパク質、小サブユニット（40S）は18S rRNAとタンパク質からなります。Sは遠心分離での沈みやすさを表す単位で、数値を単純に足すことはできません。</p>
 <p><b>tRNAとアミノ酸</b>　tRNA（転移RNA、トランスファーRNA）は立体的にはL字形です。一方の端にアミノ酸が結合し、もう一方にあるアンチコドンがmRNA（伝令RNA）のコドンと対合します。ここではmRNAの5′側から並ぶAUGとGGCに、メチオニンとグリシンをそれぞれ運ぶtRNAが対応する例を示します。</p>
 <p><b>ペプチド結合</b>　大サブユニットの28S rRNAが反応の中心をつくります。最初のアミノ酸のカルボニル基の炭素（C）と、次のアミノ酸のアミノ基の窒素（N）の間にペプチド結合ができます。最初のアミノ酸はもとのtRNAから離れ、できたジペプチドは2つ目のtRNAに結合しています。</p>
@@ -140,7 +141,8 @@
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26904/">Electron-Transport Chains and Their Proton Pumps ↗</a></p>
 <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10296243/">Highly Specialized Mechanisms for Mitochondrial Transport in Neurons ↗</a></p>
 <h3>粗面小胞体・ゴルジ体</h3>
-<p>動物細胞が分泌する糖タンパク質の一例を、オレンジ色で追います。場面名を押すとその場面に移ります。「全体を見る」で、粗面小胞体とゴルジ体、細胞膜の位置関係を確かめられます。</p>
+<p><a href="#secretion-overview">粗面小胞体とゴルジ体の内部構造</a>　核膜の外膜は粗面小胞体の膜とつながっています。粗面小胞体からゴルジ体へは、分泌タンパク質が輸送小胞に包まれて運ばれます。</p>
+<p><b>分泌の経路</b>　動物細胞が分泌する糖タンパク質の一例を、オレンジ色で追います。場面名を押すとその場面に移ります。「全体を見る」で、粗面小胞体とゴルジ体、細胞膜の位置関係を確かめられます。</p>
 <p><b>粗面小胞体</b>　分泌の盛んな細胞では、平たい袋が何層にも重なります。膜の細胞質側にはリボソームが並び、袋の内腔は核膜の内膜と外膜の間に続いています。層の間にねじれた膜のつながりが見つかった細胞もあります。この模型では5層にし、つながり方を簡略化しています。ここでは翻訳がすでに始まり、リボソームが小胞体膜に結合したところから示します。「翻訳を拡大」ではリボソームを画面中央に固定しています。</p>
 <p><b>構造と槽の成熟</b>　「槽（そう）」は膜でできた平たい袋です。茶色の縁は同じ槽を見失わないための目印です。中のオレンジ色のタンパク質と一緒に、シス槽から中間槽（メディアル槽）、トランス槽へと成熟する様子を追えます。緑と紫は働く時期が異なる酵素の例です。酵素の一部は小胞の膜に組み込まれて若い槽へ戻ります。</p>
 <p><b>ゴルジ体</b>　酵母などで観察された槽の性質の変化をもとに、動物細胞の積み重なったゴルジ体で「槽成熟モデル」を示します。実際の輸送には複数の仕組みが関わり、すべての積荷が同じ経路をたどるとは限りません。小胞体とゴルジ体の間の輸送区画やトランスゴルジ網の構造は簡略化しています。</p>
@@ -175,10 +177,10 @@
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>核膜から小胞体へ続く膜をたどり、リボソームの構造と、tRNAが運ぶアミノ酸どうしがペプチド結合でつながる様子を観察しましょう。ミトコンドリアでの呼吸や、粗面小胞体とゴルジ体を経てタンパク質が分泌される過程を追えます。細胞骨格の3D模型では、細胞の形を保ち、細胞内輸送に関わる繊維がどこに分布するかを観察しましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>分泌されるタンパク質は、どの小器官をどの順序で通るだろうか。腸上皮細胞と線維芽細胞では、微小管の並び方にどんな違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="../autophagy/">見えるオートファジー</a></li><li><a href="../motor-proteins/">見えるモータータンパク質</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../atp-synthesis/">ATP合成酵素の回転</a></li><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script src="../dna-atlas/three.min.js"></script>
-<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=erarc1"></script><script src="cyto.js?v=hemiplaque1"></script>
-<script src="nucleus.js?v=ribo80s1"></script><script src="ribosome.js?v=riboatom1"></script><script src="smooth-er.js?v=organelles6a"></script>
+<script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=still3"></script><script src="cyto.js?v=hemiplaque1"></script>
+<script src="nucleus.js?v=ribo80s1"></script><script src="ribosome.js?v=still3"></script><script src="smooth-er.js?v=organelles6a"></script>
 <script src="lysosome.js?v=organelles6a"></script><script src="plants.js?v=erarc1"></script>
 <script src="projection.js?v=organelles6b"></script>
 <script src="structure.js?v=still1"></script>
-<script src="viewer.js?v=still2"></script>
+<script src="viewer.js?v=still3"></script>
 </body></html>

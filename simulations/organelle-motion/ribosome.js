@@ -1,4 +1,4 @@
-// Human cytosolic 80S ribosome. The three views use different spatial scales.
+// Human cytosolic 80S ribosome. The views use different spatial scales.
 (()=>{
 'use strict';
 const T=THREE,V=(...a)=>new T.Vector3(...a);
@@ -220,6 +220,71 @@ function makeRibosome(root,api){
  });
  tube(message,messageMat,.091,strand);
  for(const [i,p] of strand.entries())ball(message,messageMat,p,.113+.018*sin(i*2));
+ const sight=new T.Raycaster(V(),V(0,0,1),.21);
+ // A time-independent view of the same subunits used in the animation.
+ // Separate the subunits only for comparison of their four rRNAs.
+ function stillStructure(o){
+  const large=o.section===1,small=o.section===2,rna=o.section===3;
+  const gap=rna?.53:large||small?0:-.155;
+  sub.large.visible=!small;sub.small.visible=!large;
+  sub.large.position.set(0,gap,0);sub.small.position.set(0,-gap,0);
+  sub.large.rotation.set(0,0,0);sub.small.rotation.set(0,0,0);
+  sub.setStyle(o.cut,o.transparent);
+  message.visible=o.section===0;message.scale.setScalar(1);
+  const A=p=>local(sub.large,p),B=p=>local(sub.small,p);
+  const inside=o.cut||o.transparent;
+  // Suppress a pointer if a different part covers its target after a turn.
+  const surfaces=[];
+  if(o.names&&o.rotation.x**2+o.rotation.y**2>.08){
+   shell.updateWorldMatrix(true,true);
+   shell.traverseVisible(m=>{if(m.isMesh&&!m.material.transparent)surfaces.push(m)})
+  }
+  function mark(text,p,slot,color){
+   if(surfaces.length){
+    sight.ray.origin.set(...p).applyMatrix4(shell.matrixWorld);
+    if(surfaces.some(m=>sight.intersectObject(m,false).length))return
+   }
+   name(text,p,slot,color)
+  }
+  if(large){
+   api.fit(0,1.56,0,7.65,4.27);
+   mark('タンパク質',A(sub.proteinSite),'t15',purple);
+   if(inside){
+    mark('28S rRNA',A(sub.rnaSite),'t48',tealText);
+    mark('5S rRNA',A([1.38,2.32,1.01]),'t81',tealText);
+    mark('5.8S rRNA',A([-1.31,.58,1.18]),'b26',tealText)
+   }
+   api.status('大サブユニット（60S）','タンパク質と3種類のrRNAからなります。28S rRNAの一部が、アミノ酸どうしをペプチド結合でつなぐ反応を促します。')
+  }else if(small){
+   api.fit(0,-1.52,0,6.86,3.51);
+   mark('タンパク質',B([-2.48,-1.25,.93]),'t18',purple);
+   if(inside)mark('18S rRNA',B(sub.smallRNA),'t72',tealText);
+   api.status('小サブユニット（40S）','18S rRNAとタンパク質からなります。ここでmRNAのコドンとtRNAのアンチコドンが対をつくります。')
+  }else if(rna){
+   api.fit(0,.32,0,7.6,7.63);
+   if(inside){
+    mark('28S rRNA',A(sub.rnaSite),'t24',tealText);
+    mark('5S rRNA',A([1.38,2.32,1.01]),'t78',tealText);
+    mark('5.8S rRNA',A([-1.31,.58,1.18]),'l57',tealText);
+    mark('18S rRNA',B(sub.smallRNA),'b78',tealText)
+   }else{
+    mark('大サブユニット 60S',A(sub.largeSite),'t73',purple);
+    mark('小サブユニット 40S',B(sub.smallSite),'b26',purple)
+   }
+   api.status('リボソームRNA（rRNA）',inside?'緑の鎖がrRNAです。大サブユニットには3種類、小サブユニットには1種類のrRNAが折りたたまれて収まっています。':'「タンパク質を透過」をオンにすると、大小のサブユニットの中で折りたたまれたrRNAが見えます。')
+  }else{
+   api.fit(0,.31,0,9.72,6.61);
+   mark('大サブユニット 60S',A(sub.largeSite),'t78',purple);
+   mark('小サブユニット 40S',B(sub.smallSite),'b23',purple);
+   mark('タンパク質',A(sub.proteinSite),'t15',purple);
+   if(inside){
+    mark('rRNA',A(sub.rnaSite),'t42',tealText);
+    mark('rRNA',B(sub.smallRNA),'b57',tealText)
+   }
+   mark('mRNA',strand[29],'b85',tealText);
+   api.status('ヒトの細胞質のリボソーム（80S）','大小のサブユニットの間をmRNAが通ります。どちらのサブユニットにも、緑色のrRNAと紫色のタンパク質があります。')
+  }
+ }
  function structure(t,o){
   const spread=.44+.56*ramp(t,0,5)-ramp(t,18.5,24);
   const up=ramp(t,5,7.5)*(1-ramp(t,11.5,14)),down=ramp(t,12.4,15)*(1-ramp(t,18.8,22));
@@ -477,13 +542,15 @@ function makeRibosome(root,api){
  return (t,o)=>{
   if(o.mode!==previous){
    shell.position.set(0,0,0);shell.scale.setScalar(1);
+   sub.large.visible=sub.small.visible=true;
    for(const g of [sub.large,sub.small])for(const m of g.children){
     m.material.transparent=false;m.material.opacity=1;m.material.depthWrite=true;m.material.needsUpdate=true
    }
    previous=o.mode
   }
-  shell.visible=o.mode===0;message.visible=false;transfer.visible=o.mode===1;chemistry.visible=o.mode===2;
-  if(o.mode===0)structure(t,o);
+  shell.visible=o.mode===0||o.mode===3;message.visible=false;transfer.visible=o.mode===1;chemistry.visible=o.mode===2;
+  if(o.mode===3)stillStructure(o);
+  else if(o.mode===0)structure(t,o);
   else if(o.mode===1)carriers(t,o);
   else reaction(t,o)
  }

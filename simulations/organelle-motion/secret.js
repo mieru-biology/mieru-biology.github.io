@@ -199,7 +199,7 @@ window.makeSecret=function(root,api){
   const siteR=.93,tilt=Math.atan(.222*siteR),angle=tilt-PI/2;
   const channelX=flatER(siteR)-.592*cos(tilt),channelY=siteR-.592*sin(tilt);
   const site=(u,w)=>[channelX+u*sin(tilt)+w*cos(tilt),channelY-u*cos(tilt)+w*sin(tilt)];
-  let riboCut;
+  let riboCut,upperRibo,lowerRibo;
   function ribosomes(o){
     if(o.cut===riboCut)return;
     riboCut=o.cut;ribo.start();
@@ -217,6 +217,10 @@ window.makeSecret=function(root,api){
           const slope=(wall(k,side,r-.01)-wall(k,side,r+.01))/.02;
           const normal=v(1,slope*cos(a),-slope*r/d*sin(a)).normalize().multiplyScalar(side*s);
           const point=u=>[x+u*normal.x,y+u*normal.y,z+u*normal.z];
+          if(k===last&&side===1&&i===8){
+            if(j===0)upperRibo=point(1.5);
+            if(j===count)lowerRibo=point(1.5)
+          }
           ribo.add(protColor,...point(1.17),s,s*1.22,s);
           ribo.add(lilac,...point(2.29),s*.67,s,s*.81);
         }
@@ -265,6 +269,7 @@ window.makeSecret=function(root,api){
   const maturitySize=t=>(.49+.51*ease(t,8.9,12))*(1-ease(t,28,31));
   const pale=new T.Color(0xcaf9e7);
   function golgi(t,o,f){
+    const still=o.mode===3;
     for(let i=-4;i<=4;i++){
       const g=stack[i+4],q=f+i*.25,active=i===0;
       const size=ease(q,-.22,.015)*(1-ease(q,.985,1.22));
@@ -272,11 +277,11 @@ window.makeSecret=function(root,api){
       const s=active?maturitySize(t):size, x=lerp(cis,trans,q);
       if(s<.008){g.draw(null,o);continue}
       const h=(2.34+.18*sin(q*PI)+.1*sin(10*q+.3))*s;
-      const width=active?half:.229;
+      const tracked=active&&!still,width=tracked?half:.229;
       const portActive=active&&((t>=12&&t<13.75)||(t>25&&t<28));
       // A membrane bound enzyme is drawn with its active end facing in.
       // Earlier residents are replaced gradually rather than all at once.
-      if(s>.51){
+      if(!still&&s>.51){
         for(let j=0;j<(active?4:2);j++){
           const y=(j%2?-1:1)*(j<2?.42:.704)*h;
           const side=(j===1||j===2)?1:-1;
@@ -295,8 +300,8 @@ window.makeSecret=function(root,api){
           }
         }
       }
-      if(!portActive&&g.lastF===f&&g.lastS===s&&g.cached){
-        g.draw(g.cached,o,active?s*1.38:s,active?.19:0);continue;
+      if(!portActive&&g.still===still&&g.lastF===f&&g.lastS===s&&g.cached){
+        g.draw(g.cached,o,tracked?s*1.38:s,tracked?.19:0);continue;
       }
       const warp=r=>s*(.49*(r/h)**2+.029*sin(r*3+q*2)*ease(r,.45,1.55));
       const shell=(r,side)=>{
@@ -317,13 +322,15 @@ window.makeSecret=function(root,api){
         return cap.length?join(cap,outer):outer;
       }
       g.coat.color.copy(cisColor).lerp(middleColor,ease(q,0,.5)).lerp(transColor,ease(q,.5,1));
-      if(active)g.coat.color.lerp(pale,.44);
-      if(active)g.edge.color.set(0x9b510f);
+      if(tracked)g.coat.color.lerp(pale,.44);
+      if(tracked)g.edge.color.set(0x9b510f);
       else g.edge.color.copy(g.coat.color).multiplyScalar(.41);
       const path=join(face(-1),face(1).reverse());
-      if(!portActive){g.lastF=f;g.lastS=s;g.cached=path}
-      g.draw(path,o,active?s*1.38:s,active?.19:0);
+      if(portActive)g.cached=null;
+      else{g.still=still;g.lastF=f;g.lastS=s;g.cached=path}
+      g.draw(path,o,tracked?s*1.38:s,tracked?.19:0);
     }
+    if(still)return;
     // Carriers contribute membrane at the cis face. As the late cisterna
     // disperses, membrane leaves in smaller carriers at the opposite face.
     const build=t<12,disperse=t>=28;
@@ -783,6 +790,76 @@ window.makeSecret=function(root,api){
     const phase=phases.reduce((prev,next)=>t>=next[0]?next:prev);
     api.status(phase[1],phase[2]);
   }
+  // Untimed cutaway. Share the curved cisternae, ribosomes and vesicle
+  // profiles, without the plasma membrane or a highlighted maturing sac.
+  const carryX=-2.77,carry=sphere(carryX),outgoing=sphere(3.62);
+  function inspect(o){
+    main.rotation.set(.08,-.09,0);main.position.set(0,0,0);
+    dots.start();
+    roughER(0,o);golgi(14,o,.5);
+    plasma.draw(null,o);retro.draw(null,o);fluid.forEach(draw=>draw(null));
+    ev.draw(carry,o);ev.parent.position.y=0;
+    sv.draw(outgoing,o);sv.parent.position.y=-.96;
+    // Small carriers near the edges of the Golgi stack.
+    if(o.section===0||o.section===2)for(const [x,y,z,r] of [[-1.6,2.09,-.16,.18],[-.66,-2.79,-.13,.145],[1.85,2.98,-.18,.176],[3.11,1.84,-.07,.213],[3.43,1.44,.04,.115]]){
+      dots.add(0x288f88,x,y,z,r);
+      dots.add(0x92dfd2,x,y,z+r*.38,r*.79)
+    }
+    const inside=o.cut||o.transparent;
+    // Both carriers contain an example glycoprotein. The outgoing one
+    // has the modified sugar chain also seen at the trans face in motion.
+    if(inside){
+      molecule(10,carryX,-.137);
+      for(const p of folded)protein.add(amino,3.62-p.x,-1.097+p.y,.044-p.z,.046);
+      glycan(26,3.62,-1.097);protein.finish()
+    }else{
+      protein.start();protein.finish();
+      for(const cube of newSugar)cube.visible=false
+    }
+    dots.finish();
+    const fit=(x,y,z,w,h)=>{const a=world(x,y,z);api.fit(a.x,a.y,a.z,w,h)};
+    const nuc='#515688',blue='#266594',purple='#583995',green='#106f68',violet='#625392';
+    const face=v(0,0,1).applyQuaternion(main.quaternion).applyQuaternion(o.rotation);
+    const open=inside&&(o.transparent||face.z>.55);
+    // Looking in from a short end puts one stack in front of the
+    // other. Hide leaders when the cutaway no longer faces the viewer.
+    const mark=(...a)=>{if(o.names&&face.z>.49)tag(...a)};
+    const cisTag=()=>mark('シス面',cis-.034,1.28,0,'t15',green);
+    const transTag=()=>mark('トランス面',trans+.34,1.27,0,'t79',violet);
+    const riboTag=slot=>mark('リボソーム',...(slot[0]==='t'?upperRibo:lowerRibo),slot,purple);
+    if(o.section===1){
+      fit(-6.66,0,0,7.12,6.39);
+      mark('核膜の外膜',outerX(1.86),1.86,0,'t20',nuc);
+      riboTag('t77');
+      if(open){
+        mark('核膜と続く部分',-8.21,-gap,0,'b21',blue);
+        mark('小胞体の内腔',-4.77,-.64,0,'b77',blue)
+      }
+      api.status('核膜から続く粗面小胞体','核膜の外膜は小胞体の膜に続きます。平たい袋が層状に重なり、細胞質側にリボソームが付いています。')
+    }else if(o.section===2){
+      fit(.76,0,0,7.57,5.98);
+      cisTag();transTag();
+      mark('ゴルジ槽',.66,-1.52,0,'b32',green);
+      mark('分泌小胞',3.62,-1.43,0,'b82',violet);
+      api.status('ゴルジ槽の重なり','平たい袋の一つ一つがゴルジ槽です。シス面で小胞体からのタンパク質を受け取り、トランス面側で仕分けて送り出します。')
+    }else if(o.section===3){
+      fit(carryX,0,0,5.53,3.87);
+      mark('小胞体の膜',flatER(1.06),1.06,0,'t18',blue);
+      mark('シス面',cis-.034,1.28,0,'t82',green);
+      mark('輸送小胞',carryX-.391,-.311,0,'b22',blue);
+      if(open)mark('糖タンパク質',carryX,-.137,.116,'b77','#9a4207');
+      api.status('小胞体とゴルジ体の間','小胞体の膜から出芽した輸送小胞です。膜で囲まれた内側に、分泌されるタンパク質が入っています。')
+    }else{
+      fit(-4.44,0,0,18.34,7.89);
+      mark('核',nx,1.45,0,'t12',nuc);
+      mark('粗面小胞体',wall(2,-1,2.17),2.17,0,'t42',blue);
+      mark('ゴルジ体',.79,2.28,0,'t77',green);
+      riboTag('b32');
+      mark('輸送小胞',carryX,-.47,0,'b60',blue);
+      mark('分泌小胞',3.62,-1.43,0,'b88',violet);
+      api.status('粗面小胞体とゴルジ体','核膜から続く青い袋が粗面小胞体です。輸送小胞が、小胞体からゴルジ体へタンパク質を運びます。')
+    }
+  }
   // Section through a membrane-bound ribosome in the elongation phase.
   const riboL=mat(0x6656b7,.76),riboS=mat(0x9780dc,.8),channel=mat(0x1e909c);
   const lobes=group(detail);
@@ -886,6 +963,6 @@ window.makeSecret=function(root,api){
   }
   return (t,o)=>{
     main.visible=o.mode!==2;detail.visible=o.mode===2;
-    if(o.mode===2)tr(t,o);else overview(t,o);
+    if(o.mode===3)inspect(o);else if(o.mode===2)tr(t,o);else overview(t,o);
   };
 };

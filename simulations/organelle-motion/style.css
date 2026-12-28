@@ -330,14 +330,12 @@ li i{width:10px;height:10px;flex:none}
  .large #anchorNames{font-size:11px;top:4px;bottom:53px}
 }
 
-/* Keep the three ribosome observations and their scene selectors on one row each. */
+/* Scene selectors for the three animated ribosome views. */
 #studio.ribosome #chapters{grid-template-columns:repeat(3,minmax(0,1fr))}
 #studio.ribosome #chapters:has(>button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 #studio.ribosome #chapters button{font-size:13px}
 #studio.ribosome .caption{min-height:94px}
 @media(max-width:620px){
- #studio.ribosome #modes{display:grid;grid-template-columns:1.03fr 1.27fr 1fr;gap:2px}
- #studio.ribosome #modes button{padding:0 1px;font-size:clamp(10px,2.96vw,13px);letter-spacing:-.025em}
  #studio.ribosome #chapters button{font-size:clamp(11px,3.1vw,13px);min-height:33px}
  #studio.ribosome:not(.large) #stage{height:clamp(306px,89vw,406px)}
  #studio.ribosome .caption{min-height:95px}
@@ -352,6 +350,8 @@ li i{width:10px;height:10px;flex:none}
 #studio.hasStill #full{flex:none}
 #stillParts{display:grid;grid-template-columns:.8fr .92fr 1.14fr 1.6fr}
 #stillParts button{min-width:0;padding-inline:1px}
+#studio.secretion #stillParts{grid-template-columns:.72fr 1.18fr 1fr 1fr}
+#studio.ribosome #stillParts{grid-template-columns:repeat(4,1fr)}
 @media(max-width:880px){
  #studio.still:not(.large) #stage{height:clamp(360px,52vw,450px)}
 }
@@ -359,6 +359,7 @@ li i{width:10px;height:10px;flex:none}
  #studio.hasStill #modes{display:flex;align-items:stretch;flex:1;min-width:0;gap:2px;flex-wrap:nowrap}
  #studio.hasStill #modes button{padding-inline:1px;white-space:nowrap;min-width:0;flex:auto;letter-spacing:-.035em;font-size:clamp(10.5px,3.12vw,13px)}
  #studio.hasStill.lesson #modes button{font-size:clamp(10px,3vw,13px)}
+ #studio.secretion.hasStill #modes button{padding-inline:1px}
  #studio.still:not(.large) #stage{height:clamp(302px,86vw,395px)}
  #studio.still .caption{min-height:96px;padding-bottom:10px}
  #studio.still .caption strong{font-size:15px}
