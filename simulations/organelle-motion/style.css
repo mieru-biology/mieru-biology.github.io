@@ -352,6 +352,12 @@ li i{width:10px;height:10px;flex:none}
 #stillParts button{min-width:0;padding-inline:1px}
 #studio.secretion #stillParts{grid-template-columns:.72fr 1.18fr 1fr 1fr}
 #studio.ribosome #stillParts{grid-template-columns:repeat(4,1fr)}
+#studio[data-topic=nucleus] #stillParts{grid-template-columns:.72fr 1.22fr .85fr 1.15fr}
+#studio[data-topic=smooth-er] #stillParts{grid-template-columns:.76fr 1fr .76fr 1.3fr}
+#studio[data-topic=lysosome] #stillParts{grid-template-columns:.72fr 1.11fr 1fr 1fr}
+@media(min-width:621px) and (max-width:1050px){
+ #studio[data-topic=smooth-er] #modes button{padding-inline:7px}
+}
 @media(max-width:880px){
  #studio.still:not(.large) #stage{height:clamp(360px,52vw,450px)}
 }

@@ -149,14 +149,25 @@ window.makeNucleus=function(root,api){
  }
  const lumen=new T.CatmullRomCurve3(trace.map(p=>V(...p)));
  staticB.commit();staticF.commit();
+ let gateFull,gateCut;
  for(const [i,n] of dirs.entries()){
   const p=group(n.z<=0?back:front,cx+n.x*3.32,n.y*3.32,n.z*3.32);
   p.quaternion.setFromUnitVectors(V(0,0,1),n);
   const scale=i===0?1:.84;p.scale.set(scale,scale,1);
-  for(const end of [-1,1]){
-   mesh(p,new T.TorusGeometry(.40,.082,8,32),edge,0,0,end*.235);
+  // In the structural section the near half of this pore opens with
+  // the two membranes, exposing the passage through the envelope.
+  if(i===0){
+   gateFull=group(p);gateCut=group(p);gateCut.visible=false;
+   for(const end of [-1,1]){
+    mesh(gateCut,new T.TorusGeometry(.40,.082,8,26,PI),edge,0,0,end*.235).rotation.z=gate-PI/2
+   }
+   mesh(gateCut,new T.CylinderGeometry(.407,.407,.49,24,1,true,gate,PI),rim).rotation.x=PI/2
   }
-  mesh(p,new T.CylinderGeometry(.407,.407,.49,20,1,true),rim).rotation.x=PI/2;
+  const whole=i===0?gateFull:p;
+  for(const end of [-1,1]){
+   mesh(whole,new T.TorusGeometry(.40,.082,8,32),edge,0,0,end*.235);
+  }
+  mesh(whole,new T.CylinderGeometry(.407,.407,.49,20,1,true),rim).rotation.x=PI/2;
  }
  const nuclear=group(back,-3.25,-1.17,.03),nm=mat(0xc05794);
  egg(nuclear,nm,0,0,0,1.02,.96,.89);
@@ -172,9 +183,10 @@ window.makeNucleus=function(root,api){
  for(const s of [-1,1])tube(dna,s<0?dnaA:dnaB,.066,Array.from({length:96},(_,i)=>helix(i/95,s)));
  for(let i=0;i<36;i++)tube(dna,dnaB,.031,[helix(i/36,-1),helix(i/36,1)]);
  const loops=mat(0xb39acb,.68);
- for(let j=0;j<3;j++)tube(back,loops,.067,Array.from({length:42},(_,i)=>{
+ const chromatin=(j,i)=>{
   const a=2.4*j+2*i/41;return [cx+(2.21+.32*sin(i*.98))*cos(a),(2.13+.36*cos(i*.98))*sin(a),-1.08+.31*sin(i*.74)]
- }));
+ };
+ for(let j=0;j<3;j++)tube(back,loops,.067,Array.from({length:42},(_,i)=>chromatin(j,i)));
  const enzyme=group(back),pol=mat(0xf29c2b);
  egg(enzyme,pol,0,0,-.08,.42,.44,.36);egg(enzyme,pol,.12,-.10,.25,.31,.27,.26);
  const parts=[unit(root,false),unit(root,true)];
@@ -182,11 +194,71 @@ window.makeNucleus=function(root,api){
  const poreColor='#006669',rnaColor='#006f62',erColor='#245f98';
  const route=new T.CatmullRomCurve3([[-3.25,-1.18,.48],[-1.59,-.67,.64],[-1.33,1.25,.15],port(2.51),port(3.33),port(4.22),[1.02,3.07,.12],[3.25,2.84,.32],[5.74,2.72,.22]].map(p=>V(...p)));
  const strip=new T.CatmullRomCurve3([[-4.28,1.32,.45],[-3.48,1.73,.42],[-2.28,1.65,.32],port(2.66),port(3.35),port(4.27),[1.32,3.08,.1],[3.17,2.78,.1],[6.13,2.86,.25]].map(p=>V(...p)));
+ // Localized examples of rRNA and protein within the nucleolus.
+ const assembly=group(nuclear),rmat=mat(green),pmat=mat(deep);
+ const path=sample(60,u=>[-.65+1.28*u+.092*sin(8*PI*u),.33*sin(3*PI*u)+.082*cos(8*PI*u),.93+.03*sin(4*PI*u)]);
+ tube(assembly,rmat,.052,path);
+ for(const [x,y] of [[-.4,.18],[-.11,-.25],[.42,.36],[.57,.08]]){
+  egg(assembly,pmat,x,y,.97,.115,.105,.094);
+  egg(assembly,pmat,x+.07,y+.078,.93,.077)
+ }
+ function inspect(o){
+  const face=V(0,0,1).applyQuaternion(o.rotation).z;
+  const open=o.transparent||o.cut&&face>.47;
+  const bare=!o.cut&&!o.transparent;
+  const mark=(...a)=>{if(face>.47||o.transparent)label(...a)};
+  const ncolor='#922f66',violet='#5b338f';
+  if(o.section===1){
+   api.fit(-.85,2.55,0,4.56,3);
+   mark('核膜孔',P,'t77',poreColor);
+   mark('外膜',sphere(1.34,0,R),'t20',erColor);
+   if(open){
+    mark('内膜',sphere(1.39,0,r),'b19','#694992');
+    mark('膜の間の空間',sphere(.59,0,3.32),'b79',erColor)
+   }
+   api.status('核膜と核膜孔','核膜は外膜と内膜からなります。核膜孔では2枚の膜がつながり、RNAやタンパク質の通り道ができます。')
+  }else if(o.section===2){
+   if(bare){
+    api.fit(cx,0,0,8.2,8.05);mark('核膜',sphere(2.26,0,R),'t26',erColor);
+    api.status('核小体の位置','手前の膜を開くか、膜を透過させると、核の中にある核小体が見えます。');return
+   }
+   api.fit(-3.22,-1.12,.54,4.88,3.82);
+   if(open){
+    mark('核小体',[-3.87,-1.52,.61],'b27',ncolor);
+    mark('rRNA',V(...path[18]).add(nuclear.position).toArray(),'t23',rnaColor);
+    mark('タンパク質',[-2.83,-.81,1],'t78',violet);
+   }
+   api.status('核小体','ピンク色の核小体には膜がありません。ここでrRNA（リボソームRNA）とタンパク質から、大小のリボソームサブユニットが組み立てられます。')
+  }else if(o.section===3){
+   api.fit(2.55,-.43,0,7.48,7.18);
+   mark('核膜の外膜',sphere(.5,0,R),'t19',erColor);
+   mark('粗面小胞体',wall(last,1,1.28),'t78',erColor);
+   if(open)mark('小胞体の内腔',wall(0,0,-1.52),'b23',erColor);
+   mark('リボソーム',ribosome,'b80',violet);
+   api.status('核膜から続く粗面小胞体','外膜をたどると粗面小胞体の膜に続きます。核膜の内膜と外膜の間の空間は、小胞体の内腔につながっています。')
+  }else{
+   api.fit(-.18,0,0,12.86,7.98);
+   mark('核膜',sphere(2.32,0,R),'t14',erColor);
+   mark('核膜孔',P,'t47',poreColor);
+   mark('粗面小胞体',wall(last,1,1.28),'t83',erColor);
+   if(open){
+    mark('DNA',helix(.12,1),'b12','#295d9b');
+    mark('核小体',[-3.1,-1.15,.92],'b40',ncolor)
+   }
+   mark('リボソーム',ribosome,'b84',violet);
+   if(bare)api.status('核の外側','核を包む二重の膜を核膜といいます。核膜の外膜は粗面小胞体の膜に続き、どちらにもリボソームが付いています。');
+   else api.status('核と核小体','核の中の薄紫色の糸は、DNAとタンパク質からなるクロマチンです。青い二重らせんはDNAの一部を拡大したものです。')
+  }
+ }
  return (t,o)=>{
-  const m=o.mode;front.visible=!o.cut;section.visible=o.cut;
+  const m=o.mode;
+  gateCut.visible=m===3&&o.cut;gateFull.visible=!gateCut.visible;
+  assembly.visible=m===3&&o.section===2;
+  front.visible=!o.cut;section.visible=o.cut;
   alpha(outside,o.transparent?.23:1);alpha(inside,o.transparent?.2:1);alpha(fill,o.transparent?.32:1);
   moving.clear();enzyme.visible=m===1&&t<11.85;
   parts.forEach(p=>p.visible=m===2);
+  if(m===3){moving.commit();inspect(o);return}
   let target=[0,0,0];
   if(m===0){
    target=lumen.getPointAt(ease(t,1,28)).toArray();

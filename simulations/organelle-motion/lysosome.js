@@ -1,8 +1,9 @@
 // Endocytosis, endolysosome formation and amino acid recovery in an animal cell.
-window.makeLysosome = function (root, api) {
+window.makeLysosome = function (parent, api) {
   'use strict';
   const T=THREE, {PI,sin,cos,min,max,hypot}=Math, mix=(x,y,a)=>x+(y-x)*a;
   const smooth=(a,b,t)=>{const s=max(0,min(1,(t-a)/(b-a)));return s*s*(3-2*s)};
+  const root=part(parent);
   const sphere=new T.SphereGeometry(1,16,12), mats=new Map();
   function add(parent,obj,x=0,y=0,z=0){parent.add(obj);obj.position.set(x,y,z);return obj}
   function part(parent,...p){return add(parent,new T.Group(),...p)}
@@ -17,7 +18,7 @@ window.makeLysosome = function (root, api) {
   const lipid=new T.SphereGeometry(1,8,6), matrix=new T.Matrix4();
   // A single continuous surface of revolution, open along its near half in section.
   // Each profile is also sampled by distance for a double row of lipid heads.
-  function shell(n,edge,inside,plasma=false){
+  function shell(n,edge,inside,plasma=false,owner=root){
     const k=36, cols=k+5, geo=new T.BufferGeometry(), idx=[];
     const attr=()=>new T.BufferAttribute(new Float32Array(3*(n+1)*cols),3).setUsage(T.DynamicDrawUsage);
     const pos=attr(), colors=attr();
@@ -26,7 +27,7 @@ window.makeLysosome = function (root, api) {
     }
     geo.setIndex(idx);geo.setAttribute('position',pos);geo.setAttribute('color',colors);
     const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.56});
-    const container=part(root);
+    const container=part(owner);
     const mesh=add(container,new T.Mesh(geo,mat));mesh.frustumCulled=false;
     const heads=add(container,new T.InstancedMesh(lipid,material(edge),640));heads.frustumCulled=false;
     const pale=new T.Color(inside), outer=new T.Color(edge), line=outer.clone().multiplyScalar(.63);
@@ -136,7 +137,106 @@ window.makeLysosome = function (root, api) {
   ball(translation,0xa595d7,.14,.19,-.31,.441,.31,.408);
   translation.position.set(rx,-.15,0);
   const dot=(txt,m,slot,tint)=>api.label(txt,m.position.x,m.position.y,m.position.z,slot,tint);
+  // A section of a single-membrane compartment. All four selections use
+  // the same coordinates, including the substrate in the enzyme cleft.
+  function makeStill(still){
+    const lumen=part(still), skin=shell(100,violet,0xeee1ff,false,still);
+    const profile=u=>[-2.88*cos(PI*u),2.13*sin(PI*u)];
+    function membraneProtein(a){
+      const x=2.88*cos(a),y=2.13*sin(a),r=Math.atan2(sin(a)/2.13,cos(a)/2.88);
+      const g=part(still,x+.068*cos(r),y+.068*sin(r),.11);
+      g.rotation.z=r-PI/2;
+      return g
+    }
+    const pumpBody=membraneProtein(.935),channel=membraneProtein(-.36);
+    // The ATP-hydrolysing head of the proton pump faces the cytosol.
+    for(let i=0;i<8;i++){
+      const a=i*PI/4;
+      ball(pumpBody,i%2?0x106889:0x1886a1,.16*cos(a),0,.16*sin(a),.085,.28,.086);
+      ball(channel,i%2?carrier:0x4282cd,.235*cos(a),0,.21*sin(a),.115,.38,.112).rotation.z=.13*cos(a)
+    }
+    ball(pumpBody,0x225681,0,.29,0,.086,.18,.086);
+    for(let i=0;i<6;i++){
+      const a=i*PI/3;
+      ball(pumpBody,i%2?0x27abb6:0x117f95,.189*cos(a),.563,.189*sin(a),.16,.23,.162)
+    }
+    ball(pumpBody,0x106485,0,.72,0,.14,.09,.14);
+    const hydrolase=(x,y,z,size,turn)=>{
+      const g=part(lumen,x,y,z);g.scale.setScalar(size);g.rotation.z=turn;
+      ball(g,0x067d66,-.04,-.09,-.106,.49,.32,.32);
+      ball(g,enzyme,-.28,.067,.048,.264,.316,.238);
+      ball(g,0x0eaf76,.306,.024,.078,.26,.281,.235);
+      ball(g,0x34bd80,.055,-.16,.204,.325,.188,.151);
+      ball(g,0x098265,.12,-.215,-.14,.237,.212,.21);
+      ball(g,0x159664,-.39,-.153,.077,.179,.183,.154);
+      return g
+    };
+    const focus=hydrolase(-.84,.01,.074,1.16,0);
+    hydrolase(.87,.64,-.63,.84,1.03);
+    hydrolase(-1.76,-.94,-.39,.62,-1.37);
+    hydrolase(.47,-1.14,-.05,.72,2.38);
+    hydrolase(-.58,1.45,-.26,.55,-.66);
+    hydrolase(1.85,.28,-.19,.63,-.32);
+    // A short peptide in contact with a protease and two free amino acids.
+    const chain=[[-.99,.73,-.04],[-.798,.78,.08],[-.585,.66,.11],[-.40,.53,.15],[-.168,.437,.13],[.031,.243,.11],[.21,.42,.135],[.433,.535,.05],[.67,.555,-.018],[.861,.441,-.08]];
+    for(const [i,p] of chain.entries()){
+      ball(focus,i%3?gold:0xffab21,...p,.106);
+      if(i){
+        const a=new T.Vector3(...p),b=new T.Vector3(...chain[i-1]),d=b.clone().sub(a);
+        const link=add(focus,new T.Mesh(bondGeo,material(0xcb600d)),...a.lerp(b,.5).toArray());
+        link.scale.y=d.length();link.quaternion.setFromUnitVectors(up,d.normalize())
+      }
+    }
+    const aa=ball(lumen,gold,2.26,-.61,.11,.121);
+    ball(lumen,0xffa11e,1.84,-.91,.034,.114);
+    const ions=[[1.31,1.23,.086],[1.26,-.49,.24],[-.24,-.63,.31],[-1.96,.14,-.1],[.36,1.31,-.32],[-1.48,1.13,.16],[.31,.16,.28],[-.74,-1.35,-.15],[1.42,-1.25,-.09],[-.14,-1.73,-.24],[-2.34,-.36,.11],[-1.29,-.57,-.52],[.68,-.46,-.64],[.11,.89,.09],[-2.18,.94,-.16]];
+    for(const p of ions)ball(lumen,acid,...p,.074);
+    const head=[1.94,2.259,.377],membrane=[-1.98,1.629,.082],pore=[2.76,-.838,.22];
+    return o=>{
+      skin(true,o,profile,'static');
+      lumen.visible=o.cut||o.transparent;
+      const facing=1-2*(o.rotation.x**2+o.rotation.y**2);
+      const inside=o.transparent||o.cut&&facing>.25;
+      const mark=(s,p,slot,c)=>{if(o.names&&(o.transparent||facing>.25))api.label(s,...p,slot,c)};
+      const labelMembrane=(p,slot)=>mark('リソソーム膜',p,slot,'#7345a0');
+      const labelPump=slot=>mark('H⁺ポンプ',head,slot,'#125b79');
+      const labelGate=slot=>mark('アミノ酸の輸送体',pore,slot,'#285b96');
+      const labelEnzyme=slot=>mark('分解酵素',[-1.09,-.104,.39],slot,'#00654c');
+      const labelChain=slot=>mark('タンパク質',[-1.301,.625,.255],slot,'#a44809');
+      const ion=(i,slot)=>mark('H⁺',ions[i],slot,'#ad155e');
+      if(o.section===1){
+        api.fit(2.44,-.74,.094,3.63,2.62);
+        labelMembrane([2.07,-1.581,.072],'b27');labelGate('t75');
+        if(inside)mark('アミノ酸',aa.position.toArray(),'t24','#a44809');
+        api.status('膜を通るアミノ酸','リソソームを包む膜は一枚です。タンパク質が分解されてできたアミノ酸は、膜の輸送体を通って細胞質基質に出ます。')
+      }else if(o.section===2){
+        if(!lumen.visible){
+          api.fit(0,.115,0,7.01,5.41);
+          labelMembrane(membrane,'t16');labelPump('t82');labelGate('b81')
+        }else api.fit(-.84,.25,.14,3.21,2.13);
+        if(inside){labelEnzyme('b28');labelChain('t26');ion(2,'b79')}
+        api.status('タンパク質を分解する酵素',inside?'緑色の酵素のくぼみに、オレンジ色のタンパク質が結合しています。この酵素はアミノ酸どうしをつなぐペプチド結合を切ります。':'「手前の膜を開く」をオンにして正面から、分解酵素とタンパク質の位置を確かめましょう。')
+      }else if(o.section===3){
+        api.fit(1.74,1.92,.07,3.42,2.5);
+        labelPump('t73');labelMembrane([.94,2.082,.104],'t19');
+        if(inside)ion(0,'b44');
+        api.status('H⁺ポンプと酸性の内腔','膜のポンプはATPのエネルギーを使って、細胞質基質から内腔へH⁺を運びます。内腔が酸性に保たれ、分解酵素がよく働きます。')
+      }else{
+        api.fit(0,.115,0,7.01,5.41);
+        labelMembrane(membrane,'t16');labelPump('t82');labelGate('b81');
+        if(inside){labelChain('t46');labelEnzyme('b19');ion(2,'b48')}
+        api.status('リソソームの内部構造','一枚の膜で囲まれた袋です。内側の空間（内腔）は酸性で、タンパク質などを分解する酵素が入っています。')
+      }
+    }
+  }
+  const still=part(parent);
+  let inspect;
   return (t,o)=>{
+    still.visible=o.mode===1;root.visible=!still.visible;
+    if(still.visible){
+      if(!inspect)inspect=makeStill(still);
+      inspect(o);return
+    }
     const step=(a,b)=>smooth(a,b,t);
     const inv=step(.4,5.5),pinch=step(3.2,5.5),move=step(5.5,8),f1=step(8,10.6),approach=step(10.6,13.3),f2=step(13.3,16.2);
     const bx=mix(-4.09,-3.11,move),ex=mix(-1.45,-.35,approach),lx=mix(3.33,2.54,approach);

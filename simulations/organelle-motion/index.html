@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/organelle-motion/">
-<link rel="stylesheet" href="style.css?v=still3">
+<link rel="stylesheet" href="style.css?v=still4">
 </head>
 <body>
 <header><nav><a class="logo" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a>
@@ -107,12 +107,13 @@
 </section>
 <div class="foot"><p id="animNote">色・大きさ・時間は観察用に調整した模式図です。<span id="duration">30</span>秒で繰り返します。</p><p id="stillNote" hidden>静止した3D模型です。ドラッグで回転、ピンチで拡大できます。色や各部の大きさ、構造の数は観察用に調整しています。</p><p id="modelNote" hidden>ドラッグで回転、ピンチで拡大できます。繊維の太さ・本数や色は観察用の模式表現です。</p><a id="cellLink" href="../cell-3d/#animal">細胞全体で位置を確認する ↗</a></div>
 <details><summary>モデルの見方と参考文献</summary>
-<p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。再生バーを動かすと、好きな瞬間で止めて観察できます。WebGLが使えない環境では、同じ立体模型を簡易表示します。陰影や透け方が異なり、端末によっては動きが遅くなります。</p>
+<p>ドラッグで回転、マウスホイールやピンチで拡大・縮小、右ドラッグや2本指の移動で視点をずらせます。アニメーションは再生バーを動かして、好きな瞬間で止められます。WebGLが使えない環境では、同じ立体模型を簡易表示します。陰影や透け方が異なり、端末によっては動きが遅くなります。</p>
 <h3>核・核小体</h3>
+<p><a href="#nucleus-structure">核・核小体の内部構造</a>　核膜の内膜と外膜をたどり、核膜孔でどのようにつながるかを観察できます。核小体には、周囲との境界をつくる膜がありません。</p>
 <p>核を囲む二重の核膜のうち、外膜は粗面小胞体の膜に続きます。「核膜と小胞体」の断面で、オレンジ色の目印を追ってみましょう。内膜と外膜の間の空間が、小胞体の内腔まで続いています。</p>
 <p>断面で弧を描く部分は、立体ではどんな形でしょうか。「断面を表示」をオフにして、模型を左右に回してみましょう。核の丸みに沿って平たい袋が重なり、膜の細胞質側にはリボソームが並んでいます。小胞体の形や広がりは細胞によって異なります。模型では層のつながりを短い管で示しています。</p>
 <p>核内では、DNAの情報がRNAに転写されます。ここではRNAの加工を簡略化し、成熟したmRNAが核膜孔を通って細胞質へ出る様子を示します。核小体はリボソームの大小のサブユニットが組み立てられる場所です。それぞれが核外に運ばれ、最終的な成熟を経て翻訳に使われます。</p>
-<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9927/">核膜と核膜孔を介した物質の移動 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/">小胞体とタンパク質の合成 ↗</a></p>
+<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK9927/">核膜と核膜孔を介した物質の移動 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9939/">核小体とリボソームの形成 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK9889/">小胞体とタンパク質の合成 ↗</a></p>
 <h3>リボソーム</h3>
 <p><a href="#ribosome-structure">リボソームの内部構造</a>　「大 60S」「小 40S」でそれぞれの形を観察できます。「rRNA」を選ぶとタンパク質が透けて、折りたたまれたRNAが見えます。</p>
 <p><b>構造とrRNA</b>　ヒトの細胞質にある80Sリボソームを例にしています。大サブユニット（60S）は28S・5.8S・5Sの3種類のrRNA（リボソームRNA）とタンパク質、小サブユニット（40S）は18S rRNAとタンパク質からなります。Sは遠心分離での沈みやすさを表す単位で、数値を単純に足すことはできません。</p>
@@ -121,10 +122,11 @@
 <p>分子の形や大きさ、リボソーム内の配置は観察用の模式図です。「ペプチド結合」ではメチオニンの側鎖も含め、アミノ酸を原子ごとに示しています。水素は淡い水色、硫黄は黄色です。tRNAは末端の酸素以外を青いリボンで表しました。反応の中間体と水素イオンの受け渡しの経路は省略しています。</p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK558999/">RNAの構造とリボソームの構成 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK26829/">tRNAの働きとペプチド結合の形成 ↗</a></p>
 <h3>滑面小胞体</h3>
-<p>滑面小胞体は、表面にリボソームがほとんど付かず、管が網目状に広がる部分です。粗面小胞体と膜も内腔もつながります。膜を拡大した場面では、分子の大きさや反応の順序を簡略化しています。</p>
+<p><a href="#smooth-er-structure">滑面小胞体の内部構造</a>　滑面小胞体は、表面にリボソームがほとんど付かず、管が網目状に広がる部分です。粗面小胞体と膜も内腔もつながります。膜を拡大した場面では、分子の大きさや反応の順序を簡略化しています。</p>
 <p>リン脂質の一例として、細胞質側で合成されたリン脂質が膜の両側に分配される過程を示します。薬物の代謝は肝細胞の酵素が水酸基を導入する一例です。代謝によって毒性が増す物質もあります。Ca²⁺は筋細胞で発達した滑面小胞体（筋小胞体）の例で、放出とATPを使った取り込みに注目します。</p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26841/">小胞体での膜脂質の合成 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4309856/">薬物代謝と酸化酵素 ↗</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK26888/">筋小胞体と筋収縮 ↗</a></p>
 <h3>リソソーム</h3>
+<p><a href="#lysosome-structure">リソソームの内部構造</a>　リソソームを包む一重の膜には、H⁺を内側へ運ぶポンプがあります。酸性に保たれた内腔には、タンパク質などを分解する酵素があります。</p>
 <p>細胞外から取り込まれたタンパク質が、エンドソームを経て酸性の区画で分解される例です。酸性化を抑えたときは、分解酵素の働きへの影響を取り出して示します。細胞内の成分を分解する経路は<a href="../autophagy/">見えるオートファジー</a>と比べられます。</p>
 <p><a href="https://www.ncbi.nlm.nih.gov/books/NBK26844/">リソソームに届く物質と酵素 ↗</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5026700/">エンドソームとリソソームの融合・分解 ↗</a></p>
 <h3>葉緑体</h3>
@@ -178,9 +180,9 @@
 </main>
 <script src="../dna-atlas/three.min.js"></script>
 <script src="network.js"></script><script src="mito.js"></script><script src="secret.js?v=still3"></script><script src="cyto.js?v=hemiplaque1"></script>
-<script src="nucleus.js?v=ribo80s1"></script><script src="ribosome.js?v=still3"></script><script src="smooth-er.js?v=organelles6a"></script>
-<script src="lysosome.js?v=organelles6a"></script><script src="plants.js?v=erarc1"></script>
+<script src="nucleus.js?v=still4"></script><script src="ribosome.js?v=still3"></script><script src="smooth-er.js?v=still4"></script>
+<script src="lysosome.js?v=still4"></script><script src="plants.js?v=erarc1"></script>
 <script src="projection.js?v=organelles6b"></script>
 <script src="structure.js?v=still1"></script>
-<script src="viewer.js?v=still3"></script>
+<script src="viewer.js?v=still4"></script>
 </body></html>

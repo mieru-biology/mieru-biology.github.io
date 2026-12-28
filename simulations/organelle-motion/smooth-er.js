@@ -120,11 +120,53 @@ function buildER(root,api){
    p.setMatrixAt(p.count,m.makeScale(.126,.106,.117).setPosition(x,y,z));p.setColorAt(p.count++,ribo);
    p.setMatrixAt(p.count,m.makeScale(.091,.073,.092).setPosition(x+.03,y+sign*.108,z));p.setColorAt(p.count++,small);
   }
+  // Four untimed inspections of the same continuous shell. The central
+  // branch shows how a flat, ribosome-covered sheet narrows into a tube.
+  function inspect(o){
+   const front=1-2*(o.rotation.x**2+o.rotation.y**2);
+   const open=o.transparent||o.cut&&front>.55;
+   const membrane='#166091',lumen='#1b527e',violet='#623593';
+   const tag=(text,p,slot,c=membrane)=>{
+    if(o.names&&(o.transparent||front>.43))api.label(text,...p,slot,c)
+   };
+   if(o.section===1){
+    api.fit(2.9,0,0,9.31,6.92);
+    tag('管の分岐',[1.5,1.86,.06],'t25');
+    tag('小胞体膜',[5.4,1.47,.03],'t81');
+    tag('細胞質基質',[3.46,-1.04,-.15],'b49','#395a50');
+    if(open)tag('管の内腔',[6.21,-1.91,.03],'b86',lumen);
+    api.status('枝分かれする管','滑面小胞体では、細い管が枝分かれし、再び合流して網目をつくります。網目のすき間は細胞質基質です。');
+   }else if(o.section===2){
+    api.fit(1.24,.08,0,4.84,3.07);
+    tag('小胞体膜',[1.01,.68,.035],'t51');
+    if(open){
+     tag('内腔',[.2,.12,0],'b17',lumen);
+     tag('内腔',[2.7,-.26,-.03],'b84',lumen)
+    }
+    api.status('管の内側の空間',o.cut||o.transparent?'小胞体膜に囲まれた空間が内腔です。管が枝分かれするところでも、内腔は途切れずに続きます。':'「手前の膜を開く」をオンにして、膜の内側にある空間をたどってみましょう。');
+   }else if(o.section===3){
+    api.fit(-3.37,.05,0,6.13,4.05);
+    tag('リボソーム',[-4.66,.43,-.16],'t21',violet);
+    tag('滑面小胞体',[-1.3,-.24,.02],'t82');
+    tag('粗面小胞体',[-5.32,-.26,.01],'b18');
+    if(open)tag('ひと続きの内腔',[-3.1,.03,0],'b67',lumen);
+    api.status('粗面小胞体から滑面小胞体へ','リボソームが付く平たい袋から、ほとんど付かない細い管へ。膜も内腔もつながっています。');
+   }else{
+    api.fit(0,0,0,15.6,7.11);
+    tag('リボソーム',[-5.12,2.39,-.18],'t17',violet);
+    tag('滑面小胞体',[4.23,1.8,.065],'t77');
+    tag('粗面小胞体',[-5.37,-2.08,.02],'b16');
+    if(open)tag('内腔',[2.7,-.26,-.03],'b69',lumen);
+    tag('小胞体膜',[5.8,-2.72,.035],'b89');
+    api.status('滑面小胞体の内部構造','網目状の管が滑面小胞体です。平たい袋の形をした粗面小胞体と、リボソームの有無を見比べましょう。');
+   }
+  }
   const tracer=bead(g,0xff9610,0,0,0,.148);
   tracer.material.emissive.set(0x7d3300);
   return (t,o)=>{
    section.visible=o.cut;whole.visible=near.visible=!o.cut;
    alpha(section.material,o.transparent?.38:1);alpha(whole.material,o.transparent?.22:1);
+   if(o.mode===4){tracer.visible=false;inspect(o);return}
    const p=paths[0].getPointAt(step(t,1,28));tracer.position.copy(p);
    tracer.visible=o.cut||o.transparent;
    if(o.follow)follow(api,p,2);
@@ -319,11 +361,11 @@ function buildER(root,api){
  const modes=[overview,lipid,metabolism,calcium].map(create=>({create}));
  let previous=-1;
  return (t,o)=>{
-  const mode=modes[o.mode];
+  const index=o.mode===4?0:o.mode,mode=modes[index];
   if(!mode.draw){mode.group=group(root);mode.draw=mode.create(mode.group)}
-  if(previous!==o.mode){
+  if(previous!==index){
    if(previous>=0)modes[previous].group.visible=false;
-   mode.group.visible=true;previous=o.mode;
+   mode.group.visible=true;previous=index;
   }
   mode.draw(t,o);
  };

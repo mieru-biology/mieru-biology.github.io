@@ -23,9 +23,12 @@ const catalog={
 const lessons=window.organelleLessons||{};
 Object.assign(catalog,lessons);
 window.addStructureViews(catalog);
-// The secretion and ribosome cutaways share meshes with their animations.
+// Several cutaways share meshes with their animations.
 // Keep their original numeric modes and select the new view on entry.
 const stillViews={
+ nucleus:{name:'核・核小体',parts:['全体','核膜・核膜孔','核小体','粗面小胞体'],oblique:[.24,-.42,-.03],above:.48},
+ 'smooth-er':{name:'滑面小胞体',parts:['全体','管の網目','内腔','粗面との境目'],oblique:[.24,-.41,-.02],above:.53},
+ lysosome:{name:'リソソーム',parts:['全体','膜・輸送体','分解酵素','H⁺ポンプ'],oblique:[.2,-.36,-.03],above:.52},
  mitochondria:{name:'ミトコンドリア',parts:['全体','二重膜','クリステ','DNA・リボソーム'],oblique:[-.26,-.48,-.035],above:.61},
  chloroplast:{name:'葉緑体',parts:['全体','二重膜','チラコイド','DNA・リボソーム'],oblique:[.26,-.48,-.035],above:Math.PI/2-.57},
  secretion:{name:'粗面小胞体・ゴルジ体',parts:['全体','粗面小胞体','ゴルジ体','輸送小胞'],oblique:[.23,-.45,-.03],above:.5},
@@ -40,13 +43,19 @@ addStillMode(catalog.secretion,'核膜から粗面小胞体の膜をたどって
   '90d9b7 ゴルジ体のシス側','9084cf ゴルジ体のトランス側','96e3cd 分泌小胞','ff8211 タンパク質','ed356d 糖鎖','3050df 付加された糖']);
 addStillMode(catalog.ribosome,'「大 60S」と「小 40S」を見比べよう。どちらのサブユニットにも含まれる物質は何だろう。',
  catalog.ribosome.modes[0][4]);
+addStillMode(catalog.nucleus,'核小体と核全体を見比べよう。膜で囲まれているのはどちらだろう。',
+ ['977ace 核膜の内膜','549ddd 外膜・粗面小胞体の膜','b0eaff 膜の間と小胞体の内腔','085f70 核膜孔','326bb0 DNA','c05794 核小体','53ce9f rRNA','6742ad リボソーム・タンパク質']);
+addStillMode(catalog['smooth-er'],'網目のすき間と、管の中の空間を見分けよう。粗面小胞体の内腔につながるのはどちらだろう。',
+ ['429acc 小胞体膜','9fe7f3 膜の切り口','23659e 内腔側の膜','7350a3 リボソーム']);
+addStillMode(catalog.lysosome,'H⁺ポンプと分解酵素は、それぞれどこにあるだろう。膜にあるものと内側にあるものを探してみよう。',
+ ['9256c9 リソソーム膜','009c68 分解酵素','fa8215 タンパク質・アミノ酸','e72d83 H⁺（水素イオン）','117f95 H⁺ポンプ','265ba9 アミノ酸の輸送体']);
 // Keep existing bookmarks and allow direct links to individual observations.
 const lessonRoutes={
- nucleus:['nucleus','nucleus-transcription','nucleus-nucleolus'],
+ nucleus:['nucleus-envelope','nucleus-transcription','nucleus-nucleolus','nucleus-structure'],
  ribosome:['ribosome-rrna','ribosome-trna','ribosome-bond','ribosome-structure'],
  secretion:['secretion-pathway','secretion-structure','secretion-translation','secretion-overview'],
- 'smooth-er':['smooth-er','smooth-er-lipids','smooth-er-metabolism','smooth-er-calcium'],
- lysosome:['lysosome'],
+ 'smooth-er':['smooth-er-network','smooth-er-lipids','smooth-er-metabolism','smooth-er-calcium','smooth-er-structure'],
+ lysosome:['lysosome-digestion','lysosome-structure'],
  mitochondria:['mitochondria-division','mitochondria-respiration','mitochondria-network','mitochondria-structure'],
  chloroplast:['chloroplast-movement','chloroplast-photosynthesis','chloroplast-structure']
 };
@@ -178,6 +187,7 @@ function start(){
   $('studio').classList.toggle('light',lightMode());
   $('fiberSelect').hidden=$('layerPanel').hidden=!layersOn;
   $('fiberViews').hidden=!(layersOn||lightMode()||still());
+  $('studio').dataset.topic=current;
   $('studio').classList.toggle('hasStill',active.structureMode!==undefined);
   $('studio').classList.toggle('still',still());
   $('fiberViews').children[2].textContent=still()&&current!=='chloroplast'?'斜め上':'上から';
@@ -535,6 +545,20 @@ function start(){
   $('cut').checked=true;$('follow').checked=route;$('transparent').checked=$('blocked').checked=false;
   t=0;center();play(!atlas()&&!still());
  }
+ // Shorten only the longest animation titles on narrow phones.
+ const narrow=matchMedia('(max-width:440px)');
+ const shortTitles={
+  nucleus:['核膜と小胞体','転写と輸送','核小体の働き'],
+  'smooth-er':['管のつながり','脂質合成','薬物代謝','Ca²⁺輸送']
+ };
+ function modeTitles(){
+  for(const b of $('modes').children){
+   const i=Number(b.dataset.mode),name=active.modes[i][0];
+   b.textContent=(narrow.matches&&shortTitles[current]?.[i])||name;
+   b.title=name
+  }
+ }
+ narrow.addEventListener('change',modeTitles);
  function choose(){
   let key=location.hash.slice(1);
   // Old destination bookmarks open the new structural overview.
@@ -568,7 +592,7 @@ function start(){
    setMode(i);
   };return btn});
   if(active.structureMode!==undefined)buttons.unshift(...buttons.splice(active.structureMode,1));
-  $('modes').replaceChildren(...buttons);
+  $('modes').replaceChildren(...buttons);modeTitles();
   setMode(which>=0?which:entry,Math.max(0,detail));
  }
  document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{if(b.dataset.key!==current){history.pushState(null,'','#'+b.dataset.key);choose()}});
