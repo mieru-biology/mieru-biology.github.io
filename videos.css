@@ -4,6 +4,17 @@
 .video-intro .lead{font-size:clamp(19px,2.5vw,24px);font-weight:650;color:#294f3d;margin:8px 0 12px}
 .video-intro .site-label{letter-spacing:.12em}
 .video-directory h1{font-size:clamp(30px,4.2vw,44px)}
+.studio-pick{scroll-margin-top:165px}
+.studio-pick .video-promo-copy{display:grid;grid-template-columns:auto 1fr;column-gap:20px}
+.studio-pick img{grid-row:1/4;align-self:center}
+.studio-pick .site-label{letter-spacing:.05em}
+.studio-pick p{max-width:none}
+@media(max-width:720px){
+ .studio-pick .video-promo-copy{flex-basis:100%;column-gap:12px}
+ .studio-pick img{width:66px;height:55px;grid-row:1/3}
+ .studio-pick p{grid-column:1/-1}
+ .studio-pick .jump{width:100%}
+}
 .video-index{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0 12px;scroll-margin-top:110px}
 .video-index a{display:flex;align-items:center;gap:9px;min-height:46px;padding:8px 15px;border:1px solid #c7d8ca;border-radius:8px;background:#fff;font-size:14px;text-decoration:none}
 .video-index a:hover{background:#eaf0e6}
