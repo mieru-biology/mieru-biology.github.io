@@ -123,7 +123,7 @@ const url=p=>new URL(p,base).href;
   await page.waitForURL(/simulations\/cell-3d\/#yeast$/);
   await page.waitForFunction(()=>document.querySelector('#stage').dataset.cell==='yeast');
   await page.goto(url('topics/diversity/'));
-  await page.locator('.unit-card a').filter({hasText:'古細菌と酵母の3D細胞'}).click();
+  await page.locator('.unit-card a').filter({hasText:'見える3D細胞｜古細菌と酵母の比較'}).click();
   await page.locator('#pairA').waitFor({state:'visible'});
   assert.equal(await page.locator('#pairA').inputValue(),'arch');
   assert.equal(await page.locator('#pairB').inputValue(),'yeast');
