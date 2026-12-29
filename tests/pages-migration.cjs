@@ -24,6 +24,20 @@ async function within(ms, label, work){
   ])
  }finally{clearTimeout(timer)}
 }
+// Limit bursts on the public host. A missing file or a byte mismatch still fails immediately.
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function getAsset(api,p){
+ const url=new URL(p,base).href
+ for(let attempt=0;;attempt++){
+  const r=await api.get(url)
+  if(attempt>=3||![429,502,503,504].includes(r.status()))return r
+  const delay=Math.max(1500*2**attempt,1000*(Number(r.headers()['retry-after'])||0))
+  console.warn('Retrying',p,'HTTP',r.status(),'after',delay,'ms')
+  await r.dispose()
+  if(delay>30000)throw new Error('Retry delay exceeds verification budget: '+p)
+  await pause(delay)
+ }
+}
 async function run(){
  console.log('Checking',files.length,'published files and',pages.length,'pages on',base.origin)
  const api=await request.newContext({timeout:20000})
@@ -40,10 +54,12 @@ async function run(){
    assert.ok(!pages.includes('simulations/'+name),'Retired atlas page is still published: '+name)
   }
   assert.deepEqual(urls,pages.filter(p=>!redirects.has(p)).map(p=>canonicalRoot+p.replace(/index\.html$/,'')).sort())
-  for(let i=0;i<files.length;i+=8){
+  const batch=base.protocol==='https:'?4:8
+  for(let i=0;i<files.length;i+=batch){
+   if(i&&base.protocol==='https:')await pause(200)
    if(i%80===0)console.log('Checked',i,'of',files.length,'files. Next:',files[i])
-   await Promise.all(files.slice(i,i+8).map(p=>within(45000,p,async()=>{
-    const r=await api.get(new URL(p,base).href)
+   await Promise.all(files.slice(i,i+batch).map(p=>within(90000,p,async()=>{
+    const r=await getAsset(api,p)
     try{
      assert.ok(r.ok(),p+' HTTP '+r.status())
      // Content-Length may describe gzip transfer bytes; compare the decoded file.
