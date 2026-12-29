@@ -96,7 +96,9 @@ module.exports=async(browser,atlas,prefix)=>{
     assert.match(await page.locator('#molecule').innerText(),/1′炭素/)
     assert.ok(await page.locator('#molecule').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
     await page.screenshot({path:'screenshots/'+prefix+'atp-'+width+'.png'})
-    await page.locator('#molecule button').click()
+    // The dialog also contains the share button. Close via the original form.
+    await page.locator('#molecule form[method="dialog"]').getByRole('button',{name:'閉じる',exact:true}).click()
+    await page.locator('#molecule').waitFor({state:'hidden',timeout:5000})
    }else assert.ok(await page.locator('#bond').isHidden())
    assert.ok(await page.evaluate(()=>{
     const tags=Array.from(document.querySelectorAll('.spec:not([hidden]) .caption:not([hidden])'),e=>e.getBoundingClientRect())

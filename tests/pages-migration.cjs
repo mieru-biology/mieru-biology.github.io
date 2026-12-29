@@ -14,7 +14,18 @@ const redirects=new Map([[microbes,'simulations/cell-3d/'],['cell-3d/index.html'
 redirects.set(cellLab,'simulations/cell.html')
 redirects.set('simulations/viruses.html','simulations/virus-structure/')
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
+// Surface the exact request or route if a browser operation stops responding.
+async function within(ms, label, work){
+ let timer
+ try{
+  return await Promise.race([
+   work(),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timed out: '+label)),ms)})
+  ])
+ }finally{clearTimeout(timer)}
+}
 async function run(){
+ console.log('Checking',files.length,'published files and',pages.length,'pages on',base.origin)
  const api=await request.newContext({timeout:20000})
  const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']})
  try{
@@ -30,18 +41,28 @@ async function run(){
   }
   assert.deepEqual(urls,pages.filter(p=>!redirects.has(p)).map(p=>canonicalRoot+p.replace(/index\.html$/,'')).sort())
   for(let i=0;i<files.length;i+=8){
-   await Promise.all(files.slice(i,i+8).map(async p=>{
+   if(i%80===0)console.log('Checked',i,'of',files.length,'files. Next:',files[i])
+   await Promise.all(files.slice(i,i+8).map(p=>within(45000,p,async()=>{
     const r=await api.get(new URL(p,base).href)
-    assert.ok(r.ok(),p+' HTTP '+r.status())
-    // Content-Length may describe gzip transfer bytes; compare the decoded file.
-    assert.ok((await r.body()).equals(fs.readFileSync(p)),p+' content mismatch')
-   }))
+    try{
+     assert.ok(r.ok(),p+' HTTP '+r.status())
+     // Content-Length may describe gzip transfer bytes; compare the decoded file.
+     assert.ok((await r.body()).equals(fs.readFileSync(p)),p+' content mismatch')
+    }finally{
+     // Do not retain all videos, models and illustrations throughout the browser run.
+     await r.dispose()
+    }
+   })))
   }
+  console.log('File contents verified:',files.length)
   const page=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'reduce'})
+  page.setDefaultTimeout(30000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{const u=new URL(r.url());if(u.origin===base.origin&&r.status()>=400)errors.push(r.status()+' '+u.pathname)})
   for(const path of pages){
+   console.log('Checking page:',path)
+   await within(120000,path,async()=>{
    const route=path.replace(/index\.html$/,'')
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
@@ -57,7 +78,21 @@ async function run(){
      assert.equal(await page.title(),await page.locator('meta[property="og:title"]').getAttribute('content'),path+' default title after rendering')
     }
    }
-   const bad=await page.locator('img:visible').evaluateAll(async imgs=>{const bad=[];for(const i of imgs){if(i.currentSrc&&new URL(i.currentSrc,location.href).origin===location.origin){try{await i.decode()}catch{bad.push(i.currentSrc)}}}return bad})
+   const bad=await within(30000,path+' image decoding',()=>page.locator('img:visible').evaluateAll(async imgs=>{
+    const bad=[]
+    for(const i of imgs){
+     const src=i.currentSrc||i.getAttribute('src')
+     if(!src||new URL(src,location.href).origin!==location.origin)continue
+     // Off-screen, lazy images must be requested before waiting for them to decode.
+     if(i.loading==='lazy')i.loading='eager'
+     let timer
+     try{
+      await Promise.race([i.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('decode timeout')),20000)})])
+     }catch(error){bad.push(src+': '+error.message)}
+     finally{clearTimeout(timer)}
+    }
+    return bad
+   }))
    assert.deepEqual(bad,[],path+' broken images')
    for(const width of [390,320]){
     await page.setViewportSize({width,height:850})
@@ -258,6 +293,7 @@ async function run(){
     assert.equal(await page.locator('#film').getAttribute('src'),'cycle.mp4')
     assert.equal(await page.locator('#chapters button').count(),7)
    }
+   })
   }
   assert.deepEqual(errors,[])
   console.log('PASS migration:',pages.length,'pages;',files.length,'file responses; SEO, images and selected controls')
