@@ -41,6 +41,7 @@ function related(type,id,key){
  if(id==='vac'&&key==='sap'){motion='vacuole-turgor';caption='膨圧のしくみ'}
  if(id==='cent'&&key==='centriole'){motion='centrosome-spindle';caption='紡錘体の形成'}
  if(id==='yeastER'&&key==='attached'){structure='ribosome-structure';name='リボソームの3D';motion='secretion-translation';caption='タンパク質の合成'}
+ if(type==='animal'&&['rer','ser'].includes(id)&&key==='envelope'){motion='nucleus-envelope';caption='核膜と小胞体'}
  if(id==='rer'&&key==='sheet'){motion='secretion-pathway';caption='タンパク質の分泌'}
  const list=['見える細胞小器官',to(structure,name||'立体構造を見る')]
  if(motion)list.push(to(motion,caption,'play'))
@@ -79,7 +80,8 @@ export function markLocation(button,cell,id,key,organs,origin){
  const choice=cell.pins.find(([k])=>organs[k]?.target===id&&organs[k]?.part===key)||cell.pins.find(([k])=>k===id)
  if(!choice)return
  const [k,x,y]=choice
- const xy=origin?.key===k&&Number.isFinite(origin.x)&&Number.isFinite(origin.y)?[origin.x,origin.y]:[x,y]
+ const junction=cell.name==='動物細胞'&&key==='envelope'&&({rer:[387,291],ser:[295,208]})[id]
+ const xy=junction||(origin?.key===k&&Number.isFinite(origin.x)&&Number.isFinite(origin.y)?[origin.x,origin.y]:[x,y])
  button.querySelector('.where').setAttribute('transform','translate('+xy.join(' ')+')')
  const label=cell.name+'の中の'+organs[k].name+'の位置。細胞全体に戻る'
  button.setAttribute('aria-label',label)
@@ -106,7 +108,7 @@ const crops={
 }
 export function closeUp(loupe,id,p,scale){
  const size=Math.max(44,Math.min(132,(loupe.clientWidth||84)/Math.max(.1,2*scale)))
- const [x,y,span]=crops[id]?.[p.key]||[p.x,p.y,size]
+ const [x,y,span]=p.crop?[p.x,p.y,p.crop]:crops[id]?.[p.key]||[p.x,p.y,size]
  const view=[(x||p.x)-span/2,(y||p.y)-span/2,span,span].join(' ')
  if(loupe.getAttribute('viewBox')!==view)loupe.setAttribute('viewBox',view)
 }
