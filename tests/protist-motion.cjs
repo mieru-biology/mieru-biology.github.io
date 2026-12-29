@@ -184,7 +184,7 @@ async function pauseAndExplore(page, kind) {
   await page.getByRole('button', {name: '＋', exact: true}).click()
   assert.equal(await page.locator('#zoomValue').innerText(), '125%')
   assert.deepEqual(await snapshot(page), paused, 'Zoom changes the view without advancing the animation')
-  await page.getByRole('button', {name: '全体表示', exact: true}).click()
+  await page.locator('#tools').getByRole('button', {name: '全体表示', exact: true}).click()
   await checkLayout(page)
   await page.locator('#figure').screenshot({path: `screenshots/${kind}-motion-paused.png`})
   return paused
