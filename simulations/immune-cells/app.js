@@ -3785,6 +3785,45 @@ function initUI(){
  });
  $('play').disabled=$('add').disabled=false;setWound(false);
 }
+// Image decoding may finish after the shared link has been read. Queue only
+// validated data until the simulation, scene tabs and NK controls are ready.
+let pendingScene=null;
+window.MieruLesson={
+ capture(){
+  if(!sim)return pendingScene;
+  const u=sim.info();
+  if(lessonBox.open)return ['lesson',viral,speed,lessonIndex,nkIndex,Math.round(lessonTime*1000)];
+  // User-selected conditions, not coordinates of randomly moving cells.
+  return ['field',viral,speed,sim.counts().total,u.episode?Math.round(u.elapsed*1000):-1,iconIndex(u.team[focusIndex])];
+ },
+ restore(state){
+  if(!Array.isArray(state)||state.length!==6)return false;
+  const [view,isVirus,rate,index,sub,at]=state;
+  if(typeof isVirus!=='boolean'||![1,.5,.25,1.5,2,4].includes(rate)||
+     ![index,sub,at].every(Number.isInteger))return false;
+  if(view==='lesson'){
+   if(index<0||index>=scenes5.length||sub<0||sub>=(index===10?nkCases.length:1)||
+      at<0||at>Math.round(scenes5[index][3]*1000))return false;
+  }else if(view==='field'){
+   if(index<20||index>400||index%20||sub< -1||sub>30000||at< -1||at>(isVirus?2:3))return false;
+  }else return false;
+  if(!sim){pendingScene=state.slice();return true}
+  if(lessonBox.open&&view!=='lesson')lessonBox.close();
+  mode(isVirus,false,true);
+  speed=rate;write($('speed'),rateText());$('speed').setAttribute('aria-label','再生速度を変更、現在'+speed+'倍');
+  play(false);
+  if(view==='lesson'){
+   openLesson(index,sub);playLesson(false);lessonTime=at/1000;lessonFrame();
+  }else{
+   sim.reset();feedbackUntil=0;
+   for(let n=20;n<index;n+=20)sim.add();
+   if(sub!==-1){sim.injure();sim.step(sub===30000?30.01:sub/1000)}
+   const u=sim.info();
+   showZoom(at===-1?-1:u.team.findIndex(q=>iconIndex(q)===at&&!q.gone&&!q.removed));
+  }
+  return true
+ }
+};
 async function init(){
  const images=await Promise.all(sourceFiles.map(async ([src,pic],k)=>{
   const image=new Image();image.src=src;
@@ -3804,6 +3843,7 @@ async function init(){
   if(k!==undefined)openLesson(k)
  }
  selectHash(true);
+ if(pendingScene){window.MieruLesson.restore(pendingScene);pendingScene=null}
  window.addEventListener('hashchange',()=>selectHash(false));
  new ResizeObserver(resize).observe(scene);
  $('loading').hidden=true;

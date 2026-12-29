@@ -6,7 +6,7 @@ const paraMotionState={running:null,time:0};
 const protistMotionStates={amo:{running:null,time:0},chl:{running:null,time:0}};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const button=(label,fn,pressed)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b};
-function route(){const [a,b]=location.hash.slice(1).split('/');id=PROTISTS[a]?a:'para';stageNo=Math.min(PROTISTS[id].stages.length-1,Math.max(0,Number.parseInt(b,10)||0));selected=-1;zoom=1}
+function route(){const [a,b]=location.hash.slice(1).split('/');id=keys.includes(a)?a:'para';stageNo=Math.min(PROTISTS[id].stages.length-1,Math.max(0,Number.parseInt(b,10)||0));selected=-1;zoom=1}
 function navigate(next,n=0){id=next;stageNo=n;selected=-1;zoom=1;history.pushState(null,'','#'+id+'/'+stageNo);render()}
 window.addEventListener('popstate',()=>{route();render()});
 function diagram(stage){
@@ -62,3 +62,31 @@ function render(rebuildNav=true){
  }
 }
 route();history.replaceState(null,'','#'+id+'/'+stageNo);render();
+
+function activeMotion(){
+ return paraMotion?paraMotionState:protistMotion?protistMotionStates[id]:null
+}
+window.MieruLesson={
+ capture(){
+  const f=$('figure')
+  return [id,stageNo,selected,names,zoom,Math.round(activeMotion()?.time||0),
+   Math.round(1000*f.scrollLeft/Math.max(1,f.scrollWidth-f.clientWidth)),
+   Math.round(1000*f.scrollTop/Math.max(1,f.scrollHeight-f.clientHeight))]
+ },
+ restore(a){
+  if(!Array.isArray(a)||a.length!==8)return false
+  const [species,stage,part,show,z,time,x,y]=a
+  if(species!==id||stage!==stageNo||!Number.isInteger(part)||part< -1||
+     part>=PROTISTS[id].stages[stageNo].parts.length||
+     typeof show!=='boolean'||!Number.isFinite(z)||z<1||z>3||!Number.isInteger(z*4)||
+     !Number.isInteger(time)||time<0||time>1e9||
+     ![x,y].every(v=>Number.isInteger(v)&&v>=0&&v<=1000))return false
+  const motion=activeMotion()
+  if(motion){motion.time=time;motion.running=false}
+  selected=part;names=show;zoom=z;render(false)
+  const f=$('figure')
+  f.scrollLeft=x*(f.scrollWidth-f.clientWidth)/1000
+  f.scrollTop=y*(f.scrollHeight-f.clientHeight)/1000
+  return true
+ }
+}

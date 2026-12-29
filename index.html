@@ -51,6 +51,21 @@
  .teaching-open{background:none!important;padding:0;color:#235840;font-size:14px;text-decoration:underline}
 }
 @media(max-width:360px){.teaching-entry{padding:12px;column-gap:10px}.teaching-formats{font-size:13px}}
+#catalog-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-top:14px}
+#catalog-filters .tabs{margin:0;align-items:center;gap:6px}
+#catalog-filters .tabs span{margin-right:3px;color:#51675b;font-size:14px;font-weight:600}
+#catalog-filters .tabs button{padding:6px 12px;font-size:14px}
+.result-summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:6px 0 14px;min-height:42px}
+.result-summary p{margin:0}
+#resetFilters{font-size:14px;min-height:42px}
+.scene-link{display:block;max-width:100%;color:#174834;background:#e5f1e8;padding:9px 12px;line-height:1.6;font-size:15px;font-weight:650;border-radius:8px;margin:0 0 9px;text-underline-offset:4px}
+.scene-link::after{content:" →"}
+.scene-link:hover,.scene-link:focus-visible{background:#cfe7d5}
+@media(max-width:600px){
+ #catalog-filters .tabs{padding-left:40px;position:relative}
+ #catalog-filters .tabs span{position:absolute;left:0;top:9px}
+ #catalog-filters .tabs button{padding:6px 10px}
+}
 </style><link rel="stylesheet" href="library.css?v=videos1"><link rel="stylesheet" href="classroom.css?v=1">
 </head><body><header>
  <nav aria-label="メインメニュー">
@@ -111,50 +126,145 @@
   <span class="teaching-formats"><span>細胞の一覧図 5種類</span><span>透過PNG 50点</span><span>授業用動画（MP4）</span></span>
   <span class="teaching-open">教材を選ぶ →</span>
  </a>
- <div class="unit-links" aria-label="単元別の教材"><a class="unit-index" href="topics/">単元別に探す</a><a href="topics/cells/">細胞と生体分子</a><a href="topics/metabolism/">代謝・呼吸・光合成</a><a href="topics/genes/">遺伝情報とタンパク質</a><a href="topics/immunity/">免疫・ウイルス</a><a href="topics/diversity/">生物の多様性・微生物</a><a href="topics/development/">生殖と発生</a><a href="simulations/succession/">植生の遷移</a><a href="https://mieru-kakuran.berutunohkr.chatgpt.site/">森林の撹乱</a><a href="https://mieru-keystone-species.berutunohkr.chatgpt.site/">キーストーン種</a><a href="simulations/biomagnification/">生物濃縮</a><a href="simulations/animal-behavior/">動物の行動</a><a href="simulations/chemical-evolution/">化学進化</a><a href="simulations/life-history/">生物の歴史</a></div>
- <input id="search" type="search" aria-label="教材検索" placeholder="教材名・キーワードで検索">
- <div class="tabs" id="tabs" role="group" aria-label="教材の種類"></div>
+ <div class="unit-links" aria-label="単元別の教材"><a class="unit-index" href="topics/">単元別に探す</a><a href="topics/cells/">細胞と生体分子</a><a href="topics/metabolism/">代謝・呼吸・光合成</a><a href="topics/genes/">遺伝情報とタンパク質</a><a href="topics/immunity/">免疫・ウイルス</a><a href="topics/diversity/">生物の多様性・微生物</a><a href="topics/development/">生殖と発生</a><a href="topics/#ecology">植生と生態系</a><a href="simulations/succession/">植生の遷移</a><a href="https://mieru-kakuran.berutunohkr.chatgpt.site/">森林の撹乱</a><a href="https://mieru-keystone-species.berutunohkr.chatgpt.site/">キーストーン種</a><a href="simulations/biomagnification/">生物濃縮</a><a href="simulations/animal-behavior/">動物の行動</a><a href="simulations/chemical-evolution/">化学進化</a><a href="simulations/life-history/">生物の歴史</a></div>
+ <input id="search" type="search" aria-label="教材検索" placeholder="教材名・用語・観察場面で検索">
+ <div id="catalog-filters">
+  <div class="tabs" id="tabs" role="group" aria-label="科目"></div>
+  <div class="tabs" id="formats" role="group" aria-label="教材の種類"></div>
+ </div>
  <div id="filters" hidden>
   <label>単元<select id="unit"><option value="">すべての単元</option><option value="membrane">細胞膜</option><option value="lipids">脂質</option><option value="enzymes">酵素</option><option value="genes">遺伝情報</option><option value="virus">ウイルス</option><option value="division">細胞分裂</option></select></label>
   <label>提供元<select id="provider"><option value="">すべての提供元</option><option value="shim">シミュラボ</option><option value="phet">PhET</option><option value="nibb">基礎生物学研究所</option></select></label>
  </div>
- <p id="count" class="muted" aria-live="polite"></p>
+ <div class="result-summary"><p id="count" class="muted" aria-live="polite"></p><button class="detail" type="button" id="resetFilters" hidden>絞り込みを解除</button></div>
  <div id="empty" hidden>該当する教材がありません。<button type="button" class="detail" id="clear">条件をリセット</button></div>
  <div class="grid" id="cards">
-<article class="item" data-id="cell" data-category="生物基礎" data-keywords="動物細胞 植物細胞 細菌細胞 原核細胞 真核細胞 原核生物 真核生物 出芽酵母 無性生殖 有糸分裂 細胞分裂 細胞周期 比較 違い アニメーション シミュレーション"><div class="art"><img src="illustrations/01-cell.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>細胞の構造</h3><p class="muted">細胞小器官の構造と機能。図鑑と「見える3D細胞」で、動物・酵母・植物・細菌・アーキア（古細菌）の内部を回して観察する</p><div class="actions"><a class="detail" href="simulations/cell.html">細胞図鑑を開く →</a><a class="detail" href="simulations/cell-3d/#animal">5種類の細胞を3Dで観察</a><a class="detail" href="simulations/cell-3d/?view=pair#arch">2種類の細胞を比べる</a><a class="detail" href="simulations/yeast-budding/">酵母の出芽と核分裂</a></div></div></article>
-<article class="item" data-id="organelles" data-category="生物基礎" data-keywords="シミュレーション 呼吸 ATP エキソサイトーシス 糖鎖 微小管 アクチンフィラメント 中間径フィラメント ケラチン ビメンチン 腸上皮細胞 吸収上皮細胞 線維芽細胞 繊維芽細胞 微絨毛 細胞間結合 密着結合 接着結合 デスモソーム ギャップ結合 ヘミデスモソーム 基底膜 カドヘリン インテグリン キネシン ダイニン 中心体 アクチン ミオシン 翻訳 細胞内輸送 細胞小器官の働き オルガネラ アニメーション 核 核膜 核膜孔 核小体 転写 mRNA リボソーム 粗面小胞体 ゴルジ体 滑面小胞体 脂質 薬物代謝 カルシウムイオン 筋小胞体 リソソーム リソゾーム エンドサイトーシス 細胞内消化 葉緑体 光合成 光定位運動 デンプン粒"><div class="art"><img src="illustrations/organelles.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える細胞小器官</h3><p class="muted">核膜と小胞体のつながり、タンパク質の合成と分泌、細胞骨格の分布と細胞の結合、葉緑体の移動などを3Dで観察</p><div class="actions"><a class="detail" href="simulations/organelle-motion/">ミトコンドリア</a><a class="detail" href="simulations/organelle-motion/#nucleus">核・核小体</a><a class="detail" href="simulations/organelle-motion/#secretion">粗面小胞体・ゴルジ体</a><a class="detail" href="simulations/organelle-motion/#cytoskeleton">細胞骨格</a><a class="detail" href="simulations/organelle-motion/#chloroplast">葉緑体</a><a class="detail" href="simulations/atp-synthesis/">ATP合成</a></div></div></article>
-<article class="item" id="motor-proteins" data-id="motor-proteins" data-category="生物" data-also="シミュレーション" data-keywords="モータータンパク モーター蛋白質 モーターたんぱく質 もーたーたんぱくしつ 分子モーター キネシン ダイニン ミオシン ミオシンV 細胞骨格 細胞内輸送 小胞輸送 微小管 中心体 細胞膜 核 プラス端 マイナス端 ＋端 －端 アクチンフィラメント ATP チューブリン アニメーション シミュレーション"><div class="art"><img src="illustrations/motor-proteins.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるモータータンパク質</h3><p class="muted">キネシン・ダイニン・ミオシンⅤの歩き方を比べ、小胞が細胞のどこへ運ばれるかを追う</p><div class="actions"><a class="detail" href="simulations/motor-proteins/">分子の動き</a><a class="detail" href="simulations/motor-proteins/#cell">細胞全体</a></div></div></article>
-<article class="item" id="muscle" data-id="muscle" data-category="生物" data-also="シミュレーション" data-keywords="きんにく 筋肉 骨格筋 腱 筋収縮 収縮 弛緩 筋節 サルコメア 筋線維束 筋線維 筋繊維 筋細胞 筋原線維 筋原繊維 筋小胞体 T管 Ｔ管 横行小管 終末槽 三つ組 三つ組構造 トライアド 興奮収縮連関 Ca²⁺ 3D 立体 横紋 横紋筋 明帯 暗帯 A帯 I帯 H帯 Z膜 Z線 M線 アクチンフィラメント ミオシンⅡ ミオシン頭部 モータータンパク質 カルシウムイオン ATP 加水分解 滑り説 すべり説 滑走説 動物の反応と行動 動物の運動 アニメーション シミュレーション"><div class="art"><img src="illustrations/muscle.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える筋肉</h3><p class="muted">骨格筋から筋原線維までを3Dでたどり、筋小胞体とT管の位置関係や、ミオシンがアクチンを引く様子を観察する</p><div class="actions"><a class="detail" href="simulations/muscle/">筋肉の構造</a><a class="detail" href="simulations/muscle/#myofibril">筋小胞体とT管</a><a class="detail" href="simulations/muscle/#sarcomere">筋収縮</a></div></div></article>
-<article class="item" id="autophagy" data-id="autophagy" data-category="生物" data-also="シミュレーション" data-keywords="オートファジー おーとふぁじー autophagy 自食作用 細胞内消化 リソソーム リソゾーム ライソソーム リソソームの働き 細胞小器官 動物細胞 細胞質 隔離膜 二重膜 オートファゴソーム オートリソソーム 膜融合 分解酵素 加水分解酵素 分解 再利用 アミノ酸 タンパク質合成 リボソーム ミトコンドリア マイトファジー 代謝 アニメーション シミュレーション"><div class="art"><img src="illustrations/autophagy.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるオートファジー</h3><p class="muted">傷んだミトコンドリアやタンパク質が膜に包まれ、分解されてから、アミノ酸が再利用されるまでを追う</p><div class="actions"><a class="detail" href="simulations/autophagy/">分解と再利用を観察する →</a></div></div></article>
-<article class="item" data-id="scale" data-category="生物基礎" data-keywords="大腸菌 赤血球 白血球 血小板 ファージ ゾウリムシ リボソーム マイクロメートル ナノメートル 比較"><div class="art"><img src="illustrations/02-size.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える細胞の大きさ</h3><p class="muted">原子から卵黄まで、同じ縮尺で大きさを比べる</p><div class="actions"><a class="detail" href="simulations/cell-size.html">細胞の大きさを比べる →</a></div></div></article>
-<article class="item" data-id="protist" data-category="生物基礎" data-keywords="アメーバ クラミドモナス ミドリムシ ボルボックス キイロタマホコリ ミズカビ 繊毛 収縮胞 食胞 単細胞生物"><div class="art"><img src="illustrations/03-protists.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える原生生物</h3><p class="muted">ゾウリムシやアメーバなど7種類を図で観察し、形態・生活環・構造と働きを学ぶ</p><div class="actions"><a class="detail" href="simulations/protists.html">原生生物図鑑を開く →</a></div></div></article>
-<article class="item" data-id="virus" data-category="生物基礎" data-keywords="バクテリオファージ エンベロープ カプシド 遺伝物質 DNA RNA 比較 感染動画 溶菌サイクル 出芽 放出 アニメーション"><div class="art"><img src="illustrations/04-virus.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見えるウイルス</h3><p class="muted">T4ファージ・インフルエンザウイルス・アデノウイルスを3D模式図と精密3Dで観察する</p><div class="actions"><a class="detail" href="simulations/virus-structure/#t4">3D模式図を開く →</a><a class="detail" href="simulations/t4-3d/">T4ファージの精密3D</a><a class="detail" href="simulations/virus-structure/#flu-precise">インフルエンザの精密3D</a><a class="detail" href="simulations/virus-structure/#adeno-precise">アデノウイルスの精密3D</a><a class="detail" href="simulations/t4-cycle/">感染・増殖の動画（3種類）</a></div></div></article>
-<article class="item" data-id="disinfect" data-category="生物基礎" data-keywords="消毒 不活化 殺菌 エンベロープ 次亜塩素酸 エタノール 混合ミセル インフルエンザ アデノウイルス シミュレーション"><div class="art"><img src="illustrations/virus-disinfection.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見えるウイルス消毒</h3><p class="muted">リン脂質二重層を分子まで拡大し、界面活性剤・アルコール・塩素系の作用を2種類のウイルスで比べる</p><div class="actions"><a class="detail" href="simulations/virus-disinfection/">消毒の仕組みを比較 →</a></div></div></article>
-<article class="item" data-id="metabolism" data-category="生物基礎" data-keywords="代謝 同化 異化 どうか いか 合成 分解 結合 光合成 呼吸 細胞呼吸 エネルギー 放出 シミュレーション アニメーション 概念図"><div class="art"><img src="illustrations/metabolism.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える同化と異化</h3><p class="muted">分子が結合する同化と、分子が分解される異化。動く図でエネルギーの出入りを比べる</p><div class="actions"><a class="detail" href="simulations/metabolism/">同化と異化を比べる →</a></div></div></article>
-<article class="item" data-id="enzyme-substrate" data-category="生物基礎" data-also="生物 シミュレーション" data-keywords="酵素反応 酵素・基質複合体 こうそ きしつ 生体触媒 基質特異性 活性部位 活性中心 生成物 代謝 分解 結合 かぎと鍵穴モデル かぎとかぎ穴モデル かぎとかぎあなモデル 誘導適合モデル シミュレーション アニメーション"><div class="art"><img src="illustrations/enzyme-substrate.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える酵素基質複合体</h3><p class="muted">同じ酵素が繰り返し働く様子を観察し、分子を変えて基質特異性を確かめる</p><div class="actions"><a class="detail" href="simulations/enzyme-substrate/">酵素の働きを見る →</a><a class="detail" href="simulations/enzyme-substrate/#lock">鍵と鍵穴モデル</a><a class="detail" href="simulations/enzyme-substrate/#induced">誘導適合モデル</a></div></div></article>
-<article class="item" data-id="immune" data-category="生物基礎" data-keywords="シミュレーション 自然免疫 生体防御 白血球 好中球 遊走 マクロファージ 樹状細胞 サイトカイン 血管 リンパ管 リンパ節 T細胞 膿 うみ 抗原提示 アポトーシス 皮膚 活性酸素 貪食 免疫細胞の働き アニメーション 単球 分化 NK細胞 ナチュラルキラー細胞 ウイルス感染 感染細胞 顆粒 パーフォリン グランザイム MHCクラスⅠ MHCクラスⅡ キラーT細胞 細胞傷害性T細胞 NK細胞の認識 抑制 活性化 ペプチド"><div class="art"><img src="illustrations/13-immune-cells.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える免疫細胞</h3><p class="muted">細菌とウイルスへの応答を比較しよう。食作用や単球の分化を観察し、キラーT細胞とNK細胞が何を認識するか見比べる</p><div class="actions"><a class="detail" href="simulations/immune-cells/">細菌・ウイルスを比較 →</a><a class="detail" href="simulations/immune-cells/#scenes">11の場面を見る</a><a class="detail" href="simulations/immune-cells/skin-defense.mp4?v=8">自然免疫の動画（100秒）</a></div></div></article>
-<article class="item" data-id="blood-coagulation" data-category="生物基礎" data-keywords="シミュレーション アニメーション 止血 血管の収縮 平滑筋 血小板 凝集 血液凝固因子 トロンビン フィブリノーゲン フィブリン 血ぺい 血餅 赤血球 出血 生体防御 体内環境"><div class="art"><img src="illustrations/blood-coagulation.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える血液凝固</h3><p class="muted">血管に傷がつくと、なぜ出血が止まる？　血小板が集まり、フィブリンの網が血ぺいをつくるまでを4段階で観察する</p><div class="actions"><a class="detail" href="simulations/blood-coagulation/">止血の過程を観察する →</a><a class="detail" href="simulations/blood-coagulation/hemostasis.mp4?v=cfaf3a28">止血の動画（1分15秒）</a></div></div></article>
-<article class="item" data-id="succession" data-category="生物基礎" data-keywords="生態系 植生 バイオーム 遷移 乾性一次遷移 極相 クライマックス 陽樹 陰樹 アカマツ スダジイ 混交林 林床 相対照度 土壌 現存量 世代交代 シミュレーション アニメーション"><div class="art"><img src="illustrations/succession.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える遷移</h3><p class="muted">裸地から森林までの500年を再生し、陽樹と陰樹の成長や極相での世代交代を観察する</p><div class="actions"><a class="detail" href="simulations/succession/">遷移を観察する</a><a class="detail" href="simulations/succession/#climax">極相の世代交代</a></div></div></article>
-<article class="item" id="disturbance" data-id="disturbance" data-category="生物基礎" data-keywords="撹乱 攪乱 かく乱 かくらん 生態系 森林 植生 遷移 二次遷移 ギャップ更新 林冠 林床 光環境 相対照度 陽樹 陰樹 アカマツ スダジイ 倒木 落雷 山火事 森林火災 土砂崩れ シミュレーション アニメーション"><div class="art"><img src="illustrations/disturbance.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える撹乱</h3><p class="muted">倒木や落雷で林冠に大小のギャップをつくり、林床に届く光と陽樹・陰樹の育ち方を比べる</p><div class="actions"><a class="detail" href="https://mieru-kakuran.berutunohkr.chatgpt.site/">ギャップの大小を比べる</a></div></div></article>
-<article class="item" id="keystone-species" data-id="keystone-species" data-category="生物基礎" data-also="シミュレーション" data-keywords="キーストーン種 キーストーン捕食者 きーすとーんしゅ keystone species 生態系 生物多様性 種多様性 食物連鎖 食物網 捕食者 被食者 種間競争 共存 間接効果 栄養カスケード ヒトデ ひとで 除去実験 ペイン イガイ フジツボ 岩場 潮間帯 ラッコ らっこ 乱獲 ウニ ケルプ 海藻 海中林 藻場 磯焼け シミュレーション アニメーション"><div class="art"><img src="illustrations/keystone-species.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見えるキーストーン種</h3><p class="muted">ヒトデを取り除いた岩場と、ラッコが乱獲された海中林で、生物の数やすみ場所がどう変わるかを観察する</p><div class="actions"><a class="detail" href="https://mieru-keystone-species.berutunohkr.chatgpt.site/">変化の前後を比べる</a></div></div></article>
-<article class="item" id="biomagnification" data-id="biomagnification" data-category="生物基礎" data-also="シミュレーション" data-keywords="生物濃縮 せいぶつのうしゅく DDT 海水 農薬 殺虫剤 食物連鎖 生態系 生態ピラミッド 栄養段階 高次消費者 捕食 プランクトン イワシ ダツ コアジサシ 残留性 蓄積 濃縮倍率 濃度 ppm アニメーション シミュレーション"><div class="art"><img src="illustrations/biomagnification.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える生物濃縮</h3><p class="muted">海水からプランクトン、魚、コアジサシへとDDTが移る様子を追い、濃度が海水や餌の何倍になるかを比べる</p><div class="actions"><a class="detail" href="simulations/biomagnification/">捕食を観察</a><a class="detail" href="simulations/biomagnification/#compare">濃度を比較</a></div></div></article>
-<article class="item" data-id="chromatin" data-category="シミュレーション" data-keywords="二重螺旋 ヌクレオチド 塩基配列 遺伝情報"><div class="art"><img src="illustrations/05-dna.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 公開教材</span><h3>染色体からDNAへ</h3><p class="muted">クロマチン、ヌクレオソーム、ヒストンをたどり、DNAの二重らせんを3Dで回して塩基対まで観察する</p><div class="actions"><a class="detail" href="simulations/dna-atlas/">染色体からたどる →</a></div></div></article>
-<article class="item" data-id="lipid" data-category="シミュレーション" data-keywords="アーキア 細菌と古細菌 脂肪酸 イソプレノイド 一分子膜 二分子膜 分子構造 違い"><div class="art"><img src="illustrations/06-membrane.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 公開教材</span><h3>流動モザイクモデル</h3><p class="muted">細胞膜のリン脂質二重層と膜タンパク質の動きを観察し、エステル結合とエーテル結合の違いを比べる</p><div class="actions"><a class="detail" href="simulations/membrane/2d.html">リン脂質二重層 2D →</a><a class="detail" href="simulations/membrane/3d.html">リン脂質二重層 3D →</a><a class="detail" href="simulations/membrane-lipids/">古細菌と細菌の膜脂質を比較</a><a class="detail" href="teacher-videos.html#fluid-mosaic">解説動画を見る・MP4を保存 →</a></div></div></article>
-<article class="item" data-id="permeability" data-category="シミュレーション" data-keywords="細胞膜 生物基礎 生物 リン脂質二重層 単純拡散 促進拡散 受動輸送 濃度勾配 選択的透過性 ナトリウムポンプ 能動輸送 Na⁺/K⁺ポンプ Na-Kポンプ ATP アクアポリン チャネル 輸送体 ナトリウム カリウム 二酸化炭素 GLUT Na⁺ K⁺"><div class="art"><img src="illustrations/selective-permeability.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 公開教材</span><h3>見える選択的透過性</h3><p class="muted">酸素・水・グルコース・イオンなど6種類の物質で、濃度差や膜タンパク質を変え、通る経路と回数を比べる</p><div class="actions"><a class="detail" href="simulations/selective-permeability/">細胞膜の通りやすさを比べる →</a><a class="detail" href="simulations/selective-permeability/#pump">ナトリウムポンプで能動輸送を見る →</a></div></div></article>
-<article class="item" id="osmosis" data-id="osmosis" data-category="生物" data-keywords="シミュレーション アニメーション 浸透 浸透圧 しんとうあつ 半透膜 細胞膜 細胞壁 液胞 アクアポリン 水チャネル 水分子 溶質粒子 濃度 低張液 等張液 高張液 溶血 膨圧 原形質分離 原形質復帰 赤血球 動物細胞 植物細胞 ナメクジ なめくじ 塩 キュウリ きゅうり 塩漬け"><div class="art"><img src="illustrations/osmosis.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える浸透圧</h3><p class="muted">外液の濃さを変えて、赤血球と植物細胞を出入りする水を比べる。ナメクジに塩をかけたときや、キュウリの塩漬けで起こる変化も観察する</p><div class="actions"><a class="detail" href="simulations/osmosis/">水分子の動きを観察する →</a></div></div></article>
-<article class="item" id="vesicle-transport" data-id="vesicle-transport" data-category="生物" data-also="シミュレーション" data-keywords="エキソサイトーシス エクソサイトーシス エンドサイトーシス exocytosis endocytosis 開口放出 開口分泌 小胞輸送 細胞膜 膜融合 リン脂質二重層 膜の向き 飲作用 食作用 貪食 マクロファージ 食胞 リソソーム 細胞内共生説 葉緑体 シアノバクテリア ホルモン インスリン 膵臓 β細胞 形質細胞 抗体 サイトカイン IL-2 ヘルパーT細胞 神経細胞 シナプス 神経伝達物質 グルタミン酸 アニメーション シミュレーション"><div class="art"><img src="illustrations/vesicle-transport.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるエキソサイトーシスと<wbr>エンドサイトーシス</h3><p class="muted">リン脂質二重層の向きを追い、小胞による放出と取り込みを比較する。食作用や神経伝達など6つの具体例も観察できる</p><div class="actions"><a class="detail" href="simulations/vesicle-transport/">放出と取り込みを比べる →</a><a class="detail" href="simulations/vesicle-transport/#examples">6つの具体例を見る</a></div></div></article>
-<article class="item" data-id="cell-scale" data-category="シミュレーション" data-keywords="呼吸とエネルギー代謝 細胞呼吸 生物基礎 クリステ 電子伝達系 ATP合成酵素 ADP 水素イオン プロトン 濃度差 分子構造 スケールバー ズーム マイクロメートル ナノメートル 3D"><div class="art"><img src="illustrations/cell-scale.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 公開教材</span><h3>見える細胞のスケール</h3><p class="muted">動物細胞からミトコンドリアの内膜、ATP合成酵素、ATPまでを拡大して観察する</p><div class="actions"><a class="detail" href="simulations/cell-scale/">細胞からATPへ拡大する →</a></div></div></article>
-<article class="item" data-id="atp" data-category="シミュレーション" data-keywords="呼吸 光合成 ATP ADP プロトン 化学浸透 濃度勾配 酸化的リン酸化 光リン酸化 水素イオン 電子伝達系 3D 回転"><div class="art"><img src="illustrations/atp-synthesis.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 公開教材</span><h3>見えるATP合成</h3><p class="muted">H⁺の移動とATP合成酵素の回転を観察し、ミトコンドリアと葉緑体を比べる</p><div class="actions"><a class="detail" href="simulations/atp-synthesis/">ATP合成酵素を観察する →</a></div></div></article>
-<article class="item" data-id="protein" data-category="生物" data-also="シミュレーション" data-keywords="たんぱく質 蛋白質 フォールディング 折り畳み シャペロン 分子シャペロン シャペロニン GroEL GroES DapA DnaK Hsp60 Hsp70 HSP70 熱ショックタンパク質 CHIP プロテアソーム ユビキチン化 折りたたみ直し タンパク質の品質管理 トリガーファクター 凝集 ユビキチン ギブズ自由エネルギー 自由エネルギー地形 天然状態 folding シミュレーション アミラーゼ ヘモグロビン GFP EGFP 緑色蛍光タンパク質 発色団 βバレル 3D 二次構造 三次構造 熱変性 加水分解 脱水縮合 リボソーム mRNA tRNA コドン アニメーション"><div class="art"><img src="illustrations/07-protein.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるタンパク質</h3><p class="muted">ペプチド結合の形成から翻訳・折りたたみまでを追い、タンパク質の一次構造から四次構造、温度やpHによる変性を観察する</p><div class="actions"><a class="detail" href="simulations/protein-atlas/">タンパク質の構造を観察 →</a><a class="detail" href="simulations/protein-synthesis/">タンパク質合成を見る</a><a class="detail" href="simulations/protein-atlas/folding/">フォールディング・自由エネルギー・シャペロン</a><a class="detail" href="simulations/protein-atlas/denaturation/">変性（温度・pH）を観察する</a></div></div></article>
-<article class="item" data-id="chemical-evolution" data-category="生物" data-keywords="生命の起源 生命の誕生 原始地球 ミラー ユーリー 放電実験 熱水噴出孔 無機物 有機物の合成 アミノ酸 重合 ペプチド結合 脂肪酸 自己集合 二重層 小胞 ベシクル 区画化 RNAワールド リボザイム 自己複製 原始細胞 分裂 シミュレーション アニメーション"><div class="art"><img src="illustrations/chemical-evolution.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える化学進化</h3><p class="muted">ミラーの実験から脂肪酸の自己集合、RNAの複製、原始細胞の分裂まで、5つのテーマで生命の起源を探る</p><div class="actions"><a class="detail" href="simulations/chemical-evolution/">化学進化を観察する</a><a class="detail" href="simulations/chemical-evolution/#lipid">膜の形成</a><a class="detail" href="simulations/chemical-evolution/#rna">RNAの複製</a></div></div></article>
-<article class="item" data-id="endosymbiosis" data-category="生物" data-keywords="シミュレーション アニメーション 生物基礎 進化 真核生物 原核生物 細胞小器官 アーキア 古細菌 好気性細菌 シアノバクテリア ラン藻 一次共生 食作用 貪食 マクロファージ 分裂 呼吸 光合成 DNA リボソーム 二重膜 核 遺伝子移行 細胞膜 陥入 核膜 核膜孔 小胞体 マーギュリス Lynn Margulis Lynn Sagan 細胞内共生説の根拠 共生の証拠 リボソームRNA rRNA 外膜 内膜"><div class="art"><img src="illustrations/endosymbiosis.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える細胞内共生説</h3><p class="muted">ミトコンドリアと葉緑体はどこから来た？　食作用と比べながら、細菌が細胞小器官へ進化した過程をたどる</p><div class="actions"><a class="detail" href="simulations/endosymbiosis/">細胞内共生を観察する →</a></div></div></article>
-<article class="item" data-id="life-history" data-category="生物" data-keywords="シミュレーション 進化 地質時代 地質年代 生命史 地球史 古生物 生命の誕生 先カンブリア時代 ストロマトライト エディアカラ紀 古生代 カンブリア紀 オルドビス紀 シルル紀 デボン紀 石炭紀 ペルム紀 二畳紀 中生代 三畳紀 ジュラ紀 白亜紀 新生代 古第三紀 新第三紀 第四紀 大量絶滅 恐竜 三葉虫 アノマロカリス マンモス 大陸移動 陸上進出"><div class="art"><img src="illustrations/life-history.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える生物の歴史</h3><p class="muted">生命の誕生から第四紀まで、17の場面を切り替えて古生物の姿や動きを観察する</p><div class="actions"><a class="detail" href="simulations/life-history/">生物の歴史をたどる →</a></div></div></article>
-<article class="item" data-id="sea-urchin" data-category="生物" data-keywords="シミュレーション 3D アニメーション 生殖と発生 動物の発生 うに 棘皮動物 受精卵 受精膜 細胞分裂 卵割面 等割 不等割 動物極 植物極 割球 中割球 大割球 小割球 桑実胚 胞胚 胞胚腔 原腸胚 原腸形成 陥入 原口 間充織細胞 胚葉 外胚葉 中胚葉 内胚葉 プリズム幼生 プルテウス幼生"><div class="art"><img src="illustrations/sea-urchin.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるウニの発生</h3><p class="muted">受精からプルテウス幼生までを3Dでたどり、卵割の向きや原腸が伸びる様子を回転・断面表示で観察する</p><div class="actions"><a class="detail" href="simulations/sea-urchin/">ウニの発生を3Dで観察する →</a></div></div></article>
-<article class="item" data-id="frog" data-category="生物" data-keywords="シミュレーション 3D アニメーション 生殖と発生 動物の発生 両生類 アフリカツメガエル かえる 蛙 おたまじゃくし 受精卵 卵割面 全割 不等割 動物極 植物極 卵黄 割球 桑実胚 胞胚 胞胚腔 原腸胚 原腸形成 原口背唇 卵黄栓 胚葉 外胚葉 中胚葉 内胚葉 神経胚 神経板 神経溝 神経ひだ 神経管 脊索 体節 腎節 中間中胚葉 前腎 側板 体腔 原腸腔 横断面 尾芽胚 幼生"><div class="art"><img src="illustrations/frog.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるカエルの発生</h3><p class="muted">受精からオタマジャクシまでを3Dでたどり、不等割や原腸形成、神経板が折れて管になる様子を観察する</p><div class="actions"><a class="detail" href="simulations/frog/">カエルの発生を3Dで観察する →</a><a class="detail" href="topics/development/">ウニとカエルを比較する</a></div></div></article>
-<article class="item" data-id="behavior" data-category="生物" data-keywords="シミュレーション 動物の反応と行動 生得的行動 習得的行動 学習 社会行動 かぎ刺激 鍵刺激 信号刺激 固定的動作パターン イトヨ セグロカモメ カイコガ 定位 性フェロモン プラナリア 光走性 ゲンゴロウ 背光反射 ミツバチ 円形ダンス 8の字ダンス 尻振りダンス アメフラシ 慣れ 馴化 脱馴化 鋭敏化 えら引っ込め反射 刷り込み アヒル 感受期 パブロフの犬 古典的条件付け オペラント条件付け ネズミ スキナー箱 なわばり 縄張り アユ 鮎 餌場 順位制 つつきの順位 ニワトリ ニホンザル リーダー制 ゴリラ シルバーバック 分業 社会性昆虫 シロアリ ヤマトシロアリ 働きアリ 兵アリ 女王アリ 王アリ"><div class="art"><img src="illustrations/animal-behavior.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える動物の行動</h3><p class="muted">模型の色や光の向き、餌の与え方を変えて、生得的行動・学習・社会行動を14の場面で比べる</p><div class="actions"><a class="detail" href="simulations/animal-behavior/">動物の行動を観察する →</a></div></div></article>
-<article class="item" data-id="dna" data-category="生物" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/08-pcr.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 掲載予定</span><h3>PCR法の仕組み</h3><p class="muted">DNAの増幅過程</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
-<article class="item" data-id="drift" data-category="実験・探究" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/09-drift.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">実験・探究 · 掲載予定</span><h3>ビーズで学ぶ遺伝的浮動</h3><p class="muted">遺伝子頻度の世代変化</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
-<article class="item" data-id="enzyme" data-category="シミュレーション" data-keywords="" data-planned="true"><div class="art"><img src="illustrations/11-enzyme.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 掲載予定</span><h3>酵素反応速度</h3><p class="muted">基質濃度と反応速度</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
+<article class="item" data-id="cell" data-subject="生物基礎 生物" data-format="図鑑・3D シミュレーション" data-keywords="動物細胞 植物細胞 細菌細胞 原核細胞 真核細胞 原核生物 真核生物 出芽酵母 無性生殖 有糸分裂 細胞分裂 細胞周期 比較 違い アニメーション シミュレーション 細胞のつくり 3D細胞 見える3D細胞 細胞の比較 顕微鏡 細胞小器官 核 細胞膜 細胞壁 鞭毛 べん毛 線毛 周毛 グラム陽性菌 グラム陰性菌 細胞液 細胞質 母細胞 娘細胞 酵母菌 染色体 核膜 ミトコンドリア 葉緑体 細胞骨格 原核生物と真核生物 動物細胞と植物細胞"><div class="art"><img src="illustrations/01-cell.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>細胞の構造</h3><p class="muted">細胞小器官の構造と機能。図鑑と「見える3D細胞」で、動物・酵母・植物・細菌・アーキア（古細菌）の内部を回して観察する</p><div class="actions"><a class="detail" href="simulations/cell.html">細胞図鑑を開く →</a><a class="detail" href="simulations/cell-3d/#animal">5種類の細胞を3Dで観察</a><a class="detail" href="simulations/cell-3d/?view=pair#arch">2種類の細胞を比べる</a><a class="detail" href="simulations/yeast-budding/">酵母の出芽と核分裂</a></div></div></article>
+<article class="item" data-id="organelles" data-subject="生物基礎 生物" data-format="図鑑・3D シミュレーション" data-keywords="シミュレーション 呼吸 ATP エキソサイトーシス 糖鎖 微小管 アクチンフィラメント 中間径フィラメント ケラチン ビメンチン 腸上皮細胞 吸収上皮細胞 線維芽細胞 繊維芽細胞 微絨毛 細胞間結合 密着結合 接着結合 デスモソーム ギャップ結合 ヘミデスモソーム 基底膜 カドヘリン インテグリン キネシン ダイニン 中心体 アクチン ミオシン 翻訳 細胞内輸送 細胞小器官の働き オルガネラ アニメーション 核 核膜 核膜孔 核小体 転写 mRNA リボソーム 粗面小胞体 ゴルジ体 滑面小胞体 脂質 薬物代謝 カルシウムイオン 筋小胞体 リソソーム リソゾーム エンドサイトーシス 細胞内消化 葉緑体 光合成 光定位運動 デンプン粒 液胞 液胞膜 原形質連絡 ペルオキシソーム ペルオキシゾーム パーオキシソーム 中心小体 rRNA tRNA アミノ酸 ペプチド結合 分泌タンパク質 糖鎖修飾 槽の成熟 槽成熟 輸送小胞 分泌小胞 ゴルジ装置 小胞体とゴルジ体 ライソソーム 植物細胞 チラコイド グラナ グラヌム ストロマ クリステ マトリックス 膜間腔 ミトコンドリアDNA 二重膜 分裂と融合 形と移動"><div class="art"><img src="illustrations/organelles.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える細胞小器官</h3><p class="muted">核膜と小胞体のつながり、タンパク質の合成と分泌、細胞骨格の分布と細胞の結合、葉緑体の移動などを3Dで観察</p>
+<a class="scene-link" hidden href="simulations/organelle-motion/#vacuole" data-scene="液胞膜 細胞液 アントシアニン">液胞</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#vacuole-growth" data-scene="成熟した植物細胞 液胞の大きさ">若い細胞と成熟した細胞の比較</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#vacuole-turgor" data-scene="膨圧">水の出入りと膨圧</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#centrosome" data-scene="中心小体 中心小体周辺物質">中心体</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#centrosome-spindle" data-scene="紡錘体 動原体">紡錘体の形成</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#peroxisome" data-scene="ペルオキシゾーム パーオキシソーム">ペルオキシソーム</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#peroxisome-oxidation" data-scene="">脂肪酸の分解</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#peroxisome-catalase" data-scene="過酸化水素">カタラーゼ</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#plasmodesmata" data-scene="プラズモデスマータ">原形質連絡</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#smooth-er" data-scene="脂質合成 薬物代謝">滑面小胞体</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#ribosome" data-scene="rRNA tRNA ペプチド結合">リボソーム</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#lysosome" data-scene="リソゾーム ライソソーム 細胞内消化">リソソーム</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-microtubule" data-scene="チューブリン">微小管</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-intermediate" data-scene="">中間径フィラメント</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-actin" data-scene="">アクチンフィラメント</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-junctions" data-scene="細胞間結合">細胞どうしの結合</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-tight" data-scene="">密着結合</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-adherens" data-scene="">接着結合</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-gap" data-scene="">ギャップ結合</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-desmosome" data-scene="">デスモソーム</a>
+<a class="scene-link" hidden href="simulations/organelle-motion/#cytoskeleton-hemidesmosome" data-scene="">ヘミデスモソーム</a>
+<div class="actions"><a class="detail" href="simulations/organelle-motion/">ミトコンドリア</a><a class="detail" href="simulations/organelle-motion/#nucleus">核・核小体</a><a class="detail" href="simulations/organelle-motion/#secretion">粗面小胞体・ゴルジ体</a><a class="detail" href="simulations/organelle-motion/#cytoskeleton">細胞骨格</a><a class="detail" href="simulations/organelle-motion/#chloroplast">葉緑体</a><a class="detail" href="simulations/atp-synthesis/">ATP合成</a></div></div></article>
+<article class="item" id="motor-proteins" data-id="motor-proteins" data-subject="生物" data-format="図鑑・3D シミュレーション" data-keywords="モータータンパク モーター蛋白質 モーターたんぱく質 もーたーたんぱくしつ 分子モーター キネシン ダイニン ミオシン ミオシンV 細胞骨格 細胞内輸送 小胞輸送 微小管 中心体 細胞膜 核 プラス端 マイナス端 ＋端 －端 アクチンフィラメント ATP チューブリン アニメーション シミュレーション 小胞の輸送 歩行 3Dキネシン ATP加水分解 原形質流動 収縮環 微小管の重合 脱重合 細胞質分裂 紡錘体 モータータンパク質の働き 滑りと屈曲 色素胞 メラノソーム 黒色素胞"><div class="art"><img src="illustrations/motor-proteins.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるモータータンパク質</h3><p class="muted">キネシン・ダイニン・ミオシンⅤの歩き方を比べ、小胞が細胞のどこへ運ばれるかを追う</p>
+<a class="scene-link" hidden href="simulations/motor-proteins/#axon" data-scene="神経細胞">軸索輸送</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#cilia" data-scene="繊毛 鞭毛 べん毛 滑りと屈曲">繊毛・鞭毛</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#plant" data-scene="">原形質流動</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#mitosis" data-scene="">体細胞分裂</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#mitosis-ring" data-scene="細胞質分裂">収縮環</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#secretion" data-scene="分泌タンパク質">タンパク質の分泌</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#pigment" data-scene="色素胞 メラノソーム">体色変化</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#microtubule" data-scene="微小管">微小管の構造</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#polymerization" data-scene="重合">微小管の重合</a>
+<a class="scene-link" hidden href="simulations/motor-proteins/#depolymerization" data-scene="脱重合">微小管の脱重合</a>
+<div class="actions"><a class="detail" href="simulations/motor-proteins/">分子の動き</a><a class="detail" href="simulations/motor-proteins/#cell">細胞全体</a></div></div></article>
+<article class="item" id="muscle" data-id="muscle" data-subject="生物" data-format="図鑑・3D シミュレーション" data-keywords="きんにく 筋肉 骨格筋 腱 筋収縮 収縮 弛緩 筋節 サルコメア 筋線維束 筋線維 筋繊維 筋細胞 筋原線維 筋原繊維 筋小胞体 T管 Ｔ管 横行小管 終末槽 三つ組 三つ組構造 トライアド 興奮収縮連関 Ca²⁺ 3D 立体 横紋 横紋筋 明帯 暗帯 A帯 I帯 H帯 Z膜 Z線 M線 アクチンフィラメント ミオシンⅡ ミオシン頭部 モータータンパク質 カルシウムイオン ATP 加水分解 滑り説 すべり説 滑走説 動物の反応と行動 動物の運動 アニメーション シミュレーション 筋肉の収縮 筋節の収縮 カルシウム Ca2+ アクチン ミオシンフィラメント 滑り運動 横紋の幅 ミオシンの頭部 ミオシンの動き"><div class="art"><img src="illustrations/muscle.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える筋肉</h3><p class="muted">骨格筋から筋原線維までを3Dでたどり、筋小胞体とT管の位置関係や、ミオシンがアクチンを引く様子を観察する</p>
+<a class="scene-link" hidden href="simulations/muscle/#triad" data-scene="三つ組 トライアド">三つ組の構造</a>
+<a class="scene-link" hidden href="simulations/muscle/#heads" data-scene="ミオシン頭部 ミオシンの頭部">ミオシン頭部の動き</a>
+<a class="scene-link" hidden href="simulations/muscle/#bundle" data-scene="">筋線維束</a>
+<a class="scene-link" hidden href="simulations/muscle/#fiber" data-scene="筋繊維">筋線維</a>
+<div class="actions"><a class="detail" href="simulations/muscle/">筋肉の構造</a><a class="detail" href="simulations/muscle/#myofibril">筋小胞体とT管</a><a class="detail" href="simulations/muscle/#sarcomere">筋収縮</a></div></div></article>
+<article class="item" id="autophagy" data-id="autophagy" data-subject="生物" data-format="シミュレーション" data-keywords="オートファジー おーとふぁじー autophagy 自食作用 細胞内消化 リソソーム リソゾーム ライソソーム リソソームの働き 細胞小器官 動物細胞 細胞質 隔離膜 二重膜 オートファゴソーム オートリソソーム 膜融合 分解酵素 加水分解酵素 分解 再利用 アミノ酸 タンパク質合成 リボソーム ミトコンドリア マイトファジー 代謝 アニメーション シミュレーション アミノ酸のゆくえ 膜の融合 アミノ酸の再利用 傷んだミトコンドリア 隔離膜の形成 自己消化 リソソームとの融合"><div class="art"><img src="illustrations/autophagy.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるオートファジー</h3><p class="muted">傷んだミトコンドリアやタンパク質が膜に包まれ、分解されてから、アミノ酸が再利用されるまでを追う</p><div class="actions"><a class="detail" href="simulations/autophagy/">分解と再利用を観察する →</a></div></div></article>
+<article class="item" data-id="scale" data-subject="生物基礎" data-format="シミュレーション" data-keywords="大腸菌 赤血球 白血球 血小板 ファージ ゾウリムシ リボソーム マイクロメートル ナノメートル 比較 細胞のサイズ 分解能 大きさの比較 縮尺 顕微鏡 ATPの結合 卵黄 μm nm"><div class="art"><img src="illustrations/02-size.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える細胞の大きさ</h3><p class="muted">原子から卵黄まで、同じ縮尺で大きさを比べる</p><div class="actions"><a class="detail" href="simulations/cell-size.html">細胞の大きさを比べる →</a></div></div></article>
+<article class="item" data-id="protist" data-subject="生物基礎" data-format="図鑑・3D" data-keywords="アメーバ クラミドモナス ミドリムシ ボルボックス キイロタマホコリ ミズカビ 繊毛 収縮胞 食胞 単細胞生物 原生生物図鑑 生活環 原生動物 真核生物 アメーバ運動 鞭毛 大核 小核"><div class="art"><img src="illustrations/03-protists.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える原生生物</h3><p class="muted">ゾウリムシやアメーバなど7種類を図で観察し、形態・生活環・構造と働きを学ぶ</p><div class="actions"><a class="detail" href="simulations/protists.html">原生生物図鑑を開く →</a></div></div></article>
+<article class="item" data-id="virus" data-subject="生物基礎" data-format="図鑑・3D シミュレーション" data-keywords="バクテリオファージ エンベロープ カプシド 遺伝物質 DNA RNA 比較 感染動画 溶菌サイクル 出芽 放出 アニメーション ウィルス T4バクテリオファージ 頭部 尾部 基盤 尾管 尾鞘 二本鎖DNA 核酸 ウイルスの増殖 ウイルスの構造 吸着 注入 DNAの複製 組み立て 溶菌 感染 増殖 感染サイクル"><div class="art"><img src="illustrations/04-virus.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見えるウイルス</h3><p class="muted">T4ファージ・インフルエンザウイルス・アデノウイルスを3D模式図と精密3Dで観察する</p><div class="actions"><a class="detail" href="simulations/virus-structure/#t4">3D模式図を開く →</a><a class="detail" href="simulations/t4-3d/">T4ファージの精密3D</a><a class="detail" href="simulations/virus-structure/#flu-precise">インフルエンザの精密3D</a><a class="detail" href="simulations/virus-structure/#adeno-precise">アデノウイルスの精密3D</a><a class="detail" href="simulations/t4-cycle/">感染・増殖の動画（3種類）</a></div></div></article>
+<article class="item" data-id="disinfect" data-subject="生物基礎" data-format="図鑑・3D シミュレーション" data-keywords="消毒 不活化 殺菌 エンベロープ 次亜塩素酸 エタノール 混合ミセル インフルエンザ アデノウイルス シミュレーション ウィルス アルコール消毒 リン脂質 脂質二重層 塩素系消毒剤 カプシド タンパク質 分子の動き"><div class="art"><img src="illustrations/virus-disinfection.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見えるウイルス消毒</h3><p class="muted">リン脂質二重層を分子まで拡大し、界面活性剤・アルコール・塩素系の作用を2種類のウイルスで比べる</p><div class="actions"><a class="detail" href="simulations/virus-disinfection/">消毒の仕組みを比較 →</a></div></div></article>
+<article class="item" data-id="metabolism" data-subject="生物基礎" data-format="シミュレーション" data-keywords="代謝 同化 異化 どうか いか 合成 分解 結合 光合成 呼吸 細胞呼吸 エネルギー 放出 シミュレーション アニメーション 概念図 エネルギーの出入り ATP ADP リン酸 アデノシン 代謝とエネルギー ATPの分解 ATPの合成 ATP合成 加水分解 有機物の合成 有機物の分解"><div class="art"><img src="illustrations/metabolism.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える同化と異化</h3><p class="muted">分子が結合する同化と、分子が分解される異化。動く図でエネルギーの出入りを比べる</p>
+<a class="scene-link" hidden href="simulations/metabolism/#atp" data-scene="ATP ADP ATPの合成 ATPの分解">ATPで見る同化と異化</a>
+<div class="actions"><a class="detail" href="simulations/metabolism/">同化と異化を比べる →</a></div></div></article>
+<article class="item" data-id="enzyme-substrate" data-subject="生物基礎 生物" data-format="シミュレーション" data-keywords="酵素反応 酵素・基質複合体 こうそ きしつ 生体触媒 基質特異性 活性部位 活性中心 生成物 代謝 分解 結合 かぎと鍵穴モデル かぎとかぎ穴モデル かぎとかぎあなモデル 誘導適合モデル シミュレーション アニメーション 酵素と基質 酵素基質複合体 反応速度 活性化エネルギー 鍵と鍵穴 かぎと鍵穴 誘導適合 適合誘導 繰り返し"><div class="art"><img src="illustrations/enzyme-substrate.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える酵素基質複合体</h3><p class="muted">同じ酵素が繰り返し働く様子を観察し、分子を変えて基質特異性を確かめる</p><div class="actions"><a class="detail" href="simulations/enzyme-substrate/">酵素の働きを見る →</a><a class="detail" href="simulations/enzyme-substrate/#lock">鍵と鍵穴モデル</a><a class="detail" href="simulations/enzyme-substrate/#induced">誘導適合モデル</a></div></div></article>
+<article class="item" data-id="immune" data-subject="生物基礎 生物" data-format="シミュレーション" data-keywords="シミュレーション 自然免疫 生体防御 白血球 好中球 遊走 マクロファージ 樹状細胞 サイトカイン 血管 リンパ管 リンパ節 T細胞 膿 うみ 抗原提示 アポトーシス 皮膚 活性酸素 貪食 免疫細胞の働き アニメーション 単球 分化 NK細胞 ナチュラルキラー細胞 ウイルス感染 感染細胞 顆粒 パーフォリン グランザイム MHCクラスⅠ MHCクラスⅡ キラーT細胞 細胞傷害性T細胞 NK細胞の認識 抑制 活性化 ペプチド 炎症 炎症反応 免疫応答 血管拡張 血管の拡張 傷口 抗原 血管透過性 ケガ 感染防御 樹状細胞の提示 食作用の過程"><div class="art"><img src="illustrations/13-immune-cells.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える免疫細胞</h3><p class="muted">細菌とウイルスへの応答を比較しよう。食作用や単球の分化を観察し、キラーT細胞とNK細胞が何を認識するか見比べる</p>
+<a class="scene-link" hidden href="simulations/immune-cells/#mhc" data-scene="抗原提示 MHC MHCクラスⅠ">MHCクラスⅠによる抗原提示</a>
+<a class="scene-link" hidden href="simulations/immune-cells/#recognition" data-scene="NK細胞 ナチュラルキラー細胞">NK細胞の認識</a>
+<a class="scene-link" hidden href="simulations/immune-cells/#monocyte" data-scene="単球">単球の分化</a>
+<div class="actions"><a class="detail" href="simulations/immune-cells/">細菌・ウイルスを比較 →</a><a class="detail" href="simulations/immune-cells/#scenes">11の場面を見る</a><a class="detail" href="simulations/immune-cells/skin-defense.mp4?v=8">自然免疫の動画（100秒）</a></div></div></article>
+<article class="item" data-id="blood-coagulation" data-subject="生物基礎" data-format="シミュレーション" data-keywords="シミュレーション アニメーション 止血 血管の収縮 平滑筋 血小板 凝集 血液凝固因子 トロンビン フィブリノーゲン フィブリン 血ぺい 血餅 赤血球 出血 生体防御 体内環境 血管の傷 止血反応 血栓 凝固因子 カルシウムイオン Ca²⁺ 血餅の形成 フィブリンの網目 分子の重合"><div class="art"><img src="illustrations/blood-coagulation.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える血液凝固</h3><p class="muted">血管に傷がつくと、なぜ出血が止まる？　血小板が集まり、フィブリンの網が血ぺいをつくるまでを4段階で観察する</p>
+<a class="scene-link" hidden href="simulations/blood-coagulation/#fibrin" data-scene="フィブリン トロンビン 凝固因子">フィブリンの形成</a>
+<div class="actions"><a class="detail" href="simulations/blood-coagulation/">止血の過程を観察する →</a><a class="detail" href="simulations/blood-coagulation/hemostasis.mp4?v=cfaf3a28">止血の動画（1分15秒）</a></div></div></article>
+<article class="item" data-id="succession" data-subject="生物基礎" data-format="シミュレーション" data-keywords="生態系 植生 バイオーム 遷移 乾性一次遷移 極相 クライマックス 陽樹 陰樹 アカマツ スダジイ 混交林 林床 相対照度 土壌 現存量 世代交代 シミュレーション アニメーション 植生の遷移 植物群落 一次遷移 裸地 地衣類 草原 陽樹林 陰樹林 極相林 倒木 倒木の分解 土壌の形成 菌類 光環境 光競争 光をめぐる競争 植生と生態系 風化"><div class="art"><img src="illustrations/succession.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える遷移</h3><p class="muted">裸地から森林までの500年を再生し、陽樹と陰樹の成長や極相での世代交代を観察する</p><div class="actions"><a class="detail" href="simulations/succession/">遷移を観察する</a><a class="detail" href="simulations/succession/#climax">極相の世代交代</a></div></div></article>
+<article class="item" id="disturbance" data-id="disturbance" data-subject="生物基礎" data-format="シミュレーション" data-keywords="撹乱 攪乱 かく乱 かくらん 生態系 森林 植生 遷移 二次遷移 ギャップ更新 林冠 林床 光環境 相対照度 陽樹 陰樹 アカマツ スダジイ 倒木 落雷 山火事 森林火災 土砂崩れ シミュレーション アニメーション 森林の撹乱 森林の攪乱 中規模撹乱説 中規模攪乱説 中規模かく乱説 種多様性 生物多様性 撹乱の頻度 攪乱の頻度 倒木ギャップ 植生と生態系"><div class="art"><img src="illustrations/disturbance.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える撹乱</h3><p class="muted">倒木や落雷で林冠に大小のギャップをつくり、林床に届く光と陽樹・陰樹の育ち方を比べる</p><div class="actions"><a class="detail" href="https://mieru-kakuran.berutunohkr.chatgpt.site/">ギャップの大小を比べる</a></div></div></article>
+<article class="item" id="keystone-species" data-id="keystone-species" data-subject="生物基礎" data-format="シミュレーション" data-keywords="キーストーン種 キーストーン捕食者 きーすとーんしゅ keystone species 生態系 生物多様性 種多様性 食物連鎖 食物網 捕食者 被食者 種間競争 共存 間接効果 栄養カスケード ヒトデ ひとで 除去実験 ペイン イガイ フジツボ 岩場 潮間帯 ラッコ らっこ 乱獲 ウニ ケルプ 海藻 海中林 藻場 磯焼け シミュレーション アニメーション イボニシ ウサギアイナメ 付着競争 ラッコの乱獲 ヒトデの除去 植生と生態系"><div class="art"><img src="illustrations/keystone-species.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見えるキーストーン種</h3><p class="muted">ヒトデを取り除いた岩場と、ラッコが乱獲された海中林で、生物の数やすみ場所がどう変わるかを観察する</p><div class="actions"><a class="detail" href="https://mieru-keystone-species.berutunohkr.chatgpt.site/">変化の前後を比べる</a></div></div></article>
+<article class="item" id="biomagnification" data-id="biomagnification" data-subject="生物基礎" data-format="シミュレーション" data-keywords="生物濃縮 せいぶつのうしゅく DDT 海水 農薬 殺虫剤 食物連鎖 生態系 生態ピラミッド 栄養段階 高次消費者 捕食 プランクトン イワシ ダツ コアジサシ 残留性 蓄積 濃縮倍率 濃度 ppm アニメーション シミュレーション 生物濃縮の仕組み DDE DDD 海水比 餌との濃度比 農薬の濃縮 濃度の比較 植生と生態系"><div class="art"><img src="illustrations/biomagnification.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎 · 公開教材</span><h3>見える生物濃縮</h3><p class="muted">海水からプランクトン、魚、コアジサシへとDDTが移る様子を追い、濃度が海水や餌の何倍になるかを比べる</p><div class="actions"><a class="detail" href="simulations/biomagnification/">捕食を観察</a><a class="detail" href="simulations/biomagnification/#compare">濃度を比較</a></div></div></article>
+<article class="item" data-id="chromatin" data-subject="生物基礎 生物" data-format="図鑑・3D シミュレーション" data-keywords="二重螺旋 ヌクレオチド 塩基配列 遺伝情報 DNAの構造 DNAの二重らせん 二本鎖DNA デオキシリボ核酸 核酸 ヌクレオソーム ヌクレオチド鎖 アデニン グアニン チミン シトシン 水素結合 デオキシリボース リン酸 塩基の相補性 相補的塩基対 染色質 遺伝子"><div class="art"><img src="illustrations/05-dna.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>染色体からDNAへ</h3><p class="muted">クロマチン、ヌクレオソーム、ヒストンをたどり、DNAの二重らせんを3Dで回して塩基対まで観察する</p><div class="actions"><a class="detail" href="simulations/dna-atlas/">染色体からたどる →</a></div></div></article>
+<article class="item" data-id="lipid" data-subject="生物基礎 生物" data-format="図鑑・3D シミュレーション" data-keywords="アーキア 細菌と古細菌 脂肪酸 イソプレノイド 一分子膜 二分子膜 分子構造 違い 生体膜 脂質二重層 脂質二分子膜 脂質膜 膜の流動性 側方拡散 揺らぎ 振動 回転 熱運動 分子運動 S層 疎水性鎖 グリセロール テトラエーテル脂質"><div class="art"><img src="illustrations/06-membrane.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>流動モザイクモデル</h3><p class="muted">細胞膜のリン脂質二重層と膜タンパク質の動きを観察し、エステル結合とエーテル結合の違いを比べる</p>
+<a class="scene-link" hidden href="simulations/membrane-lipids/#bonds" data-scene="エステル結合 エーテル結合">エステル結合とエーテル結合</a>
+<a class="scene-link" hidden href="simulations/membrane-lipids/#surface" data-scene="S層">古細菌の表層</a>
+<a class="scene-link" hidden href="simulations/membrane-lipids/#chains" data-scene="疎水性鎖">疎水性鎖の分岐</a>
+<a class="scene-link" hidden href="simulations/membrane-lipids/#backbone" data-scene="グリセロール">グリセロール骨格</a>
+<div class="actions"><a class="detail" href="simulations/membrane/2d.html">リン脂質二重層 2D →</a><a class="detail" href="simulations/membrane/3d.html">リン脂質二重層 3D →</a><a class="detail" href="simulations/membrane-lipids/">古細菌と細菌の膜脂質を比較</a><a class="detail" href="teacher-videos.html#fluid-mosaic">解説動画を見る・MP4を保存 →</a></div></div></article>
+<article class="item" data-id="permeability" data-subject="生物基礎 生物" data-format="シミュレーション" data-keywords="細胞膜 生物基礎 生物 リン脂質二重層 単純拡散 促進拡散 受動輸送 濃度勾配 選択的透過性 ナトリウムポンプ 能動輸送 Na⁺/K⁺ポンプ Na-Kポンプ ATP アクアポリン チャネル 輸送体 ナトリウム カリウム 二酸化炭素 GLUT Na⁺ K⁺ 生体膜 膜輸送 濃度差 ナトリウムカリウムポンプ ナトリウム・カリウムポンプ カリウムチャネル ナトリウムチャネル イオンチャネル イオンポンプ Na+/K+ポンプ Na+チャネル K+チャネル チャンネル 担体 タンパク質 輸送タンパク質 ATPとADP 初期濃度 通過回数 熱運動"><div class="art"><img src="illustrations/selective-permeability.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える選択的透過性</h3><p class="muted">酸素・水・グルコース・イオンなど6種類の物質で、濃度差や膜タンパク質を変え、通る経路と回数を比べる</p><div class="actions"><a class="detail" href="simulations/selective-permeability/">細胞膜の通りやすさを比べる →</a><a class="detail" href="simulations/selective-permeability/#pump">ナトリウムポンプで能動輸送を見る →</a></div></div></article>
+<article class="item" id="osmosis" data-id="osmosis" data-subject="生物" data-format="シミュレーション" data-keywords="シミュレーション アニメーション 浸透 浸透圧 しんとうあつ 半透膜 細胞膜 細胞壁 液胞 アクアポリン 水チャネル 水分子 溶質粒子 濃度 低張液 等張液 高張液 溶血 膨圧 原形質分離 原形質復帰 赤血球 動物細胞 植物細胞 ナメクジ なめくじ 塩 キュウリ きゅうり 塩漬け 膜と浸透圧 全透膜 ぜんとうまく はんとうまく U字管 浸透現象 溶媒 溶質 砂糖水 外液の濃さ 水の流入 水の流出 膨圧上昇 濃度差"><div class="art"><img src="illustrations/osmosis.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える浸透圧</h3><p class="muted">外液の濃さを変えて、赤血球と植物細胞を出入りする水を比べる。ナメクジに塩をかけたときや、キュウリの塩漬けで起こる変化も観察する</p><div class="actions"><a class="detail" href="simulations/osmosis/">水分子の動きを観察する →</a></div></div></article>
+<article class="item" id="vesicle-transport" data-id="vesicle-transport" data-subject="生物" data-format="シミュレーション" data-keywords="エキソサイトーシス エクソサイトーシス エンドサイトーシス exocytosis endocytosis 開口放出 開口分泌 小胞輸送 細胞膜 膜融合 リン脂質二重層 膜の向き 飲作用 食作用 貪食 マクロファージ 食胞 リソソーム 細胞内共生説 葉緑体 シアノバクテリア ホルモン インスリン 膵臓 β細胞 形質細胞 抗体 サイトカイン IL-2 ヘルパーT細胞 神経細胞 シナプス 神経伝達物質 グルタミン酸 アニメーション シミュレーション 取り込み ホルモンの分泌 抗体の分泌 インスリンの分泌 サイトカインの分泌 神経伝達物質の放出 粗面小胞体 ゴルジ体 電子顕微鏡 細胞膜の融合 物質輸送 膜輸送"><div class="art"><img src="illustrations/vesicle-transport.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるエキソサイトーシスと<wbr>エンドサイトーシス</h3><p class="muted">リン脂質二重層の向きを追い、小胞による放出と取り込みを比較する。食作用や神経伝達など6つの具体例も観察できる</p><div class="actions"><a class="detail" href="simulations/vesicle-transport/">放出と取り込みを比べる →</a><a class="detail" href="simulations/vesicle-transport/#examples">6つの具体例を見る</a></div></div></article>
+<article class="item" data-id="cell-scale" data-subject="生物基礎 生物" data-format="シミュレーション" data-keywords="呼吸とエネルギー代謝 細胞呼吸 生物基礎 クリステ 電子伝達系 ATP合成酵素 ADP 水素イオン プロトン 濃度差 分子構造 スケールバー ズーム マイクロメートル ナノメートル 3D ミトコンドリア内膜 H+の濃度差 ATPの構造 ATPの結合 構造式 縮尺 μm nm 分子の大きさ 細胞から分子"><div class="art"><img src="illustrations/cell-scale.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える細胞のスケール</h3><p class="muted">動物細胞からミトコンドリアの内膜、ATP合成酵素、ATPまでを拡大して観察する</p><div class="actions"><a class="detail" href="simulations/cell-scale/">細胞からATPへ拡大する →</a></div></div></article>
+<article class="item" data-id="atp" data-subject="生物基礎 生物" data-format="図鑑・3D シミュレーション" data-keywords="呼吸 光合成 ATP ADP プロトン 化学浸透 濃度勾配 酸化的リン酸化 光リン酸化 水素イオン 電子伝達系 3D 回転 ATPの合成 ATPの生成 補酵素 補酵素Q ユビキノン NADH FADH₂ NADP⁺ NADPH 光化学系Ⅰ 光化学系Ⅱ プラストキノン チトクロム シトクロム 複合体Ⅰ 複合体Ⅱ ミトコンドリア内膜 チラコイド膜 膜間腔 マトリックス ストロマ F₀F₁ F₀ F₁ βサブユニット 酸素の供給 電子の供給源 H⁺の濃度差 ΔpH 膜電位 ATP生成速度 ATP合成速度"><div class="art"><img src="illustrations/atp-synthesis.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見えるATP合成</h3><p class="muted">H⁺の移動とATP合成酵素の回転を観察し、ミトコンドリアと葉緑体を比べる</p>
+<a class="scene-link" hidden href="simulations/atp-synthesis/?view=chem" data-scene="脱水縮合 無機リン酸 反応前 反応後 水の生成">ATPの合成</a>
+<div class="actions"><a class="detail" href="simulations/atp-synthesis/">ATP合成酵素を観察する →</a></div></div></article>
+<article class="item" data-id="protein" data-subject="生物基礎 生物" data-format="図鑑・3D シミュレーション" data-keywords="たんぱく質 蛋白質 フォールディング 折り畳み シャペロン 分子シャペロン シャペロニン GroEL GroES DapA DnaK Hsp60 Hsp70 HSP70 熱ショックタンパク質 CHIP プロテアソーム ユビキチン化 折りたたみ直し タンパク質の品質管理 トリガーファクター 凝集 ユビキチン ギブズ自由エネルギー 自由エネルギー地形 天然状態 folding シミュレーション アミラーゼ ヘモグロビン GFP EGFP 緑色蛍光タンパク質 発色団 βバレル 3D 二次構造 三次構造 熱変性 加水分解 脱水縮合 リボソーム mRNA tRNA コドン アニメーション タンパク質の構造 立体構造 αヘリックス βシート αヘリクス アルファヘリックス ベータシート 一次構造 四次構造 アミノ酸 アミノ酸配列 ポリペプチド ペプチド結合 翻訳 ヘモグロビンα鎖 変性 pH 分子模型 構造式 3文字表記 分解 ポリユビキチン鎖"><div class="art"><img src="illustrations/07-protein.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見えるタンパク質</h3><p class="muted">ペプチド結合の形成から翻訳・折りたたみまでを追い、タンパク質の一次構造から四次構造、温度やpHによる変性を観察する</p>
+<a class="scene-link" hidden href="simulations/protein-atlas/#primary" data-scene="アミノ酸配列">一次構造</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/#secondary" data-scene="αヘリックス βシート αヘリクス アルファヘリックス ベータシート 水素結合">二次構造</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/#tertiary" data-scene="">三次構造</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/#quaternary" data-scene="サブユニット">四次構造</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/#amylase" data-scene="">アミラーゼ</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/#hemoglobin" data-scene="">ヘモグロビン</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/#gfp" data-scene="緑色蛍光タンパク質 EGFP βバレル 発色団">GFP</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/folding/#chaperone" data-scene="GroEL GroES Hsp60">シャペロニン</a>
+<a class="scene-link" hidden href="simulations/protein-atlas/folding/#hsp70" data-scene="プロテアソーム ポリユビキチン鎖 ユビキチン化">Hsp70</a>
+<div class="actions"><a class="detail" href="simulations/protein-atlas/">タンパク質の構造を観察 →</a><a class="detail" href="simulations/protein-synthesis/">タンパク質合成を見る</a><a class="detail" href="simulations/protein-atlas/folding/">フォールディング・自由エネルギー・シャペロン</a><a class="detail" href="simulations/protein-atlas/denaturation/">変性（温度・pH）を観察する</a></div></div></article>
+<article class="item" data-id="chemical-evolution" data-subject="生物" data-format="図鑑・3D シミュレーション" data-keywords="生命の起源 生命の誕生 原始地球 ミラー ユーリー 放電実験 熱水噴出孔 無機物 有機物の合成 アミノ酸 重合 ペプチド結合 脂肪酸 自己集合 二重層 小胞 ベシクル 区画化 RNAワールド リボザイム 自己複製 原始細胞 分裂 シミュレーション アニメーション ミラーの実験 ミラー・ユーリー 放電 乾湿 乾燥 湿潤 乾湿と重合 有機物の重合 グリシン ペプチド ポリペプチド ヌクレオチド ヌクレオチド鎖 RNA鎖 RNAの形成 単糖 多糖 糖類 脂質 脂質膜 膜の形成 原始細胞の成長"><div class="art"><img src="illustrations/chemical-evolution.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える化学進化</h3><p class="muted">ミラーの実験から脂肪酸の自己集合、RNAの複製、原始細胞の分裂まで、5つのテーマで生命の起源を探る</p>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#miller" data-scene="放電 ミラー ミラー・ユーリー">ミラーの実験</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#vent" data-scene="熱水噴出孔">熱水と鉱物</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#poly" data-scene="有機物の重合 重合 乾湿 グリシン">乾湿と重合</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#poly-rna" data-scene="RNA鎖">乾湿とRNA鎖の形成</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#poly-peptide" data-scene="アミノ酸">ポリペプチド</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#poly-nucleotide" data-scene="ヌクレオチド">ヌクレオチド鎖</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#poly-sugar" data-scene="多糖 アミロース 単糖">単糖から多糖へ</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#poly-fatty" data-scene="脂肪酸">脂肪酸から膜へ</a>
+<a class="scene-link" hidden href="simulations/chemical-evolution/#cell" data-scene="">原始細胞</a>
+<div class="actions"><a class="detail" href="simulations/chemical-evolution/">化学進化を観察する</a><a class="detail" href="simulations/chemical-evolution/#lipid">膜の形成</a><a class="detail" href="simulations/chemical-evolution/#rna">RNAの複製</a></div></div></article>
+<article class="item" data-id="endosymbiosis" data-subject="生物基礎 生物" data-format="シミュレーション" data-keywords="シミュレーション アニメーション 生物基礎 進化 真核生物 原核生物 細胞小器官 アーキア 古細菌 好気性細菌 シアノバクテリア ラン藻 一次共生 食作用 貪食 マクロファージ 分裂 呼吸 光合成 DNA リボソーム 二重膜 核 遺伝子移行 細胞膜 陥入 核膜 核膜孔 小胞体 マーギュリス Lynn Margulis Sagan 細胞内共生説の根拠 共生の証拠 リボソームRNA rRNA 外膜 内膜 細胞内共生 共生説の証拠 環状DNA ミトコンドリアの起源 葉緑体の起源 核膜と小胞体 宿主 紅藻 真核細胞の起源 共生の過程"><div class="art"><img src="illustrations/endosymbiosis.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物基礎・生物 · 公開教材</span><h3>見える細胞内共生説</h3><p class="muted">ミトコンドリアと葉緑体はどこから来た？　食作用と比べながら、細菌が細胞小器官へ進化した過程をたどる</p>
+<a class="scene-link" hidden href="simulations/endosymbiosis/#evidence" data-scene="環状DNA 共生説の証拠 細胞内共生説の根拠">共生の証拠</a>
+<a class="scene-link" hidden href="simulations/endosymbiosis/#nucleus" data-scene="核膜">核膜と小胞体</a>
+<div class="actions"><a class="detail" href="simulations/endosymbiosis/">細胞内共生を観察する →</a></div></div></article>
+<article class="item" data-id="life-history" data-subject="生物" data-format="シミュレーション" data-keywords="シミュレーション 進化 地質時代 地質年代 生命史 地球史 古生物 生命の誕生 先カンブリア時代 ストロマトライト エディアカラ紀 古生代 カンブリア紀 オルドビス紀 シルル紀 デボン紀 石炭紀 ペルム紀 二畳紀 中生代 三畳紀 ジュラ紀 白亜紀 新生代 古第三紀 新第三紀 第四紀 大量絶滅 恐竜 三葉虫 アノマロカリス マンモス 大陸移動 陸上進出 生物の進化 地球の歴史 生物の多様化 五大大量絶滅 氷期 カンブリア爆発 カンブリア大爆発 古生代の海 大陸の移動"><div class="art"><img src="illustrations/life-history.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える生物の歴史</h3><p class="muted">生命の誕生から第四紀まで、17の場面を切り替えて古生物の姿や動きを観察する</p><div class="actions"><a class="detail" href="simulations/life-history/">生物の歴史をたどる →</a></div></div></article>
+<article class="item" data-id="sea-urchin" data-subject="生物" data-format="図鑑・3D シミュレーション" data-keywords="シミュレーション 3D アニメーション 生殖と発生 動物の発生 うに 棘皮動物 受精卵 受精膜 細胞分裂 卵割面 等割 不等割 動物極 植物極 割球 中割球 大割球 小割球 桑実胚 胞胚 胞胚腔 原腸胚 原腸形成 陥入 原口 間充織細胞 胚葉 外胚葉 中胚葉 内胚葉 プリズム幼生 プルテウス幼生 ウニの卵割 ウニの受精 ウニとカエル 第4卵割 全割 8細胞期 16細胞期 原腸腔 収縮環 卵割の比較"><div class="art"><img src="illustrations/sea-urchin.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるウニの発生</h3><p class="muted">受精からプルテウス幼生までを3Dでたどり、卵割の向きや原腸が伸びる様子を回転・断面表示で観察する</p><div class="actions"><a class="detail" href="simulations/sea-urchin/">ウニの発生を3Dで観察する →</a></div></div></article>
+<article class="item" data-id="frog" data-subject="生物" data-format="図鑑・3D シミュレーション" data-keywords="シミュレーション 3D アニメーション 生殖と発生 動物の発生 両生類 アフリカツメガエル かえる 蛙 おたまじゃくし 受精卵 卵割面 全割 不等割 動物極 植物極 卵黄 割球 桑実胚 胞胚 胞胚腔 原腸胚 原腸形成 原口背唇 卵黄栓 胚葉 外胚葉 中胚葉 内胚葉 神経胚 神経板 神経溝 神経ひだ 神経管 脊索 体節 腎節 中間中胚葉 前腎 側板 体腔 原腸腔 横断面 尾芽胚 幼生 カエルの卵割 ウニとカエル 8細胞期 16細胞期 第3卵割 神経管の形成 神経板から神経管 収縮環 卵割の比較"><div class="art"><img src="illustrations/frog.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見えるカエルの発生</h3><p class="muted">受精からオタマジャクシまでを3Dでたどり、不等割や原腸形成、神経板が折れて管になる様子を観察する</p><div class="actions"><a class="detail" href="simulations/frog/">カエルの発生を3Dで観察する →</a><a class="detail" href="topics/development/">ウニとカエルを比較する</a></div></div></article>
+<article class="item" data-id="behavior" data-subject="生物" data-format="シミュレーション" data-keywords="シミュレーション 動物の反応と行動 生得的行動 習得的行動 学習 社会行動 かぎ刺激 鍵刺激 信号刺激 固定的動作パターン イトヨ セグロカモメ カイコガ 定位 性フェロモン プラナリア 光走性 ゲンゴロウ 背光反射 ミツバチ 円形ダンス 8の字ダンス 尻振りダンス アメフラシ 慣れ 馴化 脱馴化 鋭敏化 えら引っ込め反射 刷り込み アヒル 感受期 パブロフの犬 古典的条件付け オペラント条件付け ネズミ スキナー箱 なわばり 縄張り アユ 鮎 餌場 順位制 つつきの順位 ニワトリ ニホンザル リーダー制 ゴリラ シルバーバック 分業 社会性昆虫 シロアリ ヤマトシロアリ 働きアリ 兵アリ 女王アリ 王アリ マウンティング 正の走性 負の走性 条件づけ 行動記録"><div class="art"><img src="illustrations/animal-behavior.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 公開教材</span><h3>見える動物の行動</h3><p class="muted">模型の色や光の向き、餌の与え方を変えて、生得的行動・学習・社会行動を14の場面で比べる</p>
+<a class="scene-link" hidden href="simulations/animal-behavior/#fish" data-scene="かぎ刺激 鍵刺激">イトヨ</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#gull" data-scene="">セグロカモメ</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#moth" data-scene="定位 性フェロモン">カイコガ</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#planaria" data-scene="光走性">プラナリア</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#light" data-scene="背光反射">ゲンゴロウ</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#dance" data-scene="ミツバチ 円形ダンス 8の字ダンス">ミツバチのダンス</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#aplysia" data-scene="慣れ 馴化 脱馴化 鋭敏化">アメフラシ</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#imprint" data-scene="アヒル">刷り込み</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#pavlov" data-scene="パブロフの犬">古典的条件付け</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#operant" data-scene="スキナー箱">オペラント条件付け</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#ayu" data-scene="なわばり 縄張り アユ">アユのなわばり</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#rank" data-scene="ニワトリ つつきの順位 順位制">ニワトリの順位制</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#macaque" data-scene="ニホンザル マウンティング 順位制">ニホンザルの順位制</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#gorilla" data-scene="リーダー制">ゴリラ</a>
+<a class="scene-link" hidden href="simulations/animal-behavior/#termite" data-scene="分業 社会性昆虫">シロアリ</a>
+<div class="actions"><a class="detail" href="simulations/animal-behavior/">動物の行動を観察する →</a></div></div></article>
+<article class="item" data-id="dna" data-subject="生物" data-format="実験・探究" data-keywords="ポリメラーゼ連鎖反応 DNA増幅" data-planned="true"><div class="art"><img src="illustrations/08-pcr.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">生物 · 掲載予定</span><h3>PCR法の仕組み</h3><p class="muted">DNAの増幅過程</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
+<article class="item" data-id="drift" data-subject="生物" data-format="実験・探究" data-keywords="進化 遺伝的浮動 遺伝子頻度" data-planned="true"><div class="art"><img src="illustrations/09-drift.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">実験・探究 · 掲載予定</span><h3>ビーズで学ぶ遺伝的浮動</h3><p class="muted">遺伝子頻度の世代変化</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
+<article class="item" data-id="enzyme" data-subject="生物" data-format="シミュレーション" data-keywords="酵素反応 酵素濃度 基質濃度" data-planned="true"><div class="art"><img src="illustrations/11-enzyme.svg" width="126" height="105" decoding="async" alt=""></div><div class="content"><span class="tag">シミュレーション · 掲載予定</span><h3>酵素反応速度</h3><p class="muted">基質濃度と反応速度</p><div class="actions"><button type="button" class="detail">教材の詳細 →</button></div></div></article>
 </div>
  <section class="official-films" aria-labelledby="film-heading">
   <div class="film-copy">
@@ -263,7 +373,7 @@
  <h2 id="teaching-practice-title">授業実践</h2>
  <p class="muted">シミュレーションを使った授業や、観察・実験、国際交流での活動を紹介します。</p>
  <div class="grid">
-  <article class="item">
+  <article class="item" data-id="leaf-printing" data-subject="生物基礎 生物" data-format="実験・探究" data-keywords="授業実践 観察実験 植物の観察 葉の構造 葉脈 ようたく 葉拓 国際交流">
    <div class="art"><img src="illustrations/12-leaf-print.svg" width="126" height="105" decoding="async" loading="lazy" alt=""></div>
    <div class="content">
     <span class="tag">国際交流・植物の観察</span>
@@ -285,7 +395,7 @@
   </div>
   <dl>
    <div><dt>授業や自習での利用</dt><dd>授業での投影や、生徒一人ひとりの端末での観察、家庭での予習・復習にご活用ください。会員登録は必要ありません。<a href="teacher-videos.html">先生向け教材ダウンロード（細胞の図・授業用動画） →</a></dd></div>
-   <div id="share"><dt>教材の共有</dt><dd>授業資料や教材リンク集で紹介する際は、サイト名「見える生物学」と、使いたい教材のURLを添えてください。<a href="topics/">単元別に教材を選ぶ →</a><details><summary>リンク集用の紹介文とURL</summary><p>見える生物学は、高校の「生物基礎」「生物」の授業と自習に使える無料の教材サイトです。細胞のつくり、ATP合成、自然免疫などを、登録不要の3D模型やシミュレーションで観察できます。</p><a href="./">https://mieru-biology.github.io/</a></details></dd></div>
+   <div id="share"><dt>教材の共有</dt><dd>シミュレーション上部の「共有」から、選んだ場面や主な設定をリンクやQRコードで共有できます。授業資料や教材リンク集で紹介する際は、サイト名「見える生物学」と、使いたい教材のURLを添えてください。<a href="topics/">単元別に教材を選ぶ →</a><details><summary>リンク集用の紹介文とURL</summary><p>見える生物学は、高校の「生物基礎」「生物」の授業と自習に使える無料の教材サイトです。細胞のつくり、ATP合成、自然免疫などを、登録不要の3D模型やシミュレーションで観察できます。</p><a href="./">https://mieru-biology.github.io/</a></details></dd></div>
    <div><dt>外部教材について</dt><dd>「↗」の付いたリンクは、提供元のサイトを別のタブで開きます。外部教材の利用条件や著作権の取り扱いは、各サイトの案内をご確認ください。<a href="links.html">おすすめ外部サイトを見る →</a></dd></div>
   </dl>
  </div>
@@ -296,11 +406,29 @@ const byId=id=>document.getElementById(id)
 const search=byId('search'),tabs=byId('tabs'),cards=byId('cards')
 const unit=byId('unit'),provider=byId('provider')
 const topics=[...document.querySelectorAll('#external .topic')]
-const normalized=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
-let cat='すべて'
+// Fold Japanese spelling variants and full-width Latin letters / numeric subscripts.
+const normalized=s=>s.normalize('NFKC').toLowerCase()
+ .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+ .replace(/攪/g,'撹').replace(/蛋白質/g,'たんぱく質').replace(/−/g,'-').replace(/\s+/g,'')
+const params=new URLSearchParams(location.search)
+const subjects={'':'すべて',basic:'生物基礎',biology:'生物'}
+const formats={'':'全形式',atlas:'図鑑・3D',simulation:'シミュレーション',practice:'実験・探究',external:'外部教材'}
+const initial=(key,choices)=>Object.hasOwn(choices,params.get(key))?params.get(key):''
+let format=initial('category',formats)
+let subject=format==='external'?'':initial('subject',subjects)
 const localCards=[...cards.querySelectorAll('.item')]
+// The practice section stays in place. Surface its current card in filtered results, too.
+const practiceCards=[...document.querySelectorAll('#teaching-practice .item[data-id]')].map(el=>el.cloneNode(true))
+const index=[...localCards,...practiceCards].map(el=>{
+ const {subject,format,keywords,planned}=el.dataset
+ const scenes=[...el.querySelectorAll('a[data-scene]')].map(a=>({
+  a,keys:[a.textContent,...a.dataset.scene.split(' ')].map(normalized).filter(Boolean)
+ }))
+ const text=[subject,format,keywords,el.textContent,...scenes.flatMap(s=>s.keys),planned?'':'高校生物 無料教材 授業']
+ return {el,subjects:subject.split(' '),formats:format.split(' '),text:text.map(normalized).join(' '),scenes}
+})
 for(const el of localCards.filter(el=>el.dataset.planned)){
- const id=el.dataset.id,category=el.dataset.category,title=el.querySelector('h3').textContent,summary=el.querySelector('p').textContent
+ const id=el.dataset.id,category=el.dataset.subject.replaceAll(' ','・'),title=el.querySelector('h3').textContent,summary=el.querySelector('p').textContent
  el.querySelector('button').onclick=()=>{
    byId('details').innerHTML=`<span class="tag">${category} · 掲載予定</span><h2>${title}</h2><p>${summary}</p><p>見える生物学のオリジナル教材は現在制作準備中です。</p>`
    const related={protein:'enzymes',dna:'genes',enzyme:'enzymes'}[id]
@@ -314,16 +442,26 @@ for(const el of localCards.filter(el=>el.dataset.planned)){
  }
 }
 function render(){
- const externalOnly=cat==='外部教材'
- const terms=search.value.trim().split(/\s+/).map(normalized)
- const matches=s=>terms.every(t=>normalized(s).includes(t))
- for(const b of tabs.children){
-  const on=b.textContent===cat
-  b.classList.toggle('active',on)
-  b.setAttribute('aria-pressed',String(on))
+ const externalOnly=format==='external'
+ const terms=search.value.trim().split(/\s+/).map(normalized).filter(Boolean)
+ for(const [group,selected] of [[tabs,subject],[byId('formats'),format]]){
+  for(const b of group.querySelectorAll('button')){
+   const on=b.value===selected
+   b.classList.toggle('active',on)
+   b.setAttribute('aria-pressed',String(on))
+  }
  }
  byId('filters').hidden=!externalOnly
- const local=localCards.filter(el=>(cat==='すべて'||cat===el.dataset.category||el.dataset.also?.split(' ').includes(cat)||(cat==='シミュレーション'&&['osmosis','metabolism','immune','blood-coagulation','succession','disturbance','organelles','disinfect','sea-urchin','frog','behavior','life-history','chemical-evolution','endosymbiosis'].includes(el.dataset.id)))&&matches(el.dataset.category+' '+el.textContent+' '+el.dataset.keywords+(el.dataset.planned?'':' 高校生物 無料教材 授業')))
+ const local=[]
+ for(const card of index){
+  if(externalOnly||(subject&&!card.subjects.includes(subjects[subject]))||
+     (format&&!card.formats.includes(formats[format]))||
+     (!format&&!subject&&!terms.length&&practiceCards.includes(card.el))||
+     !terms.every(t=>card.text.includes(t)))continue
+  // Only show specific, verified lesson URLs. Never build links from user input.
+  for(const {a,keys} of card.scenes)a.hidden=!terms.some(t=>keys.includes(t))
+  local.push(card.el)
+ }
  cards.replaceChildren(...local)
  cards.hidden=!local.length
  let count=0
@@ -331,8 +469,8 @@ function render(){
   const name=topic.querySelector('h4').textContent
   let included=false
   for(const a of topic.querySelectorAll('a')){
-   const visible=(cat==='すべて'||externalOnly)&&(!unit.value||unit.value===topic.dataset.unit)
-     &&(!provider.value||provider.value===a.dataset.provider)&&matches('外部教材 '+name+' '+a.textContent+' '+a.dataset.keywords)
+   const visible=((!format&&!subject)||externalOnly)&&(!unit.value||unit.value===topic.dataset.unit)
+     &&(!provider.value||provider.value===a.dataset.provider)&&terms.every(t=>normalized('外部教材 '+name+' '+a.textContent+' '+a.dataset.keywords).includes(t))
    a.hidden=!visible
    if(visible){count++;included=true}
   }
@@ -343,41 +481,52 @@ function render(){
  const total=local.length+count
  const planned=local.filter(el=>el.dataset.planned).length
  byId('empty').hidden=total>0
+ byId('resetFilters').hidden=!total||!(subject||format||unit.value||provider.value)
  byId('count').textContent=externalOnly?count+'件の外部教材':
   total+'件の教材'+(local.length?'（'+['公開中 '+(local.length-planned)+'件',planned?'掲載予定 '+planned+'件':'',count?'外部 '+count+'件':''].filter(Boolean).join('・')+'）':'')
 }
 function rememberFilters(){
  const url=new URL(location.href)
- for(const [key,value] of Object.entries({category:cat==='外部教材'?'external':'',unit:unit.value,provider:provider.value})){
+ for(const [key,value] of Object.entries({category:format,subject,unit:unit.value,provider:provider.value})){
   if(value)url.searchParams.set(key,value)
   else url.searchParams.delete(key)
  }
  url.hash='library'
  history.replaceState(null,'',url)
 }
-function selectCategory(name){
- cat=name
+function selectFilters(nextSubject,nextFormat){
+ subject=nextSubject
+ format=nextFormat
  unit.value=provider.value=''
  render()
  rememberFilters()
 }
-for(const name of ['すべて','生物基礎','生物','実験・探究','シミュレーション','外部教材']){
- const b=document.createElement('button')
- b.textContent=name
- b.onclick=()=>selectCategory(name)
- tabs.append(b)
+function addChoices(group,choices,onSelect){
+ const label=document.createElement('span')
+ label.textContent=group.getAttribute('aria-label')==='科目'?'科目':'形式'
+ label.setAttribute('aria-hidden','true')
+ group.append(label)
+ for(const [key,name] of Object.entries(choices)){
+  const b=document.createElement('button')
+  b.type='button'
+  b.value=key
+  b.textContent=name
+  b.onclick=()=>onSelect(key)
+  group.append(b)
+ }
 }
+addChoices(tabs,subjects,key=>selectFilters(key,format==='external'?'':format))
+addChoices(byId('formats'),formats,key=>selectFilters(key==='external'?'':subject,key))
 for(const field of [unit,provider])field.onchange=()=>{render();rememberFilters()}
 search.oninput=render
+byId('resetFilters').onclick=()=>{selectFilters('','');search.focus()}
 byId('clear').onclick=()=>{
  search.value=''
- selectCategory(cat==='外部教材'?'外部教材':'すべて')
+ selectFilters('',format==='external'?'external':'')
  search.focus()
 }
-if(document.querySelector('#modal'))byId('modal').setAttribute('aria-label','掲載予定の教材')
-const params=new URLSearchParams(location.search)
-if(params.get('category')==='external'){
- cat='外部教材'
+byId('modal').setAttribute('aria-label','掲載予定の教材')
+if(format==='external'){
  for(const field of [unit,provider]){
   const val=params.get(field.id)
   if([...field.options].some(o=>o.value===val))field.value=val

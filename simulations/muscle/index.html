@@ -2236,11 +2236,37 @@ const MuscleView=(()=>{
   if(e.key===' '){e.preventDefault();play()}
   if(e.key==='ArrowRight'){e.preventDefault();step()}
  });
+// Start shared lesson state
+
+ // Persist the camera independently of the contraction phase.
+ window.MieruLesson={
+  capture:()=>[state.mode,state.level,Math.round(state.p*100000),Math.round(state.t*100000),
+    state.bands,state.labels,state.chem,state.solid,state.sr,state.tubes,state.triad,
+    Math.round((state.yaw%(2*Math.PI))*10000),Math.round((state.roll%(2*Math.PI))*10000),
+    Math.round(state.magnify*10000),id('speed').value],
+  restore(a){
+   if(!Array.isArray(a)||a.length!==15)return false;
+   const [mode,level,p,t,bands,labels,chem,solid,sr,tubes,triad,yaw,roll,z,speed]=a;
+   const valid=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+   if(!valid(mode,0,2)||!valid(level,0,3)||!valid(p,0,100000)||!valid(t,0,300000)||
+      ![bands,labels,chem,solid,sr,tubes,triad].every(v=>typeof v==='boolean')||
+      (triad&&(level!==3||!solid||!sr||!tubes))||
+      !valid(yaw,-62832,62832)||!valid(roll,-62832,62832)||!valid(z,6500,24000)||
+      ![...id('speed').options].some(o=>o.value===speed))return false;
+   stop();id('speed').value=speed;
+   Object.assign(state,{mode,level,p:p/100000,t:t/100000,bands,labels,chem,solid,sr,tubes,triad,
+     yaw:yaw/10000,roll:roll/10000,magnify:z/10000});
+   sync();resize();
+   return true
+  }
+ };
+// End shared lesson state
  window.addEventListener('hashchange',load);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
  new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);
  load();resize()
 })();
 </script>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="muscle"></script>
 </body>
 </html>

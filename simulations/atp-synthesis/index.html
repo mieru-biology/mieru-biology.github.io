@@ -33,7 +33,7 @@
 <script defer src="motor.js?v=5"></script>
 <script defer src="channel.js?v=3"></script>
 <script defer src="chem.js?v=6"></script>
-<script defer src="app.js?v=6"></script>
+<script defer src="app.js?v=7"></script>
 </head>
 <body>
 <header><nav><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a href="../cell-3d/#animal">3D細胞</a><a href="../../#library">教材一覧</a></nav></header>
@@ -121,14 +121,14 @@
   <input type="range" id="gradient" min="0" max="3" step=".1" value="2">
   <div class="range-ends"><span>0　濃度差なし</span><span>大きい　3</span></div>
   <label class="block"><input id="substrate" type="checkbox" checked>ADPと無機リン酸を供給する</label>
-  <h2>測定結果</h2>
+  <div class="panelhead"><h2>測定結果</h2><span class="hint" id="measurementState"></span></div>
   <div class="metrics">
     <div><small>ATP生成数</small><output id="atp">0</output><span>個</span></div>
     <div><small>ATP生成速度</small><output id="rate">0.00</output><span>個 / 模型秒</span></div>
     <div><small>通過したH⁺</small><output id="protons">0</output><span>個</span></div>
     <div><small>中心軸の回転数</small><output id="turns">0.00</output><span>回</span></div>
   </div>
-  <p class="hint">放出されたATPを数えます。生成速度は模型内での平均的な速さです。再生速度を変えても値は変わりません。</p>
+  <p class="hint">放出されたATPを数えます。生成速度はその時点の条件から求めた模型の値です。再生速度を変えても、一時停止しても変わりません。</p>
   <div class="stoich"><h3 id="stoichTitle">1回転あたり</h3><div><b id="ringN">8 H⁺</b><span>→</span><b>360°</b><span>→</span><b>3 ATP</b></div><small>ATP 1個あたりのH⁺は約 <strong id="cost">2.67</strong> 個</small></div>
 </aside>
 </div>
@@ -174,4 +174,5 @@
 <nav class="related"><a href="../cell-3d/#animal">細胞の3D観察</a><a href="../organelle-motion/">見える細胞小器官</a><a href="../membrane/3d.html">リン脂質二重層</a></nav>
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>電子伝達系が膜を隔てたプロトンの電気化学的勾配を形成し、H⁺がATP合成酵素を通ると回転に伴って触媒部位の構造が変化します。ADPと無機リン酸からATPが合成される仕組みを、ミトコンドリアと葉緑体で比べましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>ほかの条件を一定にしてH⁺の勾配を変えると、この模型のATP合成速度はどう変わるか。</p><h3>関連教材</h3><ul><li><a href="../organelle-motion/">細胞小器官の働き</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../membrane/3d.html">流動モザイクモデル 3D</a></li><li><a href="../../topics/metabolism/">代謝・呼吸・光合成の教材一覧</a></li></ul></section>
 </main><footer>見える生物学 | Visual Biology</footer>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="atp-synthesis"></script>
 </body></html>

@@ -104,4 +104,5 @@ function change(v){if(idx===5){dna3.zoom(v);return}seq++;z=Math.max(1,Math.min(9
 slider.oninput=()=>change(+slider.value);$('#minus').onclick=()=>change(+slider.value/1.35);$('#plus').onclick=()=>change(+slider.value*1.35);
 f.onpointerdown=e=>{if(e.target!==f)return;seq++;f.setPointerCapture(e.pointerId);drag=[x,y,e.clientX,e.clientY]};f.onpointermove=e=>{if(!drag)return;let k=fit()*z;x=Math.max(0,Math.min(idx===6?1100:1600,drag[0]+(drag[2]-e.clientX)/k));y=Math.max(60,Math.min(idx===6?1400:1010,drag[1]+(drag[3]-e.clientY)/k));paint()};
 f.onlostpointercapture=()=>drag=null;window.onresize=paint;go(location.hash==="#dna"?5:0)
-</script></html>
+</script><script defer src="/assets/lesson-tools.js?v=1" data-mieru="dna-atlas"></script>
+</html>

@@ -482,6 +482,29 @@ if('ResizeObserver' in window)new ResizeObserver(fit).observe(canvas);
 function openClot(){
  if(window.location?.hash==='#clot')set(stills[3])
 }
+
+// Each player has its own clock. Restore both without triggering a new sync.
+window.MieruLesson={
+ capture:()=>[
+  +$('#seek').value,$('#labels').checked,+$('[data-rate][aria-pressed="true"]').dataset.rate,
+  Math.round(now*1000),names.checked,speed,root.getBoundingClientRect().top<innerHeight*.35
+ ],
+ restore(a){
+  if(!Array.isArray(a)||a.length!==7)return false;
+  const [v,labels,rate,ms,mLabels,mRate,molecular]=a;
+  const upper=[...document.querySelectorAll('[data-rate]')].find(b=>+b.dataset.rate===rate);
+  const lower=speeds.find(b=>+b.dataset.mrate===mRate);
+  if(!Number.isFinite(v)||v<0||v>26||!Number.isInteger(ms)||ms<0||ms>duration*1000||
+     !upper||!lower||![labels,mLabels,molecular].every(b=>typeof b==='boolean'))return false;
+  pause();now=ms/1000;names.checked=mLabels;lower.click();render();
+  $('#labels').checked=labels;upper.click();
+  $('#seek').value=v;$('#seek').dispatchEvent(new Event('input'));
+  if(molecular)root.scrollIntoView({block:'start'});
+  else if(['#fibrin','#clot'].includes(location.hash))$('#vessel').scrollIntoView({block:'start'});
+  return true
+ }
+};
+
 window.addEventListener('hashchange',openClot);
 window.addEventListener('resize',fit);fit();render();openClot();
 })();

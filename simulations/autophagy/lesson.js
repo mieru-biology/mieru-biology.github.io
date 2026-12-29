@@ -166,3 +166,23 @@ function present(){
 $('next').onclick=()=>{q=(q+1)%quiz.length;present()};
 choose(0);present();resizeScene();
 new ResizeObserver(resizeScene).observe($('tank'));
+
+// Include the current question but do not transmit a student's answer.
+window.MieruLesson={
+ capture:()=>[mode,Math.round(time*1000),$('rate').value,show,tracking,$('challenge').open,q],
+ restore(a){
+  if(!Array.isArray(a)||a.length!==7)return false;
+  const [object,ms,speed,names,trace,open,index]=a;
+  if(![0,1].includes(object)||!Number.isInteger(ms)||ms<0||ms>duration*1000||
+     ![...$('rate').options].some(o=>o.value===speed)||
+     ![names,trace,open].every(v=>typeof v==='boolean')||
+     !Number.isInteger(index)||index<0||index>=quiz.length)return false;
+  setPlay(false);
+  $('rate').value=speed;rate=+speed;
+  show=$('labels').checked=names;
+  tracking=$('track').checked=trace;
+  q=index;present();$('challenge').open=open;
+  choose(object);seek(ms/1000);
+  return true
+ }
+};

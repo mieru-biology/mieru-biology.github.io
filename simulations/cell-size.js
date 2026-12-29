@@ -89,6 +89,9 @@ function measureCaptions(){
  probe.remove()
 }
 measureCaptions()
+function nearestSpecimen(value,lower=items.findLastIndex(d=>d.z<=value)){
+ return lower===end||value-items[lower].z<=items[lower+1].z-value?lower:lower+1
+}
 function draw(value){
  z=clamp(value,-1,items[end].z)
  range.value=z
@@ -99,7 +102,7 @@ function draw(value){
  const j=items.findLastIndex(d=>d.z<=z),left=items[j],right=items[j+1]||left
  const t=left===right?0:left.n===right.n?(z-left.z)/(right.z-left.z):(n-left.n)/(right.n-left.n)
  const cx=left.x+(right.x-left.x)*t
- const chosen=z-left.z<=right.z-z?j:j+1
+ const chosen=nearestSpecimen(z,j)
  if(chosen!==index){
   index=chosen
   const d=items[index]
@@ -198,14 +201,15 @@ $('play').onclick=()=>{
  else tour(index)
 }
 $('reset').onclick=()=>{paused=false;go(initial)}
-$('plateletState').onclick=()=>{
- stop();activePlatelet=!activePlatelet
+function setPlatelet(active){
+ activePlatelet=active
  setArt(items[pos('platelet')]);positionSpecimens()
  $('plateletState').textContent=activePlatelet?'静止状態を見る':'活性化状態を見る'
  $('plateletState').setAttribute('aria-pressed',String(!activePlatelet))
- $('description').textContent=items[pos('platelet')].desc+(activePlatelet?'（図：活性化状態）':'（図：静止状態）')
+ if(index===pos('platelet'))$('description').textContent=items[pos('platelet')].desc+(activePlatelet?'（図：活性化状態）':'（図：静止状態）')
  draw(z)
 }
+$('plateletState').onclick=()=>{stop();setPlatelet(!activePlatelet)}
 $('target').onchange=e=>go(+e.target.value)
 $('prev').onclick=()=>go(index-1)
 $('next').onclick=()=>go(index+1)
@@ -261,3 +265,24 @@ function pair(){
 $('a').onchange=$('b').onchange=pair
 draw(z);pair()
 
+
+window.MieruLesson={
+ capture(){
+  return [z,items[$('a').value].key,items[$('b').value].key,activePlatelet,$('speed').value,$('molecule').open]
+ },
+ restore(a){
+  if(!Array.isArray(a)||a.length!==6)return false
+  const [value,first,second,active,rate,molecule]=a
+  if(!Number.isFinite(value)||value<items[0].z||value>items[end].z||
+     pos(first)<0||pos(second)<0||typeof active!=='boolean'||
+     typeof molecule!=='boolean'||(molecule&&nearestSpecimen(value)!==pos('atp'))||
+     !Array.from($('speed').options).some(o=>o.value===rate))return false
+  stop();paused=true
+  $('speed').value=rate
+  if(active!==activePlatelet)setPlatelet(active)
+  $('a').value=pos(first);$('b').value=pos(second)
+  draw(value);pair()
+  if(molecule&&!$('molecule').open)$('bond').click()
+  return true
+ }
+}

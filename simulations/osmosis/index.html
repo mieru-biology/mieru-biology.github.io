@@ -3102,11 +3102,46 @@ function animate(now){
   }
   if(redraw)render();
 }
+// A shared lesson opens at rest. The two introductory experiments have
+// independent clocks; the cell view uses a fraction of its own duration.
+window.MieruLesson={
+  capture(){
+    if(!lesson.hidden)return ['membrane',pressed,Math.round(advance*1000)];
+    return ['sample',sample,env,Math.round(p*1000),rate,dual,micro,recovery,zoomed,particles,arrows,labels];
+  },
+  restore(state){
+    const fraction=v=>Number.isInteger(v)&&v>=0&&v<=1000;
+    if(!Array.isArray(state))return false;
+    if(state[0]==='membrane'){
+      if(state.length!==3||typeof state[1]!=='boolean'||!fraction(state[2]))return false;
+      pressed=state[1];memMoving=false;
+      all('#pressure button').forEach((btn,i)=>pressedState(btn,(i===1)===pressed));
+      setLessonPlay(memPlay,false,'膜の比較');
+      scrubTube(state[2]/1000);openLesson(true);
+      return true;
+    }
+    if(state[0]!=='sample'||state.length!==12)return false;
+    const [,kind,solution,time,speed,pair,small,reverse,enlarged,showWater,showArrows,showLabels]=state;
+    if(![0,1,2,3].includes(kind)||![-1,0,1].includes(solution)||!fraction(time)||![.5,1,2].includes(speed)||
+       ![pair,small,reverse,enlarged,showWater,showArrows,showLabels].every(v=>typeof v==='boolean')||
+       (kind>1&&(solution!==0||pair||enlarged))||(kind<2&&small)||(pair&&enlarged)||
+       (reverse&&(kind!==1||solution!==-1||pair)))return false;
+    sample=kind;env=solution;rate=speed;dual=pair;micro=small;recovery=reverse;zoomed=enlarged;
+    particles=byId('particles').checked=showWater;
+    arrows=byId('arrows').checked=showArrows;
+    labels=byId('labels').checked=showLabels;
+    all('.speeds button').forEach(btn=>pressedState(btn,+btn.dataset.speed===rate));
+    playing=false;p=time/1000;clock=p*duration();lastHeading='';
+    openLesson(false);
+    return true;
+  }
+};
 beads();thumbnails();startLesson();
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(water);
 window.addEventListener('resize',resize);
 requestAnimationFrame(animate);
 
 </script>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="osmosis"></script>
 </body>
 </html>

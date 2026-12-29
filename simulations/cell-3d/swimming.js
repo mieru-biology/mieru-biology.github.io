@@ -79,6 +79,9 @@ main{padding-bottom:3px}
 @media(max-width:700px){.back{font-size:13px;padding:5px 10px}}
 @media(max-height:550px) and (orientation:landscape){.back{min-height:32px}.brand>svg{display:none}}
 @media(max-width:840px) and (min-width:701px){main{width:97%}}
+#share[hidden]{display:none}
+#share{margin-left:auto;background:#08695b;color:#fff;border-color:#08695b}
+@media(max-width:390px){header{gap:6px}.brand>svg{display:none}.back{padding:5px 8px}}
 </style>
 <main>
 <header>
@@ -86,6 +89,7 @@ main{padding-bottom:3px}
 <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="14" fill="#087567" stroke="none"/><g transform="rotate(-37,22,22)" stroke="#fff"><rect width="26" height="15" x="9" y="14" rx="7.5"/><path d="M14 21c3-8 6 8 10 0s5 2 6 1" stroke="#aeeada"/><path d="M15 14v-3m7 3v-3m6 3v-3M15 29v3m7-3v3m6-3v3"/></g></svg>
 <div><span>見える3D細胞</span><h1>細菌の遊泳</h1></div>
 </div>
+<button class="back" id="share" aria-label="この場面を共有" hidden>共有</button>
 <button class="back" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>構造に戻る</button>
 </header>
 <section class="card" aria-label="大腸菌を参考にした3Dモデル">
@@ -242,9 +246,26 @@ stageEl.onkeydown=e=>{
 document.addEventListener('visibilitychange',()=>{last=0});
 let raf=0,active=false;
 $('back').onclick=leave;
+// This modal makes the lesson toolbar behind it inert.
+function enableShare(){$('share').hidden=!document.querySelector('mieru-controls')}
+enableShare();
+if(document.readyState!=='complete')window.addEventListener('load',enableShare,{once:true});
+$('share').onclick=()=>document.dispatchEvent(new CustomEvent('mieru:share'));
 initRender();
 const observer=new ResizeObserver(resize);
 return {
+ capture(){
+  const motion=s.mode==='return'?(s.queued?'turn':'run'):s.mode;
+  const elapsed=motion==='turn'?s.turnTime+3.45:s.age;
+  return [motion,s.view==='free'?'oblique':s.view,s.rate,s.highlight,
+   Math.round(1000*lim(elapsed,0,60))];
+ },
+ restore([motion,view,speed,highlight,ms]){
+  Object.assign(s,initial());s.rate=speed;s.highlight=highlight;
+  chooseMode(s,motion);advance(s,ms/1000);
+  s.play=false;changeView(view);s.cam.copy(tween.to);tween=null;
+  obj.frame=null;dirty=true;
+ },
  show(){
   if(active)return;
   active=true;last=0;

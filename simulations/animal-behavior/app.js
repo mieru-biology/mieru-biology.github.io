@@ -274,6 +274,69 @@
   document.querySelector('.lab').insertBefore($('stage'),document.querySelector('.settings'));
   expandLabel(false);$('expand').focus({preventScroll:true});
  };
+
+ // The controls use the same ordered choices as the on-screen lesson.
+ // Share the current stimulus and model values, never a pupil's guesses.
+ const kinds=['','初回の反応','通常の反応','慣れ','脱馴化','鋭敏化'];
+ const ms=v=>Math.round(v*1000);
+ const whole=(v,max,min=0)=>Number.isInteger(v)&&v>=min&&v<=max;
+ const flag=v=>typeof v==='boolean';
+ const extraState=()=>{
+  switch(current.id){
+   case 'light':return [ms(s.tilt)];
+   case 'rank':return [s.mount];
+   case 'termite':return [s.zoom];
+   case 'imprint':return [s.mode,s.memory];
+   case 'pavlov':return [s.mode,s.prev,s.level,s.pairs];
+   case 'operant':return [s.trial,s.active,!!s.food,s.count,s.n,...s.history.map(v=>v.food?v.value:-v.value)];
+   case 'aplysia':return [s.count,s.boost,ms(s.tail),s.next,kinds.indexOf(s.kind),...s.history.map(v=>v.force+(v.boost?101:0))];
+   default:return []
+  }
+ };
+ function modelState(id,extra,time){
+  const [a,b,c,d,e,...log]=extra;
+  switch(id){
+   case 'light':return extra.length===1&&whole(a,90000,-90000)&&{tilt:a/1000};
+   case 'rank':return extra.length===1&&flag(a)&&{mount:a};
+   case 'termite':return extra.length===1&&flag(a)&&{zoom:a};
+   case 'imprint':return extra.length===2&&whole(a,1,-1)&&whole(b,1,-1)&&{mode:a,memory:b};
+   case 'pavlov':return extra.length===4&&whole(a,2,-1)&&whole(b,4)&&whole(c,4)&&whole(d,100000)&&
+      {mode:a,prev:b,level:c,pairs:d};
+   case 'operant':return whole(a,100000)&&flag(b)&&flag(c)&&whole(d,5)&&whole(e,5,1)&&
+      log.length===Math.min(6,a-Number(b))&&log.every(v=>whole(v,5,-5)&&v!==0)&&
+      {trial:a,active:b,food:c,count:d,n:e,history:log.map(v=>({value:Math.abs(v),food:v>0}))};
+   case 'aplysia':return whole(a,100000)&&flag(b)&&whole(c,time,-12000)&&whole(d,100)&&whole(e,kinds.length-1)&&
+      log.length===Math.min(a,8)&&log.every(v=>whole(v,201))&&
+      {count:a,boost:b,tail:c/1000,next:d,kind:kinds[e],force:(log[log.length-1]||0)%101,
+       history:log.map(v=>({force:v%101,boost:v>100}))};
+   default:return !extra.length&&{}
+  }
+ }
+ window.MieruLesson={
+  capture:()=>[current.id,$('speed').value,ms(s.t),ms(s.begin??s.start??-1),
+    ...current.controls.map(c=>s[c.key]),...extraState()],
+  restore(a){
+   if(!Array.isArray(a)||a.length<4||a.length>20)return false;
+   const [id,rate,time,start,...values]=a;
+   if(typeof id!=='string'||!groups.some(g=>g.some(x=>x[0]===id))||
+      ![...$('speed').options].some(o=>o.value===rate)||
+      !whole(time,86400000)||!whole(start,time,-20000))return false;
+   const fields=scenes[id].controls;
+   if(!fields.every((f,i)=>f.options?whole(values[i],f.options.length-1):
+      whole(values[i],f.max,f.min)&&(values[i]-f.min)%f.step===0))return false;
+   const details=modelState(id,values.slice(fields.length),time);
+   if(!details||(id==='rank'&&details.mount&&!values[0]))return false;
+   choose(id,false);setPause(true);$('speed').value=rate;
+   fields.forEach((f,i)=>s[f.key]=values[i]);
+   s.t=time/1000;
+   if('begin' in s)s.begin=start/1000;
+   else if('start' in s)s.start=start===-1000&&s.start===null?null:start/1000;
+   Object.assign(s,details);
+   sync();render();renderAplysiaChart();
+   return true
+  }
+ };
+
  choose(location.hash.slice(1)||'fish',false);
  if(typeof ResizeObserver==='function')new ResizeObserver(renderAplysiaChart).observe($('aplysia-graph'));
  else window.addEventListener('resize',renderAplysiaChart);

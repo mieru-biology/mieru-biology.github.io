@@ -369,5 +369,49 @@ for(const [label,url] of [
  const li=document.createElement('li'),a=document.createElement('a');
  a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);$('refs').append(li);
 }
+
+// Stop at the selected habitat even when automatic advance was enabled.
+window.MieruLesson={
+ capture:()=>[scene.key,sub,Math.round(elapsed*1000),labels,auto,+$('rotate').value,$('events').open,eventIndex,
+  ...(dialog.open?[focusID,Math.round(focusT*1000),slow,comparing,inspection.frame?.part||0,
+      ...(inspection.frame?.track===false?[Math.round(inspection.frame.x*100000),Math.round(inspection.frame.y*100000)]:[])]:[])
+ ],
+ restore(a){
+  if(!Array.isArray(a)||![8,13,15].includes(a.length))return false;
+  const [key,v,ms,names,advance,angle,opened,event,subject,frameMs,quarter,pair,part,x,y]=a;
+  const i=scenes.findIndex(x=>x.key===key);
+  if(i<0||!Number.isInteger(v)||v<0||v>=scenes[i].views.length||
+     !Number.isInteger(ms)||ms<0||ms>86400000||
+     ![names,advance,opened].every(x=>typeof x==='boolean')||
+     !Number.isInteger(angle)||Math.abs(angle)>180||
+     !Number.isInteger(event)||event<0||event>=events.length)return false;
+  if(a.length>8){
+   // Only species available in this habitat can open a specimen dialog.
+   if(!scenes[i].views[v].cast.some(row=>row[0]===subject)||
+      !Number.isInteger(frameMs)||frameMs<0||frameMs>(timelines[subject]?duration*1000:86400000)||
+      typeof quarter!=='boolean'||typeof pair!=='boolean'||
+      (pair&&!['earlyhorse','horse','basilosaurus','dorudon'].includes(subject))||
+      !Number.isInteger(part)||part<0||part>(pair?2:8)||
+      (a.length===15&&(!part||![x,y].every(n=>Number.isInteger(n)&&n>=0&&n<=100000))))return false;
+  }
+  if(dialog.open)dialog.close();
+  playing=false;auto=advance;labels=names;
+  select(i,v,false);elapsed=ms/1000;paint();
+  $('rotate').value=angle;globe(angle);
+  eventIndex=event;$('events').open=opened;
+  if(opened)compare(event);
+  if(a.length>8){
+   openDetail(subject);
+   detailRunning=false;focusT=frameMs/1000;
+   slow=quarter;press($('slow'),slow);
+   if(pair)setComparison(true);
+   if(part&&$('anatomy').children[part])inspection.choose(part);
+   if(inspection.frame&&a.length===15)Object.assign(inspection.frame,{x:x/100000,y:y/100000,track:false});
+   syncDetailPlay();showLarge();
+  }
+  return true
+ }
+};
+
 mode(false);fromHash();requestAnimationFrame(tick);
 })();

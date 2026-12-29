@@ -304,4 +304,19 @@ new ResizeObserver(resize).observe(scene);
 document.addEventListener('visibilitychange',()=>{visible=!document.hidden});
 cell.onload=()=>{thumbs();dirty=true};cell.src='../cell-motion/assets/animal-original.webp';
 setFormula(false);updateGradient();setS(0);resize();thumbs();requestAnimationFrame(frame);
+
+window.MieruLesson={
+ capture:()=>[Math.round(s*1000),labels,formula,unitNm,+$('gradient').value],
+ restore(a){
+  if(!Array.isArray(a)||a.length!==5)return false;
+  const [position,show,structure,nm,gradient]=a;
+  if(!Number.isInteger(position)||position<0||position>4000||
+     ![show,structure,nm].every(v=>typeof v==='boolean')||![0,1,2].includes(gradient))return false;
+  manual();labels=show;unitNm=nm;
+  $('labels').setAttribute('aria-checked',String(show));
+  $('gradient').value=gradient;updateGradient();
+  setS(position/1000);setFormula(structure);sizeLabel();
+  return true;
+ }
+};
 })();

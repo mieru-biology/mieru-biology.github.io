@@ -652,6 +652,20 @@ cnv.addEventListener('webglcontextlost',e=>{
 });
 cnv.addEventListener('webglcontextrestored',init);
 return {
+// Start shared lesson state
+
+ capture(){
+  return [Math.round(phase*1000),rate.value,...to.slice(0,3).map(v=>Math.round(v*10000)),
+    lock.checked,modes.findIndex(b=>b.getAttribute('aria-pressed')==='true')]
+ },
+ restore([step,speed,az,el,z,fixed,view]){
+  // The parent validates the tuple before the async model load.
+  phase=step/1000;rate.value=speed;lock.checked=fixed;
+  modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)));
+  move([az/10000,el/10000,z/10000,Number(fixed)],0);
+  setPlaying(false)
+ },
+// End shared lesson state
  expand,
  resume(){
   active=true;last=0;

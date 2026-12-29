@@ -319,8 +319,7 @@
     cy=top+available/2-17*scale;
     paint();
   }
-  function setView() {
-    const hash=location.hash.slice(1);
+  function setView(event,hash=location.hash.slice(1)) {
     // Earlier classroom bookmarks opened a side-by-side layout.
     mode=modes.includes(hash) ? hash : (hash==='compare'?'lock':'basic');
     if(hash==='specificity' && !other)selectMolecule(true,false);
@@ -408,5 +407,24 @@
   window.addEventListener('hashchange',setView);
   window.addEventListener('resize',resize);
   if(window.ResizeObserver)new ResizeObserver(resize).observe(scene);
+// Start shared lesson state
+
+  window.MieruLesson={
+    capture:()=>[mode,other,Math.round(t*1000),cycles,rate,$('labels').checked,Math.round(elapsed*1000)],
+    restore(a){
+      if(!Array.isArray(a)||a.length!==7)return false;
+      const [view,mismatch,ms,count,speed,names,prior]=a;
+      const choice=rates.find(b=>+b.dataset.rate===speed);
+      if(!modes.includes(view)||typeof mismatch!=='boolean'||typeof names!=='boolean'||
+         !Number.isInteger(ms)||ms<0||ms>(mismatch?8000:12000)||!choice||
+         !Number.isInteger(count)||count<0||count>100000||
+         !Number.isInteger(prior)||prior<0||prior>1200000000)return false;
+      run(false);other=mismatch;t=ms/1000;cycles=count;elapsed=prior/1000;
+      setView(null,view);choice.click();
+      $('labels').checked=names;lastStatus='';sync();
+      return true;
+    }
+  };
+// End shared lesson state
   moleculeIcons();setView();run(running);
 })();

@@ -156,5 +156,25 @@
     }
   });
   updateControls();
+// Start shared lesson state
+
+  // The two reactions may have been paused together or independently.
+  window.MieruLesson = {
+    capture: () => [paired, ...reactions.map(r => Math.round(r.progress * 100000))],
+    restore(a) {
+      if (!Array.isArray(a) || a.length !== 3 || typeof a[0] !== 'boolean' ||
+          !a.slice(1).every(x => Number.isInteger(x) && x >= 0 && x <= 100000) ||
+          (a[0] && a[1] !== a[2])) return false;
+      paired = a[0];
+      reactions.forEach((r, i) => {
+        r.running = false;
+        r.progress = a[i + 1] / 100000;
+        paint(r);
+      });
+      updateControls();
+      return true;
+    }
+  };
+// End shared lesson state
   document.querySelector('.controls').hidden = false;
 })();

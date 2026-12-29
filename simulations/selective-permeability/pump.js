@@ -318,8 +318,7 @@
   new ResizeObserver(drawFormula).observe($('formula'));
   const icon=$('atpIcon');icon.width=332;icon.height=128;
   const ic=icon.getContext('2d');ic.scale(2.6,2.6);moleculeKey(ic,true,115,25,1,false);
-  function showMode(){
-    const active=location.hash==='#pump';
+  function showMode(active=location.hash==='#pump'){
     if(zoom.open)zoom.close();
     if(chem.open)chem.close();
     if(detail.open)detail.close();
@@ -337,7 +336,7 @@
   }
   $('modePassive').onclick=()=>selectMode(false);
   $('modePump').onclick=()=>selectMode(true);
-  window.addEventListener('hashchange',showMode);
+  window.addEventListener('hashchange',()=>showMode());
   for(const key of keys)$(key).oninput=resetPump;
   $('pumpEqual').onclick=()=>{keys.forEach(key=>$(key).value='12');resetPump()};
   $('pumpDefault').onclick=()=>{keys.forEach(key=>$(key).value=$(key).defaultValue);resetPump()};
@@ -371,5 +370,50 @@
   });
   new ResizeObserver(fitPump).observe(canvas);
   new ResizeObserver(()=>{if(zoom.open)snapshot($('still'),stillPhase,true)}).observe($('still'));
+  // Restore the selected experiment at time zero, including manually selected
+  // close-ups. Random particle paths and measured counts belong to each run.
+  window.MieruLesson={
+    capture(){
+      if(panel.hidden)return ['passive',material,kind,+$('outside').value,+$('inside').value,
+        sim.open,$('speed').value,detail.open?view:'',detail.open?phase:0];
+      return ['pump',...keys.map(k=>+$(k).value),pump.active.na,pump.active.pump,pump.active.k,
+        pump.supply,$('singleCycle').checked,$('pumpSpeed').value,zoom.open?stillPhase:-1,
+        chem.open?molecule:'',allAtoms,chem.open&&$('formula').parentElement.classList.contains('large')];
+    },
+    restore(state){
+      if(!Array.isArray(state))return false;
+      const count=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+      const validSpeed=s=>['.25','.5','1','2','4'].includes(s);
+      if(state[0]==='passive'&&state.length===9){
+        const [,substance,protein,outside,inside,open,speed,closeup,stage]=state;
+        if(typeof substance!=='string'||!Object.hasOwn(materials,substance)||
+           typeof protein!=='string'||!Object.hasOwn(proteins,protein)||
+           !count(outside,30)||!count(inside,30)||typeof open!=='boolean'||
+           (!open&&!isIonChannel(protein))||!validSpeed(speed)||
+           !['','lipid','protein'].includes(closeup)||(closeup==='protein'&&protein==='none')||
+           !count(stage,isIonChannel(protein)?1:protein==='glut'?4:0))return false;
+        showMode(false);running=false;playLabel();
+        material=substance;kind=protein;sim.open=open;
+        $('outside').value=outside;$('inside').value=inside;$('speed').value=speed;reset();
+        if(closeup){$('zoom').click();chooseView(closeup);phase=stage;drawDetail()}
+        return true;
+      }
+      if(state[0]!=='pump'||state.length!==15)return false;
+      const initial=state.slice(1,5);
+      const [na,on,k,supply,once,speed,stage,formula,atomsShown,large]=state.slice(5);
+      if(!initial.every(n=>count(n,24))||![na,on,k,supply,once,atomsShown,large].every(v=>typeof v==='boolean')||
+         !validSpeed(speed)||!(stage===-1||count(stage,5))||!['','ATP','ADP'].includes(formula)||
+         (formula&&stage!==-1)||(large&&!formula))return false;
+      showMode(true);playing=false;playState();
+      keys.forEach((key,i)=>{$(key).value=initial[i]});
+      $('singleCycle').checked=once;$('pumpSpeed').value=speed;
+      for(const [id,active] of Object.entries({na,pump:on,k}))pump.setActive(id,active);
+      pump.supply=supply;update();resetPump();
+      allAtoms=atomsShown;pressed($('allAtoms'),allAtoms);
+      if(stage!==-1)showStill(stage);
+      if(formula){$('openATP').click();compare(formula);if(large)$('enlargeATP').click()}
+      return true;
+    }
+  };
   resetPump();playState();showMode();requestAnimationFrame(tick);
 })();

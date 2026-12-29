@@ -187,3 +187,22 @@ function openLessonSection(){
 }
 window.addEventListener('hashchange',openLessonSection);
 openLessonSection();
+
+// Share the selected lesson and a still frame, including the comparison view.
+window.MieruLesson={
+ capture:()=>[page,green,page===2?0:Math.round(t*1000),labels,$('#speed').value],
+ restore(a){
+  if(!Array.isArray(a)||a.length!==5)return false;
+  const [section,chloro,ms,show,rate]=a;
+  if(![0,1,2].includes(section)||typeof chloro!=='boolean'||typeof show!=='boolean'||
+     !Number.isInteger(ms)||ms<0||ms>1000*[36+(chloro?0:formation.extra),20,0][section]||
+     ![...$('#speed').options].some(o=>o.value===rate))return false;
+  play(false);
+  green=chloro;labels=show;
+  $('#speed').value=rate;$('#labels').setAttribute('aria-checked',labels);
+  all('[data-kind]').forEach((b,i)=>b.setAttribute('aria-pressed',!!i===green));
+  if(page===section)load();else changePage(section);
+  if(page!==2)jump(ms/1000);
+  return true
+ }
+};

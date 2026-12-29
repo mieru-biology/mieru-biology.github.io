@@ -944,7 +944,7 @@ function init(){
   try{
    if(!swimming){
     loading.querySelector('span').textContent='遊泳モデルを準備しています…';
-    const {mountSwimming}=await import('./swimming.js?v=1');
+    const {mountSwimming}=await import('./swimming.js?v=scene1');
     if(token!==routeToken||!swimDialog.open)return;
     swimming=mountSwimming($('swimPanel'),builders.bacteria,leaveSwimming);
    }
@@ -997,6 +997,114 @@ function init(){
    await changeTool('compare',view);
   }
  }
- resize();openLocation();
+ resize();
+ const initialView=openLocation();
+ // Only the lesson's model keys, UI values and selected parts are shareable.
+ // Retain the original URL router so links without a snapshot still work.
+ const whole=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+ const flags=(...values)=>values.every(v=>typeof v==='boolean');
+ const validCell=k=>typeof k==='string'&&Object.hasOwn(names,k);
+ function validState(a){
+  if(!Array.isArray(a))return false;
+  const [cell,kind,g,labels,rate,reverse,ruler,sizeA,sizeB,...args]=a;
+  if(!validCell(cell)||cell!==(location.hash.slice(1)||'animal')||
+     !['positive','negative'].includes(g)||!whole(labels,0,2)||!whole(rate,5,90)||
+     !flags(reverse,ruler)||!whole(sizeA,0,$('sizeA').length-1)||!whole(sizeB,0,$('sizeB').length-1))return false;
+  if(kind==='swim'){
+   const [motion,angle,speed,highlight,ms]=args;
+   return cell==='bacteria'&&new URLSearchParams(location.search).get('view')==='swim'&&
+    args.length===5&&['still','run','turn'].includes(motion)&&['oblique','side','rear'].includes(angle)&&
+    [.25,.5,1].includes(speed)&&flags(highlight)&&whole(ms,0,60000);
+  }
+  if(kind==='botany'||kind==='microbes')return args.length===1&&whole(args[0],0,kind==='botany'?3:5);
+  if(kind==='pair'||kind==='cells'){
+   const [left,right,scale,question,reveal]=args;
+   return args.length===5&&validCell(left)&&validCell(right)&&left!==right&&
+    ['fit','real'].includes(scale)&&flags(reveal)&&
+    whole(question,0,(kind==='pair'?comparisonFor([left,right],names):questions).length-1);
+  }
+  const [surface,key,alone,joined,group,opacity,sap,mask,pattern,count,flag,pilus,conj]=args;
+  return kind==='observe'&&args.length===13&&['cut','outer','clear'].includes(surface)&&
+   typeof key==='string'&&/^[a-zA-Z0-9_-]{0,40}$/.test(key)&&flags(alone,joined,group,conj)&&
+   (!alone||!!key)&&(!joined||(alone&&['animal','plant'].includes(cell)&&['nuc','rer','ser'].includes(key)))&&
+   (!group||(cell==='bacteria'&&alone&&key==='flag'))&&whole(opacity,0,100)&&whole(sap,0,100)&&
+   whole(mask,0,(1<<Object.keys(layers[cell]).length)-1)&&
+   ['distributed','polar','bipolar'].includes(pattern)&&whole(count,pattern==='bipolar'?2:1,6)&&
+   whole(flag,6,20)&&whole(pilus,6,20);
+ }
+ function capture(){
+  const base=[type,swimDialog.open?'swim':tool==='compare'?collection:tool,gram,labelMode,
+   +$('speed').value,direction<0,$('ruler').open,$('sizeA').selectedIndex,$('sizeB').selectedIndex];
+  if(swimDialog.open&&swimming)return [...base,...swimming.capture()];
+  if(tool==='compare'){
+   if(variety)return [...base,Number($('specimens').querySelector('[aria-pressed=true]').dataset.item)];
+   return [...base,...pair,ratio,comparison,!$('answer').hidden];
+  }
+  const hidden=Object.keys(layers[type]).reduce((v,id,i)=>$(id)?.checked===false?v|(1<<i):v,0);
+  return [...base,mode,selected||'',isolated,linked,allFlagella,+$('opacity').value,+$('sapAlpha').value,
+   hidden,hairSettings.flagPattern,hairSettings.flagCount,Math.round(hairSettings.flagLength*10),
+   Math.round(hairSettings.piliLength*10),hairSettings.conjugative];
+ }
+ async function applyShared(a,token){
+  await initialView;
+  const [cell,kind,g,labels,rate,reverse,ruler,sizeA,sizeB,...args]=a;
+  if(!model||token!==routeToken||cell!==type)return false;
+  if(kind==='swim'){
+   if(!swimDialog.open||!swimming)return false;
+   swimming.restore(args);
+   return true;
+  }
+  if(swimDialog.open)return false;
+  const gramChanged=gram!==g;
+  gram=g;
+  if(kind==='observe'&&cell==='bacteria'){
+   const [pattern,count,flag,pilus,conj]=args.slice(8);
+   $('flagPattern').value=pattern;
+   $('flagPattern').querySelector('option[value="bipolar"]').disabled=count<2;
+   $('conjugative').checked=conj;
+   for(const [key,value] of [['flagCount',count],['flagLength',flag],['piliLength',pilus]]){
+    $(key).value=value;$(key).oninput();
+   }
+   hairSettings={flagPattern:pattern,flagCount:count,flagLength:flag/10,piliLength:pilus/10,conjugative:conj};
+  }
+  if(cell==='bacteria'&&(gramChanged||kind==='observe')){
+   if(!await loadCell(cell)||token!==routeToken)return false;
+  }
+  if(kind==='observe'){
+   const [surface,key,alone,joined,group,opacity,sap,mask]=args;
+   if(key&&!part(key))return false;
+   if(tool!=='observe')await changeTool('observe');
+   if(token!==routeToken||tool!=='observe')return false;
+   mode=surface;selected=key||null;isolated=alone;linked=joined;allFlagella=group;
+   $('opacity').value=opacity;$('opval').textContent=opacity+'%';
+   $('sapAlpha').value=sap;$('sapValue').textContent=sap+'%';
+   Object.keys(layers[type]).forEach((id,i)=>{if($(id))$(id).checked=!(mask&(1<<i))});
+   resetAngles();refresh();fit();
+  }else{
+   const dual=kind==='pair'||kind==='cells';
+   const rebuild=tool!=='compare'||collection!==kind||gramChanged||
+    (kind==='pair'&&(pair[0]!==args[0]||pair[1]!==args[1]));
+   if(dual)pair=args.slice(0,2);
+   if(rebuild)await changeTool('compare',kind);
+   if(token!==routeToken||tool!=='compare'||collection!==kind)return false;
+   if(dual){
+    setRatio(args[2]);compare(args[3]);
+    if(args[4])$('revealCompare').onclick();
+   }else $('specimens').children[args[0]]?.click();
+  }
+  labelMode=labels;direction=reverse?-1:1;
+  $('speed').value=rate;pressed($('reverse'),reverse);setSpin(false);
+  $('sizeA').selectedIndex=sizeA;$('sizeB').selectedIndex=sizeB;
+  $('ruler').open=ruler;$('sizeA').onchange();
+  makeLabels();requestRender();
+  return true;
+ }
+ window.MieruLesson={
+  capture,
+  restore(a){
+   if(!validState(a))return false;
+   return applyShared(a.slice(),routeToken).catch(err=>{console.error(err);return false;});
+  }
+ };
 }
 if(window.THREE)init();else window.addEventListener('load',init,{once:true});

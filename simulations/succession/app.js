@@ -304,3 +304,53 @@ timeline();legend();setPlaying(false);zoom(1);render();
 initObservation();
 new ResizeObserver(()=>{drawLand(rows[year]);chart()}).observe(el('land'));
 new ResizeObserver(chart).observe(plot);
+
+// Series are encoded by a bit for each entry in the existing graph legends.
+window.MieruLesson={
+ capture:()=>[
+  A,B,year,speed,forest.mode,forest.marks,forest.focus||'',forest.zoom,
+  Math.round(forest.cx),Math.round(forest.cy),gmode,
+  ...groups.map((g,i)=>g.reduce((bits,k,j)=>bits|(selected[i].has(k)?1<<j:0),0)),
+  ...(el('crownDlg').open?['crown',plate.t,viewChoice,el('overlap').checked]:
+      el('rotDlg').open?['log',specimen.start,specimen.p.id,Math.round(rotTime*100000)]:[])
+ ],
+ restore(a){
+  if(!Array.isArray(a)||![13,17].includes(a.length))return false;
+  const [weather,shade,at,rate,mode,marks,focus,z,cx,cy,graph]=a;
+  const bits=a.slice(11,13),[detail,t,choice,setting]=a.slice(13);
+  const inRange=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
+  if(![weather,shade,mode].every(v=>inRange(v,2))||!inRange(at,500)||
+     ![.5,1,2,4].includes(rate)||typeof marks!=='boolean'||!['','oak','pine'].includes(focus)||
+     ![1,1.5,2,2.5,3].includes(z)||!inRange(cx,1200)||!inRange(cy,450)||!inRange(graph,1)||
+     !bits.every((v,i)=>inRange(v,(1<<groups[i].length)-1)&&v>0))return false;
+  let log;
+  if(a.length===17){
+   const data=getRun(weather,shade);
+   if(!inRange(t,500))return false;
+   if(detail==='crown'){
+    const pair=mixedExample(data);
+    if(!pair.a||t<pair.steps[0]||t>=pair.death||!inRange(choice,2)||typeof setting!=='boolean')return false;
+   }else if(detail==='log'){
+    log=data[t].fallen.find(p=>!p.since&&p.id===choice);
+    if(!log||!inRange(setting,100000))return false;
+   }else return false;
+  }
+  for(const id of ['crownDlg','rotDlg'])if(el(id).open)el(id).close();
+  cancelAnimationFrame(frame);setPlaying(false);
+  A=weather;B=shade;rows=getRun(A,B);timeline();el('changed').hidden=A===1&&B===1;
+  speed=rate;el('speed').textContent=speed+'×';
+  Object.assign(forest,{mode,marks,focus:focus||null,cx,cy,falling:1});
+  el('marks').checked=marks;el('marks').disabled=mode===2;
+  many('#modes button').forEach((b,i)=>pressed(b,i===mode));
+  gmode=graph;selected=groups.map((g,i)=>new Set(g.filter((_,j)=>bits[i]&(1<<j))));
+  many('#graphMode button').forEach((b,i)=>pressed(b,i===graph));
+  year=at;legend();zoom(z);forest.cx=cx;forest.cy=cy;render();
+  if(detail==='crown'){
+   playCrown(false);viewChoice=choice;el('overlap').checked=setting;
+   crownYear(t);el('crownDlg').showModal();
+  }else if(detail==='log'){
+   openLog(log,t);startRot(false);rotTime=setting/100000;paintRot();
+  }
+  return true
+ }
+};

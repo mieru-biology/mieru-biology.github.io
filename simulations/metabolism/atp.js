@@ -168,5 +168,36 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   reset();
   section.querySelector('.atp-actions').hidden = false;
+// Start shared lesson state
+
+  // Both deferred scripts run in document order. Keep the upper players
+  // independent of the four ATP scenes, preserving their individual clocks.
+  const overview = window.MieruLesson;
+  window.MieruLesson = {
+    capture: () => [
+      ...overview.capture(), Math.round(position * 100000), end, current >= 0,
+      section.getBoundingClientRect().top < innerHeight * .45
+    ],
+    restore(a) {
+      if (!Array.isArray(a) || a.length !== 7) return false;
+      const [, , , t, limit, active, focus] = a;
+      if (![1, 2, 3, 4].includes(limit) || !Number.isInteger(t) || t < 0 ||
+          t > limit * 100000 || typeof active !== 'boolean' ||
+          typeof focus !== 'boolean' || (!active && (t || limit !== 4)) ||
+          !overview.restore(a.slice(0, 3))) return false;
+      reset();
+      if (active) {
+        position = t / 100000;
+        end = limit;
+        render();
+        if (position === 4) setCaption(summary);
+        controls();
+      }
+      if (focus) section.scrollIntoView({block: 'start'});
+      else if (location.hash === '#atp') window.scrollTo(0, 0);
+      return true;
+    }
+  };
+// End shared lesson state
   section.querySelector('.atp-steps').hidden = false;
 })();

@@ -477,3 +477,27 @@ build()
 new ResizeObserver(layout).observe(canvas)
 small.addEventListener('change',layout)
 document.fonts.ready.then(layout)
+
+// The atlas already routes species, structure and pin in the fragment.
+// Keep the current drawing and its viewport independent of the recipient's screen size.
+window.MieruLesson={
+ capture(){
+  return [type,id||'',current||'',labels,zoom,following,
+   Math.round(dx/(scale0||1)),Math.round(dy/(scale0||1)),
+   $('level')?.value||'1',!!$('english')?.checked]
+ },
+ restore(a){
+  if(!Array.isArray(a)||a.length!==10||!pins)return false
+  const [species,organ,pin,show,z,track,x,y,level,english]=a
+  if(species!==type||organ!==(id||'')||pin!==(current||'')||
+     ![show,track,english].every(v=>typeof v==='boolean')||
+     !zoomSteps.includes(z)||(track&&(!hasContext||z!==2))||
+     ![x,y].every(v=>Number.isInteger(v)&&Math.abs(v)<=1800)||
+     !['0','1','2'].includes(level))return false
+  labels=show;zoom=z;following=track;dx=x*scale0;dy=y*scale0
+  if($('level'))$('level').value=level
+  if($('english'))$('english').checked=english
+  toggleLabels();highlight();layout()
+  return true
+ }
+}

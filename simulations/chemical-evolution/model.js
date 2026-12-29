@@ -165,5 +165,6 @@ function makeRun(seed){
     return true
   }
   for(let j=0;j<5;j++)for(let i=0;i<8;i++)add(32+i*109+rng()*67,29+j*97+rng()*66);
-  return {...geo,particles,add}
+  return {...geo,particles,add,seed}
 }
+

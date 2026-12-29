@@ -5248,7 +5248,7 @@ async function openKinesin(){
  kinMessage.hidden=false;
  kinMessage.textContent='3Dモデルを読み込んでいます…';
  try{
-  kinLoading=import('./kinesin-3d.js').then(m=>m.mount($('kinHost'),kinDialog));
+  kinLoading=import('./kinesin-3d.js?v=52b966824f').then(m=>m.mount($('kinHost'),kinDialog));
   kinViewer=await kinLoading;
   kinMessage.hidden=true;
   if(kinDialog.open)kinViewer.resume();
@@ -5346,6 +5346,53 @@ for(const b of angles)b.onclick=()=>{
  if(reduce.matches||end===s.phase){seek(end);return}
  single={a:s.phase,b:end,elapsed:0,duration:1.32};s.playing=true;sync()
 };
+// Start shared lesson state
+
+// A still frame retains the active phenomenon, motor and view, including
+// the corresponding 3D module when the dialog is open.
+window.MieruLesson={
+ capture(){
+  if(kinDialog.open)return ['kinesin-3d',...(kinViewer?.capture?.()||[])];
+  return [s.view,s.motor,s.topic,s.variant,s.enlarged,s.labels,s.focus,s.chem,s.fixed,
+    s.process,Math.round(s.section*10000),Math.round(s.phase*100000),$('speed').value]
+ },
+ restore(a){
+  if(!Array.isArray(a))return false;
+  if(a[0]==='kinesin-3d'){
+   if(a.length!==1){
+    const [,time,rate,az,el,z,fixed,view]=a;
+    const valid=(n,l,h)=>Number.isInteger(n)&&n>=l&&n<=h;
+    if(a.length!==8||!valid(time,0,2000)||!['.25','.5','1','1.5'].includes(rate)||
+       !valid(az,-9700,9700)||!valid(el,-700,7800)||!valid(z,7000,14500)||
+       typeof fixed!=='boolean'||!valid(view,-1,2))return false
+   }
+   if(!kinDialog.open)openKinesin();
+   if(a.length>1){
+    const apply=viewer=>{if(kinDialog.open)viewer?.restore?.(a.slice(1))};
+    if(kinViewer)apply(kinViewer);else kinLoading?.then(apply,()=>{});
+   }
+   return true
+  }
+  if(a.length!==13)return false;
+  const [view,motor,topic,variant,enlarged,labels,focus,chem,fixed,process,angle,point,rate]=a;
+  if(!views.some(b=>b.dataset.view===view)||!motors.some(b=>b.dataset.id===motor)||
+     typeof topic!=='string'||(topic!=='cell'&&!Object.keys(Life).includes(topic))||
+     !Number.isInteger(variant)||variant<0||variant>=(Life[topic]?.options?.length||1)||
+     ![enlarged,labels,focus,chem,fixed].every(v=>typeof v==='boolean')||
+     (enlarged&&(!Life[topic]?.drawDetail||view!=='cell'))||
+     !Object.keys(tubeLinks).includes(process)||!Number.isInteger(angle)||angle<0||angle>10000||
+     !Number.isInteger(point)||point<0||point>100000||
+     ![...$('speed').options].some(o=>o.value===rate))return false;
+  if(kinDialog.open)closeKinesin();
+  endFlight();cancelStep();turn=null;
+  speed=Number(rate);$('speed').value=rate;
+  Object.assign(s,{view,motor,topic,variant,enlarged,labels,focus,chem,fixed,process,playing:false,
+    level:view==='cell'?0:focus?3:2,section:angle/10000,phase:point/100000});
+  sync();resize();
+  return true
+ }
+};
+// End shared lesson state
 window.addEventListener('hashchange',loadView);
 $('journey').onclick=()=>{s.focus=true;s.chem=true;changeView('molecule',true)};
 $('flight').onclick=()=>{endFlight();sync()};
@@ -5379,5 +5426,6 @@ new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resi
 })();
 
 </script>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="motor-proteins"></script>
 </body>
 </html>

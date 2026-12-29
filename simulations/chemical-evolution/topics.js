@@ -160,8 +160,7 @@ function initLessons(){
     chooser.append(b)
   }
   steps.forEach(b=>{b.prepend(document.createElement('i'))});
-  function route(fromExample=false){
-    const key=location.hash.slice(1);
+  function route(fromExample=false,key=location.hash.slice(1)){
     if(fromExample!==true&&document.body.dataset.topic)posCache[cacheKey()]=[t,cover];
     const section=key.startsWith('poly-')?key.slice(5):'';
     const materialLink=section==='rna'||section==='glycine';
@@ -211,6 +210,48 @@ function initLessons(){
     if(wetDryView())opts.round=wetRound();
     settings();renderMarks();setPlay(false);draw()
   }
+
+  // Share one lesson. Keep only the seed and the added molecules' start
+  // positions, then let the original model compute their trajectories.
+  const switches=['heat','spark','hydrogen','mineral','cycle','hydrolysis','catalyst','rna','feed','shear'];
+  window.MieruLesson={
+    capture(){
+      const flags=switches.reduce((n,k,i)=>n|(opts[k]?1<<i:0),0);
+      const extras=topic==='lipid'?run.particles.filter(p=>p.manual).flatMap(p=>
+        [p.k0,Math.round(p.path[p.k0*2]*1000),Math.round(p.path[p.k0*2+1]*1000)]):[];
+      return [topic,opts.example,opts.material,Math.round(t*1000),cover,$('speed').value,
+        flags,opts.seq,topic==='lipid'?run.seed:seed,...extras]
+    },
+    restore(a){
+      if(!Array.isArray(a)||a.length<9||a.length>129||a.length%3)return false;
+      const [section,example,material,ms,preview,rate,flags,bases,trial,...extras]=a;
+      const integer=(v,low,high)=>Number.isInteger(v)&&v>=low&&v<=high;
+      if(!Object.keys(data).includes(section)||!Object.keys(examples).includes(example)||
+        !['glycine','rna'].includes(material)||!integer(ms,0,END*1000)||
+        typeof preview!=='boolean'||![...$('speed').options].some(o=>o.value===rate)||
+        !integer(flags,0,(1<<switches.length)-1)||typeof bases!=='string'||!/^[AUGC]{6}$/.test(bases)||
+        !integer(trial,0,4294967295)||(extras.length&&section!=='lipid'))return false;
+      for(let i=0;i<extras.length;i+=3){
+        if(!integer(extras[i],0,CLOSE*FPS-1)||!integer(extras[i+1],12000,888000)||
+           !integer(extras[i+2],12000,498000))return false
+      }
+      if(section==='lipid'){
+        const simulation=makeRun(trial);
+        for(let i=0;i<extras.length;i+=3){
+          if(!simulation.add(extras[i+1]/1000,extras[i+2]/1000,extras[i],true))return false
+        }
+        run=simulation;added=extras.length/3;
+      }else seed=trial;
+      switches.forEach((k,i)=>opts[k]=!!(flags&(1<<i)));
+      opts.seq=bases;opts.example=example;opts.material=material;
+      data.poly=example==='cycle'?cycleScene():examples[example];
+      $('speed').value=rate;speed=Number(rate);
+      posCache[section==='poly'&&example==='cycle'?'wetDry':section]=[ms/1000,preview];
+      route(true,section);
+      return true
+    }
+  };
+
   window.addEventListener('hashchange',route);route()
 }
 function refreshSteps(){

@@ -2512,9 +2512,39 @@ function fromLocation(){
   }
   pick(isExample(hash)?hash:hash==='examples'?'phago':hash==='endo'?'endo':hash==='compare'?'both':'exo')
 }
+// Store lens positions as fractions of the drawing, independent of screen size.
+window.MieruLesson={
+  capture(){
+    const points=['exo','endo','case'].flatMap(key=>
+      lenses[key].point?.map(v=>Math.round(v*10000))||[-1,-1]);
+    return [mode,Math.round(t*1000),$('rate').value,loop,zoom,$('track').checked,
+      $('labels').checked,$('memProteins').checked,lenses.case.focus,...points];
+  },
+  restore(state){
+    if(!Array.isArray(state)||state.length!==15)return false;
+    const [key,time,speed,repeat,enlarge,track,labels,membrane,focus,...points]=state;
+    if(typeof key!=='string'||!Object.hasOwn(stages,key)||!Number.isInteger(time)||time<0||time>20000||
+       !['.25','.5','1','1.5','2'].includes(speed)||
+       ![repeat,enlarge,track,labels,membrane].every(v=>typeof v==='boolean')||
+       !Number.isInteger(focus)||focus< -1||focus>=(lensDetails[key]?.length||0))return false;
+    for(let i=0;i<points.length;i+=2){
+      if(points[i]===-1&&points[i+1]===-1)continue;
+      if(!enlarge||!points.slice(i,i+2).every(n=>Number.isInteger(n)&&n>=0&&n<=10000))return false;
+    }
+    $('rate').value=speed;loop=repeat;$('loop').setAttribute('aria-pressed',String(loop));
+    $('track').checked=track;$('labels').checked=labels;$('memProteins').checked=membrane;
+    pick(key,time/1000);lensToggle(enlarge);
+    ['exo','endo','case'].forEach((name,i)=>{
+      if(points[i*2]>=0)lenses[name].point=points.slice(i*2,i*2+2).map(n=>n/10000);
+    });
+    lenses.case.focus=focus;focusStatus();render();
+    return true;
+  }
+};
 window.addEventListener('hashchange',fromLocation);fromLocation();question();
 
 })();
 </script>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="vesicle-transport"></script>
 </body>
 </html>

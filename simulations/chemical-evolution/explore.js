@@ -11,7 +11,7 @@
     C:['炭素','#495c70','#192c41',.37],H:['水素','#fff','#8cabb8',.245],
     O:['酸素','#f65b4e','#9c221f',.34],N:['窒素','#4485eb','#23479f',.36],P:['リン','#ffae23','#b76007',.43]
   };
-  let mol,xyz,group,zoom,drag;
+  let mol,xyz,group,zoom,drag,basis;
   function choices(el,items,chosen,action){
     el.replaceChildren();
     for(let [key,text] of items){
@@ -42,16 +42,18 @@
   function reset(){
     drag=null;zoom=1;// Canvas y points down and the nearest atoms have positive depth.
     // Flip depth to preserve the handedness of the 3D molecular coordinates.
+    basis=[[1,0,0],[0,1,0],[0,0,1]];
     xyz=mol.atoms.map(([,x,y,z])=>[x,y,-z]);
     if(mol===chemStructures.methane)rotate(.35,-.32);
     else paint()
   }
   function rotate(dx,dy){
     const u=cos(dx),v=sin(dx),p=cos(dy),q=sin(dy);
-    xyz=xyz.map(([x,y,z])=>{
+    const turn=([x,y,z])=>{
       let d=z*u-x*v;
       return [x*u+z*v,y*p+d*q,d*p-y*q]
-    });
+    };
+    basis=basis.map(turn);xyz=xyz.map(turn);
     paint()
   }
   function paint(){
@@ -149,5 +151,33 @@
   $('models').onclick=()=>window.openStructure();
   $('molDismiss').onclick=()=>dialog.close();
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  // Only restore an existing molecule. The orientation is a proper rotation,
+  // preserving distances and the handedness of the original coordinates.
+  const lesson=window.MieruLesson;
+  const chosen=id=>[...$(id).children].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  window.MieruLesson={
+    capture:()=>[...lesson.capture(),...(dialog.open?['model',chosen('molecules'),chosen('groups'),
+      Math.round(zoom*10),$('molFoot').open,...basis.flat().map(n=>Math.round(n*100000))]:[])],
+    restore(a){
+      if(!Array.isArray(a))return false;
+      if(a[a.length-14]!=='model')return lesson.restore(a);
+      const [,k,g,z,foot,...m]=a.slice(-14);
+      if(!Number.isInteger(k)||k<0||k>10||!Number.isInteger(g)||g< -1||g>40||
+         !Number.isInteger(z)||z<6||z>20||typeof foot!=='boolean'||
+         !m.every(n=>Number.isInteger(n)&&Math.abs(n)<=100000))return false;
+      const axes=[0,3,6].map(i=>m.slice(i,i+3).map(n=>n/100000));
+      const [[x,y,w],[u,v,r],third]=axes;
+      const cross=[y*r-w*v,w*u-x*r,x*v-y*u];
+      if(axes.some(axis=>Math.abs(hypot(...axis)-1)>.00005)||
+         Math.abs(x*u+y*v+w*r)>.00005||cross.some((n,i)=>Math.abs(n-third[i])>.00005))return false;
+      if(!lesson.restore(a.slice(0,-14)))return false;
+      window.openStructure();
+      $('molecules').children[k]?.click();
+      if(g>=0)$('groups').children[g]?.click();
+      basis=axes;zoom=z/10;$('molFoot').open=foot;
+      xyz=mol.atoms.map(([,a,b,c])=>[0,1,2].map(i=>a*axes[0][i]+b*axes[1][i]-c*axes[2][i]));
+      paint();return true
+    }
+  };
   new ResizeObserver(paint).observe(view)
 })();

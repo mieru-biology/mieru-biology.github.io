@@ -335,6 +335,11 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
  .expanded .species strong{font-size:.7rem}.expanded .species b{font-size:.95rem}
  .expanded #preRatio.long b{font-size:1.15rem}
 }
+.value-key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 1em;color:var(--muted);font-size:.8rem;letter-spacing:0;line-height:1.55}
+.value-key span{white-space:nowrap}
+.value-key b{color:var(--teal)}
+#compare .value-key{justify-content:flex-start;margin-top:6px;font-size:clamp(.8rem,1.5vw,.93rem)}
+@media(max-height:540px) and (orientation:landscape){.expanded .side .value-key{font-size:.72rem;gap:0 .5em}}
 </style>
 </head>
 <body>
@@ -361,11 +366,12 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <div class="caption" aria-live="polite">
 <div><div class="label"><h2 id="animal">海水</h2><span id="level">環境</span></div>
 <p id="desc"></p></div>
-<div class="mult"><span id="ratioLabel">海水中のDDT濃度</span><div id="preRatio" class="long"><b>0.000003</b> ppm</div></div>
+<div class="mult"><span id="ratioLabel">海水の濃度（設定値）</span><div id="preRatio" class="long"><b>0.000003</b> ppm</div></div>
 </div></div>
 <div class="side">
 <div class="s-heading"><h2>DDTの移動</h2><button id="calc" aria-label="海水比の計算方法">海水比<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6h.01" stroke-width="2.2"/></svg></button></div>
-<div id="chain" role="group" aria-label="観察する場面を選択"></div>
+<div id="chain" role="group" aria-label="観察する場面を選択" aria-describedby="observeKey"></div>
+<p class="value-key" id="observeKey"><span>海水は<b>設定値</b></span><span>生物は<b>資料値</b></span><span>倍率は<b>計算値</b></span></p>
 </div></div>
 <div class="control">
 <div class="ctrl-left">
@@ -382,8 +388,9 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 </div></div>
 </section>
 <section class="sheet" id="compare" aria-label="濃度と倍率の比較" hidden>
-<div class="comparetop"><div><h2>同じ質量あたりのDDT濃度</h2><p>1 ppm は、海水や生物の体 1 kg あたりに DDT が 1 mg 含まれる濃度です。</p></div></div>
-<div id="plot" role="table" aria-label="海水と生物のDDT濃度と倍率">
+<div class="comparetop"><div><h2>同じ質量あたりのDDT濃度</h2><p>1 ppm は、海水や生物の体 1 kg あたりに DDT が 1 mg 含まれる濃度です。</p>
+<p class="value-key" id="compareKey"><span>海水は<b>設定値</b></span><span>生物は<b>資料値</b></span><span>倍率は<b>計算値</b></span></p></div></div>
+<div id="plot" role="table" aria-label="海水と生物のDDT濃度と倍率" aria-describedby="compareKey">
 <div class="labelrow" role="row"><span role="columnheader">対象</span><span role="columnheader">DDT濃度<wbr>（ppm）</span><span role="columnheader">餌との<wbr>濃度比</span><span role="columnheader">海水比</span></div>
 </div>
 <div class="formula">
@@ -397,7 +404,7 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <section class="learn">
 <svg viewBox="0 0 24 24"><path d="M9 17c-.4-2.7-4-4.3-4-8A7 7 0 1 1 19 9c0 3.7-3.6 5.3-4 8ZM9.5 20h5m-4 2.4h3M10 9.5l2 2 2-2M12 11.5v5.3"/></svg>
 <div><h2 id="ask">食物連鎖の上位ほど、なぜDDT濃度が高くなる？</h2><p id="answer">餌の有機物の一部は呼吸で消費されます。脂肪に溶けやすいDDTは分解・排出されにくいため、多くの餌を食べるうちに体内に蓄積し、体重あたりの量が増えます。</p></div></section>
-<div class="foot"><p id="note">赤い粒はDDTの移動を示す模式表現です。濃度と倍率には資料の値を使っています。</p><button id="info"><svg viewBox="0 0 24 24"><path d="M12 6c-3.5-2-7-2-10-1v14c3-1 6.5-1 10 1 3.5-2 7-2 10-1V5c-3-1-6.5-1-10 1v14"/></svg>資料・出典</button></div>
+<div class="foot"><p id="note">赤い粒はDDTの移動を示します。粒の数や捕食回数は模式的に表しています。</p><button id="info"><svg viewBox="0 0 24 24"><path d="M12 6c-3.5-2-7-2-10-1v14c3-1 6.5-1 10 1 3.5-2 7-2 10-1V5c-3-1-6.5-1-10 1v14"/></svg>資料・出典</button></div>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle"><button class="square" aria-label="閉じる" id="close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><h2 id="dialogTitle"></h2><div id="content"></div></dialog>
 <template id="usage">
@@ -410,7 +417,7 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <p>「濃度を比較」で、海水と生物の中から比べたい二つを選ぶと、濃度の比を求める式が表示されます。</p>
 </template>
 <template id="methods">
-<h3>海水比</h3><p>生物のDDT濃度を、海水の濃度（0.000003 ppm）で割った値です。海水は食物連鎖を取り巻く環境です。</p>
+<h3>海水比</h3><p>資料にある生物の濃度を、教材で設定した海水の濃度（0.000003 ppm）で割った値です。海水の設定値が変わると、海水比も変わります。</p>
 <p>プランクトンでは 0.04 ÷ 0.000003 ≒ <b>13,333倍</b>、コアジサシでは 5.58 ÷ 0.000003 ＝ <b>186万倍</b> です。</p>
 <h3>プランクトン比</h3><p>各生物のDDT濃度を、プランクトンの濃度（0.04 ppm）で割った値です。</p>
 <p>コアジサシでは 5.58 ÷ 0.04 ＝ <b>139.5倍</b> になります。</p>
@@ -423,7 +430,9 @@ h1,.expanded .heading h1{font-size:1.56rem}.views{padding:3px}.views button{padd
 <p>生物が取り込んだ物質を、周囲の環境や餌よりも高い濃度で体内に蓄積することを生物濃縮といいます。DDTは、かつて殺虫剤として広く使われた物質です。</p>
 <h3>図と数値の読み方</h3>
 <p>プランクトンには、植物プランクトン（生産者）と動物プランクトン（一次消費者の例）をまとめて示しました。食物連鎖は教材用に単純化した一例です。コアジサシが捕らえるのは小型のダツ類を想定しています。</p>
-<p>海水の濃度は教材用に 0.000003 ppm と設定し、生物の濃度には順に 0.04、0.23、2.07、5.58 ppm を用いています。下記の原著では、DDTと分解生成物のDDE・DDDを合わせた濃度を、生物の湿重量に対して示しています。生物名は教材の表記に合わせています。</p>
+<p><b>設定値</b>　海水の濃度は、この教材で 0.000003 ppm と設定しています。</p>
+<p><b>資料値</b>　プランクトン 0.04 ppm、イワシ 0.23 ppm、ダツ類 2.07 ppm、コアジサシ 5.58 ppm です。原著では、DDTと分解生成物のDDE・DDDを合わせた濃度を、生物の湿重量に対して示しています。教材ではまとめて「DDT」と表記し、生物名も学習用に簡略化しています。</p>
+<p><b>計算値</b>　濃度を比べて倍率を求めています。例えば、コアジサシの海水比は 5.58 ÷ 0.000003 ＝ 186万倍です。</p>
 <p>粒の数や位置、生物の大きさ、時間、捕食回数は模式的に示しています。倍率は同じ質量の海水や生物に含まれるDDTの量を比べた値です。1回食べるごとにその倍率で増えるわけではありません。</p>
 <h3>参考資料</h3>
 <p class="source"><a href="https://www.env.go.jp/content/900494427.pdf#page=5" target="_blank" rel="noopener">環境省「コアジサシ繁殖地の保全・配慮指針」</a>　採餌行動</p>
@@ -1561,7 +1570,7 @@ function render(){
  if(s!==selected){
    selected=s;
    $('animal').textContent=sample(s).name;$('level').textContent=sample(s).role;$('desc').innerHTML=sample(s).text.replace(/^(.+?、)(.+)$/,'<span>$1</span><span>$2</span>');
-   $('ratioLabel').textContent=s===WATER?'海水中のDDT濃度':s===0?'海水との濃度比':'餌との濃度比';
+   $('ratioLabel').textContent=s===WATER?'海水の濃度（設定値）':s===0?'海水比（計算値）':'餌との比（計算値）';
    $('preRatio').classList.toggle('long',s<=0);
    $('preRatio').innerHTML=s===WATER?'<b>'+ppm(s)+'</b> ppm':multiple(s,s-1);
    cv.setAttribute('aria-label',s===WATER?'DDTがごく微量含まれる海水。濃度は0.000003 ppm。':s===0?'水中のDDTを植物プランクトンと動物プランクトンが取り込む模式図':sample(s).name+'が'+species[s-1]+'を食べ、赤い粒で示したDDTが体内にたまる模式図');
@@ -1613,7 +1622,7 @@ function switchTo(compare){
  $('observe').hidden=compare;$('compare').hidden=!compare;set($('compareBtn'),compare);set($('observeBtn'),!compare);
  $('ask').textContent=compare?'基準を変えると、倍率はどう変わる？':'食物連鎖の上位ほど、なぜDDT濃度が高くなる？';
  $('answer').textContent=compare?'コアジサシのDDT濃度は、海水の186万倍、プランクトンの139.5倍、餌のダツ類の約2.70倍です。比べる相手を変えても、コアジサシの濃度は5.58 ppmのままです。':'餌の有機物の一部は呼吸で消費されます。脂肪に溶けやすいDDTは分解・排出されにくいため、多くの餌を食べるうちに体内に蓄積し、体重あたりの量が増えます。';
- $('note').textContent=compare?'海水比は海水の濃度で、餌との濃度比は食べた生物の濃度で割った値です。海水の棒は値が小さいため、この縮尺では見えません。':'赤い粒はDDTの移動を示す模式表現です。濃度と倍率には資料の値を使っています。';
+ $('note').textContent=compare?'海水比は海水の設定値で、餌との濃度比は食べた生物の資料値で割った値です。海水の棒は値が小さいため、この縮尺では見えません。':'赤い粒はDDTの移動を示します。粒の数や捕食回数は模式的に表しています。';
  refresh()
 }
 function chooseView(compare){
@@ -1658,7 +1667,22 @@ window.addEventListener('keydown',ev=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('resize',refresh);
 seaPic.onload=skyPic.onload=refresh;
+window.MieruLesson={
+ capture(){return [comparing,Number(t.toFixed(3)),speed,Number($('subject').value),Number($('base').value)]},
+ restore(state){
+   if(!Array.isArray(state)||state.length!==5)return false;
+   const [compare,position,rate,a,b]=state;
+   if(typeof compare!=='boolean'||!Number.isFinite(position)||position<0||position>end||
+      ![.5,1,2].includes(rate)||!levels.includes(a)||!levels.includes(b))return false;
+   t=position;speed=rate;
+   document.querySelectorAll('[data-speed]').forEach(el=>set(el,Number(el.dataset.speed)===speed));
+   $('subject').value=String(a);$('base').value=String(b);calc();
+   switchTo(compare);
+   return true
+ }
+};
 calc();if(location.hash==='#compare')switchTo(true);else refresh()
 
 </script>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="biomagnification"></script>
 </body></html>

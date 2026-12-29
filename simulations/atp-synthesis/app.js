@@ -83,7 +83,10 @@
     $('bar').style.width=g/3*100+'%';
     txt('atp',m.atp);txt('protons',m.protons);
     txt('turns',(Math.floor(m.turns*100)/100).toFixed(2));
-    txt('rate',(running&&!replay?m.rate*3:0).toFixed(2));
+    // Pausing or replaying one reaction freezes model time, not the rate at this instant.
+    const rate=m.rate*3;
+    txt('rate',rate>0&&rate<.005?'0.01未満':rate.toFixed(2));
+    txt('measurementState',replay||!running?'計測を一時停止中':rate===0?'ATP合成が停止':'計測中');
     txt('angle',Math.floor(m.turns%1*360)+'° / 360°');
     txt('play',running?'一時停止':'再生');
     txt('miniATP','ATP '+m.atp+' 個');
@@ -285,6 +288,43 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('expanded'))$('full').click()});
   document.addEventListener('fullscreenchange',fullState);
   document.addEventListener('visibilitychange',()=>{last=0});
+  // Restore a paused observation. The single-reaction preview has its own clock
+  // and must never replace the measured motor's counters or concentration.
+  const bounded=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
+  const rounded=n=>Number(n.toFixed(5));
+  window.MieruLesson={
+    capture(){
+      return [active,model.kind,model.sourceMode,$('speed').value,
+        model.enabled,model.substrate,closeUp,view.labels,view.cut,view.membrane,view.focus,
+        Math.round(model.target*10),model.gradient,rounded(model.time),rounded(model.driveTime),
+        model.turns,rounded(view.yaw),rounded(view.pitch),rounded(view.zoom),replay?replay.position:-1];
+    },
+    restore(state){
+      if(!Array.isArray(state)||state.length!==20)return false;
+      const [pane,kind,sourceMode,speed,enabled,substrate,zoomQ,labels,cut,membrane,focus,
+        target10,gradient,time,driveTime,turns,yaw,pitch,zoom,position]=state;
+      if(!['chain','motor','channel','chem'].includes(pane)||!['mito','chl'].includes(kind)||
+        !['auto','nad','fad'].includes(sourceMode)||!['.25','.5','1','2'].includes(speed)||
+        ![enabled,substrate,zoomQ,labels,cut,membrane,focus].every(v=>typeof v==='boolean')||
+        !Number.isInteger(target10)||!bounded(target10,0,30)||!bounded(gradient,0,target10/10)||
+        !bounded(time,0,1e8)||!bounded(driveTime,0,1e8)||!bounded(turns,0,1e8)||
+        !bounded(yaw,-1e6,1e6)||!bounded(pitch,-1.49,1.5708)||!bounded(zoom,.65,2.6)||
+        !(position===-1||(pane==='chem'&&bounded(position,0,1))))return false;
+      Object.assign(model,{kind,sourceMode,enabled,substrate,target:target10/10,gradient,time,driveTime,turns});
+      Object.assign(view,{yaw,pitch,zoom,focus,labels,cut,membrane});
+      $('speed').value=speed;$('donor').value=sourceMode;$('gradient').value=model.target;
+      $('supply').checked=enabled;$('substrate').checked=substrate;
+      for(const key of ['labels','cut','membrane'])$(key).checked=view[key];
+      closeUp=zoomQ;
+      for(const b of buttons('kind'))b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+      for(const b of buttons('mode'))b.setAttribute('aria-pressed',String(b.dataset.mode===(zoomQ?'quinone':'whole')));
+      running=false;last=0;previousStep=-1;
+      replay=position===-1?null:{previous:false,position};
+      if(replay)sampleAt(position);
+      selectPane(pane);
+      return true;
+    }
+  };
   function tick(now){
     const dt=last?Math.min(.15,(now-last)/1000):0;last=now;
     if(running&&!document.hidden){
