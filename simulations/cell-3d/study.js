@@ -1,5 +1,5 @@
 export const layers={
- arch:{layer:'S層',shell:'細胞膜',cyto:'細胞質基質',rib:'リボソーム',dna:'核様体'},
+ arch:{layer:'S層',shell:'細胞膜',cyto:'細胞質基質',rib:'リボソーム',dna:'核様体',plasmid:'プラスミド'},
  yeast:{wall:'細胞壁',shell:'細胞膜',vac:'液胞',cyto:'細胞質基質',er:'小胞体',rib:'リボソーム',bud:'芽・出芽痕'},
  animal:{shell:'細胞膜',nucOuter:'核の外膜',mitoOuter:'ミトコンドリアの外膜'},
  plant:{wall:'細胞壁',shell:'細胞膜',tonoplast:'液胞膜',sap:'細胞液',cyto:'細胞質基質',chlInner:'葉緑体の内膜',chlOuter:'葉緑体の外膜',nucOuter:'核の外膜',mitoOuter:'ミトコンドリアの外膜'},

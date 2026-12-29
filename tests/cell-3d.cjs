@@ -6,6 +6,29 @@ const url=p=>new URL(p,base).href;
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const checkHelices=async()=>{
+   for(const key of ['dna','plasmid']){
+    await page.locator('[data-spot="'+key+'"]').click();
+    assert.equal(await page.locator('#stage').getAttribute('data-selected'),key);
+    assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
+    assert.deepEqual(await page.locator('#labels [data-feature]').allTextContents(),['DNA鎖①','DNA鎖②','塩基対']);
+    const bases=page.locator('#labels [data-feature="塩基対"]');
+    await bases.click();
+    assert.equal(await bases.getAttribute('aria-pressed'),'true');
+    if(key==='dna'){
+     const snapshot=await page.evaluate(()=>window.MieruLesson.capture());
+     await page.locator('#helixScope').click();
+     assert.equal(await page.locator('#stageBadge').textContent(),'核様体');
+     assert.ok(await page.evaluate(saved=>window.MieruLesson.restore(saved),snapshot));
+     assert.equal(await page.locator('#stageBadge').textContent(),'染色体DNAの二重らせん');
+    }else if(await page.locator('#stage').getAttribute('data-cell')==='bacteria'){
+     await page.locator('#helixScope').click();
+     assert.equal(await page.locator('#helixScope').textContent(),'1つを拡大');
+     await page.locator('#helixScope').click();
+    }
+    await page.locator('#clearSelection').click();
+   }
+  };
   const checkObservation=async type=>{
    await page.waitForFunction(t=>document.querySelector('#stage').dataset.cell===t&&document.querySelector('#explorer').dataset.tool==='observe',type);
    assert.deepEqual(await page.locator('#tools button').evaluateAll(buttons=>buttons.map(b=>b.dataset.tool)),['observe','compare']);
@@ -60,6 +83,7 @@ const url=p=>new URL(p,base).href;
    await page.locator(type==='bacteria'?'#labels [data-feature]':'#labels .static').filter({hasText:label}).waitFor({state:'visible'});
    await page.locator('#clearSelection').click();
   }
+  await checkHelices();
   await page.locator('#appendages summary').click();
   await page.locator('#flagCount').fill('1');
   await page.locator('#flagPattern').selectOption('polar');
@@ -139,6 +163,7 @@ const url=p=>new URL(p,base).href;
   await page.locator('button[data-tool="observe"]').click();
   await checkObservation('arch');
   assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
+  await checkHelices();
   await page.locator('[data-spot="layer"]').click();
   assert.deepEqual(await page.locator('#labels [data-feature]').allTextContents(),['五量体','六量体']);
   await page.locator('#clearSelection').click();
