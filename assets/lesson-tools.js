@@ -275,7 +275,7 @@ function playing(e){
  if(e.matches('input'))return e.checked;
  const txt=e.textContent.trim(),alt=e.getAttribute('aria-label')||'';
  if(/一時停止|停止中/.test(txt)&&!/再生\s*[/／]/.test(txt))return !/停止中/.test(txt);
- if(/^(停止|止める|ポーズ)|⏸/.test(txt))return true;
+ if(/^(停止|止める|同時に停止|ポーズ)|⏸/.test(txt))return true;
  if(/一時停止/.test(alt)&&!/再生/.test(alt))return true;
  return !!on(e)&&!e.matches('#start,#action')&&!/^(再生|もう一度|続き)/.test(txt);
 }
