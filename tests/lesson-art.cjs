@@ -2,7 +2,7 @@ const assert=require('node:assert/strict')
 
 // The library and page headers share the same set of SVG illustrations.
 const cards=['01-cell','02-size','03-protists','04-virus','13-immune-cells','05-dna','06-membrane','07-protein',
- '08-pcr','09-drift','11-enzyme']
+ '08-pcr','09-drift']
 const pages={
  'cell.html':cards[0],'cell-size.html':cards[1],'protists.html':cards[2],
  'virus-structure/#t4':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
@@ -24,7 +24,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.locator('#cards .art img').first().waitFor()
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
-  assert.deepEqual(images,['17-home',cards[0],'organelles','motor-proteins','muscle','autophagy',...cards.slice(1,4),'virus-disinfection','metabolism','enzyme-substrate',cards[4],'blood-coagulation','succession','disturbance','keystone-species','biomagnification',...cards.slice(5,7),'selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
+  assert.deepEqual(images,['17-home',cards[0],'organelles','motor-proteins','muscle','autophagy',...cards.slice(1,4),'virus-disinfection','metabolism','enzyme-substrate','11-enzyme',cards[4],'blood-coagulation','succession','disturbance','keystone-species','biomagnification',...cards.slice(5,7),'selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
   assert.equal(await page.locator('#teaching-practice .art img').evaluate(e=>e.src),icon('12-leaf-print'))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
@@ -40,7 +40,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   [cards[0],'organelles','motor-proteins','muscle','autophagy',cards[1],cards[3],'virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+   [cards[0],'organelles','motor-proteins','muscle','autophagy',cards[1],cards[3],'virus-disinfection','metabolism','enzyme-substrate','11-enzyme','13-immune-cells','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior'].map(icon))
   // Subject and format can now be combined without losing these five simulations.
   for(const subject of ['生物基礎','生物']){
    await page.getByRole('button',{name:subject,exact:true}).click()
