@@ -4,23 +4,38 @@ const prefix=process.env.SITE_URL?'public-':'review-';
 (async()=>{fs.mkdirSync('screenshots',{recursive:true});const browser=await chromium.launch(),errors=[];
 const p=await browser.newPage({viewport:{width:1440,height:1040}}),m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
 for(const page of [p,m])page.on('pageerror',e=>errors.push(e.message));
+const checkMotionPlate=async(page,art,asset,plate)=>{
+ const name='new-art/blender/'+asset+'-motion.svg';
+ const response=await page.request.get(new URL(name+'?v=blender1',page.url()).href);
+ assert.ok(response.ok(),name);
+ assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations',name),'utf8').trim());
+ assert.equal(await art.getAttribute('viewBox'),'0 0 724 724');
+ await art.locator(plate).evaluate(async el=>{
+  const image=new Image();image.src=el.href.baseVal;await image.decode();
+  if(!image.naturalWidth||!image.naturalHeight)throw Error('Empty observation plate');
+ });
+};
 const ready=async(page)=>{
  const animated=await page.locator('#para-motion-toggle').count();
  if(animated){
   const art=page.locator('#figure .para-motion-art');await art.waitFor();
-  assert.equal(await art.getAttribute('viewBox'),'300 74 600 840');
-  const response=await page.request.get(new URL('new-art/para.svg?v=motion1',page.url()).href);
-  assert.ok(response.ok());assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations/new-art/para.svg'),'utf8').trim());
-  assert.ok(await art.locator('[data-para-reservoir]').count()===2);return;
+  await checkMotionPlate(page,art,'para','image[data-para-plate]');
+  assert.equal(await art.locator('[data-para-reservoir]').count(),2);
+  assert.ok(await art.locator('[data-para-oral]').count()>0);
+  assert.ok(await art.locator('[data-para-cilium]:not([data-para-oral])').count()>=100);return;
  }
  if(await page.locator('#protist-motion-toggle').count()){
   const art=page.locator('#figure .protist-motion-art');await art.waitFor();
-  assert.equal(await art.getAttribute('viewBox'),'0 0 724 724');
   const kind=await art.getAttribute('data-motion-kind');assert.ok(['amo','chl'].includes(kind));
-  const asset=kind==='amo'?'amo':'chlProto';
-  const response=await page.request.get(new URL('new-art/'+asset+'.svg?v=motion1',page.url()).href);
-  assert.ok(response.ok());assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations/new-art/'+asset+'.svg'),'utf8').trim());
-  assert.ok(await art.locator(kind==='amo'?'[data-amo-outline]':'[data-chl-flagellum]').count()>=2);return;
+  await checkMotionPlate(page,art,kind==='amo'?'amo':'chlProto','image');
+  if(kind==='amo'){
+   assert.equal(await art.locator('[data-amo-outline][data-amo-body]').count(),1);
+   assert.equal(await art.locator('[data-amo-field]').count(),1);
+   assert.equal(await art.locator('feDisplacementMap').count(),1);
+  }else{
+   for(const side of ['left','right'])assert.equal(await art.locator('[data-chl-flagellum="'+side+'"]').count(),2);
+  }
+  return;
  }
  const image=page.locator('#figure svg image');await image.waitFor();const href=await image.getAttribute('href');const res=await page.request.get(new URL(href,page.url()).href);assert.ok(res.ok(),href);if(href.startsWith('new-art/')){const name=href.split('?')[0];const path=require('node:path').join(__dirname,'../simulations',name);assert.equal((await res.text()).trim(),fs.readFileSync(path,'utf8').trim(),href+' actual SVG mismatch');}const loaded=await image.evaluate(async e=>{let im=new Image;im.src=e.href.baseVal;await im.decode();return im.naturalWidth});assert.ok(loaded>0)
 };

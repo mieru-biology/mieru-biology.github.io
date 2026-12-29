@@ -12,11 +12,14 @@ async function snapshot(page) {
   return page.locator(diagramSelector).evaluate(svg => {
     const attrs = (element, names) => names.map(name => element.getAttribute(name))
     return {
-      shafts: [...svg.querySelectorAll('[data-para-shaft]')].map(e => attrs(e, ['d', 'transform'])),
+      shafts: [...svg.querySelectorAll('[data-para-cilium]:not([data-para-oral]) [data-para-shaft]')].map(e => attrs(e, ['d', 'transform'])),
+      oralShafts: [...svg.querySelectorAll('[data-para-oral] [data-para-shaft]')].map(e => attrs(e, ['d', 'transform'])),
+      roots: [...svg.querySelectorAll('[data-para-cilium]')].map(e => attrs(e, ['data-para-cilium', 'transform'])),
       reservoirs: [...svg.querySelectorAll('[data-para-reservoir]')].map(e => attrs(e, ['rx', 'ry', 'transform', 'opacity'])),
-      frame: [...svg.querySelectorAll('[data-para-frame]')].map(e => attrs(e, ['transform'])),
-      body: [...svg.querySelectorAll('[data-para-body]')].map(e => attrs(e, ['d', 'transform'])),
-      vacuoles: [...svg.querySelectorAll('[data-para-vacuole]')].map(e => attrs(e, ['data-para-vacuole', 'transform'])),
+      frame: [...svg.querySelectorAll('svg.para-motion-art')].map(e => attrs(e, ['viewBox', 'x', 'y', 'width', 'height', 'transform'])),
+      // The Blender plate contains the cell outline and both sets of radial canals.
+      body: [...svg.querySelectorAll('image[data-para-plate]')].map(e => attrs(e, ['href', 'x', 'y', 'width', 'height', 'transform'])),
+      vacuoles: [...svg.querySelectorAll('[data-para-reservoir]')].map(e => [...attrs(e, ['data-para-reservoir', 'cx', 'cy']), e.parentElement.getAttribute('transform')]),
       markers: [...svg.querySelectorAll('.target')].map(e => e.querySelector('.leader').getAttribute('d'))
     }
   })
@@ -27,11 +30,16 @@ async function waitForMotion(page, before) {
   await page.waitForFunction(({selector, before}) => {
     const root = document.querySelector(selector)
     if (!root) return false
-    const shafts = [...root.querySelectorAll('[data-para-shaft]')].map(e => [e.getAttribute('d'), e.getAttribute('transform')])
+    const moving = (group, previous) => {
+      const shafts = root.querySelectorAll(group + ' [data-para-shaft]')
+      return shafts.length === previous.length && [...shafts].some((e, i) => e.getAttribute('d') !== previous[i][0])
+    }
     const reservoirs = [...root.querySelectorAll('[data-para-reservoir]')].map(e => ['rx', 'ry', 'transform', 'opacity'].map(name => e.getAttribute(name)))
-    return JSON.stringify(shafts) !== JSON.stringify(before.shafts) && reservoirs.length === before.reservoirs.length && reservoirs.every((value, i) => JSON.stringify(value) !== JSON.stringify(before.reservoirs[i]))
-  }, {selector: diagramSelector, before}, {timeout: 5000})
+    return moving('[data-para-cilium]:not([data-para-oral])', before.shafts) && moving('[data-para-oral]', before.oralShafts) &&
+      reservoirs.length === 2 && reservoirs.every((value, i) => value[0] !== before.reservoirs[i][0] && value[1] !== before.reservoirs[i][1])
+  }, {selector: diagramSelector, before: {shafts: before.shafts, oralShafts: before.oralShafts, reservoirs: before.reservoirs}}, {timeout: 5000})
   const after = await snapshot(page)
+  assert.deepEqual(after.roots, before.roots, 'Cilia stay attached to the surface and oral groove')
   assert.deepEqual(after.frame, before.frame, 'The organism stays in the same position and orientation')
   assert.deepEqual(after.body, before.body, 'The cell outline does not pulse or swim')
   assert.deepEqual(after.vacuoles, before.vacuoles, 'Only the central reservoirs change, not the whole radial canal assembly')
@@ -49,8 +57,10 @@ async function checkLayout(page) {
     return box.left >= scene.left - 1 && box.right <= scene.right + 1 && box.top >= scene.top - 1 && box.bottom <= scene.bottom + 1
   })
   assert.ok(fits, 'The imported SVG preserves the existing diagram coordinate space')
-  assert.equal(await art.getAttribute('viewBox'), '300 74 600 840')
-  assert.ok(!/NaN|Infinity/.test(await art.innerHTML()), 'Animation produces finite SVG coordinates')
+  assert.equal(await art.getAttribute('viewBox'), '0 0 724 724')
+  // Encoded WebP bytes can contain the literal letters "NaN".
+  const geometry = (await art.innerHTML()).replace(/data:image\/webp;base64,[\w+/=]+/g, '')
+  assert.ok(!/NaN|Infinity/.test(geometry), 'Animation produces finite SVG coordinates')
 }
 
 module.exports = async function checkParameciumMotion(browser, base) {
@@ -66,8 +76,12 @@ module.exports = async function checkParameciumMotion(browser, base) {
     assert.equal(await button.innerText(), '動きを止める')
     const before = await snapshot(page)
     assert.ok(before.shafts.length >= 150, 'The existing surface cilia have individual animated shafts')
+    assert.ok(before.oralShafts.length >= 18, 'The oral groove has its own animated cilia')
     assert.equal(before.reservoirs.length, 2, 'Both contractile vacuoles are animated')
-    assert.ok(before.frame.length && before.body.length, 'The static organism frame and outline are identified')
+    assert.deepEqual(before.vacuoles.map(v => v[0]).sort(), ['front', 'rear'])
+    assert.equal(before.frame.length, 1, 'The static organism frame is identified')
+    assert.equal(before.body.length, 1, 'The body is a single embedded Blender plate')
+    assert.match(before.body[0][0], /^data:image\/webp;base64,/)
     await waitForMotion(page, before)
 
     await button.click()
@@ -147,12 +161,13 @@ module.exports = async function checkParameciumMotion(browser, base) {
   const fallbackErrors = []
   fallback.on('pageerror', error => fallbackErrors.push(error.message))
   try {
-    await fallback.route('**/new-art/para.svg*', route => route.request().resourceType() === 'fetch' ? route.abort('failed') : route.continue())
+    await fallback.route('**/new-art/blender/para-motion.svg*', route => route.request().resourceType() === 'fetch' ? route.abort('failed') : route.continue())
     await fallback.goto(lesson, {waitUntil: 'load'})
     await fallback.locator(`${diagramSelector}[data-motion-state="error"]`).waitFor({state: 'attached'})
     assert.ok(await fallback.locator('#para-motion-toggle').isDisabled(), 'A failed animation load cannot present an active pause button')
     const image = fallback.locator(`${diagramSelector} > image`)
     await image.waitFor({state: 'attached'})
+    assert.match(await image.getAttribute('href'), /new-art\/blender\/para\.svg(?:\?|$)/)
     const width = await image.evaluate(async element => {
       const image = new Image()
       image.src = element.href.baseVal

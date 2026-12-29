@@ -12,7 +12,7 @@ async function ready(page, kind, state) {
 }
 
 async function snapshot(page) {
-  return page.locator(diagramSelector).evaluate(svg => {
+  return page.locator(diagramSelector).evaluate(async svg => {
     const kind = svg.dataset.motionKind
     const art = svg.querySelector('svg.protist-motion-art')
     const attributes = (node, keys) => keys.map(key => node.getAttribute(key))
@@ -48,26 +48,81 @@ async function snapshot(page) {
       })
       return [part, Math.min(...distances)]
     }) : []
-    const organelles = [...art.querySelectorAll('[data-amo-organelle]')]
-    const inside = organelles.map(organelle => {
-      const box = organelle.getBBox()
-      const point = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2)
-        .matrixTransform(organelle.getCTM()).matrixTransform(body.getCTM().inverse())
-      return body.isPointInFill(point)
+    const cell = art.querySelector('[data-amo-cell], [data-chl-body]')
+    const image = cell.querySelector('image')
+    const tissue = image.href.baseVal
+    const rigid = art.querySelector('#amo-stable')
+    const protectedRegions = rigid ? [...rigid.children] : []
+    const pointAt = (x, y) => Object.assign(svg.createSVGPoint(), {x, y})
+    const centre = node => pointAt(+node.getAttribute('cx'), +node.getAttribute('cy'))
+    const inside = protectedRegions.map(region => body.isPointInFill(centre(region)))
+    const fixedPins = markers.filter(marker => kind === 'amo' ? [1, 2, 3].includes(marker.part) : marker.part !== 0)
+    const shafts = [...art.querySelectorAll('[data-chl-shaft]')].map((shaft, i) => {
+      const axis = [...paths].find(path => path.dataset.chlFlagellum === (i ? 'right' : 'left'))
+      const relative = shaft.getCTM().inverse().multiply(axis.getCTM())
+      return {
+        d: shaft.getAttribute('d'), transform: shaft.getAttribute('transform'),
+        coversAxis: Array.from({length: 47}, (_, j) => axis.getPointAtLength(axis.getTotalLength() * (j + 1) / 48))
+          .every(point => shaft.isPointInFill(point.matrixTransform(relative)))
+      }
     })
     const edgeNodes = kind === 'amo' ? art.querySelectorAll('[data-amo-outline]') : art.querySelectorAll('[data-chl-flagellum]')
-    return {
-      kind, moving, markers, inside, anchorDistances,
+    const state = {
+      kind, moving, markers, inside, anchorDistances, shafts,
       frame: art.getAttribute('transform'),
       edges: [...edgeNodes].map(path => ({
         d: path.getAttribute('d'), transform: path.getAttribute('transform'),
         side: path.getAttribute('data-chl-flagellum'), role: path.getAttribute('data-chl-role')
       })),
-      clips: [...art.querySelectorAll('[data-amo-clip]')].map(path => path.getAttribute('d')),
-      flow: [...art.querySelectorAll('[data-amo-flow]')].map(node => attributes(node, shapeAttributes)),
-      fixed: kind === 'amo' ? organelles.map(geometry) : [...art.querySelectorAll('[data-chl-body]')].map(geometry),
-      finite: !/NaN|Infinity/.test(art.innerHTML)
+      fixed: [geometry(cell), geometry(rigid || art.querySelector('#chl-cell-silhouette')), fixedPins],
+      finite: !/NaN|Infinity/.test(art.innerHTML.replace(/data:image[^"]+/g, ''))
     }
+    if (kind === 'chl') {
+      const outline = art.querySelector('[data-chl-outline]')
+      state.attached = cell.getAttribute('clip-path') === 'url(#chl-cell-silhouette)' &&
+        moving.every(path => outline.isPointInFill(pointAt(...path.samples[0])))
+    } else {
+      const copy = art.querySelector('use[clip-path="url(#amo-stable)"]')
+      state.protected = copy?.href.baseVal === '#' + image.id && fixedPins.length === 3 &&
+        fixedPins.every(marker => protectedRegions.some(region => region.isPointInFill(pointAt(...marker.anchor.map(Number)))))
+      const field = art.querySelector('[data-amo-field]')
+      const filter = field.closest('filter')
+      const map = filter.querySelector('feDisplacementMap')
+      state.flow = field.href.baseVal
+      state.connected = cell.getAttribute('filter') === (state.flow ? 'url(#' + filter.id + ')' : null) &&
+        map.getAttribute('in') === 'SourceGraphic' && map.getAttribute('in2') === field.getAttribute('result') &&
+        map.getAttribute('xChannelSelector') === 'R' && map.getAttribute('yChannelSelector') === 'G'
+      // Read the live PNG and use the browser's inverse displacement convention
+      // to check the contour against the original render's alpha boundary.
+      const scale = Number(map.getAttribute('scale'))
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 724
+      const ctx = canvas.getContext('2d', {willReadFrequently: true})
+      const readPixels = async url => {
+        const decoded = new Image()
+        decoded.src = url
+        await decoded.decode()
+        ctx.clearRect(0, 0, 724, 724)
+        ctx.drawImage(decoded, 0, 0, 724, 724)
+        return ctx.getImageData(0, 0, 724, 724).data
+      }
+      // Capture geometry before decoding, since the next frame may already be in flight.
+      const centres = protectedRegions.map(centre)
+      const fieldPixels = state.flow ? await readPixels(state.flow) : null
+      const sourcePixels = await readPixels(tissue)
+      const offset = (x, y) => {
+        const i = 4 * (Math.floor(y) * 724 + Math.floor(x))
+        return fieldPixels ? [0, 1].map(channel => scale * (fieldPixels[i + channel] / 255 - .5)) : [0, 0]
+      }
+      state.isRigid = centres.every(({x, y}) => Math.hypot(...offset(x, y)) < .5)
+      state.edgeAligned = moving[0].samples.every(([x, y]) => {
+        const [dx, dy] = offset(x, y)
+        const at = 4 * (Math.floor(y + dy) * 724 + Math.floor(x + dx)) + 3
+        const alpha = [-2, 0, 2].flatMap(v => [-2, 0, 2].map(u => sourcePixels[at + 4 * (724 * v + u)]))
+        return Math.min(...alpha) < 128 && Math.max(...alpha) >= 128
+      })
+    }
+    return state
   })
 }
 
@@ -90,24 +145,32 @@ function checkGeometry(state) {
   }
   if (state.kind === 'amo') {
     assert.equal(state.moving.length, 1, 'There is one deforming amoeba body')
-    assert.ok(state.edges.length >= 2 && state.clips.length, 'The body edge and texture clip are both represented')
-    assert.ok(state.edges.every(path => path.d === state.moving[0].d), 'Every visible body contour matches the filled outline')
-    assert.ok(state.clips.every(d => d === state.moving[0].d), 'The moving clip exactly follows the filled outline')
-    assert.ok(state.fixed.length >= 3 && state.inside.every(Boolean), 'The nucleus and vacuoles remain inside the cell')
+    assert.equal(state.edges.length, 1, 'The moving membrane has one outline')
+    assert.equal(state.edges[0].d, state.moving[0].d)
+    assert.ok(state.connected && state.edgeAligned, 'The displacement map keeps the texture and membrane aligned')
+    assert.ok(state.protected && state.isRigid, 'Nucleus, vacuoles and bacterium are shielded from deformation')
+    assert.deepEqual(state.inside, [true, true, true, true, false], 'All organelles are inside the cell and the free bacterium is outside')
     for (const [part, tolerance] of [[0, 65], [5, 25]]) {
       const distance = state.anchorDistances.find(entry => entry[0] === part)[1]
       assert.ok(distance <= tolerance, `Part ${part + 1} stays attached to its moving body region`)
     }
   } else {
     assert.equal(state.moving.length, 2, 'Both flagella are represented')
+    assert.ok(state.attached, 'Both bases meet the Blender cell silhouette')
+    assert.equal(state.shafts.length, 2, 'Both tapered shafts are visible')
+    assert.ok(state.shafts.every(shaft => shaft.coversAxis), 'The visible shafts enclose their moving centrelines')
+    assert.ok(state.moving.every(path => Math.abs(path.length - 312) < 1), 'Bending preserves the flagellar arc lengths')
+    const left = state.moving.find(path => path.side === 'left')
+    const anchor = state.markers.find(marker => marker.part === 0).anchor.map(Number)
+    assert.ok(Math.hypot(anchor[0] - left.samples[33][0], anchor[1] - left.samples[33][1]) < 1, 'The label follows the same point on the flagellum')
     assert.equal(state.edges.length, 4, 'Each flagellum keeps its colored shaft and highlight')
     for (const side of ['left', 'right']) {
       const paths = state.edges.filter(path => path.side === side)
       assert.deepEqual(paths.map(path => path.role).sort(), ['highlight', 'main'])
       assert.equal(paths[0].d, paths[1].d, 'A flagellum highlight stays aligned with its shaft')
-      for (const path of paths) assert.deepEqual(startPoint(path.d), side === 'left' ? [349, 224] : [375, 224], 'The flagellar base stays attached to the cell')
+      for (const path of paths) assert.deepEqual(startPoint(path.d), side === 'left' ? [346.3, 229.9] : [377.7, 229.9], 'The flagellar base stays attached to the cell')
     }
-    assert.ok(state.fixed.length, 'The fixed cell body and organelles are present')
+    assert.ok(state.fixed[0].some(([type]) => type === 'image'), 'The fixed Blender cell and organelles are present')
   }
 }
 
@@ -116,7 +179,7 @@ async function waitForMotion(page, before) {
   await page.waitForFunction(({selector, before}) => {
     const svg = document.querySelector(selector)
     if (!svg || svg.dataset.motionKind !== before.kind || svg.dataset.motionState !== 'running') return false
-    const parts = before.kind === 'amo' ? [0, 5] : [0]
+    const parts = before.kind === 'amo' ? [0, 4, 5] : [0]
     if (!parts.every(part => svg.querySelector(`.target[data-part="${part}"] .leader`)?.getAttribute('d') !== before.markers.find(marker => marker.part === part).leader)) return false
     const paths = [...svg.querySelectorAll(before.kind === 'amo' ? '[data-amo-body]' : '[data-chl-flagellum][data-chl-role="main"]')]
     return paths.length === before.moving.length && paths.every((path, i) => {
@@ -135,6 +198,8 @@ async function waitForMotion(page, before) {
   assert.deepEqual(after.markers.map(marker => marker.label), before.markers.map(marker => marker.label), 'Numbered teaching labels stay in place')
   assert.notEqual(after.markers[0].leader, before.markers[0].leader, 'The first teaching anchor follows its moving structure')
   if (before.kind === 'amo') {
+    assert.match(after.flow, /^data:image\/png;base64,/, 'A live displacement map drives the Blender image')
+    assert.notEqual(after.flow, before.flow, 'The cytoplasmic flow changes during playback')
     assert.equal(after.moving[0].transform, before.moving[0].transform, 'Amoeba movement deforms the outline rather than applying a rigid transform')
     const ratios = state => state.moving[0].samples.map((point, i, samples) => {
       const next = samples[(i + 6) % samples.length]
@@ -144,6 +209,7 @@ async function waitForMotion(page, before) {
     assert.ok(next.some((ratio, i) => Math.abs(ratio - previous[i]) > .000001), 'Pseudopod movement changes the cell shape, not just its size or position')
     assert.notEqual(after.markers.find(marker => marker.part === 5).leader, before.markers.find(marker => marker.part === 5).leader, 'The membrane anchor follows the changed contour')
   } else {
+    assert.ok(after.shafts.every((path, i) => path.d !== before.shafts[i].d), 'Both tapered outlines bend during playback')
     assert.ok(after.edges.every((path, i) => path.d !== before.edges[i].d), 'Both shafts and highlights bend during playback')
   }
   return after
@@ -297,7 +363,7 @@ module.exports = async function checkProtistMotion(browser, base) {
     const fallbackErrors = []
     fallback.on('pageerror', error => fallbackErrors.push(error.message))
     try {
-      await fallback.route(`**/new-art/${asset}.svg*`, route => route.request().resourceType() === 'fetch' ? route.abort('failed') : route.continue())
+      await fallback.route(`**/new-art/blender/${asset}-motion.svg*`, route => route.request().resourceType() === 'fetch' ? route.abort('failed') : route.continue())
       await fallback.goto(lesson(kind), {waitUntil: 'load'})
       await fallback.locator(`${diagramSelector}[data-motion-state="error"]`).waitFor({state: 'attached'})
       assert.ok(await fallback.locator(toggleSelector).isDisabled(), 'An unavailable animation does not present an active playback button')
@@ -314,7 +380,7 @@ module.exports = async function checkProtistMotion(browser, base) {
       assert.deepEqual(fallbackErrors, [])
     } finally { await fallback.close() }
   }
-  console.log('PASS protist motion: nonrigid amoeba and matching clip, two anchored flagella, fixed organelles, moving teaching anchors, independent exact pause/resume, 1440/390/320px layouts, touch controls, reduced motion and static fallbacks')
+  console.log('PASS protist motion: nonrigid amoeba and aligned displacement map, two anchored flagella, fixed organelles, moving teaching anchors, independent exact pause/resume, 1440/390/320px layouts, touch controls, reduced motion and static fallbacks')
 }
 
 if (require.main === module) {
