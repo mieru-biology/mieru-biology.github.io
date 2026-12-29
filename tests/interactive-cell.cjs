@@ -14,6 +14,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   if(process.env.ATLAS_URL){
     // Pages and this check start on the same push. Wait for this exact revision.
     const resources=['cell.html','cell-lab.html','cell.js','cell-extra.js','cell-atlas/main.js','cell-atlas/data.js','cell-atlas/art.js','cell-atlas/cell-illustrations.js','cell-atlas/style.css','cell-atlas/mark.svg',...['five-cells','yeast','arch','yeast-detail','arch-detail','cutaways','plate-kit','appendages','assemblies','boundaries','compartments','endoplasmic'].map(name=>'cell-atlas/'+name+'.js')]
+    resources.push('cell-atlas/animal.js','cell-atlas/animal-plates.js','cell-atlas/observe.js')
     let missing=resources
     for(let i=0;i<18&&missing.length;i++){
       const checks=await Promise.all(resources.map(async f=>{
@@ -32,15 +33,17 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   const approvedWhole=async type=>{
     const model=page.locator('#art svg.cell-illustration[data-cell="'+type+'"]')
     assert.equal(await model.count(),1,'The atlas uses the approved '+type+' whole-cell illustration')
-    const source=await model.locator('image[data-cell-image="'+type+'"]').getAttribute('href')
-    const expected=type==='yeast'?'cell-atlas/assets/yeast-painted.webp':
+    const imageSelector=type==='animal'?':scope > image':'image[data-cell-image="'+type+'"]'
+    const source=await model.locator(imageSelector).getAttribute('href')
+    const expected=type==='animal'?'cell-atlas/assets/animal-v1/animal.webp':
+      type==='yeast'?'cell-atlas/assets/yeast-painted.webp':
       type==='bacteria'?'cell-atlas/assets/bacteria-approved.png':'cell-motion/assets/'+type+'-original.webp'
     assert.ok(new URL(source).pathname.endsWith(expected),'Approved source image for '+type)
     const dimensions=await page.evaluate(async href=>{
       const image=new Image();image.src=href;await image.decode()
       return [image.naturalWidth,image.naturalHeight]
     },source)
-    assert.deepEqual(dimensions,type==='yeast'?[1448,1086]:[type==='bacteria'?2000:1536,1024],'The complete source image loads')
+    assert.deepEqual(dimensions,type==='animal'?[2400,1800]:type==='yeast'?[1448,1086]:[type==='bacteria'?2000:1536,1024],'The complete source image loads')
   }
   await page.goto(entry)
   await page.getByRole('heading',{name:'細胞図鑑',exact:true}).waitFor()
@@ -55,6 +58,12 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   // Direct drawing hits with labels off, marker hits with labels on.
   await page.locator('#art [data-spot="nucleolus"]').click()
   assert.equal(await page.locator('#reading h3').innerText(),'核小体')
+  await button(page,'核小体を単独で見る').click()
+  const core=page.locator('dialog[open].core-alone img')
+  assert.ok((await core.getAttribute('src')).endsWith('/animal-v1/core.webp'))
+  await core.evaluate(img=>img.decode())
+  await button(page,'核の中で位置を見る').click()
+  await core.waitFor({state:'detached'})
   await button(page,'細胞全体に戻る').click()
   await button(page,'動物').waitFor()
   await page.getByRole('switch').click()
@@ -79,6 +88,20 @@ module.exports=async function interactiveCell(browser,entry,prefix){
         const choices=page.locator('#labels button')
         const n=await choices.count()
         assert.ok(n>=2)
+        if(type==='animal'){
+          const plate=page.locator('#art svg.renderPlate image')
+          assert.ok((await plate.getAttribute('href')).endsWith('/animal-v1/'+name+'.webp'))
+          await plate.evaluate(async el=>{
+            const img=new Image()
+            img.src=el.getAttribute('href')
+            await img.decode()
+          })
+          if(name==='rer'||name==='ser'){
+            await page.locator('#labels button[data-key="envelope"]').click()
+            assert.equal(await page.locator('#reading h3').innerText(),'核膜とのつながり')
+            assert.equal(new URL(page.url()).hash,'#animal/'+name+'/envelope')
+          }
+        }
         for(let j=0;j<n;j++){
           const part=choices.nth(j)
           await part.click()
@@ -95,7 +118,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     }
   }
   assert.equal(seen.size,17)
-  assert.equal(total,59)
+  assert.equal(total,64) // 39 animal parts, 12 additional plant parts and 13 bacterial parts
   const order=['animal','yeast','plant','bacteria','arch']
   const checkTabs=async p=>{
     const tabs=await p.locator('.tabs button').evaluateAll(els=>els.map(el=>[el.dataset.cell,el.textContent,el.getBoundingClientRect().top,el.getBoundingClientRect().left]))
