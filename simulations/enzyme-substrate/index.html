@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>見える酵素基質複合体｜酵素反応と誘導適合｜見える生物学</title>
-<meta name="description" content="基質が酵素に結合して生成物に変わる様子と、高温や極端なpHによる酵素の変性と失活を観察できます。基質特異性、鍵と鍵穴モデル、誘導適合モデルも学べます。">
+<meta name="description" content="基質が酵素に結合して生成物に変わる様子と、低温で遅くなった反応が温度を戻すと再び速くなる様子、高温や極端なpHによる変性と失活を観察できます。基質特異性、鍵と鍵穴モデル、誘導適合モデルも学べます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/enzyme-substrate/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -12,19 +12,19 @@
 <meta property="og:title" content="見える酵素基質複合体｜酵素反応と誘導適合｜見える生物学">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/enzyme-substrate/">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="基質が酵素に結合して生成物に変わる様子と、高温や極端なpHによる酵素の変性と失活を観察できます。基質特異性、鍵と鍵穴モデル、誘導適合モデルも学べます。">
+<meta property="og:description" content="基質が酵素に結合して生成物に変わる様子と、低温で遅くなった反応が温度を戻すと再び速くなる様子、高温や極端なpHによる変性と失活を観察できます。基質特異性、鍵と鍵穴モデル、誘導適合モデルも学べます。">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-enzyme-substrate.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="薄緑色のおわん形の酵素の活性部位に、アプリコット色の基質が結合した様子">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える酵素基質複合体","url":"https://mieru-biology.github.io/simulations/enzyme-substrate/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"about":["酵素反応","基質特異性","酵素基質複合体","変性","失活","鍵と鍵穴モデル","誘導適合モデル"],"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える酵素基質複合体","url":"https://mieru-biology.github.io/simulations/enzyme-substrate/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"about":["酵素反応","基質特異性","酵素基質複合体","変性","失活","最適温度","低温と酵素の反応速度","鍵と鍵穴モデル","誘導適合モデル"],"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
-<link rel="stylesheet" href="style.css?v=20261229-denature">
+<link rel="stylesheet" href="style.css?v=20261229-temperature">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="molecules.js?v=20261229-denature"></script>
-<script defer src="reaction.js?v=20261229-denature"></script>
+<script defer src="reaction.js?v=20261229-temperature"></script>
 </head>
 <body>
 <header><nav aria-label="メインメニュー">
@@ -51,11 +51,26 @@
         </div>
         <span id="condition" hidden>適した条件</span>
         <span id="modeName"></span>
-        <label class="toggle"><input id="labels" type="checkbox" checked><span id="labelText">名称を表示</span></label>
+        <label class="toggle" id="labelToggle"><input id="labels" type="checkbox" checked><span id="labelText">名称を表示</span></label>
+      </div>
+      <div id="thermometer" role="img" aria-label="温度計　最適温度" hidden>
+        <div class="gauge">
+          <svg aria-hidden="true" viewBox="0 0 45 196">
+            <path d="M10 156V18a10 10 0 0 1 20 0v138a19 19 0 1 1-20 0Z" fill="#fff" stroke="#5e817e" stroke-width="2"/>
+            <path d="M20 169V19" stroke="#e5edec" stroke-width="12"/>
+            <path id="mercury" d="M20 168V88" stroke-width="11" stroke="currentColor"/>
+            <circle cx="20" cy="172.2" r="14.1" fill="currentColor" stroke="none"/>
+            <path d="M12 171q1-5 6-6" stroke="#fff" opacity=".6" stroke-width="2.6"/>
+            <path d="M34 30h9M34 88h9M34 146h9" stroke="#486b69" stroke-width="2.5"/>
+            <path d="M34 44.5h4M34 59h4M34 73.5h4M34 102.5h4M34 117h4M34 131.5h4" stroke="#789897" stroke-width="1.8"/>
+          </svg>
+          <span>高温</span><span>最適<wbr>温度</span><span>低温</span>
+        </div>
       </div>
       <canvas id="scene" role="img" aria-label="薄緑色のおわん形の酵素にオレンジ色の基質が結合し、反応で生じた2つの生成物が離れる模式図。"></canvas>
       <p class="caption" id="caption" aria-live="off">酵素が作用する物質を<strong>基質</strong>といいます。</p>
     </div>
+    <p id="tempNote" hidden>※ 最適温度は酵素によって異なります。</p>
     <div class="controls">
       <div class="transport">
         <button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 17 10 5 17Z"/></svg><span>再生</span></button>
@@ -65,6 +80,7 @@
           <button id="other" type="button" aria-pressed="false" title="別の分子と基質を交互に再生"><canvas width="80" height="50" aria-hidden="true"></canvas>別の分子</button>
         </div>
         <div class="choices exposures" id="exposures" role="group" aria-label="条件を選んで変化を観察" hidden>
+          <button type="button" id="coldChoice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10l4-1-1-4M17.5 19l-1-4 4-1M3.5 14l4 1-1 4M17.5 5l-1 4 4 1"/></svg>低温</button>
           <button type="button" id="heat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 8v9"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>高温</button>
           <button type="button" id="acid" aria-pressed="false"><span aria-hidden="true">pH↓</span>強い酸性</button>
           <button type="button" id="base" aria-pressed="false"><span aria-hidden="true">pH↑</span>強いアルカリ性</button>
@@ -76,15 +92,26 @@
       </div>
       <div class="timeline">
         <label class="scrub"><input type="range" id="seek" aria-label="分子が近づいてから離れるまでの場面を選ぶ" min="0" max="1200" value="0" step="1"></label>
+        <p id="tallyTitle" hidden>同じ時間内の反応回数<span>（模式例）</span></p>
         <div class="steps" role="group" aria-label="場面を選んで一時停止">
-          <button type="button"><b>1</b>近づく</button>
-          <button type="button"><b>2</b>結合</button>
-          <button type="button"><b>3</b>反応</button>
+          <button type="button"><span class="tally"><strong id="beforeCount">0</strong>回</span><b>1</b>近づく</button>
+          <button type="button"><span class="tally"><strong id="coldCount">0</strong>回</span><b>2</b>結合</button>
+          <button type="button"><span class="tally"><strong id="afterCount">0</strong>回</span><b>3</b>反応</button>
           <button type="button"><b>4</b>離れる</button>
         </div>
       </div>
     </div>
     <noscript>アニメーションを見るには、ブラウザのJavaScriptを有効にしてください。</noscript>
+  </section>
+  <section id="coldInfo" hidden>
+    <div class="denSummary">
+      <div><h2>冷やすとどうなる？</h2>
+      <p>この例では、低温でも酵素は<strong>変性せず</strong>、活性部位の形が保たれます。基質は分解されますが、同じ時間内の反応回数は少なくなります。</p></div>
+      <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 14H28M18 4l10 10-10 10"/></svg>
+      <div><h2>温度を戻すと？</h2>
+      <p>反応速度が最も大きくなる温度を<strong>最適温度</strong>といいます。元の最適温度に戻すと、同じ酵素が再び次々と基質に作用します。</p></div>
+    </div>
+    <p class="fine">図の反応回数は速さの違いを比べるための一例です。「高温」を選んで、酵素の形がどう変わるか比べてみましょう。</p>
   </section>
   <section id="denInfo" hidden>
     <div class="denSummary">

@@ -16,7 +16,7 @@
   let t=0,cycles=0,rate=1,running=!motion.matches,mode='basic';
   let other=location.hash==='#specificity', elapsed=0;
   let alternate=other,change=null;
-  const duration=()=>denaturing()?16:other?8:12;
+  const duration=()=>cooling()?27:denaturing()?16:other?8:12;
   const countNow=()=>cycles+(!other && t>=9.9 ? 1 : 0);
   let w=1,h=1,scale=1,cy=0,dpr=1,frame=0,previous=0,lastStatus='';
   const bubbles=Array.from({length:105},(_,i)=>[
@@ -70,8 +70,12 @@
   function entry(wrong,age){
     const q=smooth(-lead,0,age);
     const narrow=w/scale<700;
+    // On phones the gauge shifts the scene right. Enter through the
+    // gap between the temperature badge and the labels switch.
+    const shift=denaturing()&&w<445&&(exposure==='heat'||cooling()) ?
+      min(35,.15*w)/scale*(1-smooth(.46,1,q)):0;
     return {kind:wrong?'other':'substrate',
-      x:lerp(0,wrong?-13:-12,q)+8*sin(PI*q),
+      x:lerp(0,wrong?-13:-12,q)+8*sin(PI*q)-shift,
       y:lerp(-cy/scale-105,wrong?-112:-111,q),
       a:lerp(narrow?-1.5:-.38,wrong?-.13:.12,smooth(.23,1,q))};
   }
@@ -222,24 +226,107 @@
       textAt('生成物',0,ty,amber,'center',1.06);
     }
   }
-  const conditions={heat:'高温',acid:'強い酸性',base:'強いアルカリ性'};
+  const conditions={coldChoice:'低温',heat:'高温',acid:'強い酸性',base:'強いアルカリ性'};
+  let exposure='heat';
+  const cooling=()=>denaturing()&&exposure==='coldChoice';
+  const coldLabels=['最適温度','低温','戻した後'];
+  const coldTimes=[8.25,16.5,26.25];
+  const tallyIds=['beforeCount','coldCount','afterCount'];
+  const coldStage=()=>min(2,Math.floor(t/9));
+  // Each strip covers exactly 9 s of animation time. These turnover counts
+  // illustrate a reversible change in rate, not measured kinetic constants.
+  function turnoverClock(){
+    const stage=coldStage(),progress=t-9*stage;
+    const phase=progress*(stage===1?1:2)/9;
+    return {stage,age:12*(phase%1),done:Math.floor(phase)+(phase%1>=9.9/12?1:0)};
+  }
+  function configureExperiment(){
+    const cold=cooling(),temp=cold||(denaturing()&&exposure==='heat');
+    player.classList.toggle('thermal',temp);
+    player.classList.toggle('cooling',cold);
+    $('thermometer').hidden=$('tempNote').hidden=!temp;
+    $('tallyTitle').hidden=$('coldInfo').hidden=!cold;
+    $('denInfo').hidden=!denaturing()||cold;
+    $('labelText').textContent=cold||mode==='basic'?'名称を表示':denaturing()?'元の形を表示':'結合前の輪郭';
+    $('seek').setAttribute('aria-label',cold?'温度と反応速度の場面を選ぶ':denaturing()?'変性と失活の場面を選ぶ':'分子が近づいてから離れるまでの場面を選ぶ');
+    steps[3].hidden=cold;
+    for(const b of steps){b.removeAttribute('aria-label');b.removeAttribute('aria-current')}
+    for(const id of Object.keys(conditions))$(id).setAttribute('aria-pressed',String(id===exposure));
+    lastStatus='';resize();sync();
+  }
+  function temperature(){
+    if($('thermometer').hidden)return;
+    const level=cooling()?smooth(18,19.05,t)-smooth(9,10.05,t):smooth(6,7.05,t);
+    const levelY=+(88-58*level).toFixed(2);
+    const path='M20 168V'+levelY;
+    const column=$('mercury');
+    if(column.getAttribute('d')!==path)column.setAttribute('d',path);
+    const state=level<-.45?'low':level>.45?'high':'optimal';
+    const meter=$('thermometer');
+    if(meter.className!==state){
+      meter.className=state;
+      meter.setAttribute('aria-label','温度計　'+({low:'低温',high:'高温',optimal:'最適温度'})[state]);
+    }
+  }
+  function workingEnzyme(age,labels){
+    const pieces=encounter(false,age,false);
+    for(const item of pieces)paintOne(item);
+    cleavage(age);
+    if(!labels)return;
+    if(age>1.7&&age<3.1)textAt('基質',0,-140,'#98451b');
+    if(age>=3.1&&age<6.1)textAt('酵素基質複合体',0,-94,'#1f6047');
+    if(age>=6.65&&age<9.55)textAt('生成物',0,-96,'#98451b');
+  }
+  function syncCooling(){
+    const {stage,done}=turnoverClock();
+    const key=['cold',stage,done,t>=27,$('labels').checked].join('/');
+    if(lastStatus!==key){
+      lastStatus=key;
+      const counts=[stage>0?2:done,stage>1?1:stage===1?done:0,stage===2?done:0];
+      $('count').textContent=counts.reduce((a,b)=>a+b,0);
+      const title=['最適温度','低温','最適温度'][stage];
+      $('condition').textContent=title;
+      $('condition').className=stage===1?'changed coldChoice':'';
+      $('play').querySelector('span').textContent=t>=27?'もう一度':running?'一時停止':'再生';
+      const parts=[
+        ['最適温度では、','基質が次々と分解されます。'],
+        ['低温では酵素が<strong>変性せず</strong>、','反応がゆっくり進みます。'],
+        ['最適温度に戻すと、','同じ酵素が<strong>再び活発に働きます。</strong>']
+      ][stage];
+      $('caption').innerHTML='<span><span>'+parts.join('</span><span>')+'</span></span>';
+      const report=counts.slice(0,stage+1).map((n,j)=>coldLabels[j]+'で'+n+'回').join('、');
+      $('seek').setAttribute('aria-valuetext',(stage+1)+' '+coldLabels[stage]+'、反応'+done+'回');
+      scene.setAttribute('aria-label',parts.join('').replace(/<\/?strong>/g,'')+' 反応回数は'+report+'。');
+      tallyIds.forEach((id,j)=>{
+        const button=steps[j];
+        $(id).textContent=counts[j];
+        $(id).parentElement.classList.toggle('pending',j>stage);
+        button.lastChild.textContent=coldLabels[j];
+        button.setAttribute('aria-label',(j+1)+' '+coldLabels[j]+(j<=stage?'、反応'+counts[j]+'回':''));
+        if(j===stage)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+      });
+    }
+    $('seek').value=Math.round(t/27*1200);
+    $('seek').style.setProperty('--progress',t/27*100+'%');
+    paint();
+  }
+
   const denLabels=['反応する','変性','合わない','失活'];
   const denTimes=[2.1,9.2,11.8,16];
   const denStep=()=>t<6?0:t<9.5?1:t<12.8?2:3;
-  let exposure='heat';
   function paintDenaturation(){
+    temperature();
+    if(cooling()){
+      shape.enzyme(ctx,0);
+      workingEnzyme(turnoverClock().age,$('labels').checked);
+      return;
+    }
     // First follow a complete, productive encounter, including the arrival
     // of a second substrate. Keep this same second molecule intact.
     const changeShape=smooth(6.38,9.05,t);
     shape.enzyme(ctx,-changeShape);
     if(t<6){
-      const normalTime=t*2;
-      const pieces=encounter(false,normalTime,false);
-      for(const item of pieces)paintOne(item);
-      cleavage(normalTime);
-      if(normalTime>1.7&&normalTime<3.1)textAt('基質',0,-145,'#98451b');
-      if(normalTime>=3.1&&normalTime<6.1)textAt('酵素基質複合体',0,-94,'#1f6047');
-      if(normalTime>=6.65&&normalTime<9.55)textAt('生成物',0,-96,'#98451b');
+      workingEnzyme(t*2,true);
       return;
     }
     if($('labels').checked&&changeShape>0){
@@ -279,15 +366,15 @@
     return ['酵素が働きを失いました。','これを<strong>失活</strong>といいます。'];
   }
   function syncDenaturation(){
+    if(cooling()){syncCooling();return}
     const step=denStep(),caption=denCaption(),active=t<6;
     const key=[mode,exposure,step,caption[0],t>=16,$('labels').checked].join('/');
     if(lastStatus!==key){
       lastStatus=key;
-      const name=active?'適した条件':conditions[exposure];
+      const name=active?(exposure==='heat'?'最適温度':'適した条件'):conditions[exposure];
       $('condition').textContent=name;
       $('play').querySelector('span').textContent=t>=16?'もう一度':running?'一時停止':'再生';
       $('condition').className=active?'':'changed '+exposure;
-      for(const id of Object.keys(conditions))$(id).setAttribute('aria-pressed',String(id===exposure));
       $('caption').innerHTML='<span><span>'+caption.join('</span><span>')+'</span></span>';
       const phrase=caption.join('').replace(/<\/?strong>/g,'');
       $('seek').setAttribute('aria-valuetext',(step+1)+' '+denLabels[step]+'、'+phrase);
@@ -306,7 +393,10 @@
     if(!denaturing())return;
     exposure=id;
     // The same starting frame lets students compare the three conditions.
-    t=0;lastStatus='';sync();run(!motion.matches);
+    if(typeof history!=='undefined'&&(!location.search||!location.search.includes('mb='))){
+      history.replaceState(history.state,'',cooling()?'#cold':'#denaturation');
+    }
+    t=0;configureExperiment();run(!motion.matches);
   };
   function paint() {
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -407,16 +497,17 @@
   function setView(event,hash=location.hash.slice(1)) {
     // Earlier classroom bookmarks opened a side-by-side layout.
     const before=denaturing();
-    mode=modes.includes(hash) ? hash : (hash==='compare'?'lock':'basic');
+    mode=hash==='cold'?'denaturation':modes.includes(hash)?hash:(hash==='compare'?'lock':'basic');
+    if(hash==='cold')exposure='coldChoice';
+    else if(hash==='denaturation'&&event!==null)exposure='heat';
     const den=denaturing();
-    if(den!==before){
+    if(den!==before||(den&&event)){
       cycles=0;elapsed=0;other=false;alternate=false;change=null;t=0;
       run(!motion.matches);
     }
     player.classList.toggle('denaturing',den);
     for(const id of ['counter','moleculeChoices','specificityInfo','usualNotes','usualExample','usualFine'])$(id).hidden=den;
-    for(const id of ['condition','exposures','denInfo'])$(id).hidden=!den;
-    $('seek').setAttribute('aria-label',den?'変性と失活の場面を選ぶ':'分子が近づいてから離れるまでの場面を選ぶ');
+    for(const id of ['condition','exposures'])$(id).hidden=!den;
     if(hash==='specificity' && !other)selectMolecule(true,false);
     for(const tab of modes) {
       const link=$(tab+'Link');
@@ -426,9 +517,8 @@
     }
     $('modeName').textContent=$(mode+'Link').textContent;
     $('activation').hidden=den||mode==='basic';
-    $('labelText').textContent=den?'元の形を表示':mode==='basic'?'名称を表示':'結合前の輪郭';
     $('labels').checked=true;
-    lastStatus='';resize();sync();
+    configureExperiment();
   }
   function selectMolecule(isOther,animate=true) {
     if(isOther===other&&alternate===isOther&&!change){
@@ -466,8 +556,8 @@
       }
     }
     t+=dt;
-    if(denaturing()&&t>=16-1e-8){
-      t=16;run(false);sync();return;
+    if(denaturing()&&t>=duration()-1e-8){
+      t=duration();run(false);sync();return;
     }
     if(t>=duration()){
       const length=duration();
@@ -481,10 +571,10 @@
     if(running&&!document.hidden)frame=requestAnimationFrame(loop);
   }
   function run(on) {
-    if(on&&denaturing()&&t>=16){t=0;sync()}
+    if(on&&denaturing()&&t>=duration()){t=0;sync()}
     running=on;
     $('play').querySelector('path').setAttribute('d',on?'M5 3H8V17H5ZM12 3H15V17H12Z':'M5 3 17 10 5 17Z');
-    $('play').querySelector('span').textContent=on?'一時停止':denaturing()&&t>=16?'もう一度':'再生';
+    $('play').querySelector('span').textContent=on?'一時停止':denaturing()&&t>=duration()?'もう一度':'再生';
     $('caption').setAttribute('aria-live',on?'off':'polite');
     schedule();
   }
@@ -499,7 +589,7 @@
   $('labels').onchange=()=>{lastStatus='';sync();};
   $('seek').oninput=e=>seek(Number(e.target.value)*duration()/1200);
   $('seek').onpointerdown=()=>run(false);
-  steps.forEach((b,i)=>b.onclick=()=>seek((denaturing()?denTimes:other?[.55,2.62,4.65,6.89]:[.48,5.1,7.55,10.41])[i]));
+  steps.forEach((b,i)=>b.onclick=()=>seek((cooling()?coldTimes:denaturing()?denTimes:other?[.55,2.62,4.65,6.89]:[.48,5.1,7.55,10.41])[i]));
   rates.forEach(b=>b.onclick=()=>{
     rate=Number(b.dataset.rate);
     rates.forEach(r=>r.setAttribute('aria-pressed',String(r===b)));
@@ -542,7 +632,7 @@
         const [view,id,ms,speed,names]=a;
         const choice=rates.find(b=>+b.dataset.rate===speed);
         if(a.length!==5||!Object.keys(conditions).includes(id)||typeof names!=='boolean'||
-           !Number.isInteger(ms)||ms<0||ms>16000||!choice)return false;
+           !Number.isInteger(ms)||ms<0||ms>(id==='coldChoice'?27000:16000)||!choice)return false;
         exposure=id;setView(null,view);run(false);choice.click();
         $('labels').checked=names;lastStatus='';seek(ms/1000);return true;
       }

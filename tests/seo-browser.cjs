@@ -358,6 +358,22 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     }
     await p.locator('#play').click();
     await p.waitForFunction(()=>Number(document.querySelector('#seek').value)<300);
+    await p.locator('#coldChoice').click();
+    await p.locator('#thermometer').waitFor({state:'visible'});
+    assert.match(await p.locator('#tempNote').innerText(),/最適温度は酵素によって異なります/);
+    const stageButtons=p.locator('.steps button:visible');
+    assert.equal(await stageButtons.count(),3);
+    for(const [j,y,phrase] of [[0,88,/最適温度/],[1,146,/変性せず/],[2,88,/再び/]]){
+     await stageButtons.nth(j).click();
+     assert.equal(await p.locator('#mercury').getAttribute('d'),'M20 168V'+y);
+     assert.match(await p.locator('#caption').innerText(),phrase);
+    }
+    assert.deepEqual(await p.locator('.tally strong').allTextContents(),['2','1','2']);
+    await p.locator('#heat').click();
+    await p.locator('.steps button').nth(1).click();
+    assert.equal(await p.locator('#mercury').getAttribute('d'),'M20 168V30');
+    await p.locator('#acid').click();
+    assert.equal(await p.locator('#thermometer').isVisible(),false);
     await p.locator('#basicLink').click();
     await p.locator('#moleculeChoices').waitFor({state:'visible'});
     await p.locator('#reset').click();
