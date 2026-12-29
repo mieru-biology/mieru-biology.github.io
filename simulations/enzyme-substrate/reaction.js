@@ -5,7 +5,7 @@
   const shape=enzymeSurfaces(), steps=[...document.querySelectorAll('.steps button')];
   const rates=[...document.querySelectorAll('[data-rate]')];
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const {sin,cos,PI,min,max,abs}=Math;
+  const {sin,cos,PI,min,max}=Math;
   const clamp=(v,l=0,r=1)=>min(r,max(l,v));
   const smooth=(a,b,v)=>{const u=clamp((v-a)/(b-a));return u*u*(3-2*u)};
   const lerp=(a,b,t)=>a+(b-a)*t;
@@ -37,135 +37,91 @@
     for(const [i,p] of points.entries()) i===0 ? ctx.moveTo(...p) : ctx.lineTo(...p);
     ctx.stroke();ctx.restore();
   }
-  function hinge(side,angle,draw) {
-    ctx.save();
-    ctx.translate(side*83,106);
-    ctx.rotate(angle*side);
-    ctx.translate(-side*83,-106);
-    draw(ctx);ctx.restore();
-  }
-  function shade(x,y,rx,ry,opacity) {
-    ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
-    const g=ctx.createRadialGradient(0,0,0,0,0,1);
-    g.addColorStop(0,'rgba(7,64,67,'+opacity+')');g.addColorStop(1,'rgba(7,64,67,0)');
-    ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
-  }
-  function enzyme(angle) {
-    shade(4,178,167,23,.15);
-    shape.core(ctx);
-    hinge(-1,angle,shape.left);
-    hinge(1,angle,shape.right);
-  }
   function radiusArrow(x,y,dx) {
     const p=[[x,y],[x+dx,y],[x+dx-Math.sign(dx)*9,y-7],[x+dx,y],[x+dx-Math.sign(dx)*9,y+7]];
     stroke(p,'#fff',8);stroke(p,'#075f55',4);
   }
-  // Dashes trace the original, unoccupied inner rims of the active site.
-  function reference(angle,fit) {
-    const l=[[-80,-18],[-71,-11],[-69,5],[-66,17],[-57,23],[-53,32],[-48,33]];
-    const r=[[82,-21],[72,-15],[69,2],[65,17],[55,24],[50,31]];
-    for(const s of [-1,1]) hinge(s,angle,()=>{
-      const p=s===-1?l:r;
-      stroke(p,'rgba(255,255,255,.94)',5.6);
-      stroke(p,'#154f56',3.3,[5,5]);
-    });
-    stroke([[-31,34],[-20,32],[-10,23],[0,17],[9,21],[18,29],[31,31]],'#174d55',2.6,[4,5]);
+  function reference(initial,fit) {
+    shape.reference(ctx,initial);
     if(fit>.25 && t<8.66) {
       ctx.save();ctx.globalAlpha=smooth(.25,.86,fit)*(1-smooth(7.75,8.45,t));
-      for(const s of [-1,1]) radiusArrow(s*127,-62,-s*40);
+      for(const s of [-1,1]) radiusArrow(s*139,-56,-s*41);
       ctx.restore();
     }
   }
   function half(which,x,y,a,c=ctx) {
     c.save();c.translate(x,y);c.rotate(a);shape[which](c);c.restore();
   }
-  function substrate(x,y,a,split=0,turn=0,alpha=1,c=ctx) {
+  function substrate(x,y,a,split=0,alpha=1,c=ctx) {
     c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(a);
     if(split<1) {
-      const g=c.createLinearGradient(0,-7,0,7);
-      g.addColorStop(0,'#985020');g.addColorStop(.27,'#ffdf93');
-      g.addColorStop(.6,'#ef933d');g.addColorStop(1,'#9f4c1e');
-      c.fillStyle=g;c.scale(1,1-split);c.fillRect(-20,-6,40,12);c.scale(1,1/(1-split));
+      const radius=5*(1-split);
+      c.fillStyle='#b85523';c.fillRect(-19,-radius,38,2*radius);
     }
-    half('gold',-36-3*split,-3*split,-turn,c);
-    half('red',36+3*split,-4*split,turn,c);
+    const dx=49+4*split;
+    for(const s of [-1,1])half('unit',s*dx,-11*split,0,c);
     c.restore();
   }
   function incoming(time) {
     const q=smooth(0,3,time), p=1-q;
     return {
       x:p*(-32+sin(time*2.2)*11+sin(5*time)*2)+15*sin(q*PI),
-      y:p*(-111+sin(time*2.6)*3.5+sin(time*7)*.8),
+      y:1+p*(-112+sin(time*2.6)*3.5+sin(time*7)*.8),
       a:p*(.14+.146*sin(2.6*time))
     };
   }
-  function drawMolecules(fit) {
+  function drawMolecules() {
     const pose=incoming(t);
-    const contact=smooth(2.45,3,t)*(1-smooth(8.65,9.65,t));
-    if(contact>0) {
-      shade(-35,28,46,20,.35*contact);shade(35,27,42,21,.33*contact);
-      if(fit>.45) {
-        // Highlight where the two differently shaped groups are held.
-        ctx.save();ctx.globalAlpha=contact*smooth(.45,.95,fit);
-        for(const s of [-1,1]) {
-          stroke([[s*72,5],[s*58,1]],'#fcffff',2.8,[3,4]);
-          stroke([[s*52,34],[s*44,20]],'#fcffff',2.8,[3,4]);
-          stroke([[s*23,35],[s*24,24]],'#fcffff',2.8,[3,4]);
-        }
-        ctx.restore();
-      }
-    }
     if(t<8.9) {
       const cleave=smooth(6.05,6.58,t);
-      substrate(pose.x,pose.y,pose.a,cleave,cleave*.075);
+      substrate(pose.x,pose.y,pose.a,cleave);
       if(t>=6 && t<7.2){
         const halo=sin(PI*(t-6)/1.2);
         ctx.save();ctx.globalAlpha=halo;
         for(const s of [-1,1]){
-          stroke([[0,s*9],[0,s*(11+7*halo)]],'#fffae6',5);
-          stroke([[0,s*9],[0,s*(11+7*halo)]],'#b87121',2.4);
+          const y=1-11*cleave;
+          stroke([[0,y+s*8],[0,y+s*(11+7*halo)]],'#fffae6',5);
+          stroke([[0,y+s*8],[0,y+s*(11+7*halo)]],'#ac551c',2.4);
         }
         ctx.restore();
       }
       return pose;
     }
-    const rise=smooth(8.9,10.5,t), apart=smooth(9.40,11.55,t), drift=smooth(10.55,12,t);
-    const x=39+116*apart+57*drift, y=-3-97*rise-48*drift;
-    const lx=-x+5*sin(rise*6)*rise,ly=y-11*rise,rx=x+3*sin(rise*8),ry=y-1+12*rise;
+    // Lift both products out of the pocket before they move laterally.
+    const rise=smooth(8.9,10.5,t),apart=smooth(9.55,11.55,t),drift=smooth(10.55,12,t);
+    const x=53+103*apart+41*drift, y=-10-87*rise-34*drift;
+    const lx=-x,ly=y-8*rise,rx=x,ry=y+10*rise;
     ctx.save();ctx.globalAlpha=1-smooth(10.75,11.47,t);
-    half('gold',lx,ly,-.075-.83*apart);
-    half('red',rx,ry,.075+1.1*apart);ctx.restore();
+    half('unit',lx,ly,-.83*apart);
+    half('unit',rx,ry,1.1*apart);ctx.restore();
     if(t>11.15) {
       const u=smooth(11.15,12,t);
       ctx.save();ctx.globalAlpha=u;
-      half('other',lerp(-9,-25,u),lerp(-148,-112,u),lerp(.1,-.17,u));
+      half('other',lerp(-9,-25,u),lerp(-135,-112,u),lerp(.1,-.17,u));
       ctx.restore();
     }
     return {lx,ly,rx,ry};
   }
   function drawOther() {
-    // The molecule's projecting centre meets the ridge around y=13.
-    // It never enters the pocket, drives the hinge, or breaks into products.
+    // The central projection touches the ridge without entering either pocket.
     const approach=smooth(0,2.12,t), away=smooth(5.2,7.55,t);
     const leaving=smooth(6,7.8,t);
-    const x=-25*(1-approach)+9*sin(3*t)*(1-approach)+4*sin(2.8*t)*approach+145*leaving;
-    // Let the tips meet briefly, then drift apart without fitting together.
-    const contact=4.3*(1-smooth(.04,.45,abs(t-2.16)));
-    const y=-112+77*approach-5*sin(2.7*(t-2.16))**2*approach-78*away+contact;
-    const a=-.17*(1-approach)+.06*sin(4*t)*approach+.72*leaving;
+    const x=(-25+9*sin(3*t))*(1-approach)+4*sin(2.8*t)*approach+145*leaving;
+    const y=-112+77.7*approach-5*sin(2.7*(t-2.16))**2*approach-78*away;
+    const a=-.17*(1-approach)+.045*sin(4*t)*approach+.72*leaving;
     ctx.save();ctx.globalAlpha=1-smooth(7.3,7.95,t);
     half('other',x,y,a);ctx.restore();
     if(t>7.1) {
       const u=smooth(7.1,8,t);
-      substrate(lerp(-88,-32,u),lerp(-147,-111,u),lerp(-.2,.14,u),0,0,u);
+      substrate(lerp(-88,-32,u),lerp(-136,-111,u),lerp(-.2,.14,u),0,u);
     }
     return {x,y,a};
   }
   function moleculeIcons() {
     for(const id of ['substrate','other']) {
       const c=$(id).querySelector('canvas').getContext('2d');
-      c.save();c.translate(40,24);c.scale(.56,.56);
-      if(id==='substrate')substrate(0,0,.02,0,0,1,c);
+      c.save();c.translate(40,25);c.scale(.41,.41);
+      if(id==='substrate')substrate(0,0,0,0,1,c);
       else shape.other(c);
       c.restore();
     }
@@ -185,19 +141,19 @@
     ctx.save();ctx.beginPath();ctx.arc(x,y,3.6/scale,0,2*PI);
     ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.4/scale;ctx.strokeStyle='white';ctx.stroke();ctx.restore();
   }
-  function annotate(pos,angle) {
-    const ink='#07585a', amber='#934207', a=min(239,w*.5/scale-10/scale);
+  function annotate(pos) {
+    const ink='#235e3d', amber='#923e10', a=min(239,w*.5/scale-10/scale);
     const compact=w/scale<670;
     const pad=compact?6/scale:9;
     const eX=compact?a-37/scale:min(231,w*.33/scale);
     if(other || t<3 || t>=6.58) {
-      leader([[-114,106],[-157,143],[-eX,143]],ink);
+      leader([[-95,98],[-157,143],[-eX,143]],ink);
       textAt('酵素',-eX-pad,142,ink,'right');
     }
     if(other) {
       if(t<6.1){
         const x=compact?a-62/scale:min(227,w*.31/scale);
-        leader([[54+angle*65,33],[90,-57],[x,-57]],ink);
+        leader([[76,45],[119,-57],[x,-57]],ink);
         textAt('活性部位',x+pad,-58,ink,'left');
       }
       if(t<7.12) {
@@ -212,7 +168,7 @@
     }
     if(t<3) {
       const x=compact?a-62/scale:min(227,w*.31/scale);
-      leader([[51+angle*76,32],[85,-53],[x,-53]],ink);
+      leader([[76,45],[119,-53],[x,-53]],ink);
       textAt('活性部位',x+pad,-54,ink,'left');
       const title=cycles>0?'次の基質':'基質';
       const target=compact?min(137,a-(title.length*14+10)/scale):212;
@@ -221,11 +177,11 @@
       textAt(title,-target-pad,ty-1,amber,'right');
     } else if(t<6.58) {
       // Label the whole complex, with one endpoint on each molecule.
-      leader([[-37,-12],[-37,-63],[0,-82]],ink);
-      leader([[104,-18],[104,-63],[0,-82]],ink);
+      leader([[-49,-10],[-49,-63],[0,-82]],ink);
+      leader([[121,-3],[121,-63],[0,-82]],ink);
       textAt('酵素基質複合体',0,-108,ink,'center',1.16);
     } else if(t<10.65) {
-      const {lx=-39,ly=-3,rx=39,ry=-4}=pos;
+      const {lx=-53,ly=-10,rx=53,ry=-10}=pos;
       const ty=min(-90,ly-24);
       const out=smooth(9.55,10.3,t);
       for(const [x,y,s] of [[lx,ly,-1],[rx,ry,1]]) {
@@ -240,13 +196,12 @@
     drawWater(elapsed+t);
     ctx.save();
     ctx.translate(w/2,cy);ctx.scale(scale,scale);
-    const initial={basic:.098,lock:0,induced:.34}[mode];
+    const initial=mode==='induced'?1:0;
     const fit=other ? 0 : smooth(3,4.52,t)*(1-smooth(8.66,9.80,t));
-    const angle=initial*(1-fit);
-    enzyme(angle);
-    const pos=other ? drawOther() : drawMolecules(fit);
+    shape.enzyme(ctx,initial*(1-fit));
+    const pos=other ? drawOther() : drawMolecules();
     if($('labels').checked) {
-      if(mode==='basic')annotate(pos,angle);
+      if(mode==='basic')annotate(pos);
       else reference(initial,mode==='induced' ? fit : 0);
     }
     ctx.restore();
@@ -300,7 +255,7 @@
       $('seek').setAttribute('aria-valuetext',(step+1)+' '+labels[step]+'、'+$('caption').textContent);
       scene.setAttribute('aria-label',$('modeName').textContent+'。'+
         (other?'紫色の分子は形が合わず、結合も分解もされずに離れます。':
-         '黄と赤がつながった基質が青緑色の酵素に結合し、2つの生成物に分かれて離れます。')+
+         'オレンジ色の基質が薄緑色の酵素に結合し、2つの生成物に分かれて離れます。')+
         (mode!=='basic' && $('labels').checked?'点線は結合前の活性部位の輪郭です。':''));
     }
     $('seek').value=Math.round(progress*1200);
