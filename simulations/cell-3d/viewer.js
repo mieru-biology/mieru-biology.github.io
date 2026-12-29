@@ -9,16 +9,27 @@ const atlasPageTitle=document.title;
 const names={animal:'動物細胞',yeast:'酵母',plant:'植物細胞',bacteria:'細菌細胞',arch:'アーキア（古細菌）'};
 const primary=['animal','plant','bacteria'];
 const supplement=t=>t==='arch'||t==='yeast';
+async function approved(key,legacy){
+ try{
+  const {loadBlender}=await import('./models/blender.js?v=1');
+  return await loadBlender(key);
+ }catch(e){
+  console.warn('高精細モデルを読み込めないため、従来の模型を使用します。',e);
+  return legacy();
+ }
+}
 const factories={
  arch:()=>import('./models/microbes.js?v=atlas34').then(m=>m.buildArch),
  yeast:()=>import('./models/microbes.js?v=atlas34').then(m=>m.buildYeast),
- animal:()=>import('./models/animal.js?v=atlas34').then(m=>m.buildAnimal),
- plant:()=>import('./models/plant.js?v=atlas34').then(m=>m.buildPlant),
+ animal:()=>approved('animal',()=>import('./models/animal.js?v=atlas34').then(m=>m.buildAnimal)),
+ plant:()=>approved('plant',()=>import('./models/plant.js?v=atlas34').then(m=>m.buildPlant)),
  bacteria:()=>import('./models/bacteria.js?v=atlas35').then(m=>m.buildBacteria)
 };
-const builders={};
+const builders={},pendingModels={};
 async function ensureModel(key){
- if(!builders[key])builders[key]=await factories[key]();
+ if(builders[key])return;
+ if(!pendingModels[key])pendingModels[key]=factories[key]().finally(()=>delete pendingModels[key]);
+ builders[key]=await pendingModels[key];
 }
 function showError(){
  $('loading').hidden=false;$('loading').querySelector('span').textContent='模型を読み込めませんでした。';
@@ -69,6 +80,7 @@ function init(){
  const V=(...args)=>new T.Vector3(...args),box=()=>new T.Box3();
  const localPlane=new T.Plane(V(0,0,-1),.25),clipPlane=new T.Plane(),ray=new T.Raycaster(),pointer=new T.Vector2();
  let type='animal',model,meshes=[],selected=null,isolated=false,mode='cut',labelMode=1;
+ let young=false,feature=null;
  let linked=false,gram='negative',ratio='fit',commonScale=1;
  let collection='cells',variety=null,loadModelToken=0;
  let lowFrames=0,fastFrames=0,adaptive=false;
@@ -144,12 +156,16 @@ function init(){
   }
  }
  function prepare(root,key){
-  batch(root,key);
+  if(!root.userData.blender)batch(root,key);
   root.updateMatrixWorld(true);const list=[];
   root.traverse(o=>{
    if(!o.isMesh)return;
    const base=o.material;
    o.material=base.clone();
+   if(root.userData.blender){
+    o.material.onBeforeCompile=base.onBeforeCompile;
+    o.material.userData.fade={value:0};
+   }
    const shape=o.isInstancedMesh?o:o.geometry;
    if(!shape.boundingBox)shape.computeBoundingBox();
    const matrix=new T.Matrix4();
@@ -166,6 +182,7 @@ function init(){
  };
  function belongs(item){
   const {o,id}=item;
+  if(o.userData.art)return model.includes(o.userData,selected,linked,young);
   if(o.userData.isolatedOnly)return isolated&&!linked&&selected===o.userData.isolatedOnly;
   if(linked)return ['nuc','pore','chrom','nucleolus','rer','ser'].includes(id)||!!o.userData.attached;
   if(selected==='nuc'&&['pore','chrom','nucleolus'].includes(id))return true;
@@ -179,8 +196,32 @@ function init(){
   const highlight=pairTask?(comparison?'group':null):comparing?(peerType==='bacteria'&&question[4]||question[3]):selected;
   const grouped=pairTask?(pairTask.focus[pair.indexOf(peerType)]||[]):highlight==='nuc'?['nuc','nucleolus','chrom','pore']:highlight==='flag'?['flag','motor']:[highlight];
   const focus=isolated;
+  const wall=comparing||enabled('wall');
   for(const item of items){
    const {id,o,base}=item,u=o.userData,m=o.material;
+   if(u.art){
+    o.visible=focus?belongs(item):u.visible(u,mode,wall,!comparing&&young);
+    if(!comparing&&!enabled(u.layer)&&!(focus&&selected==='mp'))o.visible=false;
+    if(!o.visible)continue;
+    m.color.copy(base.color);
+    let alpha=u.envelope&&!focus&&mode==='clear'?1-Number($('opacity').value)/100:1;
+    if(!comparing&&u.layer==='sap')alpha=1-Number($('sapAlpha').value)/100;
+    let dim=false;
+    if(focus&&feature){
+     dim=['グラナ','チラコイド'].includes(feature.name)?u.feature!==feature.name:!feature.colors.includes(u.tint);
+     if(!dim&&feature.name==='膜間腔')m.color.setHex(0x08b6d5);
+    }else if(highlight&&!focus){
+     dim=!(grouped.includes(id)||grouped.includes('rer')&&u.attached||grouped.includes('mem')&&id==='mp');
+    }
+    m.userData.fade.value=dim?.76:0;
+    if(dim&&software)m.color.lerp(new T.Color(0xf4f8f6),.72);
+    if(dim&&!focus){
+     if(u.envelope||id==='mem'||id==='wall'||id==='cyto'||id==='vac')alpha*=.32;
+    }
+    m.opacity=alpha;m.transparent=alpha<1;m.depthWrite=!m.transparent;
+    if(alpha<=0)o.visible=false;
+    continue;
+   }
    o.visible=focus?belongs(item):!u.isolatedOnly;
    if(u.sectionOnly||u.cutawayOnly&&(mode!=='cut'||focus))o.visible=false;
    if(tool==='observe'&&(!enabled(u.layer==='mem'?'shell':u.layer||checkId(id))||id==='motor'&&!enabled('flag')))o.visible=false;
@@ -230,7 +271,7 @@ function init(){
    if(id!==loadModelToken)return;
   }
   if(model){removeExtra();dispose(model.group);}
-  type=key;
+  type=key;young=false;feature=null;
   model=builders[type](T,gram,hairSettings);meshes=prepare(model.group,type);turntable.add(model.group);
   choose('cell',type);
   for(const b of all('button[data-cell]')){
@@ -238,6 +279,8 @@ function init(){
    b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
   }
   $('stage').dataset.cell=type;
+  $('stage').dataset.model=model.blender?'blender':'standard';
+  if(model.blender)$('still').href='./models/'+type+'-blender.jpg';
   $('stage').dataset.triangles=String(meshes.reduce((n,{o})=>n+((o.geometry.index?.count||o.geometry.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1),0));
   document.title=!location.hash?atlasPageTitle:'見える3D細胞｜'+names[type]+'｜見える生物学';
   $('parts').innerHTML=model.parts.map((p,i)=>'<button class="part-button '+(p.name.length>=9?'long':'')+'" data-part="'+p.id+'" style="--part:'+p.color+'"><b>'+(i+1)+'</b><span>'+p.name+'</span></button>').join('');
@@ -247,6 +290,8 @@ function init(){
   const toggles=Object.entries(layers[type]).filter(([id])=>!['outer','peri'].includes(id)||part(id));
   $('checks').innerHTML=toggles.map(([id,name])=>'<label><input type="checkbox" checked id="'+id+'">'+name+'</label>').join('');
   for(const [id] of toggles)$(id).onchange=()=>{
+   if(model.blender&&mode==='outer'&&!enabled('shell')&&(type==='animal'||!enabled('wall')))mode='cut';
+   if(model.blender&&selected==='pd'&&!enabled('wall')&&!isolated)selected=null;
    const vacGone=type==='plant'&&selected==='vac'&&!$('tonoplast').checked&&(!$('sap').checked||+$('sapAlpha').value===100);
    if(vacGone||(type!=='plant'||selected!=='vac')&&!$(id).checked&&checkId(selected)===id){selected=null;isolated=linked=false;fit();}
    refresh();
@@ -345,10 +390,16 @@ function init(){
   $('flagScope').hidden=!showScope;
   if(showScope)$('flagScope').textContent=allFlagella?'1本を拡大':hairSettings.flagCount+'本をまとめて見る';
   const p=part(selected);
+  $('vacuoles').hidden=type!=='plant'||!model.blender||(isolated&&selected!=='vac');
+  choose('vacuole',young?'young':'mature');
   $('quick').hidden=!!p||type==='animal';
   $('linked').hidden=supplement(type)||type==='bacteria'||!['nuc','rer','ser'].includes(selected)||linked;
   $('partName').textContent=linked?'核膜から小胞体へ':p?.name||'取り出して観察';
   $('partDescription').textContent=linked?'核膜の外膜が粗面小胞体に続き、さらに管状の滑面小胞体へとつながります。回転して、膜のつながりとリボソームの分布をたどりましょう。':p?.description||'下のボタンで拡大できます。模型や番号付きの名前を選ぶと、細胞の中での位置がわかります。';
+  if(model.blender&&isolated&&!linked&&model.details[selected]?.some(p=>p.colors.length)){
+   $('partDescription').textContent+=' 図中の名称を押すと、その部分を強調できます。';
+  }
+  if(young&&selected==='vac')$('partDescription').textContent='小さな液胞が複数ある例です。ほかの構造は固定し、液胞の大きさと数の違いを示しています。';
   $('isolate').hidden=!p;$('isolate').textContent=isolated?'位置を確認':'取り出して観察';
   pressed($('isolate'),isolated);
   $('isolate').setAttribute('aria-label',isolated?'細胞内での位置を確認':'この部位だけを見る');
@@ -360,6 +411,8 @@ function init(){
   $('opacityRow').hidden=mode!=='clear'||isolated;
  }
  function refresh(){
+  feature=null;
+  $('still').hidden=tool!=='observe'||!model.blender;
   if(!isolated||selected!=='flag'||hairSettings.flagCount===1)allFlagella=false;
   if(tool==='observe')info();
   const title=tool==='observe'?names[type]:variety?.name||(collection==='pair'?'2種類の細胞':'3種類の細胞');
@@ -369,7 +422,7 @@ function init(){
   Object.assign($('stage').dataset,{mode,selected:selected||'',isolated:String(isolated)});
   canvas.setAttribute('aria-label',title+'の3D模型。ドラッグまたは矢印キーで回転できます。');
   const scaled=tool==='observe'&&!isolated;
-  $('modelNote').textContent=(type==='plant'&&tool==='observe'?'成熟した葉肉細胞の一例です。':'')+'学習用の模式模型です。色・個数・配置・大きさの比率を調整し、一部を開いて示しています。'+(scaled?'縮尺は'+(type==='bacteria'?'菌体長':type==='yeast'?'母細胞の長径':'細胞の長径')+'を約'+lengths[type]+' µmとした目安です。':'')+(software?' この端末では簡易描画を使用しています。':'');
+  $('modelNote').textContent=(type==='plant'&&tool==='observe'?(young?'液胞のみを若い細胞の例に切り替えています。':'成熟した葉肉細胞の一例です。'):'')+'学習用の模式模型です。色・個数・配置・大きさの比率を調整し、一部を開いて示しています。'+(scaled?'縮尺は'+(type==='bacteria'?'菌体長':type==='yeast'?'母細胞の長径':'細胞の長径')+'を約'+lengths[type]+' µmとした目安です。':'')+(software?' この端末では簡易描画を使用しています。':'')+(!model.blender&&tool==='observe'&&['animal','plant'].includes(type)?' 高精細モデルを読み込めなかったため、従来の模型を表示しています。':'');
   apply();makeLabels();
  }
  function select(id){
@@ -379,10 +432,17 @@ function init(){
   if(selected&&mode==='outer'&&!['mem','pg','wall','layer','bud','flag','pili','sexPilus','motor','outer','capsule','peri'].includes(id))mode='cut';
   if(type==='plant'&&selected==='vac'&&(!$('sap').checked||+$('sapAlpha').value===100)&&!$('tonoplast').checked)$('tonoplast').checked=true;
   if(selected&&(type!=='plant'||selected!=='vac')&&Object.hasOwn(layers[type],checkId(id))&&$(checkId(id)))$(checkId(id)).checked=true;
+  if(model.blender&&selected==='mp')$('shell').checked=true;
+  if(model.blender&&selected==='mem'&&mode==='outer'&&type==='plant'&&enabled('wall'))mode='cut';
+  if(model.blender&&selected==='pd')$('wall').checked=true;
   if(isolated)resetAngles();refresh();if(isolated)fit(true,true);
   if(width<530&&selected&&$('info').getBoundingClientRect().top<$('stage').getBoundingClientRect().bottom+65)document.querySelector('.workspace').scrollIntoView({block:'start'});
  }
  function resetAngles(){
+  if(model.blender&&tool==='observe'){
+   const [pitch,yaw]=isolated&&model.angles[linked?'link':selected]||model.initial;
+   turntable.quaternion.setFromEuler(new T.Euler(-pitch,-yaw,0));return;
+  }
   turntable.quaternion.copy(defaultQ());
   if(isolated&&!linked&&['plant','animal'].includes(type)){
    if(selected==='pore'){
@@ -414,7 +474,10 @@ function init(){
   if(bounds.isEmpty())bounds.set(V(-5,-3,-2),V(5,3,2));
   bounds.getCenter(center);
   const size=bounds.getSize(V());
-  span=Math.max(size.y/Math.max(.6,1-106/height),size.x*height/width*(width<520?1.12:1.19),size.z*1.09,.38);
+  span=Math.max(size.y/Math.max(.6,1-106/height),size.x*height/width*(width<520?1.12:1.19),size.z*1.09,model.blender&&isolated?.045:.38);
+  if(model.blender&&isolated&&tool==='observe'&&model.details[selected]&&!linked){
+   span*=width<530?(selected==='chl'?1.48:1.31):1.16;
+  }
   if(isolated&&selected==='pd')span*=1.10;
   if(tool==='compare'&&!variety)span=2;
   if(reset){zoom=1;pan.set(0,0,0);}
@@ -491,6 +554,10 @@ function init(){
   if(tool==='compare')return peers.map(p=>({name:names[p.type]+(ratio==='real'?' '+lengths[p.type]+' µm':''),peer:p}));
   if(isolated){
    if(linked)return model.parts.filter(p=>['nuc','rer','ser'].includes(p.id));
+   if(model.blender){
+    const pins=model.details[selected==='vac'&&young?'young':selected]||[];
+    return pins.filter(p=>!p.colors.length||meshes.some(({o})=>o.visible&&p.colors.includes(o.userData.tint)));
+   }
    const marked=meshes.filter(i=>i.id===selected&&belongs(i)&&i.o.visible&&i.o.userData.callout).map(i=>i.o.userData.callout);
    if(type==='bacteria'&&selected==='flag'){
     if(allFlagella)return [];
@@ -542,22 +609,31 @@ function init(){
   }
   const ids={arch:['mem','layer','dna','rib'],yeast:['wall','bud','nuc','mito','vac','gol'],animal:['mem','nuc','rer','mito','gol','ser'],plant:['wall','vac','nuc','chl','mito','gol'],bacteria:['pg','pili','dna','plasmid','flag']}[type];
   if(type==='bacteria'&&mode==='outer'&&part('outer')&&enabled('outer'))ids[0]='outer';
-  const visible=p=>(type==='plant'&&p.id==='vac'?enabled('tonoplast')||enabled('sap'):enabled(checkId(p.id)))&&(mode!=='outer'||['mem','pg','wall','layer','bud','pili','sexPilus','flag','motor','capsule','outer','peri'].includes(p.id));
+  if(model.blender&&type==='plant'&&!enabled('wall'))ids[0]='mem';
+  const visible=p=>(!model.blender||meshes.some(({o,id})=>o.visible&&id===p.id))&&(type==='plant'&&p.id==='vac'?enabled('tonoplast')||enabled('sap'):enabled(checkId(p.id)))&&(mode!=='outer'||['mem','pg','wall','layer','bud','pili','sexPilus','flag','motor','capsule','outer','peri'].includes(p.id));
   return model.parts.filter(p=>visible(p)&&(labelMode===2||(selected?p.id===selected:ids.includes(p.id)&&!(width<530&&['mem','rer'].includes(p.id)))));
  }
  function makeLabels(){
   const number=labelMode===2&&!extra&&!isolated;
-  const few=width<530&&(extra?.userData.labels?.length>5||isolated&&selected==='chl');
+  const few=width<530&&(extra?.userData.labels?.length>5||isolated&&!model.blender&&selected==='chl');
   $('labelsToggle').querySelector('span').textContent=labelMode===0?'非表示':few?(labelMode===2?'全て':'主要'):number&&tool==='observe'?'番号':'名称';
   $('labelsToggle').setAttribute('aria-label','ラベルを切り替える');
   let labels=labelList();
   if(few&&labelMode===1)labels=labels.slice(0,5);
   callouts=labels.map(p=>{
-   const action=tool==='observe'&&p.id;
+   const action=tool==='observe'&&(p.id||p.colors?.length);
    const b=document.createElement(action?'button':'span');
    b.className='tag'+(action?'':' static')+(number&&action?' num':'');
    b.textContent=number&&action?model.parts.indexOf(p)+1:p.name;
-   if(action){
+   if(action&&p.colors){
+    b.dataset.feature=p.name;b.style.setProperty('--accent',p.hue);
+    b.title=p.name+'を強調';pressed(b,feature===p);
+    b.onclick=()=>{
+     feature=feature===p?null:p;
+     for(const c of callouts)if(c.colors?.length)pressed(c.b,c.name===feature?.name);
+     apply();
+    };
+   }else if(action){
     b.dataset.label=p.id;b.setAttribute('aria-label',p.name);pressed(b,selected===p.id);b.onclick=()=>select(p.id);
    }
    return {...p,b,num:number&&action};
@@ -574,7 +650,7 @@ function init(){
    return {...c,x,y};
   }).filter(c=>!c.b.hidden);
   function place(c,x,y,line=false){
-   if(line)lines+='<path d="M'+c.x+' '+c.y+' L'+x+' '+y+'"/><circle cx="'+c.x+'" cy="'+c.y+'" r="3.4"/>';
+   if(line)lines+='<path d="M'+c.x+' '+c.y+' L'+x+' '+y+'"/><circle cx="'+c.x+'" cy="'+c.y+'" r="3.4"'+(c.name==='リボソーム'&&c.colors?' style="fill:none"':'')+'/>';
    c.b.style.left=x+'px';c.b.style.top=y+'px';painted.push({...c,l:x,top:y,line});
   }
   for(const c of list)if(c.peer){
@@ -588,7 +664,7 @@ function init(){
    }
    place(c,x,y,Math.hypot(c.x-x,c.y-y)>5);
   }
-  if(isolated&&!linked&&list.length&&(small&&['chl','mito'].includes(selected)||selected==='flag')&&type!=='yeast'&&list.length<=5){
+  if(!model.blender&&isolated&&!linked&&list.length&&(small&&['chl','mito'].includes(selected)||selected==='flag')&&type!=='yeast'&&list.length<=5){
    const n=Math.ceil(list.length/2),sorted=list.slice().sort((a,b)=>a.y-b.y);
    for(const [i,col] of [sorted.slice(0,n),sorted.slice(n)].entries()){
     col.sort((a,b)=>a.x-b.x);
@@ -603,8 +679,15 @@ function init(){
    $('lines').innerHTML=lines;
    return;
   }
+  if(isolated&&model.blender&&selected==='chl'){
+   const bridge=list.find(c=>c.name==='ストロマラメラ');
+   if(bridge){
+    place(bridge,width*.48,small?59:75,true);
+    list.splice(list.indexOf(bridge),1);
+   }
+  }
   for(const left of [true,false]){
-   const col=list.filter(c=>!c.peer&&!c.num&&(c.x<width/2)===left).sort((a,b)=>a.y-b.y);
+   const col=list.filter(c=>!c.peer&&!c.num&&(c.side===undefined?c.x<width/2:c.side===0)===left).sort((a,b)=>a.y-b.y);
    const gap=Math.min(small?34:47,(height-(small?112:144))/Math.max(1,col.length-1));
    let prev=0;
    col.forEach((c,i)=>{
@@ -612,7 +695,9 @@ function init(){
     const x=left?pad+w/2:width-pad-w/2;
     const nearEnd=extra&&['shape-vibrio','shape-spirillum'].includes(extra.name)&&c.name.includes('鞭毛');
     const idealY=nearEnd?(c.y<height/2?height*.22:height*.78):c.y+(c.y-height/2)*(small?1.15:.5);
-    const y=clamp(idealY,Math.max(small?56:72,prev+gap),height-(small?56:72)-gap*(col.length-i-1));
+    const y=small&&isolated&&model.blender&&selected==='chl'&&col.length>2
+     ?59+i*(height-118)/(col.length-1)
+     :clamp(idealY,Math.max(small?56:72,prev+gap),height-(small?56:72)-gap*(col.length-i-1));
     place(c,x,y,true);prev=y;
    });
   }
@@ -670,7 +755,7 @@ function init(){
   post.add(new T.Mesh(new T.PlaneGeometry(2,2),material));
   return ()=>{
    const w=canvas.width,h=canvas.height;
-   if(w*h>2850000||adaptive&&(spin||pointers.size)||$('quality').value==='low'||mode==='clear'||tool==='compare'||selected&&!isolated||tween){
+   if((model.blender&&!extra)||w*h>2850000||adaptive&&(spin||pointers.size)||$('quality').value==='low'||mode==='clear'||tool==='compare'||selected&&!isolated||tween){
     renderer.render(scene,camera);return;
    }
    target.setSize(w,h);
@@ -771,6 +856,13 @@ function init(){
   ray.setFromCamera(pointer,camera);
   const targets=meshes.filter(({o,id})=>o.visible&&id&&!o.userData.skipPick&&(id!=='cyto'||isolated)&&(!o.userData.envelope||mode==='outer'||isolated)).map(item=>item.o);
   const hit=ray.intersectObjects(targets,false).find(h=>!h.object.material.clippingPlanes?.length||clipPlane.distanceToPoint(h.point)>=-.001);
+  if(hit&&model.blender&&isolated&&!linked){
+   const u=hit.object.userData;
+   const pin=callouts.find(c=>c.colors?.includes(u.tint)&&(!['グラナ','チラコイド'].includes(c.name)||u.feature===c.name));
+   if(pin)pin.b.click();
+   else if(feature){feature=null;apply();makeLabels();}
+   return;
+  }
   if(hit)select(partId(hit.object));
  }
  canvas.addEventListener('pointerdown',e=>{if(e.button>0)return;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};moved=pointers.size>1;canvas.classList.add('dragging');if(adaptive){setResolution();requestRender();}});
@@ -847,6 +939,14 @@ function init(){
  };
  listen('ratio',setRatio);
  $('quality').onchange=()=>{adaptive=false;lowFrames=fastFrames=0;resize();};
+ listen('vacuole',value=>{
+  if(type!=='plant'||!model.blender||tool!=='observe')return;
+  young=value==='young';
+  if(mode==='outer')mode='cut';
+  if(!enabled('tonoplast')&&(!enabled('sap')||+$('sapAlpha').value===100))$('tonoplast').checked=true;
+  if(!isolated&&selected!=='vac')selected=null;
+  refresh();if(isolated)fit(true,true);
+ });
  listen('mode',value=>{
   const reset=isolated;mode=value;linked=false;isolated=false;selected=null;if(reset)resetAngles();$('shell').checked=true;
   refresh();fit();
@@ -854,13 +954,14 @@ function init(){
  listen('view',value=>{
   setSpin(false);
   turntable.quaternion.setFromEuler(new T.Euler(...{front:[0,0,0],side:[0,-Math.PI/2,0],back:[0,Math.PI,0],top:[Math.PI/2,0,0]}[value]));
-  if(isolated&&selected==='pore'&&['animal','plant'].includes(type)){
+  if(!model.blender&&isolated&&selected==='pore'&&['animal','plant'].includes(type)){
    turntable.quaternion.multiply(model.group.getObjectByName('pore-unit').quaternion.clone().invert());
   }
   requestRender();
  });
  $('labelsToggle').onclick=()=>{
-  labelMode=(tool==='observe'&&!isolated||width<530&&(extra?.userData.labels?.length>5||isolated&&selected==='chl'))?(labelMode+1)%3:labelMode?0:1;makeLabels();
+  if(feature){feature=null;apply();}
+  labelMode=(tool==='observe'&&!isolated||width<530&&(extra?.userData.labels?.length>5||isolated&&!model.blender&&selected==='chl'))?(labelMode+1)%3:labelMode?0:1;makeLabels();
  };
  $('zoomIn').onclick=()=>{zoom=Math.min(8,zoom*1.25);requestRender();};
  $('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom/1.25);requestRender();};
@@ -1024,7 +1125,7 @@ function init(){
     whole(question,0,(kind==='pair'?comparisonFor([left,right],names):questions).length-1);
   }
   const [surface,key,alone,joined,group,opacity,sap,mask,pattern,count,flag,pilus,conj]=args;
-  return kind==='observe'&&args.length===13&&['cut','outer','clear'].includes(surface)&&
+  return kind==='observe'&&(args.length===13||cell==='plant'&&args.length===14&&flags(args[13]))&&['cut','outer','clear'].includes(surface)&&
    typeof key==='string'&&/^[a-zA-Z0-9_-]{0,40}$/.test(key)&&flags(alone,joined,group,conj)&&
    (!alone||!!key)&&(!joined||(alone&&['animal','plant'].includes(cell)&&['nuc','rer','ser'].includes(key)))&&
    (!group||(cell==='bacteria'&&alone&&key==='flag'))&&whole(opacity,0,100)&&whole(sap,0,100)&&
@@ -1043,7 +1144,7 @@ function init(){
   const hidden=Object.keys(layers[type]).reduce((v,id,i)=>$(id)?.checked===false?v|(1<<i):v,0);
   return [...base,mode,selected||'',isolated,linked,allFlagella,+$('opacity').value,+$('sapAlpha').value,
    hidden,hairSettings.flagPattern,hairSettings.flagCount,Math.round(hairSettings.flagLength*10),
-   Math.round(hairSettings.piliLength*10),hairSettings.conjugative];
+   Math.round(hairSettings.piliLength*10),hairSettings.conjugative,...(young?[true]:[])];
  }
  async function applyShared(a,token){
   await initialView;
@@ -1075,6 +1176,7 @@ function init(){
    if(key&&!part(key))return false;
    if(tool!=='observe')await changeTool('observe');
    if(token!==routeToken||tool!=='observe')return false;
+   young=cell==='plant'&&!!model.blender&&!!args[13];
    mode=surface;selected=key||null;isolated=alone;linked=joined;allFlagella=group;
    $('opacity').value=opacity;$('opval').textContent=opacity+'%';
    $('sapAlpha').value=sap;$('sapValue').textContent=sap+'%';

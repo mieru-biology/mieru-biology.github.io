@@ -14,9 +14,23 @@ const url=p=>new URL(p,base).href;
    assert.ok(await page.locator('#stage').isVisible());
   };
   await page.goto(url('simulations/cell-3d/'));await page.locator('#loading').waitFor({state:'hidden'});await page.waitForFunction(()=>!!document.querySelector('#stage').dataset.orientation);
-  for(const [type,name,count] of [['animal','動物細胞',17],['plant','植物細胞',18],['bacteria','細菌細胞',12]]){
+  for(const [type,name,count] of [['animal','動物細胞',18],['plant','植物細胞',19],['bacteria','細菌細胞',12]]){
    await page.getByRole('tab',{name,exact:true}).click();await page.waitForFunction(type=>document.querySelector('#stage').dataset.cell===type,type);assert.equal(await page.locator('#parts button').count(),count);
    await checkObservation(type);
+   if(type==='plant'||type==='animal'){
+    assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
+    assert.match(await page.locator('[data-part="mp"]').innerText(),/膜タンパク質/);
+    for(const organelle of type==='plant'?['chl','mito']:['mito']){
+     await page.locator('[data-part="'+organelle+'"]').click();
+     await page.locator('#isolate').click();
+     for(const name of ['環状DNA','リボソーム']){
+      const tag=page.locator('#labels [data-feature="'+name+'"]');
+      await tag.click();
+      assert.equal(await tag.getAttribute('aria-pressed'),'true');
+     }
+     await page.locator('#clearSelection').click();
+    }
+   }
    assert.match(await page.locator('#stage').getAttribute('data-engine'),/^(webgl|software)$/);
    const before=await page.locator('#stage').getAttribute('data-orientation');await page.locator('#scene').press('ArrowRight');await page.waitForFunction(before=>document.querySelector('#stage').dataset.orientation!==before,before);
    await page.getByRole('button',{name:'外形を見る',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-mode'),'outer');

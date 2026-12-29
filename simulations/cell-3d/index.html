@@ -24,9 +24,9 @@
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 
  <link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-3d/">
- <link rel="stylesheet" href="style.css?v=atlas36">
+ <link rel="stylesheet" href="style.css?v=blender1">
  <script defer src="../dna-atlas/three.min.js"></script>
- <script type="module" src="viewer.js?v=scene1"></script>
+ <script type="module" src="viewer.js?v=blender1"></script>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="42" height="35" alt="">見える生物学</a><a id="atlasTop" href="../cell.html#animal">細胞図鑑へ <span aria-hidden="true">↗</span></a></div></header>
@@ -82,6 +82,7 @@
      <div id="info" aria-live="polite"><h2 id="partName"></h2><p id="partDescription"></p><div id="spots" aria-label="注目する構造を取り出す"></div>
       <div class="actions"><button id="isolate"></button><button id="flagScope" hidden></button><button id="linked" hidden>核と小胞体のつながり</button><button id="clearSelection" aria-label="選択を解除" hidden>解除</button><a id="detailLink" aria-label="構造の図解を見る" hidden>図解 ↗</a></div>
      </div>
+     <div class="row" id="vacuoles" role="group" aria-label="液胞の比較" hidden><strong>液胞</strong><button data-vacuole="mature">成熟した細胞</button><button data-vacuole="young">若い細胞</button></div>
      <div id="quick" class="actions" hidden><button id="quickCompare"></button></div>
      <div id="parts"></div>
      <details id="layers"><summary>膜・細胞表層の表示</summary><div class="checks" id="checks"></div>
@@ -157,7 +158,7 @@
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3512134/">核分裂と細胞質分裂</a>
  <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3608112/">リボソーム</a></details></div>
  <div class="preferences"><a href="../membrane-lipids/">膜脂質の分子構造を比較 ↗</a>　<a href="../yeast-budding/">酵母の出芽と核分裂 ↗</a></div>
- <footer id="standardFooter"><p id="modelNote"></p><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
+ <footer id="standardFooter"><p id="modelNote"></p><a id="still" target="_blank" rel="noopener" hidden>高精細画像 ↗</a><a href="../cell-sources.html#cell-3d-sources">モデルについて・参考資料 ↗</a></footer>
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>動物・植物・細菌・古細菌・酵母の5種類を回転して、核の有無と細胞膜、細胞壁、小器官の配置を比較します。古細菌は原核生物、酵母は真核生物です。2種類を同じ縮尺で並べたあと、表示倍率を変えて細胞内の構造を比べてみましょう。</p><p class="mieru-question"><strong>観察・考察：</strong>細菌と古細菌はどちらも核膜で囲まれた核を持たないが、膜脂質にはどのような違いがあるだろうか。</p><h3>関連教材</h3><ul><li><a href="./?view=swim#bacteria">細菌の遊泳を3Dで観察する</a></li><li><a href="./?view=pair&amp;left=arch&amp;right=yeast#arch">古細菌と酵母の3D細胞を並べて比較</a></li><li><a href="../cell.html">細胞図鑑</a></li><li><a href="../cell-size.html">細胞の大きさを比較</a></li><li><a href="../membrane-lipids/">古細菌と細菌の膜脂質</a></li><li><a href="../yeast-budding/">酵母の出芽と核分裂</a></li><li><a href="../../topics/cells/">細胞と生体分子の教材一覧</a></li></ul></section>
 </main>
 <script>

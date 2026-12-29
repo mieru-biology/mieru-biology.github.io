@@ -161,3 +161,9 @@ body:has(#swimDialog[open]){overflow:hidden}
  #swimDialog{width:100%;max-height:100vh;max-height:100dvh;border-radius:16px}
 }
 @media(max-width:360px){#swimLink{padding:4px 8px}#tools button{padding-inline:4px}}
+
+#vacuoles{font-size:13px;margin:12px 0}
+#vacuoles button{min-height:36px;white-space:nowrap}
+#labels .tag[data-feature]{border-left:4px solid var(--accent);font-weight:650}
+#labels .tag[data-feature][aria-pressed=true]{border-color:var(--green)}
+#standardFooter a{white-space:nowrap}
