@@ -6,7 +6,7 @@
 
   function template(asset) {
     if (!templates.has(asset)) {
-      const url = new URL('new-art/' + asset + '.svg?v=motion1', scriptURL).href;
+      const url = new URL('new-art/blender/' + asset + '-motion.svg?v=blender1', scriptURL).href;
       const promise = fetch(url).then(response => {
         if (!response.ok) throw new Error('The observation artwork could not be loaded.');
         return response.text();

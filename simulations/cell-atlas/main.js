@@ -8,7 +8,8 @@ import {cutaway} from './cutaways.js?v=2'
 import {plates} from './data.js?v=yeastpaint1'
 import {cells as originalCells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
-import {observation,position} from './approved.js?v=atlas16'
+import * as originalPlates from './approved.js?v=atlas16'
+import {paramecium} from './para-plates.js?v=blender1'
 import {illustration,illustrations} from './cell-illustrations.js?v=yeastpaint1'
 const bacteriaView=microbeView('bacteria'),archView=microbeView('arch')
 const cells={...originalCells,bacteria:bacteriaView.render(originalCells.bacteria),arch:archView.render(originalCells.arch),yeast:yeastView.yeastRender(originalCells.yeast),plant:plantView.plantRender(originalCells.plant),animal:animalView.animalRender(originalCells.animal)}
@@ -145,6 +146,7 @@ function build(back=false){
   history.replaceState(history.state,'','#'+type+'/nuc/core')
  }
  const cell=catalog[type]
+ const plateView=type==='para'?paramecium:originalPlates
  id=cell.pins.some(p=>p[0]===b)&&organs[b]?.parts?b:null
  const motionName=cells[type]?.name
  const extras=$('cellExtras')
@@ -201,7 +203,7 @@ function build(back=false){
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  if(!id&&!isPlate)$('mode').innerHTML=icon('scope')+'<span class="watchLabel">自由観察</span><span class="tapTip">タップで拡大</span>'
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':isPlate?'図や名称を選ぶと、内部を観察できます。':'図や名前を選ぶと、その構造の拡大図が開きます。'
- $('art').innerHTML=isPlate?observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?(item.draw?item.draw():drawing(type,id)):(cell.draw?cell.draw():illustration(type))
+ $('art').innerHTML=isPlate?plateView.observation(type,id,item?item.parts.map(([k,l,x,y])=>[k,x,y]):cell.pins):id?(item.draw?item.draw():drawing(type,id)):(cell.draw?cell.draw():illustration(type))
  $('canvas').setAttribute('aria-label',(item||cell).name+'の模式図')
  hasContext=!!(id&&!isPlate&&$('context'))
  if($('context'))$('context').hidden=!hasContext
@@ -230,11 +232,11 @@ function build(back=false){
   $('reading').replaceChildren()
  }
  $('reading').hidden=!id
- $('note').innerHTML=icon('info')+(id?'学習用の模式図です。色や大きさの比率は実際とは異なります。':cell.note+' 図は模式図で、各構造の縮尺は統一していません。')
+ $('note').innerHTML=icon('info')+(id?'学習用の模式図です。色や大きさの比率は実際とは異なります。':(plateView.note||cell.note)+' 図は模式図で、各構造の縮尺は統一していません。')
  const shortName={archLayer:'S層',archMem:'細胞膜',archDNA:'核様体',bud:'芽・出芽痕'}
  const data=item?item.parts.map(([k,label,x,y,desc])=>[k,x,y,label,desc]):cell.pins
  pins=data.map(([key,x,y,label,desc],i)=>{
-  let [px,py]=isPlate?position(id||type,x,y):item?.draw?[x,y]:point(id,x,y)
+  let [px,py]=isPlate?plateView.position(id||type,x,y,key):item?.draw?[x,y]:point(id,x,y)
   let right=i>=Math.ceil(data.length/2)
   if(isPlate)right=px>400
   if(!id&&type==='phage')right=['genome','portal','longFiber','spike'].includes(key)

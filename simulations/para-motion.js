@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const assetURL = new URL('new-art/para.svg?v=motion1', document.currentScript?.src || document.baseURI).href;
+  const assetURL = new URL('new-art/blender/para-motion.svg?v=blender1', document.currentScript?.src || document.baseURI).href;
   const noteText = '繊毛と収縮胞の動きを、観察しやすい速さで示しています。体の位置は固定した模式表現です。';
   const smooth = t => t * t * (3 - 2 * t);
   const number = n => Number(n).toFixed(2);
@@ -20,7 +20,11 @@
             art.querySelectorAll('[data-para-cilium]').length < 100) {
           throw new Error('The paramecium artwork is incomplete.');
         }
-        return art;
+        // Transfer only after the embedded plate has decoded, leaving
+        // the stationary fallback in place if decoding fails.
+        const plate = new Image();
+        plate.src = art.querySelector('[data-para-plate]').getAttribute('href');
+        return plate.decode().then(() => art);
       }).catch(error => {
         templatePromise = null;
         throw error;
@@ -29,36 +33,56 @@
     return templatePromise;
   }
 
-  // The base stays on the body; a stiffer stroke and a more curved return
-  // have different durations. Adjacent cilia have a small phase difference.
-  function ciliumPath(time, index) {
-    const phase = (time / 1380 + index * .047) % 1;
-    const returning = phase >= .42;
-    const t = returning ? (phase - .42) / .58 : phase / .42;
-    const angle = returning ? .72 - 1.44 * smooth(t) : -.72 + 1.44 * smooth(t);
-    const bend = returning ? Math.sin(Math.PI * t) : 0;
-    const c1x = 11 * Math.cos(angle * .4) - 3 * bend;
-    const c1y = 11 * Math.sin(angle * .4) + 5 * bend;
-    const c2x = 23 * Math.cos(angle * .85) - 9 * bend;
-    const c2y = 23 * Math.sin(angle * .85) + 10 * bend;
-    const length = 33 - 3 * bend;
-    return 'M-2 0C' + [c1x, c1y, c2x, c2y, length * Math.cos(angle), length * Math.sin(angle)].map(number).join(' ');
+  // Work in a local frame at each root, matching the tilted orthographic
+  // camera and tapered fibres of the Blender model. A short, relatively rigid
+  // power stroke is followed by a curved recovery; the phase travels in rows.
+  const framePhase = 10 / 24;
+  const stations = Array.from({length: 12}, (_, k) => {
+    const u = k / 11;
+    return {
+      u, wave: Math.sin(Math.PI * u),
+      surface: 1.395 * (1 - .76 * u ** 1.3),
+      oral: .797 * (1 - .85 * u ** 1.3)
+    };
+  });
+
+  function shaftPath(time, hair) {
+    const {oral, index, gain, length} = hair;
+    const offset = oral ? -(index % 44) * .074 + .023 * gain : -index * .043;
+    const cycle = framePhase + time / 1380 + offset;
+    const phase = cycle - Math.floor(cycle);
+    const end = oral ? .405 : .42;
+    const recovery = phase >= end;
+    const t = recovery ? (1 - phase) / (1 - end) : phase / end;
+    const bend = recovery ? Math.sin(Math.PI * t) : 0;
+    const sweep = oral ? 1.12 - 2.04 * smooth(t) : .705 - 1.41 * smooth(t);
+    const step = length / (stations.length - 1);
+    let x = 0, y = 0, a = '', b = '';
+    let lastX = 0, lastY = 0;
+    for (const station of stations) {
+      const {u, wave} = station;
+      const angle = oral
+        ? Math.PI / 2 - (sweep * (.68 + .52 * u) - .53 + bend * (.78 - 1.44 * wave + 1.75 * u ** 3))
+        : -gain * (sweep * (.59 + .73 * u) + bend * (.32 - 1.73 * wave + 2.2 * u ** 3));
+      const co = Math.cos(angle), si = Math.sin(angle);
+      const distance = oral ? step * Math.cos(.62 - .43 * u - .68 * bend * u) : step;
+      const dx = distance * co / 2, dy = distance * si / 2;
+      if (u) { x += lastX + dx; y += lastY + dy; }
+      lastX = dx; lastY = dy;
+      const width = oral ? station.oral : station.surface;
+      a += number(x - si * width) + ' ' + number(y + co * width) + ' ';
+      b = number(x + si * width) + ' ' + number(y - co * width) + ' ' + b;
+    }
+    return 'M' + a + b + 'Z';
   }
 
-  function oralPath(time, index) {
-    const phase = 2 * Math.PI * (time / 1280 + index * .067);
-    const bend = Math.sin(phase);
-    return 'M0 -4Q' + number(1 + 3 * bend) + ' ' + number(1 + Math.cos(phase)) +
-      ' ' + number(5 + 4 * bend) + ' ' + number(6 + 2 * Math.cos(phase));
-  }
-
-  // Only the central reservoir changes size. The radial collecting canals
-  // remain separate structures. Timing is illustrative, not a measured rate.
+  // The two central chambers have separate cycles. The radiating canals
+  // remain fixed, as in the stationary Blender cutaway.
   function reservoirRadius(time, rear) {
-    const phase = (time / (rear ? 7400 : 6800) + (rear ? .59 : .08)) % 1;
-    if (phase < .78) return 6.5 + 13.5 * smooth(phase / .78);
-    if (phase < .90) return 20 - 13.5 * smooth((phase - .78) / .12);
-    return 6.5;
+    const phase = (time / (rear ? 7400 : 6800) + 10 / 72 + .27 + (rear ? .49 : 0)) % 1;
+    const size = phase < .77 ? .32 + .68 * (phase / .77) ** .69 :
+      phase < .82 ? 1 : 1 - .68 * smooth((phase - .82) / .18);
+    return size * (rear ? 19.13 : 21.32);
   }
 
   function mount({diagram, button, note, state}) {
@@ -92,13 +116,14 @@
     function draw() {
       const time = state.time;
       for (const cilium of cilia) {
-        const d = cilium.oral ? oralPath(time, cilium.index) : ciliumPath(time, cilium.index);
+        const d = shaftPath(time, cilium);
         for (const shaft of cilium.shafts) shaft.setAttribute('d', d);
       }
       for (const reservoir of reservoirs) {
         const radius = number(reservoirRadius(time, reservoir.dataset.paraReservoir === 'rear'));
         reservoir.setAttribute('rx', radius);
         reservoir.setAttribute('ry', radius);
+        reservoir.nextElementSibling.setAttribute('transform', 'scale(' + radius + ')');
       }
     }
 
@@ -177,6 +202,8 @@
       cilia = [...art.querySelectorAll('[data-para-cilium]')].map(element => ({
         oral: element.hasAttribute('data-para-oral'),
         index: Number(element.dataset.paraCilium.split('-').pop()),
+        gain: Number(element.dataset.gain),
+        length: Number(element.dataset.length),
         shafts: [...element.querySelectorAll('[data-para-shaft]')]
       }));
       reservoirs = [...art.querySelectorAll('[data-para-reservoir]')];
