@@ -4,12 +4,12 @@
 const pt=(name,x,y,desc)=>({name,x,y,desc});
 const stage=(name,asset,lead,parts)=>({name,asset,lead,parts});
 const PROTISTS={
- para:{name:'ゾウリムシ',latin:'Paramecium caudatum',group:'繊毛虫類（アルベオラータ）',size:'体長 約180〜300 µm',habitat:'池・水田などの淡水。細菌の多い水域で見られる。',nutrition:'繊毛の動きで水流を作り、細菌などを口溝から取り込む。食胞内で消化する。',movement:'体表の多数の繊毛を協調して動かす。',reproduction:'通常は二分裂。接合では小核由来の遺伝情報を交換する。接合そのものでは個体数は増えない。',observe:'スリッパ状の輪郭、体表の繊毛、水分を集めて排出する収縮胞、大核と小核の違いを観察する。',sources:['paramecium','protists','paraVideo','paraCilia','paraVacuole'],stages:[stage('全体像','para','繊毛で移動し、口溝に食物を集める単細胞生物。',[
+ para:{name:'ゾウリムシ',latin:'Paramecium caudatum',group:'繊毛虫類（アルベオラータ）',size:'体長 約180〜300 µm',habitat:'池・水田などの淡水。細菌の多い水域で見られる。',nutrition:'繊毛がつくる水流で細菌などを口溝に集め、細胞口から取り込む。食胞内で消化し、栄養分を吸収する。残った未消化物は細胞肛門から排出する。',movement:'体表の多数の繊毛を協調して動かす。',reproduction:'通常は二分裂。接合では小核由来の遺伝情報を交換する。接合そのものでは個体数は増えない。',observe:'スリッパ状の輪郭、体表の繊毛、水分を集めて排出する収縮胞、大核と小核の違いを観察する。',sources:['paramecium','paraFeeding','paraMorph','paraDigest','paraExit','paraExitOpen','protists','paraVideo','paraCilia','paraVacuole'],stages:[stage('全体像','para','繊毛で移動し、口溝に食物を集める単細胞生物。',[
  pt('繊毛',409,67,'体表の短い繊維。協調運動で水中を進み、口溝へ水流をつくる。'),
- pt('口溝・細胞口',386,487,'体表のくぼみから細胞口へ細菌などを運ぶ。青緑色の細胞口から餌が取り込まれる。'),
+ pt('口溝・細胞口',386,487,'繊毛がつくる水流で、細菌などが体表のくぼみ（口溝）に集まる。口溝の奥にある細胞口から細菌が取り込まれる。'),
  pt('大核',313,359,'栄養成長時の遺伝子発現を主に担う大きな核。'),
  pt('小核',359,396,'生殖・接合時の遺伝情報の継承を担う小さな核。'),
- pt('食胞',299,478,'取り込んだ食物を膜で囲んだ区画。酵素で消化し、栄養を吸収する。'),
+ pt('食胞',299,478,'取り込んだ食物を膜で包んだ袋。細胞咽頭の奥ででき、細胞内を移動する間に食物が消化される。栄養分は食胞の膜を通って細胞質に移り、未消化物は細胞肛門から出る。'),
  pt('収縮胞',346,172,'浸透によって入った過剰な水を集めて周期的に排出する。もう一つは後端近くにある。')
  ])]},
  amo:{name:'アメーバ',latin:'Amoeba proteus（オオアメーバ）',group:'アメーボゾア',size:'大きな個体では最大径 約600 µm以上',habitat:'淡水の底泥や水草の表面など。',nutrition:'仮足で細菌や小型生物などを包み、食胞をつくって消化する（食作用）。',movement:'アクチンなどが関与する細胞骨格の変化と細胞質の流動で仮足を伸ばす。',reproduction:'主に核分裂に続く二分裂。',observe:'固定した外形がなく、仮足の形成と細胞質の流れに伴って形を変える。',sources:['amoeba','protists','amoebaVideo'],stages:[stage('全体像','amo','輪郭が変化する単細胞生物。仮足は移動と食作用に関わる。',[
@@ -79,6 +79,11 @@ const PROTISTS={
  ]}
 };
 const PROTO_SOURCES={
+ paraMorph:['石田・島野（2025）『繊毛虫類の形態用語と高次分類体系』図1（PDF）','https://protistology.jp/journal/genseiseibutsu/gensei_008_1_sou2.pdf#page=2'],
+ paraDigest:['ゾウリムシの食胞における消化過程と温度の影響（PubMed）','https://pubmed.ncbi.nlm.nih.gov/6479175/'],
+ paraExit:['R. Allen　ゾウリムシの細胞肛門と食胞（Cell Image Library 39181）','https://www.cellimagelibrary.org/images/39181'],
+ paraExitOpen:['ハワイ大学　排出時に開いた細胞肛門と膜の回収（近縁種の電子顕微鏡写真）','https://www6.pbrc.hawaii.edu/allen/ch07/02-pmcyp820525-17.html'],
+ paraFeeding:['ハワイ大学　ゾウリムシの細胞口・細胞咽頭と食胞形成（電子顕微鏡写真）','https://www6.pbrc.hawaii.edu/allen/ch10a/24-pca740131-40.html'],
  protists:['OpenStax Biology — Characteristics / Groups of Protists','https://openstax.org/books/biology/pages/23-2-characteristics-of-protists'],
  paraVideo:['日本生物物理学会　ゾウリムシの繊毛と収縮胞','https://www.biophys.jp/video/detail.php?id=529'],
  paraCilia:['Narematsu et al. (2015)　ゾウリムシの繊毛の協調運動','https://pubmed.ncbi.nlm.nih.gov/26616106/'],

@@ -61,7 +61,10 @@ function render(rebuildNav=true){
   else{$('protist-motion-toggle').textContent='静止図を表示';$('protist-motion-note').textContent='動きを読み込めませんでした。静止図で観察できます。'}
  }
 }
-route();history.replaceState(null,'','#'+id+'/'+stageNo);render();
+route();
+// Keep direct film links intact for the deferred players.
+if(!/^#para\/0\/(?:movie|feed(?:\/\d{1,2})?)$/.test(location.hash))history.replaceState(null,'','#'+id+'/'+stageNo);
+render();
 
 function activeMotion(){
  return paraMotion?paraMotionState:protistMotion?protistMotionStates[id]:null

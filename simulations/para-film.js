@@ -32,7 +32,9 @@
  const work=document.getElementById('work');
  const host=work?work.querySelector('.heading'):document.getElementById('heading');
  if(!host||document.querySelector('.paraLaunch')||(work&&!document.querySelector('[data-species="para"][aria-pressed="true"]')))return;
- const b=document.createElement('button');b.className='paraLaunch';b.textContent='▶ ゾウリムシの動画を見る（36秒）';b.onclick=openFilm;host.after(b)
+ const b=document.createElement('button');b.className='paraLaunch';b.textContent='▶ ゾウリムシの動画を見る（36秒）';b.onclick=openFilm;
+ if(work && window.ParameciumFeed)window.ParameciumFeed.mount(host,b);
+ else host.after(b);
  }
  const work=document.getElementById('work');
  if(work)new MutationObserver(mount).observe(work,{childList:true});
