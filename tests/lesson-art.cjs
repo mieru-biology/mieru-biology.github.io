@@ -40,7 +40,18 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   ['organelles','motor-proteins','muscle','autophagy','virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+   [cards[0],'organelles','motor-proteins','muscle','autophagy',cards[1],cards[3],'virus-disinfection','metabolism','enzyme-substrate','13-immune-cells','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior','11-enzyme'].map(icon))
+  // Subject and format can now be combined without losing these five simulations.
+  for(const subject of ['生物基礎','生物']){
+   await page.getByRole('button',{name:subject,exact:true}).click()
+   assert.equal(await page.locator('#formats [aria-pressed=true]').innerText(),'シミュレーション')
+   for(const id of ['chromatin','lipid','permeability','cell-scale','atp'])
+    assert.equal(await page.locator('#cards [data-id="'+id+'"]').count(),1,subject+': '+id)
+  }
+  await page.getByRole('button',{name:'すべて',exact:true}).click()
+  await page.fill('#search','原形質連絡')
+  const scene=page.locator('#cards .scene-link:visible')
+  assert.equal(await scene.getAttribute('href'),'simulations/organelle-motion/#plasmodesmata')
   await page.fill('#search','フォールディング 自由エネルギー')
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(imgs=>imgs.map(img=>img.src)),[icon('07-protein')])
   assert.deepEqual(await page.locator('#cards .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),

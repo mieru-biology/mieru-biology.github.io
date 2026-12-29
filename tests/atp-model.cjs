@@ -69,6 +69,16 @@ async function verifyATPPage(page){
  await el('supply').check()
  await click('play')
  const count=await read('atp')
+ const pausedRate=await read('rate')
+ assert.ok(Number(pausedRate)>0)
+ assert.equal(await read('measurementState'),'計測を一時停止中')
+ await page.locator('mieru-controls').getByRole('button',{name:'共有',exact:true}).click()
+ await page.locator('mieru-controls canvas').waitFor()
+ const link=new URL(await page.getByLabel('この場面のリンク').inputValue())
+ assert.equal(link.pathname,new URL(page.url()).pathname)
+ assert.ok(link.searchParams.has('mb'))
+ await page.locator('mieru-controls').getByRole('button',{name:'閉じる'}).click()
+ assert.equal(await read('rate'),pausedRate)
  for(const width of [1280,390,320]){
   await page.setViewportSize({width,height:850})
   for(const k of ['chain','motor','channel','chem']){

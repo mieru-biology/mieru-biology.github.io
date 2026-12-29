@@ -198,19 +198,19 @@ const css=`
  dialog{padding:0;border:1px solid #d6e3de;background:#fff;box-shadow:0 15px 60px #0e322b33;color:inherit;border-radius:18px;width:min(410px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;font:inherit;text-align:left}
  dialog::backdrop{background:#102d2a66}
  .body{padding:16px 20px 20px}.row{display:flex;align-items:center;gap:8px}.row h2{margin:0 auto 0 0;font-size:19px}.row .close{font-size:23px}.actions{display:flex;gap:6px;flex-wrap:wrap}
- p{margin:8px 0 12px;line-height:1.7}#addr{background:#f3f7f5;width:100%;border-radius:8px;padding:9px;border:1px solid #cedbd6;margin-bottom:10px;font-size:16px}
- #qr{margin:6px auto;text-align:center}canvas{width:min(100%,300px);height:auto;image-rendering:pixelated}
- #msg{font-weight:650;color:#1d654e}#msg:empty{margin:0}
+ p{margin:8px 0 12px;line-height:1.7}#mb-addr{background:#f3f7f5;width:100%;border-radius:8px;padding:9px;border:1px solid #cedbd6;margin-bottom:10px;font-size:16px}
+ #mb-qr{margin:6px auto;text-align:center}canvas{width:min(100%,300px);height:auto;image-rendering:pixelated}
+ #mb-msg{font-weight:650;color:#1d654e}#mb-msg:empty{margin:0}
  .tiny{min-width:32px;min-height:32px;padding:5px;background:#e1f3ed;color:#135b4b}
  .notice{padding:8px;text-align:center;background:#fff6de}
- @media(max-width:740px){.strip{padding:4px 5px;gap:2px;justify-content:space-evenly} .strip button,.strip a{padding:5px 6px;gap:4px;min-height:40px} .strip :is(a,button:not(.primary)):not(#speed) span{display:none}.strip #speed svg{display:none}.strip #speed{font-size:14px}.strip .primary{padding:6px 9px}}
+ @media(max-width:740px){.strip{padding:4px 5px;gap:2px;justify-content:space-evenly} .strip button,.strip a{padding:5px 6px;gap:4px;min-height:40px} .strip :is(a,button:not(.primary)):not(#mb-speed) span{display:none}.strip #mb-speed svg{display:none}.strip #mb-speed{font-size:14px}.strip .primary{padding:6px 9px}}
  @media(max-width:359px){.strip button,.strip a{min-width:34px;padding:4px}.strip .primary svg{display:none}}
 `;
 const host=document.createElement('mieru-controls'),ui=host.attachShadow({mode:'open'});
 const labels={play:'再生',reset:'最初から',speed:'速度',full:'全画面',notes:'資料',share:'共有'};
-const btn=(k,v)=>'<button type="button" id="'+k+'" title="'+v+'" aria-label="'+v+'" '+(k==='share'?'class="primary" aria-haspopup="dialog"':'')+'>'+icon(k)+'<span>'+v+'</span></button>';
-ui.innerHTML='<style>'+css+'</style><div class="strip" role="group" aria-label="教材の共通操作"><a title="教材一覧" aria-label="教材一覧" href="https://mieru-biology.github.io/#library">'+icon('back')+'<span>教材一覧</span></a>'+Object.entries(labels).map(e=>btn(...e)).join('')+'</div><div class="notice" role="status" hidden></div><dialog aria-labelledby="title"><div class="body"><div class="row"><h2 id="title">この場面を共有</h2><button class="close" aria-label="閉じる">×</button></div><div id="content"></div><p role="status" id="msg"></p></div></dialog>';
-const q=s=>ui.querySelector(s),modal=q('dialog'),body=q('#content'),msg=q('#msg');
+const btn=(k,v)=>'<button type="button" id="mb-'+k+'" title="'+v+'" aria-label="'+v+'" '+(k==='share'?'class="primary" aria-haspopup="dialog"':'')+'>'+icon(k)+'<span>'+v+'</span></button>';
+ui.innerHTML='<style>'+css+'</style><div class="strip" role="group" aria-label="教材の共通操作"><a title="教材一覧" aria-label="教材一覧" href="https://mieru-biology.github.io/#library">'+icon('back')+'<span>教材一覧</span></a>'+Object.entries(labels).map(e=>btn(...e)).join('')+'</div><div class="notice" role="status" hidden></div><dialog aria-labelledby="mb-title"><div class="body"><div class="row"><h2 id="mb-title">この場面を共有</h2><button class="close" aria-label="閉じる">×</button></div><div id="mb-content"></div><p role="status" id="mb-msg"></p></div></dialog>';
+const q=s=>ui.querySelector(s),modal=q('dialog'),body=q('#mb-content'),msg=q('#mb-msg');
 ui.addEventListener('keydown',e=>e.stopPropagation());
 ui.addEventListener('keyup',e=>e.stopPropagation());
 ui.addEventListener('click',e=>e.stopPropagation());
@@ -218,7 +218,7 @@ q('.close').onclick=()=>modal.close();
 modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();modal.close()}});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 function openBox(title){
- q('#title').textContent=title;msg.textContent='';body.replaceChildren();
+ q('#mb-title').textContent=title;msg.textContent='';body.replaceChildren();
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
@@ -233,10 +233,10 @@ async function share(){
  let url;
  try{url=sceneURL()}catch{openBox('この場面を共有');msg.textContent='場面を取得できませんでした。読み込み後にもう一度お試しください。';return}
  openBox('この場面を共有');
- body.innerHTML='<p id="subject"></p><div id="qr" aria-live="polite">QRコードを準備中…</div><input id="addr" aria-label="この場面のリンク" readonly><div class="actions"><button type="button" class="primary" id="copy">リンクをコピー</button><button type="button" id="send">端末で共有</button></div><p>場面と主な観察条件を共有します。視点や粒子の位置、再生時刻などは異なる場合があります。</p>';
- q('#subject').textContent=document.title.split('｜')[0];
- const input=q('#addr'),qr=q('#qr');input.value=url;input.onclick=()=>input.select();
- q('#copy').onclick=async()=>{
+ body.innerHTML='<p id="mb-subject"></p><div id="mb-qr" aria-live="polite">QRコードを準備中…</div><input id="mb-addr" aria-label="この場面のリンク" readonly><div class="actions"><button type="button" class="primary" id="mb-copy">リンクをコピー</button><button type="button" id="mb-send">端末で共有</button></div><p>場面と主な観察条件を共有します。視点や粒子の位置、再生時刻などは異なる場合があります。</p>';
+ q('#mb-subject').textContent=document.title.split('｜')[0];
+ const input=q('#mb-addr'),qr=q('#mb-qr');input.value=url;input.onclick=()=>input.select();
+ q('#mb-copy').onclick=async()=>{
   let done=false;
   try{await navigator.clipboard.writeText(url);done=true}catch{
    input.focus();input.select();input.setSelectionRange(0,url.length);
@@ -244,8 +244,8 @@ async function share(){
   }
   msg.textContent=done?'リンクをコピーしました。':'選択したリンクをコピーしてください。';
  };
- q('#send').hidden=!navigator.share;
- q('#send').onclick=()=>navigator.share({title:document.title,url}).catch(e=>{if(e.name!=='AbortError')msg.textContent='リンクをコピーして共有してください。'});
+ q('#mb-send').hidden=!navigator.share;
+ q('#mb-send').onclick=()=>navigator.share({title:document.title,url}).catch(e=>{if(e.name!=='AbortError')msg.textContent='リンクをコピーして共有してください。'});
  try{await qrScript();qr.replaceChildren(window.MieruQR(url))}catch{qr.textContent='QRコードを表示できません。リンクをお使いください。'}
 }
 const modeLabels={
@@ -289,7 +289,7 @@ function speedLabel(el){
  return el.textContent.trim().match(/[.\d]+[倍×x]/)?.[0]||'速度';
 }
 function setText(name,text,pic=name,desc=text){
- const b=q('#'+name);
+ const b=q('#mb-'+name);
  if(b.title!==desc||b.dataset.icon!==pic||b.querySelector('span').textContent!==text){
   b.innerHTML=icon(pic)+'<span></span>';b.querySelector('span').textContent=text;
   b.title=desc;b.setAttribute('aria-label',desc);b.dataset.icon=pic;
@@ -300,7 +300,7 @@ const watcher=new MutationObserver(()=>requestSync());
 function sync(){
  const [p,r,s]=controls();
  for(const [id,e] of [['play',p],['reset',r],['speed',s]]){
-  const b=q('#'+id);b.hidden=!e;b.disabled=!!e?.disabled;
+  const b=q('#mb-'+id);b.hidden=!e;b.disabled=!!e?.disabled;
  }
  if(p){
   const active=playing(p);
@@ -382,7 +382,7 @@ function addDialogActions(){
 async function install(){
  if(!presets[key]||!document.body||document.querySelector('mieru-controls'))return;
  document.body.prepend(host);
- for(const [id,fn] of Object.entries({play:runPlay,reset:restart,speed,full,notes:help,share}))q('#'+id).onclick=fn;
+ for(const [id,fn] of Object.entries({play:runPlay,reset:restart,speed,full,notes:help,share}))q('#mb-'+id).onclick=fn;
  addDialogActions();
  document.addEventListener('mieru:share',share);
  for(const type of ['input','change','click','play','pause','ratechange','fullscreenchange','close','keyup'])document.addEventListener(type,requestSync,true);
