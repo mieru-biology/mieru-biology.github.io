@@ -48,7 +48,7 @@ module.exports=async(page,prefix)=>{
  assert.match(await lessons.first().getAttribute('href'),/pcr-hou/)
  await page.click('header a[href="links.html"]')
  await page.waitForSelector('.sites .site-card')
- assert.equal(await page.locator('h1').innerText(),'おすすめ外部サイト')
+ assert.equal(await page.locator('h1').innerText(),'見える生物学のおすすめ外部サイト')
  assert.equal(await page.locator('.site-card').count(),3)
  await blankLinks('a.visit',3)
  const examples=await blankLinks('a.example',3)

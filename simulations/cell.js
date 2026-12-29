@@ -32,7 +32,7 @@ const pdParts=[['原形質連絡の位置','Plasmodesma',40,49,'植物の細胞�
 function photo(type){
  const meta=EXT_MICROSCOPY[type]
  const label=type==='arch'?'アーキア（古細菌）':'出芽酵母'
- $('specimen').textContent=label+'の顕微鏡写真と模式図'
+ $('specimen').textContent='見える'+label+'の顕微鏡写真と模式図'
  work.innerHTML=`<div class="layout">
  <section class="panel">
   <h2>学習用模式図</h2>
@@ -58,7 +58,7 @@ function photo(type){
 }
 
 function plasmodesma(){
- $('specimen').textContent='植物細胞'
+ $('specimen').textContent='見える原形質連絡'
  work.innerHTML=`<h2 id="detailTitle">原形質連絡</h2>
  <div class="tools">
   <label>解説レベル <select id="level"><option value="0">基礎</option><option value="1" selected>標準</option><option value="2">発展</option></select></label>
@@ -132,7 +132,7 @@ function build(){
  $('main-atlas').href='cell.html#'+type
  if(view==='photos')photo(type)
  else plasmodesma()
- document.title=(view==='photos'?$('specimen').textContent:'原形質連絡')+'｜細胞図鑑｜見える生物学'
+ document.title=$('specimen').textContent+'｜細胞図鑑｜見える生物学'
 }
 window.addEventListener('hashchange',()=>{window.directAtlas();build()})
 build()

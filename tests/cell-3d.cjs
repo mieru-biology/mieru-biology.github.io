@@ -82,7 +82,7 @@ const url=p=>new URL(p,base).href;
   await page.locator('[data-ratio="real"]').click();await page.locator('#scale').waitFor({state:'visible'});
   await page.setViewportSize({width:390,height:844});await page.getByRole('tab',{name:'植物細胞',exact:true}).click();await page.locator('[data-part="vac"]').click();await page.getByRole('button',{name:'この部位だけを見る',exact:true}).click();assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile viewport has no horizontal overflow');
-  await page.getByRole('link',{name:'構造の図解を見る',exact:true}).click();await page.waitForURL(/#plant\/vac/);await page.getByRole('heading',{name:'液胞',exact:true,level:1}).waitFor();
+  await page.getByRole('link',{name:'構造の図解を見る',exact:true}).click();await page.waitForURL(/#plant\/vac/);await page.getByRole('heading',{name:'見える液胞',exact:true,level:1}).waitFor();
   for(const entry of ['simulations/cell-motion/','cell-3d/'])for(const type of ['animal','plant','bacteria']){await page.goto(url(entry+'#'+type));await page.waitForURL(new RegExp('/cell-3d/#'+type+'$'));await page.locator('#loading').waitFor({state:'hidden'});}
   // Retired views open the requested cell in free observation.
   for(const [view,type] of [['lesson','yeast'],['slice','plant'],['motion&process=secretion','animal'],['study','bacteria'],['detail&part=mem&step=bonds','arch']]){

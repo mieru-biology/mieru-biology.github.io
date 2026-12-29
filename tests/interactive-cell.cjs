@@ -48,7 +48,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     assert.deepEqual(dimensions,[2400,1800],'The complete source image loads')
   }
   await page.goto(entry)
-  await page.getByRole('heading',{name:'細胞図鑑',exact:true}).waitFor()
+  await page.getByRole('heading',{name:'見える細胞図鑑',exact:true}).waitFor()
   assert.equal(await page.locator('#labels button').count(),10)
   await approvedWhole('animal')
   await take(page,'animal')

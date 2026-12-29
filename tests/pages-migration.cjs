@@ -86,7 +86,8 @@ async function run(){
    if(target)await page.waitForURL(new URL(target+(path===microbes||path===cellLab?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'),base).href)
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
-   assert.ok(await page.title())
+   assert.match(await page.title(),/^見える(?!見える)/,path+' browser title')
+   if(!target)assert.match((await page.locator('h1').first().textContent()).trim(),/^見える(?!見える)/,path+' heading')
    if(!target){
     assert.equal(new URL(page.url()).pathname,new URL(route,base).pathname,path+' should stay on its own canonical route')
     if(path.endsWith('/cell-3d/index.html'))await page.locator('#stage[data-cell="animal"]').waitFor({state:'attached'})

@@ -32,7 +32,7 @@ async function run(){
     assert.match(await card.innerText(),/公開教材/)
     await card.getByRole('link',{name:'タンパク質の構造を観察 →',exact:true}).click()
     await page.waitForURL(lesson)
-    assert.equal(await page.title(),'タンパク質の一次〜四次構造｜3D分子模型｜見える生物学')
+    assert.equal(await page.title(),'見えるタンパク質｜一次〜四次構造と3D分子模型｜見える生物学')
     assert.equal(await page.locator('h1').innerText(),'見えるタンパク質')
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://mieru-biology.github.io/simulations/protein-atlas/')
     for(let i=1;i<=4;i++){

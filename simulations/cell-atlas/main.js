@@ -184,11 +184,11 @@ function build(back=false){
   const en=type==='para'?'Protist Atlas':'Virus Atlas'
   $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>'+title+'</h1><span class="en" lang="en">'+en+'</span></div><div class="subject">'+home+icon(type)+cell.name+'</div></div>'
  }else{
- $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-label="'+el.tab+'" aria-pressed="'+(type===key)+'">'+icon(key)+'<span>'+el.tab.replace(/（.*）/,'<span class="qualifier">$&</span>')+'</span></button>').join('')+'</div></div>'
+ $('heading').innerHTML='<div class="hero"><div class="title-line"><h1>見える細胞図鑑</h1><span class="en" lang="en">Cell Atlas</span></div><div class="tabs" role="group" aria-label="細胞の種類">'+Object.entries(catalog).map(([key,el])=>'<button data-cell="'+key+'" aria-label="'+el.tab+'" aria-pressed="'+(type===key)+'">'+icon(key)+'<span>'+el.tab.replace(/（.*）/,'<span class="qualifier">$&</span>')+'</span></button>').join('')+'</div></div>'
  }
  all('.tabs [data-cell]').forEach(b=>b.onclick=()=>{if(type!==b.dataset.cell){const next=b.dataset.cell,byKey=b.matches(':focus-visible');route(next);if(byKey)document.querySelector('[data-cell="'+next+'"]').focus()}})
  }else{
- $('heading').innerHTML='<div class="hero"><div class="way"><button id="back">'+icon('grid')+'細胞全体に戻る</button><span> /　'+cell.name+'</span></div><div class="title-line"><h1>'+item.name+'</h1><span class="en" lang="en">'+item.en+'</span></div><label class="drawer"><select aria-label="観察する構造を切り替える"><option value="">他の構造を見る</option>'+cell.pins.filter(([k])=>k!==id).map(([k])=>'<option value="'+k+'">'+organs[k].name+'</option>').join('')+'</select>'+icon('down')+'</label><p class="intro">'+item.intro+'</p></div>'
+ $('heading').innerHTML='<div class="hero"><div class="way"><button id="back">'+icon('grid')+'細胞全体に戻る</button><span> /　'+cell.name+'</span></div><div class="title-line"><h1>見える'+item.name+'</h1><span class="en" lang="en">'+item.en+'</span></div><label class="drawer"><select aria-label="観察する構造を切り替える"><option value="">他の構造を見る</option>'+cell.pins.filter(([k])=>k!==id).map(([k])=>'<option value="'+k+'">'+organs[k].name+'</option>').join('')+'</select>'+icon('down')+'</label><p class="intro">'+item.intro+'</p></div>'
  if(isPlate)$('back').lastChild.textContent='全体に戻る'
  $('back').onclick=goBack
  $('heading').querySelector('select').onchange=e=>{const k=e.target.value;if(!k)return
@@ -197,7 +197,7 @@ function build(back=false){
  build()}
  }
 
- document.title=!location.hash?pageTitle:(item||cell).name+(isPlate?'｜'+title:'｜細胞図鑑')+'｜見える生物学'
+ document.title=!location.hash?pageTitle:(isPlate?title:'見える細胞図鑑')+'｜'+(item||cell).name+'｜見える生物学'
  $('mode').innerHTML=icon(id?'search':'scope')+(id?'拡大観察':'自由観察')
  if(!id&&!isPlate)$('mode').innerHTML=icon('scope')+'<span class="watchLabel">自由観察</span><span class="tapTip">タップで拡大</span>'
  $('hint').textContent=id?'部位を選ぶと、下に解説が表示されます。':isPlate?'図や名称を選ぶと、内部を観察できます。':'図や名前を選ぶと、その構造の拡大図が開きます。'

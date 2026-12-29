@@ -87,7 +87,7 @@ main{padding-bottom:3px}
 <header>
 <div class="brand">
 <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="14" fill="#087567" stroke="none"/><g transform="rotate(-37,22,22)" stroke="#fff"><rect width="26" height="15" x="9" y="14" rx="7.5"/><path d="M14 21c3-8 6 8 10 0s5 2 6 1" stroke="#aeeada"/><path d="M15 14v-3m7 3v-3m6 3v-3M15 29v3m7-3v3m6-3v3"/></g></svg>
-<div><span>見える3D細胞</span><h1>細菌の遊泳</h1></div>
+<div><span>見える3D細胞</span><h1>見える細菌の遊泳</h1></div>
 </div>
 <button class="back" id="share" aria-label="この場面を共有" hidden>共有</button>
 <button class="back" id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>構造に戻る</button>

@@ -239,7 +239,7 @@ function init(){
   }
   $('stage').dataset.cell=type;
   $('stage').dataset.triangles=String(meshes.reduce((n,{o})=>n+((o.geometry.index?.count||o.geometry.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1),0));
-  document.title=!location.hash?atlasPageTitle:names[type]+'｜見える3D細胞｜見える生物学';
+  document.title=!location.hash?atlasPageTitle:'見える3D細胞｜'+names[type]+'｜見える生物学';
   $('parts').innerHTML=model.parts.map((p,i)=>'<button class="part-button '+(p.name.length>=9?'long':'')+'" data-part="'+p.id+'" style="--part:'+p.color+'"><b>'+(i+1)+'</b><span>'+p.name+'</span></button>').join('');
   listen('part',select);$('atlasTop').href=atlasUrl(type);
   $('specimen').hidden=!supplement(type);$('specimen').textContent=supplement(type)?model.note:'';
@@ -971,10 +971,10 @@ function init(){
   }
   if(token!==routeToken)return;
   if(swim&&type==='bacteria'){
-   document.title='細菌の遊泳｜見える3D細胞｜見える生物学';
+   document.title='見える3D細胞｜細菌の遊泳｜見える生物学';
    await showSwimming(token);
   }else if(reuse){
-   document.title=names.bacteria+'｜見える3D細胞｜見える生物学';
+   document.title='見える3D細胞｜'+names.bacteria+'｜見える生物学';
    $('swimLink').focus({preventScroll:true});
   }
  }
