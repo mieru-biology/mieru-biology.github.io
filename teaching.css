@@ -5,7 +5,7 @@
 .classroom .intro p{max-width:58em}
 .classroom h1{margin:0 0 6px;letter-spacing:.015em}
 .classroom main :is(h2,h3,p){margin:0}
-.classroom main :is(section,.film-guide h2,#fluid-mosaic){scroll-margin-top:122px}
+.classroom main :is(section,.film-guide h2,#fluid-mosaic,.lesson-film){scroll-margin-top:122px}
 .classroom main p{font-size:15px;line-height:1.75;color:var(--quiet)}
 .classroom button{color:inherit;font:inherit;cursor:pointer}
 .icon-library{position:absolute;pointer-events:none}
@@ -45,6 +45,12 @@
 #missing{padding:35px 0;text-align:center}
 #missing button{margin-top:13px}
 .film-grid{margin-top:16px}
+.lesson-film{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch}
+.film-options{grid-template-rows:1fr auto auto auto;gap:10px;padding:17px 18px 10px}
+.film-options h3{font-size:20px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.film-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;color:var(--quiet);font-size:13px;min-height:28px}
+.film-meta .youtube-watch{display:inline-flex;align-items:center;min-height:36px;margin-block:-4px;color:#ab1818;font-weight:650;text-underline-offset:4px}
+.film-sims a{padding:0 4px;text-underline-offset:4px}
 .classroom .film-guide{font-size:15px}
 .classroom .film-guide p{font-size:14px}
 .credit-line{margin:17px 0;gap:10px;padding:13px 18px;background:#edf5ee;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
@@ -67,12 +73,12 @@ body:has(#picture[open]){overflow:hidden}
 #dimensions{color:var(--quiet);font-size:14px}
 @media(max-width:1020px){
  .sheet-grid,.cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .classroom main :is(section,.film-guide h2,#fluid-mosaic){scroll-margin-top:155px}
+ .classroom main :is(section,.film-guide h2,#fluid-mosaic,.lesson-film){scroll-margin-top:155px}
 }
 @media(max-width:740px){
  .classroom header{position:static}
  .classroom main{padding:20px 4.2% 36px}
- .classroom main :is(section,.film-guide h2,#fluid-mosaic){scroll-margin-top:12px}
+ .classroom main :is(section,.film-guide h2,#fluid-mosaic,.lesson-film){scroll-margin-top:12px}
  .classroom h1{font-size:clamp(21px,6.25vw,29px)}
  .classroom main .intro p,.classroom main p{font-size:14px}
  .classroom .intro{margin-bottom:12px}
