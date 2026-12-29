@@ -14,7 +14,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   if(process.env.ATLAS_URL){
     // Pages and this check start on the same push. Wait for this exact revision.
     const resources=['cell.html','cell-lab.html','cell.js','cell-extra.js','cell-atlas/main.js','cell-atlas/data.js','cell-atlas/art.js','cell-atlas/cell-illustrations.js','cell-atlas/style.css','cell-atlas/mark.svg',...['five-cells','yeast','arch','yeast-detail','arch-detail','cutaways','plate-kit','appendages','assemblies','boundaries','compartments','endoplasmic'].map(name=>'cell-atlas/'+name+'.js')]
-    resources.push('cell-atlas/animal.js','cell-atlas/animal-plates.js','cell-atlas/plant.js','cell-atlas/plant-plates.js','cell-atlas/observe.js')
+    resources.push('cell-atlas/animal.js','cell-atlas/animal-plates.js','cell-atlas/plant.js','cell-atlas/plant-plates.js','cell-atlas/yeast-render.js','cell-atlas/yeast-plates.js','cell-atlas/observe.js')
     let missing=resources
     for(let i=0;i<18&&missing.length;i++){
       const checks=await Promise.all(resources.map(async f=>{
@@ -33,18 +33,17 @@ module.exports=async function interactiveCell(browser,entry,prefix){
   const approvedWhole=async type=>{
     const model=page.locator('#art svg.cell-illustration[data-cell="'+type+'"]')
     assert.equal(await model.count(),1,'The atlas uses the approved '+type+' whole-cell illustration')
-    const rendered=type==='animal'||type==='plant'
+    const rendered=['animal','plant','yeast'].includes(type)
     const imageSelector=rendered?':scope > image':'image[data-cell-image="'+type+'"]'
     const source=await model.locator(imageSelector).getAttribute('href')
     const expected=rendered?'cell-atlas/assets/'+type+'-v1/'+type+'.webp':
-      type==='yeast'?'cell-atlas/assets/yeast-painted.webp':
       type==='bacteria'?'cell-atlas/assets/bacteria-approved.png':'cell-motion/assets/'+type+'-original.webp'
     assert.ok(new URL(source).pathname.endsWith(expected),'Approved source image for '+type)
     const dimensions=await page.evaluate(async href=>{
       const image=new Image();image.src=href;await image.decode()
       return [image.naturalWidth,image.naturalHeight]
     },source)
-    assert.deepEqual(dimensions,rendered?[2400,1800]:type==='yeast'?[1448,1086]:[type==='bacteria'?2000:1536,1024],'The complete source image loads')
+    assert.deepEqual(dimensions,rendered?[2400,1800]:[type==='bacteria'?2000:1536,1024],'The complete source image loads')
   }
   await page.goto(entry)
   await page.getByRole('heading',{name:'細胞図鑑',exact:true}).waitFor()
@@ -149,7 +148,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     assert.ok(tabs.every((t,i)=>Math.abs(t[2]-tabs[0][2])<2&&(!i||t[3]>tabs[i-1][3])))
   }
   await checkTabs(page)
-  let added=0
+  let added=0,yeastParts=0
   for(const [type,count] of [['yeast',10],['arch',5]]){
     await page.locator('.tabs [data-cell="'+type+'"]').click()
     assert.equal(await page.locator('a[href*="study=1"]').count(),0)
@@ -166,7 +165,7 @@ module.exports=async function interactiveCell(browser,entry,prefix){
     assert.ok(await page.locator('#art svg.cell-illustration[data-cell="'+type+'"]').isVisible())
     if(type==='yeast'){
       await approvedWhole(type)
-      // Each callout must point to its own painted region, even with the
+      // Each callout must point to its own rendered region, even with the
       // clickable label markers and leader lines above the art.
       await page.locator('#canvas').scrollIntoViewIfNeeded()
       const targets=await page.locator('#leaders .anchor').evaluateAll(anchors=>anchors.map(circle=>{
@@ -186,6 +185,17 @@ module.exports=async function interactiveCell(browser,entry,prefix){
       await page.locator('#labels [data-key="'+key+'"]').click()
       assert.equal(new URL(page.url()).hash,'#'+type+'/'+key)
       const parts=page.locator('#labels button'),n=await parts.count()
+      if(type==='yeast'){
+        const image=page.locator('#art svg.renderPlate image')
+        assert.ok((await image.getAttribute('href')).endsWith('/yeast-v1/'+key+'.webp'))
+        await image.evaluate(async el=>{
+          const img=new Image()
+          img.src=el.getAttribute('href')
+          await img.decode()
+          if(img.naturalWidth<1200)throw Error('Low-resolution detail')
+        })
+        yeastParts+=n
+      }
       assert.ok(n>=2)
       for(let j=0;j<n;j++){
         const part=parts.nth(j)
@@ -193,18 +203,37 @@ module.exports=async function interactiveCell(browser,entry,prefix){
         assert.equal(await part.getAttribute('aria-pressed'),'true')
         assert.equal(await page.locator('#reading h3').innerText(),(await part.innerText()).trim())
         assert.ok((await page.locator('#reading p').innerText()).length>10)
+        if(type==='yeast'){
+          assert.ok(await page.locator('#studyLinks a').count())
+          if(key==='nuc'&&await part.getAttribute('data-key')==='core'){
+            await page.locator('.inspect-core').click()
+            const solo=page.locator('.core-alone[open] img')
+            assert.ok((await solo.getAttribute('src')).endsWith('/yeast-v1/core.webp'))
+            await solo.evaluate(el=>el.decode())
+            await page.locator('.return-nuc').click()
+          }
+        }
         added++
       }
       await button(page,'細胞全体に戻る').click()
       await page.locator('.tabs [data-cell="'+type+'"][aria-pressed=true]').waitFor()
     }
   }
+  assert.equal(yeastParts,41)
   await button(page,'関連教材').click()
   await page.locator('#more').getByRole('link',{name:'酵母',exact:true}).click()
   await page.locator('.tabs [data-cell="yeast"][aria-pressed=true]').waitFor()
   await page.locator('#microPhoto').click()
   await page.waitForURL('**/cell-lab.html#yeast/photos')
   await page.locator('#work svg.cell-illustration[data-cell="yeast"]').waitFor()
+  const comparisonPlate=page.locator('#work svg[data-cell="yeast"] image')
+  assert.ok((await comparisonPlate.getAttribute('href')).endsWith('/yeast-v1/yeast.webp'))
+  await comparisonPlate.evaluate(async el=>{
+    const img=new Image()
+    img.src=el.getAttribute('href')
+    await img.decode()
+  })
+  assert.ok(await page.locator('#work textarea').isVisible())
   await page.locator('#main-atlas').click()
   await page.locator('.tabs [data-cell="yeast"][aria-pressed=true]').waitFor()
   await page.goto(new URL('#plant/pd',entry).href)

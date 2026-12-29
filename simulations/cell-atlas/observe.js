@@ -29,6 +29,11 @@ function related(type,id,key){
  const to=(slug,title,style='box')=>[style,title,base+slug]
  if(id==='mem')return ['リン脂質二重層',['play','膜の流動性を見る',site+'membrane/2d.html']]
  if(id==='flag'&&type==='bacteria')return ['見える3D細胞',['play','鞭毛で泳ぐ様子',site+'cell-3d/?view=swim#bacteria']]
+ if(type==='yeast'&&id==='cyto')return ['見える細胞小器官',to('ribosome-structure','リボソームの3D'),to('ribosome-trna','tRNAの動き','play')]
+ if(type==='yeast'&&id==='yeastWall'){
+  if(key==='yeastPlasma')return ['リン脂質二重層',['play','膜の流動性を見る',site+'membrane/2d.html']]
+  return ['酵母の出芽と核分裂',['play','出芽を3Dで見る',site+'yeast-budding/']]
+ }
  if(id==='bud')return ['酵母の出芽と核分裂',['play','出芽を3Dで見る',site+'yeast-budding/']]
  if(id==='archMem')return ['膜脂質の比較',['box','結合の違いを見る',site+'membrane-lipids/#bonds']]
  if(id==='vac'&&type==='yeast')return ['見える細胞小器官',to('vacuole-structure','植物の液胞と比較')]
@@ -80,7 +85,7 @@ export function markLocation(button,cell,id,key,organs,origin){
  const choice=cell.pins.find(([k])=>organs[k]?.target===id&&organs[k]?.part===key)||cell.pins.find(([k])=>k===id)
  if(!choice)return
  const [k,x,y]=choice
- const junction=key==='envelope'&&({'動物細胞':{rer:[387,291],ser:[295,208]},'植物細胞':{rer:[538,223],ser:[467,159]}})[cell.name]?.[id]
+ const junction=cell.name==='酵母細胞'&&id==='yeastER'&&key==='erEnvelope'?[295,325]:cell.name==='酵母細胞'&&id==='nuc'&&key==='core'?[268,219]:key==='envelope'&&({'動物細胞':{rer:[387,291],ser:[295,208]},'植物細胞':{rer:[538,223],ser:[467,159]}})[cell.name]?.[id]
  const xy=junction||(origin?.key===k&&Number.isFinite(origin.x)&&Number.isFinite(origin.y)?[origin.x,origin.y]:[x,y])
  button.querySelector('.where').setAttribute('transform','translate('+xy.join(' ')+')')
  const label=cell.name+'の中の'+organs[k].name+'の位置。細胞全体に戻る'
