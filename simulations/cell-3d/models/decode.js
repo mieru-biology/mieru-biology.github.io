@@ -1,6 +1,6 @@
 // The Blender meshes use separate byte planes to compress smoothly varying
 // vertex attributes. The gzip file is split for parallel, cacheable downloads.
-const assets = {animal:['a32dd97aab',2], plant:['1d22c11385',3]};
+const assets = {yeast:['1778af2087',3],bacteria:['d589e9e726',2],arch:['02e52fad5a',2],animal:['a32dd97aab',2], plant:['1d22c11385',3]};
 
 export async function decode(key) {
   const [version,count] = assets[key];

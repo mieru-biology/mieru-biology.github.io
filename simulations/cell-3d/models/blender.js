@@ -1,9 +1,9 @@
-import {decode} from './decode.js?v=1';
+import {decode} from './decode.js?v=2';
 import * as anatomy from './anatomy.js?v=1';
 
 // Use the same view-space lights and baked occlusion as in the Blender study.
 // The main renderer draws these materials directly to its sRGB canvas.
-function lighting(shader){
+export function lighting(shader){
   shader.uniforms.fade=this.userData.fade;
   shader.vertexShader=`
     attribute float ambient;
