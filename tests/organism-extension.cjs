@@ -111,13 +111,17 @@ for(const page of [p,m]){
   await page.waitForURL('**/cell-lab.html#'+id+'/photos')
   const plate=page.locator('#work svg.cell-illustration[data-cell="'+id+'"]')
   await plate.waitFor()
-  if(id==='arch'){
-   assert.equal(await plate.locator('image').count(),0)
-   assert.ok(await plate.locator('path').count()>10)
-  }else{
-   const src=await plate.locator(':scope > image').getAttribute('href')
-   assert.ok(new URL(src,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-v1/yeast.webp'))
-  }
+  const diagram=plate.locator(':scope > image')
+  assert.equal(await diagram.count(),1)
+  const src=await diagram.getAttribute('href')
+  const folder=id==='arch'?'microbe-v1':'yeast-v1'
+  assert.ok(new URL(src,page.url()).pathname.endsWith('/cell-atlas/assets/'+folder+'/'+id+'.webp'))
+  assert.deepEqual(await diagram.evaluate(async el=>{
+   const image=new Image()
+   image.src=el.href.baseVal
+   await image.decode()
+   return [image.naturalWidth,image.naturalHeight]
+  }),[2400,1800])
   assert.equal(await page.locator('#work .atlas-whole,#work .ai-diagram').count(),0)
   const img=page.locator('#micrograph');
   await img.waitFor();

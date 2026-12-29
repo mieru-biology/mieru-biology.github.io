@@ -1,16 +1,19 @@
+import {microbeView} from './microbe.js?v=microbe-v1'
 import * as yeastView from './yeast-render.js?v=yeast-v1'
 import * as plantView from './plant.js?v=plant-v1'
 import * as animalView from './animal.js?v=animal-er1'
-import {lessonLinks,cellMap,markLocation,prepareLoupe,closeUp,magnifyLabel} from './observe.js?v=yeast-v1'
-import {showNotes} from '../cell-extra.js?v=unified1'
+import {lessonLinks,cellMap,markLocation,prepareLoupe,closeUp,magnifyLabel} from './observe.js?v=microbe-v1'
+import {showNotes} from '../cell-extra.js?v=microbe-v1'
 import {cutaway} from './cutaways.js?v=2'
 import {plates} from './data.js?v=yeastpaint1'
 import {cells as originalCells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
 import {illustration,illustrations} from './cell-illustrations.js?v=yeastpaint1'
-const cells={...originalCells,yeast:yeastView.yeastRender(originalCells.yeast),plant:plantView.plantRender(originalCells.plant),animal:animalView.animalRender(originalCells.animal)}
+const bacteriaView=microbeView('bacteria'),archView=microbeView('arch')
+const cells={...originalCells,bacteria:bacteriaView.render(originalCells.bacteria),arch:archView.render(originalCells.arch),yeast:yeastView.yeastRender(originalCells.yeast),plant:plantView.plantRender(originalCells.plant),animal:animalView.animalRender(originalCells.animal)}
 const renderedViews={
+ bacteria:bacteriaView,arch:archView,
  yeast:{...yeastView,part:yeastView.yeastPart},
  animal:{...animalView,part:animalView.animalPart},
  plant:{...plantView,part:plantView.plantPart}
@@ -276,6 +279,7 @@ function explain(){
  if(hasContext){
   $('reading').querySelector('h3').textContent=p.label
   $('reading').querySelector('p').textContent=p.desc
+  if(type==='bacteria'&&id==='dna')view.attachPlasmid($('reading'),p.key==='extra')
   if(view&&id==='nuc') view.attachCore($('reading'),p.key==='core')
   markLocation($('locate'),cells[type],id,current,organs,history.state?.origin)
   lessonLinks($('studyLinks'),type,id,current)

@@ -47,10 +47,10 @@ export function showNotes(type,id,cell,organs){
  render()
  const save=el('savePlate')
  const model=document.querySelector('#art svg')
- const source=model.querySelector('image[data-cell-image]')
+ const source=model.querySelector('image[data-cell-image], .renderPlate image')
  if(source){
   save.href=source.href.baseVal
-  save.download=type+'.webp'
+  save.download=[type,id].filter(Boolean).join('-')+'.webp'
  }else{
   const drawing=model.cloneNode(true)
   drawing.querySelectorAll('.lit').forEach(g=>g.classList.remove('lit'))

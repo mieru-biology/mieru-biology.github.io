@@ -1,10 +1,10 @@
-import {arch} from './cell-atlas/arch.js?v=atlas5a'
+import {microbeView} from './cell-atlas/microbe.js?v=microbe-v1'
 import {yeastRender} from './cell-atlas/yeast-render.js?v=yeast-v1'
 import {notes} from './cell-extra.js?v=unified1'
 
 const $=id=>document.getElementById(id)
 const work=$('work')
-const illustrations={arch,yeast:yeastRender({})}
+const illustrations={arch:microbeView('arch').render({}),yeast:yeastRender({})}
 const EXT_MICROSCOPY={
  arch:{
  title:'Haloferax volcanii（古細菌）',

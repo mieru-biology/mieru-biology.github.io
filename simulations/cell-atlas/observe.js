@@ -27,6 +27,8 @@ const routes={
 }
 function related(type,id,key){
  const to=(slug,title,style='box')=>[style,title,base+slug]
+ if(type==='arch'&&id==='archLayer'&&key==='slFilm')return ['膜脂質の比較',['box','細菌とアーキアの違い',site+'membrane-lipids/#bonds']]
+ if((type==='bacteria'||type==='arch')&&((id==='cyto'&&key==='particles')||(id==='archDNA'&&key==='hvRib')))return ['見える細胞小器官',to('ribosome-structure','ヒトのリボソームと比較')]
  if(id==='mem')return ['リン脂質二重層',['play','膜の流動性を見る',site+'membrane/2d.html']]
  if(id==='flag'&&type==='bacteria')return ['見える3D細胞',['play','鞭毛で泳ぐ様子',site+'cell-3d/?view=swim#bacteria']]
  if(type==='yeast'&&id==='cyto')return ['見える細胞小器官',to('ribosome-structure','リボソームの3D'),to('ribosome-trna','tRNAの動き','play')]
