@@ -343,6 +343,24 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.match(await p.locator('#caption').innerText(),/結合できません/);
     await p.locator('#reset').click();
     assert.equal(await p.locator('#count').innerText(),'0');
+    await p.locator('#denaturationLink').click();
+    await p.locator('#exposures').waitFor({state:'visible'});
+    for(const [id,cause] of [['heat','高温'],['acid','強い酸性'],['base','強いアルカリ性']]){
+     await p.locator('#'+id).click();
+     await p.locator('.steps button').nth(1).click();
+     assert.equal(await p.locator('#condition').innerText(),cause);
+     assert.match(await p.locator('#caption').innerText(),/変性/);
+     await p.locator('.steps button').nth(2).click();
+     assert.match(await p.locator('#caption').innerText(),/結合できません/);
+     await p.locator('.steps button').last().click();
+     assert.match(await p.locator('#caption').innerText(),/失活/);
+     assert.equal(await p.locator('#seek').inputValue(),'1200');
+    }
+    await p.locator('#play').click();
+    await p.waitForFunction(()=>Number(document.querySelector('#seek').value)<300);
+    await p.locator('#basicLink').click();
+    await p.locator('#moleculeChoices').waitFor({state:'visible'});
+    await p.locator('#reset').click();
    }
    if(path==='simulations/osmosis/'){
     const samples=p.locator('#samples button:not(#principle)');

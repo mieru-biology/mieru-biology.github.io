@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>見える酵素基質複合体｜酵素反応と誘導適合｜見える生物学</title>
-<meta name="description" content="同じ酵素に次々と基質が結合し、生成物が離れていく様子を観察できます。別の分子と比べて基質特異性を確かめられます。発展では鍵と鍵穴モデル、誘導適合モデルを一つずつ切り替えて学べます。">
+<meta name="description" content="基質が酵素に結合して生成物に変わる様子と、高温や極端なpHによる酵素の変性と失活を観察できます。基質特異性、鍵と鍵穴モデル、誘導適合モデルも学べます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/enzyme-substrate/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -12,19 +12,19 @@
 <meta property="og:title" content="見える酵素基質複合体｜酵素反応と誘導適合｜見える生物学">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/enzyme-substrate/">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="同じ酵素に次々と基質が結合し、生成物が離れていく様子を観察できます。別の分子と比べて基質特異性を確かめられます。発展では鍵と鍵穴モデル、誘導適合モデルを一つずつ切り替えて学べます。">
+<meta property="og:description" content="基質が酵素に結合して生成物に変わる様子と、高温や極端なpHによる酵素の変性と失活を観察できます。基質特異性、鍵と鍵穴モデル、誘導適合モデルも学べます。">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-enzyme-substrate.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="薄緑色のおわん形の酵素の活性部位に、アプリコット色の基質が結合した様子">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える酵素基質複合体","url":"https://mieru-biology.github.io/simulations/enzyme-substrate/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"about":["酵素反応","基質特異性","酵素基質複合体","鍵と鍵穴モデル","誘導適合モデル"],"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える酵素基質複合体","url":"https://mieru-biology.github.io/simulations/enzyme-substrate/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"about":["酵素反応","基質特異性","酵素基質複合体","変性","失活","鍵と鍵穴モデル","誘導適合モデル"],"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=20261229-denature">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="molecules.js?v=20261229-bowl"></script>
-<script defer src="reaction.js?v=20261229-turnover"></script>
+<script defer src="molecules.js?v=20261229-denature"></script>
+<script defer src="reaction.js?v=20261229-denature"></script>
 </head>
 <body>
 <header><nav aria-label="メインメニュー">
@@ -37,6 +37,7 @@
     <h1>見える酵素基質複合体</h1>
     <div class="tabs" role="group" aria-label="学習内容">
       <a href="#basic" id="basicLink" aria-current="true">生物基礎</a>
+      <a href="#denaturation" id="denaturationLink">変性と失活</a>
       <a href="#lock" id="lockLink">鍵と鍵穴モデル</a>
       <a href="#induced" id="inducedLink">誘導適合モデル</a>
     </div>
@@ -44,10 +45,11 @@
   <section class="player" id="player" aria-label="酵素反応のシミュレーション">
     <div class="tank">
       <div class="topline">
-        <div class="count">
+        <div class="count" id="counter">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11A8.5 8.5 0 0 1 18 6l2 2m0-5v5h-5m5.5 5A8.5 8.5 0 0 1 6 18l-2-2m0 5v-5h5"/></svg>
           <span>反応回数</span><strong id="count">0</strong>回
         </div>
+        <span id="condition" hidden>適した条件</span>
         <span id="modeName"></span>
         <label class="toggle"><input id="labels" type="checkbox" checked><span id="labelText">名称を表示</span></label>
       </div>
@@ -58,9 +60,14 @@
       <div class="transport">
         <button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 17 10 5 17Z"/></svg><span>再生</span></button>
         <button type="button" id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/></svg></button>
-        <div class="choices" role="group" aria-label="分子を選んで再生">
+        <div class="choices" id="moleculeChoices" role="group" aria-label="分子を選んで再生">
           <button id="substrate" type="button" aria-pressed="true" title="基質だけを繰り返し再生"><canvas width="80" height="50" aria-hidden="true"></canvas>基質</button>
           <button id="other" type="button" aria-pressed="false" title="別の分子と基質を交互に再生"><canvas width="80" height="50" aria-hidden="true"></canvas>別の分子</button>
+        </div>
+        <div class="choices exposures" id="exposures" role="group" aria-label="条件を選んで変化を観察" hidden>
+          <button type="button" id="heat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 8v9"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>高温</button>
+          <button type="button" id="acid" aria-pressed="false"><span aria-hidden="true">pH↓</span>強い酸性</button>
+          <button type="button" id="base" aria-pressed="false"><span aria-hidden="true">pH↑</span>強いアルカリ性</button>
         </div>
         <div class="speed" role="group" aria-label="再生速度">
           <button type="button" data-rate=".5">0.5×</button><button type="button" data-rate="1" aria-pressed="true">1×</button><button type="button" data-rate="2">2×</button>
@@ -79,11 +86,21 @@
     </div>
     <noscript>アニメーションを見るには、ブラウザのJavaScriptを有効にしてください。</noscript>
   </section>
-  <section class="specificity" aria-labelledby="specificityTitle">
+  <section id="denInfo" hidden>
+    <div class="denSummary">
+      <div><h2>変性<span>形の変化</span></h2>
+      <p>高温や極端なpHによって、酵素をつくるタンパク質の立体構造が変わることがあります。これを<strong>変性</strong>といいます。</p></div>
+      <svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 14H28M18 4l10 10-10 10"/></svg>
+      <div><h2>失活<span>働きを失うこと</span></h2>
+      <p>この例では、活性部位の形が変わり、基質が結合できなくなります。酵素が反応を進める働きを失うことを<strong>失活</strong>といいます。</p></div>
+    </div>
+    <p class="fine">pHが低いほど酸性が強く、高いほどアルカリ性が強くなります。酵素によって、働きやすい温度やpHは異なります。</p>
+  </section>
+  <section id="specificityInfo" class="specificity" aria-labelledby="specificityTitle">
     <h2 id="specificityTitle">どの分子にも作用する？</h2>
     <p>「別の分子」を押すと、紫の分子と基質が交互に近づきます。どちらのときに反応回数が増えるか確かめよう。「基質」を押すと、基質だけの繰り返しに戻ります。酵素が特定の物質に選択的に作用する性質を<strong>基質特異性</strong>といいます。</p>
   </section>
-  <section class="notes" aria-labelledby="question">
+  <section id="usualNotes" class="notes" aria-labelledby="question">
     <div class="takeaway">
       <h2 id="question">反応が終わると、酵素はどうなる？</h2>
       <p>酵素は化学反応を速める<strong>触媒</strong>です。反応で消費されず、生成物が離れると次の基質と結合できます。こうして、<strong>同じ酵素が繰り返し作用します。</strong></p>
@@ -105,13 +122,14 @@
     <summary>なぜ酵素があると反応が速くなる？</summary>
     <p>反応が進むには、分子が一時的にエネルギーの高い状態を通る必要があります。酵素は、そこに至るまでに必要な<strong>活性化エネルギー</strong>が小さくなる別の反応経路をつくります。そのため、同じ温度でも反応が速く進みます。</p>
   </details>
-  <details>
+  <details id="usualExample">
     <summary>基質特異性の例を見てみよう</summary>
     <p>乳糖を分解する酵素ラクターゼは、同じ二糖類でもショ糖には作用しません。基質の選択には、活性部位と分子の形のほか、電荷などの化学的な性質も関わります。</p>
   </details>
-  <p class="fine">この図では、1つの基質が2つの生成物に分かれ、同じ酵素が次の基質に作用する例を示します。分子の形・色・動きや反応の速さは模式的に示しています。</p>
+  <p id="usualFine" class="fine">この図では、1つの基質が2つの生成物に分かれ、同じ酵素が次の基質に作用する例を示します。分子の形・色・動きや反応の速さは模式的に示しています。</p>
   <details class="sources"><summary>参考資料</summary>
     <a href="https://openstax.org/books/biology-2e/pages/6-5-enzymes" lang="en">OpenStax, Biology 2e, 6.5 Enzymes</a>
+    <a href="https://openstax.org/books/biology-ap-courses/pages/6-5-enzymes" lang="en">OpenStax, Biology for AP® Courses, 6.5 Enzymes</a>
     <a href="https://www.ncbi.nlm.nih.gov/books/NBK26911/" lang="en">Alberts et al., Molecular Biology of the Cell, Protein Function</a>
     <a href="https://www.towson.edu/fcsm/centers/stem/loan-programs/documents/lactase-guided-manual.pdf#page=31" lang="en">Towson University, Looking Into Lactase (PDF)</a>
   </details>

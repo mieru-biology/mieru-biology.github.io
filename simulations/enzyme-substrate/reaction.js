@@ -9,13 +9,14 @@
   const clamp=(v,l=0,r=1)=>min(r,max(l,v));
   const smooth=(a,b,v)=>{const u=clamp((v-a)/(b-a));return u*u*(3-2*u)};
   const lerp=(a,b,t)=>a+(b-a)*t;
-  const modes=['basic','lock','induced'];
+  const modes=['basic','denaturation','lock','induced'];
+  const denaturing=()=>mode==='denaturation';
   const matching=['近づく','結合','反応','離れる'];
   const unreactive=['近づく','合わない','反応なし','離れる'];
   let t=0,cycles=0,rate=1,running=!motion.matches,mode='basic';
   let other=location.hash==='#specificity', elapsed=0;
   let alternate=other,change=null;
-  const duration=()=>other ? 8 : 12;
+  const duration=()=>denaturing()?16:other?8:12;
   const countNow=()=>cycles+(!other && t>=9.9 ? 1 : 0);
   let w=1,h=1,scale=1,cy=0,dpr=1,frame=0,previous=0,lastStatus='';
   const bubbles=Array.from({length:105},(_,i)=>[
@@ -112,9 +113,9 @@
     if(time>=length-lead)pieces.push(entry(!wrong&&alternating,time-length));
     return pieces;
   }
-  function cleavage(){
-    if(t<6||t>=7.2)return;
-    const pulse=sin(PI*(t-6)/1.2), y=1-11*smooth(6.05,6.58,t);
+  function cleavage(time=t){
+    if(time<6||time>=7.2)return;
+    const pulse=sin(PI*(time-6)/1.2), y=1-11*smooth(6.05,6.58,time);
     for(const s of [-1,1]){
       const points=[[0,y+s*8],[0,y+s*(8+10*pulse)]];
       stroke(points,'#fffae6',5*pulse);
@@ -221,12 +222,101 @@
       textAt('生成物',0,ty,amber,'center',1.06);
     }
   }
+  const conditions={heat:'高温',acid:'強い酸性',base:'強いアルカリ性'};
+  const denLabels=['反応する','変性','合わない','失活'];
+  const denTimes=[2.1,9.2,11.8,16];
+  const denStep=()=>t<6?0:t<9.5?1:t<12.8?2:3;
+  let exposure='heat';
+  function paintDenaturation(){
+    // First follow a complete, productive encounter, including the arrival
+    // of a second substrate. Keep this same second molecule intact.
+    const changeShape=smooth(6.38,9.05,t);
+    shape.enzyme(ctx,-changeShape);
+    if(t<6){
+      const normalTime=t*2;
+      const pieces=encounter(false,normalTime,false);
+      for(const item of pieces)paintOne(item);
+      cleavage(normalTime);
+      if(normalTime>1.7&&normalTime<3.1)textAt('基質',0,-145,'#98451b');
+      if(normalTime>=3.1&&normalTime<6.1)textAt('酵素基質複合体',0,-94,'#1f6047');
+      if(normalTime>=6.65&&normalTime<9.55)textAt('生成物',0,-96,'#98451b');
+      return;
+    }
+    if($('labels').checked&&changeShape>0){
+      ctx.save();ctx.globalAlpha=smooth(.05,.67,changeShape)*.82;
+      shape.reference(ctx,0,true);ctx.restore();
+    }
+    const start=entry(false,0);
+    const approach=smooth(9.45,11.33,t);
+    const away=smooth(12.68,15.8,t);
+    const x=lerp(start.x,0,approach)-77*away-4*sin(PI*approach);
+    const y=lerp(start.y,-30,approach)-76*away-3*sin(PI*away);
+    const angle=lerp(start.a,0,approach)-.22*away;
+    substrate(x,y,angle);
+    // The red mark is in the gap between the (intact) substrate and
+    // the distorted pocket. It marks the failed binding attempt.
+    const refusal=smooth(11.29,11.58,t);
+    if(refusal>0){
+      const r=(8+2/scale)*refusal;
+      for(const sign of [1,-1]){
+        const points=[[43-r,20-sign*r],[43+r,20+sign*r]];
+        stroke(points,'#fff',5/scale);
+        stroke(points,'#bd4024',2.8/scale);
+      }
+    }
+    if(t>=8.5){
+      const xEnd=36-2*clamp(19*scale,13,23)/scale-7/scale;
+      leader([[-50,78],[-34,112],[xEnd,112]],'#226442');
+      textAt('活性部位',36,112,'#175537','center',.98);
+    }
+    textAt('基質',x+122,y-18,'#98451b','left');
+  }
+  function denCaption(){
+    if(t<3.1)return ['適した条件では、','基質が活性部位に結合します。'];
+    if(t<6)return ['基質が分かれて、','2つの生成物ができます。'];
+    if(t<9.5)return [conditions[exposure]+'で酵素の立体構造が変わります。','これが<strong>変性</strong>です。'];
+    if(t<12.8)return ['活性部位の形が変わり、','同じ種類の基質が結合できません。'];
+    return ['酵素が働きを失いました。','これを<strong>失活</strong>といいます。'];
+  }
+  function syncDenaturation(){
+    const step=denStep(),caption=denCaption(),active=t<6;
+    const key=[mode,exposure,step,caption[0],t>=16,$('labels').checked].join('/');
+    if(lastStatus!==key){
+      lastStatus=key;
+      const name=active?'適した条件':conditions[exposure];
+      $('condition').textContent=name;
+      $('play').querySelector('span').textContent=t>=16?'もう一度':running?'一時停止':'再生';
+      $('condition').className=active?'':'changed '+exposure;
+      for(const id of Object.keys(conditions))$(id).setAttribute('aria-pressed',String(id===exposure));
+      $('caption').innerHTML='<span><span>'+caption.join('</span><span>')+'</span></span>';
+      const phrase=caption.join('').replace(/<\/?strong>/g,'');
+      $('seek').setAttribute('aria-valuetext',(step+1)+' '+denLabels[step]+'、'+phrase);
+      scene.setAttribute('aria-label',name+'。'+phrase+(!active&&$('labels').checked?' 点線は変性前の酵素の形です。':''));
+      steps.forEach((b,i)=>{
+        b.lastChild.textContent=denLabels[i];
+        if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+      });
+    }
+    $('count').textContent=t>=4.95?1:0;
+    $('seek').value=Math.round(t/16*1200);
+    $('seek').style.setProperty('--progress',t/16*100+'%');
+    paint();
+  }
+  for(const id of Object.keys(conditions))$(id).onclick=()=>{
+    if(!denaturing())return;
+    exposure=id;
+    // The same starting frame lets students compare the three conditions.
+    t=0;lastStatus='';sync();run(!motion.matches);
+  };
   function paint() {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
     drawWater(elapsed+t);
     ctx.save();
     ctx.translate(w/2,cy);ctx.scale(scale,scale);
+    if(denaturing()){
+      paintDenaturation();ctx.restore();return;
+    }
     const initial=mode==='induced'?1:0;
     const fitAt=q=>smooth(3,4.52,q)*(1-smooth(8.66,9.80,q));
     const fit=change?(!change.was?fitAt(change.at)*(1-smooth(0,.68,change.age)):0):other?0:fitAt(t);
@@ -270,6 +360,7 @@
     '分子は<strong>そのまま離れます。</strong><span>反応回数も増えません。</span>'
   ];
   function sync() {
+    if(denaturing()){syncDenaturation();return}
     const progress=clamp(t/duration()), step=min(3,Math.floor(progress*4)), count=countNow();
     const key=[mode,other,step,count,cycles,alternate,!!change].join('-');
     if(key!==lastStatus) {
@@ -315,17 +406,27 @@
   }
   function setView(event,hash=location.hash.slice(1)) {
     // Earlier classroom bookmarks opened a side-by-side layout.
+    const before=denaturing();
     mode=modes.includes(hash) ? hash : (hash==='compare'?'lock':'basic');
+    const den=denaturing();
+    if(den!==before){
+      cycles=0;elapsed=0;other=false;alternate=false;change=null;t=0;
+      run(!motion.matches);
+    }
+    player.classList.toggle('denaturing',den);
+    for(const id of ['counter','moleculeChoices','specificityInfo','usualNotes','usualExample','usualFine'])$(id).hidden=den;
+    for(const id of ['condition','exposures','denInfo'])$(id).hidden=!den;
+    $('seek').setAttribute('aria-label',den?'変性と失活の場面を選ぶ':'分子が近づいてから離れるまでの場面を選ぶ');
     if(hash==='specificity' && !other)selectMolecule(true,false);
     for(const tab of modes) {
       const link=$(tab+'Link');
       if(tab===mode)link.setAttribute('aria-current','true');
       else link.removeAttribute('aria-current');
-      document.querySelector('.'+tab+'Notes').hidden=tab!==mode;
+      if(tab!=='denaturation')document.querySelector('.'+tab+'Notes').hidden=tab!==mode;
     }
     $('modeName').textContent=$(mode+'Link').textContent;
-    $('activation').hidden=mode==='basic';
-    $('labelText').textContent=mode==='basic'?'名称を表示':'結合前の輪郭';
+    $('activation').hidden=den||mode==='basic';
+    $('labelText').textContent=den?'元の形を表示':mode==='basic'?'名称を表示':'結合前の輪郭';
     $('labels').checked=true;
     lastStatus='';resize();sync();
   }
@@ -365,6 +466,9 @@
       }
     }
     t+=dt;
+    if(denaturing()&&t>=16-1e-8){
+      t=16;run(false);sync();return;
+    }
     if(t>=duration()){
       const length=duration();
       cycles=countNow();elapsed+=length;t-=length;
@@ -377,9 +481,10 @@
     if(running&&!document.hidden)frame=requestAnimationFrame(loop);
   }
   function run(on) {
+    if(on&&denaturing()&&t>=16){t=0;sync()}
     running=on;
     $('play').querySelector('path').setAttribute('d',on?'M5 3H8V17H5ZM12 3H15V17H12Z':'M5 3 17 10 5 17Z');
-    $('play').querySelector('span').textContent=on?'一時停止':'再生';
+    $('play').querySelector('span').textContent=on?'一時停止':denaturing()&&t>=16?'もう一度':'再生';
     $('caption').setAttribute('aria-live',on?'off':'polite');
     schedule();
   }
@@ -394,7 +499,7 @@
   $('labels').onchange=()=>{lastStatus='';sync();};
   $('seek').oninput=e=>seek(Number(e.target.value)*duration()/1200);
   $('seek').onpointerdown=()=>run(false);
-  steps.forEach((b,i)=>b.onclick=()=>seek((other?[.55,2.62,4.65,6.89]:[.48,5.1,7.55,10.41])[i]));
+  steps.forEach((b,i)=>b.onclick=()=>seek((denaturing()?denTimes:other?[.55,2.62,4.65,6.89]:[.48,5.1,7.55,10.41])[i]));
   rates.forEach(b=>b.onclick=()=>{
     rate=Number(b.dataset.rate);
     rates.forEach(r=>r.setAttribute('aria-pressed',String(r===b)));
@@ -429,10 +534,19 @@
 // Start shared lesson state
 
   window.MieruLesson={
-    capture:()=>[mode,other,Math.round(t*1000),cycles,rate,$('labels').checked,Math.round(elapsed*1000),alternate,
+    capture:()=>denaturing()?[mode,exposure,Math.round(t*1000),rate,$('labels').checked]:[mode,other,Math.round(t*1000),cycles,rate,$('labels').checked,Math.round(elapsed*1000),alternate,
       ...(change?[change.was,Math.round(change.at*1000),change.pairMode,Math.round(change.age*1000),change.to]:[])],
     restore(a){
-      if(!Array.isArray(a)||![7,8,13].includes(a.length))return false;
+      if(!Array.isArray(a))return false;
+      if(a[0]==='denaturation'){
+        const [view,id,ms,speed,names]=a;
+        const choice=rates.find(b=>+b.dataset.rate===speed);
+        if(a.length!==5||!Object.keys(conditions).includes(id)||typeof names!=='boolean'||
+           !Number.isInteger(ms)||ms<0||ms>16000||!choice)return false;
+        exposure=id;setView(null,view);run(false);choice.click();
+        $('labels').checked=names;lastStatus='';seek(ms/1000);return true;
+      }
+      if(![7,8,13].includes(a.length))return false;
       // The original seven-value bookmarks used alternating playback.
       const [view,mismatch,ms,count,speed,names,prior,alternating=true,was,at,fromPair,age,to]=a;
       if(typeof alternating!=='boolean'||(mismatch&&!alternating))return false;
@@ -443,6 +557,7 @@
          !Number.isInteger(ms)||ms<0||ms>(mismatch?8000:12000)||!choice||
          !Number.isInteger(count)||count<0||count>100000||
          !Number.isInteger(prior)||prior<0||prior>1200000000)return false;
+      if(denaturing())setView(null,view);
       run(false);alternate=alternating;
       change=a.length===13?{was,to,at:at/1000,pairMode:fromPair,age:age/1000}:null;
       other=mismatch;t=ms/1000;cycles=count;elapsed=prior/1000;
