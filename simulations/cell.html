@@ -28,7 +28,13 @@
 <link rel="stylesheet" href="../illustrations/headings.css">
 <link rel="stylesheet" href="./cell-atlas/style.css?v=animal-er1">
 <script type="module" src="./cell-atlas/main.js?v=microbe-v1"></script>
-<style>.plate:not(.nolabel) #leaders{display:block}.detail.nolabel #leaders{display:none}</style></head>
+<style>.plate:not(.nolabel) #leaders{display:block}.detail.nolabel #leaders{display:none}
+.atlas-materials{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 4px 20px;color:#14644e;line-height:1.6;font-size:.9rem;text-decoration:none}
+.atlas-materials strong{display:flex;align-items:center;gap:7px;text-decoration:underline;text-underline-offset:4px}
+.atlas-materials:hover strong{text-decoration-thickness:2px}
+.plate .atlas-materials,.enlarged .atlas-materials{display:none}
+@media(max-width:640px){.atlas-materials{gap:4px;font-size:.85rem;flex-direction:column;align-items:flex-start}}
+</style></head>
 <body>
 <header><div class="wrap top">
  <a class="brand" href="../#library" title="教材一覧に戻る"><img src="../illustrations/17-home.svg" width="52" height="43" alt="">見える生物学</a>
@@ -78,6 +84,7 @@
    <a id="microPhoto" href="#arch/photos">顕微鏡写真</a>
    <button type="button" id="studyView" aria-haspopup="dialog" aria-controls="studyNotes">詳しい解説</button>
  </div>
+ <a class="atlas-materials" href="../teacher-videos.html#images"><strong><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>先生向け教材ダウンロード →</strong><span>名称入りの一覧図5種類・透過PNG 50点</span></a>
  <div id="other"><strong>関連教材</strong>
    <a href="cell-3d/?view=pair#arch">2種類の細胞を比べる</a>
    <a href="membrane-lipids/">膜脂質の比較</a>

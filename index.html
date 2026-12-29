@@ -33,6 +33,24 @@
 @media(prefers-reduced-motion:reduce){#liveCell video{display:none}}
 #teaching-practice .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr))}
 @media(max-width:720px){#teaching-practice{scroll-margin-top:150px}}
+
+.teaching-entry{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"sheets title open" "sheets formats open";gap:5px 24px;align-items:center;background:#edf5ee;border:1px solid #c5d9cb;border-radius:12px;padding:14px 24px 14px 16px;margin-bottom:22px;line-height:1.55;color:#174d3b;text-decoration:none}
+.teaching-entry:hover{border-color:#76a58d}
+.teaching-sheets{grid-area:sheets;display:flex;gap:8px}
+.teaching-sheets img{display:block;width:86px;height:114px;object-fit:contain;border:1px solid #d4e2d9;border-radius:4px;background:white}
+.teaching-entry strong{grid-area:title;align-self:end;display:flex;align-items:center;gap:8px;font-size:clamp(18px,2.1vw,22px)}
+.teaching-formats{grid-area:formats;align-self:start;color:#405e50;display:flex;flex-wrap:wrap;gap:2px 15px;font-size:15px}
+.teaching-open{grid-area:open;border-radius:7px;background:#315e49;color:white;font-weight:650;padding:10px 18px;font-size:15px}
+.teaching-entry:hover .teaching-open{background:#194831}
+@media(max-width:760px){
+ .teaching-entry{grid-template-columns:auto 1fr;grid-template-areas:"title title" "sheets formats" "sheets open";padding:14px;gap:6px 16px}
+ .teaching-entry strong{margin-bottom:4px}
+ .teaching-sheets{gap:5px}
+ .teaching-sheets img{width:clamp(54px,18vw,84px);height:auto;aspect-ratio:3/4}
+ .teaching-formats{display:grid;font-size:14px;gap:1px}
+ .teaching-open{background:none!important;padding:0;color:#235840;font-size:14px;text-decoration:underline}
+}
+@media(max-width:360px){.teaching-entry{padding:12px;column-gap:10px}.teaching-formats{font-size:13px}}
 </style><link rel="stylesheet" href="library.css?v=videos1"><link rel="stylesheet" href="classroom.css?v=1">
 </head><body><header>
  <nav aria-label="メインメニュー">
@@ -83,7 +101,16 @@
 <section id="library" aria-labelledby="library-title">
  <div class="eyebrow" lang="en">RESOURCE LIBRARY</div>
  <h2 id="library-title">教材ライブラリー</h2>
- <p class="muted">見える生物学の教材と、授業や自習に使える外部教材を探せます。 <a href="teacher-videos.html" class="film-ref">動画を利用したい先生方へ →</a></p>
+ <p class="muted">見える生物学の教材と、授業や自習に使える外部教材を探せます。</p>
+ <a class="teaching-entry" href="teacher-videos.html">
+  <span class="teaching-sheets" aria-hidden="true">
+   <img src="assets/teaching/overview/animal.webp" alt="" width="86" height="114" loading="lazy" decoding="async">
+   <img src="assets/teaching/overview/plant.webp" alt="" width="86" height="114" loading="lazy" decoding="async">
+  </span>
+  <strong><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>先生向け教材ダウンロード</strong>
+  <span class="teaching-formats"><span>細胞の一覧図 5種類</span><span>透過PNG 50点</span><span>授業用動画（MP4）</span></span>
+  <span class="teaching-open">教材を選ぶ →</span>
+ </a>
  <div class="unit-links" aria-label="単元別の教材"><a class="unit-index" href="topics/">単元別に探す</a><a href="topics/cells/">細胞と生体分子</a><a href="topics/metabolism/">代謝・呼吸・光合成</a><a href="topics/genes/">遺伝情報とタンパク質</a><a href="topics/immunity/">免疫・ウイルス</a><a href="topics/diversity/">生物の多様性・微生物</a><a href="topics/development/">生殖と発生</a><a href="simulations/succession/">植生の遷移</a><a href="https://mieru-kakuran.berutunohkr.chatgpt.site/">森林の撹乱</a><a href="https://mieru-keystone-species.berutunohkr.chatgpt.site/">キーストーン種</a><a href="simulations/biomagnification/">生物濃縮</a><a href="simulations/animal-behavior/">動物の行動</a><a href="simulations/chemical-evolution/">化学進化</a><a href="simulations/life-history/">生物の歴史</a></div>
  <input id="search" type="search" aria-label="教材検索" placeholder="教材名・キーワードで検索">
  <div class="tabs" id="tabs" role="group" aria-label="教材の種類"></div>
@@ -135,7 +162,7 @@
    <p>「見える生物学」の公式YouTubeチャンネルでは、生命現象をアニメーションで解説しています。</p>
    <div class="film-actions">
     <a class="jump youtube-watch" href="https://www.youtube.com/channel/UCoPM1XS8hE553avHE579nkg" target="_blank" rel="noopener noreferrer">YouTubeチャンネルを見る ↗</a>
-    <a class="visit" href="teacher-videos.html">動画を利用したい先生方へ →</a>
+    <a class="visit" href="teacher-videos.html#fluid-mosaic">先生向け教材ダウンロード（動画） →</a>
    </div>
   </div>
   <a class="film-preview" href="https://www.youtube.com/watch?v=Su1UYZErGV8" target="_blank" rel="noopener noreferrer" aria-label="流動モザイクモデルをYouTubeで見る（新しいタブで開く）">
@@ -257,7 +284,7 @@
    <p>「見える生物学」は、生物教育の普及を目的に開設した教材サイトです。学校でも家庭でも、生命の仕組みを自分の目で確かめながら学べるよう、<strong>現在、当サイトで公開している教材はすべて無料でご利用いただけます。</strong></p>
   </div>
   <dl>
-   <div><dt>授業や自習での利用</dt><dd>授業での投影や、生徒一人ひとりの端末での観察、家庭での予習・復習にご活用ください。会員登録は必要ありません。<a href="teacher-videos.html">動画を利用したい先生方へ →</a></dd></div>
+   <div><dt>授業や自習での利用</dt><dd>授業での投影や、生徒一人ひとりの端末での観察、家庭での予習・復習にご活用ください。会員登録は必要ありません。<a href="teacher-videos.html">先生向け教材ダウンロード（細胞の図・授業用動画） →</a></dd></div>
    <div id="share"><dt>教材の共有</dt><dd>授業資料や教材リンク集で紹介する際は、サイト名「見える生物学」と、使いたい教材のURLを添えてください。<a href="topics/">単元別に教材を選ぶ →</a><details><summary>リンク集用の紹介文とURL</summary><p>見える生物学は、高校の「生物基礎」「生物」の授業と自習に使える無料の教材サイトです。細胞のつくり、ATP合成、自然免疫などを、登録不要の3D模型やシミュレーションで観察できます。</p><a href="./">https://mieru-biology.github.io/</a></details></dd></div>
    <div><dt>外部教材について</dt><dd>「↗」の付いたリンクは、提供元のサイトを別のタブで開きます。外部教材の利用条件や著作権の取り扱いは、各サイトの案内をご確認ください。<a href="links.html">おすすめ外部サイトを見る →</a></dd></div>
   </dl>
