@@ -67,20 +67,27 @@ for(const page of [p,m]){
  assert.match(await page.locator('#heading h1').innerText(),/核様体/)
  await back('arch')
  await page.locator('.tabs [data-cell="yeast"]').click()
- const yi=page.locator('#art image[data-cell-image="yeast"]')
+ const yi=page.locator('#art svg.renderPlate[data-cell="yeast"] > image')
  const href=await yi.getAttribute('href')
- assert.ok(new URL(href,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-painted.webp'))
+ assert.ok(new URL(href,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-v1/yeast.webp'))
  assert.deepEqual(await yi.evaluate(async el=>{
   const image=new Image()
   image.src=el.href.baseVal
   await image.decode()
   return [image.naturalWidth,image.naturalHeight]
- }),[1448,1086])
+ }),[2400,1800])
  await capture('yeast-whole')
  for(const [part,title] of [['nuc',/核/],['vac',/液胞/],['yeastGol',/ゴルジ体/],['mito',/ミトコンドリア/],['yeastER',/小胞体/]]){
   await choose(part)
   assert.match(await page.locator('#heading h1').innerText(),title)
-  assert.equal(await page.locator('#art image').count(),0)
+  const detail=page.locator('#art svg.renderPlate image')
+  assert.equal(await detail.count(),1)
+  assert.ok(new URL(await detail.getAttribute('href'),page.url()).pathname.endsWith('/cell-atlas/assets/yeast-v1/'+part+'.webp'))
+  await detail.evaluate(async el=>{
+   const img=new Image()
+   img.src=el.href.baseVal
+   await img.decode()
+  })
   if(part==='yeastGol')assert.match(await page.locator('#heading .intro').innerText(),/散らば|分散/)
   await back('yeast')
  }
@@ -108,8 +115,8 @@ for(const page of [p,m]){
    assert.equal(await plate.locator('image').count(),0)
    assert.ok(await plate.locator('path').count()>10)
   }else{
-   const src=await plate.locator('image[data-cell-image="yeast"]').getAttribute('href')
-   assert.ok(new URL(src,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-painted.webp'))
+   const src=await plate.locator(':scope > image').getAttribute('href')
+   assert.ok(new URL(src,page.url()).pathname.endsWith('/cell-atlas/assets/yeast-v1/yeast.webp'))
   }
   assert.equal(await page.locator('#work .atlas-whole,#work .ai-diagram').count(),0)
   const img=page.locator('#micrograph');

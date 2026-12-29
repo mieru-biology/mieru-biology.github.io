@@ -54,7 +54,20 @@ async function check(){
     await p.locator('body.detail #art svg.model').first().waitFor()
     await p.locator('#reading h3').waitFor()
     assert.ok(await p.locator('#labels button').count()>=2,hash+' has no subparts')
-    assert.equal(await p.locator('#art image').count(),0,hash+' must use its current vector diagram')
+    if(type==='yeast'){
+     const image=p.locator('#art svg.renderPlate image')
+     assert.equal(await image.count(),1,hash+' needs its own rendered plate')
+     const url=new URL(await image.getAttribute('href'),p.url())
+     assert.ok(url.pathname.endsWith('/cell-atlas/assets/yeast-v1/'+id+'.webp'),hash+' must load the matching detail')
+     await image.evaluate(async el=>{
+      const img=new Image()
+      img.src=el.href.baseVal
+      await img.decode()
+      if(img.naturalWidth<1200||img.naturalWidth*3!==img.naturalHeight*4)throw Error('Unexpected plate dimensions')
+     })
+    }else{
+     assert.equal(await p.locator('#art image').count(),0,hash+' must use its current vector diagram')
+    }
     await p.locator('#back').click()
     await whole(type)
     count++
