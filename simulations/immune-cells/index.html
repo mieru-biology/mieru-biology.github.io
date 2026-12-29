@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#f9fdfc">
 <title>見える免疫細胞｜自然免疫・食作用・NK細胞のシミュレーション｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="細菌とウイルスが傷口から入ったときの自然免疫を比較できます。血流に乗る好中球、単球からマクロファージへの分化、食作用、樹状細胞の抗原提示、MHCクラスⅠとキラーT細胞、NK細胞の認識と攻撃を観察する高校生物の教材です。">
+<meta name="description" content="細菌とウイルスが傷口から入ったときの自然免疫を比較できます。マクロファージの食作用を拡大し、食胞とリソソームの融合から細菌の分解までを観察できます。好中球の移動、単球の分化、樹状細胞の抗原提示、MHCクラスⅠとキラーT細胞、NK細胞の認識と攻撃も学べる高校生物の教材です。">
 <meta property="og:title" content="見える免疫細胞｜自然免疫・食作用・NK細胞のシミュレーション｜見える生物学">
-<meta property="og:description" content="細菌とウイルスが傷口から入ったときの自然免疫を比較できます。血流に乗る好中球、単球からマクロファージへの分化、食作用、樹状細胞の抗原提示、MHCクラスⅠとキラーT細胞、NK細胞の認識と攻撃を観察する高校生物の教材です。">
+<meta property="og:description" content="細菌とウイルスが傷口から入ったときの自然免疫を比較できます。マクロファージの食作用を拡大し、食胞とリソソームの融合から細菌の分解までを観察できます。好中球の移動、単球の分化、樹状細胞の抗原提示、MHCクラスⅠとキラーT細胞、NK細胞の認識と攻撃も学べる高校生物の教材です。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -183,8 +183,8 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 #legend button{min-width:0}
 #legend button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #70b6ae}
 #lesson{max-height:94vh;max-height:94dvh;overscroll-behavior:contain}
-#sceneTabs button:nth-child(n+8):not([aria-pressed=true]){background:#fcf5fa;color:#73335e;border-color:#ebd2e2}
-#sceneTabs button:nth-child(n+8)[aria-pressed=true]{background:#873765;border-color:#873765}
+#sceneTabs button:nth-child(n+8):nth-child(-n+11):not([aria-pressed=true]){background:#fcf5fa;color:#73335e;border-color:#ebd2e2}
+#sceneTabs button:nth-child(n+8):nth-child(-n+11)[aria-pressed=true]{background:#873765;border-color:#873765}
 #guide h2{font-size:20px}
 #guide .dialogHead{position:sticky;top:-24px;background:#fff;padding-block:5px;z-index:3}
 #modeHint{display:none}
@@ -289,9 +289,8 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 #markerKey span:first-child{color:#086060}
 #markerKey span:nth-child(2){color:#9a194f}
 #markerKey span:last-child{color:#8b4509}
-#sceneTabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-#sceneTabs button{grid-column:span 2;padding-block:6px}
-#sceneTabs button:nth-child(n+10){grid-column:span 3}
+#sceneTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#sceneTabs button{min-width:0;padding-block:6px}
 #lesson{scrollbar-gutter:stable}
 #lesson .replayBar{margin:9px 0}
 #episodeNote{line-height:1.55}
@@ -513,9 +512,11 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 <div class="dialogHead"><h2 id="helpTitle">傷口で何が起こる？</h2><button aria-label="閉じる"><svg class="ico"><use href="#i-close"/></svg></button></div>
 <p>「細菌」か「ウイルス」を選び、「ケガをした！」を押します。傷口は教材内の30秒後に閉じます。病原体は体外に20個ずつ追加できます。種類を切り替えると、初めから観察できます。</p>
 <h3>観察したい場面を選ぶ</h3>
-<p>「場面別」を開くと、全体の動きが一時停止します。11の場面を拡大して繰り返し観察できます。下のスライダーを動かすと、好きな位置で止められます。</p>
+<p>「場面別」を開くと、全体の動きが一時停止します。12の場面を拡大して繰り返し観察できます。下のスライダーを動かすと、好きな位置で止められます。</p>
 <div id="samples"></div>
 <p>全体の画面では、細胞か名前を押すと拡大できます。右上に現れるリンパ節や、膿の部分も押してみましょう。「1×」を1回押すと半分の速さになります。</p>
+<h3>取り込んだ細菌はどうなる？</h3>
+<p>「場面別」の「食作用と分解」で、マクロファージが細菌を包み込む様子を見てみましょう。細菌を包んだ袋を食胞といいます。青い袋がリソソームで、中の青い粒は分解酵素です。食胞とリソソームの膜が融合すると、酵素が食胞の中に広がり、細菌を分解します。</p>
 <h3>炎症が起きると血管はどう変わる？</h3>
 <p>細菌を感知したマクロファージは、オレンジ色の粒で示したサイトカインを分泌します。さまざまな物質の働きで血管が広がり、血流が増えて傷の周りが赤く見えます。血管の壁に付着した好中球が、内皮細胞の間を通って組織へ出る様子を観察しましょう。</p>
 <h3>単球はどこで変化する？</h3>
@@ -541,5 +542,5 @@ figure{margin:0;text-align:center;font-size:14px;font-weight:600}figure img{widt
 </dialog>
 </div>
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>自然免疫ではマクロファージや好中球が異物を取り込み、炎症に伴って血管の状態や白血球の移動が変化します。樹状細胞による抗原提示は獲得免疫へのつながりを考える手がかりになります。</p><p class="mieru-question"><strong>観察・考察：</strong>血管内を流れる好中球や単球は、傷ができた後、どこで動き方を変えるだろうか。次に<a href="#virus" id="tryVirus">ウイルス</a>に切り替え、マクロファージが取り込むものとNK細胞が攻撃するものを比べよう。</p><p>「<a href="#mhc">MHCクラスⅠ</a>」で、キラーT細胞の受容体が結合する場所を確かめよう。次に「<a href="#recognition">NK細胞の認識</a>」で、健康な細胞に続いて感染細胞を一例ずつ観察しよう。感染細胞の2例はどちらもウイルス由来の断片を提示しているのに、NK細胞の反応が異なるのはなぜだろう？</p><h3>関連教材</h3><ul><li><a href="../virus-structure/">ウイルスの構造を3Dで比較</a></li><li><a href="../virus-disinfection/">ウイルス消毒の仕組み</a></li><li><a href="../../topics/immunity/">免疫・ウイルスの教材一覧</a></li></ul></section>
-<script src="app.js?v=immune9"></script><script defer src="/assets/lesson-tools.js?v=1" data-mieru="immune-cells"></script>
+<script src="app.js?v=immune10"></script><script defer src="/assets/lesson-tools.js?v=1" data-mieru="immune-cells"></script>
 </body></html>

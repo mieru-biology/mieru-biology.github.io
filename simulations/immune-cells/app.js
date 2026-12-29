@@ -979,6 +979,25 @@ const profiles=[
  {name:'樹状細胞',ang:.6,aim:-.68,contact:.236,half:.068,inside:[.024,-.16],pal:[201,247,226],shade:[95,53,78],time:.86,desc:'枝のような突起の間で、細菌を取り込みます。'}
 ];
 
+// Shared geometry for the live macrophage, magnifier and slow-motion lesson.
+// Keep the existing uptake clock so counters and cell motion stay in sync.
+function macMeal(a){
+ const c=profiles[0],enter=sm(12.57,16.25,a),dock=sm(15.26,17.5,a),fusion=sm(17.5,19.55,a);
+ const x=c.inside[0]*enter,y=mix(-c.contact,c.inside[1],enter);
+ const r=c.half*(1.2-.10*sm(13.5,16.9,a)),lr=.405*r;
+ const d=r+lr-(2*lr+.001)*fusion,angle=.52;
+ const lx=mix(.304,x+d*cos(angle),dock),ly=mix(.003,y+d*sin(angle),dock);
+ return {x,y,r,lx,ly,lr,angle,d,enter,fusion}
+}
+function macNote(a){
+ if(a<12.6)return 'マクロファージが仮足を伸ばし、細菌を包み込みます。';
+ if(a<15.3)return '細胞膜が閉じると、細菌を包んだ袋「食胞」ができます。';
+ if(a<17.5)return '分解酵素を含む青い袋「リソソーム」が、食胞に近づきます。';
+ if(a<19.7)return '食胞とリソソームの膜が融合し、青色で示した分解酵素が食胞の中に広がります。';
+ if(a<22.45)return 'リソソームから届いた分解酵素が、細菌を細かく分解します。';
+ return '細菌が分解されました。緑色の粒は分解された細菌の成分を表しています。'
+}
+
 function makeCellRenderer(sheet,images){
 // Coordinates are in cell diameters. Positive field values denote cytoplasm.
 // Moving local protrusions are joined to the cell by smooth unions. The
@@ -1335,8 +1354,86 @@ function bacterium(g,x,y,r,angle){
  g.save();g.translate(x,y);g.rotate(angle);
  g.drawImage(rod,-r*1.3,-r*.85,2.6*r,1.7*r);g.restore()
 }
+function macrophageMeal(g,a){
+ const {x,y,r,lx,ly,lr,angle,d,enter,fusion}=macMeal(a);
+ const closed=sm(12.04,12.78,a),visible=sm(12.75,14.56,a),fade=1-sm(23.18,24.34,a);
+ const spin=.10*cos(a*2.45)*(1-sm(8.8,10.5,a))+.36*enter;
+ g.save();g.globalAlpha*=fade;
+ if(closed>0){
+  g.save();g.translate(x,y);g.rotate(angle);g.globalAlpha*=closed;
+  if(a<15.45){g.rotate(-angle);g.scale(1,.56+.44*sm(12.42,15.45,a));g.rotate(angle)}
+  g.beginPath();
+  // Concave arcs join the two vesicles as the fusion pore expands.
+  if(fusion>0&&d>r-lr){
+   const k=.00001+r*.44*fusion,u=(d*d+(r+k)**2-(lr+k)**2)/(2*d);
+   const v=sqrt(max(0,(r+k)**2-u*u)),alpha=Math.atan2(v,u),beta=Math.atan2(v,d-u);
+   g.arc(0,0,r,alpha,TAU-alpha);
+   g.arc(u,-v,k,PI-alpha,beta,true);
+   g.arc(d,0,lr,beta-PI,PI-beta);
+   g.arc(u,v,k,-beta,alpha-PI,true)
+  }else g.arc(0,0,r,0,TAU);
+  g.closePath();
+  g.fillStyle=grad(g.createRadialGradient(-r*.15,0,0,0,0,r),[0,'#fff'],[.82,'#fffdf6'],[1,'#ffe2aa']);g.fill();
+  if(fusion>0){
+   g.save();g.clip();
+   const w=lr+1.9*r*sm(17.95,20.35,a);
+   g.fillStyle=grad(g.createRadialGradient(d,0,0,d,0,w),[0,'#cae3ff'],[.64,'#d6eeffbc'],[1,'#eaf8ff00']);
+   g.fillRect(-r,-r,2*r+2*lr,2*r);g.restore()
+  }
+  g.lineWidth=.0046;g.strokeStyle=fusion?grad(g.createLinearGradient(0,0,r*1.65,0),[0,'#b5741b'],[.50,'#b5741b'],[.85,'#3263a3']):'#b5741b';g.stroke();
+  g.beginPath();g.arc(0,0,r-.005,3.4-angle,4.7-angle);g.strokeStyle='#fff';g.lineWidth=.004;g.stroke();g.restore()
+ }
+ if(visible&&fusion===0){
+  g.save();g.globalAlpha*=visible;
+  disk(g,lx,ly,lr,grad(g.createRadialGradient(lx-lr*.25,ly-lr*.3,0,lx,ly,lr),[0,'#f9ffff'],[.83,'#c6e5ff'],[1,'#91b9f2']));
+  g.lineWidth=.0045;g.strokeStyle='#2858a9';g.stroke();g.restore()
+ }
+ // Enzymes move through the open neck before any part of the rod disappears.
+ const enzymes=[];
+ if(visible)for(let i=0;i<5;i++){
+  const initial=angle+i*TAU/5+.08*sin(3*a+i),f=sm(18.1,19.5,a),spread=sm(18.45,19.98,a);
+  const bite=sm(19.86+i*.09,21.7+i*.10,a),out=sm(21.96,22.96,a);
+  const theta=angle+[0,1.05,2.44,-2.49,-1.23][i]*spread+.08*sin(a*3+i)*bite;
+  const dist=r*(.80-.56*bite+.40*out);
+  const X=mix(lx+lr*.55*cos(initial),x+dist*cos(theta),f);
+  const Y=mix(ly+lr*.55*sin(initial),y+dist*sin(theta),f);
+  enzymes.push({X,Y,bite,theta})
+ }
+ if(a<22.26){
+  g.save();
+  if(a>19.86){
+   g.globalAlpha*=1-sm(21.2,22.26,a);
+   // Clip each bite separately, so overlapping cuts cannot reappear.
+   for(const {X,Y,bite} of enzymes)if(bite){
+    g.beginPath();g.rect(-1,-1,2,2);g.moveTo(X+r*.31*bite,Y);
+    g.arc(X,Y,r*.31*bite,0,TAU);g.clip('evenodd')
+   }
+  }
+  bacterium(g,x,y,profiles[0].half*(1-.10*enter),spin);g.restore()
+ }
+ if(a>20.12){
+  const rand=noise(128);
+  for(let i=0;i<25;i++){
+   const theta=i*2.4,rad=sqrt(rand())*.81,grain=.05+.036*rand();
+   const s=sm(20.12+rand()*1.46,22.45,a);
+   if(!s)continue;
+   const u=mix(.61*cos(theta),rad*cos(theta+1.2),s),v=mix(.31*sin(theta),rad*sin(theta+1.2),s);
+   disk(g,x+(u+.035*sin(3*a+i))*r,y+(v+.035*cos(2*a+i))*r,r*grain*s,['#058480','#1fb9a5','#007478'][i%3])
+  }
+ }
+ g.globalAlpha*=visible;
+ for(const {X,Y,theta} of enzymes){
+  g.save();g.translate(X,Y);g.rotate(theta+PI+.42*sin(3*a+theta));g.scale(.0093,.0093);
+  g.beginPath();g.arc(0,0,1,.49,TAU-.49);g.quadraticCurveTo(-.16,0,cos(.49),sin(.49));g.closePath();
+  g.fillStyle=grad(g.createLinearGradient(-1,-1,1,1),[0,'#80baff'],[.55,'#3579dc'],[1,'#183eaa']);g.fill();
+  g.strokeStyle='#143d8a';g.lineWidth=.18;g.stroke();disk(g,-.31,-.37,.19,'white');g.restore()
+ }
+ g.restore()
+}
+
 function contents(g,c,a){
  if(a<7.25||a>24.34)return;
+ if(c.kind===0)return macrophageMeal(g,a);
  const r=c.half, closed=sm(12.04,12.78,a),inside=sm(12.57,16.25,a),dig=sm(16.8,23.85,a);
  const x=mix(0,c.inside[0],inside), y=mix(-c.contact,c.inside[1],inside);
  const rr=r*(1.2-.13*sm(13.5,16.9,a)-.09*dig)*(1-sm(23.1,24.33,a)),f=1-sm(22.85,24.15,a);
@@ -3300,6 +3397,42 @@ function drawLesson6(g,painter,k,t,caseName='healthy'){
  g.restore()
 }
 
+function mealClock(t){
+ // Slow the membrane fusion and digestion in the close-up only.
+ return t<4?7.25+1.35*t:t<7?12.65+1.2*(t-4):t<11?16.25+.825*(t-7):min(22.98,19.55+.75*(t-11))
+}
+function drawMealLesson(g,painter,t){
+ const a=mealClock(t),z=macMeal(a),zoom=sm(4.44,7.23,t),size=mix(346,1310,zoom);
+ const px=mix(432+346*z.x,382,zoom),py=mix(227+346*z.y,195,zoom);
+ const x=px-size*z.x,y=py-size*z.y,r=size*z.r;
+ const bx=x+size*z.lx,by=y+size*z.ly;
+ g.save();g.fillStyle=grad(g.createLinearGradient(0,0,0,418),[0,'#fffaf3'],[1,'#ffe8dc']);g.fillRect(0,0,864,418);
+ painter.cell(g,{k:0,variant:0,motion:.42*t,cycle:t,drive:.19,flow:0,rot:0,meal:true,a},x,y,size);
+ function callout(name,tx,ty,X,Y,color,opacity=1){
+  if(opacity<=0)return;
+  g.save();g.globalAlpha*=opacity;
+  const dx=tx<X?1:-1,elbow=tx+dx*(name.length*15+9);
+  g.lineWidth=3;g.lineJoin='round';g.strokeStyle=color;
+  g.beginPath();g.moveTo(elbow,ty);g.lineTo(elbow+dx*15,ty);g.lineTo(X,Y);g.stroke();
+  disk(g,X,Y,5.2,'#fff');disk(g,X,Y,3.6,color);
+  painter.label(g,name,tx,ty,29,'center',color);g.restore()
+ }
+ const green='#00685f',gold='#844906',blue='#174a96';
+ callout('マクロファージ',145,297,x-117,y+46,gold,1-sm(4.1,4.65,t));
+ callout('仮足',687,110,px+44,py+5-24*sm(8.1,11.2,a),gold,1-sm(11.48,12.33,a));
+ if(a<20.8)callout('細菌',mix(190,122,zoom),mix(59,105,zoom),px-.54*r,py-.16*r,green,1-sm(19.8,20.8,a));
+ callout('食胞',mix(684,651,zoom),mix(98,51,zoom),px+.49*r,py-r*(.54+.33*zoom),gold,sm(12.52,13.04,a)*(1-sm(17.05,17.51,a)));
+ if(a<18)callout('リソソーム',715,mix(289,168,zoom),bx+.20*size*z.lr,by-.89*size*z.lr,blue,sm(14.0,15.15,a)*(1-sm(17.25,17.65,a)));
+ if(a>=17.5&&a<19.65)callout('膜の融合',709,127,px+.977*r,py+.21*r,blue,sm(17.65,18,a)*(1-sm(19.05,19.65,a)));
+ if(a>19.05){
+  const u=sm(19.86,21.7,a),v=sm(21.96,22.96,a),theta=z.angle+.08*sin(3*a)*u;
+  const rad=r*(.80-.56*u+.40*v);
+  callout('分解酵素',702,132,px+rad*cos(theta)+9,py+rad*sin(theta)-6,blue,sm(19.25,19.8,a));
+  callout('細菌の断片',126,89,px-.50*r,py-.34*r,green,sm(21.4,22.2,a))
+ }
+ g.restore()
+}
+
 const scenes5=[
  ['血管から出る','好中球が血管の外へ','血流に乗る好中球の一部が、炎症の起きた場所で血管壁に沿って転がり、接着します。形を変えて内皮細胞の間を通り抜け、組織に出ます。',8],
  ['リンパ管へ','樹状細胞が抗原を運ぶ','ピンク色の印は、細菌に由来する抗原の断片です。樹状細胞は断片を表面に載せたままリンパ管に入り、リンパ節へ向かいます。',8.7],
@@ -3311,9 +3444,11 @@ const scenes5=[
  ['ウイルス感染','細胞外の粒子と細胞内での増殖','左ではマクロファージが細胞外のウイルス粒子を取り込みます。右ではウイルスが感染し、細胞の仕組みを利用して増えます。細胞内にいる間は、外から粒子だけを食作用で取り除くことはできません。',10],
  ['NK細胞の攻撃','NK細胞が感染細胞を攻撃','NK細胞は細胞表面から受け取る信号の組み合わせで攻撃するかを決めます。接触面にパーフォリンやグランザイムを放出し、感染細胞にアポトーシス（細胞死）を起こさせます。',12],
  ['MHCクラスⅠ','体の細胞も抗原を提示する','ほとんどの有核細胞は、MHCクラスⅠ（青）に自己由来の断片（青緑）を載せて提示します。感染するとウイルス由来の断片（ピンク）も提示され、その断片とMHCの組み合わせを、対応するキラーT細胞が認識します。',12],
- ['NK細胞の認識','NK細胞は何を認識する？','健康な細胞の表面にあるMHCクラスⅠに注目しましょう。',9]
+ ['NK細胞の認識','NK細胞は何を認識する？','健康な細胞の表面にあるMHCクラスⅠに注目しましょう。',9],
+ ['食作用と分解','マクロファージの食作用',macNote(7.25),17]
 ];
 function drawLesson5(g,painter,k,t,caseName='healthy'){
+ if(k===11)return drawMealLesson(g,painter,t);
  if(k>=6)return drawLesson6(g,painter,k,t,caseName);
  const W=864,H=418;
  const cell=(kind,variant=0)=>({k:kind,rot:0,variant,drive:.26,motion:t,cycle:t*3.17,flow:0,entry:false});
@@ -3550,6 +3685,7 @@ function render(){
    q.trip?'抗原の断片を表面に載せた樹状細胞がリンパ節へ向かいます。':
    q.entry?(q.rolling?'血管の中を移動する好中球です。':'好中球が内皮細胞のすき間を通り抜けます。'):
    q.k===0&&q.sensing&&u.age>=0&&u.age<3.1?'オレンジ色の粒は、マクロファージが分泌したサイトカインです。':
+   q.meal&&q.k===0?macNote(q.a):
    q.meal?(q.a<12.58?'細胞膜が両側から伸び、細菌を包み込んでいます。':q.a<16.63?'膜が閉じて、細菌を包んだ食胞ができます。':q.k===1?'活性酸素や酵素などが細菌を殺し、分解します。':'食胞の中で、酵素などが細菌を分解しています。'):
    q.target?'仮足を伸ばし、細菌に向かって進みます。':profiles[q.k].desc;
   write($('zoomNote'),note);
@@ -3625,6 +3761,7 @@ function playLesson(play){
 function lessonFrame(){
  const art=$('episodeArt').getContext('2d'),example=nkCases[nkIndex];
  drawLesson5(art,lessonPainter,lessonIndex,lessonTime,example.id);
+ if(lessonIndex===11)write($('episodeNote'),macNote(mealClock(lessonTime)));
  if(lessonIndex===10)write($('episodeNote'),example.notes[nkStage(lessonTime)]);
  $('lessonRange').value=String(lessonTime)
 }
@@ -3834,12 +3971,12 @@ async function init(){
  }));
  images6=images;
  wireLessons(images);initUI();
- const lessons=new Map([['#scenes',0],['#monocyte',6],['#nk',8],['#mhc',9],['#recognition',10]]);
+ const lessons=new Map([['#scenes',0],['#monocyte',6],['#nk',8],['#mhc',9],['#recognition',10],['#phagocytosis',11]]);
  function selectHash(initial){
   const k=lessons.get(location.hash);
   if(!initial&&!lessons.has(location.hash)&&!['#virus','#bacteria'].includes(location.hash))return;
   if(lessonBox.open)lessonBox.close();
-  mode(location.hash==='#virus'||k>=8,initial,true);
+  mode(location.hash==='#virus'||(k>=8&&k<=10),initial,true);
   if(k!==undefined)openLesson(k)
  }
  selectHash(true);
