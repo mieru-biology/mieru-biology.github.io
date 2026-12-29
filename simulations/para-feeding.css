@@ -1,8 +1,8 @@
 .para-films,.feed-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .para-films{margin:4px 0 17px}
-#feedLaunch,.para-films button.paraLaunch{font-size:15px!important;line-height:1.4;font-weight:700;min-height:46px;border-radius:28px;padding:10px 18px!important;margin:0;cursor:pointer}
-#feedLaunch{background:#11684e;color:#fff;border:1px solid #11684e}
-#feedLaunch:hover{background:#084e3a}
+:is(#feedLaunch,#protistLaunch),.para-films button.paraLaunch{font-size:15px!important;line-height:1.4;font-weight:700;min-height:46px;border-radius:28px;padding:10px 18px!important;margin:0;cursor:pointer}
+:is(#feedLaunch,#protistLaunch){background:#11684e;color:#fff;border:1px solid #11684e}
+:is(#feedLaunch,#protistLaunch):hover{background:#084e3a}
 .para-films button.paraLaunch{color:#185a45!important;border:1px solid #9ebdb0;background:#fff!important}
 .para-films button.paraLaunch:hover{background:#e9f7ee!important}
 .feed-jumps{margin-top:10px;gap:6px}
@@ -70,6 +70,20 @@ body:has(#feedFilm[open]){overflow:hidden}
 }
 @media(max-width:540px){
  .para-films{display:grid;grid-template-columns:1fr 1fr;gap:7px}
- #feedLaunch,.para-films button.paraLaunch{font-size:13px!important;min-height:46px;line-height:1.46;padding:5px!important;border-radius:14px;white-space:nowrap}
+ :is(#feedLaunch,#protistLaunch),.para-films button.paraLaunch{font-size:13px!important;min-height:46px;line-height:1.46;padding:5px!important;border-radius:14px;white-space:nowrap}
 }
-@media(max-width:360px){#feedLaunch,.para-films button.paraLaunch{font-size:12px!important}}
+@media(max-width:360px){:is(#feedLaunch,#protistLaunch),.para-films button.paraLaunch{font-size:12px!important}}
+
+.para-films.species-films{display:flex}
+#feedFilm #feedCuts.even-grid{grid-template-columns:1fr 1fr}
+#feedFilm #feedTitle{text-wrap:balance;line-break:strict}
+#feedFilm .feed-halves span{white-space:nowrap}
+@media(max-width:540px){
+ #protistLaunch{padding:8px 18px!important;font-size:14px!important;white-space:normal}
+ .feed-jumps button{font-size:13px;padding:6px 8px}
+}
+@media(max-width:370px){
+ #feedFilm .feed-head h2{font-size:15px}
+ #feedFilm .feed-halves span{font-size:12px}
+ #feedFilm #feedCuts button{font-size:11.5px}
+}

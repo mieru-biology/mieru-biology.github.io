@@ -52,6 +52,7 @@ function render(rebuildNav=true){
  st.parts.forEach((p,i)=>{const b=button('',()=>select(i),selected===i);b.id='part-'+i;b.innerHTML='<span class="num">'+(i+1)+'</span><span>'+esc(names?p.name:'部位 '+(i+1))+'</span>';b.setAttribute('aria-label',names?p.name:'部位 '+(i+1));const marker=work.querySelector('[data-part="'+i+'"]');const preview=on=>{b.classList.toggle('preview',on);marker.classList.toggle('preview',on)};for(const el of [b,marker]){el.onmouseenter=()=>preview(true);el.onmouseleave=()=>preview(false);el.onfocus=()=>preview(true);el.onblur=()=>preview(false)}marker.onclick=()=>select(i);marker.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(i)}};$('partList').append(b)});
  if(id==='vol'&&stageNo===0)$('detailLink').append(button('構成細胞を詳しく観察 →',()=>navigate('vol',1)));else if(id==='vol')$('detailLink').append(button('← 群体全体に戻る',()=>navigate('vol',0)));
  placeInfo();setZoom(zoom);
+ window.MountProtistFilm?.(id,stageNo,selected,names);
  if(animated){
   if(window.ParameciumMotion)paraMotion=window.ParameciumMotion.mount({diagram:$('figure').querySelector('.diagram'),button:$('para-motion-toggle'),note:$('para-motion-note'),state:paraMotionState});
   else{$('para-motion-toggle').textContent='静止図を表示';$('para-motion-note').textContent='動きを読み込めませんでした。静止図で観察できます。'}
@@ -63,7 +64,10 @@ function render(rebuildNav=true){
 }
 route();
 // Keep direct film links intact for the deferred players.
-if(!/^#para\/0\/(?:movie|feed(?:\/\d{1,2})?)$/.test(location.hash))history.replaceState(null,'','#'+id+'/'+stageNo);
+const diagramHash='#'+id+'/'+stageNo;
+const filmMatch=/^#([a-z]+)\/(\d+)\/(movie|feed)(?:\/\d{1,2})?$/.exec(location.hash);
+if(!filmMatch||filmMatch[1]!==id||Number(filmMatch[2])!==stageNo||
+    (id!=='para'&&(!window.ProtistFilms?.[id]||filmMatch[3]!=='movie')))history.replaceState(null,'',diagramHash);
 render();
 
 function activeMotion(){
