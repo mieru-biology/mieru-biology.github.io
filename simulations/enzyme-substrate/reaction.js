@@ -14,6 +14,7 @@
   const unreactive=['近づく','合わない','反応なし','離れる'];
   let t=0,cycles=0,rate=1,running=!motion.matches,mode='basic';
   let other=location.hash==='#specificity', elapsed=0;
+  let alternate=other,change=null;
   const duration=()=>other ? 8 : 12;
   const countNow=()=>cycles+(!other && t>=9.9 ? 1 : 0);
   let w=1,h=1,scale=1,cy=0,dpr=1,frame=0,previous=0,lastStatus='';
@@ -52,8 +53,8 @@
   function half(which,x,y,a,c=ctx) {
     c.save();c.translate(x,y);c.rotate(a);shape[which](c);c.restore();
   }
-  function substrate(x,y,a,split=0,alpha=1,c=ctx) {
-    c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(a);
+  function substrate(x,y,a,split=0,c=ctx) {
+    c.save();c.translate(x,y);c.rotate(a);
     if(split<1) {
       const radius=5*(1-split);
       c.fillStyle='#b85523';c.fillRect(-19,-radius,38,2*radius);
@@ -62,66 +63,96 @@
     for(const s of [-1,1])half('unit',s*dx,-11*split,0,c);
     c.restore();
   }
-  function incoming(time) {
-    const q=smooth(0,3,time), p=1-q;
-    return {
-      x:p*(-32+sin(time*2.2)*11+sin(5*time)*2)+15*sin(q*PI),
+  // One trajectory spans the end of the previous encounter and the
+  // beginning of this one. The incoming molecule crosses the top edge.
+  const lead=1.9;
+  function entry(wrong,age){
+    const q=smooth(-lead,0,age);
+    const narrow=w/scale<700;
+    return {kind:wrong?'other':'substrate',
+      x:lerp(0,wrong?-13:-12,q)+8*sin(PI*q),
+      y:lerp(-cy/scale-105,wrong?-112:-111,q),
+      a:lerp(narrow?-1.5:-.38,wrong?-.13:.12,smooth(.23,1,q))};
+  }
+  function approach(wrong,time){
+    const q=smooth(0,wrong?2.12:3,time),p=1-q;
+    const start=entry(wrong,0);
+    if(wrong)return {kind:'other',x:(start.x+7*sin(3*time))*p+4*sin(2.8*time)*q,
+      y:-112+77.7*q-5*sin(2.7*(time-2.16))**2*q,
+      a:start.a*p+.045*sin(4*time)*q};
+    return {kind:'substrate',x:p*(start.x+sin(time*2.2)*8)+10*sin(q*PI),
       y:1+p*(-112+sin(time*2.6)*3.5+sin(time*7)*.8),
-      a:p*(.14+.146*sin(2.6*time))
-    };
+      a:p*(start.a+.12*sin(2.6*time)),split:smooth(6.05,6.58,time)};
   }
-  function drawMolecules() {
-    const pose=incoming(t);
-    if(t<8.9) {
-      const cleave=smooth(6.05,6.58,t);
-      substrate(pose.x,pose.y,pose.a,cleave);
-      if(t>=6 && t<7.2){
-        const halo=sin(PI*(t-6)/1.2);
-        ctx.save();ctx.globalAlpha=halo;
-        for(const s of [-1,1]){
-          const y=1-11*cleave;
-          stroke([[0,y+s*8],[0,y+s*(11+7*halo)]],'#fffae6',5);
-          stroke([[0,y+s*8],[0,y+s*(11+7*halo)]],'#ac551c',2.4);
-        }
-        ctx.restore();
-      }
-      return pose;
-    }
-    // Lift both products out of the pocket before they move laterally.
-    const rise=smooth(8.9,10.5,t),apart=smooth(9.55,11.55,t),drift=smooth(10.55,12,t);
-    const x=53+103*apart+41*drift, y=-10-87*rise-34*drift;
-    const lx=-x,ly=y-8*rise,rx=x,ry=y+10*rise;
-    ctx.save();ctx.globalAlpha=1-smooth(10.75,11.47,t);
-    half('unit',lx,ly,-.83*apart);
-    half('unit',rx,ry,1.1*apart);ctx.restore();
-    if(t>11.15) {
-      const u=smooth(11.15,12,t);
-      ctx.save();ctx.globalAlpha=u;
-      half('other',lerp(-9,-25,u),lerp(-135,-112,u),lerp(.1,-.17,u));
-      ctx.restore();
-    }
-    return {lx,ly,rx,ry};
+  function paintOne(o){
+    if(o.kind==='substrate')substrate(o.x,o.y,o.a,o.split);
+    else half(o.kind,o.x,o.y,o.a);
   }
-  function drawOther() {
-    // The central projection touches the ridge without entering either pocket.
-    const approach=smooth(0,2.12,t), away=smooth(5.2,7.55,t);
-    const leaving=smooth(6,7.8,t);
-    const x=(-25+9*sin(3*t))*(1-approach)+4*sin(2.8*t)*approach+145*leaving;
-    const y=-112+77.7*approach-5*sin(2.7*(t-2.16))**2*approach-78*away;
-    const a=-.17*(1-approach)+.045*sin(4*t)*approach+.72*leaving;
-    ctx.save();ctx.globalAlpha=1-smooth(7.3,7.95,t);
-    half('other',x,y,a);ctx.restore();
-    if(t>7.1) {
-      const u=smooth(7.1,8,t);
-      substrate(lerp(-88,-32,u),lerp(-136,-111,u),lerp(-.2,.14,u),0,u);
+  function products(time){
+    // Start at the exact two centres used by substrate(...,1). Lift the
+    // fragments clear of the pocket and separate them before the next arrival.
+    const up=smooth(8.9,10.42,time),apart=smooth(9.47,11.14,time);
+    const out=smooth(10.35,12,time),edge=w/(2*scale)+55;
+    const span=53+110*apart+(edge-163)*out;
+    return [-1,1].map(s=>({kind:'unit',x:s*span,
+      y:-10-(91-s*7)*up+(96+s*18)*out,
+      a:s*(.88*apart+.39*out)}));
+  }
+  function rejected(time){
+    const u=smooth(5.2,6.69,time),v=smooth(5.72,8,time);
+    const o=approach(true,time);
+    o.x=lerp(o.x,w/(2*scale)+104,v);
+    o.y-=83*u-123*v*v;
+    o.a+=.65*v;
+    return o;
+  }
+  function encounter(wrong,time,alternating){
+    const length=wrong?8:12;
+    const pieces=wrong?[rejected(time)]:time<8.9?[approach(false,time)]:products(time);
+    if(time>=length-lead)pieces.push(entry(!wrong&&alternating,time-length));
+    return pieces;
+  }
+  function cleavage(){
+    if(t<6||t>=7.2)return;
+    const pulse=sin(PI*(t-6)/1.2), y=1-11*smooth(6.05,6.58,t);
+    for(const s of [-1,1]){
+      const points=[[0,y+s*8],[0,y+s*(8+10*pulse)]];
+      stroke(points,'#fffae6',5*pulse);
+      stroke(points,'#ac551c',2.4*pulse);
     }
-    return {x,y,a};
+  }
+  // Selecting a different molecule while it is on screen also moves the
+  // old one out of the field. Pausing preserves this brief transition.
+  const shiftTime=1.82;
+  function transitionPieces(){
+    const {was,at,pairMode,age,to:other}=change;
+    const list=encounter(was,at,pairMode);
+    const oldCount=!was&&at>=8.9?2:1;
+    const exit=smooth(0,shiftTime,age),lift=smooth(0,.72,age);
+    const out=smooth(.34,shiftTime,age);
+    const incoming=list.length>oldCount?list.pop():null;
+    const edge=w/(2*scale)+108;
+    for(const m of list){
+      const sign=m.kind==='unit'&&m.x<0?-1:1;
+      m.x=lerp(m.x,sign*edge,out);
+      m.y=lerp(m.y,min(m.y,-106),lift)+36*out;
+      m.a+=sign*.32*out;
+    }
+    if(incoming&&incoming.kind===(other?'other':'substrate')){
+      const next=entry(other,0);
+      for(const key of ['x','y','a'])incoming[key]=lerp(incoming[key],next[key],exit);
+      list.push(incoming);
+    }else{
+      if(incoming){incoming.y=lerp(incoming.y,-cy/scale-109,exit);list.push(incoming)}
+      list.push(entry(other,lead*(clamp((age-.41)/(shiftTime-.41))-1)));
+    }
+    return list;
   }
   function moleculeIcons() {
     for(const id of ['substrate','other']) {
       const c=$(id).querySelector('canvas').getContext('2d');
       c.save();c.translate(40,25);c.scale(.41,.41);
-      if(id==='substrate')substrate(0,0,0,0,1,c);
+      if(id==='substrate')substrate(0,0,0,0,c);
       else shape.other(c);
       c.restore();
     }
@@ -151,12 +182,12 @@
       textAt('酵素',-eX-pad,142,ink,'right');
     }
     if(other) {
-      if(t<6.1){
+      if(t<5.83){
         const x=compact?a-62/scale:min(227,w*.31/scale);
         leader([[76,45],[119,-57],[x,-57]],ink);
         textAt('活性部位',x+pad,-58,ink,'left');
       }
-      if(t<7.12) {
+      if(t<6.17) {
         const violet='#60358c',ty=min(-76,pos.y-10);
         const tx=compact?min(137,a-67/scale):212;
         const px=pos.x-29*cos(pos.a)+9*sin(pos.a);
@@ -180,10 +211,10 @@
       leader([[-49,-10],[-49,-63],[0,-82]],ink);
       leader([[121,-3],[121,-63],[0,-82]],ink);
       textAt('酵素基質複合体',0,-108,ink,'center',1.16);
-    } else if(t<10.65) {
+    } else if(t<10.33) {
       const {lx=-53,ly=-10,rx=53,ry=-10}=pos;
       const ty=min(-90,ly-24);
-      const out=smooth(9.55,10.3,t);
+      const out=smooth(9.47,10.3,t);
       for(const [x,y,s] of [[lx,ly,-1],[rx,ry,1]]) {
         leader([[x-s*6,y-12],[s*lerp(14,47,out),ty+21]],amber);
       }
@@ -197,12 +228,18 @@
     ctx.save();
     ctx.translate(w/2,cy);ctx.scale(scale,scale);
     const initial=mode==='induced'?1:0;
-    const fit=other ? 0 : smooth(3,4.52,t)*(1-smooth(8.66,9.80,t));
+    const fitAt=q=>smooth(3,4.52,q)*(1-smooth(8.66,9.80,q));
+    const fit=change?(!change.was?fitAt(change.at)*(1-smooth(0,.68,change.age)):0):other?0:fitAt(t);
     shape.enzyme(ctx,initial*(1-fit));
-    const pos=other ? drawOther() : drawMolecules();
+    const pieces=change?transitionPieces():encounter(other,t,alternate);
+    for(const item of pieces)paintOne(item);
+    if(!change&&!other)cleavage();
     if($('labels').checked) {
-      if(mode==='basic')annotate(pos);
-      else reference(initial,mode==='induced' ? fit : 0);
+      if(mode!=='basic')reference(initial,mode==='induced'&&!change?fit:0);
+      else if(!change){
+        const [left,right]=pieces;
+        annotate(!other&&t>=8.9?{lx:left.x,ly:left.y,rx:right.x,ry:right.y}:left);
+      }
     }
     ctx.restore();
   }
@@ -234,7 +271,7 @@
   ];
   function sync() {
     const progress=clamp(t/duration()), step=min(3,Math.floor(progress*4)), count=countNow();
-    const key=[mode,other,step,count,cycles].join('-');
+    const key=[mode,other,step,count,cycles,alternate,!!change].join('-');
     if(key!==lastStatus) {
       lastStatus=key;
       $('count').textContent=count;
@@ -244,9 +281,11 @@
       $('other').setAttribute('aria-pressed',String(other));
       player.classList.toggle('other',other);
       let caption=(other ? mismatch : descriptions[mode])[step];
-      if(!other && !step && cycles>0 && mode==='basic')caption='<strong>同じ酵素</strong>に、次の基質が近づきます。';
+      if(!other&&!step&&cycles>0)caption='<strong>同じ酵素</strong>に、次の基質が近づきます。';
+      if(!other&&step===3&&alternate&&mode==='basic')caption='生成物が離れると、<strong>同じ酵素</strong>に別の分子が近づきます。';
       if(other && mode==='lock' && step===2)caption='鍵穴に合わない鍵のように、<strong>この分子は結合できません。</strong>';
       if(other && mode==='induced' && step===2)caption='酵素はこの分子を包み込まず、<strong>反応は起こりません。</strong>';
+      if(change)caption=other?'同じ酵素に、別の分子が近づきます。':'同じ酵素に、基質が近づきます。';
       $('caption').innerHTML='<span><span>'+caption.replace('、','、</span><span>')+'</span></span>';
       steps.forEach((b,i)=>{
         b.lastChild.textContent=labels[i];
@@ -291,20 +330,45 @@
     lastStatus='';resize();sync();
   }
   function selectMolecule(isOther,animate=true) {
-    // Only an encounter that has already released products counts.
-    cycles=countNow();elapsed+=t;
-    other=isOther;t=0;
+    if(isOther===other&&alternate===isOther&&!change){
+      if(animate)run(true);
+      return;
+    }
+    // The orange choice repeats catalytic turnovers. Choosing purple starts
+    // the original alternating comparison, beginning with the mismatch.
+    if(animate){
+      // Keep the path in progress even on rapid repeated taps. The most
+      // recent choice takes over once the incoming molecule is in place.
+      if(!change&&(other!==isOther||t>duration()-lead)){
+        change={was:other,at:t,pairMode:alternate,age:0,to:isOther};
+        cycles=countNow();elapsed+=t;t=0;
+      }
+      other=isOther;
+    }else{
+      change=null;cycles=countNow();elapsed+=t;
+      other=isOther;t=0;
+    }
+    alternate=isOther;
     sync();
     if(animate)run(true);
   }
   function loop(now) {
     if(!running || document.hidden)return;
-    if(previous) t+=min(100,now-previous)*rate/1000;
+    let dt=previous?min(100,now-previous)*rate/1000:0;
     previous=now;
+    if(change){
+      const amount=min(dt,shiftTime-change.age);
+      change.age+=amount;elapsed+=amount;dt-=amount;
+      if(change.age>=shiftTime-1e-8){
+        change=change.to===other?null:{was:change.to,at:0,pairMode:false,age:dt,to:other};
+        if(change){elapsed+=dt;dt=0;}
+      }
+    }
+    t+=dt;
     if(t>=duration()){
       const length=duration();
       cycles=countNow();elapsed+=length;t-=length;
-      other=!other;
+      other=alternate&&!other;
     }
     sync();frame=requestAnimationFrame(loop);
   }
@@ -321,10 +385,10 @@
   }
   function seek(v) {
     if(running)run(false);
-    t=v;sync();
+    change=null;t=v;sync();
   }
   $('play').onclick=()=>run(!running);
-  $('reset').onclick=()=>{cycles=0;elapsed=0;other=false;seek(0);};
+  $('reset').onclick=()=>{cycles=0;elapsed=0;other=false;alternate=false;seek(0);};
   $('substrate').onclick=()=>selectMolecule(false);
   $('other').onclick=()=>selectMolecule(true);
   $('labels').onchange=()=>{lastStatus='';sync();};
@@ -365,16 +429,23 @@
 // Start shared lesson state
 
   window.MieruLesson={
-    capture:()=>[mode,other,Math.round(t*1000),cycles,rate,$('labels').checked,Math.round(elapsed*1000)],
+    capture:()=>[mode,other,Math.round(t*1000),cycles,rate,$('labels').checked,Math.round(elapsed*1000),alternate,
+      ...(change?[change.was,Math.round(change.at*1000),change.pairMode,Math.round(change.age*1000),change.to]:[])],
     restore(a){
-      if(!Array.isArray(a)||a.length!==7)return false;
-      const [view,mismatch,ms,count,speed,names,prior]=a;
+      if(!Array.isArray(a)||![7,8,13].includes(a.length))return false;
+      // The original seven-value bookmarks used alternating playback.
+      const [view,mismatch,ms,count,speed,names,prior,alternating=true,was,at,fromPair,age,to]=a;
+      if(typeof alternating!=='boolean'||(mismatch&&!alternating))return false;
+      if(a.length===13&&(typeof to!=='boolean'||typeof was!=='boolean'||typeof fromPair!=='boolean'||
+         !Number.isInteger(at)||at<0||at>(was?8000:12000)||!Number.isInteger(age)||age<0||age>shiftTime*1000))return false;
       const choice=rates.find(b=>+b.dataset.rate===speed);
       if(!modes.includes(view)||typeof mismatch!=='boolean'||typeof names!=='boolean'||
          !Number.isInteger(ms)||ms<0||ms>(mismatch?8000:12000)||!choice||
          !Number.isInteger(count)||count<0||count>100000||
          !Number.isInteger(prior)||prior<0||prior>1200000000)return false;
-      run(false);other=mismatch;t=ms/1000;cycles=count;elapsed=prior/1000;
+      run(false);alternate=alternating;
+      change=a.length===13?{was,to,at:at/1000,pairMode:fromPair,age:age/1000}:null;
+      other=mismatch;t=ms/1000;cycles=count;elapsed=prior/1000;
       setView(null,view);choice.click();
       $('labels').checked=names;lastStatus='';sync();
       return true;

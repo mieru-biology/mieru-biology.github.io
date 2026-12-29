@@ -135,6 +135,11 @@ body.expanded{overflow:hidden}
   .notes{padding-inline:4px}
 }
 @media(max-width:365px){
+  .count svg{display:none}
+  .count,.toggle{gap:3px}
+  .topline{inset-inline:8px}
+  .toggle input{width:31px}
+  .toggle input:checked:before{transform:translateX(10px)}
   .transport>button{width:30px}
   .speed button{width:33px;font-size:12px}
   .steps button{font-size:12px;gap:2px}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>見える酵素基質複合体｜酵素反応と誘導適合｜見える生物学</title>
-<meta name="description" content="同じ酵素に基質と別の分子が交互に近づく様子から、基質特異性と酵素が繰り返し働くしくみを観察できます。発展では鍵と鍵穴モデル、誘導適合モデルを一つずつ切り替えて学べます。">
+<meta name="description" content="同じ酵素に次々と基質が結合し、生成物が離れていく様子を観察できます。別の分子と比べて基質特異性を確かめられます。発展では鍵と鍵穴モデル、誘導適合モデルを一つずつ切り替えて学べます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/enzyme-substrate/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
 <meta property="og:title" content="見える酵素基質複合体｜酵素反応と誘導適合｜見える生物学">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/enzyme-substrate/">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:description" content="同じ酵素に基質と別の分子が交互に近づく様子から、基質特異性と酵素が繰り返し働くしくみを観察できます。発展では鍵と鍵穴モデル、誘導適合モデルを一つずつ切り替えて学べます。">
+<meta property="og:description" content="同じ酵素に次々と基質が結合し、生成物が離れていく様子を観察できます。別の分子と比べて基質特異性を確かめられます。発展では鍵と鍵穴モデル、誘導適合モデルを一つずつ切り替えて学べます。">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-enzyme-substrate.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,10 +21,10 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える酵素基質複合体","url":"https://mieru-biology.github.io/simulations/enzyme-substrate/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"about":["酵素反応","基質特異性","酵素基質複合体","鍵と鍵穴モデル","誘導適合モデル"],"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
 </script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="molecules.js?v=20261229-bowl"></script>
-<script defer src="reaction.js?v=20261229-bowl"></script>
+<script defer src="reaction.js?v=20261229-turnover"></script>
 </head>
 <body>
 <header><nav aria-label="メインメニュー">
@@ -59,8 +59,8 @@
         <button type="button" id="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 17 10 5 17Z"/></svg><span>再生</span></button>
         <button type="button" id="reset" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/></svg></button>
         <div class="choices" role="group" aria-label="分子を選んで再生">
-          <button id="substrate" type="button" aria-pressed="true" title="基質が近づく場面を再生"><canvas width="80" height="50" aria-hidden="true"></canvas>基質</button>
-          <button id="other" type="button" aria-pressed="false" title="別の分子が近づく場面を再生"><canvas width="80" height="50" aria-hidden="true"></canvas>別の分子</button>
+          <button id="substrate" type="button" aria-pressed="true" title="基質だけを繰り返し再生"><canvas width="80" height="50" aria-hidden="true"></canvas>基質</button>
+          <button id="other" type="button" aria-pressed="false" title="別の分子と基質を交互に再生"><canvas width="80" height="50" aria-hidden="true"></canvas>別の分子</button>
         </div>
         <div class="speed" role="group" aria-label="再生速度">
           <button type="button" data-rate=".5">0.5×</button><button type="button" data-rate="1" aria-pressed="true">1×</button><button type="button" data-rate="2">2×</button>
@@ -81,7 +81,7 @@
   </section>
   <section class="specificity" aria-labelledby="specificityTitle">
     <h2 id="specificityTitle">どの分子にも作用する？</h2>
-    <p>「基質」と「別の分子」を選んで、反応回数が増えるのはどちらか確かめよう。酵素が特定の物質に選択的に作用する性質を<strong>基質特異性</strong>といいます。</p>
+    <p>「別の分子」を押すと、紫の分子と基質が交互に近づきます。どちらのときに反応回数が増えるか確かめよう。「基質」を押すと、基質だけの繰り返しに戻ります。酵素が特定の物質に選択的に作用する性質を<strong>基質特異性</strong>といいます。</p>
   </section>
   <section class="notes" aria-labelledby="question">
     <div class="takeaway">
@@ -109,7 +109,7 @@
     <summary>基質特異性の例を見てみよう</summary>
     <p>乳糖を分解する酵素ラクターゼは、同じ二糖類でもショ糖には作用しません。基質の選択には、活性部位と分子の形のほか、電荷などの化学的な性質も関わります。</p>
   </details>
-  <p class="fine">この図では、基質が2つの生成物に分かれる例と、別の分子が結合できない例を交互に示します。分子の形・色・動きや反応の速さは模式的に示しています。</p>
+  <p class="fine">この図では、1つの基質が2つの生成物に分かれ、同じ酵素が次の基質に作用する例を示します。分子の形・色・動きや反応の速さは模式的に示しています。</p>
   <details class="sources"><summary>参考資料</summary>
     <a href="https://openstax.org/books/biology-2e/pages/6-5-enzymes" lang="en">OpenStax, Biology 2e, 6.5 Enzymes</a>
     <a href="https://www.ncbi.nlm.nih.gov/books/NBK26911/" lang="en">Alberts et al., Molecular Biology of the Cell, Protein Function</a>

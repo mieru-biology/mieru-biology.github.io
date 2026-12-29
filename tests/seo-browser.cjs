@@ -299,8 +299,14 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
      assert.match(await p.locator('#caption').innerText(),term);
     }
     assert.equal(await p.locator('#count').innerText(),'1');
-    // Playback continues with a different molecule. It leaves intact.
+    // Another substrate follows the released products at the same enzyme.
     await p.locator('#play').click();
+    await p.waitForFunction(()=>Number(document.querySelector('#seek').value)<250);
+    assert.equal(await p.locator('#substrate').getAttribute('aria-pressed'),'true');
+    assert.match(await p.locator('#caption').innerText(),/次の基質/);
+    assert.equal(await p.locator('#count').innerText(),'1');
+    // Select the shape mismatch to resume the alternating comparison.
+    await p.locator('#other').click();
     await p.waitForSelector('#other[aria-pressed=true]');
     await p.locator('.steps button').nth(1).click();
     assert.match(await p.locator('#caption').innerText(),/合いません/);
