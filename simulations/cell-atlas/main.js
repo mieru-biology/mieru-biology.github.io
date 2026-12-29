@@ -1,5 +1,6 @@
-import {animalRender,animalPart,rendererInfo,attachCore,partSwatch,numberOffset} from './animal.js?v=animal-er1'
-import {lessonLinks,cellMap,markLocation,prepareLoupe,closeUp,magnifyLabel} from './observe.js?v=animal-er1'
+import * as plantView from './plant.js?v=plant-v1'
+import * as animalView from './animal.js?v=animal-er1'
+import {lessonLinks,cellMap,markLocation,prepareLoupe,closeUp,magnifyLabel} from './observe.js?v=plant-v1'
 import {showNotes} from '../cell-extra.js?v=unified1'
 import {cutaway} from './cutaways.js?v=2'
 import {plates} from './data.js?v=yeastpaint1'
@@ -7,7 +8,12 @@ import {cells as originalCells,forCell} from './five-cells.js?v=yeastpaint1'
 import {drawing,point} from './art.js?v=rib3'
 import {observation,position} from './approved.js?v=atlas16'
 import {illustration,illustrations} from './cell-illustrations.js?v=yeastpaint1'
-const cells={...originalCells,animal:animalRender(originalCells.animal)}
+const cells={...originalCells,plant:plantView.plantRender(originalCells.plant),animal:animalView.animalRender(originalCells.animal)}
+const renderedViews={
+ animal:{...animalView,part:animalView.animalPart},
+ plant:{...plantView,part:plantView.plantPart}
+}
+let view
 const pageTitle=document.title
 const icons={
  yeast:'<ellipse cx="9" cy="14" rx="7" ry="8" transform="rotate(22 9 14)"/><circle cx="9" cy="13" r="2.4"/><path d="M13 7a4.8 4.8 0 1 1 3 4"/>',
@@ -115,6 +121,7 @@ function build(back=false){
  const isPlate=Object.hasOwn(plates,a)
  const catalog=isPlate?{[a]:plates[a]}:cells
  type=Object.hasOwn(catalog,a)?a:'animal'
+ view=renderedViews[type]
  organs=forCell(type)
  if(type==='arch')b=({mem:'archMem',dna:'archDNA',layer:'archLayer'})[b]||b
  if(type==='yeast')b=({wall:'yeastWall',er:'yeastER',gol:'yeastGol'})[b]||b
@@ -152,7 +159,7 @@ function build(back=false){
  if(motionLink&&motionName)motionLink.href='cell-3d/#'+type
  if(motionLabel&&motionName)motionLabel.textContent=(type==='arch'?'アーキア':motionName)+'を3Dで観察する'
  if(motionRelated)motionRelated.href='cell-3d/#'+(motionName?type:'animal')
- let item=type==='animal'&&id?animalPart(id,organs[id]):cutaway(id,organs[id],type)
+ let item=view&&id?view.part(id,organs[id]):cutaway(id,organs[id],type)
  if(isPlate&&id){
   const titles={macro:'大核と小核',groove:'餌の取り込み',capsid:'頭部の断面',sheath:'尾部と基盤'}
   if(titles[id])item={...item,name:titles[id]}
@@ -160,7 +167,7 @@ function build(back=false){
  if(type==='bacteria'&&id==='mem')item={...item,intro:'細胞質を囲む膜です。大腸菌では呼吸の電子伝達系がここにあります。図の上は細胞壁の側、下は細胞質の側です。',parts:item.parts.filter(p=>p[0]!=='protein')}
  $('external').hidden=type!=='plant'||!!id
  body.classList.toggle('detail',!!id)
- body.classList.toggle('precise',type==='animal')
+ body.classList.toggle('precise',!!view)
  body.dataset.diagram=id||type
  body.classList.toggle('approved-cells',!isPlate&&!id)
  let st=back?history.state:null
@@ -198,7 +205,7 @@ function build(back=false){
   cellMap($('locate'),cell,cell.draw?cell.draw():illustration(type),goBack)
   prepareLoupe($('art').firstElementChild)
   $('reading').innerHTML='<svg aria-hidden="true" class="loupe" id="loupe" viewBox="0 0 90 90"><use href="#atlas-anatomy"/></svg><div class="partCopy"><h3></h3><p></p></div><button id="focusPart" type="button" aria-controls="canvas"></button>'
-  if(type==='animal'){
+  if(view){
    const inset=$('art').querySelector('image').cloneNode(false)
    $('loupe').replaceChildren(inset)
   }
@@ -233,8 +240,8 @@ function build(back=false){
   if(id==='mem')right=i>=2
   if(id==='lys')right=i===2
   const color=!isPlate&&!id?(cell.colors||illustrations[type].colors)?.[key]||organs[key].color:(item||organs[key]).color
-  const hint=type==='animal'?rendererInfo(id||type,key):{}
-  const swatch=type==='animal'&&id?partSwatch(id,key):null
+  const hint=view?view.rendererInfo(id||type,key):{}
+  const swatch=view&&id?view.partSwatch(id,key):null
   return {...hint,key,x:px,y:py,label:label||shortName[key]||organs[key].name,desc,right:hint.right??right,color:hint.swatch||swatch||color}
  })
  if(id){
@@ -253,7 +260,7 @@ function build(back=false){
  })
  for(let right of [false,true]){
   let list=pins.filter(p=>p.right===right)
-  if(isPlate||!id||organs[id]?.draw||(type==='animal'&&(id==='nuc'||id==='rer')))list.sort((a,b)=>a.y-b.y)
+  if(isPlate||!id||organs[id]?.draw||(view&&(id==='nuc'||id==='rer')))list.sort((a,b)=>a.y-b.y)
   list.forEach((p,i)=>{p.index=i;p.count=list.length})
  }
  toggleLabels()
@@ -267,7 +274,7 @@ function explain(){
  if(hasContext){
   $('reading').querySelector('h3').textContent=p.label
   $('reading').querySelector('p').textContent=p.desc
-  if(type==='animal'&&id==='nuc')attachCore($('reading'),p.key==='core')
+  if(view&&id==='nuc') view.attachCore($('reading'),p.key==='core')
   markLocation($('locate'),cells[type],id,current,organs,history.state?.origin)
   lessonLinks($('studyLinks'),type,id,current)
   $('focusPart').setAttribute('aria-label',p.label+'の拡大表示')
@@ -285,7 +292,7 @@ function highlight(){
   p.btn.classList.toggle('hover',on)
   p.line.classList.toggle('hot',on||p.key===current)
  }
- if(type==='animal')for(let target of all('[data-target]',$('art')))target.setAttribute('opacity',target.dataset.target===focus?'1':'0')
+ if(view)for(let target of all('[data-target]',$('art')))target.setAttribute('opacity',target.dataset.target===focus?'1':'0')
  for(let el of all('[data-spot]',$('art')))el.classList.toggle('lit',el.dataset.spot===(focus||(hasContext&&labels?current:'')))
 }
 function hover(k){if(k!==focus){focus=k;highlight()}}
@@ -304,7 +311,7 @@ function layout(){
  if(hasContext){
   const p=pins.find(p=>p.key===current)
   if(following){
-   const [cx,cy]=type==='animal'?[p.x,p.y]:({archMem:{ether:[190,142],ester:[610,142]},mem:{bilayer:[665,330],channel:[486,304],protein:[260,225]}})[id]?.[current]||[p.x,p.y]
+   const [cx,cy]=view?[p.x,p.y]:({archMem:{ether:[190,142],ester:[610,142]},mem:{bilayer:[665,330],channel:[486,304],protein:[260,225]}})[id]?.[current]||[p.x,p.y]
    dx=(400-cx)*scale;dy=(300-cy)*scale
   }
   closeUp($('loupe'),id,p,scale0)
@@ -340,7 +347,7 @@ function layout(){
    if(p.offset){rx=p.offset[0];ry=p.offset[1]}
    let px=clamp(x+rx*31,15,w-15),py=clamp(y+ry*31,15,h-15)
    if(sharp&&!id){
-    const [ox,oy]=numberOffset(type,p,scale)
+    const [ox,oy]=view.numberOffset(type,p,scale)
     px=clamp(x+ox,15,w-15);py=clamp(y+oy,15,h-15)
    }
    if(isPlate&&!id){
@@ -437,7 +444,7 @@ canvas.addEventListener('click',e=>{
 })
 canvas.addEventListener('pointerdown',e=>{
  diagramTouch=null
- if(e.isPrimary&&e.pointerType==='touch'&&type==='animal'&&e.target.closest('#art [data-spot]')){
+ if(e.isPrimary&&e.pointerType==='touch'&&view&&e.target.closest('#art [data-spot]')){
   const x=e.clientX,y=e.clientY
   const hit=document.elementFromPoint(x,y)?.closest('#art [data-spot]')
   if(hit)diagramTouch={key:hit.dataset.spot,x,y,time:performance.now()}

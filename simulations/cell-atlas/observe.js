@@ -41,7 +41,7 @@ function related(type,id,key){
  if(id==='vac'&&key==='sap'){motion='vacuole-turgor';caption='膨圧のしくみ'}
  if(id==='cent'&&key==='centriole'){motion='centrosome-spindle';caption='紡錘体の形成'}
  if(id==='yeastER'&&key==='attached'){structure='ribosome-structure';name='リボソームの3D';motion='secretion-translation';caption='タンパク質の合成'}
- if(type==='animal'&&['rer','ser'].includes(id)&&key==='envelope'){motion='nucleus-envelope';caption='核膜と小胞体'}
+ if((type==='animal'||type==='plant')&&['rer','ser'].includes(id)&&key==='envelope'){motion='nucleus-envelope';caption='核膜と小胞体'}
  if(id==='rer'&&key==='sheet'){motion='secretion-pathway';caption='タンパク質の分泌'}
  const list=['見える細胞小器官',to(structure,name||'立体構造を見る')]
  if(motion)list.push(to(motion,caption,'play'))
@@ -80,7 +80,7 @@ export function markLocation(button,cell,id,key,organs,origin){
  const choice=cell.pins.find(([k])=>organs[k]?.target===id&&organs[k]?.part===key)||cell.pins.find(([k])=>k===id)
  if(!choice)return
  const [k,x,y]=choice
- const junction=cell.name==='動物細胞'&&key==='envelope'&&({rer:[387,291],ser:[295,208]})[id]
+ const junction=key==='envelope'&&({'動物細胞':{rer:[387,291],ser:[295,208]},'植物細胞':{rer:[538,223],ser:[467,159]}})[cell.name]?.[id]
  const xy=junction||(origin?.key===k&&Number.isFinite(origin.x)&&Number.isFinite(origin.y)?[origin.x,origin.y]:[x,y])
  button.querySelector('.where').setAttribute('transform','translate('+xy.join(' ')+')')
  const label=cell.name+'の中の'+organs[k].name+'の位置。細胞全体に戻る'
