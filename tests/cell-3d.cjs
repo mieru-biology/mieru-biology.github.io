@@ -17,8 +17,8 @@ const url=p=>new URL(p,base).href;
   for(const [type,name,count] of [['animal','動物細胞',18],['plant','植物細胞',19],['bacteria','細菌細胞',12]]){
    await page.getByRole('tab',{name,exact:true}).click();await page.waitForFunction(type=>document.querySelector('#stage').dataset.cell===type,type);assert.equal(await page.locator('#parts button').count(),count);
    await checkObservation(type);
+   assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
    if(type==='plant'||type==='animal'){
-    assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
     assert.match(await page.locator('[data-part="mp"]').innerText(),/膜タンパク質/);
     for(const organelle of type==='plant'?['chl','mito']:['mito']){
      await page.locator('[data-part="'+organelle+'"]').click();
@@ -44,7 +44,7 @@ const url=p=>new URL(p,base).href;
    if(type==='bacteria'){
     assert.equal(await page.locator('#flagCount').inputValue(),'6');
     assert.equal(await page.locator('#flagPattern').inputValue(),'distributed');
-    assert.deepEqual(await page.locator('#labels .static').allTextContents(),['基部体','フック','鞭毛繊維']);
+    assert.deepEqual(await page.locator('#labels [data-feature]').allTextContents(),['基部体','フック','鞭毛繊維']);
     await page.locator('#flagScope').click();
     assert.equal(await page.locator('#stageBadge').textContent(),'鞭毛6本');
     await page.locator('#flagScope').click();
@@ -57,7 +57,7 @@ const url=p=>new URL(p,base).href;
    await page.locator('[data-spot="'+spot+'"]').click();
    assert.equal(await page.locator('#stage').getAttribute('data-selected'),spot);
    assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
-   await page.locator('#labels .static').filter({hasText:label}).waitFor({state:'visible'});
+   await page.locator(type==='bacteria'?'#labels [data-feature]':'#labels .static').filter({hasText:label}).waitFor({state:'visible'});
    await page.locator('#clearSelection').click();
   }
   await page.locator('#appendages summary').click();
@@ -138,11 +138,23 @@ const url=p=>new URL(p,base).href;
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.locator('button[data-tool="observe"]').click();
   await checkObservation('arch');
+  assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
+  await page.locator('[data-spot="layer"]').click();
+  assert.deepEqual(await page.locator('#labels [data-feature]').allTextContents(),['五量体','六量体']);
+  await page.locator('#clearSelection').click();
   await page.locator('[data-part="mem"]').click();
   assert.equal(await page.locator('#more').count(),0);
   await page.getByRole('tab',{name:'酵母',exact:true}).click();
   await checkObservation('yeast');
-  assert.equal(await page.locator('#parts button').count(),10);
+  assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
+  assert.equal(await page.locator('#parts button').count(),11);
+  assert.match(await page.locator('[data-part="perox"]').innerText(),/ペルオキシソーム/);
+  await page.locator('[data-spot="mito"]').click();
+  assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
+  assert.match(await page.locator('#labels').textContent(),/芽に伸びる部分/);
+  await page.locator('#labels [data-feature="クリステ"]').click();
+  assert.equal(await page.locator('#labels [data-feature="クリステ"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#clearSelection').click();
   await page.locator('#quickCompare').click();
   await checkPair('yeast','plant');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

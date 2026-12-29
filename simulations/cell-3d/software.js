@@ -13,7 +13,7 @@ export class SoftwareRenderer {
     if(this.width!==w||this.height!==h)this.projectionVersion++;
     this.width=w;this.height=h;this.canvas.width=Math.round(w*this.pixelRatio);this.canvas.height=Math.round(h*this.pixelRatio);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';
   }
-  dispose(){this.geometryCache=new WeakMap();this.meshCache=new WeakMap();this.paletteCache.clear();this.facePool.length=0;this.order.length=0;}
+  dispose(){this.depthBuffer=null;this.geometryCache=new WeakMap();this.meshCache=new WeakMap();this.paletteCache.clear();this.facePool.length=0;this.order.length=0;}
   geometryData(geo){
     const p=geo.attributes?.position;if(!p)return null;const n=geo.attributes.normal,index=geo.index;
     let data=this.geometryCache.get(geo);
@@ -22,7 +22,7 @@ export class SoftwareRenderer {
       if(!a)return null;if(!a.isInterleavedBufferAttribute&&a.itemSize===3&&!a.normalized)return a.array;
       const result=new Float64Array(a.count*3);for(let i=0;i<a.count;i++){result[i*3]=a.getX(i);result[i*3+1]=a.getY(i);result[i*3+2]=a.getZ(i);}return result;
     };
-    data={position:p,pVersion:p.version,normal:n,nVersion:n?.version||0,index,iVersion:index?.version||0,positions:read(p),normals:read(n),indices:index?.array||null,count:p.count,triangles:(index?.count||p.count)/3};
+    data={position:p,pVersion:p.version,normal:n,nVersion:n?.version||0,index,iVersion:index?.version||0,ambient:geo.attributes.ambient?.array,positions:read(p),normals:read(n),indices:index?.array||null,count:p.count,triangles:(index?.count||p.count)/3};
     this.geometryCache.set(geo,data);return data;
   }
   stateFor(mesh,instance,data){
@@ -55,7 +55,71 @@ export class SoftwareRenderer {
     if(!f){f={screen:null,a:0,b:0,c:0,points:null,z:0,style:'',seam:false};this.facePool[n]=f;}
     this.order.push(n);return f;
   }
+  // The cutaway cytoplasm can span the whole cell in a single triangle.
+  // Sorting such faces by centroid can paint stripes over nearer organelles.
+  // Interpolate camera depth across each pixel on the orthographic stage.
+  beginDepth(){
+    const w=this.canvas.width,h=this.canvas.height;
+    const scale=this.depthView>1&&w*h<750000?2:1;
+    const width=w*scale,height=h*scale;
+    let buf=this.depthBuffer;
+    if(!buf||buf.width!==width||buf.height!==height){
+      const surface=document.createElement('canvas');
+      surface.width=width;surface.height=height;
+      const context=surface.getContext('2d');
+      buf=this.depthBuffer={width,height,context,surface,depth:new Float32Array(width*height),
+        image:context.createImageData(width,height),translucent:[]};
+    }
+    buf.sx=width/this.width;buf.sy=height/this.height;
+    buf.depth.fill(Infinity);buf.image.data.fill(0);buf.translucent.length=0;
+    return buf;
+  }
+  raster(buf,state,palette,frontOnly,plane){
+    const {width:w,height:h,depth,sx,sy}=buf,rgba=buf.image.data;
+    const {data,screen:s,shade}=state,idx=data.indices,ao=data.ambient;
+    const p=palette.values,alpha=p[6],solid=alpha>=.999;
+    const channel=(v,e)=>255*(v+e<=.0031308?12.92*(v+e):1.055*(v+e)**(1/2.4)-.055);
+    const r=channel(p[0],p[3]),g=channel(p[1],p[4]),b=channel(p[2],p[5]);
+    for(let j=0;j<data.triangles*3;j+=3){
+      const i0=idx?idx[j]:j,i1=idx?idx[j+1]:j+1,i2=idx?idx[j+2]:j+2;
+      const a=i0*3,d=i1*3,c=i2*3;
+      const ax=s[a]*sx,ay=s[a+1]*sy,bx=s[d]*sx,by=s[d+1]*sy,cx=s[c]*sx,cy=s[c+1]*sy;
+      const ux=bx-ax,uy=by-ay,vx=cx-ax,vy=cy-ay,area=ux*vy-uy*vx;
+      if(Math.abs(area)<1e-6||frontOnly&&area>0)continue;
+      const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)-.5));
+      const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(h-1,Math.floor(Math.max(ay,by,cy)-.5));
+      if(x1<x0||y1<y0)continue;
+      const z=s[a+2],dz1=s[d+2]-z,dz2=s[c+2]-z;
+      const inv=1/area,dx1=vy*inv,dx2=-uy*inv,dy1=-vx*inv,dy2=ux*inv;
+      const l0=shade[i0],dl1=shade[i1]-l0,dl2=shade[i2]-l0;
+      const o0=ao?ao[i0]:1,do1=ao?ao[i1]-o0:0,do2=ao?ao[i2]-o0:0;
+      const normal=area>0?-1:1;
+      for(let y=y0;y<=y1;y++){
+        let i=y*w+x0,t1=(x0+.5-ax)*dx1+(y+.5-ay)*dy1,t2=(x0+.5-ax)*dx2+(y+.5-ay)*dy2;
+        for(let x=x0;x<=x1;x++,i++,t1+=dx1,t2+=dx2){
+          if(t1<-.000001||t2<-.000001||t1+t2>1.000001)continue;
+          const zAt=z+dz1*t1+dz2*t2;
+          if(zAt>=depth[i]||zAt<-1||zAt>1)continue;
+          if(plane&&plane[i0]*(1-t1-t2)+plane[i1]*t1+plane[i2]*t2<0)continue;
+          const dot=(l0+t1*dl1+t2*dl2)*normal,occ=1-(o0+t1*do1+t2*do2);
+          const light=(.74+.34*Math.max(0,dot))*(1-.50*occ-.185*occ*occ);
+          const highlight=dot>.7?20*dot**22:0,k=4*i;
+          if(solid){
+            depth[i]=zAt;
+            rgba[k]=r*light+highlight;rgba[k+1]=g*light+highlight;rgba[k+2]=b*light+highlight;rgba[k+3]=255;
+          }else{
+            const previous=(1-alpha)*rgba[k+3]/255,total=previous+alpha;
+            rgba[k]=((r*light+highlight)*alpha+rgba[k]*previous)/total;
+            rgba[k+1]=((g*light+highlight)*alpha+rgba[k+1]*previous)/total;
+            rgba[k+2]=((b*light+highlight)*alpha+rgba[k+2]*previous)/total;
+            rgba[k+3]=total*255;
+          }
+        }
+      }
+    }
+  }
   render(scene,camera){
+    const depthView=this.depthView?this.beginDepth():null;
     const T=this.T,ctx=this.context,w=this.width,h=this.height;
     scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);this.pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     const pve=this.pv.elements;let changed=false;
@@ -112,6 +176,12 @@ export class SoftwareRenderer {
         for(let i=0;i<data.count;i++){const k=i*3;distances[i]=n.x*world[k]+n.y*world[k+1]+n.z*world[k+2]+plane.constant;}
       }
       const index=data.indices,palette=this.palette(material,instanceColor),frontOnly=material.side===T.FrontSide;
+      if(depthView){
+        const plane=planes.length?state.distances[0]:null;
+        if(material.opacity>=.999)this.raster(depthView,state,palette,frontOnly,plane);
+        else depthView.translucent.push({state,palette,frontOnly,plane});
+        return;
+      }
       for(let j=0;j<data.triangles*3;j+=3){
         const ia=index?index[j]:j,ib=index?index[j+1]:j+1,ic=index?index[j+2]:j+2,a=ia*3,b=ib*3,c=ic*3;
         let crossing=false,outside=false;
@@ -146,6 +216,15 @@ export class SoftwareRenderer {
         }
       }else collect(mesh,mesh.matrixWorld,null);
     });
+    if(depthView){
+      for(const o of depthView.translucent)this.raster(depthView,o.state,o.palette,o.frontOnly,o.plane);
+      depthView.translucent.length=0;
+      depthView.context.putImageData(depthView.image,0,0);
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
+      ctx.drawImage(depthView.surface,0,0,this.canvas.width,this.canvas.height);
+      return;
+    }
     const pool=this.facePool;this.order.sort((a,b)=>pool[b].z-pool[a].z);
     ctx.setTransform(this.pixelRatio,0,0,this.pixelRatio,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
     for(const index of this.order){

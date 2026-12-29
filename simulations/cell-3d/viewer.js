@@ -1,6 +1,6 @@
 import {sizeControls} from './learning.js?v=atlas33';
 import {partId} from './geometry.js';
-import {SoftwareRenderer} from './software.js?v=atlas34';
+import {SoftwareRenderer} from './software.js?v=blender3';
 import {layers,unitNM,lengths} from './study.js?v=atlas33';
 
 const $=id=>document.getElementById(id), all=selector=>Array.from(document.querySelectorAll(selector));
@@ -163,6 +163,7 @@ function init(){
  }
  function prepare(root,key){
   if(!root.userData.blender)batch(root,key);
+  else root.userData.microbe=['arch','yeast','bacteria'].includes(key);
   root.updateMatrixWorld(true);const list=[];
   root.traverse(o=>{
    if(!o.isMesh)return;
@@ -814,6 +815,10 @@ function init(){
    };
    if(peers.length)for(const p of peers)cull(p.list,p.pivot.scale.x);
    else cull(meshes,1);
+  }
+  if(software){
+   const microbialView=!extra&&(peers.length?peers.some(p=>p.group.userData.microbe):model.microbe);
+   renderer.depthView=microbialView?(spin||pointers.size||$('quality').value==='low'?1:2):0;
   }
   if(paintWithDepth){
    try{paintWithDepth();}catch{paintWithDepth=null;renderer.setRenderTarget(null);renderer.render(scene,camera);}
