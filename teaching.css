@@ -46,10 +46,11 @@
 #missing button{margin-top:13px}
 .film-grid{margin-top:16px}
 .lesson-film{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch}
-.film-options{grid-template-rows:1fr auto auto auto;gap:10px;padding:17px 18px 10px}
+.film-options{grid-template-rows:1fr repeat(4,auto);gap:10px;padding:17px 18px 10px}
 .film-options h3{font-size:20px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .film-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;color:var(--quiet);font-size:13px;min-height:28px}
-.film-meta .youtube-watch{display:inline-flex;align-items:center;min-height:36px;margin-block:-4px;color:#ab1818;font-weight:650;text-underline-offset:4px}
+.film-options .youtube-watch{background:white;border:1px solid #bdcec4;color:#203c32}
+.film-options .youtube-watch:hover,.film-options .youtube-watch:focus-visible{background:#fff6f5;border-color:#cf5555}
 .film-sims a{padding:0 4px;text-underline-offset:4px}
 .classroom .film-guide{font-size:15px}
 .classroom .film-guide p{font-size:14px}
