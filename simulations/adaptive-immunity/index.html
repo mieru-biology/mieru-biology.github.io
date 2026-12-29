@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>見える獲得免疫｜体液性免疫と細胞性免疫の比較｜見える生物学</title>
+<meta name="description" content="同じウイルスに対する体液性免疫と細胞性免疫を左右で比較できる高校生物のアニメーション教材です。抗原提示、抗体の結合、キラーT細胞による感染細胞の排除、免疫記憶までを観察できます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/adaptive-immunity/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える獲得免疫｜体液性免疫と細胞性免疫の比較｜見える生物学">
+<meta property="og:description" content="同じウイルスに対する体液性免疫と細胞性免疫を左右で比較できる高校生物のアニメーション教材です。抗原提示、抗体の結合、キラーT細胞による感染細胞の排除、免疫記憶までを観察できます。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/adaptive-immunity/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-adaptive-immunity.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える獲得免疫　体液性免疫と細胞性免疫を比較">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="app.js"></script>
+<script defer src="/assets/lesson-tools.js?v=adaptive1" data-mieru="adaptive-immunity"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="y" viewBox="0 0 24 24"><path stroke-width="2.4" d="M12 21v-9L5 4m7 8 7-8M2 6l4 4m16-4-4 4"/></symbol>
+<symbol id="t" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M13.4 12c0 3.1-1.4 5.1-4 5.1S5.2 15 5.2 12s1.5-5 4-5c2.4 0 4.2 2 4.2 5Z" fill="currentColor" fill-opacity=".16"/><path d="M16 7.4v.1m1.8 3.4v.1m-1.6 2.9v.1m-.7 2.9v.1" stroke-width="2.3"/></symbol>
+<symbol id="pair" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 0 1 6 .25c0 2.2-3 2.3-3 4.2M12 17v-.3"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="restore" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.2"/><path d="m15.5 15.5 5.7 5.7M10 6.9v6.2M6.9 10h6.2"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.5q0-1.4 1.3-.65l12.4 7.3q1.3.85 0 1.7l-12.4 7.3q-1.3.75-1.3-.65Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><rect x="5.5" y="4" width="4.4" height="16" rx="1.4"/><rect x="14" y="4" width="4.4" height="16" rx="1.4"/></g></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 .9 6.4"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M5.5 5v14" stroke-width="2.6"/><path d="M19 5 9 12l10 7Z" fill="currentColor"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M18.5 5v14" stroke-width="2.6"/><path d="m5 5 10 7-10 7Z" fill="currentColor"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="hint" viewBox="0 0 24 24"><path d="M8.5 16.5C8.4 14 5 13 5 8.8a7 7 0 1 1 14 0c0 4.2-3.5 5.3-3.5 7.7ZM9 19.4h6M10.7 22h2.6M12 16v-5l-2-2m2 2 2-2"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</defs></svg>
+<div id="lesson">
+<header><div class="top">
+ <div class="brand"><a class="back-to-library" href="../../#library" aria-label="見える生物学の教材一覧に戻る" title="教材一覧に戻る"><img class="logo" src="../../illustrations/17-home.svg" width="49" height="42" alt=""></a><h1>見える獲得免疫</h1></div>
+ <nav aria-label="観察モード" class="switch">
+  <button data-mode="b" aria-pressed="false"><svg class="ico"><use href="#y"/></svg>体液性免疫</button>
+  <button data-mode="k" aria-pressed="false"><svg class="ico"><use href="#t"/></svg>細胞性免疫</button>
+  <button data-mode="both" aria-pressed="true"><svg class="ico"><use href="#pair"/></svg>同時観察</button>
+ </nav>
+ <div class="tools">
+  <button id="names" role="switch" aria-checked="true" aria-label="図中の名称を表示">名称<span class="track"></span></button>
+  <button id="help" aria-label="使い方" title="使い方"><svg class="ico"><use href="#question"/></svg><span>使い方</span></button>
+  <button id="fullscreen" aria-label="全画面表示" title="全画面表示"><svg class="ico"><use href="#full"/></svg></button>
+ </div>
+</div></header>
+<main id="main" data-mode="both">
+<nav id="steps" aria-label="場面を選ぶ"></nav>
+<div id="panels">
+ <section id="B" class="panel" aria-labelledby="titleB">
+  <div class="ptop"><h2 id="titleB"><svg class="ico"><use href="#y"/></svg>体液性免疫</h2>
+  <button class="look" data-side="b" aria-label="体液性免疫の拡大観察"><svg class="ico"><use href="#zoom"/></svg><span>拡大</span></button></div>
+  <div class="field"><canvas id="viewB" role="img" aria-describedby="captionB" aria-label="体液性免疫のアニメーション"></canvas></div>
+  <div class="caption"><p id="captionB" aria-live="polite"></p></div>
+ </section>
+ <section id="K" class="panel" aria-labelledby="titleK">
+  <div class="ptop"><h2 id="titleK"><svg class="ico"><use href="#t"/></svg>細胞性免疫</h2>
+  <button class="look" data-side="k" aria-label="細胞性免疫の拡大観察"><svg class="ico"><use href="#zoom"/></svg><span>拡大</span></button></div>
+  <div class="field"><canvas id="viewK" role="img" aria-describedby="captionK" aria-label="細胞性免疫のアニメーション"></canvas></div>
+  <div class="caption"><p id="captionK" aria-live="polite"></p></div>
+ </section>
+</div>
+<div class="bar" role="group" aria-label="再生の操作">
+ <div class="transport">
+ <button id="reset" title="最初に戻す" aria-label="最初に戻す"><svg class="ico"><use href="#again"/></svg></button>
+ <button id="back" title="前の場面" aria-label="前の場面"><svg class="ico"><use href="#prev"/></svg></button>
+ <button id="run" class="mainbtn"><svg class="ico"><use href="#play"/></svg><span>再生</span></button>
+ <button id="forward" title="次の場面" aria-label="次の場面"><svg class="ico"><use href="#next"/></svg></button>
+ </div>
+ <div class="timeline">
+ <span id="clock">0:00</span>
+ <div class="rail"><div class="ticks" aria-hidden="true"></div><input type="range" id="seek" aria-label="再生位置" min="0" max="84" step="0.1" value="0"></div><span>1:24</span>
+ </div>
+ <label class="rate"><select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option selected value="1">1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select><svg class="ico"><use href="#down"/></svg></label>
+</div>
+<aside><div class="hint"><svg class="ico"><use href="#hint"/></svg><h3>観察のポイント</h3></div><p id="note"></p></aside>
+<p class="foot">時間の経過や大きさ、数は模式的に示しています。<span> 実際には、両方の反応が時間的に重なって進みます。</span></p>
+<nav class="lesson-links" aria-label="関連教材"><a href="comparison.mp4">同時観察の動画を見る（1分24秒）</a><a href="../immune-cells/">見える免疫細胞</a><a href="../../topics/immunity/">免疫・ウイルスの教材</a></nav>
+<noscript>この教材の再生にはJavaScriptを有効にしたブラウザが必要です。</noscript>
+</main>
+<dialog id="detail" aria-labelledby="zoomtitle">
+ <div class="dhead"><h2 id="zoomtitle"><svg class="ico"><use href="#zoom"/></svg>拡大観察</h2><button class="close" aria-label="拡大観察を閉じる"><svg class="ico"><use href="#cross"/></svg></button></div>
+ <div class="dbody">
+ <div class="chooser"><select id="which" aria-label="拡大する場面"></select><svg class="ico"><use href="#down"/></svg></div>
+ <canvas id="micro" aria-label="抗原が認識される様子の拡大図" aria-describedby="explain" role="img" width="1200" height="836"></canvas>
+ <div class="zbar"><button id="zplay" class="mainbtn"><svg class="ico"><use href="#play"/></svg><span>再生</span></button><input id="zseek" type="range" min="0" max="8" step=".025" value="0" aria-label="拡大図の再生位置"><label class="rate"><select id="zspeed" aria-label="拡大図の再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option selected value="1">1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select><svg class="ico"><use href="#down"/></svg></label></div>
+ <p id="explain"></p></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="dhead"><h2 id="guideTitle">使い方</h2><button class="close" aria-label="使い方を閉じる"><svg class="ico"><use href="#cross"/></svg></button></div>
+ <div class="dbody guide">
+ <h3>同じウイルスに対して、何を標的にする？</h3>
+ <p>「同時観察」では左が体液性免疫、右が細胞性免疫です。モードを切り替えても同じ時点から観察できます。</p>
+ <h3>場面を選んで観察する</h3>
+ <p>上の番号や下のバーで、見たい場面に移動します。「名称」をオフにすると、図中の名前を隠して観察できます。</p>
+ <h3>気になる場面を拡大する</h3>
+ <p>虫眼鏡を押すと本編が止まります。拡大図の上のメニューから、抗原提示、抗体の結合、食胞とリソソームの融合など9つの場面を選べます。閉じると元の場面に戻ります。</p>
+ <h3>モデルの読み方</h3>
+ <p>ピンクの粒は同じ種類のウイルスです。青いMHCの上にあるピンクの部分はウイルス由来の断片です。ここではヘルパーT細胞がB細胞を助ける反応を例にしています。</p>
+ <p>キラーT細胞の中のピンクの袋は、細胞傷害性顆粒です。顆粒の膜が細胞膜と融合すると、パーフォリンやグランザイムなどが放出されます。</p>
+ <p>記憶細胞は、増殖した細胞の一部から生じます。最後の場面はその分化を振り返るもので、免疫反応の終了後にだけ起きるわけではありません。</p>
+ <p class="keyhelp">キーボードではスペースキーで再生と停止、左右の矢印キーで1秒ずつ移動できます。</p>
+ </div>
+</dialog>
+</div>
+</body>
+</html>

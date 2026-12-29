@@ -134,6 +134,7 @@ async function restore(){
 // Existing lesson controls supply their state, labels and permitted speeds.
 // Each entry maps playback, restart, speed, full-screen and reference controls.
 const presets={
+ 'adaptive-immunity':['#run','#reset','#speed','#fullscreen','#help'],
  'animal-behavior':['#pause','#reset','#speed','#expand','#how'],
  'atp-synthesis':['#play','#reset','#speed','#full'],
  autophagy:['#toggle','#rewind','#rate','#expand','#help'],

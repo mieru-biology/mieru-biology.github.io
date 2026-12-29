@@ -9,8 +9,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),32);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),67);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),33);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),70);
+  assert.deepEqual(await bare.locator('#cards [data-id="adaptive-immunity"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+   ['simulations/adaptive-immunity/','simulations/adaptive-immunity/#humoral','simulations/adaptive-immunity/#cellular']);
   assert.equal(await bare.locator('#cards [data-id="protein"] a[href="simulations/protein-atlas/folding/"]').count(),1);
   assert.deepEqual(await bare.locator('#cards [data-id="muscle"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/muscle/','simulations/muscle/#myofibril','simulations/muscle/#sarcomere']);
@@ -35,11 +37,31 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.close();
   const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  // Shared comparisons and close-ups must return to the paused observation.
+  await p.goto(new URL('simulations/adaptive-immunity/',root).href);
+  assert.equal(await p.locator('#main').getAttribute('data-mode'),'both');
+  assert.equal(await p.locator('#which option').count(),9);
+  assert.equal(await p.locator('#seek').getAttribute('max'),'84');
+  for(const [route,mode] of [['#cellular','k'],['#humoral','b'],['#lysosome','b']]){
+   await p.goto(new URL('simulations/adaptive-immunity/'+route,root).href);
+   await p.waitForFunction(([m,h])=>window.MieruLesson?.capture()[0]===m && (h!=='#lysosome'||document.querySelector('#clock').textContent==='1:05'),[mode,route]);
+  }
+  await p.locator('#B .look').click();
+  assert.equal(await p.inputValue('#which'),'lyso');
+  await p.locator('#zseek').evaluate(el=>{el.value='3.25';el.dispatchEvent(new Event('input',{bubbles:true}))});
+  await p.locator('#detail mieru-share button').click();
+  const immuneScene=await p.inputValue('#mb-addr');
+  assert.ok(new URL(immuneScene).searchParams.has('mb'));
+  await p.goto(immuneScene);
+  await p.waitForSelector('#detail[open]');
+  assert.equal(await p.inputValue('#which'),'lyso');
+  assert.equal(await p.inputValue('#zseek'),'3.25');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await p.goto(root.href,{waitUntil:'load'});
   assert.equal(await p.locator('#cards .item').count(),cardCount);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['モータータンパク質 小胞','motor-proteins'],['キネシン ダイニン ミオシン','motor-proteins'],['自食作用 リソソーム','autophagy'],['エンドサイトーシス 食作用','vesicle-transport'],['エキソサイトーシス 神経伝達物質','vesicle-transport'],['マイトファジー ミトコンドリア','autophagy'],['代謝 同化 異化','metabolism'],['酵素基質複合体 誘導適合','enzyme-substrate'],['基質特異性 鍵と鍵穴','enzyme-substrate'],['基質濃度 非競争的阻害','enzyme'],['選択的透過性 アクアポリン','permeability'],['浸透圧 赤血球','osmosis'],['原形質分離 植物細胞','osmosis'],['なめくじ きゅうり','osmosis'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['シャペロン GroEL','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['カエル 腎節 側板','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['血小板 フィブリン','blood-coagulation'],['陽樹 陰樹 極相','succession'],['撹乱 ギャップ','disturbance'],['キーストーン種 ヒトデ','keystone-species'],['ラッコ ウニ 海中林','keystone-species'],['DDT 食物連鎖','biomagnification'],['攪乱 陽樹 陰樹','disturbance'],['かく乱 土砂崩れ','disturbance'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
+  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['モータータンパク質 小胞','motor-proteins'],['キネシン ダイニン ミオシン','motor-proteins'],['自食作用 リソソーム','autophagy'],['エンドサイトーシス 食作用','vesicle-transport'],['エキソサイトーシス 神経伝達物質','vesicle-transport'],['マイトファジー ミトコンドリア','autophagy'],['代謝 同化 異化','metabolism'],['酵素基質複合体 誘導適合','enzyme-substrate'],['基質特異性 鍵と鍵穴','enzyme-substrate'],['基質濃度 非競争的阻害','enzyme'],['体液性免疫 細胞性免疫','adaptive-immunity'],['食胞 リソソーム','adaptive-immunity'],['選択的透過性 アクアポリン','permeability'],['浸透圧 赤血球','osmosis'],['原形質分離 植物細胞','osmosis'],['なめくじ きゅうり','osmosis'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['シャペロン GroEL','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['カエル 腎節 側板','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['血小板 フィブリン','blood-coagulation'],['陽樹 陰樹 極相','succession'],['撹乱 ギャップ','disturbance'],['キーストーン種 ヒトデ','keystone-species'],['ラッコ ウニ 海中林','keystone-species'],['DDT 食物連鎖','biomagnification'],['攪乱 陽樹 陰樹','disturbance'],['かく乱 土砂崩れ','disturbance'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
