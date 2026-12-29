@@ -49,13 +49,9 @@ async function snapshot(page) {
       return [part, Math.min(...distances)]
     }) : []
     const cell = art.querySelector('[data-amo-cell], [data-chl-body]')
-    const image = cell.querySelector('image')
-    const tissue = image.href.baseVal
-    const rigid = art.querySelector('#amo-stable')
-    const protectedRegions = rigid ? [...rigid.children] : []
+    const centres = body ? [[305,342,60],[229,279,24],[235,431,38],[365,448,36],[588,309,32]] : []
     const pointAt = (x, y) => Object.assign(svg.createSVGPoint(), {x, y})
-    const centre = node => pointAt(+node.getAttribute('cx'), +node.getAttribute('cy'))
-    const inside = protectedRegions.map(region => body.isPointInFill(centre(region)))
+    const inside = centres.map(([x,y]) => body.isPointInFill(pointAt(x,y)))
     const fixedPins = markers.filter(marker => kind === 'amo' ? [1, 2, 3].includes(marker.part) : marker.part !== 0)
     const shafts = [...art.querySelectorAll('[data-chl-shaft]')].map((shaft, i) => {
       const axis = [...paths].find(path => path.dataset.chlFlagellum === (i ? 'right' : 'left'))
@@ -74,7 +70,7 @@ async function snapshot(page) {
         d: path.getAttribute('d'), transform: path.getAttribute('transform'),
         side: path.getAttribute('data-chl-flagellum'), role: path.getAttribute('data-chl-role')
       })),
-      fixed: [geometry(cell), geometry(rigid || art.querySelector('#chl-cell-silhouette')), fixedPins],
+      fixed: [geometry(cell), body ? [] : geometry(art.querySelector('#chl-cell-silhouette')), fixedPins],
       finite: !/NaN|Infinity/.test(art.innerHTML.replace(/data:image[^"]+/g, ''))
     }
     if (kind === 'chl') {
@@ -82,44 +78,34 @@ async function snapshot(page) {
       state.attached = cell.getAttribute('clip-path') === 'url(#chl-cell-silhouette)' &&
         moving.every(path => outline.isPointInFill(pointAt(...path.samples[0])))
     } else {
-      const copy = art.querySelector('use[clip-path="url(#amo-stable)"]')
-      state.protected = copy?.href.baseVal === '#' + image.id && fixedPins.length === 3 &&
-        fixedPins.every(marker => protectedRegions.some(region => region.isPointInFill(pointAt(...marker.anchor.map(Number)))))
-      const field = art.querySelector('[data-amo-field]')
-      const filter = field.closest('filter')
-      const map = filter.querySelector('feDisplacementMap')
-      state.flow = field.href.baseVal
-      state.connected = cell.getAttribute('filter') === (state.flow ? 'url(#' + filter.id + ')' : null) &&
-        map.getAttribute('in') === 'SourceGraphic' && map.getAttribute('in2') === field.getAttribute('result') &&
-        map.getAttribute('xChannelSelector') === 'R' && map.getAttribute('yChannelSelector') === 'G'
-      // Read the live PNG and use the browser's inverse displacement convention
-      // to check the contour against the original render's alpha boundary.
-      const scale = Number(map.getAttribute('scale'))
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = 724
-      const ctx = canvas.getContext('2d', {willReadFrequently: true})
-      const readPixels = async url => {
-        const decoded = new Image()
-        decoded.src = url
-        await decoded.decode()
-        ctx.clearRect(0, 0, 724, 724)
-        ctx.drawImage(decoded, 0, 0, 724, 724)
-        return ctx.getImageData(0, 0, 724, 724).data
+      // A correctly moving outline can still hide a completely blank cell.
+      // Read the pixels that are actually on screen, including during playback.
+      const canvas = svg.parentElement.querySelector('canvas.amo-surface')
+      const w = canvas.width, c = w/724
+      const pixels = canvas.getContext('2d').getImageData(0,0,w,w).data
+      const rgb = new Uint32Array(pixels.buffer)
+      const index = (x,y) => Math.floor(y*c)*w + Math.floor(x*c)
+      const box = canvas.getBoundingClientRect(), frame = svg.getBoundingClientRect()
+      state.connected = canvas.isConnected && getComputedStyle(canvas).visibility === 'visible' &&
+        ['width','height','top','left'].every(k => Math.abs(box[k]-frame[k]) < 1)
+      state.protected = fixedPins.length === 3 && fixedPins.every(({anchor:[x,y]}) =>
+        centres.some(([cx,cy,r]) => Math.hypot(x-cx,y-cy) < r))
+      const samples = (x,y,r) => {
+        const values = []
+        for(let i=-r;i<=r;i+=2) for(let j=-r;j<=r;j+=2) values.push(rgb[index(x+i,y+j)])
+        return values
       }
-      // Capture geometry before decoding, since the next frame may already be in flight.
-      const centres = protectedRegions.map(centre)
-      const fieldPixels = state.flow ? await readPixels(state.flow) : null
-      const sourcePixels = await readPixels(tissue)
-      const offset = (x, y) => {
-        const i = 4 * (Math.floor(y) * 724 + Math.floor(x))
-        return fieldPixels ? [0, 1].map(channel => scale * (fieldPixels[i + channel] / 255 - .5)) : [0, 0]
+      state.fixed.push(centres.map(([x,y])=>samples(x,y,9)))
+      state.isRigid = state.fixed.at(-1).every(patch => new Set(patch).size > 8)
+      state.flow = samples(420,336,20)
+      let cyan = 0
+      for (let i=0;i<pixels.length;i+=4) {
+        if (pixels[i+1]>pixels[i]+12 && pixels[i+2]>pixels[i]+9) cyan++
       }
-      state.isRigid = centres.every(({x, y}) => Math.hypot(...offset(x, y)) < .5)
-      state.edgeAligned = moving[0].samples.every(([x, y]) => {
-        const [dx, dy] = offset(x, y)
-        const at = 4 * (Math.floor(y + dy) * 724 + Math.floor(x + dx)) + 3
-        const alpha = [-2, 0, 2].flatMap(v => [-2, 0, 2].map(u => sourcePixels[at + 4 * (724 * v + u)]))
-        return Math.min(...alpha) < 128 && Math.max(...alpha) >= 128
+      state.visible = cyan > .15*w*w
+      state.edgeAligned = moving[0].samples.every(([x,y])=>{
+        const values = samples(x,y,4).map(v => v & 255)
+        return Math.min(...values) < 200 && Math.max(...values) > 235
       })
     }
     return state
@@ -147,7 +133,8 @@ function checkGeometry(state) {
     assert.equal(state.moving.length, 1, 'There is one deforming amoeba body')
     assert.equal(state.edges.length, 1, 'The moving membrane has one outline')
     assert.equal(state.edges[0].d, state.moving[0].d)
-    assert.ok(state.connected && state.edgeAligned, 'The displacement map keeps the texture and membrane aligned')
+    assert.ok(state.visible, 'The moving cytoplasm occupies the body, including on a phone')
+    assert.ok(state.connected && state.edgeAligned, 'Canvas pixels align with the animated membrane')
     assert.ok(state.protected && state.isRigid, 'Nucleus, vacuoles and bacterium are shielded from deformation')
     assert.deepEqual(state.inside, [true, true, true, true, false], 'All organelles are inside the cell and the free bacterium is outside')
     for (const [part, tolerance] of [[0, 65], [5, 25]]) {
@@ -198,8 +185,7 @@ async function waitForMotion(page, before) {
   assert.deepEqual(after.markers.map(marker => marker.label), before.markers.map(marker => marker.label), 'Numbered teaching labels stay in place')
   assert.notEqual(after.markers[0].leader, before.markers[0].leader, 'The first teaching anchor follows its moving structure')
   if (before.kind === 'amo') {
-    assert.match(after.flow, /^data:image\/png;base64,/, 'A live displacement map drives the Blender image')
-    assert.notEqual(after.flow, before.flow, 'The cytoplasmic flow changes during playback')
+    assert.notDeepEqual(after.flow, before.flow, 'The cytoplasmic flow changes during playback')
     assert.equal(after.moving[0].transform, before.moving[0].transform, 'Amoeba movement deforms the outline rather than applying a rigid transform')
     const ratios = state => state.moving[0].samples.map((point, i, samples) => {
       const next = samples[(i + 6) % samples.length]
@@ -380,7 +366,7 @@ module.exports = async function checkProtistMotion(browser, base) {
       assert.deepEqual(fallbackErrors, [])
     } finally { await fallback.close() }
   }
-  console.log('PASS protist motion: nonrigid amoeba and aligned displacement map, two anchored flagella, fixed organelles, moving teaching anchors, independent exact pause/resume, 1440/390/320px layouts, touch controls, reduced motion and static fallbacks')
+  console.log('PASS protist motion: nonrigid amoeba and aligned cytoplasm, two anchored flagella, fixed organelles, moving teaching anchors, independent exact pause/resume, 1440/390/320px layouts, touch controls, reduced motion and static fallbacks')
 }
 
 if (require.main === module) {

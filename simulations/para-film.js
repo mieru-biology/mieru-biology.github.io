@@ -16,9 +16,9 @@
  #paraFilm small{display:block;font-size:12px;font-weight:500}
  #paraFilm a{font-size:14px;color:#215f4a;text-decoration:underline}
  </style><div class="filmTop"><h2 id="filmTitle">ゾウリムシの生命活動</h2><button type="button">閉じる</button></div>
- <video controls muted playsinline preload="none" poster="media/paramecium.jpg" src="media/paramecium.mp4" aria-label="ゾウリムシの遊泳、排水、摂食、消化の模式アニメーション"></video>
+ <video controls muted playsinline preload="none" poster="media/paramecium.jpg?v=blender2" src="media/paramecium.mp4?v=blender2" aria-label="ゾウリムシの遊泳、排水、摂食、消化の模式アニメーション"></video>
  <div class="cuts" aria-label="場面を選ぶ">${['遊泳','排水','摂食','消化'].map((s,i)=>'<button type="button">'+s+'<small>0:'+String(i*9).padStart(2,'0')+'</small></button>').join('')}</div>
- <a href="media/paramecium.mp4">動画だけを開く（36秒）</a>`;
+ <a href="media/paramecium.mp4?v=blender2">動画だけを開く（36秒）</a>`;
  document.body.append(dlg);
  const movie=dlg.querySelector('video'),cuts=[...dlg.querySelectorAll('.cuts button')];
  const update=()=>cuts.forEach((b,i)=>b.setAttribute('aria-current',String(Math.min(3,Math.floor(movie.currentTime/9))===i)));

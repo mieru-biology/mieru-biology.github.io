@@ -6,7 +6,7 @@ const p=await browser.newPage({viewport:{width:1440,height:1040}}),m=await brows
 for(const page of [p,m])page.on('pageerror',e=>errors.push(e.message));
 const checkMotionPlate=async(page,art,asset,plate)=>{
  const name='new-art/blender/'+asset+'-motion.svg';
- const response=await page.request.get(new URL(name+'?v=blender1',page.url()).href);
+ const response=await page.request.get(new URL(name+(asset==='amo'?'?v=canvas2':'?v=blender1'),page.url()).href);
  assert.ok(response.ok(),name);
  assert.equal((await response.text()).trim(),fs.readFileSync(require('node:path').join(__dirname,'../simulations',name),'utf8').trim());
  assert.equal(await art.getAttribute('viewBox'),'0 0 724 724');
@@ -30,8 +30,14 @@ const ready=async(page)=>{
   await checkMotionPlate(page,art,kind==='amo'?'amo':'chlProto','image');
   if(kind==='amo'){
    assert.equal(await art.locator('[data-amo-outline][data-amo-body]').count(),1);
-   assert.equal(await art.locator('[data-amo-field]').count(),1);
-   assert.equal(await art.locator('feDisplacementMap').count(),1);
+   const canvas=page.locator('#figure > canvas.amo-surface');
+   await canvas.waitFor();
+   assert.ok(await canvas.evaluate(el=>{
+    const data=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+    let tissue=0;
+    for(let i=0;i<data.length;i+=4)if(data[i+1]>data[i]+12&&data[i+2]>data[i]+9)tissue++;
+    return tissue>el.width*el.height*.15;
+   }),'The visible cytoplasm surrounds the organelles during playback');
   }else{
    for(const side of ['left','right'])assert.equal(await art.locator('[data-chl-flagellum="'+side+'"]').count(),2);
   }

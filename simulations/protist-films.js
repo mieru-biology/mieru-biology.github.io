@@ -69,7 +69,7 @@ window.ProtistFilms = {
    ["走光性における眼点の色素の役割", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7155050/"],
    ["光の強さと走光性", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5199022/"]
   ],
-  file: "media/euglena-light.mp4",
+  file: "media/euglena-light.mp4?v=blender2",
   duration: 30.0
  },
  vol: {

@@ -87,7 +87,7 @@
     }
   }
 
-  // feDisplacementMap is an inverse map. Invert that same bilinear grid
+  // Texture sampling uses an inverse map. Invert that same bilinear grid
   // for the membrane line and the numbered leaders.
   function project(x, y, rgba) {
     var px=x, py=y;
@@ -107,48 +107,125 @@
     return [px,py];
   }
 
-  function prepare(art, diagram, options) {
-    var image = art.querySelector('[data-amo-cell]');
-    var map = art.querySelector('[data-amo-field]');
-    var edge = art.querySelector('[data-amo-outline]');
-    if (!image || !map || !edge) throw new Error('Missing amoeba model');
-    var rest = edge.getAttribute('d');
-    var points = rest.slice(1,-1).split('L').map(function (p) {
-      return p.split(' ').map(Number);
-    });
-    var canvas = document.createElement('canvas');
-    canvas.width = canvas.height = n;
-    var ctx = canvas.getContext('2d',{willReadFrequently:true});
-    if (!ctx || typeof SVGFEDisplacementMapElement === 'undefined') {
-      throw new Error('SVG displacement is unavailable');
+  // Render the entire Blender plate into a single HTML canvas. A changing
+  // feImage in an SVG filter can make just the cytoplasm vanish on WebKit.
+  // The SVG above it carries only the contour and interactive annotations.
+  var decoded;
+  function readPlate(src) {
+    if (!decoded) {
+      decoded = (async function () {
+        var img = new Image();
+        img.src = src;
+        await img.decode();
+        if (!img.naturalWidth || img.naturalWidth !== img.naturalHeight) throw Error('Invalid amoeba plate');
+        var paper = document.createElement('canvas');
+        var size = 6 * n;
+        paper.width = paper.height = size;
+        var ctx = paper.getContext('2d', {willReadFrequently:true});
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.drawImage(img, 0, 0, size, size);
+        var pixels = ctx.getImageData(0, 0, size, size);
+        paper.width = paper.height = 1;
+        return {pixels:pixels, grid:field()};
+      })().catch(function (err) { decoded = null; throw err; });
     }
-    var data = ctx.createImageData(n,n);
-    var table = field();
+    return decoded;
+  }
+
+  // Interpolate the red and blue components together. The source is already
+  // composited on white, so the alpha channel stays fully opaque.
+  function mix(a,b,t) {
+    var s = 256-t;
+    var rb = ((a & 0xff00ff)*s + (b & 0xff00ff)*t) >>> 8;
+    var g = ((a & 0xff00)*s + (b & 0xff00)*t) >>> 8;
+    return 0xff000000 | (rb & 0xff00ff) | (g & 0xff00);
+  }
+
+  function paint(src, dst, w, map) {
+    // Increment the displacement along each scan line. There is no motion
+    // on the perimeter or inside the protected organelles.
+    var stride = n*4, step = w/n, margin = step/2, scale = range*w/(255*side);
+    for (var y=margin; y<w-margin; y++) {
+      var row=(y+.5)/step-.5, iy=row|0, v=row-iy;
+      var offset=iy*stride, i=y*w+margin;
+      var dx=(map[offset]*(1-v)+map[offset+stride]*v-127.5)*scale;
+      var dy=(map[offset+1]*(1-v)+map[offset+stride+1]*v-127.5)*scale;
+      for (var j=1; j<n; j++) {
+        offset+=4;
+        var rx=(map[offset]*(1-v)+map[offset+stride]*v-127.5)*scale;
+        var ry=(map[offset+1]*(1-v)+map[offset+stride+1]*v-127.5)*scale;
+        var sx=(rx-dx)/step, sy=(ry-dy)/step;
+        if (!(dx || dy || rx || ry)) {
+          for (var c=0; c<step; c++,i++) dst[i]=src[i];
+        } else {
+          var u=dx+sx*.5, t=dy+sy*.5;
+          for (var k=0; k<step; k++,i++,u+=sx,t+=sy) {
+            var a=Math.floor(u), b=Math.floor(t), q=i+a+b*w;
+            if (q < 0 || q+w+1 >= src.length) { dst[i]=0xffffffff; continue; }
+            var fx=((u-a)*256)|0, fy=((t-b)*256)|0;
+            dst[i]=mix(mix(src[q],src[q+1],fx),mix(src[q+w],src[q+w+1],fx),fy);
+          }
+        }
+        dx=rx; dy=ry;
+      }
+    }
+  }
+
+  async function prepare(art, diagram, options) {
+    var cell = art.querySelector('[data-amo-cell]');
+    var edge = art.querySelector('[data-amo-outline]');
+    var img = cell && cell.querySelector('image');
+    if (!img || !edge) throw new Error('Missing amoeba model');
+    var rest = edge.getAttribute('d');
+    var points = rest.slice(1,-1).split('L').map(function (p) { return p.split(' ').map(Number); });
+    var source = await readPlate(img.href.baseVal);
+    var src = new Uint32Array(source.pixels.data.buffer);
+    var w = source.pixels.width;
+    var canvas = document.createElement('canvas');
+    canvas.width = canvas.height = w;
+    canvas.className = 'amo-surface';
+    canvas.setAttribute('aria-hidden','true');
+    var ctx = canvas.getContext('2d',{alpha:false});
+    if (!ctx) throw new Error('2D drawing unavailable');
+    var frame = ctx.createImageData(w,w);
+    var dst = new Uint32Array(frame.data.buffer);
+    dst.set(src);
+    var map = new Float32Array(n*n*4);
+    cell.setAttribute('display','none');
     var setAnchor = options && options.setAnchor;
     return {
       draw: function (timeMs) {
         var zero = !(timeMs % cycleMs);
         if (zero) {
-          image.removeAttribute('filter');
+          ctx.putImageData(source.pixels,0,0);
           edge.setAttribute('d',rest);
         } else {
-          sample(table, harmonics(timeMs), data.data);
-          ctx.putImageData(data,0,0);
-          map.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',canvas.toDataURL());
-          if (!image.hasAttribute('filter')) image.setAttribute('filter','url(#amoeba-flux)');
+          sample(source.grid, harmonics(timeMs), map);
+          paint(src,dst,w,map);
+          ctx.putImageData(frame,0,0);
           var contour = '';
           for (var i=0; i<points.length; i++) {
-            var q = project(points[i][0],points[i][1],data.data);
+            var q = project(points[i][0],points[i][1],map);
             contour += (i?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2);
           }
           edge.setAttribute('d',contour+'Z');
         }
+        if (!canvas.parentNode) {
+          canvas.style.width = diagram.style.width || '100%';
+          diagram.after(canvas);
+        }
         if (typeof setAnchor === 'function') {
           pins.forEach(function (p) {
-            var m = zero ? p.slice(1) : project(p[1],p[2],data.data);
+            var m = zero ? p.slice(1) : project(p[1],p[2],map);
             setAnchor(p[0],m[0],m[1]);
           });
         }
+      },
+      destroy: function () {
+        canvas.remove();
+        canvas.width = canvas.height = 1;
       }
     };
   }
@@ -190,7 +267,7 @@
       if (!t || x<4 || y<4 || x>side-4 || y>side-4) return {x:x, y:y};
       if (!grid) {
         grid = field();
-        pixels = new Uint8ClampedArray(n*n*4);
+        pixels = new Float32Array(n*n*4);
       }
       if (previous !== t) {
         sample(grid, harmonics(t), pixels);

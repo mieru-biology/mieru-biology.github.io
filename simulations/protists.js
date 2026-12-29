@@ -20,7 +20,7 @@ function diagram(stage){
  return out+'</svg>';
 }
 function select(i){const can=$('figure'),x=can.scrollLeft,y=can.scrollTop,p=window.scrollY;selected=i;render(false);$('figure').scrollLeft=x;$('figure').scrollTop=y;window.scrollTo(0,p)}
-function setZoom(z){zoom=Math.max(1,Math.min(3,z));const f=$('figure');f.classList.toggle('zoomed',zoom>1);f.firstElementChild.style.width=zoom*100+'%';$('zoomValue').textContent=Math.round(zoom*100)+'%';if(zoom===1){f.scrollLeft=0;f.scrollTop=0}}
+function setZoom(z){zoom=Math.max(1,Math.min(3,z));const f=$('figure');f.classList.toggle('zoomed',zoom>1);for(const layer of f.children)layer.style.width=zoom*100+'%';$('zoomValue').textContent=Math.round(zoom*100)+'%';if(zoom===1){f.scrollLeft=0;f.scrollTop=0}}
 const narrow=matchMedia('(max-width:900px)');
 function placeInfo(){const box=$('partInfo');if(!box)return;if(narrow.matches)$('figure').after(box);else $('partList').before(box)}
 narrow.addEventListener('change',placeInfo);

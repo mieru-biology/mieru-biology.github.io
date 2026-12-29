@@ -6,7 +6,7 @@
 
   function template(asset) {
     if (!templates.has(asset)) {
-      const url = new URL('new-art/blender/' + asset + '-motion.svg?v=blender1', scriptURL).href;
+      const url = new URL('new-art/blender/' + asset + '-motion.svg?v=' + (asset==='amo'?'canvas2':'blender1'), scriptURL).href;
       const promise = fetch(url).then(response => {
         if (!response.ok) throw new Error('The observation artwork could not be loaded.');
         return response.text();
@@ -92,7 +92,8 @@
       if (now - lastDraw >= 32) {
         state.time += Math.min(150, now - lastDraw);
         lastDraw = now;
-        prepared.draw(state.time);
+        try { prepared.draw(state.time); }
+        catch (_) { showStill(); return; }
       }
       raf = requestAnimationFrame(tick);
     }
@@ -143,7 +144,7 @@
     Promise.resolve().then(() => {
       if (!model?.prepare || !model.asset) throw new Error('The motion model is unavailable.');
       return template(model.asset);
-    }).then(source => {
+    }).then(async source => {
       if (dead) return;
       const art = document.importNode(source, true);
       art.setAttribute('class', 'protist-motion-art');
@@ -156,24 +157,33 @@
       art.setAttribute('aria-hidden', 'true');
       art.setAttribute('focusable', 'false');
       art.setAttribute('pointer-events', 'none');
-      prepared = model.prepare(art, diagram, {setAnchor});
+      const renderer = await model.prepare(art, diagram, {setAnchor});
+      if (dead) { renderer.destroy?.(); return; }
+      prepared = renderer;
       prepared.draw(state.time);
       if (fallback?.parentNode === diagram) diagram.replaceChild(art, fallback);
       else diagram.insertBefore(art, diagram.firstChild);
       ready = true;
       updateControls();
       synchronize();
-    }).catch(() => {
-      if (dead) return;
+    }).catch(showStill);
+
+    function showStill() {
+      if (dead || failed) return;
+      ready = false;
       failed = true;
+      synchronize();
+      const art = diagram.querySelector('.protist-motion-art');
+      if (art && fallback) art.replaceWith(fallback);
       prepared?.destroy?.();
+      prepared = null;
       for (const [index, marker] of markers) setAnchor(index, ...marker.origin.map(Number));
       diagram.dataset.motionState = 'error';
       button.disabled = true;
       button.textContent = '静止図を表示中';
       button.setAttribute('aria-pressed', 'false');
       if (note) note.textContent = '動きを読み込めなかったため、静止図を表示しています。ページを再読み込みすると、もう一度読み込めます。';
-    });
+    }
     return api;
   }
 
