@@ -40,7 +40,14 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   // Shared comparisons and close-ups must return to the paused observation.
   await p.goto(new URL('simulations/adaptive-immunity/',root).href);
   assert.equal(await p.locator('#main').getAttribute('data-mode'),'both');
-  assert.equal(await p.locator('#which option').count(),9);
+  assert.equal(await p.locator('#which option').count(),11);
+  for(const [route,side,kind] of [['#complex','B','complex'],['#debris','K','debris']]){
+   await p.goto(new URL('simulations/adaptive-immunity/'+route,root).href);
+   await p.waitForFunction(m=>window.MieruLesson?.capture()[0]===m,side.toLowerCase());
+   await p.locator('#'+side+' .look').click();
+   assert.equal(await p.inputValue('#which'),kind);
+   await p.locator('#detail .close').click();
+  }
   assert.equal(await p.locator('#seek').getAttribute('max'),'84');
   for(const [route,mode] of [['#cellular','k'],['#humoral','b'],['#lysosome','b']]){
    await p.goto(new URL('simulations/adaptive-immunity/'+route,root).href);

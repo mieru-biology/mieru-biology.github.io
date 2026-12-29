@@ -412,6 +412,55 @@ function arrows(g,x,y,X,Y,c){
 // The cup, trailing body and ruffles share one continuous membrane.
 // Positive distances are cytoplasm. The open channel turns into a closed
 // phagosome only where the two advancing lips actually touch.
+// Three particles. Each outer antibody binds one particle at two points.
+// Three more antibodies span neighbouring particles. Their binding pockets
+// are placed on the actual spike heads, even as the complex changes scale.
+function immuneComplex(t){
+ const r=17.4,s=.405,L=seat(s,headRadius(r)),orbit=27.2;
+ const p=sm(52.3,56.8,t),delta=15*(1-p),rot=-.21*(1-sm(52,59,t))+.10*sm(65,67,t);
+ const particles=[],bonds=[];
+ for(let i=0;i<3;i++){
+  const d=rot+i*TAU/3,a=d+PI-(spikeAngle(2)+spikeAngle(-2))*.5;
+  particles.push({x:(orbit+delta)*cos(d),y:(orbit+delta)*sin(d),a,d})
+ }
+ function site(i,n,fixed){
+  const v=particles[i],d=v.a+spikeAngle(n),R=orbit+(fixed?0:delta);
+  return [R*cos(v.d)+.9*r*cos(d),R*sin(v.d)+.9*r*sin(d)]
+ }
+ function join(i,bridge){
+  const [a,b]=bridge?[site(i,-2,true),site((i+1)%3,2,true)]:[site(i,5,false),site(i,8,false)];
+  const dx=(b[0]-a[0])*.5,dy=(b[1]-a[1])*.5,half=hypot(dx,dy);
+  const x=(a[0]+b[0])*.5,y=(a[1]+b[1])*.5;
+  const flip=dy*x-dx*y>0?1:-1;
+  const axis=Math.atan2(-dx*flip,dy*flip),q=i===0?1:i===1?2:0;
+  const start=bridge?52.12+.47*q:49.86+.42*q,end=bridge?56.8:52.26+.48*q;
+  const away=1-sm(start,end,t);
+  const offset=sqrt(max(0,L*L-half*half))+away*(bridge?37:i===0?13:20);
+  const X=x+offset*cos(axis),Y=y+offset*sin(axis);
+  const theta=axis+away*.24*sin(t*.88+i*3);
+  const bend=mix(Math.asin(half/L),armAngle,away);
+  bonds.push({X,Y,theta,bend,bridge,opacity:sm(start-.36,start+.37,t),
+   tipX:X+21*s*cos(theta),tipY:Y+21*s*sin(theta)})
+ }
+ for(let i=0;i<3;i++){join(i,false);join(i,true)}
+ return {particles,bonds,r,s}
+}
+function paintComplex(g,z,model){
+ const {particles,bonds,r,s}=model;
+ save(g,()=>{
+  g.translate(z.px,z.py);g.scale(z.magnify,z.magnify);
+  for(const v of particles)closeVirus(g,v.x,v.y,r,v.a);
+  for(const m of bonds)fade(g,m.opacity,()=>antibody(g,m.X,m.Y,s,m.theta-PI/2,headRadius(r),m.bend))
+ })
+}
+function complexScene(t){
+ const z=phagocyte.geometry(max(0,t-59.4),t);
+ const frame=sm(56.7,60.5,t);
+ z.px=mix(157,z.px,frame);
+ z.magnify=mix(1.78,1,frame);
+ return z
+}
+
 const phagocyte=(()=>{
  const N=248,mid=N/2,S=.5,scale=3;
  let model;
@@ -509,7 +558,7 @@ function depthField(c){
  }
  // Cross-section of a maturing phagosome and the lysosome approaching it.
  const lr=19.5, docking=-.834;
- const arms=[11,0,8,3,6], direction=[-.13,.85,-1.55,2.29,-2.5];
+ const direction=[-.13,.85,-1.55,2.29,-2.5];
  function chemistry(z){
   const {x,y,px,py,R,t}=z,travel=sm(65.64,68.10,t),relax=sm(68.10,70.17,t);
   const D=R+lr-(2*lr+.24)*relax;
@@ -579,9 +628,9 @@ function depthField(c){
   })))
  }
 
- function degrade(g,z,v,a,s){
+ function degrade(g,z,model){
   const {px,py,t,enzymes}=z;
-  if(t<=70.09){coated(g,px,py,v,a,t,1,s);return}
+  if(t<=70.09){paintComplex(g,z,model);return}
   // Each enzyme removes part of the coat along its own trajectory.
   // Opaque, undigested regions retain the original projections and colours.
   save(g,()=>{
@@ -599,11 +648,11 @@ function depthField(c){
      g.arc(X,Y,r,TAU,0,true);g.closePath();g.clip('evenodd')
     }
    }
-   fade(g,1-sm(72.58,73.20,t),()=>coated(g,px,py,v,a,t,1,s))
+   fade(g,1-sm(72.58,73.20,t),()=>paintComplex(g,z,model))
   });
   for(let i=0;i<5;i++){
    const {bite}=enzymes[i];
-   const theta=docking+direction[i],turn=a+spikeAngle(arms[i]);
+   const theta=docking+direction[i],turn=model.bonds[i].theta;
    for(let j=0;j<7;j++){
     const q=(j+.32)/7,roll=sm(q-.055,q+.27,bite);
     if(roll<=0)continue;
@@ -702,9 +751,31 @@ function depthField(c){
    g.beginPath();g.arc(px,py,R-2,3.32,4.67);g.strokeStyle='#fffefa';g.lineWidth=2.4;g.stroke()
   })
  }
- return {body,geometry,hydrolases,degrade}
+ // Reuse a resting image before contact instead of rebuilding the
+ // membrane field for every frame in the overview.
+ let still;
+ function waiting(g,pic){
+  if(!still){
+   still=canvasFor(g,640);
+   const p=still.getContext('2d');
+   p.scale(2,2);p.translate(-275,0);
+   body(p,pic,geometry(0,59.4))
+  }
+  g.drawImage(still,275,0,320,320)
+ }
+ return {body,geometry,hydrolases,degrade,waiting}
 })();
 
+// The main and close-up views follow the same cell fragments. Stop the
+// phagosome clock at sealing, before the separate virus-digestion sequence.
+function remainsGeometry(t){
+ const X=408+2.2*sin(t*.7),Y=156+2.3*cos(t*.63);
+ const wide=sm(59.75,63.6,t),slide=sm(60.4,64,t);
+ const z=phagocyte.geometry(max(-.5,(t-62.2)*.8),64.9);
+ const px=mix(X,198,wide)+55*z.inner,py=Y;
+ const dx=px-z.px+74*(1-slide),dy=py-z.py;
+ return {px,py,mx:dx+z.x,my:dy+z.y,z,dx,dy,wide}
+}
 const field=[560,312],portraitField=[310,480];
 function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
  const [W,H]=tall?portraitField:field, b=side==='b', step=phaseAt(t),local=t-times[step],C=colors;
@@ -1008,6 +1079,32 @@ function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
   tag(u<1.15?'B細胞':'形質細胞',78,17,x-28,tall?y+32:y-42,C.b,0,0,u<1.15?'':'（抗体産生細胞）');
   if(u>1.7&&labels)fade(g,sm(1.7,2.7,u),()=>{textAt('抗体',tall?W/2:510,tall?H-25:22,C.b)})
  }
+ // Keep the apoptotic body's membrane and blebs continuous as the field
+ // widens. The macrophage approaches from the right, after the T cell leaves.
+ function collectRemains(death){
+  const {px,py,mx,my,z,dx,dy,wide}=remainsGeometry(t);
+  if(focus)Object.assign(focus,{px,py,mx,my,z,dx,dy});
+  pane(()=>{
+   fade(g,sm(60.35,61.7,t),()=>{
+    g.translate(dx,dy);
+    phagocyte.body(g,images.mac,z)
+   });
+   target(g,px,py,100-39*wide,t,death)
+  });
+  fade(g,sm(62.7,63.4,t),()=>{
+   tag('マクロファージ',min(459,mx+44),293,mx+14,my+55,C.m,1)
+  });
+  fade(g,sm(61.7,62.2,t),()=>{
+   const closed=z.seal>.96;
+   tag(closed?'食胞':'細胞の断片',122,26,px-(closed?.71*z.R:9),py-(closed?.71*z.R:12),closed?C.m:C.v,0)
+  });
+  fade(g,sm(64.5,65.4,t)*(1-sm(67.7,68.55,t)),()=>{
+   const angle=PI*z.upper*1.014;
+   const x=px+76*cos(angle),y=py-76*sin(angle);
+   if(tall)sideLabel('仮足',x,y,C.m,true,25);
+   else tag('仮足',355,29,x,y,C.m,2)
+  })
+ }
  function attack(u,opening=false){
   // A killer T cell recognizes a peptide–MHC complex; it never targets a free particle.
   const touch=opening?1:sm(0,7.3,u),release=opening?0:sm(11,13,u),death=opening?0:sm(13.6,21.6,u),leave=opening?0:sm(15,21,u);
@@ -1015,12 +1112,16 @@ function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
   const ang=PI+1.11*2.4;
   const radius=438+27*sin(3*ang+.06*t)+15*cos(5*ang+.15*sin(.6*t))+8*sin(7*ang-.6*t)+9*cos(2*ang+.21*t);
   const meet=X-100/446*((radius-4)*1.026+mainMHC);
-  const tx=meet-80-mainTCR-34*(1-touch)-34*leave,ty=Y+9*(1-touch)-8*leave;
+  const pan=opening?0:sm(59.75,63.6,t);
+  const tx=meet-80-mainTCR-34*(1-touch)-34*leave-310*pan,ty=Y+9*(1-touch)-8*leave;
+  if(pan>0)collectRemains(death);
   pane(()=>{
    fade(g,touch*(1-max(death,leave)),()=>glow(g,meet,Y,40+6*cos(t*2.3),'#ffcf48'));
-   target(g,X,Y,100,t,death);
-   lymph(g,tx,ty,82,'k',t,.06,a*(1-leave),0,false,opening?-1:u);
-   receptor(g,tx+80,ty,mainTCR,0);
+   if(!pan)target(g,X,Y,100,t,death);
+   fade(g,1-sm(59.75,flowPart?61.3:62,t),()=>{
+    lymph(g,tx,ty,82,'k',t,.06,a*(1-leave),0,false,opening?-1:u);
+    receptor(g,tx+80,ty,mainTCR,0)
+   });
    if(release>0)for(const j of dockingOrder){
     const theta=granuleAngle(j),age=u-granuleTime(j);
     const x0=tx+81*cos(theta),y0=ty+81*sin(theta);
@@ -1036,8 +1137,8 @@ function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
     }
    }
   });
-  tag('キラーT細胞',90,29,tx-35,ty-32,C.k,0);
-  tag(death>.67?'細胞の断片':'感染細胞',458,280,X+31,Y+32,C.v,1);
+  fade(g,1-sm(59.7,60.65,t),()=>tag('キラーT細胞',90,29,tx-35,ty-32,C.k,0));
+  fade(g,1-sm(60.8,61.55,t),()=>tag(death>.67?'細胞の断片':'感染細胞',458-145*pan,280,X-210*pan+31,Y+32,C.v,1));
   if(tall)fade(g,opening?1:1-sm(11,12,u),()=>{
     sideLabel('受容体',tx+109,ty+9,C.k,false);
     sideLabel('MHCⅠ',meet+20,Y-9,'#245993',true)
@@ -1056,101 +1157,47 @@ function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
   if(!opening&&!tall){
    if(u>5.7&&u<11)fade(g,sm(5.7,6.7,u)*(1-sm(10,11,u)),()=>tag('抗原の断片',274,27,meet,Y-15,C.v,2));
    if(u>11&&u<14.7)fade(g,sm(11.08,11.7,u)*(1-sm(13.8,14.45,u)),()=>tag('放出されたタンパク質',269,27,meet+3,Y-34,'#932759',2));
-   if(u>15)fade(g,sm(15,16,u),()=>subtitle('アポトーシス',C.v))
+   if(u>15)fade(g,sm(15,16,u)*(1-sm(61,61.7,t)),()=>subtitle('アポトーシス',C.v))
   }
- }
- function neutral(u,omitVirus=false){
-  const join=sm(.3,5.05,u),near=sm(2.1,6.92,u)-.45*sm(7.15,9.3,u);
-  const x=mix(tall?172:165,239,near),y=154+2*sin(t)+6*(1-join),block=sm(5.35,6.76,u)*(1-sm(7.4,8.82,u));
-  const scale=.247,ax=508,ay=156;
-  let label;
-  // Anchor a short transmembrane segment to the moving contour. The folded
-  // extracellular domain has a shallow recess for the rounded viral spike.
-  function hostReceptor(){
-   g.beginPath();g.moveTo(-15,-6);
-   g.bezierCurveTo(-6,-6,1,-4,8,-5);g.bezierCurveTo(16,-7,18,2,12,5);
-   g.bezierCurveTo(6,8,-4,4,-14,7);g.closePath();
-   g.fillStyle=grad(g.createLinearGradient(1,-6,1,6),[0,'#ffebb9'],[.46,'#eeaa5f'],[1,'#be693c']);
-   g.fill();g.lineWidth=1.6;g.strokeStyle='#974d2e';g.stroke();
-   g.beginPath();g.moveTo(-8,-2.3);g.quadraticCurveTo(0,-1,8,-2.4);
-   g.strokeStyle='#fff4cb';g.lineWidth=1.4;g.stroke();
-   g.beginPath();g.moveTo(-9,-7);
-   g.bezierCurveTo(-8,-13,-14,-14,-19,-14);
-   g.bezierCurveTo(-24,-20,-36,-16,-35,-9);
-   g.bezierCurveTo(-35,-6,-29,-6,-29,0);
-   g.bezierCurveTo(-29,5,-35,6,-35,9);
-   g.bezierCurveTo(-36,16,-26,19,-21,15);
-   g.bezierCurveTo(-16,17,-10,13,-11,9);
-   g.bezierCurveTo(-5,7,-4,-3,-9,-7);g.closePath();
-   g.fillStyle=grad(g.createRadialGradient(-24,-11,.7,-22,-5,23),
-    [0,'#fff0b8'],[.35,'#ffcf84'],[.75,'#ec9652'],[1,'#bd643d']);
-   g.fill();g.strokeStyle='#914922';g.lineWidth=1.7;g.stroke();
-   g.beginPath();g.moveTo(-32,-10);g.bezierCurveTo(-31,-14,-25,-15,-22,-13);
-   g.moveTo(-32,10);g.quadraticCurveTo(-28,7,-27,5);
-   g.strokeStyle='#fff5cc';g.lineWidth=2;g.stroke();
-   g.beginPath();g.moveTo(-21,14);g.bezierCurveTo(-15,10,-20,5,-14,2);
-   g.moveTo(-10,-6);g.quadraticCurveTo(-11,-3,-15,-4);
-   g.strokeStyle='#ab55317d';g.lineWidth=1.5;g.stroke()
-  }
-  pane(()=>{
-   fade(g,block,()=>glow(g,360,161,32,'#ffce53'));
-   drawHost(g,ax,ay,scale*1000,t,0,0,0,(g,rad)=>{
-    for(const d of [.5,0,-.57]){
-     const a=PI+d,bx=scale*rad(a)*1.026*cos(a),by=scale*rad(a)*.956*sin(a);
-     const tilt=.72*d-.06+.032*sin(.9*t+d*6);
-     save(g,()=>{
-      g.scale(1/scale,1/scale);g.translate(bx,by);g.rotate(tilt);
-      hostReceptor()
-     });
-     if(d>0)label=[ax+bx-19*cos(tilt),ay+by-19*sin(tilt)]
-    }
-   });
-   if(!omitVirus)coated(g,x,y,63,.04*sin(u),t,join,.98+.06*join)
-  });
-  tag('ウイルス',160+51*near,27,x-9,y-31,C.v,0);
-  tag('体の細胞',467,282,464,205,'#8f512d',1,tall?-37:0);
-  if(tall)sideLabel('受容体',...label,'#8f512d',true,-16);
-  else tag('受容体',408,30,...label,'#8f512d',2);
-  if(u>5&&!tall)fade(g,sm(5,6,u),()=>subtitle('中和',C.b))
  }
  function clear(u){
-  const z=phagocyte.geometry(u,t),{px,py,x,y,R,shrink,advance,upper,seal,inner,digest}=z;
-  const show=sm(-.12,.72,u);
-  // Carry the very same antibody-coated particle through the change of scale.
-  if(u<.06)fade(g,1-sm(-.5,.06,u),()=>neutral(u+9.4,true));
+  const z=complexScene(t),{px,py,x,y,R,advance,upper,inner,magnify}=z;
+  const model=immuneComplex(t);
   pane(()=>{
-   fade(g,show,()=>phagocyte.body(g,images.mac,z));
-   const v=mix(63,34,shrink),s=mix(1.04,.56,shrink);
-   const a=mix(.04*sin(u+9.4),-.112+.018*sin(u*1.7),shrink)+.15*inner;
-   // Short membrane proteins contact the exposed stems of bound antibodies.
-   // The first moves with the leading edge. Later contacts follow the cup.
-   const seq=[0,3,6,8,11];
-   for(let j=0;j<seq.length;j++){
-    const b=a+spikeAngle(seq[j]),side=j%2?1:-1,S=s*(1+.05*sin(j*6));
-    const axis=b-side*armAngle,d=.9*v+seat(S,headRadius(v));
-    const X=d*cos(b)+21*S*cos(axis),Y=d*sin(b)+21*S*sin(axis),ang=Math.atan2(Y,X);
-    const coverage=(ang<0?upper:z.lower)*PI*1.014;
-    const present=j===0?show:sm(abs(ang)+.01,abs(ang)+.18,coverage);
-    fade(g,present*(1-sm(6.42,7.36,u)),()=>{
-     const reach=j===0?max(R,x-px-(109+12*advance+12*inner)):R;
+   if(t<=59.4)phagocyte.waiting(g,images.mac);
+   else phagocyte.body(g,images.mac,z);
+   // Receptors on the cup contact the stems of the outer antibodies.
+   for(const m of model.bonds){
+    if(m.bridge)continue;
+    const ang=Math.atan2(m.tipY,m.tipX),extent=(ang<0?upper:z.lower)*PI*1.014;
+    const contact=abs(ang)<.35?sm(59.5,60.7,t):sm(abs(ang),abs(ang)+.15,extent);
+    fade(g,contact*(1-sm(65.5,66.5,t)),()=>{
+     const reach=abs(ang)<.35?max(R,x-px-(109+12*advance+12*inner)):R;
+     const tip=hypot(m.tipX,m.tipY)*magnify;
+     const site=max(tip+3.4,reach-12);
      save(g,()=>{
-      g.translate(px+reach*cos(ang),py+reach*sin(ang));g.rotate(ang);
-      cap(g,3.4,0,-2.9,0,5.9,'#995314','#f6aa48');
-      g.beginPath();g.arc(-6.55,0,4.2,-1.24,1.24);
-      g.lineWidth=3.95;g.strokeStyle='#9a581d';g.stroke();
-      g.lineWidth=1.54;g.strokeStyle='#ffd577';g.stroke()
+      g.translate(px,py);g.rotate(ang);
+      cap(g,reach+3,0,site+2,0,5.7,'#995314','#f6aa48');
+      g.beginPath();g.arc(site-3.3,0,4.25,-1.25,1.25);
+      g.lineWidth=3.8;g.strokeStyle='#9a581d';g.stroke();
+      g.lineWidth=1.5;g.strokeStyle='#ffd577';g.stroke()
      })
     })
    }
-   phagocyte.degrade(g,z,v,a,s);
-   phagocyte.hydrolases(g,z);
+   phagocyte.degrade(g,z,model);phagocyte.hydrolases(g,z)
   });
-  fade(g,show*(1-sm(4.96,5.37,u)),()=>tag('抗体とウイルス',84,26,px-12,py-14,C.b,0));
-  fade(g,show,()=>tag('マクロファージ',x+3,290,x-3,y+68,C.m,1,tall?-34:0));
-  if(u>2&&u<5.3)fade(g,sm(2.05,2.68,u)*(1-sm(4.06,4.49,u)),()=>{
-   const a=upper*PI*1.022-.09,dx=px+75*cos(a),dy=py-75*sin(a);
+  const joined=sm(55.95,56.86,t);
+  const m=model.bonds[1],v=model.particles[2];
+  fade(g,(1-joined),()=>tag('ウイルス',101,23,px+v.x*magnify,py+v.y*magnify,C.v,0));
+  if(!tall)fade(g,sm(50.55,51.65,t)*(1-joined),()=>{
+   const m=model.bonds[2];tag('抗体',61,287,px+m.X*magnify,py+m.Y*magnify,C.b,2)
+  });
+  fade(g,joined*(1-sm(64.27,64.8,t)),()=>tag('抗原抗体複合体',116,26,px-11,py-17,C.b,0));
+  tag('マクロファージ',min(443,x+5),290,x-3,y+65,C.m,1,tall?-30:0);
+  if(u>2&&u<5.3)fade(g,sm(2.02,2.66,u)*(1-sm(4.09,4.51,u)),()=>{
+   const a=upper*PI*1.014-.09,dx=px+75*cos(a),dy=py-75*sin(a);
    if(tall)sideLabel('仮足',dx,dy,C.m,true,14);
-   else tag('仮足',322-139*advance,27,dx,dy,C.m,2)
+   else tag('仮足',335-110*advance,27,dx,dy,C.m,2)
   });
   const shift=sm(65.45,66.04,t),ink='#204f9e';
   fade(g,sm(5.32,5.9,u)*(1-sm(68.56,69.18,t)),()=>tag('食胞',155+12*inner,29,px-.708*R,py+(tall?.706:-.706)*R,C.m,0,tall?-83*shift:0));
@@ -1183,7 +1230,6 @@ function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
   if(name==='capture')capture(u);
   if(name==='clone')clone(0,u);
   if(name==='attack')attack(u);
-  if(name==='neutral')neutral(u);
   if(name==='clear')clear(u);
   g.restore();return
  }
@@ -1198,7 +1244,7 @@ function paint(g,side,t,tall,labels,images,focus=null,flowPart=null){
   else cross(local,5.4,()=>clone(local,1),()=>attack(max(0,local-5.4)))
  }
  if(step===4){
-  if(b){if(local<8.9)neutral(local);else clear(local-9.4)}
+  if(b)clear(local-9.4);
   else attack(local+10.6)
  }
  if(step===5)memory(local);
@@ -1218,13 +1264,14 @@ const linesB=[
  [30.5,'活性化した[B細胞が分裂]し、同じ抗原を認識する細胞が増えます。'],
  [38.7,'増えたB細胞の一部が[形質細胞]に分化し、抗体を分泌します。'],
  [44.9,'分泌された[抗体]は、血液やリンパ液などを通って広がります。'],
- [50,'抗体の[可変部]がウイルス表面の抗原に結合します。'],
- [55,'抗体がウイルスの付着や侵入を妨げます。これを[中和]といいます。'],
- [59.7,'[マクロファージ]がウイルスについた抗体を認識します。'],
- [61.9,'仮足を伸ばして、ウイルスを抗体ごと包み込みます。これが[食作用]です。'],
- [64.9,'ウイルスを包む膜の袋が[食胞]です。'],
+ [50,'抗体の腕の先にある[可変部]が、ウイルス表面の抗原に結合します。'],
+ [52.8,'抗体がウイルスの細胞への付着や侵入を妨げる働きを[中和]といいます。'],
+ [55.8,'抗体が別々のウイルスをつなぎ、大きな[抗原抗体複合体]ができます。'],
+ [59.7,'[マクロファージ]が、ウイルスに結合した抗体の根元を認識します。'],
+ [61.9,'マクロファージは仮足で複合体を包み、まとめて取り込みます。これが[食作用]です。'],
+ [64.9,'複合体を包む膜の袋を[食胞]といいます。'],
  [67.1,'分解酵素を含む[リソソーム]が、食胞と融合します。'],
- [70,'食胞の中に広がった[分解酵素]が、ウイルスを細かく分解します。'],
+ [70,'食胞の中に広がった[分解酵素]が、ウイルスと抗体を細かく分解します。'],
  [74,'増えたB細胞の一部は、[記憶B細胞]として体内に長く残ります。'],
  [79,'同じ抗原が再び入ると、[記憶B細胞]は速やかに増殖し、形質細胞に分化できます。']
 ];
@@ -1239,8 +1286,10 @@ const linesK=[
  [45,'キラーT細胞が、感染細胞の表面で[断片とMHCクラスⅠの組み合わせ]を認識します。'],
  [50,'キラーT細胞の顆粒から、[パーフォリンとグランザイム]などが放出されます。'],
  [54.3,'グランザイムが[アポトーシス]を誘導し、感染細胞が縮んで核も凝縮します。'],
- [59.7,'感染細胞は[膜に包まれた小片]に分かれます。'],
- [66,'感染した細胞が死ぬと、その細胞では[ウイルスの増殖]が止まります。'],
+ [59.7,'感染細胞は[膜に包まれた小片]に分かれ、この細胞でのウイルスの増殖は止まります。'],
+ [62,'[マクロファージ]が、死んだ感染細胞の断片に近づきます。'],
+ [64.8,'マクロファージが仮足を伸ばし、[食作用]で細胞の断片を取り込みます。'],
+ [69.4,'仮足の先が閉じ、感染細胞の断片がマクロファージの[食胞]に取り込まれました。'],
  [74,'増えたT細胞の一部は、[記憶T細胞]として体内に長く残ります。'],
  [79,'同じウイルスに再び感染すると、[記憶T細胞]が初回より速く反応します。']
 ];
@@ -1417,12 +1466,17 @@ function paintFlow(g,t,labels,images){
  }
  traffic(migrate,'k',34,43.5,3,23);
  label('血液で移動',774,73,K,17);
- const attackT=min(63.5,max(39.4,t));
- part('k','attack',attackT-39.4,1080,top+3,.535,408,156,attackT,alpha(39,72));
- label('キラーT細胞',924,190,K,17);
- label(t<59?'感染細胞':'細胞の断片',1094,190,V,19);
+ const attackT=min(73.9,max(39.4,t)),pan=sm(59.75,63.6,t);
+ save(g,()=>{
+  g.beginPath();g.rect(858,31,342,154);g.clip();
+  part('k','attack',attackT-39.4,1080,top+3,.535,408,156,attackT,alpha(39,74));
+ });
+ label('キラーT細胞',924,190,K,17,1-sm(59.7,60.7,t));
+ label(t<59?'感染細胞':t<69.3?'細胞の断片':'食胞',1094-125*pan+29*sm(69,71.5,t),190,t<69.3?V:C.m,18);
+ label('マクロファージ',1118,190,C.m,17,sm(62.65,63.7,t));
  if(t>=49&&t<54.5)label('顆粒の中身を放出',1027,224,'#953567',17);
- if(t>=54.5)label('アポトーシス',1088,222,V,18);
+ if(t>=54.5&&t<62.5)label('アポトーシス',1088,222,V,18,1-sm(61.6,62.5,t));
+ if(t>=64)label('食作用',1052,222,C.m,18,sm(64,65,t));
  // A clone differentiates into a plasma cell and releases antibodies.
  const diff=sm(38.86,41.33,t),startPlasma=sm(36.9,38.45,t);
  fade(g,previewStrength*(1-startPlasma),()=>lymph(g,772,bot,43,'b',43,0,0,1));
@@ -1437,19 +1491,15 @@ function paintFlow(g,t,labels,images){
  for(let j=0;j<10;j++){
   const q=unit((t-40.2-j*1.07)/7.3);
   if(q<=0||q>=1)continue;
-  const x=820+108*q,y=bot+(19+31*q)*sin(j*2.45+.4)+6*cos(5*q+j);
+  const x=820+83*q,y=bot+(19+31*q)*sin(j*2.45+.4)+6*cos(5*q+j);
   fade(g,sm(0,.10,q)*(1-sm(.81,1,q)),()=>antibody(g,x,y,.54,j+q*1.35))
  }
  label('抗体',862,302,B,18);
- const tB=min(73.9,max(50,t)),guide=alpha(49.2,74);
- const clearing=tB>=58.9,change=sm(48.9,50,t);
- fade(g,guide*(1-change),()=>{
-  closeVirus(g,970,bot,32,0);
-  g.drawImage(images.mac,1030,bot-70,140,140)
- });
- part('b',clearing?'clear':'neutral',tB-(clearing?59.4:50),990,bot,.49,209,156,tB,guide*change)
- label(t<60?'細胞外のウイルス':t<65?'食作用':t<67?'食胞':t<70?'リソソームの融合':'ウイルスの分解',987,287,t<60?V:A,18);
- label(t<49.5||t>=59.4?'マクロファージ':'体の細胞',1083,454,t<49.5||t>=59.4?C.m:'#8f512d',18);
+ const tB=min(73.9,max(49.4,t)),guide=alpha(49.2,74);
+ part('b','clear',tB-59.4,967,bot,.54,182,156,tB,guide);
+ const stage=t<56.5?'細胞外のウイルス':t<61.9?'抗原抗体複合体':t<65?'食作用':t<67?'食胞':t<70?'リソソームの融合':'複合体の分解';
+ label(stage,991,283,t<56.5?V:t<61.9?B:A,18);
+ label('マクロファージ',1105-51*sm(61.4,67,t),457,C.m,18);
  g.restore()
 }
 
@@ -1487,7 +1537,7 @@ function drawDetail(g,kind,t,images){
   function label(txt,x,y,c,size=24){
     g.font='700 '+size+'px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",sans-serif';
     g.textAlign='center';g.textBaseline='middle';
-    if(kind==='phago'||kind==='lyso'){g.lineWidth=6;g.strokeStyle='#fffffff0';g.strokeText(txt,x,y)}
+    if(['complex','phago','lyso','debris'].includes(kind)){g.lineWidth=6;g.strokeStyle='#fffffff0';g.strokeText(txt,x,y)}
     g.fillStyle=c;g.fillText(txt,x,y);
   }
   function callout(txt,x,y,c,x1,y1,x2,y2,size){
@@ -1576,16 +1626,28 @@ function drawDetail(g,kind,t,images){
     }
     g.restore();
   }
-  if(kind==='phago'){
+  if(kind==='complex'){
+    const ft=49.7+1.04*t, model=immuneComplex(ft), mag=2.28+.62*sm(53.45,56.8,ft), x=300, y=198;
+    paintComplex(g,{px:x,py:y,magnify:mag},model);
+    const v=model.particles[2], m=model.bonds[0], bridge=model.bonds[1];
+    callout('ウイルス',76,135,'#ac245f',136,135,x+mag*v.x,y+mag*v.y,27);
+    fade(g,sm(50.56,51.08,ft),()=>{
+      callout('抗体',500,52,'#007876',464,52,x+mag*m.X,y+mag*m.Y,27);
+    });
+    fade(g,sm(56.12,56.86,ft),()=>{
+      callout('両腕でつなぐ',504,323,'#007876',419,323,x+mag*bridge.X,y+mag*bridge.Y,24);
+    });
+    fade(g,sm(56.4,56.96,ft),()=>label('抗原抗体複合体',300,382,'#006968',28));
+  }else if(kind==='phago'){
     // Follow the particle so that the closing rim stays in frame.
-    const p=t/8,ft=60.14+5.5*p*(1.45-.45*p),z=phagocyte.geometry(ft-59.4,ft);
+    const p=t/8,ft=60.14+5.5*p*(1.45-.45*p),z=complexScene(ft);
     const mag=1.60,centre=z.px+30,ink='#8a5014';
     const x=252,y=209+(z.py-156)*mag;
     g.save();g.translate(300,209);g.scale(mag,mag);g.translate(-centre,-156);
     paint(g,'b',ft,false,false,images);g.restore();
     label('マクロファージ',474,378,ink,24);
     fade(g,1-sm(4.5,5.1,z.u),()=>{
-      callout('抗体とウイルス',133,379,'#007776',132,355,x-32,y+29,24);
+      callout('抗原抗体複合体',133,379,'#007776',132,355,x-32,y+29,24);
     });
     fade(g,sm(2,2.48,z.u)*(1-sm(4.63,5,z.u)),()=>{
       const a=z.upper*PI*1.014-.09,tx=x+mag*75*cos(a),ty=y-mag*75*sin(a);
@@ -1595,9 +1657,26 @@ function drawDetail(g,kind,t,images){
     fade(g,sm(5.25,5.82,z.u),()=>{
       callout('食胞',86,50,ink,90,73,x-z.R*mag*.76,y-z.R*mag*.65,28)
     });
+  }else if(kind==='debris'){
+    // Track the same membrane-bound pieces as the main cellular response.
+    const ft=61.35+12.55*t/8,{px,py,z,wide}=remainsGeometry(ft);
+    const mag=1.60,x=178+50*z.inner,y=206,ink='#8a5014';
+    g.save();g.translate(x,y);g.scale(mag,mag);g.translate(-px,-py);
+    paint(g,'k',ft,false,false,images);g.restore();
+    const size=mag*(100-39*wide);
+    callout('感染細胞の断片',127,381,'#99345e',124,358,x-.165*size,y+.76*size,25);
+    fade(g,sm(61.5,62.5,ft),()=>label('マクロファージ',477,381,ink,25));
+    fade(g,sm(1.96,2.42,z.u)*(1-sm(4.84,5.18,z.u)),()=>{
+      const a=z.upper*PI*1.014-.09,tx=x+mag*75*cos(a),ty=y-mag*75*sin(a);
+      link(tx,51,tx,ty,1.8,ink);dot(tx,ty,5,'#fff');dot(tx,ty,3.5,ink);
+      label('仮足',tx,29,ink,27);
+    });
+    fade(g,sm(5.44,5.84,z.u),()=>{
+      callout('食胞',70,50,ink,108,50,x-.71*mag*z.R,y-.704*mag*z.R,28);
+    });
   }else if(kind==='lyso'){
     // The opening frame picks up exactly at the end of the engulfment detail.
-    const ft=65.64+t*1.02,z=phagocyte.geometry(ft-59.4,ft);
+    const ft=65.64+t*1.02,z=complexScene(ft);
     const mag=2.14,x=234,y=233,r=z.R*mag,ink='#8a5014',blue='#135da4';
     const X=u=>x+(u-z.px)*mag,Y=v=>y+(v-z.py)*mag;
     g.save();g.translate(x,y);g.scale(mag,mag);g.translate(-z.px,-z.py);
@@ -1737,7 +1816,9 @@ function drawDetail(g,kind,t,images){
 const $=id=>document.getElementById(id);
 const details={
  ab:['抗体とウイルスの結合','抗体の腕の先端にある可変部が、ウイルス表面のタンパク質の一部に結合します。ここでは、形の合い方を丸い突起とくぼみで示しています。細胞への付着や侵入に必要な部分がふさがれると、感染を防ぐことができます。'],
- phago:['マクロファージの食作用','マクロファージの受容体が、ウイルスについた抗体の根元に結合します。仮足がウイルスを包み、先端が閉じると食胞ができます。続きは「食胞とリソソームの融合」で観察できます。'],
+ complex:['抗原抗体複合体の形成','抗原と抗体が結合したものを抗原抗体複合体といいます。Y字形の抗体は、2本の腕で別々のウイルスをつなぐこともできます。ここでは3個のウイルスと6本の抗体を例にしています。'],
+ phago:['マクロファージの食作用','マクロファージの受容体が、ウイルスに結合した抗体の根元を認識します。仮足が抗原抗体複合体をまるごと包み、先端が閉じると食胞ができます。'],
+ debris:['感染細胞の断片の取り込み','キラーT細胞の働きで、感染細胞にアポトーシスが起こります。マクロファージは、膜に包まれた細胞の断片を仮足で包み、食胞に取り込みます。'],
  lyso:['食胞とリソソームの融合','青い粒はリソソームの中の分解酵素です。食胞とリソソームの膜がつながると、酵素が食胞の中に広がります。内部は酸性で、酵素がウイルスや抗体を分解します。'],
  bcr:['B細胞による抗原の認識','B細胞は、膜にあるY字形の受容体でウイルス表面の抗原を直接認識します。受容体が抗原に結合すると、その部分の細胞膜がくぼみ始めます。'],
  endo:['B細胞のエンドサイトーシス','受容体が捉えたウイルスを細胞膜が包み込みます。くぼみの入口が閉じると、小胞が膜から離れ、細胞内でウイルスが分解されます。'],
@@ -1748,7 +1829,7 @@ const details={
 };
 const lessonDuration=times[times.length-1];
 const singleNotes={
- b:['Y字形の抗体のどの部分がウイルスに結合しているか、拡大して見てみましょう。','ヘルパーT細胞（活性化前）の受容体は、ウイルス由来の断片とMHCクラスⅡの組み合わせを認識します。','B細胞は抗原を直接認識した後、取り込んだ抗原の断片をヘルパーT細胞に示します。','形質細胞は抗体を大量に作ります。核の周りには、発達した粗面小胞体が見えます。','抗体がウイルスの侵入を防ぐ様子と、マクロファージによる取り込みを助ける様子を見比べましょう。','形質細胞に分化するB細胞と、記憶B細胞として残るB細胞があります。'],
+ b:['Y字形の抗体のどの部分がウイルスに結合しているか、拡大して見てみましょう。','ヘルパーT細胞（活性化前）の受容体は、ウイルス由来の断片とMHCクラスⅡの組み合わせを認識します。','B細胞は抗原を直接認識した後、取り込んだ抗原の断片をヘルパーT細胞に示します。','形質細胞は抗体を大量に作ります。核の周りには、発達した粗面小胞体が見えます。','別々のウイルスをつなぐ抗体を探してみましょう。Y字形の両腕はどこに結合していますか。','形質細胞に分化するB細胞と、記憶B細胞として残るB細胞があります。'],
  k:['キラーT細胞が接触している場所を拡大すると、感染細胞を見分ける手がかりが見えます。','キラーT細胞（活性化前）の受容体は、ウイルス由来の断片とMHCクラスⅠの組み合わせを認識します。','サイトカインは、免疫細胞の間で情報を伝える物質です。','最初に樹状細胞が示したのと同じ目印を、今度は感染細胞の表面で探します。','パーフォリンはグランザイムが感染細胞に入るのを助けます。グランザイムはアポトーシスを誘導します。','ここではキラーT細胞に注目しています。ヘルパーT細胞の一部も記憶T細胞になります。']
 };
 const view={b:$('viewB'),k:$('viewK')},slides=[],imgs={dc:new Image(),mac:new Image()};
@@ -1821,7 +1902,12 @@ function refresh(){
 
   lastPhase=i
  }
- const note=(mode!=='k'&&now>=65.64&&now<times[5])?'青い粒が分解酵素です。2つの膜がつながると、酵素はどこへ移動するでしょうか。':(mode==='both'?notes:singleNotes[mode])[i];
+ let note=(mode==='both'?notes:singleNotes[mode])[i];
+ if(now>=59.7&&now<times[5]){
+  if(mode==='b')note=now<65.64?'マクロファージの受容体が結合するのは、抗体のどの部分でしょうか。':'青い粒が分解酵素です。2つの膜がつながると、酵素はどこへ移動するでしょうか。';
+  if(mode==='k')note='感染細胞にアポトーシスを起こさせる細胞と、残った断片を取り込む細胞を見分けましょう。';
+  if(mode==='both'&&now>=62)note='マクロファージが取り込むものに注目しましょう。感染細胞の断片と、抗体でつながったウイルスが見えますか。';
+ }
  if($('note').textContent!==note)$('note').textContent=note;
  for(const s of ['b','k']){
   if(mode!=='both'&&mode!==s)continue;
@@ -1921,12 +2007,14 @@ function inspect(s){
  if(showingFlow()&&now<6)kind=s==='b'?'bcr':'dc1';
  if(now>=6&&now<18)kind=s==='b'?'dc2':'dc1';
  if(s==='b'&&now>=18&&now<38.8)kind=now<21.2?'bcr':now<26.5?'endo':'b2';
+ if(s==='b'&&now>=52.3&&now<59.7)kind='complex';
+ if(s==='k'&&now>=59.7&&now<times[5])kind='debris';
  if(s==='b'&&now>=59.7&&now<times[5])kind=now<65.64?'phago':'lyso';
  if(s==='k'&&now>=18&&now<39.4)kind='dc1';
  $('which').value=kind;$('zspeed').value=$('speed').value;
  popup($('detail'));pickDetail()
 }
-for(const group of [['体液性免疫','dc2','bcr','endo','b2','ab','phago','lyso'],['細胞性免疫','dc1','kill']]){
+for(const group of [['体液性免疫','dc2','bcr','endo','b2','ab','complex','phago','lyso'],['細胞性免疫','dc1','kill','debris']]){
  const opt=document.createElement('optgroup');opt.label=group[0];
  for(let key of group.slice(1))opt.appendChild(new Option(details[key][0],key));
  $('which').appendChild(opt)
@@ -1976,7 +2064,8 @@ const entrances = new Map([
  ['humoral',['b',0]],['cellular',['k',0]],['presentation',['both',6]],
  ['b-cell',['b',18]],['plasma',['b',38.8]],['neutralization',['b',50]],
  ['apoptosis',['k',50]],['phagocytosis',['b',59.7]],['lysosome',['b',65.65]],
- ['memory',['both',74]]
+ ['complex',['b',56.9]],['debris',['k',66.5]],['clearance',['both',64]],
+ ['binding',['both',50]],['memory',['both',74]]
 ]);
 function enterScene(){
  const entry=entrances.get(location.hash.slice(1));
