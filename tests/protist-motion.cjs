@@ -249,6 +249,63 @@ async function paraSnapshot(page) {
   }))
 }
 
+// Check the rendered flagella and the diagram controls together. For the colony
+// the label points to the somatic cell, not to the tips sweeping past it.
+async function greenPlates(browser, base) {
+  const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'no-preference'})
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  const diagram = page.locator(diagramSelector)
+  const toggle = page.locator(toggleSelector)
+  const sample = () => diagram.evaluate(svg => {
+    const paths = [...svg.querySelectorAll('path[data-eugl-flagellum], path[data-vol-flagellum]')]
+    return {
+      shapes: paths.map(p => p.getAttribute('d')),
+      roots: paths.map(p => {const a = p.getPointAtLength(0); return [a.x, a.y]}),
+      targets: [...svg.querySelectorAll('.target .leader')].map(p => p.getAttribute('d'))
+    }
+  })
+  const paused = {}
+  try {
+    await page.goto(new URL('simulations/protists.html#eugl/0', base).href)
+    for (const kind of ['eugl','vol','volCell']) {
+      if (kind === 'vol') await page.locator('[data-species="vol"]').tap()
+      if (kind === 'volCell') await page.locator('[data-stage="1"]').tap()
+      await ready(page, kind, 'running')
+      await diagram.scrollIntoViewIfNeeded()
+      const first = await sample()
+      const n = first.shapes.length
+      if (kind === 'vol') assert.ok(n >= 20 && n % 2 === 0, 'The colony has many pairs of flagella')
+      else assert.equal(n, kind === 'eugl' ? 1 : 2)
+      await page.waitForFunction(({sel,d}) => {
+        const paths = [...document.querySelectorAll(sel+' path[data-eugl-flagellum], '+sel+' path[data-vol-flagellum]')]
+        return paths.length === d.length && paths.every((p,i) => p.getAttribute('d') !== d[i])
+      }, {sel:diagramSelector, d:first.shapes}, {timeout:6000})
+      const next = await sample()
+      assert.deepEqual(next.roots,first.roots,'The bases remain attached')
+      assert.ok(next.shapes.every(d => d && !/NaN|Infinity/.test(d)))
+      const start = kind === 'vol' ? 0 : 1
+      assert.deepEqual(next.targets.slice(start),first.targets.slice(start),'Labels for stationary anatomy remain fixed')
+      if (start) assert.notEqual(next.targets[0],first.targets[0],'The flagellum label follows its shaft')
+      await toggle.tap()
+      await ready(page, kind, 'paused')
+      paused[kind] = await sample()
+      await page.locator('#part-0').tap()
+      await ready(page, kind, 'paused')
+      assert.deepEqual(await sample(), paused[kind], 'Part selection keeps the same paused frame')
+      assert.equal(await page.locator('#part-0').getAttribute('aria-pressed'),'true')
+    }
+    for (const [stage,kind] of [[0,'vol'],[1,'volCell']]) {
+      await page.locator('[data-stage="'+stage+'"]').tap()
+      await ready(page, kind, 'paused')
+      assert.deepEqual(await sample(),paused[kind],'Colony and detail preserve separate phases')
+      await toggle.tap()
+      await ready(page, kind, 'running')
+    }
+    assert.deepEqual(errors,[])
+  } finally { await page.close() }
+}
+
 module.exports = async function checkProtistMotion(browser, base) {
   fs.mkdirSync('screenshots', {recursive: true})
   const lesson = kind => new URL(`simulations/protists.html#${kind}/0`, base).href
@@ -366,6 +423,8 @@ module.exports = async function checkProtistMotion(browser, base) {
       assert.deepEqual(fallbackErrors, [])
     } finally { await fallback.close() }
   }
+  await greenPlates(browser,base)
+  console.log('PASS Euglena and Volvox flagella on three observation plates')
   console.log('PASS protist motion: nonrigid amoeba and aligned cytoplasm, two anchored flagella, fixed organelles, moving teaching anchors, independent exact pause/resume, 1440/390/320px layouts, touch controls, reduced motion and static fallbacks')
 }
 

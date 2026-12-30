@@ -26,8 +26,8 @@ const ready=async(page)=>{
  }
  if(await page.locator('#protist-motion-toggle').count()){
   const art=page.locator('#figure .protist-motion-art');await art.waitFor();
-  const kind=await art.getAttribute('data-motion-kind');assert.ok(['amo','chl'].includes(kind));
-  await checkMotionPlate(page,art,kind==='amo'?'amo':'chlProto','image');
+  const kind=await art.getAttribute('data-motion-kind');assert.ok(['amo','chl','eugl','vol','volCell'].includes(kind));
+  await checkMotionPlate(page,art,kind==='chl'?'chlProto':kind,'image');
   if(kind==='amo'){
    assert.equal(await art.locator('[data-amo-outline][data-amo-body]').count(),1);
    const canvas=page.locator('#figure > canvas.amo-surface');
@@ -38,6 +38,12 @@ const ready=async(page)=>{
     for(let i=0;i<data.length;i+=4)if(data[i+1]>data[i]+12&&data[i+2]>data[i]+9)tissue++;
     return tissue>el.width*el.height*.15;
    }),'The visible cytoplasm surrounds the organelles during playback');
+  }else if(kind==='eugl'){
+   assert.equal(await art.locator('path[data-eugl-flagellum]').count(),1);
+  }else if(kind==='vol'||kind==='volCell'){
+   const count=await art.locator('path[data-vol-flagellum]').count();
+   if(kind==='vol')assert.ok(count>=20&&count%2===0);
+   else assert.equal(count,2);
   }else{
    for(const side of ['left','right'])assert.equal(await art.locator('[data-chl-flagellum="'+side+'"]').count(),2);
   }

@@ -88,6 +88,7 @@ window.ProtistFilms = {
   jumps: {"0":{"0":[1,2],"1":[2,3],"2":[4,5],"3":[5]},"1":{"0":[1],"3":[2,3]}},
   sources: [
    ["群体の回転と体細胞の鞭毛", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2895142/"],
+   ["群体の表面を波のように伝わる鞭毛運動", "https://doi.org/10.1103/PhysRevLett.109.268102"],
    ["ボルボックスの鞭毛の動き", "https://www.tmd.ac.jp/artsci/biol/textintro/uni2multicell.pdf"],
    ["ボルボックスの細胞の分業と発生", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5919742/"],
    ["無性生殖での初期の細胞分裂", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2570726/"],
