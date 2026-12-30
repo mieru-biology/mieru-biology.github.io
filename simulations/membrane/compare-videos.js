@@ -52,7 +52,8 @@
       if (!paired) other.pause();
     });
     film.addEventListener('pause', () => {
-      if (paired && film.paused) stopPair();
+      // Mirror a manual pause, but let both clips finish their last frames.
+      if (paired && film.paused && (!film.ended || other.ended)) stopPair();
     });
     film.addEventListener('ratechange', () => {
       if (paired && other.playbackRate !== film.playbackRate) other.playbackRate = film.playbackRate;
@@ -65,7 +66,7 @@
   }
   // Rejoin at the earlier frame after buffering, so the slower film skips no scene.
   basic.addEventListener('timeupdate', () => {
-    if (!paired || films.some(film => film.seeking || film.readyState < 3)) return;
+    if (!paired || films.some(film => film.ended || film.seeking || film.readyState < 3)) return;
     const diff = carbon.currentTime - basic.currentTime;
     if (diff > 0.2) carbon.currentTime = basic.currentTime;
     if (diff < -0.2) basic.currentTime = carbon.currentTime;
