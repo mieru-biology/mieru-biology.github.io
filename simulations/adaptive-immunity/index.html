@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <title>見える獲得免疫｜体液性免疫と細胞性免疫の比較｜見える生物学</title>
-<meta name="description" content="同じウイルスに対する細胞性免疫と体液性免疫を、左から右に進む流れ図や左右の比較で観察できる高校生物のアニメーション教材です。抗原提示、抗体の結合、キラーT細胞による感染細胞の排除、免疫記憶までを観察できます。">
+<meta name="description" content="同じウイルスに対する細胞性免疫と体液性免疫を、左から右に進む流れ図や左右の比較で観察できる高校生物のアニメーション教材です。細菌A・Bの抗原の違い、T細胞やB細胞による抗原の認識、感染細胞の排除、免疫記憶までを観察できます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/adaptive-immunity/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:title" content="見える獲得免疫｜体液性免疫と細胞性免疫の比較｜見える生物学">
-<meta property="og:description" content="同じウイルスに対する細胞性免疫と体液性免疫を、左から右に進む流れ図や左右の比較で観察できる高校生物のアニメーション教材です。抗原提示、抗体の結合、キラーT細胞による感染細胞の排除、免疫記憶までを観察できます。">
+<meta property="og:description" content="同じウイルスに対する細胞性免疫と体液性免疫を、左から右に進む流れ図や左右の比較で観察できる高校生物のアニメーション教材です。細菌A・Bの抗原の違い、T細胞やB細胞による抗原の認識、感染細胞の排除、免疫記憶までを観察できます。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -20,13 +20,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="見える獲得免疫　体液性免疫と細胞性免疫を比較">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="app.js?v=9"></script>
+<script defer src="app.js?v=10"></script>
 <script defer src="/assets/lesson-tools.js?v=adaptive1" data-mieru="adaptive-immunity"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="antigen" viewBox="0 0 24 24"><path d="M2 19h20M2 15l5-10 5 10Zm12 0a4 4 0 0 1 8 0Z"/></symbol>
 <symbol id="y" viewBox="0 0 24 24"><path stroke-width="2.4" d="M12 21v-9L5 4m7 8 7-8M2 6l4 4m16-4-4 4"/></symbol>
 <symbol id="t" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M13.4 12c0 3.1-1.4 5.1-4 5.1S5.2 15 5.2 12s1.5-5 4-5c2.4 0 4.2 2 4.2 5Z" fill="currentColor" fill-opacity=".16"/><path d="M16 7.4v.1m1.8 3.4v.1m-1.6 2.9v.1m-.7 2.9v.1" stroke-width="2.3"/></symbol>
 <symbol id="pair" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></symbol>
@@ -47,6 +48,7 @@
 <header><div class="top">
  <div class="brand"><a class="back-to-library" href="../../#library" aria-label="見える生物学の教材一覧に戻る" title="教材一覧に戻る"><img class="logo" src="../../illustrations/17-home.svg" width="49" height="42" alt=""></a><h1>見える獲得免疫</h1></div>
  <nav aria-label="観察モード" class="switch">
+  <button data-mode="spec" aria-pressed="false"><svg class="ico"><use href="#antigen"/></svg>抗原と特異性</button>
   <button data-mode="b" aria-pressed="false"><svg class="ico"><use href="#y"/></svg>体液性免疫</button>
   <button data-mode="k" aria-pressed="false"><svg class="ico"><use href="#t"/></svg>細胞性免疫</button>
   <button data-mode="both" aria-pressed="true"><svg class="ico"><use href="#pair"/></svg>同時観察</button>
@@ -71,6 +73,17 @@
 <div id="flowScroll" role="region" aria-label="獲得免疫の流れ">
  <canvas id="viewFlow" width="1200" height="480" role="img" aria-label="左から右へ進む免疫反応。上段が細胞性免疫、下段が体液性免疫" aria-describedby="captionK captionB"></canvas>
 </div>
+<section id="specPanel" class="panel" aria-labelledby="specTitle" hidden>
+ <div class="ptop">
+  <h2 id="specTitle">どちらに結合する？</h2>
+  <div id="antibodies" role="group" aria-label="抗体を切り替える">
+   <button id="abOne" aria-pressed="true">抗体①</button>
+   <button id="abTwo" aria-pressed="false">抗体②</button>
+  </div>
+ </div>
+ <canvas id="viewS" width="1800" height="1040" role="img" aria-describedby="captionS" aria-label="抗原と特異性のアニメーション"></canvas>
+ <div class="caption"><p id="captionS" aria-live="polite"></p></div>
+</section>
 <div id="panels">
  <section id="B" class="panel" aria-labelledby="titleB">
   <div class="ptop"><h2 id="titleB"><svg class="ico"><use href="#y"/></svg>体液性免疫</h2>
@@ -98,8 +111,9 @@
  </div>
  <label class="rate"><select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option selected value="1">1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select><svg class="ico"><use href="#down"/></svg></label>
 </div>
-<aside><div class="hint"><svg class="ico"><use href="#hint"/></svg><h3>観察のポイント</h3></div><p id="note"></p></aside>
-<p class="foot">時間の経過や大きさ、数は模式的に示しています。<span> 実際には、両方の反応が時間的に重なって進みます。</span></p>
+<aside><div class="hint"><svg class="ico"><use href="#hint"/></svg><h3>観察のポイント</h3></div><p id="note"></p><button id="compare" type="button">抗原を比較</button></aside>
+<p id="specFoot" class="foot" hidden>抗原の一部を形で表した模式図です。細菌の体の色は見分けるために付けています。</p>
+<p class="foot" id="mainFoot">時間の経過や大きさ、数は模式的に示しています。<span> 実際には、両方の反応が時間的に重なって進みます。</span></p>
 <nav class="lesson-links" aria-label="関連教材"><a href="comparison.mp4?v=9">同時観察の動画を見る（1分24秒）</a><a href="../immune-cells/">見える免疫細胞</a><a href="../../topics/immunity/">免疫・ウイルスの教材</a></nav>
 <noscript>この教材の再生にはJavaScriptを有効にしたブラウザが必要です。</noscript>
 </main>
@@ -114,6 +128,10 @@
 <dialog id="guide" aria-labelledby="guideTitle">
  <div class="dhead"><h2 id="guideTitle">使い方</h2><button class="close" aria-label="使い方を閉じる"><svg class="ico"><use href="#cross"/></svg></button></div>
  <div class="dbody guide">
+ <h3>抗原と特異性を比べる</h3>
+ <p>「抗原と特異性」の最初の場面では、左右に同じ種類の抗体を示します。「抗体①」と「抗体②」を切り替えると、同じ時点で結合の違いを比べられます。オレンジ色は各細菌の表面にあるタンパク質の一例です。</p>
+ <p>次の場面からはウイルスの例です。樹状細胞による抗原提示、ヘルパーT細胞とB細胞の選択、キラーT細胞が標的を見分ける様子を順に観察できます。受容体の形の違いは、抗原に出会う前からあります。</p>
+ <p>「観察のポイント」のボタンで本編と比較場面を行き来できます。元の観察に戻ると、止めたところから再生できます。</p>
  <h3>同じウイルスに対して、何を標的にする？</h3>
  <p>「流れで見る」では、上段の細胞性免疫と下段の体液性免疫を左から右へたどります。「左右で比較」では、左が体液性免疫、右が細胞性免疫です。表示を切り替えても再生位置は変わりません。</p>
  <p>流れ図では、同じ細胞を反応の段階ごとに描いています。矢印が色づく順に、リンパ節での反応と、感染した組織での反応をたどってみましょう。</p>

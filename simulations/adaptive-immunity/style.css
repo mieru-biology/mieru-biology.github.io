@@ -283,3 +283,53 @@ html:fullscreen{overflow:auto}
 .lesson-links a{padding:.48em .2em;color:#096e6e;text-underline-offset:4px}
 #detail .dhead h2{margin-right:auto}
 #detail .dhead button.close{margin-left:4px}
+
+#steps b{font-family:inherit}
+/* Antigen specificity uses the same playback controls and chapter rail. */
+#main[data-mode=spec]{width:min(95%,1060px,max(810px,116vh))}
+#specPanel{background:#fff}
+#specPanel .ptop{min-height:51px;padding:6px 18px}
+#specPanel h2{font-size:clamp(16px,1.65vw,21px);letter-spacing:.02em}
+#viewS{height:auto;aspect-ratio:900/520;max-width:min(100%,max(565px,calc((100dvh - 420px)*1.73)),900px);margin:auto}
+#antibodies{display:flex;gap:2px;background:#eef5f4;padding:3px;border-radius:11px}
+#antibodies button{padding:1px 15px;min-height:34px;border-radius:9px;font-size:15px}
+#antibodies [aria-pressed=true]{background:#007973;color:#fff}
+#specPanel .caption{background:#f2fbf9;margin:0;min-height:4.9em;padding:8px 18px}
+#compare{background:#f2f9f9;border:1px solid #c1dedd;color:#006a67;flex:none;font-size:14px;padding:0 12px;min-height:38px}
+#compare:hover{background:#ddf1ee}
+#main[data-mode=spec] .bar{margin-top:10px;padding-block:9px}
+#main[data-mode=spec] aside{margin-top:13px}
+@media(min-width:901px) and (max-width:1210px){
+ .switch button{padding:0 9px;gap:4px;font-size:14px}
+ .tools #help span{display:none}.tools{gap:2px}.tools button{padding:0 5px}
+ .top{gap:8px;padding-inline:2%}.brand h1{font-size:20px}
+}
+@media(max-width:990px){.switch button{padding:0 7px}.switch svg.ico{display:none}}
+@media(max-width:900px){
+ .switch{width:min(100%,665px)}.switch svg.ico{display:block}
+ #lesson aside{flex-wrap:wrap;gap:8px 14px}
+ #lesson aside p{flex:1 1 45%}
+}
+@media(max-width:760px){
+ #main[data-mode=spec] .bar{padding-block:3px 7px}
+ #main[data-mode=spec] #steps i:after{width:calc(19vw - 42px);left:calc(21px - 9.5vw)}
+ #main[data-mode=spec] #steps button{flex:1}
+ #specPanel .ptop{padding:5px 11px}
+ #specPanel .caption{padding:8px 10px;min-height:6em}
+ #compare{margin:6px auto 0}
+}
+@media(max-width:610px){
+ .switch svg.ico{display:none}.switch{width:100%}
+ .switch button{padding:0 4px;font-size:clamp(12px,3.5vw,15px)}
+ .switch button[data-mode=spec]{flex:1.18}
+ #antibodies button{font-size:13px;padding:0 9px}
+ #main[data-mode=spec] #steps .longName{display:none}
+ #main[data-mode=spec] #steps .shortName{display:inline}
+ #specPanel h2{font-size:clamp(14px,4vw,17px)}
+ #specPanel .ptop{min-height:49px}
+}
+@media(max-width:370px){
+ .switch button{padding-inline:2px}
+ #antibodies button{padding:0 6px}
+ #specPanel .ptop{padding-inline:6px}
+}
