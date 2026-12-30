@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="ミトコンドリアとグルコースの炭素、ATP">
+<title>見える呼吸</title>
+<g fill="none" stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M12 75C5 54 27 41 48 41C71 41 72 16 93 19C115 22 119 50 101 69C84 86 69 83 47 90C33 95 17 92 12 75Z" fill="#a9d9f2" stroke="#387ba6"/>
+ <path d="M20 73C16 63 22 54 32 52L39 66Q44 71 46 65L42 49C48 48 54 49 59 46L68 63Q74 67 76 59L68 42L79 32L89 46Q95 51 96 43L87 28C99 24 110 36 104 49L87 54Q81 58 88 62L97 61C88 73 77 74 60 78L54 65Q49 61 48 68L51 81Q27 90 20 73Z" fill="#f1fbff" stroke="#387ba6"/>
+ <path d="M8 16L18 9L28 16L38 9L48 16L58 9" stroke-width="3.5"/>
+ <g fill="#87ccf6" stroke="#346e99" stroke-width="1.55">
+  <circle cx="8" cy="16" r="5"/><circle cx="18" cy="9" r="5"/><circle cx="28" cy="16" r="5"/><circle cx="38" cy="9" r="5"/><circle cx="48" cy="16" r="5"/><circle cx="58" cy="9" r="5"/>
+ </g>
+ <path d="M32 25V38M26 32L32 38L38 32" stroke="#248368" stroke-width="2.8"/>
+ <path d="M101 62L86 81H97L93 96L114 72H102L108 62Z" fill="#ffcf54" stroke="#996425"/>
+</g>
+</svg>

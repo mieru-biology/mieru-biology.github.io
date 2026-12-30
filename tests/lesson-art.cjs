@@ -24,7 +24,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.locator('#cards .art img').first().waitFor()
   const images=await page.locator('.wordmark img,#cards .art img').evaluateAll(imgs=>
    Promise.all(imgs.map(async img=>{await img.decode();return img.currentSrc})))
-  assert.deepEqual(images,['17-home',cards[0],'organelles','motor-proteins','muscle','autophagy',...cards.slice(1,4),'virus-disinfection','metabolism','enzyme-substrate','11-enzyme',cards[4],'adaptive-immunity','blood-coagulation','succession','disturbance','keystone-species','biomagnification',cards[5],'transcription-translation-university',cards[6],'selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis','photosynthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
+  assert.deepEqual(images,['17-home',cards[0],'organelles','motor-proteins','muscle','autophagy',...cards.slice(1,4),'virus-disinfection','metabolism','respiration','enzyme-substrate','11-enzyme',cards[4],'adaptive-immunity','blood-coagulation','succession','disturbance','keystone-species','biomagnification',cards[5],'transcription-translation-university',cards[6],'selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis','photosynthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior',...cards.slice(8)].map(icon))
   assert.equal(await page.locator('#teaching-practice .art img').evaluate(e=>e.src),icon('12-leaf-print'))
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:850})
@@ -40,7 +40,7 @@ module.exports=async(browser,atlas,prefix)=>{
   await page.fill('#search','')
   await page.getByRole('button',{name:'シミュレーション',exact:true}).click()
   assert.deepEqual(await page.locator('#cards .art img').evaluateAll(a=>a.map(e=>e.src)),
-   [cards[0],'organelles','motor-proteins','muscle','autophagy',cards[1],cards[3],'virus-disinfection','metabolism','enzyme-substrate','11-enzyme','13-immune-cells','adaptive-immunity','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','transcription-translation-university','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis','photosynthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior'].map(icon))
+   [cards[0],'organelles','motor-proteins','muscle','autophagy',cards[1],cards[3],'virus-disinfection','metabolism','respiration','enzyme-substrate','11-enzyme','13-immune-cells','adaptive-immunity','blood-coagulation','succession','disturbance','keystone-species','biomagnification','05-dna','transcription-translation-university','06-membrane','selective-permeability','osmosis','vesicle-transport','cell-scale','atp-synthesis','photosynthesis',cards[7],'chemical-evolution','endosymbiosis','life-history','sea-urchin','frog','animal-behavior'].map(icon))
   // Subject and format can now be combined without losing these simulations.
   for(const subject of ['生物基礎','生物']){
    await page.getByRole('button',{name:subject,exact:true}).click()
@@ -99,6 +99,6 @@ module.exports=async(browser,atlas,prefix)=>{
    }
    await heading.screenshot({path:'screenshots/'+prefix+stem+'-heading-320.png'})
   }
-  console.log('PASS LESSON ART: '+prefix+'35 illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
+  console.log('PASS LESSON ART: '+prefix+(images.length-1)+' illustrated library cards, filters, '+Object.keys(pages).length+' lesson headings, 1280/390/320px')
  }finally{await page.close()}
 }
