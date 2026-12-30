@@ -172,17 +172,25 @@ async function run(){
     assert.match(await page.locator('#kind').innerText(),/エンベロープあり・RNA/)
     await page.locator('#precision').click()
     await page.locator('#precise:visible').waitFor()
-    for(const [key,parts] of [['flu',['whole','section','core','ha','na']],['adeno',['whole','section','capsid','hexon','penton','core']]]){
+    for(const [key,parts] of [['flu',['whole','section','membrane','core','ha','na']],['adeno',['whole','section','capsid','hexon','penton','fiber','core']]]){
      await page.locator('[data-type="'+key+'"]').click()
      assert.ok(page.url().endsWith('#'+key+'-precise'))
      assert.equal(await page.locator('#cycleLink').getAttribute('href'),'../t4-cycle/#'+key)
-     assert.ok(await page.locator('#fineWait').isHidden())
+     // Each virus loads its own surface data on first use.
+     await page.locator('#fineWait').waitFor({state:'hidden'})
+     assert.ok(await page.locator('#focusRow [data-part="whole"][aria-pressed="true"]').isVisible(),key+' initial model')
      assert.ok(await page.locator('#fineCanvas').isVisible())
+     const detail=key==='flu'?{membrane:'lipids'}:{fiber:'knob',core:'duplex'}
      for(const id of parts){
       const b=page.locator('#focusRow [data-part="'+id+'"]')
       await b.click()
       assert.equal(await b.getAttribute('aria-pressed'),'true')
       assert.ok((await page.locator('#fineNote').innerText()).length>10)
+      if(detail[id]){
+       const option=page.locator('#fineScene [data-mode="'+detail[id]+'"]')
+       await option.click()
+       assert.equal(await option.getAttribute('aria-pressed'),'true',key+' '+id+' detail')
+      }
      }
      await page.setViewportSize({width:320,height:760})
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'precise virus mobile overflow')
