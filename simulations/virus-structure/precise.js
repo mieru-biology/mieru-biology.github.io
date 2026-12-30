@@ -5,17 +5,32 @@ window.preciseAtlas=(()=>{
  const T=window.THREE;
  const info={
   flu:{
-   name:'インフルエンザA型ウイルス',tag:'エンベロープあり・RNA',
+   name:'インフルエンザウイルス（A型）',tag:'エンベロープあり・RNA',
    modes:{
-    whole:['全体','膜に並ぶ2種類の突起','赤いHAと青いNAを見比べよう。どちらも脂質の膜に埋め込まれたタンパク質です。下のボタンで、それぞれの立体構造を取り出して観察できます。','構造データ＋模式配置'],
-    section:['断面','膜のすぐ内側には何がある？','手前の膜を取り除いた断面です。緑の脂質二重層の内側にM1タンパク質の層があり、その内側にRNAとタンパク質の複合体（RNP）が収まります。','構造データ＋模式配置'],
-    core:['8分節のRNA','中心に1本、周りに7本','8本の一本鎖RNAは、それぞれタンパク質と結合してRNPをつくります。上から眺めて、中央の1本と周囲の7本を数えてみましょう。','内部の模式復元'],
-    ha:['HA','ヘマグルチニン（HA）','3つの単位が集まった三量体です。膜側の細長い茎部と、外に突き出た頭部を回して観察できます。細胞への結合や膜の融合に関わります。','PDB 2HMG ・ 三量体'],
-    na:['NA','ノイラミニダーゼ（NA）','4つの単位が集まった四量体です。頭部は構造データを使い、膜につながる細長い柄は模式的に補いました。新しいウイルス粒子の放出を助けます。','PDB 9MQW ・ 四量体']
+    whole:['全体','膜から突き出すHAとNA','赤いHAと青いNAは、どちらも緑色の膜から突き出しています。「膜の拡大」で、HAの太い茎とNAの細い柄を見比べてみましょう。','球状の粒子の例　直径 約120 nm'],
+    section:['断面','膜の内側には何がある？','緑の脂質二重層に沿って、橙色のM1タンパク質が並びます。さらに内側にある紫の棒は、RNAとタンパク質が結合した複合体（RNP）です。','断面の模式図'],
+    membrane:['膜の拡大','膜を貫くタンパク質','赤いHAと青いNAの根元を見てみましょう。どちらも膜に埋め込まれています。間にあるピンクのM2は、水素イオンを通す小さなチャネルです。','エンベロープの一部を平らにした模型'],
+    core:['8分節のRNA','中央に1本、周囲に7本','棒状の複合体（RNP）を上から見て数えましょう。1本のRNPに、1本のRNAが含まれます。「斜めから」にすると、長さの違いが見えます。','RNPの代表的な配置'],
+    ha:['HA','ヘマグルチニン（HA）','細胞への結合と膜の融合に関わるタンパク質です。3つの単位を赤や橙で塗り分けました。「上から」で、中心の周りにどう並ぶか確かめましょう。','PDB 2HMG ・ 三量体'],
+    na:['NA','ノイラミニダーゼ（NA）','新しいウイルス粒子が細胞から離れるのを助けます。頭部をつくる4つの単位を青系の色で塗り分けました。細長い柄は模式図です。','PDB 9MQW ・ 四量体']
    },
-   legend:[['#ea705e','HA','ヘマグルチニン','ha'],['#418fc8','NA','ノイラミニダーゼ','na'],['#52af9d','エンベロープ','脂質二重層','section'],['#ce9846','M1','膜の内側を支える層','section'],['#8766b4','RNP','RNAとタンパク質の複合体','core']],
-   sources:'HAは<a href="https://www.rcsb.org/structure/2HMG">PDB 2HMG</a>、NAの頭部は<a href="https://www.rcsb.org/structure/9MQW">PDB 9MQW</a>の表面を簡略化して表示。異なるH3N2株の構造を組み合わせています。糖鎖は省略し、膜、内部、突起の数や位置は球形の粒子を例に模式化しました。',
-   refs:[['表面の突起と膜','https://doi.org/10.1073/pnas.0607614103'],['RNPの配置','https://pmc.ncbi.nlm.nih.gov/articles/PMC5013298/']]
+   options:{
+    section:[['outer','突起あり'],['inside','突起なし']],
+    membrane:[['patch','膜とタンパク質'],['lipids','脂質二重層']],
+    core:[['top','上から'],['side','斜めから'],['single','1本を拡大'],['rna','RNAのみ']],
+    ha:[['side','横から'],['top','上から']],
+    na:[['side','横から'],['top','上から']]
+   },
+   notes:{
+    inside:['膜を支えるM1','表面のHA、NA、M2を隠しています。断面の縁を拡大して、緑の膜と内側の橙色の層を見分けてみましょう。'],
+    lipids:['リン脂質はどちらを向く？','緑の親水性の頭部は、膜の外側と内側でそれぞれ水に接します。黄色の疎水性の尾部は、膜の中央で向かい合います。'],
+    side:['長さの異なる8本のRNP','長さの異なる8分節のRNAが、それぞれタンパク質と結合しています。回転させて、手前の棒の奥にも別の棒があることを確かめましょう。'],
+    single:['1本のRNPを拡大','黄色い線は、折り返している1本のRNAです。紫の核タンパク質（NP）が並び、両端は青いポリメラーゼに結合しています。'],
+    rna:['折り返した1本のRNA','周りのタンパク質を取り除いた表示です。一方の端から折り返しを通って、もう一方の端まで黄色い線をたどってみましょう。']
+   },
+   legend:[['#ed665c','HA','ヘマグルチニン','ha'],['#2c96d7','NA','ノイラミニダーゼ','na'],['#3bb299','エンベロープ','脂質二重層','membrane','lipids'],['#d7933e','M1','膜の内側を支える層','section','inside'],['#d95595','M2','イオンチャネル','membrane'],['#976ed3','RNP','RNAとタンパク質の複合体','core'],['#e3b02f','RNA','一本鎖の遺伝物質','core','single']],
+   sources:'HAの膜から突き出た部分は<a href="https://www.rcsb.org/structure/2HMG">PDB 2HMG</a>、NAの頭部は<a href="https://www.rcsb.org/structure/9MQW">PDB 9MQW</a>のタンパク質の座標から、表面を滑らかにして描きました。M1とNPの形は<a href="https://www.rcsb.org/structure/6Z5J">6Z5J</a>と<a href="https://www.rcsb.org/structure/2IQH">2IQH</a>の一部を参考に、大きさと向きを調整しました。異なる株のデータを組み合わせ、糖鎖は省略しています。膜、M2、NAの柄、突起の数や配置、内部の配置やRNAの経路は模式図です。',
+   refs:[['粒子と膜','https://doi.org/10.1073/pnas.0607614103'],['RNPの配置','https://pmc.ncbi.nlm.nih.gov/articles/PMC5013298/'],['RNPの構造','https://doi.org/10.1128/JVI.02096-13']]
   },
   adeno:{
    name:'ヒトアデノウイルス5型',tag:'エンベロープなし・DNA',
@@ -33,13 +48,17 @@ window.preciseAtlas=(()=>{
   }
  };
  let kind,part,model,scene,camera,renderer,W,H,zoom=1,unit,active=false,visible=true,frame=0,last=0;
+ let px=0,py=0,lights,activeView,surfaceLoad;
  const down=new Map();
  function init(){
   renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   scene=new T.Scene();camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);camera.position.z=400;
   const light=new T.DirectionalLight(0xfff8f3,2.18),rim=new T.DirectionalLight(0xd1efff,1.65);
   light.position.set(-4,6,5);rim.position.set(4,2,-3);
-  scene.add(new T.HemisphereLight(0xf5ffff,0xe2e0eb,1.76),light,rim);
+  const fill=new T.DirectionalLight(0xb8d8ff,.75);
+  fill.position.set(3,-3,3);
+  lights={light,rim,fill,hemi:new T.HemisphereLight(0xf5ffff,0xe2e0eb,1.76)};
+  scene.add(...Object.values(lights));
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(stage);
  }
@@ -52,18 +71,23 @@ window.preciseAtlas=(()=>{
   request();
  }
  function annotate(){
-  const narrow=W<540,sz=narrow?11:13;
+  const narrow=W<540,sz=narrow?11:13,flu=kind==='flu';
+  const rule=flu?'#daeeff':'#345846';
   ctx.clearRect(0,0,W,H);
   const bar=[.1,.2,.5,1,2,5,10,20,50,100,200].filter(v=>v*unit<(narrow?66:105)).pop()||.1;
   const x0=17,y0=H-16;
   ctx.beginPath();ctx.moveTo(x0,y0-5);ctx.lineTo(x0,y0);ctx.lineTo(x0+bar*unit,y0);ctx.lineTo(x0+bar*unit,y0-5);
-  ctx.strokeStyle='#345846';ctx.lineWidth=1.6;ctx.stroke();ctx.font='600 11px system-ui';ctx.fillStyle='#345846';
+  ctx.strokeStyle=rule;ctx.lineWidth=1.6;ctx.stroke();ctx.font='600 11px system-ui';ctx.fillStyle=rule;
   ctx.textAlign='left';ctx.textBaseline='bottom';ctx.fillText(bar+' nm',x0,y0-6);
   if(!$('nameTags').checked)return;
   ctx.font='600 '+sz+'px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
   const tmp=new T.Vector3(),groups=[[],[]];
+  const front=model.root.matrixWorld.elements[10];
   for(const label of model.marks){
    const {anchors,text,height,left,c}=label;
+   if(flu&&part==='section'&&front<.13&&text!=='HA'&&text!=='NA')continue;
+   if(flu&&part==='core'&&activeView==='top'&&text==='中央の1本'&&
+      Math.abs(model.root.matrixWorld.elements[6])<.82)continue;
    const tx=left?W*.14:W*.86,ty=height*H;
    let best=Infinity,spot;
    for(const p of anchors){
@@ -71,7 +95,9 @@ window.preciseAtlas=(()=>{
     const z=tmp.z;tmp.project(camera);
     const x=(1+tmp.x)*W/2,y=(1-tmp.y)*H/2;
     if(x<2||x>W-2||y<2||y>H-2)continue;
-    const d=Math.hypot(tx-x,ty-y)-.43*z*unit;
+    if(flu&&part==='whole'&&z<0)continue;
+    if(flu&&part==='section'&&(text==='HA'||text==='NA')&&z<0&&Math.hypot(tmp.x*W/2-px*unit,tmp.y*H/2+py*unit)<44*unit)continue;
+    const d=Math.hypot(tx-x,ty-y)-(flu&&part==='whole'?.74:.43)*z*unit;
     if(d<best){best=d;spot={x,y,text,c,left,ty}}
    }
    if(spot)groups[left?0:1].push(spot);
@@ -81,13 +107,15 @@ window.preciseAtlas=(()=>{
    group.sort((a,b)=>a.ty-b.ty);
    for(const {x,y,text,c,left,ty} of group){
     const w=ctx.measureText(text).width+(narrow?12:18),h=narrow?23:28;
-    const bx=left?(narrow?7:17):W-(narrow?7:17)-w,by=Math.max(ty,next);
+    const bx=left?(narrow?7:17):W-(narrow?7:17)-w;
+    const by=Math.max(ty,next,flu&&!$('fluOptions').hidden?66:28);
     next=by+h+6;
     ctx.beginPath();ctx.moveTo(x,y);const end=left?bx+w:bx;
-    ctx.lineTo(end+(x-end)*.28,by);ctx.lineTo(end,by);ctx.strokeStyle=c+'cd';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.lineTo(end+(x-end)*.28,by);ctx.lineTo(end,by);if(flu){ctx.strokeStyle='#00152199';ctx.lineWidth=3;ctx.stroke()}
+    ctx.strokeStyle=c+(flu?'ed':'cd');ctx.lineWidth=1.25;ctx.stroke();
     ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='white';ctx.stroke();
     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by-h*.5,w,h,6);else ctx.rect(bx,by-h*.5,w,h);
-    ctx.fillStyle='rgba(255,255,255,.96)';ctx.fill();ctx.strokeStyle=c+'55';ctx.stroke();
+    ctx.fillStyle=flu?'#092032f2':'rgba(255,255,255,.96)';ctx.fill();ctx.strokeStyle=c+'55';ctx.stroke();
     ctx.fillStyle=c;ctx.fillText(text,bx+w/2,by+.4);
    }
   }
@@ -101,39 +129,111 @@ window.preciseAtlas=(()=>{
   last=now;
   unit=zoom*Math.min(W*(W<510?.92:.98),H-32)/model.span;
   camera.right=W/(2*unit);camera.left=-camera.right;camera.top=H/(2*unit);camera.bottom=-camera.top;
+  if(kind==='flu'){
+   const bound=model.span*.38;
+   px=Math.max(-bound,Math.min(bound,px));py=Math.max(-bound,Math.min(bound,py))
+  }
+  camera.left-=px;camera.right-=px;camera.top+=py;camera.bottom+=py;
+  model.moving?.((spin||down.size>0)&&zoom<1.85);
   camera.updateProjectionMatrix();renderer.render(scene,camera);annotate();
   if(spin)request()
  }
  function reset(){
-  zoom=1;model?.pivot.quaternion.identity();request()
+  px=py=0;zoom=1;model?.pivot.quaternion.identity();request()
  }
- function select(k){
-  const record=info[kind].modes[k];
+ function select(k,mode){
+  const data=info[kind],record=data.modes[k];
   if(!record||!renderer)return;
-  if(model){scene.remove(model.pivot);model.dispose();model=null}
-  model=virusSurfaceModel(T,kind,k);scene.add(model.pivot);part=k;
-  $('finePart').textContent=record[1];$('fineNote').textContent=record[2];$('origin').textContent=record[3];
+  const opts=data.options?.[k]||[],view=mode||opts[0]?.[0];
+  const note=(view==='side'&&k!=='core'?null:data.notes?.[view])||record.slice(1,3);
+  const hold=model&&part===k&&kind==='flu'&&
+    ((k==='core'&&['single','rna'].includes(view)&&['single','rna'].includes(activeView))||
+     (k==='section'&&view!==activeView&&mode));
+  const next=virusSurfaceModel(T,kind,k,view);
+  if(hold)next.pivot.quaternion.copy(model.pivot.quaternion);
+  if(model){scene.remove(model.pivot);model.dispose()}
+  model=next;scene.add(model.pivot);part=k;activeView=view;
+  $('finePart').textContent=note[0];$('fineNote').textContent=note[1];$('origin').textContent=record[3];
+  const options=$('fluOptions');
+  options.hidden=!opts.length;
+  if(options.dataset.part!==kind+'-'+k){
+   options.dataset.part=kind+'-'+k;
+   options.replaceChildren(...opts.map(([value,name])=>{
+    const b=document.createElement('button');b.dataset.mode=value;b.textContent=name;
+    b.onclick=()=>{ $('spin').checked=false;select(k,value) };return b
+   }))
+  }
+  options.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===view));
   pane.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.part===k));
   $('fineWait').hidden=true;
-  reset();
+  if(hold)request();else reset();
+ }
+ function lighting(flu){
+  const {light,rim,hemi,fill}=lights;
+  hemi.color.setHex(flu?0xe7faff:0xf5ffff);hemi.groundColor.setHex(flu?0x7882af:0xe2e0eb);
+  hemi.intensity=flu?1.22:1.76;
+  light.intensity=flu?2.55:2.18;rim.intensity=flu?2.85:1.65;
+  rim.color.setHex(flu?0x8bdfff:0xd1efff);fill.visible=flu;
+ }
+ // Only fetch the higher-resolution meshes when the flu precision view is used.
+ function loadSurfaces(){
+  if(!surfaceLoad)surfaceLoad=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='flu-surface.js?v=flu2';
+   script.onload=()=>window.fluSurface?resolve():reject(new Error('Missing influenza surfaces'));
+   script.onerror=()=>reject(new Error('Influenza surface data unavailable'));
+   document.head.append(script);
+  });
+  return surfaceLoad;
  }
  function show(k){
   active=true;kind=k;visible=true;
   const data=info[k];
+  pane.classList.remove('fine-fallback');
+  $('precise').classList.toggle('flu-fine',k==='flu');
+  pane.querySelector('.fine-guide').textContent=k==='flu'?
+    (matchMedia('(pointer:coarse)').matches?'1本指で回転・2本指で拡大と移動':'ドラッグで回転・Shift＋ドラッグで移動'):'ドラッグで回転・ピンチで拡大';
   $('fineTitle').textContent=data.name;$('fineTag').textContent=data.tag;
+  if(k==='flu'&&!window.fluSurface){
+   $('fineWait').hidden=false;$('fineWait').textContent='立体構造を読み込んでいます…';
+   $('fluOptions').hidden=true;
+   $('focusRow').replaceChildren();$('legend').replaceChildren();$('fineSource').replaceChildren();
+   $('finePart').textContent=$('origin').textContent=$('fineNote').textContent='';
+   loadSurfaces().then(()=>{if(active&&kind===k)show(k)}).catch(()=>{
+    surfaceLoad=null;
+    if(active&&kind===k){
+     const retry=document.createElement('button');retry.textContent='再読み込み';retry.onclick=()=>show(k);
+     $('fineWait').replaceChildren('構造データを読み込めませんでした。',retry)
+    }
+   });
+   return;
+  }
   $('focusRow').replaceChildren(...Object.entries(data.modes).map(([p,[name]])=>{
    const b=document.createElement('button');b.textContent=name;b.dataset.part=p;b.onclick=()=>select(p);return b
   }));
-  $('legend').replaceChildren(...data.legend.map(([color,name,note,p])=>{
+  $('legend').replaceChildren(...data.legend.map(([color,name,note,p,mode])=>{
    const b=document.createElement('button'),dot=document.createElement('i'),strong=document.createElement('strong'),sub=document.createElement('small');
-   dot.style.background=color;strong.textContent=name;sub.textContent=note;b.append(dot,strong,sub);b.onclick=()=>select(p);return b;
+   dot.style.background=color;strong.textContent=name;sub.textContent=note;b.append(dot,strong,sub);b.onclick=()=>select(p,mode);return b;
   }));
   $('fineSource').innerHTML='<h2>モデルの根拠と省略</h2><p>'+data.sources+'</p><p>色は観察用です。スケールは模型上の目安です。</p>'+
    data.refs.map(([text,url])=>'<a href="'+url+'">'+text+' ↗</a>').join('　');
   try{
-   if(!renderer)init();resize();select('whole');
+   if(!renderer)init();lighting(k==='flu');resize();select('whole');
   }catch(err){
-   $('fineWait').hidden=false;$('fineWait').textContent='精密3Dを表示できません。WebGLが利用できる環境でお試しください。';console.error(err)
+   const wait=$('fineWait');
+   wait.hidden=false;wait.textContent='精密3Dを表示できません。WebGLが利用できる環境でお試しください。';
+   if(k==='flu'){
+    const full=document.createElement('a'),img=document.createElement('img');
+    full.href=img.src='flu-overview.jpg';
+    img.alt='インフルエンザウイルスの全体と断面の静止画を開く';
+    full.append(img);wait.prepend(full);
+    $('origin').textContent='静止画';
+    $('finePart').textContent='インフルエンザウイルスの全体と断面';
+    $('fineNote').textContent='左は表面のHAとNA、右は膜の内側に収まるRNAとタンパク質の複合体を示しています。画像を選ぶと拡大して観察できます。';
+    pane.classList.add('fine-fallback');
+    $('legend').querySelectorAll('button').forEach(b=>b.disabled=true);
+   }
+   console.error(err)
   }
  }
  function hide(){
@@ -141,20 +241,31 @@ window.preciseAtlas=(()=>{
   if(pane.classList.contains('expanded'))expand(false);
   if(model){scene.remove(model.pivot);model.dispose();model=null}
  }
- function scale(q){zoom=Math.min(5.5,Math.max(.58,zoom*q));request()}
+ function scale(q){zoom=Math.min(kind==='flu'?9:5.5,Math.max(.58,zoom*q));request()}
  function rotate(dx,dy){
   if(model)model.pivot.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(dy*.009,dx*.009,0,'YXZ'))).normalize();
   request()
  }
  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);down.set(e.pointerId,e)};
+ canvas.onpointerdown=e=>{if(kind==='flu')$('spin').checked=false;canvas.setPointerCapture(e.pointerId);down.set(e.pointerId,e)};
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{down.delete(e.pointerId);request()};
  canvas.onpointermove=e=>{
   const old=down.get(e.pointerId);if(!old)return;
+  const dx=e.clientX-old.clientX,dy=e.clientY-old.clientY;
+  if(kind==='flu'&&unit&&(e.shiftKey||down.size===2)){
+   px+=dx/(unit*down.size);py+=dy/(unit*down.size);request();
+  }
   if(down.size===2){
    const other=Array.from(down.values()).find(p=>p!==old),dist=p=>Math.max(1,Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY));
+   const before=zoom;
    scale(dist(e)/dist(old));
-  }else rotate(e.clientX-old.clientX,e.clientY-old.clientY);
+   if(kind==='flu'&&unit){
+    // Keep the point between the fingers stationary as the scale changes.
+    const b=canvas.getBoundingClientRect(),delta=(before/zoom-1)/unit;
+    px+=((e.clientX+other.clientX)/2-b.left-b.width/2)*delta;
+    py+=((e.clientY+other.clientY)/2-b.top-b.height/2)*delta;
+   }
+  }else if(kind!=='flu'||!e.shiftKey)rotate(dx,dy);
   down.set(e.pointerId,e);
  };
  canvas.onkeydown=e=>{
