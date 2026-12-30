@@ -10,7 +10,9 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),33);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),71);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),72);
+  assert.deepEqual(await bare.locator('#cards [data-id="scale"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+   ['simulations/cell-size-3d/','simulations/cell-size.html']);
   assert.equal(await bare.locator('#cards [data-id="lipid"] .actions a[href="simulations/membrane/3d.html#videos"]').count(),1);
   assert.deepEqual(await bare.locator('#cards [data-id="adaptive-immunity"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/adaptive-immunity/','simulations/adaptive-immunity/#humoral','simulations/adaptive-immunity/#cellular']);
@@ -46,6 +48,22 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.close();
   const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  // Keep the 3D lesson reachable on mobile, including both featured comparisons.
+  await p.goto(new URL('simulations/cell-size-3d/',root).href);
+  await p.locator('#wait').waitFor({state:'hidden'});
+  assert.equal(await p.locator('#target option').count(),24);
+  assert.equal(await p.locator('#title').innerText(),'ヒトの赤血球');
+  await p.locator('#toEgg').click();
+  await p.locator('#inset').waitFor();
+  assert.match(await p.locator('#result').innerText(),/60 µm.*100 µm/);
+  await p.locator('#inset').click();
+  assert.equal(await p.locator('#target').inputValue(),'sperm');
+  await p.locator('#toMem').click();
+  await p.getByRole('button',{name:'膜まで進む',exact:true}).click();
+  assert.equal(await p.locator('#target').inputValue(),'mem');
+  await p.getByRole('button',{name:'赤血球と比較',exact:true}).click();
+  assert.match(await p.locator('#result').innerText(),/1,000倍/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   // Shared comparisons and close-ups must return to the paused observation.
   await p.goto(new URL('simulations/adaptive-immunity/',root).href);
   assert.equal(await p.locator('#main').getAttribute('data-mode'),'both');
