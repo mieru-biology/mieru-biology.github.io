@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="光を受ける葉緑体とカルビン回路">
+  <title>見える光合成</title>
+  <defs>
+    <g id="disc" stroke="#397c4b" stroke-width="1.5">
+      <ellipse cy="3" rx="12" ry="4.5" fill="#4b9c58"/>
+      <ellipse rx="12" ry="4" fill="#99d374"/>
+    </g>
+    <g id="stack"><use href="#disc" y="10"/><use href="#disc" y="5"/><use href="#disc"/></g>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <ellipse cx="60" cy="57" rx="53" ry="31" fill="#a6d885" stroke="#527b63"/>
+    <ellipse cx="60" cy="57" rx="49" ry="27" fill="#e5f6d7" stroke="#68974e"/>
+    <path d="M31 49Q43 47 52 42M31 55 46 64 54 45" stroke="#5aab5c" stroke-width="4"/>
+    <use href="#stack" x="51" y="39"/><use href="#stack" x="28" y="48"/><use href="#stack" x="46" y="62"/>
+    <g stroke="#17826c" stroke-width="3">
+      <path d="M72 52a13 13 0 0 1 25 2l-4-3m4 3 2-5M97 62a13 13 0 0 1-25-2l4 3m-4-3-2 5"/>
+    </g>
+    <circle cx="28" cy="15" r="8" fill="#ffd875" stroke="#bc7f22"/>
+    <path d="M28 2v2M17 15h-3m3-10 3 3m19-2-3 3m4 6h3M16 25l3-3m8 6-1 6 5-1-1 7m6-17 3 6 3-2 3 6" stroke="#e6a024" stroke-width="2.6"/>
+    <circle cx="65" cy="52" r="3.3" fill="#ffb52f" stroke="#b67816" stroke-width="1.2"/><circle cx="62" cy="62" r="3.3" fill="#c7a2eb" stroke="#8155ac" stroke-width="1.2"/>
+  </g>
+</svg>

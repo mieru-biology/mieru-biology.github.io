@@ -9,10 +9,11 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),34);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),72);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),35);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),73);
   assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] h3').textContent(),'見える転写•翻訳（大学生物）');
   assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] .actions a').getAttribute('href'),'simulations/transcription-translation-university/');
+  assert.equal(await bare.locator('#cards [data-id="photosynthesis"] .actions a').getAttribute('href'),'simulations/photosynthesis/');
   assert.deepEqual(await bare.locator('#cards [data-id="scale"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/cell-size-3d/']);
   assert.equal(await bare.locator('#cards [data-id="lipid"] .actions a[href="simulations/membrane/3d.html#videos"]').count(),1);
@@ -337,6 +338,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
     assert.equal(await p.locator('[data-mode="exo"]').getAttribute('aria-pressed'),'true');
    }
    if(path==='topics/metabolism/')assert.equal(await p.locator('.unit-card a[href="../../simulations/enzyme-substrate/"]').count(),1);
+   if(path==='topics/metabolism/')assert.equal(await p.locator('.unit-card a[href="../../simulations/photosynthesis/"]').count(),1);
    if(path==='topics/metabolism/')assert.equal(await p.locator('.unit-card a[href="'+enzymeURL+'"]').count(),1);
    if(path==='simulations/enzyme-substrate/'){
     assert.equal(await p.locator('#count').innerText(),'0');

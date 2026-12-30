@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>見える光合成｜光化学反応とカルビン回路｜見える生物学</title>
+<meta name="description" content="葉緑体を拡大し、水から酸素が生じるしくみと、ATP・NADPHを使って二酸化炭素から糖をつくる過程を観察しよう。光を消すとカルビン回路はどうなるだろう？">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/photosynthesis/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見える光合成｜光化学反応とカルビン回路｜見える生物学">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/photosynthesis/">
+<meta property="og:description" content="葉緑体を拡大し、水から酸素が生じるしくみと、ATP・NADPHを使って二酸化炭素から糖をつくる過程を観察しよう。光を消すとカルビン回路はどうなるだろう？">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-photosynthesis.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="葉緑体の断面と、チラコイド膜からカルビン回路へ渡るATPとNADPHの流れ">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える光合成","url":"https://mieru-biology.github.io/simulations/photosynthesis/","description":"葉緑体を拡大し、水から酸素が生じるしくみと、ATP・NADPHを使って二酸化炭素から糖をつくる過程を観察しよう。光を消すとカルビン回路はどうなるだろう？","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
+</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>
+:root{--ink:#163e32;--green:#14664f;--muted:#516b60;--line:#d4e3da;--pale:#edf6f1;--gold:#efa442;--nad:#9054c6;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans CJK JP",sans-serif;color:var(--ink);background:white;line-height:1.65;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,figure{margin:0}
+button,input,select,summary{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{color:var(--ink);font-size:15px;font-weight:650;min-height:42px;border:1px solid #c5d7cc;border-radius:10px;background:white;padding:6px 13px;white-space:nowrap}
+a{color:var(--green);text-underline-offset:3px}
+button:hover,select:hover{border-color:#438473}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #dfa43a;outline-offset:3px}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
+.sprites{position:absolute;width:0;height:0}
+.wrap{width:min(1120px,94%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.head,.brand,.intro,nav,button,.tools,.toolbar,.control,.legend,.legend span,.speed,.caption,.caption p,.balance,.dialogtitle{display:flex;align-items:center}
+.head,.intro,.toolbar,.dialogtitle{justify-content:space-between}
+.head{height:63px}
+.brand{text-decoration:none;gap:8px;font-size:19px;font-weight:750;letter-spacing:.03em;color:var(--green)}
+.brand svg{width:46px;height:39px;stroke:none}
+nav{gap:22px}
+nav button{border:none;color:#36564d;font-size:14px;padding:0}
+nav button:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+button{gap:7px;justify-content:center}
+.intro{padding:20px 0 18px;gap:18px}
+h1{font-size:clamp(29px,3vw,37px);letter-spacing:.025em;line-height:1.4}
+.switcher{display:flex;gap:3px;background:#eaf2ed;border:1px solid var(--line);border-radius:40px;padding:4px}
+.switcher button{background:transparent;border:0;min-width:116px;padding:7px 22px;border-radius:32px;color:#426357}
+.switcher button:hover{background:#f8fbfa}
+.switcher button[aria-pressed=true],button.primary{color:white;background:var(--green);border-color:var(--green)}
+button.primary:hover{background:#0c533f}
+.panel{border:1px solid #cfdfd6;border-radius:19px;background:white;overflow:hidden;box-shadow:0 3px 16px #13412c08}
+.field{position:relative;overflow:hidden;isolation:isolate;background:white;display:flex;justify-content:center;align-items:center}
+canvas{display:block;max-width:100%;touch-action:pan-y pinch-zoom}
+#drawing{width:100%;aspect-ratio:1100/472}
+#transition{position:absolute;pointer-events:none;z-index:1}
+#hot{position:absolute;inset:0;pointer-events:none}
+#hot button{position:absolute;transform:translate(-50%,-50%);border-radius:30px;background:#fffffff5;box-shadow:0 2px 6px #103c2a10;color:#105840;border:1.4px solid #79aa8f;font-size:clamp(13px,1.47vw,17px);min-height:40px;gap:6px;padding:5px 14px;pointer-events:auto}
+#hot button:hover{background:#e6f6ec;border-color:#17654f}
+#hot svg{width:1.08em;height:1.08em;stroke-width:2.3}
+.caption{justify-content:space-between;gap:16px;min-height:54px;padding:9px 22px;background:#f3f8f5;color:#254f40;font-size:15px}
+.caption p{font-weight:550;line-height:1.65;white-space:pre-line;text-wrap:pretty}
+.legend{gap:17px;flex-shrink:0;font-size:14px;font-weight:650}
+.legend span{gap:6px;white-space:nowrap}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;box-shadow:inset -1px -2px 3px #0002}
+.atp{background:#ffac25}.nad{background:#9960c9}.ee{background:#347ace}.hh{background:#e45a49}.cc{background:#475669}
+.toolbar{gap:16px;padding:14px 21px}
+.tools,.control{gap:10px}
+.tools{gap:18px}
+.primary{min-width:122px}
+.primary svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.icon{padding:0;width:43px}
+.speed{gap:9px;font-size:14px;font-weight:650}
+select{padding:6px 9px;min-width:87px}
+#lamp{border:none;gap:8px;padding:0 6px}
+#lamp svg{color:#b66a00;width:21px;height:21px;fill:#ffd577}
+#lamp[aria-checked=false] svg{color:#6e817c;fill:#eaf1ef}
+.track{height:25px;width:44px;border-radius:24px;background:#98aaa4;padding:3px}
+.track:after{content:"";display:block;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 1px 2px #132a2236;transition:transform .17s}
+#lamp[aria-checked=true] .track{background:var(--green)}
+#lamp[aria-checked=true] .track:after{transform:translateX(19px)}
+#full{margin-left:6px}
+#full svg{width:19px;height:19px}
+.below{padding:16px 0 32px}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:10px;padding:14px 6px;list-style:none;color:var(--green);font-size:16px;font-weight:700}
+summary small{font-weight:550;color:var(--muted);font-size:14px}
+summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;margin:0 6px 4px auto;transform:rotate(45deg)}
+details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+summary::-webkit-details-marker{display:none}
+.copy{padding:6px 8px 20px;color:#304f44;font-size:15px;line-height:1.85}
+.copy h3{font-size:16px;color:var(--green);margin:14px 0 3px}
+.copy h3:first-child{margin-top:0}
+.copy p+p{margin-top:9px}
+.copy ul,.copy ol{margin:6px 0;padding-left:1.35em}
+.copy li+li{margin-top:7px}
+.balance{justify-content:space-evenly;gap:10px;padding:16px;background:#f2f8f4;border-radius:12px;margin:0 0 14px;flex-wrap:wrap}
+.balance div{display:flex;flex-direction:column;text-align:center;gap:3px}
+.balance b{font-size:20px;color:var(--ink)}
+.balance span{font-size:13px;font-weight:600}
+table{width:100%;text-align:left;border-collapse:collapse;margin:8px 0 15px;font-size:15px}
+td,th{border-bottom:1px solid var(--line);padding:8px}
+thead{background:#f3f8f5}
+.dialogtitle{font-size:20px;color:var(--ink);padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+dialog{width:min(560px,93vw);max-height:86vh;overflow:auto;padding:20px 24px 10px;border-radius:18px;border:1px solid var(--line);color:var(--ink);box-shadow:0 12px 50px #14332625}
+dialog::backdrop{background:#163e324a}
+dialog .copy{padding:4px 0 20px}
+dialog button{border:0;background:#edf6f1}
+kbd{display:inline-block;background:#f2f6f4;border:1px solid var(--line);border-radius:5px;padding:0 6px;font:inherit;font-size:13px}
+.panel.big{display:flex;flex-direction:column;justify-content:center;position:fixed;inset:0;z-index:5;border-radius:0;border:0;background:white;height:100dvh;width:100vw;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.big .field{flex:1;min-height:0}
+.big .switcher{align-self:center;margin:7px auto}
+body.locked{overflow:hidden}
+@media(max-width:850px){
+  .wrap{width:96%}.switcher button{min-width:95px;padding:6px 14px;font-size:14px}.intro{padding:15px 4px}.caption{padding:10px 14px;font-size:14px;gap:9px}.legend{gap:10px;font-size:13px}.toolbar{padding:12px}.tools{gap:9px}.head{height:56px}
+}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 22px)}.head{height:51px}.brand{font-size:16px;gap:5px}.brand svg{width:36px;height:31px}
+  nav{gap:14px}nav button{font-size:13px;gap:4px}nav svg{height:17px;width:17px}
+  .intro{align-items:flex-start;flex-direction:column;gap:10px;padding:12px 1px}
+  h1{font-size:26px}.switcher{width:100%;padding:3px;gap:2px}.switcher button{font-size:14px;min-width:0;padding:4px 0;min-height:38px;flex:1.1}.switcher button:first-child{flex:.8}.switcher button:last-child{flex:1.18}
+  .panel{border-radius:15px}#drawing{aspect-ratio:400/453}
+  #hot button{min-height:32px;font-size:clamp(12px,3.45vw,16px);gap:4px;padding:3px 8px}
+  .field{touch-action:pan-y pinch-zoom}
+  .caption{flex-direction:column-reverse;justify-content:center;gap:3px;padding:7px 11px;min-height:74px}
+  .legend{gap:16px;font-size:12px}.legend i{width:11px;height:11px}
+  .caption p{font-size:13px;line-height:1.48;min-height:2.96em;text-align:left;width:100%;justify-content:center}
+  .toolbar{gap:4px;padding:9px 8px}.control,.tools{gap:6px}
+  .control button,.tools button,select{min-height:40px;font-size:13px}
+  .primary{min-width:84px;padding:5px 7px;gap:4px}.primary svg{width:14px;height:14px}
+  .icon,#full{width:36px;padding:0;margin:0}#full span,.speed span{display:none}
+  .speed{gap:0}select{min-width:0;width:70px;padding:2px}
+  #lamp{gap:4px;padding:0 3px}#lamp svg{display:none}.track{width:36px;height:22px}.track:after{width:16px;height:16px}#lamp[aria-checked=true] .track:after{transform:translateX(14px)}
+  .below{padding:5px 0 28px}summary{font-size:15px;gap:6px}summary small{font-size:12px}.copy{padding:0 3px 16px;font-size:14px}table{font-size:13px}td,th{padding:6px 4px}.balance{gap:9px;padding:10px 4px}.balance b{font-size:16px}.balance span{font-size:12px}
+  .big .switcher{width:min(96%,440px)}
+}
+@media(max-width:370px){.primary{min-width:71px;padding:5px}.primary svg,nav button svg{display:none}.tools,.control{gap:4px}.toolbar{padding:8px 5px}.icon,#full{width:33px}#lamp{gap:3px}.head nav{gap:10px}summary small{display:none}#hot button{font-size:11.5px;min-height:29px}}
+@media(max-height:540px) and (orientation:landscape){
+  .big .switcher{position:static;width:auto;margin:0 auto}.big .switcher button{min-width:0;font-size:12px;padding:2px 11px;min-height:31px}
+  .big .caption{padding:4px 10px;min-height:32px;font-size:12px;flex-direction:row}.big .caption p{min-height:0;font-size:12px}.big .legend{display:none}
+  .big .toolbar{padding:4px 10px}.big .toolbar button,.big select{min-height:35px;font-size:13px}
+  .big #hot button{min-height:27px;font-size:11px;padding:3px 8px}
+}
+@media(max-height:540px) and (min-width:705px) and (orientation:landscape){
+  .panel.big{display:grid;grid-template-columns:auto 1fr;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:'pic pic' 'cap cap' 'tabs bar'}
+  .big .switcher{grid-area:tabs;margin:3px 8px;align-self:center}.big .field{grid-area:pic}.big .caption{grid-area:cap}.big .toolbar{grid-area:bar;gap:4px}
+  .big #full span,.big .speed span{display:none}
+  .big #full{padding:0;width:37px;margin:0}.big .primary{min-width:92px}.big .control,.big .tools{gap:7px}
+  .big #lamp{padding:0}.big .icon{width:37px}
+}
+@media(max-height:700px) and (max-width:480px) and (orientation:portrait){
+  .head{height:42px}.intro{padding:6px 2px 8px;gap:5px}h1{font-size:22px}
+  .switcher button{min-height:34px}.toolbar{padding:6px}.caption{padding:5px 9px;min-height:65px}
+}
+@media(min-width:701px) and (max-width:1050px) and (min-height:541px){
+  .caption{min-height:67px}
+}
+@media(max-width:370px) and (max-height:620px) and (orientation:portrait){
+  .intro h1{font-size:21px}.intro{padding:3px 1px 6px;gap:4px}
+  .head{height:38px}.caption p{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0ZM12 6v14"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 5 2.4q-2 1.2-2 2.6M12 17v.1"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4.7q0-2 1.8-.95l12.1 7.3q1.65 1 0 2L7.8 20.3Q6 21.3 6 19.3Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zm9 0h5v18h-5z"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="restore" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.25" cy="10.25" r="7.6"/><path d="m16 16 5 5M7 10h6m-3-3v6"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4m0-15.6-1.4 1.4M5.6 18.4l-1.4 1.4"/></symbol>
+</svg>
+<header><div class="wrap head">
+<a class="brand" href="../../#library" aria-label="見える生物学の教材一覧へ"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<nav><button data-open="how"><svg aria-hidden="true"><use href="#help"/></svg>使い方</button><button data-open="refs"><svg aria-hidden="true"><use href="#book"/></svg>参考資料</button></nav>
+</div></header>
+<main class="wrap">
+<div class="intro" id="intro">
+<h1>見える光合成</h1>
+<div class="switcher" id="scenes" role="group" aria-label="観察する場面">
+<button data-view="all" aria-pressed="true">全体</button>
+<button data-view="light" aria-pressed="false">光化学反応</button>
+<button data-view="calvin" aria-pressed="false">カルビン回路</button>
+</div></div>
+<section class="panel" id="panel" aria-label="光合成の観察">
+<figure class="field" id="field">
+<canvas id="drawing" role="img" aria-describedby="desc">葉緑体のチラコイド膜で光のエネルギーを使ってATPとNADPHが生じ、ストロマのカルビン回路で使われます。</canvas>
+<canvas id="transition" aria-hidden="true" hidden></canvas>
+<div id="hot">
+<button data-focus="light" aria-label="チラコイド膜を拡大して光化学反応を見る"><svg aria-hidden="true"><use href="#zoom"/></svg>チラコイド膜</button>
+<button data-focus="calvin" aria-label="ストロマのカルビン回路を拡大する"><svg aria-hidden="true"><use href="#zoom"/></svg>カルビン回路</button>
+</div>
+</figure>
+<div class="caption"><p id="desc"></p><div id="legend" class="legend"></div></div>
+<div class="toolbar">
+<div class="control">
+<button id="toggle" class="primary"><svg aria-hidden="true"><use href="#pause"/></svg><span>一時停止</span></button>
+<button id="restart" class="icon" aria-label="最初から" title="最初から"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+</div>
+<div class="tools">
+<button id="lamp" role="switch" aria-label="光を当てる" aria-checked="true" title="光を消す"><svg aria-hidden="true"><use href="#sun"/></svg>光<span class="track" aria-hidden="true"></span></button>
+<label class="speed"><span>速度</span><select id="rate" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select></label>
+<button id="full" title="全画面" aria-label="全画面"><svg aria-hidden="true"><use href="#expand"/></svg><span>全画面</span></button>
+</div>
+</div>
+</section>
+<noscript>この教材を操作するには、JavaScriptを有効にしたブラウザで開いてください。</noscript>
+<section class="below">
+<details id="balance">
+<summary>物質とエネルギーの収支 <small>CO₂ 3分子あたり</small></summary>
+<div class="copy">
+<div class="balance"><div><span>固定する</span><b>3 CO₂</b></div><div><span>使う</span><b style="color:#965600">9 ATP</b></div><div><span>使う</span><b style="color:#75429e">6 NADPH</b></div><div><span>正味で得る</span><b>1 G3P</b></div></div>
+<h3>チラコイド膜での光化学反応</h3>
+<p>光化学系Ⅱの内腔側で水が酸化されます。<strong>2 H₂O → O₂ ＋ 4 H⁺ ＋ 4 e⁻</strong>。放出される酸素の酸素原子は水に由来します。水から電子を12個取り出すと、6分子の水から3分子のO₂ができます。</p>
+<p>光化学系Ⅱと光化学系Ⅰがそれぞれ光を吸収します。電子は最終的にストロマ側で <strong>NADP⁺ ＋ 2 e⁻ ＋ H⁺ → NADPH</strong> の反応に使われます。電子12個でNADPHが6分子できます。</p>
+<p>内腔に蓄積したH⁺が電気化学的な勾配に従い、ATP合成酵素を通ってストロマに戻るとき、そのエネルギーでADPと無機リン酸（Pi）からATPができます。直線的な電子伝達だけで必要なATPが足りないときは、光化学系Ⅰの周りの循環的電子伝達などがH⁺の勾配づくりを補います。</p>
+<h3>ストロマでのカルビン回路</h3>
+<table><thead><tr><th>反応</th><th>炭素の移り変わり</th><th>消費</th></tr></thead>
+<tbody><tr><th>固定</th><td>3 RuBP（15 C）＋ 3 CO₂（3 C）<br>→ 6 3-PGA（18 C）</td><td>なし※</td></tr>
+<tr><th>還元</th><td>6 3-PGA（18 C）<br>→ 6 G3P（18 C）</td><td>6 ATP<br>6 NADPH</td></tr>
+<tr><th>再生</th><td>5 G3P（15 C）<br>→ 3 RuBP（15 C）</td><td>3 ATP</td></tr></tbody></table>
+<p>※ 固定反応そのものにはATPもNADPHも直接使いません。ルビスコがCO₂をRuBP（リブロースビスリン酸）に結合させ、不安定な炭素6個の化合物が2分子の3-PGA（3-ホスホグリセリン酸）に分かれます。</p>
+<p>正味で残るG3P（グリセルアルデヒド3-リン酸）は炭素3個を含む糖リン酸です。G3P 2分子分が、グルコースなどの六炭糖1分子分の炭素に相当します。</p>
+<p>ATPはADPに、NADPHはNADP⁺に戻り、再び光化学反応に使われます。回路全体でADPが9分子、NADP⁺が6分子、Piが正味8分子生じます。残るリン酸基1個はG3Pに含まれます。</p>
+</div></details>
+<details id="notes"><summary>図の見方と模式化の範囲</summary>
+<div class="copy">
+<h3>光を消したとき</h3>
+<p>カルビン回路は光を直接使いません。暗くなると光化学反応によるNADPHの供給が止まり、H⁺の勾配が弱まるにつれてATPの合成も減ります。さらに、光で活性化されていた酵素の働きも低下します。残っているATPやNADPHで一時的に進んでも、暗所で回り続けるわけではありません。</p>
+<h3>図で省略したもの</h3>
+<ul>
+<li>高等植物の葉緑体を切り開いた模式図です。二重の包膜のうち、内膜の内側に広がる液状の部分がストロマです。緑の袋がチラコイドで、重なった部分をグラナと呼びます。全体図の矢印は物質の行き先を示し、膜輸送の経路や輸送体を省略しています。</li>
+<li>拡大図はチラコイド膜の一部を平らに展開し、上をストロマ、下を内腔として描いています。実際には光化学系Ⅱは主に膜が密着した部分に、光化学系ⅠやATP合成酵素は主にストロマに露出した部分に分布します。</li>
+<li>PQ（プラストキノン）は電子と水素を受け取って膜内を移動し、シトクロムb₆f複合体に渡します。赤い下向き矢印はストロマ側でのH⁺の取り込みと内腔側への放出を、上向き矢印はATP合成酵素を通る戻りを表します。PC（プラストシアニン）は内腔側で、Fd（フェレドキシン）はストロマ側で電子を運びます。FNRはNADP⁺を還元する酵素です。</li>
+<li>水の酸化過程、光化学系内部の電子移動、Q回路の分岐、循環的電子伝達、ATP合成酵素の細部を簡略化・省略しました。光・電子・H⁺の粒は代表例です。粒の数、回転数、濃度の表示から分子数の比は求められません。</li>
+<li>カルビン回路ではCO₂ 3分子分をまとめ、黒い丸1個を炭素原子1個として描いています。並びは炭素数を表し、化学構造や個々の原子の追跡結果は示しません。中間体の一部や糖リン酸の組み替え、光呼吸は省略しています。</li>
+<li>各場面は流れを見やすくするため、縮尺や反応速度を別々に調整しています。消灯後の変化は定性的な模型です。消灯すると、電子の移動を示す粒はその位置で止まります。実際の反応時間や濃度を示す実験データではありません。</li>
+</ul>
+</div></details></section>
+</main>
+<dialog id="how" aria-labelledby="howTitle"><h2 id="howTitle" class="dialogtitle">使い方<button class="icon" aria-label="閉じる"><svg><use href="#close"/></svg></button></h2>
+<div class="copy"><p>まず全体図で、チラコイド膜からカルビン回路に向かうATPとNADPHを追ってみましょう。</p>
+<ul><li>図の虫めがねか上の場面名を押すと、観察する場所を変えられます。一時停止中も切り替えられます。</li>
+<li>「光」のスイッチで光を消し、H⁺の濃度差と回路の動きがどう変わるか観察しましょう。一時停止中は再生すると変化が始まります。</li>
+<li>丸い矢印で今の場面を最初に戻し、光を当てた状態にします。再生速度は変わりません。</li>
+<li>キーボードでも <kbd>スペース</kbd> で再生と一時停止、<kbd>Esc</kbd> で全画面の終了ができます。</li></ul></div></dialog>
+<dialog id="refs" aria-labelledby="refTitle"><h2 id="refTitle" class="dialogtitle">参考資料<button class="icon" aria-label="閉じる"><svg><use href="#close"/></svg></button></h2>
+<div class="copy"><h3>反応と物質収支</h3><ul>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5264509/" target="_blank" rel="noreferrer">Johnson, Photosynthesis (2016)</a>　チラコイド膜と電子伝達、炭素固定。</li>
+<li><a href="https://www.ncbi.nlm.nih.gov/books/NBK26819/" target="_blank" rel="noreferrer">Alberts et al., Chloroplasts and Photosynthesis (2002)</a>　カルビン回路の炭素数とATP・NADPHの必要量。</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3838966/" target="_blank" rel="noreferrer">Redox regulation of the Calvin–Benson cycle (2013)</a>　明暗による酵素の活性調節。</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4735858/" target="_blank" rel="noreferrer">A physiological role of cyclic electron transport around photosystem I (2016)</a>　循環的電子伝達の役割。</li>
+</ul><h3>関連教材</h3><p>見える生物学の <a href="https://mieru-biology.github.io/simulations/organelle-motion/#chloroplast" target="_blank" rel="noreferrer">見える細胞小器官</a>、<a href="https://mieru-biology.github.io/simulations/atp-synthesis/" target="_blank" rel="noreferrer">見えるATP合成</a>、<a href="https://mieru-biology.github.io/simulations/metabolism/" target="_blank" rel="noreferrer">見える同化と異化</a>。</p></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('drawing');
+let ctx=cv.getContext('2d',{alpha:false});
+const {sin,cos,PI,max,min,abs,hypot,sqrt,floor,pow}=Math, TAU=PI*2;
+const ink='#163e32',green='#14664f',muted='#456756',blue='#246bb4',red='#be4234',violet='#7940a8',gold='#a86200';
+const font='system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans CJK JP",sans-serif';
+const lim=v=>min(1,max(0,v)), mix=(a,b,t)=>a+(b-a)*t, frac=t=>t-floor(t);
+function smooth(v){v=lim(v);return v*v*(3-2*v)}
+const ramp=(v,a,b)=>smooth((v-a)/(b-a)),show=(u,r=.13)=>ramp(u,0,r)*ramp(u,1,1-r);
+const route=(a,b,u)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)];
+function at(pts,u){
+ const lens=pts.slice(1).map(([x,y],i)=>hypot(x-pts[i][0],y-pts[i][1]));
+ let dist=lim(u)*lens.reduce((a,b)=>a+b,0);
+ for(let k=0;k<lens.length;k++){if(dist<=lens[k])return route(pts[k],pts[k+1],dist/max(lens[k],.0001));dist-=lens[k]}
+ return pts[pts.length-1]
+}
+function withAlpha(a,fn){if(a<=0)return;ctx.save();ctx.globalAlpha*=lim(a);fn();ctx.restore()}
+function grad(g,colors){colors.forEach((co,i)=>g.addColorStop(i/(colors.length-1),co));return g}
+const fill=(x,y,X,Y,...colors)=>grad(ctx.createLinearGradient(x,y,X,Y),colors);
+function ballgrad(x,y,r,...cs){return grad(ctx.createRadialGradient(x-r*.28,y-r*.34,0,x,y,r),cs)}
+function paint(color,edge,lw=1){if(color){ctx.fillStyle=color;ctx.fill()}if(edge){ctx.strokeStyle=edge;ctx.lineWidth=lw;ctx.stroke()}}
+function disk(x,y,a,b,co,edge,rot=0,lw=1){ctx.beginPath();ctx.ellipse(x,y,a,b,rot,0,TAU);paint(co,edge,lw)}
+function circle(x,y,r,co,edge,lw){disk(x,y,r,r,co,edge,0,lw)}
+function rect(x,y,w,h,r,bg,edge,lw){ctx.beginPath();ctx.roundRect(x,y,w,h,r);paint(bg,edge,lw)}
+function path(ps,co,lw=1.6){ctx.beginPath();ps.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));paint(null,co,lw)}
+function tri(x,y,ang,col,len=12,half=.54*len){
+ ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-len,-half);ctx.lineTo(-len*.85,0);ctx.lineTo(-len,half);ctx.closePath();paint(col);ctx.restore()
+}
+function arrow(ps,col,lw=2.4,len=lw*3.45,back=false){
+ const a=ps[ps.length-2],b=ps[ps.length-1],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+ const tail=ps.slice(0,-1).concat([[b[0]-cos(ang)*len*.66,b[1]-sin(ang)*len*.66]]);
+ if(back){path(tail,'#ffffffde',lw+3);tri(...b,ang,'white',len+2)}
+ path(tail,col,lw);tri(...b,ang,col,len)
+}
+function label(s,x,y,col=ink,fs=18,align='center',halo=false,width=1200,weight=700){
+ ctx.font=weight+' '+fs+'px '+font;ctx.textAlign=align;ctx.textBaseline='middle';
+ if(halo){ctx.strokeStyle=halo===true?'#ffffffeb':halo;ctx.lineWidth=fs*.26;ctx.strokeText(s,x,y,width)}
+ ctx.fillStyle=col;ctx.fillText(s,x,y,width)
+}
+function tag(s,x,y,r,fg,bg,edge,pad=.72){
+ ctx.font='750 '+r+'px '+font;const w=ctx.measureText(s).width+r*pad*2;
+ rect(x-w*.5,y-r*.86,w,r*1.72,r*.86,bg,edge,1.1);
+ label(s,x,y-.3,fg,r,'center',false,1200,750);
+}
+const colors={
+ carbon:['#96a4b4','#47586d','#27374b'],O:['#ffb7a6','#f26351','#c53932'],H:['#fff','#d3edff','#85b8d2'],ATP:['#fff2ad','#ffb52f','#e68509'],NADPH:['#f0d6fc','#a576d7','#743daa'],Hplus:['#ffc6a0','#f4634d','#d13227'],electron:['#96dcff','#3886d7','#1e5dba'],Pi:['#edfff9','#67be97','#3b886a']
+};
+function bead(x,y,r,type,mark='',edge='#ffffffdb'){
+ const c=colors[type];circle(x,y,r,ballgrad(x,y,r,...c),edge,max(.75,r*.09));
+ if(mark)label(mark,x,y,'white',max(7,r*1.11),'center',false,r*1.69,800);
+ else disk(x-r*.31,y-r*.38,r*.27,r*.14,'#ffffff78',null,-.54)
+}
+function molecule(x,y,r,type,angle=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ if(type==='water'){
+  for(const sign of [-1,1]){path([[0,0],[sign*r,r*.7]],'#8babb4',r*.5);bead(sign*r,r*.7,r*.64,'H','','#75a4bd')}
+  bead(0,0,r,'O')
+ }else if(type==='oxygen'){
+  path([[-r,0],[r,0]],'#ac3d37',r*.61);
+  for(const s of [-1,1])bead(s*r*.76,0,r,'O','','#c6483e')
+ }else if(type==='co2'){
+  path([[-r*1.56,0],[r*1.56,0]],'#734f45',r*.58);
+  for(const s of [-1,1])bead(s*r*1.53,0,r*.91,'O');
+  bead(0,0,r,'carbon')
+ }else{
+  path([[-r*1.94,0],[r*1.94,0]],'#526f64',r*.45);
+  for(let i=-1;i<=1;i++)bead(i*r*1.94,i===0?-.4*r:.2*r,r,'carbon')
+ }
+ ctx.restore()
+}
+function photon(A,B,t,br=1,mag=1){
+ withAlpha(br,()=>{
+ const dx=B[0]-A[0],dy=B[1]-A[1],ang=Math.atan2(dy,dx),len=hypot(dx,dy);
+ ctx.save();ctx.translate(...A);ctx.rotate(ang);
+ const wave=[];for(let i=0;i<=42;i++){const u=i/42;wave.push([(len-mag*7)*u,sin(u*TAU*3-t*7)*mag*4.8*show(u,.12)])}
+ path(wave,'#ffed96b0',mag*8);path(wave,'#ea9d0a',mag*2.65);tri(len,0,0,'#e69400',12*mag);
+ const u=frac(t*.65);withAlpha(show(u),()=>circle(...at(wave,u),mag*4.35,'#fff8a2','#efb319',1.4));
+ ctx.restore()
+ })
+}
+function arcArrow(x,y,rx,ry,a,b,col,w=7,l=17){
+ const end=[x+rx*cos(b),y+ry*sin(b)],ang=Math.atan2(ry*cos(b),-rx*sin(b));
+ ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,a,b-.68*l/hypot(ry*cos(b),rx*sin(b)));paint(null,col,w);tri(...end,ang,col,l)
+}
+let W=1100,H=472,mob=false,scale=1,view='all',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,on=true,speed=1;
+const initial=()=>({time:0,photo:0,rotor:0,cycle:0,grad:1,reserve:1,shine:1,delay:0,pool:Array.from({length:6},()=>({p:0,dir:0}))});
+let st=initial();
+function advance(dt){
+ st.time+=dt;
+ // The three clocks decouple photon absorption, the residual proton gradient and carbon metabolism.
+ st.shine=lim(st.shine+(on?1:-1)*dt*3.5);
+ if(on)st.photo+=dt;
+ st.delay+=dt;
+ // Particles already in a channel finish crossing it before they can return.
+ st.pool.forEach((v,j)=>{
+  if(!v.dir){
+   if(!on && v.p===0 && st.delay>=j*.64)v.dir=1;
+   if(on && v.p===1 && st.delay>=(5-j)*.29)v.dir=-1;
+  }
+  if(v.dir!==0){
+   v.p=lim(v.p+dt*v.dir/(v.dir>0?2.6:1.72));
+   if(v.p===0||v.p===1)v.dir=0
+  }
+ });
+ st.grad=1-st.pool.reduce((sum,v)=>sum+smooth(v.p),0)/st.pool.length;
+ st.reserve=lim(st.reserve+dt*(on?.25:-1/9));
+ st.rotor+=dt*smooth(st.grad);
+ st.cycle+=dt*smooth(st.reserve);
+}
+const clockOfCarbon=()=>frac(st.cycle/19);
+
+// Cache only the stationary anatomical drawing; particles and the rotating
+// protein remain live. Rebuild the layer for every scene and resolution.
+let plate=null;
+function anatomy(key,build){
+ const id=key+'-'+W+'-'+cv.width+'-'+cv.height;
+ if(!plate||plate.id!==id){
+  const layer=document.createElement('canvas'),main=ctx;
+  layer.width=cv.width;layer.height=cv.height;
+  ctx=layer.getContext('2d');ctx.setTransform(main.getTransform());ctx.lineJoin=ctx.lineCap='round';
+  try{build()}finally{ctx=main}
+  plate={id,layer}
+ }
+ ctx.save();ctx.resetTransform();ctx.drawImage(plate.layer,0,0);ctx.restore()
+}
+// Perspective cutaway: the green rims are the outer and inner envelope membranes.
+function envelope(x,y,a,b){
+ ctx.save();ctx.translate(x,y);
+ const d=mob?7:12,off=mob?4:9;
+ disk(0,off,a,b,fill(0,-b,0,b,'#83c763','#62a553','#28784a'),'#27834d',0,1.4);
+ disk(0,0,a,b,fill(-a*.4,-b,a*.35,b,'#b9e890','#65b45c','#378958'),'#287e47',0,1.7);
+ disk(0,0,a-d*.35,b-d*.35,'#ebf9c8','#e0f6b5',0,1);
+ disk(0,0,a-d*.77,b-d*.77,'#8fc65c','#559b45',0,1.2);
+ const r=a-d*1.25,s=b-d*1.25;
+ disk(0,0,r,s,grad(ctx.createRadialGradient(-r*.17,-s*.23,s*.1,0,0,max(r,s)*1.08),['#f5fce5','#e6f7ce','#cbeab0']),'#71af4c',0,1.2);
+ ctx.clip();
+ const sh=ctx.createLinearGradient(0,-s,0,s);sh.addColorStop(0,'#528b3845');sh.addColorStop(.21,'#548e3305');sh.addColorStop(.72,'#f7ffdd00');sh.addColorStop(1,'#77ae4150');
+ ctx.fillStyle=sh;ctx.fillRect(-a,-b,2*a,2*b);
+ for(let j=0;j<(mob?92:230);j++){
+  const th=j*2.39996,v=sqrt((j+.5)/(mob?92:230));
+  circle(cos(th)*v*r,sin(th)*v*s,(mob?.65:1.13)*(1+.48*cos(j*5.3)),j%4?'#61904533':'#ffffffee')
+ }
+ ctx.restore()
+}
+function discStack(x,y,k,n,seed){
+ ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+ disk(1,n*10-5,61,17,'#276e3922');
+ for(let j=n-1;j>=0;j--){
+  const xx=1.65*sin(j*2.7+seed),yy=j*10,wi=52+1.55*cos(seed+j*2.18);
+  const c=fill(-wi,0,wi,0,'#2d8044','#5db94e','#28935c','#156940','#166438');
+  disk(xx,yy+6.4,wi,13.4,c,'#286c3c',0,1.5);
+  disk(xx,yy+1.3,wi,13.1,fill(-wi,0,wi,0,'#91cd61','#50a946','#277849'),'#277e42',0,1);
+  disk(xx,yy,wi-1.1,12.5,fill(0,yy-12,0,yy+10,'#398a42','#66b947','#8fcf56'),'#287c45',0,.8);
+  ctx.beginPath();ctx.ellipse(xx,yy,wi-2,11.9,0,.47,2.88);paint(null,'#b6e685',1.7);
+  if(j===0){
+   for(let m=0;m<32;m++){
+    const a=m*2.39,rr=sqrt((m+.5)/32);disk(xx+cos(a)*rr*(wi-3),yy+sin(a)*rr*10.6,1.2,.65,'#246d354c')
+   }
+  }
+ }
+ ctx.restore()
+}
+function grana(x,y,z){
+ ctx.save();ctx.translate(x,y);ctx.scale(z,z);
+ const stacks=[[-13,-74,.92,5],[-102,-21,.90,6],[79,-24,.97,7],[8,56,1,6]];
+ for(let i=0;i<stacks.length;i++){
+  const [a,b,s,n]=stacks[i];
+  if(i===1||i===2||i===3){
+   const sources=i===3?[1,2]:[0];
+   for(const j of sources){
+    const [u,v]=stacks[j];
+    for(let z=0;z<2;z++){
+     const r=22+z*14,p=b+z*14;
+     const link=(col,lw,dy=0)=>{ctx.beginPath();ctx.moveTo(u,v+r+dy);ctx.bezierCurveTo(u*.42+a*.58,v+r+dy,u*.57+a*.43,p+dy,a,p+dy);paint(null,col,lw)};
+     link('#35874b',11);link('#63ac52',8);link('#a6d772',2.2,-2.2);
+    }
+   }
+  }
+  discStack(a,b,s,n,i+2)
+ }
+ ctx.restore()
+}
+function sunshine(x,y,r){
+ withAlpha(st.shine,()=>{
+  circle(x,y,r,ballgrad(x,y,r,'#fff6a1','#ffd65a','#ffb930'),'#e59d19',1.2);
+  for(let i=0;i<12;i++){
+   let t=TAU*i/12,a=r*1.28,b=r*(i%2?1.6:1.84);
+   path([[x+cos(t)*a,y+sin(t)*a],[x+cos(t)*b,y+sin(t)*b]],'#f2ad22',r*.17)
+  }
+ })
+}
+function orbit(x,y,r){
+ const t=st.cycle/8;
+ for(let i=0;i<3;i++){
+  const a=-PI*.55+i*TAU/3;
+  arcArrow(x,y,r,r,a,a+1.92,st.reserve>0?'#208675':'#7ba799',r*.093,r*.235);
+  const u=frac(t+i/3)*TAU;
+  for(let j=-1;j<=1;j++)bead(x+r*cos(u+j*.121),y+r*sin(u+j*.121),r*.062,'carbon')
+ }
+}
+function movingGas(points,col,type,t,r,w,repeat=1){
+ arrow(points,col,w,w*3.65,true);
+ for(let j=0;j<repeat;j++){
+  const u=frac(t+j/repeat);
+  withAlpha(show(u,.19),()=>{const [x,y]=at(points,u);molecule(x,y,r,type,.17*sin(t*6))})
+ }
+}
+function handoff(a,b,str,type,t,fg,bg,edge,lx,ly,fs){
+ const size=mob?6.5:9;
+ arrow([a,b],edge,mob?2.35:3.2,mob?9:12,true);
+ const u=frac(t);
+ withAlpha(show(u,.13),()=>bead(...route(a,b,u),size,type));
+ tag(str,lx,ly,fs,fg,bg,edge,.57)
+}
+function overview(){
+ const t=st.photo,rot=st.rotor,ca=st.cycle;
+ if(mob){
+  anatomy('leaf',()=>{envelope(200,220,161,197);grana(194,100,.574)});
+  sunshine(117,30,12);
+  label('光',145,24,st.shine>.1?gold:muted,14,'center',true);
+  photon([128,46],[164,80],t,st.shine,.79);
+  photon([113,52],[140,93],t+.65,st.shine,.72);
+  path([[300,29],[285,29],[273,45]],'#46814e',1.3);circle(273,45,2.4,green);
+  label('葉緑体',307,28,green,15,'left');
+  movingGas([[108,97],[59,86],[20,86]],'#cf6555','oxygen',t/4.3+.38,8,2.2);
+  label('O₂',23,64,'#b33c33',17);
+  movingGas([[373,89],[333,101],[280,111]],'#4997b6','water',t/4.2+.27,8.4,2.2);
+  label('H₂O',369,67,'#22688a',16);
+  label('ストロマ',61,211,green,14,'left');
+  orbit(200,326,69);
+  handoff([141,159],[159,262],'ATP','ATP',rot/3.2+.34,'#874600','#fff0c2','#de9825',146,183,14);
+  handoff([195,160],[195,251],'NADPH','NADPH',t/3.6+.12,violet,'#f6ebff','#a479c8',194,219,13.4);
+  arrow([[248,267],[264,154]],'#688768',2.35,9,true);
+  const u=frac(ca/4+.51);
+  withAlpha(show(u),()=>{const [x,y]=route([248,267],[264,154],u);bead(x,y,5.8,'Pi');bead(x,y+11,5.1,'Pi')});
+  label('ADP＋Pi',296,179,muted,12.5,'center',true);label('NADP⁺',295,197,muted,12.5,'center',true);
+  movingGas([[380,263],[322,263],[255,294]],'#457e6d','co2',ca/4.15+.48,6.8,2.3);
+  label('CO₂',377,232,ink,16,'center',true,40);
+  movingGas([[146,361],[93,385],[28,385]],'#457e6d','sugar',ca/5.7+.42,6.1,2.4);
+  label('G3P',37,361,ink,15);label('糖の合成へ',60,408,green,13);
+ }else{
+  anatomy('leaf',()=>{envelope(550,230,431,194);grana(309,211,1.02)});
+  path([[107,61],[166,61],[222,108]],'#50845b',1.8);circle(222,108,3.1,green);
+  label('葉緑体',100,60,green,21,'right');
+  sunshine(270,47,19);
+  label('光',318,38,st.shine>.1?gold:muted,21);
+  photon([282,80],[307,133],t,st.shine,1.05);
+  photon([260,84],[282,138],t+.55,st.shine,1.05);
+  photon([241,78],[259,149],t+1.08,st.shine,1);
+  label('ストロマ',547,95,green,20);
+  movingGas([[176,201],[118,166],[32,166]],'#ce6350','oxygen',t/4.8+.42,12.5,3.3);
+  label('O₂',55,130,'#bd3f33',25);
+  movingGas([[30,286],[116,286],[176,249]],'#428ba8','water',t/4.4+.34,13,3.3);
+  label('H₂O',58,325,'#226a8b',24);
+  orbit(770,230,105);
+  movingGas([[1066,150],[967,150],[851,174]],'#457e6d','co2',ca/4.4+.39,11,3.3);
+  label('CO₂',1033,111,ink,24);
+  movingGas([[853,294],[950,333],[1065,333]],'#457e6d','sugar',ca/6+.61,9.3,3.3);
+  label('G3P',1023,296,ink,23);label('糖の合成へ',1023,370,green,17);
+  handoff([433,183],[654,183],'ATP','ATP',rot/3.9+.37,'#904d00','#fff0be','#df9624',545,159,18);
+  handoff([439,251],[654,251],'NADPH','NADPH',t/4.1+.16,violet,'#f5eaff','#a179c3',545,226,18);
+  arrow([[678,301],[431,301]],'#6b9067',3.1,12,true);
+  const u=frac(ca/4.8+.62);
+  withAlpha(show(u),()=>{const [x,y]=route([678,301],[431,301],u);bead(x,y,8,'Pi');bead(x+17,y,7,'Pi')});
+  label('ADP ＋ Pi ・ NADP⁺',551,328,muted,17,'center',true);
+ }
+}
+
+// Lipids, protein domains, pigment clusters and rotary enzyme adapted from
+// 見えるATP合成 · simulations/atp-synthesis/chain.js (見える生物学).
+function line(c,pts,color,width) {
+    c.beginPath();
+    pts.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));
+    c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  function oval(c,x,y,rx,ry,color,rim,angle=0){
+    c.beginPath();c.ellipse(x,y,rx,ry,angle,0,TAU);
+    c.fillStyle=color;c.fill();
+    if(rim){c.lineWidth=.85;c.strokeStyle=rim;c.stroke()}
+  }
+  function gradient(c,x,y,x2,y2,...colors){
+    const g=c.createLinearGradient(x,y,x2,y2);
+    colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));
+    return g;
+  }
+  // Scaled version of the two-tail lipids in 見える選択的透過性. Cache
+  // only the individual lipids: the two leaflets can move independently.
+  function lipid(bend){
+    const tile=document.createElement('canvas');tile.width=60;tile.height=132;
+    const c=tile.getContext('2d');
+    c.scale(4,4);c.translate(7.5,6);c.lineJoin=c.lineCap='round';
+    for(const k of [-1,1]){
+      const pts=[[0,2],[2*k,5]];
+      for(let i=0;i<9;i++){
+        const t=i/8;
+        pts.push([k*2.35+(i%2?.46:-.46)+bend*t*t-(k>0?max(0,t-.48)*4.1:0),6+2*i]);
+      }
+      line(c,pts,'#bb8a4a',2.5);line(c,pts,'#f4c575',1.77);
+      line(c,pts.map(([x,y])=>[x-.36,y]),'#ffe7af',.71);
+      oval(c,2*k,5,1.1,1.1,'#ffda8d','#b9843b');
+    }
+    const g=c.createRadialGradient(-1.55,-1.87,0,0,0,5.1);
+    g.addColorStop(0,'#ecffff');g.addColorStop(.52,'#79cfc5');g.addColorStop(1,'#429e96');
+    oval(c,0,0,4.62,4.62,g,'#438e88');
+    return tile;
+  }
+  let lipids;
+  function membrane(c,w,t,d) {
+    if(!lipids)lipids=[-.8,0,.7,1.3].map(lipid);
+    c.fillStyle=gradient(c,0,-d,0,d,'#eac27f','#ffedc9','#eac27f');
+    c.fillRect(0,-d,w,2*d);
+    for(const f of [-1,1]){
+      const step=w<520?9:10.5;
+      for(let i=-1;i<w/step+1;i++){
+        const x=step*(i+.2*f)+.42*sin(i*1.71+2*t);
+        const y=f*d+.75*sin(.047*x+t*1.1)+.31*cos(i*2.83+f*t*1.68);
+        c.save();c.translate(x,y);c.scale(-f*step/10,-f*d/23);
+        c.transform(1,0,.054*sin(i*.9+1.5*t),1,0,0);
+        c.drawImage(lipids[(i+4+f)%4],-7.5,-6,15,33);
+        c.restore();
+      }
+    }
+  }
+  
+function light(){
+ const w=W,mid=mob?248:257,half=mob?21:26,a=w*.123,b=w*.362,c=w*.565,x=w*.841,
+ d=mob?29:68,r=mob?23:47,chl=true,t=st.photo,n=mob?7.4:10.8,fs=mob?13.5:19;
+ const u=frac(t/6.4+.05),angle=st.rotor*.24*TAU;
+ const g=smooth(st.grad),fn=w*.645,fy=-115,fd=c+d*.33,fdY=-85;
+ const q0=a+d*.87,q1=b-d*.76,pc1=b+d*.53,pc2=c-d*.57;
+ const h=(X,Y,size=n,mark='H⁺')=>bead(X,Y,size,'Hplus',mark);
+ const e=(X,Y,size=n,mark='e⁻')=>bead(X,Y,size,'electron',mark);
+ ctx.save();ctx.translate(0,mid);
+ ctx.fillStyle=fill(0,-mid,0,-half,'#ffffff','#f7fcf7','#eaf7ee');ctx.fillRect(0,-mid,w,mid+1);
+ ctx.fillStyle=fill(0,0,0,H-mid,'#ffefe4','#fff8f1','#fffcf8');ctx.fillRect(0,0,w,H-mid);
+ const carrier=['#cdedff','#85bcea','#427cb3','#2a679d'];
+ const teal=['#a4e0d9','#55abae','#266a80','#225d73'];
+    const sea=['#98d6e8','#56a1bd','#316788','#245974'];
+    const leaf=['#bbe299','#65b476','#29845f','#256746'];
+    const pine=['#9edac3','#4baa89','#247563','#1f6355'];
+    const gray=['#dce8df','#8cac9e','#58776f','#527269'];
+    const purple=['#dec3f5','#a37acd','#7650a9','#633f91'];
+
+    function domain(u,v,rx,ry,palette,angle=0,seed=0) {
+      ctx.save();ctx.translate(u,v);ctx.rotate(angle);
+      const verts=[];
+      for(let i=0;i<24;i++){
+        const p=i*TAU/24, rad=1+.125*cos(5*p+seed)+.061*sin(3*p+seed)+.043*sin(8*p+1.6*seed);
+        verts.push([rx*rad*cos(p),ry*rad*sin(p)]);
+      }
+      ctx.beginPath();
+      for(let i=0;i<=24;i++){
+        const [u,v]=verts[i%24], [u2,v2]=verts[(i+1)%24];
+        if(!i)ctx.moveTo((u+u2)/2,(v+v2)/2);
+        else ctx.quadraticCurveTo(u,v,(u+u2)/2,(v+v2)/2);
+      }
+      ctx.closePath();
+      ctx.fillStyle=fill(-rx*.43,-ry*.89,rx*.47,ry*.85,...palette);
+      ctx.fill();ctx.strokeStyle=palette[3];ctx.lineWidth=.86;ctx.stroke();
+      ctx.clip();
+      // Secondary contours give the outer domains volume without extra labels.
+      for(let i=0;i<3;i++){
+        const phi=seed+i*2.08,px=rx*.71*cos(phi),py=ry*.70*sin(phi);
+        const g=ctx.createRadialGradient(px,py,0,px,py,max(rx,ry)*.66);
+        g.addColorStop(0,i===2?'#10384b36':'#f4ffff4a');g.addColorStop(1,'#ffffff00');
+        disk(px,py,rx*.86,ry*.86,g);
+      }
+      disk(-rx*.24,-ry*.61,rx*.24,ry*.105,'#ffffff56',null,-.4);
+      disk(-rx*.54,-ry*.40,rx*.065,ry*.087,'#ffffff4c');
+      ctx.restore();
+    }
+    // A bank of packed transmembrane helices. Width follows the available
+    // column; height stays matched to the hydrophobic core on narrow screens.
+    function bundle(u,rx,n,pal,seed,lean=0){
+      const step=rx*2/n;
+      domain(u,0,rx*.95,half*.96,pal,0,seed);
+      for(let i=0;i<n;i++){
+        const y=2.2*sin(seed+i*3.6), len=half+4+2*cos(i*2.2+seed);
+        const rad=step*.68, px=u-rx+(i+.5)*step;
+        ctx.save();ctx.translate(px,y);ctx.rotate((lean+.067*sin(i*2.77+seed))*min(d/50,1));
+        const g=fill(-rad,0,rad,0,pal[2],pal[0],pal[1],pal[2]);
+        const bend=rad*(.21+.36*cos(seed+i));
+        ctx.beginPath();ctx.moveTo(-rad,-len+rad);
+        ctx.bezierCurveTo(-rad,-len-rad*.53,rad,-len-rad*.26,rad,-len+rad);
+        ctx.bezierCurveTo(rad,-len*.43,rad-bend,len*.24,rad,len-rad);
+        ctx.bezierCurveTo(rad,len+rad*.18,-rad,len+rad*.42,-rad,len-rad);
+        ctx.bezierCurveTo(-rad+bend,len*.41,-rad,-len*.14,-rad,-len+rad);
+        ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=pal[3];ctx.lineWidth=.7;ctx.stroke();
+        ctx.clip();
+        ctx.fillStyle=fill(0,-len,0,len,'#ffffff6b','#ffffff00','#0e3f431a','#113b4d5b');
+        ctx.fillRect(-rad*1.4,-len,rad*2.8,len*2);
+        for(let k=-len+5;k<len;k+=max(4.9,rad*.76)){
+          ctx.beginPath();ctx.moveTo(-rad,k+2.5);ctx.quadraticCurveTo(-rad*.08,k+1,rad,k-2.5);
+          ctx.strokeStyle='#123c452c';ctx.lineWidth=1;ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    // Small embedded heme groups and Fe–S centers. The visible groups
+    // identify the type of complex; their number is schematic.
+    function heme(px,py,angle){
+      const r=min(5.6,d*.14);
+      ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.scale(1,.76);
+      disk(0,0,r*1.38,r*1.30,'#1e3a472d');
+      for(let k=0;k<4;k++){
+        ctx.rotate(Math.PI/2);
+        disk(.73*r,0,.48*r,.63*r,'#a37061','#613d3f');
+      }
+      disk(0,0,r*.51,r*.51,'#f1b773','#623d3e');
+      ctx.restore();
+    }
+    function cluster(px,py){
+      const r=min(2.25,d*.063);
+      for(let i=0;i<4;i++){
+        const a=i*TAU/4+.45;
+        disk(px+1.32*r*cos(a),py+1.28*r*sin(a),r,r,i%2?'#e7be69':'#8b5843','#613f37');
+      }
+    }
+    
+ // Free proton pools, with extra particles passing through the enzyme in darkness.
+ const cool=[[.14,-118],[.217,-186],[.345,-134],[.387,-181],[.743,-54],[.956,-178]];
+ const warm=[[.263,91],[.405,153],[.53,119],[.705,101],[.82,149],[.96,132],[.63,151],[.298,165],[.489,158],[.59,78]];
+ const rotIn=[x+r*1.35,72],gate=[x+r*.90,5],rotOut=[x+r*1.64,-66];
+ const entrance=[rotIn,[x+r*1.35,25],gate];
+ const exit=[[gate[0],-5],[x+r*1.57,-24],rotOut];
+ function drift(j,v,sz){const X=w*v[0],Y=v[1];h(X+sin(st.time*.85+j*1.86)*3,Y+cos(st.time*.71+j*3.51)*4,sz)}
+ cool.forEach((v,j)=>drift(j,v,n*.89));warm.forEach((v,j)=>drift(j+9,v,n*.93));
+ for(let j=0;j<6;j++){
+  const from=[w*[.27,.38,.458,.625,.753,.85][j],[125,93,119,111,147,102][j]];
+  const to=[w*[.095,.296,.354,.425,.525,.67][j],[-187,-168,-94,-123,-177,-72][j]];
+  const {p,dir}=st.pool[j];
+  const ps=dir<0?[from,[b+d*.27,49],[b,10],[b-.35*d,-20],[b-.41*d,-85],to]:[from,...entrance,...exit,to];
+  const jigg=1-show(p,.15);
+  const [px,py]=at(ps,smooth(p));
+  h(px+sin(j+st.time)*jigg*3,py+cos(j*1.34+st.time*.85)*jigg*3,n*.96)
+ }
+ anatomy('membrane',()=>{
+ membrane(ctx,w,0,half);
+ {
+ // Lateral antenna domains, paired reaction-center pigments and the
+      // lumen-facing water-oxidation site of PSII. PSI protrudes stromally.
+      for(const center of [a,c]){
+        const ps2=center===a,pal=ps2?leaf:pine;
+        const q=ps2?1:-1;
+        domain(center,24*q,d*.65,18,pal,.06,2.3);
+        bundle(center,d*.83,6,pal,ps2?1:2,-.07);
+        for(const f of [-1,1]){
+          domain(center+f*d*.79,1,d*.29,27,pal,-.09*f,2+f);
+          for(let i=0;i<3;i++){
+            const px=center+f*d*(i===1?.87:.72),py=-14+11*i;
+            const rp=min(5.2,d*.122);
+            path([[px,py],[px+f*rp*.49,py+4],[px,py+6.5]],'#305f45',1.25);
+            disk(px,py,rp,3.8,fill(px-rp,py-2,px+rp,py+3,'#e6f491','#abd442','#6a9830'),'#427825',f*.49);
+            disk(px,py,1,1,'#699339');
+          }
+          disk(center+f*d*.145,-11,min(5,d*.128),5.6,'#639e25','#285b2a',f*.24);
+        }
+        domain(center-.21*d,32*q,d*.45,13,ps2?pine:leaf,.08,1);
+        if(ps2){
+          for(const [i,j] of [[0,0],[1,0],[.5,1],[1.5,1]])disk(center+.09*d+(i-.75)*4.4,33+j*4,3.4,3.4,'#9b7453','#644531');
+        }
+      }
+    }
+    // III and b6f are dimers, with a visible seam and two helical bundles.
+    for(const f of [-1,1]){
+      const px=b+f*d*.46, palette=chl?(f>0?leaf:pine):(f>0?teal:sea);
+      domain(px,-26,d*.46,chl?9:21,palette,f*.1,3+f);
+      bundle(px,d*.44,4,palette,2+f,-.08*f);
+      domain(px,23,d*.43,chl?19:13,palette,-f*.12,1+f);
+      domain(px+f*d*.14,chl?31:-36,d*.28,10,palette,.18*f,2);
+      heme(px,-11,.33*f);
+      if(f===1)cluster(px+.13*d,12);
+    }
+    
+ });
+ const s={turns:angle/TAU,n:14,site(i){const a=angle+TAU*i/14;return {angle:a,bound:cos(a)<.8}},opening(){return .6+.6*sin(angle*3)}};
+ // Stator with a fixed lateral a subunit; c ring and shaft share a phase.
+    const head=-86, phase=s.turns*TAU, radius=r*(chl?.91:.76);
+    const stator=[[x+r*1.04,12],[x+r*1.2,-24],[x+r*1.16,head+7],[x+r*.71,head-16],[x,head-19]];
+    path(stator,'#4f7468',6.8);path(stator,'#8fab9f',4.8);
+    domain(x+r*1.08,0,r*.49,half+7,gray,.02);
+    path([[x,0],[x,head]],'#b56720',r*.44);
+    path([[x-1,0],[x-1,head]],'#f7b954',r*.31);
+    for(const sign of [-1,1]){
+      const strand=[];
+      for(let j=0;j<=12;j++){
+        const a=phase+j*.15+(sign>0?0:Math.PI);
+        strand.push([x+sin(a)*r*.145,-22-j*4.6]);
+      }
+      path(strand,sign>0?'#b76520':'#ffe49e',2.4);
+    }
+    disk(x,0,radius,half+1,'#c77f30');
+    const front=[];
+    for(let i=0;i<s.n;i++){
+      const site=s.site(i), z=sin(site.angle);
+      if(z>-.2)front.push({u:x+cos(site.angle)*radius*.84,z,bound:site.bound});
+    }
+    const helix=radius*(chl?.196:.33);
+    for(const {u,z,bound} of front.sort((a,b)=>a.z-b.z)){
+      const g=fill(u-helix,0,u+helix,0,'#da822f','#ffe097','#ee9d38','#c47727');
+      const dy=4*z,hh=half+1;
+      ctx.beginPath();ctx.roundRect(u-helix,dy-hh,2*helix,2*hh,helix);
+      ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#ae6421';ctx.lineWidth=.85;ctx.stroke();
+      if(z>.18&&bound)bead(u,dy,min(3.2,helix*.68),"Hplus");
+    }
+    for(const i of [-1,1,0]){
+      const u=x+i*r*.67,v=head+(i?0:3),palette=i?teal:purple;
+      const opening=!i?s.opening(0):0;
+      domain(u,v,r*.52,19,palette,i*.23,1.9+i);
+      domain(u,v-9-opening*2,r*.52,12,palette,i*.17,3+i);
+      domain(u,v+10+opening*2,r*.47,10,palette,-i*.24,2+i);
+    }
+    
+ // Water oxidation is on the lumen-facing domain. O atoms move continuously into O₂.
+ const site=[a+d*.07,43],water=[a*.43,116],oxygen=[a*1.61,142];
+ const v=frac(t/12.8+.455),split=.43;
+ const dx=mob?8:12,dr=mob?6.9:9.8;
+ arrow([water,[a*.6,84],[a-7,51]],'#43899f',2.2,8,true);
+ arrow([[a+9,54],[a*1.42,96],oxygen],'#d67559',2.2,8,true);
+ label('2 H₂O',a*.59,146,'#226688',fs,'center',true);
+ label('O₂',oxygen[0]+4,161,'#a63c32',fs,'center',true);
+ const wp=at([water,[a*.59,83],site],ramp(v,0,split));
+ const op=at([site,[a*1.34,93],oxygen],ramp(v,split,.93));
+ for(const sign of [-1,1]){
+  const base=v<split?wp:op;
+  const separation=mix(dx*1.21,dr*.79,ramp(v,.28,.5));
+  const ox=base[0]+sign*separation,oy=base[1]+sign*(1-ramp(v,.29,.47))*6;
+  withAlpha(show(v,.10),()=>bead(ox,oy,dr,'O'));
+  for(const dir of [-1,1]){
+   const pr=ramp(v,split,.83),i=(sign+1)+(dir+1)*.5;
+   const hx=wp[0]+sign*separation+dir*dr,hy=wp[1]+sign*6*(1-ramp(v,.29,.47))+dr*.87;
+   const end=[w*(.21+.049*i),62+i*19];
+   const [px,py]=at([[hx,hy],[a+d*.75+dir*6,63+sign*5],end],pr);
+   withAlpha(ramp(v,0,.1)*ramp(v,.86,.73),()=>{
+    if(v<=split)bead(px,py,dr*.59,'H','','#7aa5b7');
+    else {const q=ramp(v,split,.49);withAlpha(1-q,()=>bead(px,py,dr*.59,'H'));withAlpha(q,()=>h(px,py,mix(dr*.59,n*.85,q)))}
+   })
+  }
+ }
+ // Excitation and a plastoquinone shuttle. Electrons travel on the mobile carrier.
+ const launch=[site,[a,8],[a+d*.14,-10],[q0,-7]];
+ const shuttle=ramp(u,.205,.435)-ramp(u,.57,.88),qx=mix(q0,q1,shuttle),qy=-7+shuttle*13;
+ const qR=mob?10:16;
+ const downstream=[[q1,6],[b,5],[b+d*.22,half+2],[pc1,half+21]];
+ const pcPath=[[pc1,half+21],[(b+c)/2,half+31],[pc2,half+19]];
+ const upstream=[[pc2,half+19],[c-d*.35,half+4],[c,0],[c-d*.11,-22],[fd,fdY],[fn,fy]];
+ const bw=mob?2:3;
+ withAlpha(.34+st.shine*.66,()=>{for(const ps of [launch,[[q0,-7],[q1,6]],downstream,pcPath,upstream])arrow(ps,'#4884bf',bw,bw*3.65,true)});
+ 
+ // Net proton uptake on the stromal side and release into the lumen.
+ withAlpha(.32+.6*st.shine,()=>{
+  arrow([[q0,-99],[q0,-35]],'#da674e',bw*.92,mob?7:9,true);
+  arrow([[b-d*.31,43],[b-d*.27,69],[b,100]],'#da674e',bw*.92,mob?7:9,true)
+ });
+ const pqcol=fill(qx-qR,qy-qR,qx+qR,qy+qR,'#fff9a1','#ebbe48','#bd8424');
+ circle(qx,qy,qR,pqcol,'#a47323',1.2);
+ label('PQ',(q0+q1)*.5+(mob?4:0),-half-14,'#826112',mob?12:16,'center',true);
+ for(let j=0;j<2;j++){
+  const qi=u-j*.05,side=j?1:-1;
+  const qt=ramp(qi,.024,.139)-ramp(qi,.45,.56);
+  const pin=[q0+side*8,-106-j*22],qplace=[qx+side*qR*.58,qy-qR*.46];
+  const pout=[b+d*.14+side*n*1.2,113+j*19];
+  const [phx,phy]=qi<.45?at([pin,[q0+side*7,-48],qplace],ramp(qi,.02,.15)):at([qplace,[b-d*.43,8],[b-d*.31,49],pout],ramp(qi,.45,.65));
+  withAlpha(ramp(qi,.015,.053)*ramp(qi,.66,.59),()=>h(phx,phy,n*(.91-.26*qt),qt>.68?'H':'H⁺'));
+ }
+ 
+ label('PC',(b+c)*.5,half+66,blue,mob?12:16,'center',true);
+ domain(fd,fdY,mob?12:20,mob?10:15,carrier,.13,3.2);cluster(fd-2,fdY+1);
+ domain(fn,fy,mob?17:25,mob?14:18,purple,-.18,2.2);
+ label('Fd',fd-d*.61,fdY-12,blue,mob?12:16,'center',true);
+ label('FNR',fn+(mob?29:48),fy-5,violet,mob?12:16,'center',true);
+ // One electron at a time passes along each PC and Fd.
+ for(let j=0;j<2;j++){
+  const side=j?1:-1,q=[qx+side*qR*.58,qy+qR*.35],qStart=u-j*.061;
+  let point,size=n*.86;const qEnd=u-j*.081;
+  const pcLane=pcPath.map(([xx,yy],k)=>[xx,yy+(j?(k===1?18:12):0)]);
+  const pcU=ramp(qEnd,.564,.717)-ramp(qEnd,.74,.913);
+  const pc=at(pcLane,pcU);
+  domain(...pc,mob?8.4:12,mob?7.4:9.7,carrier,.07,4.6);
+  if(qStart<.142)point=at([...launch.slice(0,-1),q],ramp(qStart,0,.142));
+  else if(qEnd<.44)point=q;
+  else if(qEnd<.564)point=at([q,...downstream.slice(1,-1),pcLane[0]],ramp(qEnd,.44,.564));
+  else if(qEnd<.717)point=pc;
+  else point=at([pcLane[2],...upstream.slice(1)],ramp(qEnd,.717,.916));
+  if(qStart>.105&&qEnd<.545)size*=1-.27*ramp(qStart,.105,.145)*ramp(qEnd,.545,.44);
+  withAlpha(ramp(qStart,0,.021)*ramp(qEnd,.918,.886),()=>e(...point,size));
+ }
+ const extraH=at([[fn+w*.073,-62],[fn+w*.049,-92],[fn,fy]],ramp(u,.76,.93));
+ withAlpha(ramp(u,.765,.81)*ramp(u,.948,.91),()=>h(...extraH,n*.86));
+ // Incident light and energy transfer to the two reaction centers.
+ for(const center of [a,c]){
+  const k=center===a?1:2,L=center-(k===1?(mob?28:78):(mob?46:138)),f=center===a?.085:.791;
+  const phase=frac(u-f+.02);
+  withAlpha(st.shine*(1-ramp(phase,.05,.15))*ramp(phase,0,.03),()=>circle(center,-9,d*.75,ballgrad(center,-9,d*.75,'#fffb98c5','#fff1785d','#ffdb3800')));
+  photon([L,-150],[center-d*(k===1?.64:1.07),-29],t+k,st.shine,mob?.82:1.25);
+  label('光',L,-168,st.shine>.4?gold:muted,fs,'center',true);
+  label(mob?(k===1?'PSⅡ':'PSⅠ'):(k===1?'光化学系Ⅱ':'光化学系Ⅰ'),center+(k===1?d*.16:-d*.59),k===1?-57:-64,green,fs,'center',true,mob?51:123)
+ }
+ label('b₆f',b,-56,green,fs+1,'center',true);
+ // A coupled rotary shaft and a stromal catalytic head. H⁺ enters from the lumen.
+ const tA=frac(st.rotor/2.6);
+ withAlpha(.3+.7*g,()=>{arrow(entrance,'#d3573d',bw,8,true);arrow(exit,'#d3573d',bw,8,true)});
+ const motorIn=[[x+r*.52,125],[x+r*1.31,98],...entrance];
+ const motorOut=[...exit,[x+r*1.67,-102],[x+r*1.43,-128]];
+ for(let j=0;j<2;j++){
+  const z=frac(tA+j*.5);
+  withAlpha(g*show(z,.15),()=>{h(...at(motorIn,z),n*.89);h(...at(motorOut,z),n*.89)})
+ }
+ const badge=(q,X,txt,pre,fg,bg,edge,lightness)=>{
+  label(pre,X-(txt==='NADPH'&&mob?12:0),-194,ink,mob?12.6:18,'center',true,mob?112:205);
+  arrow([[X,-182],[X,-170]],'#52846d',2.2,8);
+  withAlpha(.46+.54*lightness,()=>tag(txt,X,-152,mob?13.5:19,fg,bg,edge,.6));
+  const p=frac(q);
+  withAlpha(lightness*show(p,.23),()=>bead(X+(txt==='NADPH'?(mob?32:52):(mob?25:39))+p*(mob?8:14),-150-p*25,mob?5:8,txt))
+ };
+ badge(u+.084,fn-(mob?9:0),'NADPH',mob?'NADP⁺ + 2e⁻ + H⁺':'NADP⁺ ＋ 2 e⁻ ＋ H⁺',violet,'#f3e8ff','#ad85ce',st.shine);
+ badge(frac(st.rotor*.72),x+(mob?9:0),'ATP','ADP ＋ Pi','#924e00','#fff0bd','#d99326',g);
+ label('ATP合成酵素',x-(mob?18:25),mob?76:64,green,mob?13.5:19,'center',true);
+ const membraneX=mob?w*.696:w*.72;
+ if(mob){
+  path([[membraneX,21],[membraneX,36],[membraneX-8,46]],'#52846d',1.5);
+  label('チラコイド膜',membraneX-18,55,ink,12.2,'center',true,74)
+ }else label('チラコイド膜',membraneX,0,ink,16,'center',true,145);
+ const title=(str,y,lvl)=>{
+  label(str,mob?12:22,y,green,mob?15.5:21,'left',true);
+  const x0=mob?w-77:w-125,sw=mob?9:15;
+  label('H⁺ 濃度',x0-9,y,'#944234',mob?12.5:16,'right',true);
+  for(let i=0;i<6;i++){
+   rect(x0+i*(sw+2),y-6,sw,12,3,'#eddfd9');
+   withAlpha(lim(lvl*6-i),()=>rect(x0+i*(sw+2),y-6,sw,12,3,'#e56c56'))
+  }
+ };
+ title('ストロマ',-mid+22,.55-.29*g);
+ title('チラコイド内腔',H-mid-21,.55+.4*g);
+ ctx.restore()
+}
+// One orbit represents the fixation of three CO₂. Maintain 15 C in regenerated
+// RuBP and carry 3 C into the outgoing triose. Indexing here is an illustration
+// of carbon counts, not an isotope mapping.
+function carbonFrame(f){
+ const x=W*.5,y=mob?222:233,rx=mob?108:273,ry=mob?121:147;
+ const pos=ang=>[x+rx*cos(ang),y+ry*sin(ang)];
+ const join=.132,divide=.254,redEnd=.494,leave=.613,reorg=.747;
+ const phi=f<join?mix(1,1.25,ramp(f,0,join)):
+ f<divide?mix(1.25,1.5,ramp(f,join,divide)):
+ f<redEnd?mix(1.5,2,ramp(f,divide,redEnd)):
+ f<leave?mix(2,2.23,ramp(f,redEnd,leave)):
+ f<reorg?mix(2.23,2.5,ramp(f,leave,reorg)):mix(2.5,3,ramp(f,reorg,1));
+ const [cx,cy]=pos(phi*PI),r=mob?4.85:8.25,dx=2.09*r,dy=2.86*r;
+ const source=mob?[82,72]:[224,61],sink=mob?[332,379]:[942,407];
+ const points=[];
+ for(let i=0;i<18;i++){
+  const row=floor(i/6),k=i%6,isCO=k===5,isOut=i>=15;
+  const offset=[(k-2)*dx,(row-1)*dy];
+  let op=1,src=false,out=false;
+  const compound=[(k-2.5)*dx,(row-1)*dy];
+  const PGA=[compound[0]+(k<3?-1:1)*r*.68,compound[1]];
+  let [u,v]=route(offset,compound,ramp(f,.068,join));
+  [u,v]=route([u,v],PGA,ramp(f,join+.013,divide-.025));
+  let X=cx+u,Y=cy+v;
+  if(isCO&&f<join){
+   const arrival=ramp(f,.005,join);
+   [X,Y]=route([source[0]+dx*(row-1)*1.22,source[1]],pos(PI*1.25).map((a,j)=>a+compound[j]),arrival);
+   op=ramp(f,0,.025);src=true
+  }
+  if(f>=leave){
+   if(isOut){
+    const start=pos(2.23*PI),p=ramp(f,leave,.835);
+    [X,Y]=route([start[0]+PGA[0],start[1]+PGA[1]],[sink[0]+(i-16)*dx,sink[1]],p);
+    op=ramp(f,.919,.81);out=true
+   }else{
+    const k2=[0,1,2,8,3,4,5,6,7,13,9,14,10,11,12][i];
+    const five=[(k2%5-2)*dy,(floor(k2/5)-1)*dx];
+    const final=[(k2%5-2)*dx,(floor(k2/5)-1)*dy];
+    const mix1=ramp(f,leave,reorg),mix2=ramp(f,.782,.961);
+    [u,v]=route(route(PGA,five,mix1),final,mix2);
+    X=cx+u;Y=cy+v
+   }
+  }
+  points.push({X,Y,op,src,out})
+ }
+ return {x,y,rx,ry,r,pos,points,source,sink,phi}
+}
+function calvin(){
+ const f=clockOfCarbon(),{x,y,rx,ry,r,pos,points,source,sink}=carbonFrame(f);
+ const fs=mob?14:20,sm=mob?12.5:17,wt=mob?9:14;
+ const first=f<.254,reduce=f>=.254&&f<.494,exit=f>=.494&&f<.747,regen=f>=.747;
+ 
+ const glow=ctx.createRadialGradient(x,y,ry*.45,x,y,rx*1.17);glow.addColorStop(0,'#f7fcf3');glow.addColorStop(.7,'#eef8e8');glow.addColorStop(1,'#ffffff00');
+ disk(x,y,rx*1.18,ry*1.24,glow);
+ label('ストロマ',mob?14:24,24,green,mob?15:20,'left');
+ // A broken circle leaves space for the four molecule clusters.
+ for(let j=0;j<4;j++){
+  const highlight=[first,reduce,exit,regen][j];
+  const mid=PI*(1+j*.5);
+  arcArrow(x,y,rx,ry,mid+(j%2?.185:.235),mid+PI*.5-(j%2?.29:.2),highlight?'#43a78b':'#97cfb9',wt,wt*1.95)
+ }
+ const p0=pos(1.25*PI),p1=pos(1.75*PI),p2=pos(2.23*PI),p3=pos(2.75*PI);
+ arrow([source,[p0[0]-r*1.3,p0[1]-r*.6]],'#41957c',mob?2.6:3.5,mob?9:13,true);
+ arrow([p2,sink],'#41957c',mob?2.6:3.5,mob?9:13,true);
+ label('CO₂ × 3',source[0],source[1]+(mob?-15:-25),ink,fs,'center',true);
+ label('3-PGA × 6',x,y-ry-(mob?41:57),ink,fs);
+ label('G3P × 5',x,y+ry+(mob?42:56),ink,fs);
+ if(mob){
+  label('RuBP × 3',58,y,ink,13.1,'right',true,53);
+  label('G3P × 6',345,y,ink,13.1,'left',true,52)
+ }else{
+  label('RuBP × 3',x-rx-128,y,ink,fs);
+  label('G3P × 6',x+rx+129,y,ink,fs)
+ }
+ label('G3P × 1',sink[0],sink[1]+(mob?21:-32),green,fs,'center',true);
+ label('糖の合成へ',sink[0],sink[1]+(mob?42:29),green,sm,'center',true);
+ function eventName(str,point,active){
+  label(str,...point,active?'#075f47':'#4e7769',fs,'center','#f2f9ed')
+ }
+ eventName('CO₂固定',mob?[159,164]:[417,167],first);
+ eventName('還元',mob?[241,164]:[682,167],reduce);
+ eventName('RuBP再生',mob?[187,290]:[430,304],regen);
+ // Inputs converge at their reaction. ADP and NADP⁺ return to the stromal pool.
+ function energy(atp,redFlag,src,dst,output,pulse,where,ret){
+  const tsize=mob?12.3:17;
+  arrow([src,dst],'#d79a33',mob?2:2.7,mob?8:11,true);
+  arrow([dst,output],'#80a195',mob?2:2.7,mob?8:11,true);
+  const amt=lim(pulse*1.6),back=lim((pulse-.45)*1.85);
+  withAlpha(show(amt,.2),()=>{
+   const [px,py]=route(src,dst,amt);bead(px,py,mob?5:8,'ATP');
+   if(redFlag)bead(px+(mob?6:10),py+(mob?8:11),mob?5:8,'NADPH')
+  });
+  withAlpha(show(back,.2),()=>bead(...route(dst,output,back),mob?5:8,'Pi'));
+  tag(atp+' ATP',...where,tsize,'#884800','#fff1c9','#df9b33',.55);
+  if(redFlag)tag('6 NADPH',where[0],where[1]+(mob?25:33),tsize,violet,'#f2e8fd','#a37fc6',.55);
+  label(atp+' ADP',...ret,muted,sm,'center',true);
+  if(redFlag)label('6 NADP⁺',ret[0],ret[1]+(mob?17:22),muted,sm,'center',true)
+ }
+ energy(6,true,mob?[325,75]:[826,76],p1,mob?[359,118]:[931,147],(f-.241)/.272,mob?[346,32]:[869,37],mob?[359,137]:[977,146]);
+ energy(3,false,mob?[71,381]:[259,391],p3,mob?[39,326]:[203,302],(f-.733)/.267,mob?[57,395]:[231,418],mob?[40,305]:[144,302]);
+ // Centre numbers keep the carbon accounting visible even when paused.
+ let caption,number;
+ if(f<.132){caption='RuBP ＋ CO₂';number='15 ＋ 3 ＝ 18'}
+ else if(f<.18){caption='固定直後の炭素数';number='6 × 3 ＝ 18'}
+ else if(f<.494){caption='3-PGA の炭素数';number='3 × 6 ＝ 18'}
+ else if(f<.613){caption='G3P の炭素数';number='3 × 6 ＝ 18'}
+ else if(f<.747){caption='再生へ ＋ 回路の外へ';number='15 ＋ 3 ＝ 18'}
+ else {caption='再生に使う炭素数';number='3 × 5 ＝ 5 × 3'}
+ label(caption,x,y-13,muted,sm,'center',false,mob?159:271,650);
+ label(number,x,y+15,green,mob?19:27,'center',false,mob?153:262,750);
+ for(const {X,Y,op} of points)withAlpha(op,()=>bead(X,Y,r,'carbon'))
+}
+
+const desc={
+ all:'チラコイド膜でつくられたATPとNADPHが、ストロマのカルビン回路で使われます。',
+ light:'光化学系ⅡとⅠが光を吸収します。水から取り出された電子は、最終的にNADP⁺に渡ります。',
+ calvin:'RuBPにCO₂が結合し、炭素を3個もつ3-PGAができます。'
+};
+const names={all:'葉緑体の断面。光化学反応とカルビン回路の間で物質が行き来する。',light:'チラコイド膜。上がストロマ、下が内腔。水由来の電子が光化学系Ⅱ、PQ、b₆f、PC、光化学系Ⅰ、Fd、FNRの順に渡る。',calvin:'カルビン回路。炭素15個のRuBPにCO₂の炭素3個が加わり、正味3個分の炭素を含むG3Pが回路を離れる。'};
+const legends={all:[['atp','ATP'],['nad','NADPH']],light:[['ee','電子 e⁻'],['hh','水素イオン H⁺']],calvin:[['cc','丸1個 ＝ 炭素原子1個']]};
+function readout(){
+ const f=clockOfCarbon();
+ if(!on){
+  if(!playing&&st.reserve>.99)return '光を消しました。再生して、H⁺の濃度差とカルビン回路の変化を観察しましょう。';
+  if(st.grad>.001)return '消灯しました。光による電子の移動が止まり、残ったH⁺の濃度差でしばらくATPができます。';
+  if(st.reserve>.001)return 'H⁺の濃度差が小さくなり、残ったATPとNADPHで進むカルビン回路も遅くなります。';
+  return '暗所ではATPとNADPHの供給が続かず、酵素の働きも弱まるため、回路は止まります。'
+ }
+ if(st.reserve<.97||st.grad<.92)return '光を当てると、再びH⁺の濃度差ができ、ATPとNADPHの供給が回復していきます。';
+ if(view==='all'){
+  if(st.time%24<8)return desc.all;
+  if(st.time%24<16)return '放出されるO₂は、光化学系Ⅱで水が酸化されて生じます。糖の炭素はCO₂に由来します。';
+  return 'CO₂を3分子固定し、G3Pを正味1分子得るために、ATPを9分子、NADPHを6分子使います。'
+ }
+ if(view==='light'){
+  const v=frac(st.photo/12.8+.455);
+  if(v>.29&&v<.63)return mob?'水の光酸化でO₂が発生します。\n2 H₂O → O₂ ＋ 4 H⁺ ＋ 4 e⁻':'光化学系Ⅱの内腔側で水が酸化されます。2 H₂O → O₂ ＋ 4 H⁺ ＋ 4 e⁻';
+  if(v>=.63&&v<.95)return '電子の受け渡しに伴ってH⁺が内腔にたまります。H⁺がATP合成酵素を通って戻るとATPができます。';
+  return mob?'PSⅡ（光化学系Ⅱ）からPSⅠ（光化学系Ⅰ）を経て、電子はNADP⁺に渡ります。':desc.light
+ }
+ if(f<.254)return 'ルビスコがRuBP 3分子にCO₂を計3分子結合させ、3-PGAが6分子できます。';
+ if(f<.494)return '還元にはATPを6分子、NADPHを6分子使います。3-PGAの炭素数を保ったままG3Pができます。';
+ if(f<.747)return 'G3P 6分子のうち、1分子が正味の生成物です。残り5分子はRuBPの再生に使います。';
+ return 'G3P 5分子の炭素15個を組み替え、ATPを3分子使ってRuBP 3分子を再生します。'
+}
+let dirty=true,hoverAnim=null,canDraw=false,lastReadout='';
+function setReadout(){
+ const str=readout();if(str!==lastReadout){$('desc').textContent=str;lastReadout=str}
+}
+function draw(){
+ if(!canDraw)return;
+ ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
+ ctx.lineJoin=ctx.lineCap='round';ctx.globalAlpha=1;
+ ctx.fillStyle='white';ctx.fillRect(0,0,W,H);
+ if(view==='all')overview();else if(view==='light')light();else calvin();
+ setReadout();dirty=false
+}
+const stage=$('panel'),field=$('field'),scene=$('scenes'),trans=$('transition');
+function isBig(){return stage.classList.contains('big')}
+function setLayout(){
+ const width=field.clientWidth;
+ if(!width)return;
+ const big=isBig(),h=big?field.clientHeight:Infinity;
+ 
+ mob=big?width/h<1.38:width<675;
+ W=mob?400:1100;H=mob?453:472;
+ 
+ if(mob&&!big){const extra=window.innerHeight<621?258:window.innerHeight<701?269:304;scale=min(width/W,1.4,max(.675,(window.innerHeight-extra)/H))}
+ else scale=min(width/W,h/H);
+ const ww=W*scale,hh=H*scale;
+ cv.style.width=ww+'px';cv.style.height=hh+'px';
+ const dpr=min(3,max(1.2,window.devicePixelRatio||1));
+ cv.width=Math.round(ww*dpr);cv.height=Math.round(hh*dpr);
+ const rect=cv.getBoundingClientRect(),fr=field.getBoundingClientRect();
+ for(const b of $('hot').querySelectorAll('button')){
+  const light=b.dataset.focus==='light',p=mob?(light?[194,146]:[200,326]):(light?[312,359]:[770,230]);
+  b.style.left=(rect.left-fr.left+p[0]*scale)+'px';b.style.top=(rect.top-fr.top+p[1]*scale)+'px';
+  b.style.paddingInline=Math.max(5,(mob?8:14)*scale)+'px';
+  b.style.fontSize=(mob?max(11.5,min(21,14.2*scale)):max(10.5,17*scale))+'px'
+ }
+ canDraw=true;draw()
+}
+function change(next){
+ if(next===view)return;
+ const previous=view;
+ const zoom=previous==='all'||next==='all',target=next==='all'?previous:next;
+ const ax=target==='light'?(mob?.49:.28):(mob?.5:.7),ay=target==='light'?(mob?.24:.46):(mob?.72:.49);
+ 
+ if(hoverAnim){hoverAnim.cancel();hoverAnim=null}
+ const animated=!!previous&&!!cv.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(animated){
+  trans.width=cv.width;trans.height=cv.height;
+  trans.style.width=cv.style.width;trans.style.height=cv.style.height;trans.hidden=false;
+  trans.getContext('2d').drawImage(cv,0,0)
+ }
+ view=next;
+ scene.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ $('hot').hidden=view!=='all';cv.setAttribute('aria-label',names[view]);
+ $('legend').innerHTML=legends[view].map(([k,v])=>'<span><i class="'+k+'"></i>'+v+'</span>').join('');
+ setLayout();
+ if(animated){
+  const tr=previous==='all'?'translate('+((.5-ax)*230)+'%,'+((.5-ay)*230)+'%) scale(2.3)':next==='all'?'translate('+((ax-.5)*100)+'%,'+((ay-.5)*100)+'%) scale(.36)':'scale(1.02)';
+  const an=trans.animate([{opacity:1,transform:'none'},{opacity:.92,offset:.32},{opacity:0,transform:tr}],{duration:zoom?740:330,easing:'cubic-bezier(.28,.05,.31,1)',fill:'both'});
+  hoverAnim=an;
+  an.onfinish=()=>{if(hoverAnim===an){trans.hidden=true;an.cancel();hoverAnim=null}}
+ }
+}
+function setButton(id,key,str){
+ const el=$(id);el.querySelector('use').setAttribute('href','#'+key);
+ el.querySelector('span').textContent=str;el.title=str;el.setAttribute('aria-label',str)
+}
+function sync(){
+ setButton('toggle',playing?'pause':'play',playing?'一時停止':'再生');
+ $('lamp').setAttribute('aria-checked',String(on));$('lamp').title=on?'光を消す':'光を当てる';
+ setButton('full',isBig()?'restore':'expand',isBig()?'元に戻す':'全画面');
+ dirty=true;draw()
+}
+function toggle(){playing=!playing;sync()}
+$('toggle').onclick=toggle;
+$('lamp').onclick=()=>{on=!on;st.delay=0;sync()};
+$('restart').onclick=()=>{st=initial();on=true;sync()};
+$('rate').onchange=ev=>{speed=Number(ev.target.value)};
+for(const b of scene.querySelectorAll('button'))b.onclick=()=>change(b.dataset.view);
+for(const b of $('hot').querySelectorAll('button'))b.onclick=()=>change(b.dataset.focus);
+function enlarge(big){
+ if(isBig()===big)return;
+ stage.classList.toggle('big',big);document.body.classList.toggle('locked',big);
+ if(big)stage.prepend(scene);else $('intro').append(scene);
+ setLayout();sync()
+}
+$('full').onclick=async()=>{
+ if(isBig()){if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen().catch(()=>{});enlarge(false);return}
+ enlarge(true);
+ if(stage.requestFullscreen){try{await stage.requestFullscreen()}catch(_){/* CSS fills the viewport when browser fullscreen is not available. */}}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)enlarge(false);setLayout()});
+for(const b of document.querySelectorAll('[data-open]')){
+ const el=$(b.dataset.open);
+ b.onclick=()=>{el.showModal()};el.querySelector('button').onclick=()=>el.close();
+ el.addEventListener('click',ev=>{if(ev.target===el){const r=el.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)el.close()}})
+}
+document.addEventListener('keydown',ev=>{
+ if(document.querySelector('dialog[open]')||ev.altKey||ev.metaKey||ev.ctrlKey)return;
+ if(ev.code==='Space'&&!ev.repeat&&!ev.target.closest('select,button,summary,a,input')){ev.preventDefault();toggle()}
+ if(ev.key==='Escape'&&isBig()&&!document.fullscreenElement)enlarge(false)
+});
+let last=performance.now();
+function tick(now){
+ const dt=min(.1,max(0,(now-last)*.001));last=now;
+ if(playing&&!document.hidden&&!document.querySelector('dialog[open]')){advance(dt*speed);dirty=true}
+ if(dirty)draw();
+ requestAnimationFrame(tick)
+}
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+window.addEventListener('resize',setLayout);
+if(window.ResizeObserver)new ResizeObserver(setLayout).observe(field);
+const requestedView=new URLSearchParams(location.search).get('view');
+view='';change(['light','calvin'].includes(requestedView)?requestedView:'all');
+sync();requestAnimationFrame(tick)
+</script>
+</body>
+</html>
