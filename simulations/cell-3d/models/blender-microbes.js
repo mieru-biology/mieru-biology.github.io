@@ -1,20 +1,20 @@
 // Blender cutaways and their selectable parts, in the same units as study.js.
-import {decode} from './decode.js?v=3';
+import {decode} from './decode.js?v=4';
 import {lighting} from './blender.js?v=2';
 
 const specs={
  yeast:{
-  offset:1.05,unit:5/8.30,initial:[.541,.052],
-  angles:{mito:[.315,.087],nuc:[.32,.07],rib:[.18,.12],er:[.48,.08],bud:[.61,.05]},
+  offset:1.05,unit:5/8.30,initial:[.835,.070],
+  angles:{mito:[.315,.087],nuc:[.32,.07],rib:[.18,.12],er:[.48,.08],bud:[.87,.05],scar:[1.38,.03]},
   anchors:{
-   wall:[-3.94,-.46,.448],mem:[-3.73,.24,.447],bud:[4.72,2.43,.448],
+   wall:[-3.94,-.46,.448],mem:[-3.73,.24,.447],bud:[5.70,3.46,.448],scar:[.040,-3.549,-.671],
    nuc:[-1.38,.21,.27],vac:[1.69,.03,.22],mito:[-.30,-2.40,.29],er:[-.09,-.66,.43],
    gol:[-2.063,1.581,.417],rib:[-.137,2.665,.281],cyto:[-2.39,.26,-.46],perox:[1.06,-1.62,.38]
   },
   details:{
    nuc:[
     ['核小体',[-1.875,.442,.64],'783999'],['核膜',[-1.31,-.76,.71],'9469c8 c29ae4 e0b8f6 8052ad b37adb'],
-    ['染色質',[-1.044,-.12,.487],'8651b5 a462c6 b469c2 bc83d5 a959b1'],['核膜孔',[-.87,-.672,.618],'673a98 e6bcf6 4f2a83']
+    ['染色質',[-1.086,-.175,.518],'9349b9 7141ac aa5ec6 a079d2 9c429f'],['核膜孔',[-.87,-.672,.618],'673a98 e6bcf6 4f2a83']
    ],
    mito:[
     ['芽に伸びる部分',[5.26,2.28,.24]],['枝分かれ',[3.60,1.885,.264]],
@@ -25,7 +25,7 @@ const specs={
    rib:[['大サブユニット',[-.169,2.623,.300],'62367f'],['小サブユニット',[-.112,2.64,.323],'55c7c9']],
    vac:[['母細胞の液胞',[1.69,.03,.22]],['芽の液胞',[4.98,1.84,.19]],['液胞膜',[1.756,.824,.411],'45b1cd 85dbec']],
    gol:[['ゴルジ体',[-2.06,1.58,.417],'cd7721 e98c1e f3a926 ffbf34 ffcf53'],['輸送小胞',[-2.473,1.677,.423],'ffbd43']],
-   bud:[['芽',[4.7,2.4,.45]],['出芽痕',[.078,-3.72,.023],'c18843 edba67 ffe3a0']]
+   scar:[]
   }
  },
  arch:{
@@ -72,9 +72,9 @@ function partName(k){
  if(k.startsWith('rib'))return 'rib';
  if(k==='plasmidAlt')return 'plasmid';
  if(/^motor|^flag/.test(k))return k.replace(/\d+$/,'');
- return ({rimWall:'wall',topWall:'wall',rimMem:'mem',topMem:'mem',topLayer:'layer'})[k]||k;
+ return ({rimWall:'wall',topWall:'wall',rimBud:'bud',topBud:'bud',rimMem:'mem',topMem:'mem',topLayer:'layer'})[k]||k;
 }
-const shell=id=>['wall','mem','layer'].includes(id);
+const shell=id=>['wall','mem','layer','bud'].includes(id);
 const rodShell=id=>['outer','pg','mem','peri'].includes(id);
 function createMesh(T,geom,tint){
  const mat=new T.MeshBasicMaterial({color:'#'+tint,side:T.DoubleSide});
@@ -126,7 +126,8 @@ export async function loadMicrobe(key,legacy){
    return {...p,anchor:anchor?toUnits(p.id==='flag'&&count===1?[4.827,-2.305,.139]:anchor):p.anchor};
   });
   if(key==='yeast'){
-   parts.push({id:'perox',name:'ペルオキシソーム',color:'#c98448',description:'脂肪酸の分解などを行う細胞小器官です。',anchor:toUnits(spec.anchors.perox),noDetail:true});
+   // Preserve the existing part numbers, appending the scar after the peroxisome.
+   parts.splice(parts.findIndex(p=>p.id==='scar'),0,{id:'perox',name:'ペルオキシソーム',color:'#c98448',description:'脂肪酸の分解などを行う細胞小器官です。',anchor:toUnits(spec.anchors.perox),noDetail:true});
    parts.find(p=>p.id==='mito').description='呼吸に関わる二重膜の細胞小器官です。枝分かれした管が母細胞から芽へと続きます。内部が見えるように4か所を開き、内膜のひだ（クリステ）を示しています。';
   }
   if(key==='arch'){
@@ -146,6 +147,14 @@ export async function loadMicrobe(key,legacy){
     name,anchor:toUnits(point),colors:palette?palette.split(' '):[],hue:palette?'#'+palette.slice(0,6):'#18806d'
    }));
   }
+  // The mother and bud share a continuous cell wall and the same material.
+  // Identify them by their mesh regions when the wall is shown in isolation.
+  if(key==='yeast'){
+   details.bud=['bud','scar'].map(id=>{
+    const p=parts.find(row=>row.id===id);
+    return {name:p.name,anchor:p.anchor,region:id,hue:p.color,colors:[]};
+   });
+  }
   const group=positive?source.group:new T.Group();
   if(positive){
    for(const o of [...group.children])if(useMesh(o.userData.partId))group.remove(o);
@@ -159,7 +168,7 @@ export async function loadMicrobe(key,legacy){
    }
    if(k.startsWith('top'))return mode!=='cut';
    if(k.startsWith('rim'))return mode==='cut';
-   if(mode==='outer')return shell(id)||id==='bud';
+   if(mode==='outer')return shell(id)||id==='scar';
    if(mode==='clear'&&id==='cyto')return false;
    return true;
   }
@@ -172,7 +181,10 @@ export async function loadMicrobe(key,legacy){
     return (u.partId===selected||selected==='flag'&&u.partId==='motor')&&
      (selected==='flag'&&allFlagella||u.art.endsWith('1'));
    }
-   if(selected==='bud')return u.partId==='bud'||u.partId==='wall'&&!u.art.startsWith('rim');
+   if(selected==='wall'||selected==='bud'){
+    if(u.partId==='scar')return selected==='bud';
+    return (u.partId==='bud'||u.partId==='wall')&&!u.art.startsWith('rim');
+   }
    if(selected==='er'&&u.attached)return true;
    return selected===u.partId&&!u.art.startsWith('rim');
   }
@@ -187,7 +199,7 @@ export async function loadMicrobe(key,legacy){
    geo.setIndex(new T.BufferAttribute(indices.subarray(3*t,3*(t+l)),1));
    const o=createMesh(T,geo,tint);
    o.name=art+'-'+tint;
-   o.userData={art,tint,partId:id,layer:id==='mem'?'shell':id==='motor'?'flag':id,
+   o.userData={art,tint,partId:id,layer:id==='mem'?'shell':id==='motor'?'flag':id==='bud'?'wall':id,
     attached:art==='ribBound',surface:!rod&&shell(id),visible};
    group.add(o);
   }

@@ -1,10 +1,10 @@
 import {sizeControls} from './learning.js?v=atlas33';
 import {partId} from './geometry.js';
 import {SoftwareRenderer} from './software.js?v=blender3';
-import {layers,unitNM,lengths} from './study.js?v=helix1';
+import {layers,unitNM,lengths} from './study.js?v=yeast4';
 
 const $=id=>document.getElementById(id), all=selector=>Array.from(document.querySelectorAll(selector));
-import {comparisonFor,defaultPair} from './comparison.js?v=atlas30';
+import {comparisonFor,defaultPair} from './comparison.js?v=yeast4';
 const atlasPageTitle=document.title;
 const names={animal:'動物細胞',yeast:'酵母',plant:'植物細胞',bacteria:'細菌細胞',arch:'アーキア（古細菌）'};
 const primary=['animal','plant','bacteria'];
@@ -12,7 +12,7 @@ const supplement=t=>t==='arch'||t==='yeast';
 async function approved(key,legacy){
  try{
   if(supplement(key)||key==='bacteria'){
-   const [{loadMicrobe},fallback]=await Promise.all([import('./models/blender-microbes.js?v=2'),legacy()]);
+   const [{loadMicrobe},fallback]=await Promise.all([import('./models/blender-microbes.js?v=yeast4'),legacy()]);
    return await loadMicrobe(key,fallback);
   }
   const {loadBlender}=await import('./models/blender.js?v=2');
@@ -24,7 +24,7 @@ async function approved(key,legacy){
 }
 const factories={
  arch:()=>approved('arch',()=>import('./models/microbes.js?v=atlas34').then(m=>m.buildArch)),
- yeast:()=>approved('yeast',()=>import('./models/microbes.js?v=atlas34').then(m=>m.buildYeast)),
+ yeast:()=>approved('yeast',()=>import('./models/microbes.js?v=yeast4').then(m=>m.buildYeast)),
  animal:()=>approved('animal',()=>import('./models/animal.js?v=atlas34').then(m=>m.buildAnimal)),
  plant:()=>approved('plant',()=>import('./models/plant.js?v=atlas34').then(m=>m.buildPlant)),
  bacteria:()=>approved('bacteria',()=>import('./models/bacteria.js?v=atlas35').then(m=>m.buildBacteria))
@@ -95,7 +95,7 @@ function init(){
  const atlasUrl=k=>'../cell.html?v=atlas6#'+k;
  const compareKeys=category=>category==='pair'?pair:primary;
  let loadToken=0;
- const checkId=id=>({mem:'shell',vac:type==='plant'?'tonoplast':'vac',motor:'flag'})[id]||id;
+ const checkId=id=>({bud:'wall',mem:'shell',vac:type==='plant'?'tonoplast':'vac',motor:'flag'})[id]||id;
  const enabled=id=>!Object.hasOwn(layers[type],id)||!!$(id)?.checked;
  const coverEnabled=()=>type==='arch'?enabled('layer'):(type==='plant'||type==='yeast')&&enabled('wall');
  let tool='observe',comparison=0,peers=[],extra=null;
@@ -197,6 +197,9 @@ function init(){
   if(['rer','er'].includes(selected)&&o.userData.attached)return true;
   return id===selected&&isRepresentative(o,id);
  }
+ const interactivePin=p=>!!(p.region||p.colors?.length);
+ const matchesPin=(p,u)=>p.region?u.partId===p.region:
+  ['グラナ','チラコイド'].includes(p.name)?u.feature===p.name:p.colors?.includes(u.tint);
  function style(items,plane,peerType){
   const comparing=tool==='compare',question=questions[comparison]||questions[0];
   const pairTask=comparing&&collection==='pair'?pairTasks[comparison]:null;
@@ -215,10 +218,10 @@ function init(){
     if(!comparing&&u.layer==='sap')alpha=1-Number($('sapAlpha').value)/100;
     let dim=false;
     if(focus&&feature){
-     dim=['グラナ','チラコイド'].includes(feature.name)?u.feature!==feature.name:!feature.colors.includes(u.tint);
+     dim=!matchesPin(feature,u);
      if(!dim&&feature.name==='膜間腔')m.color.setHex(0x08b6d5);
     }else if(highlight&&!focus){
-     dim=!(grouped.includes(id)||(grouped.includes('rer')||grouped.includes('er'))&&u.attached||grouped.includes('mem')&&id==='mp');
+     dim=!(grouped.includes(id)||id==='bud'&&grouped.includes('wall')||(grouped.includes('rer')||grouped.includes('er'))&&u.attached||grouped.includes('mem')&&id==='mp');
     }
     m.userData.fade.value=dim?.76:0;
     if(dim&&software)m.color.lerp(new T.Color(0xf4f8f6),.72);
@@ -288,7 +291,7 @@ function init(){
   }
   $('stage').dataset.cell=type;
   $('stage').dataset.model=model.blender?'blender':'standard';
-  if(model.blender)$('still').href='./models/'+type+(model.helix?'-helix.jpg':'-blender.jpg');
+  if(model.blender)$('still').href='./models/'+type+(type==='yeast'?'-chromatin.jpg':model.helix?'-helix.jpg':'-blender.jpg');
   $('stage').dataset.triangles=String(meshes.reduce((n,{o})=>n+((o.geometry.index?.count||o.geometry.attributes.position.count)/3)*(o.isInstancedMesh?o.count:1),0));
   document.title=!location.hash?atlasPageTitle:'見える3D細胞｜'+names[type]+'｜見える生物学';
   $('parts').innerHTML=model.parts.map((p,i)=>'<button class="part-button '+(p.name.length>=9?'long':'')+'" data-part="'+p.id+'" style="--part:'+p.color+'"><b>'+(i+1)+'</b><span>'+p.name+'</span></button>').join('');
@@ -367,7 +370,7 @@ function init(){
  const highlights={
   animal:[['mito','クリステ'],['pore','核膜孔'],['rer','粗面小胞体']],
   plant:[['chl','葉緑体'],['pd','原形質連絡'],['perox','ペルオキシソーム']],
-  yeast:[['nuc','核と核小体'],['mito','ミトコンドリア'],['er','小胞体']],
+  yeast:[['nuc','核と染色質'],['mito','ミトコンドリア'],['er','小胞体']],
   bacteria:[['motor','鞭毛の基部'],['pg','細胞壁'],['outer','外膜']],
   arch:[['layer','S層'],['rib','リボソーム'],['dna','核様体']]
  };
@@ -410,7 +413,7 @@ function init(){
   $('linked').hidden=supplement(type)||type==='bacteria'||!['nuc','rer','ser'].includes(selected)||linked;
   $('partName').textContent=linked?'核膜から小胞体へ':p?.name||'取り出して観察';
   $('partDescription').textContent=linked?'核膜の外膜が粗面小胞体に続き、さらに管状の滑面小胞体へとつながります。回転して、膜のつながりとリボソームの分布をたどりましょう。':p?.description||'下のボタンで拡大できます。模型や番号付きの名前を選ぶと、細胞の中での位置がわかります。';
-  if(model.blender&&isolated&&!linked&&!bothPlasmids&&model.details[selected]?.some(p=>p.colors.length)){
+  if(model.blender&&isolated&&!linked&&!bothPlasmids&&model.details[selected]?.some(interactivePin)){
    $('partDescription').textContent+=' 図中の名称を押すと、その部分を強調できます。';
   }
   if(young&&selected==='vac')$('partDescription').textContent='小さな液胞が複数ある例です。ほかの構造は固定し、液胞の大きさと数の違いを示しています。';
@@ -445,13 +448,12 @@ function init(){
   if(tool!=='observe'||!part(id))return;
   selected=selected===id&&!isolated?null:id;
   linked=false;
-  if(selected&&mode==='outer'&&!['mem','pg','wall','layer','bud','flag','pili','sexPilus','motor','outer','capsule','peri'].includes(id))mode='cut';
+  if(selected&&mode==='outer'&&!['mem','pg','wall','layer','bud','scar','flag','pili','sexPilus','motor','outer','capsule','peri'].includes(id))mode='cut';
   if(type==='plant'&&selected==='vac'&&(!$('sap').checked||+$('sapAlpha').value===100)&&!$('tonoplast').checked)$('tonoplast').checked=true;
   if(selected&&(type!=='plant'||selected!=='vac')&&Object.hasOwn(layers[type],checkId(id))&&$(checkId(id)))$(checkId(id)).checked=true;
   if(model.blender&&selected==='mp')$('shell').checked=true;
   if(model.blender&&selected==='mem'&&mode==='outer'&&coverEnabled())mode='cut';
   if(model.blender&&selected==='pd')$('wall').checked=true;
-  if(type==='yeast'&&selected==='bud')$('wall').checked=true;
   if(isolated)resetAngles();refresh();if(isolated)fit(true,true);
   if(width<530&&selected&&$('info').getBoundingClientRect().top<$('stage').getBoundingClientRect().bottom+65)document.querySelector('.workspace').scrollIntoView({block:'start'});
  }
@@ -576,7 +578,7 @@ function init(){
    if(bothPlasmids||model.blender&&model.microbe&&selected==='flag'&&allFlagella)return [];
    if(model.blender&&(!model.microbe||model.details[selected])){
     const pins=helixZoom?model.helix.labels:model.details[selected==='vac'&&young?'young':selected]||[];
-    return pins.filter(p=>!p.colors.length||meshes.some(({o})=>o.visible&&p.colors.includes(o.userData.tint)));
+    return pins.filter(p=>!interactivePin(p)||meshes.some(({o})=>o.visible&&matchesPin(p,o.userData)));
    }
    const marked=meshes.filter(i=>i.id===selected&&belongs(i)&&i.o.visible&&i.o.userData.callout).map(i=>i.o.userData.callout);
    if(type==='bacteria'&&selected==='flag'){
@@ -627,10 +629,10 @@ function init(){
    
    return [];
   }
-  const ids={arch:['mem','layer','dna','rib','plasmid'],yeast:['wall','bud','nuc','mito','vac','gol'],animal:['mem','nuc','rer','mito','gol','ser'],plant:['wall','vac','nuc','chl','mito','gol'],bacteria:['pg','pili','dna','plasmid','flag']}[type];
+  const ids={arch:['mem','layer','dna','rib','plasmid'],yeast:['wall','bud','scar','nuc','mito','vac','gol'],animal:['mem','nuc','rer','mito','gol','ser'],plant:['wall','vac','nuc','chl','mito','gol'],bacteria:['pg','pili','dna','plasmid','flag']}[type];
   if(type==='bacteria'&&mode==='outer'&&part('outer')&&enabled('outer'))ids[0]='outer';
   if(model.blender&&(type==='plant'||type==='yeast')&&!enabled('wall'))ids[0]='mem';
-  const visible=p=>(!model.blender||meshes.some(({o,id})=>o.visible&&id===p.id))&&(type==='plant'&&p.id==='vac'?enabled('tonoplast')||enabled('sap'):enabled(checkId(p.id)))&&(mode!=='outer'||['mem','pg','wall','layer','bud','pili','sexPilus','flag','motor','capsule','outer','peri'].includes(p.id));
+  const visible=p=>(!model.blender||meshes.some(({o,id})=>o.visible&&id===p.id))&&(type==='plant'&&p.id==='vac'?enabled('tonoplast')||enabled('sap'):enabled(checkId(p.id)))&&(mode!=='outer'||['mem','pg','wall','layer','bud','scar','pili','sexPilus','flag','motor','capsule','outer','peri'].includes(p.id));
   const compact=p=>width<530&&['mem','rer'].includes(p.id)&&!(p.id==='mem'&&mode==='outer'&&!coverEnabled());
   return model.parts.filter(p=>visible(p)&&(labelMode===2||(selected?p.id===selected:ids.includes(p.id)&&!compact(p))));
  }
@@ -642,16 +644,16 @@ function init(){
   let labels=labelList();
   if(few&&labelMode===1)labels=labels.slice(0,5);
   callouts=labels.map(p=>{
-   const action=tool==='observe'&&(p.id||p.colors?.length);
+   const action=tool==='observe'&&(p.id||interactivePin(p));
    const b=document.createElement(action?'button':'span');
    b.className='tag'+(action?'':' static')+(number&&action?' num':'');
    b.textContent=number&&action?model.parts.indexOf(p)+1:p.name;
-   if(action&&p.colors){
+   if(action&&interactivePin(p)){
     b.dataset.feature=p.name;b.style.setProperty('--accent',p.hue);
     b.title=p.name+'を強調';pressed(b,feature===p);
     b.onclick=()=>{
      feature=feature===p?null:p;
-     for(const c of callouts)if(c.colors?.length)pressed(c.b,c.name===feature?.name);
+     for(const c of callouts)if(interactivePin(c))pressed(c.b,c.name===feature?.name);
      apply();
     };
    }else if(action){
@@ -707,6 +709,13 @@ function init(){
    if(bridge){
     place(bridge,width*.48,small?59:75,true);
     list.splice(list.indexOf(bridge),1);
+   }
+  }
+  if(type==='yeast'&&model.blender&&labelMode===1&&!extra&&tool==='observe'){
+   const scar=list.find(c=>c.id==='scar'||c.region==='scar');
+   if(scar&&scar.y>height*.57&&scar.x>width*.22&&scar.x<width*.78){
+    place(scar,width*.575,height-(small?42:58),true);
+    list.splice(list.indexOf(scar),1);
    }
   }
   for(const left of [true,false]){
@@ -890,7 +899,7 @@ function init(){
   const hit=ray.intersectObjects(targets,false).find(h=>!h.object.material.clippingPlanes?.length||clipPlane.distanceToPoint(h.point)>=-.001);
   if(hit&&model.blender&&isolated&&!linked){
    const u=hit.object.userData;
-   const pin=callouts.find(c=>c.colors?.includes(u.tint)&&(!['グラナ','チラコイド'].includes(c.name)||u.feature===c.name));
+   const pin=callouts.find(c=>interactivePin(c)&&matchesPin(c,u));
    if(pin)pin.b.click();
    else if(feature){feature=null;apply();makeLabels();}
    return;
@@ -1128,11 +1137,13 @@ function init(){
  });
  window.addEventListener('pagehide',()=>{dead=true;if(pending)cancelAnimationFrame(pending);pending=0;});
  window.addEventListener('pageshow',()=>{dead=false;last=0;requestRender();});
- // Only comparison links override observation for the requested cell.
+ // Direct links open the corresponding model or its isolated structure.
  async function start(){
   if(!await loadCell(location.hash.slice(1)||'animal'))return;
   const params=new URLSearchParams(location.search),view=params.get('view');
-  if(model.helix&&(view==='helix'||view==='plasmid')){
+  if(type==='yeast'&&['nuc','bud','scar'].includes(view)){
+   observePart(view,false,false);
+  }else if(model.helix&&(view==='helix'||view==='plasmid')){
    observePart(view==='helix'?'dna':'plasmid',view==='helix',false);
   }else if(['botany','microbes','cells','pair'].includes(view)){
    const a=params.get('left'),b=params.get('right');

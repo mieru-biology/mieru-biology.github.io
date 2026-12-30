@@ -3,7 +3,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const T=require('../simulations/dna-atlas/three.min.js');
 (async()=>{
- for(const [type,factory,count] of [['animal','buildAnimal',17],['plant','buildPlant',18],['bacteria','buildBacteria',12],['arch','buildArch',5],['yeast','buildYeast',10]]){
+ for(const [type,factory,count] of [['animal','buildAnimal',17],['plant','buildPlant',18],['bacteria','buildBacteria',12],['arch','buildArch',5],['yeast','buildYeast',11]]){
   const microbe=['arch','yeast'].includes(type);
   const module=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/models',(microbe?'microbes':type)+'.js')));
   const model=module[factory](T),keys=model.parts.map(p=>p.id),ribosomes=[],centrioles=[];
@@ -65,7 +65,11 @@ const T=require('../simulations/dna-atlas/three.min.js');
    assert.equal(keys.includes('nuc'),type==='yeast');
    assert.ok(type==='arch'?model.metrics.hexamers>100:model.metrics.scars===3);
    if(type==='arch')assert.ok(model.metrics.pentamers>0);
-   if(type==='yeast')assert.ok(model.metrics.nuclearPores>0&&model.group.getObjectByName('yeast-nucleolus'));
+   if(type==='yeast'){
+    assert.ok(model.metrics.nuclearPores>0&&model.group.getObjectByName('yeast-nucleolus'));
+    assert.equal(model.parts.find(p=>p.id==='bud').name,'芽');
+    assert.equal(model.parts.find(p=>p.id==='scar').name,'出芽痕');
+   }
    const {processes,createMotion}=await import(pathToFileURL(path.join(__dirname,'../simulations/cell-3d/five-motion.js')));
    const p=processes.find(item=>item.cell===type);
    const {group,update}=createMotion(T,p.id);

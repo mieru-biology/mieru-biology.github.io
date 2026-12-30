@@ -172,7 +172,25 @@ const url=p=>new URL(p,base).href;
   await page.getByRole('tab',{name:'酵母',exact:true}).click();
   await checkObservation('yeast');
   assert.equal(await page.locator('#stage').getAttribute('data-model'),'blender');
-  assert.equal(await page.locator('#parts button').count(),11);
+  assert.equal(await page.locator('#parts button').count(),12);
+  const yeastLabels=page.locator('#labels');
+  for(const [id,name] of [['bud','芽'],['scar','出芽痕']]){
+   const tag=yeastLabels.locator('[data-label="'+id+'"]');
+   assert.equal(await tag.innerText(),name);
+   await tag.click();
+   assert.equal(await page.locator('#stage').getAttribute('data-selected'),id);
+   assert.equal(await page.locator('#partName').innerText(),name);
+   await page.locator('#isolate').click();
+   assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');
+   if(id==='bud')assert.deepEqual(await yeastLabels.locator('[data-feature]').allTextContents(),['芽','出芽痕']);
+   await page.locator('#clearSelection').click();
+  }
+  await page.locator('[data-spot="nuc"]').click();
+  const chromatin=yeastLabels.locator('[data-feature="染色質"]');
+  await chromatin.click();
+  assert.equal(await chromatin.getAttribute('aria-pressed'),'true');
+  assert.ok(await yeastLabels.locator('[data-feature="核小体"]').isVisible());
+  await page.locator('#clearSelection').click();
   assert.match(await page.locator('[data-part="perox"]').innerText(),/ペルオキシソーム/);
   await page.locator('[data-spot="mito"]').click();
   assert.equal(await page.locator('#stage').getAttribute('data-isolated'),'true');

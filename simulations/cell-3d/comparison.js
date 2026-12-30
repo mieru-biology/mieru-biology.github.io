@@ -8,7 +8,7 @@ const sets={
  plant:{...basic,...commonEuk,wall:'細胞壁',vac:'液胞',chl:'葉緑体',pd:'原形質連絡'},
  bacteria:{...basic,dna:'核様体',pg:'ペプチドグリカン層',flag:'鞭毛',pili:'線毛',plasmid:'プラスミド'},
  arch:{...basic,dna:'核様体',layer:'S層'},
- yeast:{...basic,...commonEuk,wall:'細胞壁',vac:'液胞',bud:'芽・出芽痕'}
+ yeast:{...basic,...commonEuk,wall:'細胞壁',vac:'液胞',bud:'芽',scar:'出芽痕'}
 };
 const walls={
  animal:'細胞壁はありません。',

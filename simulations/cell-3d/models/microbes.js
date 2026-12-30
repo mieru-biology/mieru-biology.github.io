@@ -6,7 +6,7 @@ const PI=Math.PI, TAU=2*PI, sin=Math.sin, cos=Math.cos, sqrt=Math.sqrt;
 const colors={
   layer:'#ab77c9',wall:'#d3a260',mem:'#df7892',cyto:'#f4e5b9',
   dna:'#3d88c0',rib:'#905fad',nuc:'#ab80d4',er:'#549cc2',
-  vac:'#66bcd6',gol:'#e8a838',mito:'#ec8045',bud:'#a26a39'
+  vac:'#66bcd6',gol:'#e8a838',mito:'#ec8045',bud:'#a26a39',scar:'#d99541'
 };
 function scaffold(T,ids){
   const group=new T.Group(),K=kit(T),parts={};
@@ -256,7 +256,7 @@ function yeastSurface(T,K,p){
   Object.assign(tip.userData,{shellCut:true,skipPick:true,sectionPaint:['#faeac500','#faeac500']});
   // Previous bud scars follow the local curvature of the mother surface.
   for(const [theta,z,r] of [[2.63,.041,.24],[3.2,.46,.205],[4.05,.245,.18]]){
-    const collar=K.tube(p.bud,Array.from({length:32},(_,i)=>{
+    const collar=K.tube(p.scar,Array.from({length:32},(_,i)=>{
       const phi=i*TAU/32,lat=z+r*sin(phi)/2.04,lon=theta+r*cos(phi)/(2.4*cos(z));
       return [cx+2.414*cos(lat)*cos(lon),cy+2.514*cos(lat)*sin(lon),2.052*sin(lat)];
     }),.044,'#b67e40',{closed:true,segments:32,radialSegments:7});
@@ -461,7 +461,7 @@ function yeastMito(T,K,p){
   return occupied;
 }
 export function buildYeast(T){
-  const {K,parts:p,group}=scaffold(T,['wall','mem','nuc','vac','mito','er','gol','rib','cyto','bud']);
+  const {K,parts:p,group}=scaffold(T,['wall','mem','nuc','vac','mito','er','gol','rib','cyto','bud','scar']);
   group.name='Saccharomyces-cerevisiae';
   yeastSurface(T,K,p);const bound=yeastNucleus(T,K,p);const occupied=yeastMito(T,K,p);
   for(const [x,y,z,r] of [[-.81,-.96,-.08,.85],[2.39,.73,-.09,.211]]){
@@ -494,13 +494,14 @@ export function buildYeast(T){
   return finish(group,[
     ['wall','細胞壁',[-2.94,.29,.21],'外側にはマンノタンパク質、内側にはβ-グルカンが多く分布します。キチンは母細胞と芽のくびれや出芽痕に多く見られます。','yeastWall'],
     ['mem','細胞膜',[-.68,-2.42,.24],'細胞壁の内側にあり、母細胞から芽へ続きます。膜脂質にはエルゴステロールも含まれます。'],
-    ['nuc','核',[-.75,.63,.12],'核を包む二重の核膜には核膜孔があります。核の内側に沿う濃い紫の三日月形の部分が核小体です。出芽酵母の核分裂では核膜を保ったまま核が伸びます。'],
+    ['nuc','核',[-.75,.63,.12],'核の中に広がる細い糸は、DNAとタンパク質からなる染色質です。濃い紫の三日月形の部分は核小体です。核を包む二重の核膜には核膜孔があり、核分裂のときも核膜が保たれます。'],
     ['vac','液胞',[-.81,-.96,.18],'物質の分解や貯蔵、イオン環境の調節に関わります。小さな芽にも液胞の一部が受け渡されます。'],
     ['mito','ミトコンドリア',[.67,-1.27,.06],'呼吸に関わる二重膜の細胞小器官です。枝分かれした管が母細胞から芽に伸びています。内部が見える部分では、内膜が折れ込んだひだ（クリステ）を観察できます。'],
     ['er','小胞体',[-1.59,1.32,.06],'核膜の外膜とつながり、母細胞の周辺から芽の内部にも広がります。表面の紫色の粒はリボソームです。脂質の合成や膜タンパク質の合成などに関わります。','yeastER'],
     ['gol','ゴルジ体',[.47,-.09,.08],'タンパク質などの加工・仕分けを担う袋状の膜です。出芽酵母では個々のシス槽が細胞質に分散しています。','yeastGol'],
     ['rib','80Sリボソーム',rib[0],'細胞質のリボソームは大小2つのサブユニットからなり、タンパク質の合成を担います。'],
     ['cyto','細胞質基質',[.06,-.41,-.22],'細胞小器官の間を満たします。隔壁が形成される前は、母細胞と芽の細胞質がつながっています。',null],
-    ['bud','芽・出芽痕',[2.23,1.05,.12],'右上の芽は成長途中で、核は母細胞側にあります。以前の芽が離れた母細胞の表面には環状の出芽痕が残ります。']
+    ['bud','芽',[2.23,1.05,.12],'母細胞からふくらみ、新しい娘細胞へと成長する部分です。この模型は核分裂の前で、核はまだ母細胞にあります。'],
+    ['scar','出芽痕',[-2.75,1.08,.084],'以前の出芽で娘細胞が離れたときに、母細胞の細胞壁に残った環状の跡です。この模型では3つの輪で示しています。','bud']
   ],3.45,'出芽酵母 Saccharomyces cerevisiae の核分裂前です。母細胞の長径を約5 µmとしています。',{ribosomes:rib.length+bound.length,nuclearPores:24,scars:3,openNeck:true});
 }
