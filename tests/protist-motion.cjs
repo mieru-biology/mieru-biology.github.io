@@ -262,7 +262,9 @@ async function greenPlates(browser, base) {
     return {
       shapes: paths.map(p => p.getAttribute('d')),
       roots: paths.map(p => {const a = p.getPointAtLength(0); return [a.x, a.y]}),
-      targets: [...svg.querySelectorAll('.target .leader')].map(p => p.getAttribute('d'))
+      body: svg.querySelector('[data-eugl-swimmer],[data-vol-rim]')?.getAttribute('transform'),
+      targets: [...svg.querySelectorAll('.target')].map(t =>
+        (t.getAttribute('transform')||'') + t.querySelector('.leader').getAttribute('d'))
     }
   })
   const paused = {}
@@ -275,18 +277,22 @@ async function greenPlates(browser, base) {
       await diagram.scrollIntoViewIfNeeded()
       const first = await sample()
       const n = first.shapes.length
-      if (kind === 'vol') assert.ok(n >= 20 && n % 2 === 0, 'The colony has many pairs of flagella')
+      if (kind === 'vol') assert.equal(n,110,'The colony retains all 55 pairs of flagella')
       else assert.equal(n, kind === 'eugl' ? 1 : 2)
       await page.waitForFunction(({sel,d}) => {
         const paths = [...document.querySelectorAll(sel+' path[data-eugl-flagellum], '+sel+' path[data-vol-flagellum]')]
         return paths.length === d.length && paths.every((p,i) => p.getAttribute('d') !== d[i])
       }, {sel:diagramSelector, d:first.shapes}, {timeout:6000})
       const next = await sample()
-      assert.deepEqual(next.roots,first.roots,'The bases remain attached')
+      assert.deepEqual(next.roots,first.roots,'The flagella remain attached in the swimmer’s local coordinates')
       assert.ok(next.shapes.every(d => d && !/NaN|Infinity/.test(d)))
-      const start = kind === 'vol' ? 0 : 1
-      assert.deepEqual(next.targets.slice(start),first.targets.slice(start),'Labels for stationary anatomy remain fixed')
-      if (start) assert.notEqual(next.targets[0],first.targets[0],'The flagellum label follows its shaft')
+      if (kind === 'volCell') {
+        assert.deepEqual(next.targets.slice(1),first.targets.slice(1),'Markers on stationary cells remain fixed')
+        assert.notEqual(next.targets[0],first.targets[0],'The flagellum label follows its shaft')
+      } else {
+        assert.ok(first.body && next.body && first.body !== next.body,'The swimmer advances')
+        assert.ok(next.targets.every((value,i) => value !== first.targets[i]),'Anatomical markers follow the moving swimmer')
+      }
       await toggle.tap()
       await ready(page, kind, 'paused')
       paused[kind] = await sample()

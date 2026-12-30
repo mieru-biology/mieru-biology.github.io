@@ -14,10 +14,15 @@ window.addEventListener('popstate',()=>{route();render()});
 function diagram(stage){
  let out='<svg class="diagram" viewBox="0 0 724 724" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+esc(stage.name)+'の観察図"><image href="new-art/blender/'+stage.asset+'.svg" width="724" height="724" pointer-events="none"/>';
  if(names&&stage.asset==='volCell')out+='<g pointer-events="none"><text x="182" y="656" font-size="22" text-anchor="middle" fill="#36413b">体細胞（模式）</text><text x="538" y="656" font-size="22" text-anchor="middle" fill="#36413b">生殖細胞（模式）</text></g>';
+ // Locate touch targets clear of the beating flagella.
+ const labels={
+  eugl:[[565,40],[544,280],[562,353],[455,448],[193,484],[391,556],[338,274]],
+  vol:[[346,26],[466,221],[170,457],[623,98]],
+  volCell:[[52,255]]
+ }[stage.asset];
  const used=[];
  stage.parts.forEach((p,i)=>{
- // Keep the number clear of the full sweep of the flagella.
- let chosen=i===0?({vol:[366,26],volCell:[52,255]})[stage.asset]:null;
+ let chosen=labels?.[i];
  if(!chosen)for(const radius of [37,53,70,92]){for(let j=0;j<8;j++){const a=(i+j)*Math.PI/4,bx=p.x+Math.cos(a)*radius,by=p.y+Math.sin(a)*radius;if(bx<24||bx>700||by<24||by>700||used.some(([x,y])=>Math.hypot(bx-x,by-y)<44)||stage.parts.some((q,k)=>k!==i&&Math.hypot(bx-q.x,by-q.y)<22))continue;chosen=[bx,by];break}if(chosen)break}
  const [x,y]=chosen||[Math.min(700,Math.max(24,p.x+30)),Math.min(700,Math.max(24,p.y-30))];used.push([x,y]);out+='<g class="target '+(selected===i?'current':'')+'" data-part="'+i+'" role="button" tabindex="0" aria-label="'+esc(names?p.name:'部位 '+(i+1))+'" aria-pressed="'+(selected===i)+'"><title>'+esc(names?p.name:'部位 '+(i+1))+'</title><circle class="halo" cx="'+p.x+'" cy="'+p.y+'" r="22"/><path class="leader" d="M'+p.x+' '+p.y+'L'+x+' '+y+'"/><circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#315e49" stroke="white"/><circle cx="'+x+'" cy="'+y+'" r="25" fill="transparent"/><circle class="disc" cx="'+x+'" cy="'+y+'" r="16"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="17">'+(i+1)+'</text></g>';
  });

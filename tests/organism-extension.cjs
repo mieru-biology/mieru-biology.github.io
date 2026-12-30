@@ -27,7 +27,7 @@ const ready=async(page)=>{
  if(await page.locator('#protist-motion-toggle').count()){
   const art=page.locator('#figure .protist-motion-art');await art.waitFor();
   const kind=await art.getAttribute('data-motion-kind');assert.ok(['amo','chl','eugl','vol','volCell'].includes(kind));
-  await checkMotionPlate(page,art,kind==='chl'?'chlProto':kind,'image');
+  await checkMotionPlate(page,art,kind==='chl'?'chlProto':kind==='vol'?'vol-swim':kind,'image');
   if(kind==='amo'){
    assert.equal(await art.locator('[data-amo-outline][data-amo-body]').count(),1);
    const canvas=page.locator('#figure > canvas.amo-surface');
@@ -42,7 +42,18 @@ const ready=async(page)=>{
    assert.equal(await art.locator('path[data-eugl-flagellum]').count(),1);
   }else if(kind==='vol'||kind==='volCell'){
    const count=await art.locator('path[data-vol-flagellum]').count();
-   if(kind==='vol')assert.ok(count>=20&&count%2===0);
+   if(kind==='vol'){
+    assert.equal(count,110);
+    const surface=page.locator('#figure > canvas.vol-surface');
+    await surface.waitFor();
+    assert.ok(await surface.evaluate(el=>{
+     const c=el.getContext('2d');
+     const rgba=c.getImageData(0,0,el.width,el.height).data;
+     let green=0;
+     for(let i=0;i<rgba.length;i+=32)if(rgba[i+1]-rgba[i]>20)green++;
+     return green>el.width*el.height*.2/8;
+    }),'The rotating colony is visible on the observation plate');
+   }
    else assert.equal(count,2);
   }else{
    for(const side of ['left','right'])assert.equal(await art.locator('[data-chl-flagellum="'+side+'"]').count(),2);
