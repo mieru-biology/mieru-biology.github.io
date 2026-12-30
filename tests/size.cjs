@@ -1,21 +1,16 @@
 const assert=require('node:assert/strict')
 const objects=[
  ['atom','原子','0.1 nm'],['water','水分子','0.3 nm'],['atp','ATP分子','1.5 nm'],
- ['rib','リボソーム','25 nm'],['phage','T4ファージ','220 nm'],['mito','ミトコンドリア','2 µm'],
+ ['dna','DNAの二重らせん','2 nm'],['mem','細胞膜','7 nm'],['rib','リボソーム','25 nm'],
+ ['tube','微小管','25 nm'],['flu','インフルエンザウイルス','100 nm'],
+ ['phage','T4ファージ','220 nm'],['mito','ミトコンドリア','2 µm'],
  ['ecoli','大腸菌','2 µm'],['platelet','血小板','2.5 µm'],['chl','葉緑体','5 µm'],
+ ['yeast','酵母','5 µm'],['nucleus','細胞核','6 µm'],
  ['red','ヒトの赤血球','7 µm'],['neutrophil','白血球（好中球）','12 µm'],['animal','肝細胞','20 µm'],
+ ['sperm','ヒトの精子','60 µm'],['hair','ヒトの毛髪','80 µm'],
  ['egg','ヒトの卵細胞','100 µm'],['para','ゾウリムシ','200 µm'],['frog','ヒキガエルの卵','3 mm'],
  ['yolk','ニワトリの卵黄','3 cm']
 ]
-// [measured anatomical width, SVG viewport width] in drawing coordinates.
-// Keep these independently specified so a padding or transform regression
-// cannot silently change the true-size comparison.
-const references={
- atom:[198,200],water:[198,200],atp:[839,847],rib:[273,284],phage:[660,752],
- mito:[714,740],ecoli:[200,502],platelet:[200,380],chl:[726,752],
- red:[200,206],neutrophil:[200,206],animal:[600,610],egg:[196,200],
- para:[746,840],frog:[198,200],yolk:[198,200]
-}
 const observations=[
  ['phage','virus-structure/#t4',['head','tail','under','all']],
  ['para','protist-observe.html#para',['cilia','waterV','foodV','macro','micro','groove','mouth','pellicle']]
@@ -34,102 +29,99 @@ module.exports=async(browser,atlas,prefix)=>{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(new URL('../index.html',atlas).href)
-  await page.locator('article').filter({hasText:'見える細胞の大きさ'}).getByRole('link',{name:'2Dで大きさを比べる →',exact:true}).click()
-  await page.waitForURL(matches('cell-size.html'))
-  await page.locator('#title').waitFor()
+  const card=page.locator('#cards [data-id="scale"] .actions a')
+  assert.equal(await card.count(),1)
+  assert.equal(await card.getAttribute('href'),'simulations/cell-size-3d/')
+  await card.click()
+  await page.waitForURL(matches('cell-size-3d/'))
+  const ready=async()=>page.locator('#wait').waitFor({state:'hidden'})
+  await ready()
   assert.equal(await page.locator('#title').innerText(),'ヒトの赤血球')
-  assert.match(await page.locator('#result').innerText(),/3.5個分/)
-  await page.locator('.spec img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())))
   assert.deepEqual(await page.locator('#target option').allTextContents(),objects.map(o=>o[1]))
-  const artwork=page.locator('.spec > img')
-  assert.equal(await artwork.count(),objects.length)
-  assert.equal(await artwork.evaluateAll(arts=>new Set(arts.map(a=>a.src)).size),objects.length)
+  assert.equal(await page.locator('a[href*="cell-size.html"]').count(),0)
   await page.screenshot({path:'screenshots/'+prefix+'size-'+width+'.png',fullPage:true})
   await page.locator('#prev').click()
-  assert.equal(await page.locator('#title').innerText(),'葉緑体')
+  assert.equal(await page.locator('#title').innerText(),'細胞核')
   await page.locator('#next').click()
   assert.equal(await page.locator('#title').innerText(),'ヒトの赤血球')
-  const lengths={}
+  // Compare the canvas measurement bracket against the visible scale bar.
+  // The membrane bracket is vertical. Allow for both antialiased end caps.
+  const checkScale=async(key,measure)=>{
+   const pixels=await page.locator('#overlay').evaluate(async(canvas,vertical)=>{
+    await new Promise(requestAnimationFrame)
+    const {width:w,height:h}=canvas
+    const data=canvas.getContext('2d').getImageData(0,0,w,h).data
+    let low=Infinity,high=-Infinity
+    for(let i=0;i<data.length;i+=4){
+     if(data[i+3]<120||data[i]>15||Math.abs(data[i+1]-121)>6||Math.abs(data[i+2]-112)>6)continue
+     const pos=vertical?Math.floor(i/4/w):i/4%w
+     low=Math.min(low,pos);high=Math.max(high,pos)
+    }
+    return (high-low+1)*canvas.clientWidth/w-1.7
+   },key==='mem')
+   const bar=await page.locator('#bar i').boundingBox()
+   const expected=bar.width*inNm(measure)/inNm(await page.locator('#bar span').innerText())
+   assert.ok(Math.abs(pixels-expected)<2,JSON.stringify({width,key,measure,pixels,expected}))
+  }
   for(const [key,label,measure] of objects){
-   await page.selectOption('#target',{label})
+   await page.selectOption('#target',key)
    assert.equal(await page.locator('#title').innerText(),label)
-   assert.equal(await page.locator('#measure').innerText(),'約 '+measure)
-   const current=page.locator('.spec[aria-current=true]:visible')
-   assert.equal(await current.count(),1)
-   assert.equal(await current.getAttribute('data-id'),key)
-   assert.ok(await current.locator('.caption').isVisible(),label)
-   assert.equal(await page.locator('#observe').isVisible(),observations.some(o=>o[0]===key))
-   // Small screens cull distant objects. Measure against the visible scale
-   // bar at each stop instead of reading a hidden button's zero width.
-   const box=await current.boundingBox(),bar=await page.locator('#bar').boundingBox()
-   const span=box.width/bar.width*inNm(await page.locator('#barText').innerText())
-   // Exclude margins and projections outside the measured body in the SVGs.
-   const [reference,viewport]=references[key]
-   assert.equal(Number(await current.getAttribute('data-reference-width')),reference)
-   assert.equal(Number(await current.getAttribute('data-view-width')),viewport)
-   lengths[key]=span*reference/viewport
-   assert.ok(Math.abs(lengths[key]/inNm(measure)-1)<.002,JSON.stringify({width,label,measure,actual:lengths[key]}))
-   // Adjacent viewports include every projection. Their gap is 8% of
-   // the smaller reference length even when the two sizes differ greatly.
-   if(key==='red'){
-    const next=await page.locator('.spec[data-id="neutrophil"]').boundingBox()
-    const gap=next.x-box.x-box.width
-    assert.ok(Math.abs(gap-box.width*reference/viewport*.08)<.15,'red to neutrophil gap: '+gap)
-   }
+   assert.ok((await page.locator('#measure').innerText()).endsWith('約'+measure),label)
+   await checkScale(key,measure)
+   assert.ok((await page.locator('.tag.sel:visible span').innerText()).endsWith(measure),label)
    if(key==='phage')assert.equal(await page.locator('#method').innerText(),'電子顕微鏡')
    if(key==='platelet'){
-    const toggle=page.locator('#plateletState')
-    assert.ok(await toggle.isVisible())
-    await toggle.click()
-    assert.match(await page.locator('#description').innerText(),/図：静止状態/)
-    assert.equal(Number(await current.getAttribute('data-reference-width')),200)
-    assert.equal(Number(await current.getAttribute('data-view-width')),206)
-    const resting=await current.boundingBox()
-    const restingLength=resting.width/bar.width*inNm(await page.locator('#barText').innerText())*200/206
-    assert.ok(Math.abs(restingLength/inNm(measure)-1)<.002)
-    await toggle.click()
-    assert.match(await page.locator('#description').innerText(),/図：活性化状態/)
-   }else assert.ok(await page.locator('#plateletState').isHidden())
+    await page.getByRole('button',{name:'静止状態を見る'}).click()
+    assert.match(await page.locator('#desc').innerText(),/静止状態/)
+    await checkScale(key,measure)
+    await page.getByRole('button',{name:'活性化状態を見る'}).click()
+    assert.match(await page.locator('#desc').innerText(),/活性化状態/)
+   }
    if(key==='atp'){
-    await page.locator('#bond').click()
+    await page.getByRole('button',{name:'ATPの結合を見る'}).click()
     await page.locator('#structure').evaluate(img=>img.decode())
     assert.match(await page.locator('#molecule').innerText(),/1′炭素/)
     assert.ok(await page.locator('#molecule').evaluate(e=>e.scrollWidth<=e.clientWidth+1))
     await page.screenshot({path:'screenshots/'+prefix+'atp-'+width+'.png'})
-    // The dialog also contains the share button. Close via the original form.
     await page.locator('#molecule form[method="dialog"]').getByRole('button',{name:'閉じる',exact:true}).click()
     await page.locator('#molecule').waitFor({state:'hidden',timeout:5000})
-   }else assert.ok(await page.locator('#bond').isHidden())
+   }
    assert.ok(await page.evaluate(()=>{
-    const tags=Array.from(document.querySelectorAll('.spec:not([hidden]) .caption:not([hidden])'),e=>e.getBoundingClientRect())
+    const tags=Array.from(document.querySelectorAll('.tag:not([hidden])'),e=>e.getBoundingClientRect())
     return document.documentElement.scrollWidth<=innerWidth+1&&tags.every((t,i)=>tags.slice(i+1).every(s=>t.right<=s.left||s.right<=t.left))
    }),'label overlap or overflow '+width+' '+label)
   }
-  assert.ok(Math.abs(lengths.red/lengths.chl-1.4)<.01&&Math.abs(lengths.red/lengths.mito-3.5)<.01)
   await page.locator('#range').press('Home')
   assert.equal(await page.locator('#title').innerText(),'原子')
   await page.selectOption('#speed','2')
   await page.locator('#play').click()
   assert.equal(await page.locator('#title').innerText(),'ニワトリの卵黄')
-  await page.locator('#title').filter({hasText:'ヒキガエルの卵'}).waitFor({timeout:6000})
+  await page.locator('#title').filter({hasText:'ヒキガエルの卵'}).waitFor({timeout:12000})
   await page.locator('#play').click()
-  assert.match(await page.locator('#play').innerText(),/自動再生/)
+  assert.match(await page.locator('#play').innerText(),/再開/)
   await page.locator('#reset').click()
   assert.equal(await page.locator('#title').innerText(),'ヒトの赤血球')
-  await page.selectOption('#a',{label:'肝細胞 · 20 µm'})
-  await page.selectOption('#b',{label:'大腸菌 · 2 µm'})
-  assert.match(await page.locator('#result').innerText(),/約10個分/)
-  await page.selectOption('#a',{label:'原子 · 0.1 nm'})
-  await page.selectOption('#b',{label:'ニワトリの卵黄 · 3 cm'})
+  await page.locator('#toBacteria').click()
+  assert.match(await page.locator('#result').innerText(),/約10倍/)
+  await page.selectOption('#a','red')
+  await page.selectOption('#b','mito')
+  assert.match(await page.locator('#result').innerText(),/約3\.5倍/)
+  await page.selectOption('#a','atom')
+  await page.selectOption('#b','yolk')
   assert.match(await page.locator('#result').innerText(),/300,000,000/)
   assert.deepEqual(errors,[])
   await page.goto(new URL('cell-size.html?check=atp#atp',atlas).href)
-  await page.locator('#bond').waitFor()
+  await page.waitForURL(matches('cell-size-3d/#atp'))
+  await ready()
+  assert.equal(new URL(page.url()).searchParams.get('check'),'atp')
   assert.equal(await page.locator('#title').innerText(),'ATP分子')
   for(const [key,route,expectedKeys] of observations){
    const label=objects.find(o=>o[0]===key)[1]
    await page.selectOption('#target',{label})
-   await page.locator('#observe').click()
+   // Verify the public link, then exercise the matching route on the tested host.
+   const link=page.locator('#actions a.link')
+   assert.equal(await link.getAttribute('href'),'https://mieru-biology.github.io/simulations/'+route)
+   await page.goto(new URL(route,atlas).href)
    await page.waitForURL(matches(route))
    const subject=page.locator(key==='phage'?'#species':'body[data-plate="'+key+'"] .subject')
    await subject.waitFor()
@@ -162,8 +154,8 @@ module.exports=async(browser,atlas,prefix)=>{
     }
    }
    await page.locator('#scaleLink').click()
-   await page.waitForURL(matches('cell-size.html#'+key))
-   await page.locator('#observe').waitFor()
+   await page.waitForURL(matches('cell-size-3d/#'+key))
+   await ready()
    assert.equal(await page.locator('#title').innerText(),label)
   }
   assert.deepEqual(errors,[])

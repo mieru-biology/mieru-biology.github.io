@@ -10,9 +10,9 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),33);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),72);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),71);
   assert.deepEqual(await bare.locator('#cards [data-id="scale"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
-   ['simulations/cell-size-3d/','simulations/cell-size.html']);
+   ['simulations/cell-size-3d/']);
   assert.equal(await bare.locator('#cards [data-id="lipid"] .actions a[href="simulations/membrane/3d.html#videos"]').count(),1);
   assert.deepEqual(await bare.locator('#cards [data-id="adaptive-immunity"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/adaptive-immunity/','simulations/adaptive-immunity/#humoral','simulations/adaptive-immunity/#cellular']);
@@ -50,6 +50,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   // Keep the 3D lesson reachable on mobile, including both featured comparisons.
   await p.goto(new URL('simulations/cell-size-3d/',root).href);
+  assert.equal(await p.locator('a[href*="cell-size.html"]').count(),0);
   await p.locator('#wait').waitFor({state:'hidden'});
   assert.equal(await p.locator('#target option').count(),24);
   assert.equal(await p.locator('#title').innerText(),'ヒトの赤血球');
@@ -64,6 +65,15 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.getByRole('button',{name:'赤血球と比較',exact:true}).click();
   assert.match(await p.locator('#result').innerText(),/1,000倍/);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  // A scene QR code printed before the switch to 3D must still select the right specimen.
+  const savedSize = Buffer.from(JSON.stringify([1,'cell-size',[Math.log10(200000),'para','red',true,'2',false]])).toString('base64url');
+  await p.goto(new URL('simulations/cell-size.html?mb='+savedSize,root).href);
+  await p.waitForURL(url=>url.pathname.endsWith('/simulations/cell-size-3d/')&&url.hash.startsWith('#s='));
+  await p.locator('#wait').waitFor({state:'hidden'});
+  assert.equal(await p.locator('#target').inputValue(),'para');
+  assert.equal(await p.locator('#speed').inputValue(),'2');
+  assert.equal(await p.locator('#a').inputValue(),'para');
+  assert.equal(await p.locator('#b').inputValue(),'red');
   // Shared comparisons and close-ups must return to the paused observation.
   await p.goto(new URL('simulations/adaptive-immunity/',root).href);
   assert.equal(await p.locator('#main').getAttribute('data-mode'),'both');

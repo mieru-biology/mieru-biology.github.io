@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://mieru-biology.github.io/"
 HOME_ICON = "favicon-96x96.png"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-REDIRECTS = {"simulations/viruses.html", "cell-3d/index.html", "simulations/archaea-yeast-3d/index.html", "simulations/cell-motion/index.html", "simulations/cell-lab.html"}
+REDIRECTS = {"simulations/viruses.html", "cell-3d/index.html", "simulations/archaea-yeast-3d/index.html", "simulations/cell-motion/index.html", "simulations/cell-lab.html", "simulations/cell-size.html"}
 
 class Document(HTMLParser):
     def __init__(self, html):

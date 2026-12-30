@@ -12,6 +12,8 @@ const microbes='simulations/archaea-yeast-3d/index.html'
 const cellLab='simulations/cell-lab.html'
 const redirects=new Map([[microbes,'simulations/cell-3d/'],['cell-3d/index.html','simulations/cell-3d/'],['simulations/cell-motion/index.html','simulations/cell-3d/']])
 redirects.set(cellLab,'simulations/cell.html')
+const cellSize='simulations/cell-size.html'
+redirects.set(cellSize,'simulations/cell-size-3d/')
 redirects.set('simulations/viruses.html','simulations/virus-structure/')
 const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n').filter(p=>!p.startsWith('.')&&!p.startsWith('tests/')&&/\.(?:html|css|js|svg|webp|png|jpe?g|mp4|xml|txt|pdb)$/i.test(p))
 // Surface the exact request or route if a browser operation stops responding.
@@ -83,7 +85,10 @@ async function run(){
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
    const target=redirects.get(path)
-   if(target)await page.waitForURL(new URL(target+(path===microbes||path===cellLab?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'),base).href)
+   if(target){
+    const fragment=path===cellSize?'':path===microbes||path===cellLab?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'
+    await page.waitForURL(new URL(target+fragment,base).href)
+   }
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),canonicalRoot+(target||path.replace(/index\.html$/,'')))
    assert.ok(await page.locator('meta[name=description]').getAttribute('content'))
    assert.match(await page.title(),/^見える(?!見える)/,path+' browser title')
@@ -138,7 +143,7 @@ async function run(){
    if(path.endsWith('/viruses.html')){
     assert.equal(await page.locator('#species').innerText(),'T4ファージ')
     assert.equal(await page.locator('#precision').getAttribute('href'),'../t4-3d/')
-    assert.equal(await page.locator('#scaleLink').getAttribute('href'),'../cell-size.html#phage')
+    assert.equal(await page.locator('#scaleLink').getAttribute('href'),'../cell-size-3d/#phage')
    }
    if(path.endsWith('virus-structure/index.html')){
     assert.equal(await page.locator('#stage canvas').count(),2)

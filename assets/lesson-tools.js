@@ -142,7 +142,6 @@ const presets={
  'blood-coagulation':['#start','#reset','[data-rate]','#expand'],
  'cell-3d':['#spin','#resetView',null,'#fullscreen'],
  'cell-scale':['#tour','#resetBtn',null,'#expandBtn','#refs'],
- 'cell-size':['#play','#reset','#speed',null,'#help'],
  cell:[null,'#reset',null,'#fullscreen'],
  'protist-observe':[null,'#reset',null,'#fullscreen'],
  protists:['#protist-motion-toggle,#para-motion-toggle','#tools button:nth-child(3)'],
@@ -251,7 +250,7 @@ async function share(){
 }
 const modeLabels={
  'cell-3d':'視点を戻す','cell':'視点を戻す','protist-observe':'視点を戻す',protists:'全体表示','virus-structure':'視点を戻す',
- 'atp-synthesis':'計測リセット','cell-size':'最初から','animal-behavior':'リセット','protein-atlas-denaturation':'初期条件に戻す'
+ 'atp-synthesis':'計測リセット','animal-behavior':'リセット','protein-atlas-denaturation':'初期条件に戻す'
 };
 const sources=/参考|出典|モデル|模型|復元の根拠|資料|解説|見方/;
 function refs(){

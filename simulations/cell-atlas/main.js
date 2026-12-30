@@ -133,7 +133,7 @@ function build(back=false){
  if(type==='yeast')b=({wall:'yeastWall',er:'yeastER',gol:'yeastGol'})[b]||b
  body.classList.toggle('plate',isPlate)
  $('scaleLink').hidden=!isPlate
- $('scaleLink').href='cell-size.html?v=rib3#'+type
+ $('scaleLink').href='cell-size-3d/#'+type
  $('other').hidden=isPlate
  if(['compare','photos','size','quiz'].includes(b)){history.replaceState(null,'','#'+type);b=null}
  if(type==='bacteria'){

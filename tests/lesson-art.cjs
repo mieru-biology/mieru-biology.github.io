@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const cards=['01-cell','02-size','03-protists','04-virus','13-immune-cells','05-dna','06-membrane','07-protein',
  '08-pcr','09-drift']
 const pages={
- 'cell.html':cards[0],'cell-size.html':cards[1],'protists.html':cards[2],
+ 'cell.html':cards[0],'protists.html':cards[2],
  'virus-structure/#t4':cards[3],'dna-atlas/':cards[5],'membrane/2d.html':cards[6],
  'cell-lab.html#yeast/photos':'13-yeast-archaea','protist-observe.html#para':'14-paramecium',
  't4-cycle/':'15-t4-cycle','membrane/3d.html':'16-membrane-3d',

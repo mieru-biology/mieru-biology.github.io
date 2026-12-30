@@ -1,6 +1,5 @@
 /* Each heading uses the same illustration as its lesson card. */
 [data-lesson="cell"]{--lesson-art:url("01-cell.svg")}
-[data-lesson="size"]{--lesson-art:url("02-size.svg")}
 [data-lesson="protists"]{--lesson-art:url("03-protists.svg")}
 [data-lesson="virus"]{--lesson-art:url("04-virus.svg")}
 [data-lesson="dna"]{--lesson-art:url("05-dna.svg")}
@@ -32,9 +31,6 @@
 }
 @media(max-width:700px){
   [data-lesson] body:not(.detail) h1:not(:empty)::before{width:46px}
-  [data-lesson="size"] .intro{gap:6px}
-  [data-lesson="size"] .intro h1{font-size:clamp(17px,5.4vw,21px)}
-  [data-lesson="size"] .intro #help{flex:none}
   [data-lesson$="sources"] h1{
     font-size:clamp(21px,5vw,28px);line-height:1.45
   }
