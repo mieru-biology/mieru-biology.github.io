@@ -333,3 +333,92 @@ html:fullscreen{overflow:auto}
  #antibodies button{padding:0 6px}
  #specPanel .ptop{padding-inline:6px}
 }
+
+/* Keep each mode visible at all widths, including phones in portrait. */
+.top{grid-template-columns:auto minmax(0,1fr) auto;padding-inline:2%;gap:12px}
+.top .switch{justify-self:center}
+.top .switch button{padding-inline:clamp(7px,.92vw,17px);gap:.35em}
+@media(min-width:901px) and (max-width:1280px){
+ .top .switch svg{display:none}.top .switch button{font-size:14px;padding-inline:7px}
+ .top .tools #help span{display:none}.top .tools button{padding-inline:4px}
+ .top{gap:6px;padding-inline:1.3%}.top .brand h1{font-size:20px}
+}
+@media(max-width:1000px){
+ .top{grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:calc(5px + env(safe-area-inset-top)) 2.3% 8px}
+ .top .switch{grid-column:1/-1;grid-row:2;width:min(100%,870px);justify-content:center}
+ .top .switch button,.top .switch button[data-mode=spec]{flex:1;gap:4px;font-size:14px;padding-inline:4px;min-height:38px}
+ .top .switch svg{display:block;width:18px;height:18px}
+}
+@media(max-width:740px){
+ .top .switch svg{display:none}
+ .top .switch button{font-size:13px}
+}
+@media(max-width:590px){
+ .top .switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;gap:2px;border-radius:13px}
+ .top .switch button,.top .switch button[data-mode=spec]{font-size:clamp(12px,3.42vw,15px);min-height:36px;border-radius:10px}
+ .top .switch svg{display:block;width:17px;height:17px}
+}
+@media(max-width:349px){.top .switch svg{display:none}}
+#main:is([data-mode=effects],[data-mode=recall]){width:min(95%,1050px,max(785px,114vh));--gap:10px}
+#main:is([data-mode=effects],[data-mode=recall]) .sceneNav{display:flex;gap:20px;justify-content:space-between;margin:10px 0}
+#main:is([data-mode=effects],[data-mode=recall]) #steps{max-width:400px}
+#main:is([data-mode=effects],[data-mode=recall]) #steps button{flex:0 1 auto;flex-direction:row;font-size:clamp(13px,1.35vw,16px);gap:8px;min-width:auto}
+#main:is([data-mode=effects],[data-mode=recall]) #steps i{flex:1;margin:0 8px;align-self:center}
+#main:is([data-mode=effects],[data-mode=recall]) #steps i:after{display:none}
+#main:is([data-mode=effects],[data-mode=recall]) .bar{margin-top:9px;padding-block:7px}
+#main:is([data-mode=effects],[data-mode=recall]) aside{margin-top:12px}
+.conditions{display:flex;align-items:center;justify-content:center;gap:3px;background:#edf4f4;border-radius:13px;padding:4px}
+.conditions button{border-radius:10px;color:#375962;font-size:15px;min-height:37px;padding:0 15px}
+.conditions .ico{width:17px;height:17px}
+.conditions span{padding:0 12px;font-size:14px;color:#385b65;font-weight:600}
+.conditions button[aria-pressed=true]{background:#fff;color:#006a64;box-shadow:0 1px 6px #28555425}
+#antigenChoices [data-ag=A][aria-pressed=true]{background:#087a74;color:white}
+#antigenChoices [data-ag=B][aria-pressed=true]{background:#6d48a4;color:white}
+.antigenSymbol{width:18px;height:16px;stroke:#924900;stroke-width:1.35;stroke-linejoin:round;fill:#ffb43a}
+.experiment{background:white}
+.experiment .caption{min-height:4.75em;padding:9px 17px;margin:0;background:#f1faf8}
+.experiment .caption p{max-width:52em;text-wrap:balance}
+.experiment canvas{height:auto}
+.effectViews{display:flex;justify-content:center}
+.effectViews>div{flex:1;min-width:0}
+.effectViews h2{justify-content:center;color:#425d70;font-size:clamp(16px,1.45vw,20px);padding:9px 0 5px;background:linear-gradient(#f2f5f9,#fff)}
+#withAb h2{background:linear-gradient(#ecfaf5,#fff);color:#00736b}
+#effectsPanel[data-view=pair] #withAb{border-left:1.5px solid #d6e5e5}
+.effectViews canvas{max-width:min(100%,max(346px,calc(112dvh - 484px)),580px);aspect-ratio:500/440;margin:auto}
+#viewRecall{aspect-ratio:900/345;max-width:min(100%,max(530px,calc(250dvh - 1535px)),900px);margin:6px auto 2px}
+.responsePlot{border-top:1px solid #dfebeb;padding:8px 12px 0}
+.plotKey{display:flex;align-items:center;gap:18px;padding-inline:10px;font-size:14px}
+.plotKey h2{font-size:16px;letter-spacing:.03em}
+.plotKey span{font-weight:600;display:flex;align-items:center;gap:6px;color:#007973}
+.plotKey span:before{content:"";width:24px;border-top:3px solid}
+.plotKey #keyB{color:#7145ac}
+.plotKey #keyB:before{border-top-style:dashed}
+#responseGraph{height:clamp(134px,18.5dvh,201px);cursor:crosshair;touch-action:pan-y}
+@media(max-width:760px){
+ .conditions button{font-size:14px;padding-inline:11px}
+ .conditions span{font-size:14px;padding-inline:6px}
+ #main:is([data-mode=effects],[data-mode=recall]) .bar{margin-top:6px;padding-block:2px 6px}
+ #main:is([data-mode=effects],[data-mode=recall]) .sceneNav{gap:16px}
+ #viewRecall{margin:4px auto}
+ .experiment .caption{min-height:5.6em;padding:7px 10px}
+}
+@media(max-width:605px){
+ #main:is([data-mode=effects],[data-mode=recall]) .sceneNav{margin:3px 0 7px;flex-direction:column;gap:2px}
+ #main:is([data-mode=effects],[data-mode=recall]) #steps{width:94%;max-width:340px}
+ #main:is([data-mode=effects],[data-mode=recall]) #steps button{min-height:37px;font-size:14px}
+ .conditions{padding:3px;gap:2px;max-width:100%}
+ .conditions button{min-height:36px;padding-inline:clamp(9px,3.1vw,18px)}
+ .responsePlot{padding:8px 2px 0}
+ .plotKey{font-size:12px;gap:10px}.plotKey span{gap:4px}.plotKey span:before{width:17px}
+ .plotKey h2{font-size:13px}
+ .effectViews h2{font-size:14px;padding:6px 0}
+ #responseGraph{height:135px}
+ .experiment .caption{min-height:6em}
+}
+@media(max-width:360px){
+ .conditions span,.conditions button{font-size:13px}
+ .conditions button{padding-inline:9px}
+ .plotKey{gap:8px;padding-inline:5px}
+ .plotKey span:before{width:13px}
+ .experiment .caption{font-size:13px}
+}

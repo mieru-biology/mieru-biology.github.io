@@ -2421,12 +2421,524 @@ function updateSpec(i){
   $('abTwo').setAttribute('aria-pressed',String(now>=8));
  }
 }
-// The original three views keep sharing their previous position. The
-// specificity tab has its own position, with direct links from the main lesson.
-let mainTime=0,specTime=0,returnMode='both';
+// An example of receptor-mediated entry. The viral attachment site and the
+// complementary arc of either binding partner use the same centre and radius.
+function drawNeutral(g,t,images,labels,hasAntibody){
+ save(g,()=>{
+  const yes=hasAntibody,pink=colors.v,blue='#3d4f9d',copper='#984d29';
+  const attach=sm(.55,3.4,t),approach=sm(3.85,7.1,t),recede=sm(9.5,13.2,t);
+  const inset=sm(5.46,6.16,t)*(1-sm(8.96,9.53,t)),dock=sm(6.7,7.3,t);
+  const pan=yes?0:sm(9.58,12.87,t),wrap=yes?0:sm(9.44,13.54,t);
+  const travel=yes?0:sm(13.54,15.56,t);
+  const x=304-pan*95,y=181+39*pan,R=103,r=71;
+  const angle=PI*wrap,gap=R*sin(angle),cx=x-R*cos(angle)+travel*46;
+  const wall=cx+R,slot=wall-47,head=headRadius(r);
+  const vx=yes?87+17*approach-16*recede:slot-.9*r-106.1*(1-approach);
+  const vy=y+(1-approach+recede*yes)*2*sin(t*.94),spike=vx+.9*r;
+  const scale=1.34,ax=spike+seat(scale,head)+32*(1-attach),ay=vy+107*(1-sm(.54,2.72,t));
+  const say=(...args)=>{if(labels)specText(g,...args)};
+  function pin(s,X,Y,u,v,c){
+   if(!labels)return;
+   segment(g,X,Y,u,v,2,c);disk(g,u,v,5,'white');disk(g,u,v,3.4,c);
+   say(s,X,Y,c,27)
+  }
+  function scene(){
+   // At fission the pouch and the plasma membrane become separate paths.
+   const mem=new Path2D(),pocket=new Path2D();
+   mem.moveTo(x,-100);
+   if(wrap===1)pocket.arc(cx,y,R,0,TAU);
+   else if(wrap>0){mem.lineTo(x,y-gap);mem.arc(cx,y,R,-angle,angle)}
+   mem.lineTo(x,550);
+   const body=new Path2D(mem);body.lineTo(550,550);body.lineTo(550,-100);body.closePath();body.addPath(pocket);
+   save(g,()=>{
+    g.clip(body,'evenodd');
+    g.fillStyle=grad(g.createLinearGradient(x,0,535,80),[0,'#f8c69b'],[.24,'#ffe1be'],[1,'#fff5e0']);
+    g.fillRect(x,-100,550,660);
+    for(let j=0;j<78;j++){
+     const px=x+13+(j*79)%315+sin(t+j),py=(j*101)%442+2*cos(.7*t+3*j);
+     const size=2.8+1.62*(1+sin(17*j));
+     disk(g,px,py,size,j%3?'#ffffff85':'#cf784029');
+     disk(g,px-1,py-1,size*.44,'#ffffff8c')
+    }
+   });
+   for(const path of [mem,pocket]){
+    for(const [width,tone] of [[13,'#b16440'],[9,'#f9bb87'],[3,'#ffe4bf']]){
+     g.lineWidth=width;g.strokeStyle=tone;g.stroke(path)
+    }
+   }
+   // The cellular receptor spans the membrane. Its open face points left.
+   cap(g,wall+11,y,slot+20,y,16,'#3c408a','#a3a9f5');
+   save(g,()=>{
+    g.translate(slot,y);
+    g.beginPath();g.moveTo(30,-9);g.bezierCurveTo(24,-10,21,-22,8,-20);
+    g.quadraticCurveTo(-3,-19,2.9,-7.95);
+    g.arc(0,0,head+1.35,-1.22,1.22);
+    g.quadraticCurveTo(-3,19,8,20);g.bezierCurveTo(21,22,24,10,30,9);
+    g.quadraticCurveTo(34,0,30,-9);g.closePath();
+    g.fillStyle=grad(g.createLinearGradient(0,-20,4,20),[0,'#b2adf7'],[.36,'#d7d7ff'],[.81,'#8d86e0'],[1,'#7366ca']);
+    g.strokeStyle='#3c408a';g.lineWidth=2.7;g.fill();g.stroke();
+    segment(g,9,-15,15,-14,3,'#fff9')
+   });
+   if(yes)fade(g,sm(2.74,3.45,t),()=>glow(g,spike,vy,34,'#ffdc5e'));
+   else fade(g,dock*(1-pan),()=>glow(g,slot,y,33,'#ffd854'));
+   closeVirus(g,vx,vy,r,0);
+   if(yes)antibody(g,ax,ay,scale,-PI/2-armAngle,head)
+  }
+  scene();
+  fade(g,yes?1:1-sm(9.85,10.58,t),()=>{
+   const lx=88+36*approach;
+   if(labels)segment(g,lx,60,vx-18,vy-r+4,2,pink);
+   say('ウイルス',lx,60,pink,29);
+   pin('受容体',247,72,slot+18,y-17,blue);
+   say('細胞内',401,61,copper,28);
+   fade(g,1-inset,()=>{
+    if(yes)pin('抗体',ax+4,ay+82,ax+9,ay-6,colors.b);
+    pin('細胞膜',405,295,x+1,272,copper)
+   })
+  });
+  // Zoom the actual shared scene, preserving distances between all three parts.
+  fade(g,inset,()=>{
+   const fx=(spike+slot)/2,fy=y;
+   const lens=new Path2D();lens.roundRect(69,269,362,112,26);
+   for(const sign of [-1,1])segment(g,fx+sign*33,fy+24,250+sign*153,269,1.8,'#8caabb');
+   ell(g,fx,fy,50,34,0,null,'#fff',5);ell(g,fx,fy,50,34,0,null,'#789eb3',2);
+   save(g,()=>{
+    g.fillStyle='#fbfdff';g.fill(lens);g.clip(lens);
+    g.translate(250,325);g.scale(2.5,2.5);g.translate(-fx,-fy);
+    scene()
+   });
+   g.strokeStyle='#8baabc';g.lineWidth=2.5;g.stroke(lens);
+   fade(g,dock,()=>say(yes?'受容体に結合できない':'受容体に結合する',250,410,yes?colors.b:blue,28))
+  });
+  fade(g,sm(10.14,10.77,t)*(1-sm(12.98,13.5,t)),()=>{
+   if(!yes){
+    say('細胞外',93,58,'#47647b',28);
+    say('細胞内',357,58,copper,28)
+   }
+   say(yes?'細胞に付着できない':'細胞膜がくぼむ',250,398,yes?colors.b:copper,28)
+  });
+  fade(g,sm(13.4,14.12,t),()=>{
+   if(!yes){
+    say('細胞外',93,58,'#47647b',28);
+    say('細胞内',357,58,copper,28);
+    fade(g,sm(13.53,14,t),()=>pin('小胞',150,128,cx-.82*R,y-.57*R,copper))
+   }
+   say(yes?'中和され、細胞の外に残る':'小胞に包まれて細胞内へ',250,398,yes?colors.b:copper,29)
+  })
+ })
+}
+
+// The macrophage uses the main lesson's continuous cup and phagosome.
+// The two captured particles are an example, not a quantitative uptake law.
+function drawUptake(g,t,images,labels,hasAntibody){
+ const ab=hasAntibody,join=sm(.45,3.25,t),contact=ab?6:8.2;
+ const u=1.73*sm(2.75,contact,t)+5.82*sm(contact,ab?14.4:15.95,t);
+ const z=phagocyte.geometry(u,59.4+min(5,u)),{R,upper,inner,advance,seal}=z;
+ const lift=sm(7.9,10.7,t),lens=1-sm(7.82,8.65,t);
+ const X=132+27*sm(2.75,6,t)+57*advance+5*inner,Y=286-59*lift;
+ const r=25,scale=.575,head=headRadius(r),reach=.9*r;
+ const theta=spikeAngle(1),half=reach*sin(theta);
+ const length=seat(scale,head),bend=Math.asin(half/length);
+ const hinge=reach*cos(theta)+sqrt(length*length-half*half);
+ const fc=hinge+scale*21;
+ const ink='#8a5114',pink=colors.v,green=colors.b;
+ const say=(...args)=>{if(labels)specText(g,...args)};
+ const intact=1-sm(5.21,5.72,u);
+ const attached=sm(contact-.45,contact+.1,t);
+ const away=1-join;
+ const delta=(1-sm(2.75,contact,t))*34;
+ const mainX=-5+(ab?0:(fc-reach)*sm(2.8,6,t)),mainY=-28+28*sm(8.25,10.27,t)*(ab?0:1);
+ const escapedX=mix(X-5-delta,50+6*sin(t),sm(2.8,7.3,t));
+ const escapedY=mix(Y+28+21*away,321+8*sin(t),sm(2.8,7.3,t));
+ // Local coordinates follow a single particle. On the right, both antibody
+ // tips are centred on actual spike heads. On the left a different receptor
+ // recognises the bare particle, with no Fc-dependent interaction.
+ function cargo(first){
+  const y=first?mainY:28;
+  const dx=mainX-delta,dy=y+(first?-1:1)*21*away;
+  const free=1-sm(2.75,contact,t);
+  const tipX=fc-5+free*(24+25*(1-z.approach));
+  const wall=max(sqrt(R*R-y*y),z.x-z.px-(109+12*advance+12*inner)*sqrt(1-y*y/(105*105)));
+  const a=ab?0:.23*free*sin(2*t)*join;
+  fade(g,attached*intact,()=>glow(g,tipX,y,19,'#ffb723'));
+  closeVirus(g,dx,dy,r,a);
+  if(ab){
+   antibody(g,dx+hinge+22*away,dy,scale,-PI/2,head,bend)
+  }
+  fade(g,intact,()=>{
+   const c=ab?ink:'#39548e',p=ab?'#ffca55':'#a4c8fe';
+   const seatX=tipX+(ab?1.4:.35),radius=ab?4.05:3.65;
+   cap(g,wall+5,y,seatX+6,y,6,c,p);
+   g.beginPath();g.arc(seatX-.6,y,radius,-1.42,1.42);
+   g.lineWidth=3.75;g.strokeStyle=c;g.stroke();g.lineWidth=1.52;g.strokeStyle=p;g.stroke();
+  });
+ }
+ save(g,()=>{
+  g.lineCap=g.lineJoin='round';
+  save(g,()=>{
+   g.translate(X-z.px,Y-z.py);
+   phagocyte.body(g,images.mac,z)
+  });
+  save(g,()=>{
+   g.translate(X,Y);
+   cargo(true);
+   if(ab)cargo(false)
+  });
+  if(!ab)closeVirus(g,escapedX,escapedY,r,-.2*t);
+  // One inset follows the same molecule during both recognition events.
+  fade(g,lens,()=>{
+   const cx=244,cy=101,rr=94,mag=1.67+.52*sm(1.3,4.2,t);
+   const fx=mainX+(ab?24+5*sm(2.8,5,t):17)-delta,fy=mainY-21*away;
+   const x=X+fx,y=Y+fy;
+   segment(g,x-31,y-27,cx-68,cy+62,2,'#8caebc');
+   segment(g,x+31,y-27,cx+60,cy+68,2,'#8caebc');
+   ell(g,x,y,56,33,0,null,'#8caebc',2.1);
+   save(g,()=>{
+    disk(g,cx,cy,rr,'#fff');g.clip();
+    g.translate(cx,cy);g.scale(mag,mag);g.translate(-fx,-fy);
+    const edge=z.x-z.px-109-12*advance;
+    disk(g,edge+111,0,109,'#fbe5a5');
+    cargo(true)
+   });
+   ell(g,cx,cy,rr,rr,0,null,'#8caebc',2.8);
+   if(labels){
+    const near=sm(3,4.3,t);
+    const tx=cx+mag*((ab?mainX+fc+22*away:mainX+reach)-delta-fx);
+    const label=ab&&near>.5?'抗体の根元':'ウイルス';
+    if(ab&&near>.5){
+     const aim=tx-9;
+     segment(g,68,53,aim,36,2,green);segment(g,aim,36,aim,cy-3,2,green);
+     disk(g,aim,cy-3,3,green);say(label,79,31,green,26)
+    }else{
+     const centre=cx-mag*(ab?24:17),aim=centre-9;
+     segment(g,96,68,aim,cy-25,2,pink);disk(g,aim,cy-25,3,pink);
+     say(label,79,48,pink,26)
+    }
+    if(ab&&near<=.5)say('抗体',406,74,green,28);
+    if(!ab||near>.5)fade(g,sm(contact-1.8,contact-.3,t),()=>{
+     const hitX=cx+mag*(fc-5+(1-sm(2.75,contact,t))*(24+25*(1-z.approach))+6-fx);
+     const hue=ab?ink:'#39548e';
+     segment(g,415,135,hitX,cy+7,2,hue);disk(g,hitX,cy+7,3,hue);
+     say('受容体',414,155,hue,26)
+    })
+   }
+  });
+  fade(g,1-lens,()=>{
+   const ang=upper*PI*1.014;
+   if(labels&&seal<.5){
+    const x=X+78*cos(ang),y=Y-78*sin(ang);
+    fade(g,sm(.08,.27,upper)*(1-sm(.82,.97,upper)),()=>{
+     segment(g,145,75,x,y,2.3,ink);disk(g,x,y,4,ink);
+     say('仮足',145,58,ink,29)
+    })
+   }
+   fade(g,seal,()=>{
+    if(!labels)return;
+    segment(g,152,80,X-35,Y-56,2.1,ink);disk(g,X-35,Y-56,4,ink);
+    say('食胞',152,62,ink,30)
+   })
+  });
+  say('マクロファージ',310,420,ink,28)
+ })
+}
+
+// One exposure, aligned with the curve for the corresponding antigen.
+// The specificity of each antibody matches the selected B cell's receptor.
+function drawRecall(g,t,images,labels,condition){
+ const repeat=condition==='same',a=condition!=='other';
+ const color=a?'#006962':'#654399',key=a?'A':'B',start=repeat?2:6;
+ const say=(txt,x,y,c=color,n=30)=>{if(labels)specText(g,txt,x,y,c,n)};
+ const phase=t/start;
+ const bind=sm(.02,.31,phase),release=sm(.54,.79,phase);
+ const activate=sm(.31,.51,phase)*(1-sm(.88,1.06,phase));
+ const mature=sm(.77,.98,phase),late=sm(start+5,16,t);
+ const size=.57,r=62,cy=151;
+ // The antigen is one of the two end-cap projections of bacterium().
+ const u=size*.89,scale=2.9*u,head=19*u;
+ const hinge=252+20*(1-bind)+20*release;
+ const bx=hinge-seat(scale,head)-147*size+(a?2.1:-4)*u-17*(1-bind)-21*release;
+ const x=hinge+r+20*scale*cos(armAngle);
+ function encounter(){
+  save(g,()=>{g.translate(bx,cy);g.scale(size,size);bacterium(g,0,-62,a)});
+  save(g,()=>{
+   g.translate(x,cy);g.rotate(PI);
+   lymph(g,0,0,r,'b',t,activate,0,0,true,-1,a)
+  });
+  fade(g,sm(.24,.33,phase)*(1-release),()=>glow(g,bx+155*size,cy,33,'#ffc63e'));
+  antibody(g,hinge,cy,scale,-PI/2+armAngle,head,armAngle,a)
+ }
+ save(g,()=>{
+  g.lineCap=g.lineJoin='round';
+  const zoom=1-sm(.50,.66,phase),spot=hinge-seat(scale,head);
+  fade(g,zoom,()=>{
+   for(const s of [-1,1])segment(g,spot,cy+s*25,660,175+s*116,1.8,'#bbd6dd')
+  });
+  encounter();
+  say('細菌'+key,bx,31);
+  say(repeat||mature>.7?'記憶B細胞（'+key+'）':activate>.5?'活性化したB細胞':'B細胞',x,31,colors.b);
+  fade(g,zoom,()=>{
+   ell(g,spot,cy,25,25,0,null,'#fff',5);
+   ell(g,spot,cy,25,25,0,null,'#6f9baa',2.2);
+   save(g,()=>{
+    disk(g,665,177,117,'#fbfeff');g.clip();
+    g.translate(646,177);g.scale(3.8,3.8);g.translate(-spot,-cy);
+    encounter()
+   });
+   ell(g,665,177,117,117,0,null,'#92b6bf',2.6);
+   say('抗原と受容体',665,31,colors.ink);
+  });
+  if(!a){
+   segment(g,23,251,425,251,1.8,'#d6e6e8');
+   lymph(g,68,295,30,'b',t,0,0,0,false,-1,true);
+   say('記憶B細胞（A）',253,277,'#166963',29);
+   say('反応しない',253,314,'#536b78',29)
+  }
+  // The initial clone gives rise to memory cells and antibody-secreting cells.
+  const count=repeat?3:1;
+  for(let j=0;j<count;j++){
+   const branch=j===0?0:j===1?-1:1;
+   const p=sm(.56+j*.035,.90+j*.04,phase);
+   const px=mix(x+35,557,p),py=cy+p*(24+branch*87)+1.5*sin(t+j);
+   const rad=repeat?mix(12,38,p*(.48+.52*mature)):mix(15,50,p);
+   const opacity=sm(.15,.62,p)*(1-(branch?1:.16)*late);
+   fade(g,opacity,()=>{
+    lymph(g,px,py,rad,'b',t+j,.38*(1-mature),0,mature,false,-1,a)
+   })
+  }
+  fade(g,sm(.66,.76,phase),()=>say(mature>.6?'形質細胞':'増殖',557,31,colors.b));
+  fade(g,sm(.99,1.06,phase),()=>say(key+'に合う抗体',764,31));
+  // Each free antibody first emerges at a plasma cell membrane. Keep
+  // separate lanes visible as the new antibodies spread out and decline.
+  const units=repeat?16:6;
+  for(let i=0;i<units;i++){
+   const col=repeat?3-Math.floor(i/4):2-Math.floor(i/2);
+   const row=repeat?[0,2,3,1][i%4]:i%2;
+   const born=start+4.3*i/(units-1),spread=sm(born,born+1.08,t);
+   const drop=sm(start+5+.06*i,14+.11*i,t);
+   const retain=repeat?(col+row)%2===0:i===0;
+   const alpha=sm(born,born+.22,t)*(retain?1:1-drop);
+   fade(g,alpha,()=>{
+    const line=repeat?(row===0?-1:row===3?1:0):0;
+    const xx=mix(repeat?596:610,653+col*(repeat?68:94),spread)+2.7*sin(t+i)*spread;
+    const yy=mix(175+87*line,repeat?83+69*row:128+91*row,spread)+4*sin(i*2+.8*t)*spread;
+    antibody(g,xx,yy,.84,PI/2+spread*(.52*sin(i*8.2)+.29*sin(t+i)),undefined,armAngle,a)
+   })
+  }
+ })
+}
+
+// Relative concentrations for a schematic humoral response. The clock is
+// animation time, not a calibration in days. Both exposures use the same axes.
+const period=16, comparisonTimes=[0,period,2*period];
+function antibodyAmount(t,antigen){
+ const primary=u=>.36*sm(6,11,u)-.29*sm(11,16,u);
+ if(antigen==='B')return primary(t-period);
+ if(t<=period)return primary(t);
+ const u=t-period;
+ // Some circulating anti-A antibody remains after the first response.
+ if(secondAntigen==='B')return .07-.045*sm(0,16,u);
+ return .07+.87*sm(2,7,u)-.59*sm(7,16,u)
+}
+function drawResponseGraph(){
+ const c=$('responseGraph'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
+ if(!w||!h)return;
+ const dpr=min(3,max(1.5,devicePixelRatio||1));
+ const W=Math.round(w*dpr),H=Math.round(h*dpr);
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ g.setTransform(W/w,0,0,H/h,0,0);
+ g.clearRect(0,0,w,h);g.lineJoin=g.lineCap='round';
+ const small=w<510,left=small?16:27,right=w-left,zero=h-31,top=23;
+ const X=t=>mix(left,right,t/32),Y=y=>zero-y*(zero-top);
+ const other=secondAntigen==='B',teal='#007973',purple='#7145ac',ink='#405f69';
+ const label=(txt,x,y,col,align='center')=>{
+  g.fillStyle=col;g.textBaseline='middle';g.textAlign=align;
+  g.font='600 '+(small?12:14)+'px '+family;
+  g.strokeStyle='#ffffffea';g.lineWidth=3;g.strokeText(txt,x,y);g.fillText(txt,x,y)
+ };
+ g.fillStyle=other?'#f8f5fd':'#f0faf8';
+ g.fillRect(X(16),top,right-X(16),zero-top);
+ for(const y of [.25,.5,.75,1])segment(g,left,Y(y),right,Y(y),1,'#dfeaea');
+ segment(g,left,top,left,zero,1.6,'#76939a');segment(g,left,zero,right,zero,1.6,'#76939a');
+ for(const dir of [-1,1])segment(g,left,top,left+5*dir,top+7,1.6,'#76939a');
+ save(g,()=>{
+  g.setLineDash([4,4]);segment(g,X(16),top,X(16),zero,1.5,'#8aa2a7')
+ });
+ for(const start of [0,16]){
+  const col=start&&other?purple:teal,x=X(start);
+  const current=(start===16)===(now>=16);
+  disk(g,x,zero,4.8,'#fff');disk(g,x,zero,3.4,col);
+  label(start?'2回目 '+(other?'B':'A'):'初回 A',x,zero+17,current?col:ink,'left')
+ }
+ label('時間 →',right,zero+17,ink,'right');
+ const xt=X(now);
+ if(now>.1&&now<31.99)segment(g,xt,top,xt,zero,1.3,'#769299');
+ function trace(which,a,b,col){
+  const end=min(now,b);if(end<a)return;
+  const curve=new Path2D();curve.moveTo(X(a),Y(antibodyAmount(a,which)));
+  for(let time=a+.1;time<end;time+=.1)curve.lineTo(X(time),Y(antibodyAmount(time,which)));
+  const cx=X(end),cy=Y(antibodyAmount(end,which));
+  curve.lineTo(cx,cy);
+  const area=new Path2D(curve);area.lineTo(cx,zero);area.lineTo(X(a),zero);area.closePath();
+  g.fillStyle=grad(g.createLinearGradient(0,top,0,zero),[0,col+'39'],[1,col+'09']);g.fill(area);
+  save(g,()=>{
+   g.lineWidth=small?2.7:3.3;g.strokeStyle=col;
+   if(which==='B')g.setLineDash([7,4]);
+   g.stroke(curve)
+  });
+  if(end===now){
+   const r=small?4:5;
+   if(which==='A'){disk(g,cx,cy,r+2,'#fff');disk(g,cx,cy,r,col)}
+   else save(g,()=>{g.translate(cx,cy);g.rotate(PI/4);g.fillStyle='#fff';g.fillRect(-r-1.5,-r-1.5,2*r+3,2*r+3);g.fillStyle=col;g.fillRect(-r,-r,2*r,2*r)})
+  }
+ }
+ trace('A',0,32,teal);
+ if(other)trace('B',16,32,purple);
+ if(!showLabels)return;
+ if(now>=11)label('一次応答',X(10.8),Y(.36)-16,teal);
+ if(!other&&now>=23)label('二次応答',X(23),Y(.94)-15,teal);
+ if(other&&now>=27)label('一次応答',X(26.9),Y(.36)-16,purple)
+}
+// The plotted time and the native playback range use the same seek function.
+function seekFromGraph(e){
+ const rect=$('responseGraph').getBoundingClientRect(),pad=rect.width<510?16:27;
+ const time=32*unit((e.clientX-rect.left-pad)/(rect.width-2*pad));
+ go(Math.round(time*10)/10,false)
+}
+$('responseGraph').addEventListener('pointerdown',e=>{
+ if(e.button!==0||!e.isPrimary)return;
+ e.currentTarget.setPointerCapture(e.pointerId);seekFromGraph(e)
+});
+$('responseGraph').addEventListener('pointermove',e=>{
+ if(e.currentTarget.hasPointerCapture(e.pointerId))seekFromGraph(e)
+});
+
+// Two linked experiments. A and B identify example surface antigens.
+// Switching a condition changes only the model, leaving the clock untouched.
+let abView='pair',secondAntigen='A';
+const comparisons={
+ effects:{titles:['中和','食作用'],short:['中和','食作用']},
+ recall:{titles:['初回感染','2回目の感染'],short:['初回感染','2回目の感染']}
+};
+const isExperiment=(m=mode)=>m==='effects'||m==='recall';
+const timeLimit=(m=mode)=>isExperiment(m)?comparisonTimes[2]:lessonDuration;
+const groupFor=m=>m==='spec'||isExperiment(m)?m:'main';
+const positions={main:0,spec:0,effects:0,recall:0};
+let returnMode='both';
 const inSpec=()=>mode==='spec';
-const stepTimes=()=>inSpec()?specTimes:times;
-const currentStep=()=>inSpec()?specIndex(now):phaseAt(now);
+const stepTimes=()=>isExperiment()?comparisonTimes:inSpec()?specTimes:times;
+const currentStep=()=>isExperiment()?Number(now>=period):inSpec()?specIndex(now):phaseAt(now);
+const asCondition=()=>now<period?'primary':secondAntigen==='A'?'same':'other';
+const expNotes={
+ effects:[
+  'ウイルスの突起と細胞の受容体に注目しましょう。抗体が先に結合するとどうなりますか。',
+  'マクロファージの受容体が、抗体のどこに結合するかを見てみましょう。'
+ ],
+ recall:[
+  'グラフは細胞の動きと連動します。見たい時点をタップすると、その場面で止まります。',
+  '「同じA」と「別のB」を切り替え、抗体量が増え始める時期とピークの高さを比べましょう。'
+ ]
+};
+function effectsLine(i,u){
+ const yes=abView==='with',no=abView==='without';
+ if(!i){
+  if(u<3.8)return no?'ウイルスの[突起]が細胞の表面に近づきます。':
+    'ウイルスが細胞に近づく前に、Y字形の[抗体]の先端がウイルスの突起に結合します。';
+  if(u<9.3)return no?'ウイルスの突起が、細胞の表面にある[受容体]に結合します。':
+    yes?'抗体が突起を覆うため、ウイルスは細胞の[受容体]に結合できません。':
+    '抗体がないと突起は[受容体]に結合します。抗体が突起を覆うと、この結合が妨げられます。';
+  if(no)return u<13.6?'細胞膜がくぼみ、結合したウイルスを包み込みます。':'この例ではウイルスが[小胞]に包まれ、細胞の中に入ります。';
+  return u<13.6&&!yes?'抗体がない側では、細胞膜がくぼんでウイルスを包みます。抗体が結合したウイルスは細胞の外に残ります。':
+    'この例では抗体がウイルスの付着を妨げ、細胞への侵入を防ぎます。抗体が感染力を失わせる働きを[中和]といいます。'
+ }
+ if(u<3.3)return no?'抗体がないときも、[マクロファージ]はウイルスを取り込めるでしょうか。':
+  'ウイルスに抗体の先端が結合すると、[抗体の根元]が外側を向きます。';
+ if(u<6.1&&!no)return 'マクロファージの受容体が、ウイルスに結合した[抗体の根元]をとらえます。';
+ if(u<8.6)return yes?'結合した抗体が目印になり、マクロファージがウイルスをとらえやすくなります。':
+  '抗体がなくても、マクロファージは別の受容体でウイルスを直接とらえることがあります。';
+ if(u<12)return '[仮足]が伸びてウイルスを包み込みます。こうして異物を取り込む働きを[食作用]といいます。';
+ return no?'抗体がなくても[食作用]が起こり、取り込んだウイルスが食胞の中に見えます。':
+  yes?'抗体を目印にするとウイルスをとらえやすくなり、[食作用]が促されます。':
+  '抗体がなくても[食作用]は起こります。この例では抗体がある側で、同じ時間内により多くのウイルスを取り込みました。'
+}
+function memoryLine(condition,u){
+ if(condition==='same'){
+  if(u<2)return '同じ抗原Aに再び出会うと、Aに対応する[記憶B細胞]がすばやく反応します。';
+  if(u<7)return '記憶B細胞が増殖し、形質細胞に分化します。初回より早く[抗A抗体]が増え始めます。';
+  if(u<11)return '同じ抗原に対して、初回より速く、多くの抗体が作られました。これを[二次応答]といいます。';
+  return '抗体量が減っても、[記憶B細胞]は残ります。2回目を「別のB」に切り替えて、同じ時点を比べましょう。'
+ }
+ if(condition==='other'){
+  if(u<3.5)return '初めて出会う[抗原B]には、抗原Aに対応する記憶B細胞は反応しません。';
+  if(u<6)return '抗原Bに結合できるB細胞がヘルパーT細胞の助けを受け、増殖・分化します。';
+  if(u<11)return '形質細胞が[抗B抗体]を分泌し始めます。紫の破線が、抗原Bに対する抗体の量です。';
+  return '感染は2回目でも、初めて出会う抗原Bへの反応は[一次応答]です。Aに対する記憶も残ります。'
+ }
+ if(u<2)return '細菌Aの三角の突起を[抗原A]とします。これを認識できるB細胞が結合します。';
+ if(u<4.3)return '抗原Aを認識したB細胞は、[ヘルパーT細胞]の助けを受けて活性化します。';
+ if(u<6)return '活性化したB細胞が増え、一部が抗体を作る[形質細胞]に分化します。';
+ if(u<11)return '形質細胞が抗原Aに結合する[抗A抗体]を分泌します。初めて出会う抗原への反応を[一次応答]といいます。';
+ return '抗A抗体の量は次第に減り、Aに対応する[記憶B細胞]が体内に残ります。'
+}
+function refreshExperiment(i){
+ const effect=mode==='effects',u=now-i*period;
+ const line=effect?effectsLine(i,u):memoryLine(asCondition(),u);
+ const key=mode+'|'+line;
+ if(lastCaptions.experiment!==key){
+  $(effect?'captionEffects':'captionRecall').innerHTML=line.replace(/\[([^\]]+)\]/g,'<strong>$1</strong>');
+  lastCaptions.experiment=key
+ }
+}
+function conditionLayout(){
+ const effect=mode==='effects',recall=mode==='recall';
+ $('effectsPanel').hidden=$('abChoices').hidden=!effect;
+ $('recallPanel').hidden=$('antigenChoices').hidden=!recall;
+ $('experimentFoot').hidden=!isExperiment();
+ if(effect){
+  $('effectsPanel').dataset.view=abView;
+  $('noAb').hidden=abView==='with';$('withAb').hidden=abView==='without';
+  for(const b of document.querySelectorAll('[data-ab]'))b.setAttribute('aria-pressed',String(b.dataset.ab===abView));
+  $('experimentFoot').textContent='侵入経路や食作用の一例です。図のウイルスの個数や時間は、実際の効果の割合や速さを表しません。'
+ }
+ if(recall){
+  for(const b of document.querySelectorAll('[data-ag]'))b.setAttribute('aria-pressed',String(b.dataset.ag===secondAntigen));
+  $('keyB').hidden=secondAntigen!=='B';
+  $('responseGraph').setAttribute('aria-label',secondAntigen==='A'?
+   '初回と再感染時の抗A抗体の量。2回目の方が早く増え、ピークが高い。':
+   '初回に抗A抗体、2回目に抗B抗体が増える。どちらもそれぞれの抗原に対する一次応答。');
+  $('experimentFoot').textContent='反応の速さや抗体量は模式的に示しています。ここではAとBを互いに異なる抗原として扱い、共通の抗原は省いています。'
+ }
+}
+function paintExperimentCanvas(id,w,h,draw){
+ const cv=$(id),g=cv.getContext('2d'),scale=min(3,max(1.5,devicePixelRatio||1));
+ const px=min(2340,max(w,Math.round(cv.clientWidth*scale)));
+ if(cv.width!==px){cv.width=px;cv.height=Math.round(px*h/w)}
+ g.setTransform(cv.width/w,0,0,cv.height/h,0,0);
+ g.fillStyle='white';g.fillRect(0,0,w,h);
+ save(g,()=>{g.lineCap=g.lineJoin='round';g.beginPath();g.rect(0,0,w,h);g.clip();draw(g)})
+}
+function renderExperiment(){
+ const i=currentStep(),u=now-i*period;
+ if(mode==='recall'){
+  paintExperimentCanvas('viewRecall',900,345,g=>drawRecall(g,u,imgs,showLabels,asCondition()));
+  drawResponseGraph()
+ }else{
+  const scene=i?drawUptake:drawNeutral;
+  for(const withAb of [false,true]){
+   if(withAb?abView==='without':abView==='with')continue;
+   paintExperimentCanvas(withAb?'viewWith':'viewWithout',500,440,g=>scene(g,u,imgs,showLabels,withAb))
+  }
+ }
+}
+for(const b of document.querySelectorAll('[data-ab]'))b.addEventListener('click',()=>{
+ abView=b.dataset.ab;conditionLayout();refresh();render()
+});
+for(const b of document.querySelectorAll('[data-ag]'))b.addEventListener('click',()=>{
+ secondAntigen=b.dataset.ag;conditionLayout();
+ // Choose the challenge before playback, or contrast either antigen at the
+ // same moment of the second exposure. The first response never changes.
+ refresh();render()
+});
+
 function relatedStep(){
  if(now<6)return showingFlow()?1:mode==='k'?4:0;
  if(now<18)return mode==='k'?4:2;
@@ -2440,12 +2952,13 @@ function openSpecAt(i){
 }
 
 
-const chapterName=i=>inSpec()?specChapters[i]:!i&&showingFlow()?'全体像':chapters[i];
+const chapterName=i=>isExperiment()?comparisons[mode].titles[i]:inSpec()?specChapters[i]:!i&&showingFlow()?'全体像':chapters[i];
 function syncLayout(){
  const flow=showingFlow();
  const panels=$('panels'),first=flow?$('K'):$('B');
- panels.hidden=inSpec();$('specPanel').hidden=!inSpec();
- $('mainFoot').hidden=inSpec();$('specFoot').hidden=!inSpec();
+ panels.hidden=inSpec()||isExperiment();$('specPanel').hidden=!inSpec();
+ $('mainFoot').hidden=panels.hidden;$('specFoot').hidden=!inSpec();
+ conditionLayout();
  if(panels.firstElementChild!==first)panels.prepend(first);
  $('main').dataset.layout=mode==='both'?bothLayout:'single';
  $('layouts').hidden=mode!=='both';flowScroll.hidden=!flow;
@@ -2456,7 +2969,7 @@ function syncLayout(){
  $('fitFlow').setAttribute('aria-pressed',String(fitFlow));
  flowScroll.classList.toggle('fit',fitFlow);
  slides[0].querySelector('.longName').textContent=chapterName(0);
- slides[0].querySelector('.shortName').textContent=inSpec()?specShort[0]:flow?'全体像':'標的';
+ slides[0].querySelector('.shortName').textContent=isExperiment()?comparisons[mode].short[0]:inSpec()?specShort[0]:flow?'全体像':'標的';
  slides[0].setAttribute('aria-label','1 '+chapterName(0));
  flowHold=0
 }
@@ -2506,11 +3019,12 @@ function refresh(){
 
   lastPhase=i
  }
- if(inSpec())updateSpec(i);
- const destination=inSpec()?'元の観察に戻る':specChapters[relatedStep()]+'を比較';
+ if(isExperiment())refreshExperiment(i);
+ else if(inSpec())updateSpec(i);
+ const destination=(inSpec()||isExperiment())?'元の観察に戻る':specChapters[relatedStep()]+'を比較';
  if($('compare').textContent!==destination)$('compare').textContent=destination;
- let note=(inSpec()?specNotes:mode==='both'?notes:singleNotes[mode])[i];
- if(!inSpec()&&now>=59.7&&now<times[5]){
+ let note=(isExperiment()?expNotes[mode]:inSpec()?specNotes:mode==='both'?notes:singleNotes[mode])[i];
+ if(!inSpec()&&!isExperiment()&&now>=59.7&&now<times[5]){
   if(mode==='b')note=now<65.64?'マクロファージの受容体が結合するのは、抗体のどの部分でしょうか。':'青い粒が分解酵素です。2つの膜がつながると、酵素はどこへ移動するでしょうか。';
   if(mode==='k')note='感染細胞にアポトーシスを起こさせる細胞と、残った断片を取り込む細胞を見分けましょう。';
   if(mode==='both'&&now>=62)note='マクロファージが取り込むものに注目しましょう。感染細胞の断片と、抗体でつながったウイルスが見えますか。';
@@ -2527,10 +3041,11 @@ function refresh(){
  const label=clock(now);
  if($('clock').textContent!==label)$('clock').textContent=label;
  markRange($('seek'),now);$('seek').setAttribute('aria-valuetext',label+' '+chapterName(i));
- playIcon($('run'),running,now>=lessonDuration)
+ playIcon($('run'),running,now>=timeLimit())
 }
 function render(){
  if(!loaded)return;
+ if(isExperiment()){renderExperiment();return}
  if(inSpec()){renderSpec();return}
  if(showingFlow()){renderFlow();return}
  const tall=mode==='both'&&matchMedia('(max-width:680px)').matches;
@@ -2558,7 +3073,7 @@ function tick(ms){
   zt=min(8,zt+Number($('zspeed').value)*dt);if(zt>=8)zrunning=false;
   microFrame()
  }else if(running){
-  now=min(lessonDuration,now+Number($('speed').value)*dt);if(now>=lessonDuration)running=false;
+  now=min(timeLimit(),now+Number($('speed').value)*dt);if(now>=timeLimit())running=false;
   refresh();render()
  }
  if(running||zrunning)frameId=requestAnimationFrame(tick)
@@ -2570,16 +3085,16 @@ function schedule(){
 }
 function go(t,play=running){
  flowHold=0;
- now=max(0,min(t,lessonDuration));running=play&&now<lessonDuration;
+ now=max(0,min(t,timeLimit()));running=play&&now<timeLimit();
  refresh();render();schedule()
 }
-function toggle(){go(now>=lessonDuration?0:now,!running)}
+function toggle(){go(now>=timeLimit()?0:now,!running)}
 function pick(m){
- const changed=inSpec()!==(m==='spec');
+ const previous=groupFor(mode),next=groupFor(m),changed=previous!==next;
  if(changed){
-  if(inSpec()){specTime=now;now=mainTime}
-  else{mainTime=now;returnMode=mode;now=specTime}
-  running=false;schedule()
+  positions[previous]=now;
+  if(previous==='main')returnMode=mode;
+  now=positions[next];running=false;schedule()
  }
  mode=m;$('main').dataset.mode=m;
  if(changed||!slides.length)buildSteps();
@@ -2590,12 +3105,13 @@ function buildSteps(){
  slides.length=0;
  const ticks=$('seek').previousElementSibling;
  $('steps').replaceChildren();ticks.replaceChildren();
- const starts=stepTimes(),titles=inSpec()?specChapters:chapters;
- const short=inSpec()?specShort:['標的','抗原提示','活性化','増殖・分化','作用','免疫記憶'];
+ const starts=stepTimes(),titles=isExperiment()?comparisons[mode].titles:inSpec()?specChapters:chapters;
+ $('seek').max=String(timeLimit());$('endClock').textContent=clock(timeLimit());
+ const short=isExperiment()?comparisons[mode].short:inSpec()?specShort:['標的','抗原提示','活性化','増殖・分化','作用','免疫記憶'];
  titles.forEach((txt,i)=>{
   if(i){
    $('steps').appendChild(document.createElement('i'));
-   const tick=document.createElement('i');tick.style.left=(starts[i]/lessonDuration*100)+'%';ticks.appendChild(tick)
+   const tick=document.createElement('i');tick.style.left=(starts[i]/timeLimit()*100)+'%';ticks.appendChild(tick)
   }
   const el=document.createElement('button');
   el.setAttribute('aria-label',(i+1)+' '+txt);
@@ -2603,7 +3119,7 @@ function buildSteps(){
   el.addEventListener('click',()=>go(starts[i]));slides.push(el);$('steps').appendChild(el)
  })
 }
-$('compare').onclick=()=>{if(inSpec())pick(returnMode);else openSpecAt(relatedStep())};
+$('compare').onclick=()=>{if(inSpec()||isExperiment())pick(returnMode);else openSpecAt(relatedStep())};
 // Keep the stage of contact when switching the two antibodies for comparison.
 $('abOne').onclick=()=>go(now%8);
 $('abTwo').onclick=()=>go(8+now%8);
@@ -2678,7 +3194,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',render);
 document.addEventListener('visibilitychange',()=>{prev=0});
-if(window.ResizeObserver){const observer=new ResizeObserver(()=>render());observer.observe(view.b);observer.observe(view.k);observer.observe(flowView);observer.observe($('viewS'))}
+if(window.ResizeObserver){const observer=new ResizeObserver(()=>render());observer.observe(view.b);observer.observe(view.k);observer.observe(flowView);for(const id of ['viewS','viewRecall','responseGraph','viewWithout','viewWith'])observer.observe($(id))}
 pick('both');
 imgs.dc.src='../immune-cells/assets/dendritic-clear.webp';imgs.mac.src='../immune-cells/assets/macrophage-clear.webp';
 const picturesReady=Promise.all([imgs.dc.decode(),imgs.mac.decode()]).then(()=>{loaded=true;render()}).catch(()=>{
@@ -2686,6 +3202,9 @@ const picturesReady=Promise.all([imgs.dc.decode(),imgs.mac.decode()]).then(()=>{
 });
 // Entry points linked from the library. Preserve a shared moment in preference to its entrance.
 const entrances = new Map([
+ ['antibody-effects',['effects',0]],['opsonization',['effects',period]],
+ ['immune-memory',['recall',0]],['same-antigen',['recall',period,'A']],
+ ['different-antigen',['recall',period,'B']],
  ['specificity',['spec',0]],['processing',['spec',16]],['helper-selection',['spec',32]],
  ['b-selection',['spec',48]],['target-selection',['spec',68]],
  ['humoral',['b',0]],['cellular',['k',0]],['presentation',['both',6]],
@@ -2698,6 +3217,8 @@ function enterScene(){
  const entry=entrances.get(location.hash.slice(1));
  if(!entry)return;
  if($('detail').open){wasRunning=false;$('detail').close()}
+ if(entry[0]==='effects')abView='pair';
+ if(entry[0]==='recall')secondAntigen=entry[2]||'A';
  pick(entry[0]);go(entry[1],false);
 }
 window.addEventListener('hashchange',enterScene);
@@ -2705,21 +3226,30 @@ enterScene();
 const supportedSpeed=s=>[...$('speed').options].some(o=>o.value===s);
 window.MieruLesson={
  capture(){
-  return [mode,Math.round(now*1000)/1000,showLabels,$('speed').value,
+  const state=[mode,Math.round(now*1000)/1000,showLabels,$('speed').value,
     $('detail').open?$('which').value:'',Math.round(zt*1000)/1000,$('zspeed').value,
-    bothLayout,fitFlow]
+    bothLayout,fitFlow];
+  if(isExperiment())state.push(mode==='effects'?abView:secondAntigen);
+  return state
  },
  async restore(state){
-  if(!Array.isArray(state)||![7,9].includes(state.length))return false;
+  if(!Array.isArray(state)||![7,9,10].includes(state.length))return false;
   // Earlier links predate the flow diagram and always showed the two panels.
-  const [view,t,labels,speed,kind,zoomTime,zoomSpeed,layout='split',fit=false]=state;
+  const [view,t,labels,speed,kind,zoomTime,zoomSpeed,layout='split',fit=false,condition]=state;
+  if(isExperiment(view)){
+   if(state.length!==10||kind!=='')return false;
+   const choices=view==='effects'?['pair','without','with']:['A','B'];
+   if(!choices.includes(condition))return false
+  }else if(state.length===10)return false;
   if(!['flow','split'].includes(layout)||typeof fit!=='boolean'||
-     !['both','b','k','spec'].includes(view)||(view==='spec'&&kind!=='')||!Number.isFinite(t)||t<0||t>lessonDuration||
+     !['both','b','k','spec','effects','recall'].includes(view)||(view==='spec'&&kind!=='')||!Number.isFinite(t)||t<0||t>timeLimit(view)||
      typeof labels!=='boolean'||!supportedSpeed(speed)||!supportedSpeed(zoomSpeed)||
      typeof kind!=='string'||(kind&&!Object.prototype.hasOwnProperty.call(details,kind))||
      !Number.isFinite(zoomTime)||zoomTime<0||zoomTime>8)return false;
   await picturesReady;
   if(!loaded)return false;
+  if(view==='effects')abView=condition;
+  if(view==='recall')secondAntigen=condition;
   bothLayout=layout;fitFlow=fit;
   $('speed').value=speed;
   showLabels=labels;$('names').setAttribute('aria-checked',String(labels));
