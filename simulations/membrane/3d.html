@@ -2,9 +2,9 @@
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>見える流動モザイクモデル 3D｜細胞膜とリン脂質二重層｜見える生物学</title>
 <link rel="stylesheet" href="../../lesson-notes.css">
-<meta name="description" content="流動モザイクモデルの分子運動を3Dで回転・拡大して観察。">
+<meta name="description" content="流動モザイクモデルを3Dで回転・拡大して観察。基本版と炭素骨格版の動画で、リン脂質や膜タンパク質の動きを見比べられます。">
 <meta property="og:title" content="見える流動モザイクモデル 3D｜細胞膜とリン脂質二重層｜見える生物学">
-<meta property="og:description" content="流動モザイクモデルの分子運動を3Dで回転・拡大して観察。">
+<meta property="og:description" content="流動モザイクモデルを3Dで回転・拡大して観察。基本版と炭素骨格版の動画で、リン脂質や膜タンパク質の動きを見比べられます。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -23,13 +23,65 @@
 <link rel="stylesheet" href="../../illustrations/headings.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef6f1;color:#194c45;font:16px/1.65 system-ui,sans-serif}main{max-width:min(1110px,123vh);margin:2vh auto;padding:10px}section{border-radius:19px;overflow:hidden;background:white;box-shadow:0 4px 22px #164b4212}canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}nav,footer,label{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}nav,footer{padding:13px}nav{background:#fff}button,select{font:inherit;cursor:pointer;font-weight:650;border:0;border-radius:11px;padding:9px 17px;min-height:43px;color:#146252;background:#e8f4ef}button[aria-pressed=true],#play{color:white;background:#126653}input{accent-color:#14735e;width:115px}p,details{margin:12px 10px}details{font-size:14px;color:#426961}summary{cursor:pointer;font-weight:700}#tip{font-size:15px;font-weight:600;text-align:center}label{font-size:14px}h1{font-size:18px;margin:0 5px 10px}small{font-size:12px;letter-spacing:2px;color:#428477}@media(max-width:650px){main{padding:4px}nav,footer{gap:5px;padding:8px 3px}button,select{padding:7px 9px;font-size:14px}input{width:97px}#tip{font-size:14px}small{display:none}}
-[hidden]{display:none!important}#poster,video{width:100%;display:block}#stage{position:relative}#poster{position:absolute;inset:0;pointer-events:none}.switch{text-align:center;padding-top:12px}.switch button{background:#126653;color:white}a{color:#166252}canvas{aspect-ratio:8/5}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}header a{display:inline-block;padding:10px 14px;color:#146252;text-decoration:none;font-weight:bold;border-radius:22px}header div{border:1px solid #bedbd2;border-radius:24px}header a[aria-current]{background:#116451;color:white}header a:hover{text-decoration:underline}#frame{aspect-ratio:auto}h1{font-size:clamp(18px,3vw,26px);margin:8px 5px 15px}@media(max-width:450px){header a{padding:9px 12px}} </style><main><header><a href="../../#library">← 教材一覧</a><div><a href="2d.html">2D</a><a href="3d.html" aria-current="page">3D</a></div></header><h1>見える流動モザイクモデル 3D</h1>
+[hidden]{display:none!important}#poster,video{width:100%;display:block}#stage{position:relative}#poster{position:absolute;inset:0;pointer-events:none}.switch{text-align:center;padding-top:12px}.switch button{background:#126653;color:white}a{color:#166252}canvas{aspect-ratio:8/5}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}header a{display:inline-block;padding:10px 14px;color:#146252;text-decoration:none;font-weight:bold;border-radius:22px}header div{border:1px solid #bedbd2;border-radius:24px}header a[aria-current]{background:#116451;color:white}header a:hover{text-decoration:underline}#frame{aspect-ratio:auto}h1{font-size:clamp(18px,3vw,26px);margin:8px 5px 15px}@media(max-width:450px){header a{padding:9px 12px}}
+#videos{margin-top:22px;padding:clamp(12px,2vw,24px);scroll-margin-top:12px}
+#videos .film-head,#videos figcaption,#videos .film-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#videos .film-head,#videos figcaption{justify-content:space-between}
+#videos h2{margin:0;font-size:clamp(19px,3.1vw,24px);line-height:1.45}
+#videos .film-head span{font-size:14px;color:#426961}
+#videos .film-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#videos figure{margin:0;min-width:0}
+#videos figcaption{font-weight:700;font-size:17px;margin:0 0 6px}
+#videos figcaption a{font-size:14px;font-weight:500;line-height:2;text-underline-offset:3px}
+#videos video{height:auto;aspect-ratio:16/9;border-radius:10px;background:#e8f4ef}
+#videos p{margin:8px 0 0;font-size:15px;line-height:1.55}
+#videos .film-controls{margin:14px 0 12px;gap:8px}
+#videos .film-controls button{font-size:15px;min-height:44px}
+#videos #pair-play{background:#126653;color:white;display:flex;align-items:center;justify-content:center;gap:7px;min-width:155px}
+#pair-play svg{fill:currentColor;width:14px;height:14px}
+#videos :focus-visible{outline:3px solid #ae6318;outline-offset:2px}
+#videos [role=status]:empty{display:none}
+#videos [role=status]{color:#903118}
+@media(max-width:720px){
+ #videos .film-pair{grid-template-columns:minmax(0,1fr);gap:15px}
+ #videos .film-controls{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:5px;margin:12px 0 9px}
+ #videos .film-controls button,#videos #pair-play{min-width:0;font-size:14px;padding:7px 3px}
+ #videos p{font-size:14px;margin-top:5px}
+ #videos .film-head span{font-size:13px}
+}
+</style><main><header><a href="../../#library">← 教材一覧</a><div><a href="2d.html">2D</a><a href="3d.html" aria-current="page">3D</a><a href="#videos">動画比較</a></div></header><h1>見える流動モザイクモデル 3D</h1>
 <section><nav aria-label="観察方向"><button>斜め</button><button>断面</button><button>上面・拡散</button><button>追跡・回転</button></nav>
 <div id="stage"><img id="poster" src="cover.jpg" alt="リン脂質二重層の斜めからの図"><canvas width="1280" height="800" aria-label="ドラッグで回転するリン脂質二重層"></canvas></div><video id="movie" controls muted loop playsinline hidden preload="none" poster="cover.jpg" src="model.mp4"></video><div class="switch"><button id="toggle">動画で見る（20秒）</button>　<a href="model.mp4">MP4を開く</a></div>
 <noscript>シミュレーションを表示するには、ブラウザでJavaScriptを有効にしてください。</noscript>
 <p id="tip"></p><footer><button id="play">一時停止</button><button id="reset">最初から</button><label>再生速度<select id="speed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option></select></label><label>熱運動<select id="heat"><option value=".2">弱い</option><option value="1" selected>標準</option><option value="1.7">強い</option></select></label><label>拡大<input id="zoom" type="range" min=".7" max="3.5" step=".05" value="1"></label></footer></section>
 <p>膜をドラッグして視点を変えられます。オレンジ色は同じリン脂質を追うための目印です。紫色は膜を貫くタンパク質です。</p>
 <details><summary>このモデルで表していること</summary><p>熱運動による不規則な力と摩擦、分子同士の接触を簡略化して計算しています。頭部と膜タンパク質は膜の面内で押し合い、長軸まわりに回転します。上下の揺れと尾部の曲がりには元の状態へ戻す力を加えています。</p><p>上面では見やすいように下側の層を省略しています。分子は各層の中で動き、観察範囲の端で止めています。膜全体のうねりは演出です。熱運動の設定は揺さぶりの強さを表し、実際の温度、時間、分子の大きさや拡散係数には対応しません。</p></details>
+<section id="videos" aria-labelledby="films-title">
+ <div class="film-head">
+  <h2 id="films-title">細胞膜の動きを見比べる</h2>
+  <span>各24秒・無音</span>
+ </div>
+ <div class="film-controls" role="group" aria-label="2本の動画を同時に操作" hidden>
+  <button type="button" id="pair-play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L15 8 3 15Z"/></svg><span>2本を再生</span></button>
+  <button type="button" data-start="5" aria-label="2本とも横からの場面を再生">横から</button>
+  <button type="button" data-start="14" aria-label="2本とも上からの場面を再生">上から</button>
+ </div>
+ <p role="status"></p>
+ <div class="film-pair">
+  <figure>
+   <figcaption>基本版<a href="../../assets/videos/fluid-mosaic-basic.mp4" aria-label="基本版のMP4を開く">MP4を開く</a></figcaption>
+   <video controls muted playsinline preload="none" width="1280" height="720" aria-label="流動モザイクモデル 基本版" aria-describedby="basic-guide"
+     poster="../../assets/videos/fluid-mosaic-basic.webp" src="../../assets/videos/fluid-mosaic-basic.mp4"></video>
+   <p id="basic-guide">紫色の膜タンパク質に注目。周りのリン脂質との位置関係はどう変わるでしょうか。</p>
+  </figure>
+  <figure>
+   <figcaption>炭素骨格版<a href="../../assets/videos/fluid-mosaic-carbon.mp4" aria-label="炭素骨格版のMP4を開く">MP4を開く</a></figcaption>
+   <video controls muted playsinline preload="none" width="1280" height="720" aria-label="流動モザイクモデル 炭素骨格版" aria-describedby="carbon-guide"
+     poster="../../assets/videos/fluid-mosaic-carbon.webp" src="../../assets/videos/fluid-mosaic-carbon.mp4"></video>
+   <p id="carbon-guide">膜タンパク質やリン脂質の炭素骨格をたどり、膜の中にあるコレステロールの環を探してみましょう。</p>
+  </figure>
+ </div>
+</section>
 <aside class="related" aria-label="関連する外部教材">
  <strong>関連する外部教材</strong>
  <span>シミュラボ</span>
@@ -163,10 +215,13 @@ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e
 canvas.onpointermove=e=>{if(!drag||drag[4]!==e.pointerId)return;az=drag[2]+(e.clientX-drag[0])*.007;el=clamp(drag[3]+(e.clientY-drag[1])*.008,0,PI/2);tabs.forEach(b=>b.setAttribute('aria-pressed','false'));update()};
 canvas.onlostpointercapture=()=>drag=null;
 function tick(now){
- if(!paused&&!movieMode){acc+=min(80,now-old)*.06*Number($('#speed').value);while(acc>=1){advance();acc--;dirty=true}}
+ if(!paused&&!movieMode&&stageVisible){acc+=min(80,now-old)*.06*Number($('#speed').value);while(acc>=1){advance();acc--;dirty=true}}
  if(dirty){draw(...captions[mode]);dirty=false}old=now;requestAnimationFrame(tick)
 }
-let movieMode=false;
+let movieMode=false, stageVisible=true;
+if('IntersectionObserver' in window){
+ new IntersectionObserver(([entry])=>{stageVisible=entry.isIntersecting}).observe($('#stage'))
+}
 $('#toggle').onclick=()=>{
 movieMode=!movieMode;
 for(const sel of ['#stage','footer','nav','#tip'])$(sel).hidden=movieMode;
@@ -175,5 +230,7 @@ $('#toggle').textContent=movieMode?'シミュレーションに戻る':'動画�
 if(movieMode)$('#movie').play().catch(()=>{});else $('#movie').pause()
 };
 setView(0);draw(...captions[0]);$('#poster').hidden=true;requestAnimationFrame(tick);
-</script><script defer src="/assets/lesson-tools.js?v=1" data-mieru="membrane-3d"></script>
+</script>
+<script src="compare-videos.js"></script>
+<script defer src="/assets/lesson-tools.js?v=1" data-mieru="membrane-3d"></script>
 </html>
