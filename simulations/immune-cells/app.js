@@ -460,31 +460,56 @@ function drawLymphVessel(g,W,H,lx,ly,diam,t,gate=0){
  g.restore()
 }
 
-// Each magenta peptide sits in a blue MHC holder fixed to a dendrite tip.
+// A short bacterial peptide. Its line follows a different contour for each
+// example. Colour traces the source protein, not an intact surface projection.
+function bacterialPeptide(g,strain,small=false){
+ const b=strain==='B';
+ const path=new Path2D();
+ for(let i=-3;i<=3;i++){
+  const x=.092*i, y=(b?[0,-1,-1,0,1,1,0]:[0,0,-1,-2,-1,0,0])[i+3]*.047;
+  if(i===-3)path.moveTo(x,y);else path.lineTo(x,y)
+ }
+ g.lineCap=g.lineJoin='round';
+ for(const [color,width] of [['#fff9ed',.36],['#933808',.268],['#ff9a16',.174]]){
+  g.strokeStyle=color;g.lineWidth=width*(small?1.2:1);g.stroke(path)
+ }
+ if(!small){
+  for(let i=-3;i<=3;i++){
+   const x=.092*i,y=(b?[0,-1,-1,0,1,1,0]:[0,0,-1,-2,-1,0,0])[i+3]*.047;
+   disk(g,x-.009,y-.027,.036,'#ffec9a')
+  }
+ }
+}
+// Each orange peptide sits in a blue MHC II holder fixed to a dendrite tip.
 // Called in the cell's local (rotated) coordinate system, before unit scaling.
-function drawAntigens(g,x,y,size,t,c){
+function drawAntigens(g,x,y,size,t,c,strain,age=25,follow){
  if(!(size>0))return;
  const {sin,cos,min,max,abs,PI}=Math;
- const S=min(47,max(7.25,size*.099));
+ const S=min(47,max(8,size*.112));
  const stroke=(p,color,width)=>{g.strokeStyle=color;g.lineWidth=width;g.stroke(p)};
- function marker(px,py,a){
-  g.save();g.translate(x+px*size,y+py*size);g.rotate(a);g.scale(S,S);
+ function marker(px,py,a,leading=false){
+  // Follow a loaded complex from the processing compartment to the membrane.
+  const load=sm(18.72,20.6,age),move=sm(20.8,24.05,age);
+  let X=x+px*size,Y=y+py*size;
+  if(leading){
+   const ix=c.inside[0]*size,iy=c.inside[1]*size;
+   const bend=move*(1-move);
+   X=mix(ix,X,move)+bend*size*.11;
+   Y=mix(iy+S*.57,Y,move)-bend*size*.112;
+   a*=move;
+   if(follow)follow(X+S*.57*sin(a),Y-S*.57*cos(a))
+  }
+  g.save();g.translate(X,Y);g.rotate(a);g.scale(S,S);
+  g.globalAlpha*=leading?sm(17.1,18.68,age):sm(23.1,24.4,age);
+  g.save();g.globalAlpha*=load;
+  g.translate(0,(1-load)*.32);
   g.lineJoin=g.lineCap='round';
   const chain=new Path2D();
   chain.moveTo(-.057,.079);chain.lineTo(-.057,-.221);chain.quadraticCurveTo(-.34,-.24,-.37,-.541);
   chain.moveTo(.057,.079);chain.lineTo(.057,-.221);chain.quadraticCurveTo(.34,-.24,.37,-.541);
   stroke(chain,'#ffffffdf',.254);stroke(chain,'#204884',.164);stroke(chain,'#78bdef',.062);
-  const peptide=new Path2D();
-  peptide.moveTo(-.255,-.575);
-  peptide.quadraticCurveTo(-.235,-.75,-.065,-.709);
-  peptide.quadraticCurveTo(.022,-.827,.19,-.694);
-  peptide.quadraticCurveTo(.337,-.541,.198,-.437);
-  peptide.quadraticCurveTo(.149,-.378,.031,-.393);
-  peptide.quadraticCurveTo(-.237,-.325,-.255,-.575);
-  const ink=g.createLinearGradient(0,-.76,0,-.355);
-  ink.addColorStop(0,'#ff8bcf');ink.addColorStop(.48,'#fa3288');ink.addColorStop(1,'#bf0b63');
-  stroke(peptide,'#fff6ff',.158);g.fillStyle=ink;g.fill(peptide);stroke(peptide,'#a3024b',.068);
-  g.beginPath();g.ellipse(-.09,-.613,.073,.033,-.3,0,PI*2);g.fillStyle='#ffdde9';g.fill();
+  g.restore();
+  g.translate(0,-.57);bacterialPeptide(g,strain,S<19);
   g.restore()
  }
  if(!c||!c.branches||!c.f){
@@ -525,14 +550,14 @@ function drawAntigens(g,x,y,size,t,c){
    const d=(left+right)/2;
    if(at(px+ax*d,py+ay*d)<0)right=d;else left=d
   }
-  marker(px+ax*left,py+ay*left,a)
+  marker(px+ax*left,py+ay*left,a,j===0)
  }
 }
 
 ;
 // An enlarged, schematic peptide–MHC / T-cell receptor contact in a lymph node.
 // x,y,w,h are CSS pixels. The caller supplies the same DC that travelled here.
-function drawPresentation(g,x,y,w,h,t,drawDC){
+function drawPresentation(g,x,y,w,h,t,drawDC,strain='A'){
  if(!(w>0&&h>0))return;
  const u=Math.min(h/100,w/192), tau=2*Math.PI;
  const smooth=(a,b,r)=>{const z=Math.max(0,Math.min(1,(r-a)/(b-a)));return z*z*(3-2*z)};
@@ -540,7 +565,7 @@ function drawPresentation(g,x,y,w,h,t,drawDC){
  const stride=1-approach, drift=.55*Math.sin(t*1.82), pulse=.5+.5*Math.sin((t-1.45)*4.1);
  const sx=x+w*.5+(.65*Math.sin(1.2*t)-5*stride)*u,sy=y+h*.426+drift*u;
  const unitLine=Math.max(.52,.73/u);
- const font=Math.max(10,Math.min(24,12.3*u));
+ const font=Math.max(9,Math.min(24,12.3*u,w/24));
  const dx=sx-47*u,dy=sy+.49*u*Math.sin(t*2.13);
  const tx=sx+(44.5+21*stride)*u,ty=sy+stride*3.6*u;
  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.lineCap='round';g.lineJoin='round';
@@ -627,23 +652,29 @@ function drawPresentation(g,x,y,w,h,t,drawDC){
   paint(shade(g.createLinearGradient(0,0,0,7.24),[0,'#bfe9ff'],[.55,'#78bdef'],[1,'#4782ca']),'#204884',unitLine);
   g.restore()
  }
- g.beginPath();g.moveTo(-.48,-4.34);g.quadraticCurveTo(.84,-1.99,-.5,.12);g.quadraticCurveTo(-1.54,2.01,.18,4.56);
- paint(null,'#a3024b',4.62);paint(null,'#fa3288',3.35);
- g.beginPath();g.moveTo(-.56,-4.43);g.lineTo(-.36,-3.26);paint(null,'#ff8bcf',1.52);
+ g.save();g.rotate(Math.PI/2);g.scale(14,14);
+ bacterialPeptide(g,strain,u<1);g.restore();
  g.restore();
  // Label the peptide without disturbing the small contact patch.
  const ay=sy-30.5*u;
  g.beginPath();g.moveTo(sx,ay+font*.71);g.lineTo(sx,sy-9.2*u);
- paint(null,'#ba3068',Math.max(1,u*.74));
+ paint(null,'#994305',Math.max(1,u*.74));
  function label(str,cx,cy,col){
   g.font='700 '+font+'px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif';
   g.textAlign='center';g.textBaseline='middle';
   g.lineWidth=Math.max(2,2.32*u);g.strokeStyle='#fffdffdc';g.strokeText(str,cx,cy);
   g.fillStyle=col;g.fillText(str,cx,cy)
  }
- label('抗原',sx,ay,'#a91f5a');
- label('樹状細胞',dx,y+h-font*.77,'#1f704b');
- label('T細胞',tx,y+h-font*.77,'#3f5198');
+ const wide=w>=302;
+ label(wide?'細菌'+strain+'由来の抗原の断片':'細菌'+strain+'の断片',sx,ay,'#934204');
+ if(wide){
+  g.beginPath();g.moveTo(sx-6*u,sy+8*u);g.lineTo(sx-6*u,sy+23*u);
+  paint(null,'#215597',Math.max(1,u*.74));
+  label('MHCクラスⅡ',sx-6*u,sy+28*u,'#215597')
+ }
+ const baseline=y+h-font*.77;
+ label('樹状細胞',dx,baseline,'#1f704b');
+ label(wide?'ヘルパーT細胞（活性化前）':'ヘルパーT細胞',x+w*.727,baseline,'#3f5198');
  g.restore()
 }
 
@@ -995,7 +1026,7 @@ function macNote(a){
  if(a<17.5)return '分解酵素を含む青い袋「リソソーム」が、食胞に近づきます。';
  if(a<19.7)return '食胞とリソソームの膜が融合し、青色で示した分解酵素が食胞の中に広がります。';
  if(a<22.45)return 'リソソームから届いた分解酵素が、細菌を細かく分解します。';
- return '細菌が分解されました。緑色の粒は分解された細菌の成分を表しています。'
+ return '細菌が分解されました。食胞の中の小さな粒は分解された細菌の成分を表しています。'
 }
 
 function makeCellRenderer(sheet,images){
@@ -1334,27 +1365,51 @@ function membrane(c,a,sz,rotation,clock){
  }
  out.putImageData(image,0,0);return layer.buffer;
 }
-function makeRod(){
- const pic=sheet(260,170),g=pic.getContext('2d'),rnd=noise(101);
- g.translate(130,85);g.lineJoin='round';
+// Both species carry the same navy pattern. The orange epitopes are different.
+// Render once at high resolution for use in the wound, close-ups and lessons.
+function makeRod(type){
+ const pic=sheet(520,340),g=pic.getContext('2d'),rnd=noise(101);
+ const isB=type==='B',edge=isB?'#60418f':'#006d78';
+ g.scale(2,2);g.translate(130,85);g.lineJoin='round';g.lineCap='round';
  for(let i=0;i<28;i++){
   const a=TAU*i/28,x=cos(a)*101,y=sin(a)*48;
-  g.strokeStyle='#07827fbe';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(x*.94,y*.92);g.lineTo(x*(1.075+rnd()*.058),y*(1.08+rnd()*.13));g.stroke();
+  g.strokeStyle=edge+'ac';g.lineWidth=2.2;g.beginPath();g.moveTo(x*.94,y*.92);g.lineTo(x*(1.075+rnd()*.058),y*(1.08+rnd()*.13));g.stroke();
+ }
+ function mark(x,y,angle,shared){
+  g.save();g.translate(x,y);g.rotate(angle);
+  g.beginPath();g.lineWidth=2.3;
+  if(shared){
+   g.fillStyle='#24589d';g.strokeStyle='#103768';
+   g.roundRect(-5,-9,10,14,2);g.fill();g.stroke();
+   g.beginPath();g.roundRect(-9.5,-21,19,16,3);
+   g.fillStyle='#437dcb';g.fill();g.stroke();
+   g.fillStyle='#b3e8ff';g.fillRect(-6,-18,11,3)
+  }else{
+   g.strokeStyle='#993e06';
+   if(isB){g.arc(0,-5,13,PI,TAU);g.lineTo(13,4);g.lineTo(-13,4)}
+   else{g.moveTo(-15,4);g.lineTo(0,-20);g.lineTo(15,4)}
+   g.closePath();g.fillStyle=grad(g.createLinearGradient(-3,-18,4,0),[0,'#ffda62'],[1,'#ff8c0d']);g.fill();g.stroke()
+  }
+  g.restore()
+ }
+ for(const s of [-1,1]){
+  for(const u of [-36,0,36])mark(u,s*47,s<0?0:PI,u===0);
+  for(const a of [-.92,0,.92])mark(s*(52+47*cos(a)),47*sin(a),s*(PI/2+a),a!==0)
  }
  const p=new Path2D();p.roundRect(-99,-47,198,94,47);
- g.fillStyle=grad(g.createLinearGradient(0,-48,0,48),[0,'#037b7d'],[.15,'#22c6c2'],[.37,'#25d3c8'],[.78,'#02a5a4'],[1,'#02777b']);
- g.fill(p);g.lineWidth=3.5;g.strokeStyle='#006d78';g.stroke(p);g.clip(p);
- g.fillStyle=grad(g.createRadialGradient(-36,-21,2,-36,-21,85),[0,'#c5fff88e'],[1,'#caffff00']);g.fill(p);
- for(let i=0;i<90;i++){disk(g,215*(rnd()-.5),105*(rnd()-.5),rnd()*4+1,i%3?'#00696c42':'#ffffff40')}
- g.fillStyle='#e1fffaac';g.beginPath();g.ellipse(-51,-27,22,5,-.12,0,TAU);g.fill();
- return pic;
+ g.fillStyle=grad(g.createLinearGradient(0,-48,0,48),[0,edge],[.15,isB?'#c7aff6':'#56dbcd'],[.37,isB?'#b597ea':'#25cbbf'],[.78,isB?'#9771d8':'#02a5a4'],[1,edge]);
+ g.fill(p);g.lineWidth=3.5;g.strokeStyle=edge;g.stroke(p);g.clip(p);
+ g.fillStyle=grad(g.createRadialGradient(-36,-21,2,-36,-21,85),[0,'#efffffa1'],[1,'#ffffff00']);g.fill(p);
+ for(let i=0;i<90;i++)disk(g,215*(rnd()-.5),105*(rnd()-.5),rnd()*4+1,i%3?edge+'42':'#ffffff40');
+ g.fillStyle='#ffffffad';g.beginPath();g.ellipse(-51,-27,22,5,-.12,0,TAU);g.fill();
+ return pic
 }
-const rod=makeRod();
-function bacterium(g,x,y,r,angle){
+const rods={A:makeRod('A'),B:makeRod('B')};
+function bacterium(g,x,y,r,angle,strain='A'){
  g.save();g.translate(x,y);g.rotate(angle);
- g.drawImage(rod,-r*1.3,-r*.85,2.6*r,1.7*r);g.restore()
+ g.drawImage(rods[strain]||rods.A,-r*1.3,-r*.85,2.6*r,1.7*r);g.restore()
 }
-function macrophageMeal(g,a){
+function macrophageMeal(g,a,strain){
  const {x,y,r,lx,ly,lr,angle,d,enter,fusion}=macMeal(a);
  const closed=sm(12.04,12.78,a),visible=sm(12.75,14.56,a),fade=1-sm(23.18,24.34,a);
  const spin=.10*cos(a*2.45)*(1-sm(8.8,10.5,a))+.36*enter;
@@ -1409,7 +1464,7 @@ function macrophageMeal(g,a){
     g.arc(X,Y,r*.31*bite,0,TAU);g.clip('evenodd')
    }
   }
-  bacterium(g,x,y,profiles[0].half*(1-.10*enter),spin);g.restore()
+  bacterium(g,x,y,profiles[0].half*(1-.10*enter),spin,strain);g.restore()
  }
  if(a>20.12){
   const rand=noise(128);
@@ -1418,7 +1473,7 @@ function macrophageMeal(g,a){
    const s=sm(20.12+rand()*1.46,22.45,a);
    if(!s)continue;
    const u=mix(.61*cos(theta),rad*cos(theta+1.2),s),v=mix(.31*sin(theta),rad*sin(theta+1.2),s);
-   disk(g,x+(u+.035*sin(3*a+i))*r,y+(v+.035*cos(2*a+i))*r,r*grain*s,['#058480','#1fb9a5','#007478'][i%3])
+   disk(g,x+(u+.035*sin(3*a+i))*r,y+(v+.035*cos(2*a+i))*r,r*grain*s,(strain==='B'?['#643d92','#ae8bde','#8052bd']:['#058480','#1fb9a5','#007478'])[i%3])
   }
  }
  g.globalAlpha*=visible;
@@ -1431,9 +1486,9 @@ function macrophageMeal(g,a){
  g.restore()
 }
 
-function contents(g,c,a){
+function contents(g,c,a,strain){
  if(a<7.25||a>24.34)return;
- if(c.kind===0)return macrophageMeal(g,a);
+ if(c.kind===0)return macrophageMeal(g,a,strain);
  const r=c.half, closed=sm(12.04,12.78,a),inside=sm(12.57,16.25,a),dig=sm(16.8,23.85,a);
  const x=mix(0,c.inside[0],inside), y=mix(-c.contact,c.inside[1],inside);
  const rr=r*(1.2-.13*sm(13.5,16.9,a)-.09*dig)*(1-sm(23.1,24.33,a)),f=1-sm(22.85,24.15,a);
@@ -1452,7 +1507,7 @@ function contents(g,c,a){
  const k=sm(16.75,20,a);
  if(k<1){
   g.globalAlpha=1-sm(16.75,19.3,a);
-  bacterium(g,0,0,r*(1-k*.38)*(1-.10*inside),0)
+  bacterium(g,0,0,r*(1-k*.38)*(1-.10*inside),0,strain)
  }
  if(a>=16.35&&a<23.9){
    const rand=noise(84);g.globalAlpha=sm(16.35,17.53,a)*f;
@@ -1461,7 +1516,7 @@ function contents(g,c,a){
     let u=mix((rand()-.5)*1.52,cos(angle)*rad,sm(17,20.66,a));
     let v=mix((rand()-.5)*.57,sin(angle)*rad,sm(17,20.66,a));
     const sz=(.067+rand()*.105)*(1-sm(19.3+rand()*2,22.4+rand()*1.5,a));
-    if(sz>0)disk(g,(u+.04*sin(a*4+j))*r,(v+.04*cos(a*4+j))*r,r*sz,['#16948f','#00b6a5','#077c83','#23bbb5'][j%4])
+    if(sz>0)disk(g,(u+.04*sin(a*4+j))*r,(v+.04*cos(a*4+j))*r,r*sz,(strain==='B'?['#643d92','#ae8bde','#8052bd','#9061c4']:['#16948f','#00b6a5','#077c83','#23bbb5'])[j%4])
    }
  }
  g.restore();
@@ -1487,9 +1542,13 @@ function label(g,text,x,y,size,align='left',color='#466973'){
   const ext=size*c.mid/c.gsize;
   g.save();g.translate(x,y);g.rotate(q.rot);
   g.drawImage(tex,-ext,-ext,ext*2,ext*2);
-  if(q.antigen)drawAntigens(g,0,0,size,t,c);
+  g.save();g.scale(size,size);
+  if(!q.engulf)contents(g,c,a,q.meal?.strain||q.strain);
+  g.restore();
+  if(q.k===2&&(q.antigen||q.meal&&a>=17.1)){
+   drawAntigens(g,0,0,size,t,c,q.meal?.strain||q.strain,q.meal?a:25,q.follow)
+  }
   g.scale(size,size);
-  if(!q.engulf)contents(g,c,a);
   if(q.k===1&&q.meal&&a>15.8&&a<23.6){
    // Localized oxidant burst within the phagosome, not extracellular cytokines.
    const glow=sm(15.8,16.83,a)*(1-sm(21.75,23.6,a));
@@ -1678,7 +1737,7 @@ const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
   g.restore()
  }
  // An NK cell polarises its cytotoxic granules toward the contact face.
- function nk(g,x,y,size,t=0,angle=0,attack=0){
+ function nk(g,x,y,size,t=0,angle=0,attack=0,killer=false){
   if(!(size>0))return;
   g.save();g.translate(x,y);g.rotate(angle);g.scale(size/1000,size/1000);
   const m=smooth(0,.93,attack);
@@ -1688,13 +1747,15 @@ const {drawMonocyte,drawNK,drawVirion,drawHost}=(()=>{
    const u=r*cos(a),v=r*sin(a),front=smooth(.60,.92,cos(a))*m;
    return [mix(u,439+.00058*v*v,front),v*(1-.045*m)]
   });
-  shell(g,p,'#cbfbfd','#7ddce9','#40a4cc','#235f91');
+  if(killer)shell(g,p,'#f5eeff','#cfb9fa','#9972cb','#664692');
+  else shell(g,p,'#cbfbfd','#7ddce9','#40a4cc','#235f91');
   g.save();g.translate(-65-33*m+5*cos(t),-9+5*sin(t*.85));
   const n=contour(64,a=>{
    const r=292+9*cos(4*a-.61)+8*sin(3*a)+6*sin(6*a)-64*smooth(.78,.99,cos(a+.24));
    return [r*cos(a)*.925,r*sin(a)*1.024]
   });
-  nuclear(g,n,305,.26);g.restore();
+  if(killer)g.scale(1.07,1.07);
+  nuclear(g,n,305,killer?.05:.26);g.restore();
   const n1=rng(9248);
   for(let i=0;i<12;i++){
    const a=(i-5.5)*.278+.045*sin(t*1.31+i*2.3),r=278+80*n1()+6*cos(t*1.6+.45*i);
@@ -2197,7 +2258,8 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    const x=x0+free*((j%cols)+between(.12,.88))/cols;
    const y=R*1.45+(top-R*2.9)*(floor(j/cols)+between(.14,.86))/rows;
    const dir=between(-PI,PI);
-   bacteria.push({id:nextId++,x,y,dir,angle:dir,zone:0,run:between(.14,.78),speed:between(.67,1.25),
+   const strain=currentBacteria()==='mixed'?((j+batch)%2?'A':'B'):currentBacteria();
+   bacteria.push({id:nextId++,strain,x,y,dir,angle:dir,zone:0,run:between(.14,.78),speed:between(.67,1.25),
     drift:between(.1,.92),lane:between(-.43,.43),wander:between(0,TAU),claim:null,
     r:between(.89,1.09),depart:elapsed+between(.12,6.5),life:0,burst:0});
   }
@@ -2358,6 +2420,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
     c.x+=c.leaveX*drift;c.y+=c.leaveY*drift;
    }
    if(c.a>24.45){
+    if(c.k===2){c.strain=c.meal.strain;c.antigen=true}
     c.meal.zone=4;c.meal.claim=null;c.meal=null;c.a=0;c.rest=.15;
     c.n++;digested++;c.lastMeal=now;if(c.n===1)c.firstMeal=now;
    }
@@ -2550,7 +2613,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
    const b=q.meal,p=profiles[q.k],k=sm(4.82,7.25,q.a);
    const x1=mix(b.ox*scale,size*p.contact*sin(q.rot),k),y1=mix(b.oy*scale,-size*p.contact*cos(q.rot),k);
    const rot=q.rot+mix(b.tilt,.10*cos(q.a*2.45),k);
-   painter.bacterium(g,x+x1,y+y1,mix(b.r*R*scale,size*p.half,k),rot)
+   painter.bacterium(g,x+x1,y+y1,mix(b.r*R*scale,size*p.half,k),rot,b.strain)
   }
   if(q.engulf){
    const c=q.corpse,a=q.engulf,align=sm(0,1.16,a),pull=sm(1.45,2.92,a);
@@ -2606,7 +2669,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   drawPresentation(g,x+2,y+bar,w-4,h-bar-3,a,(cx,cy,diam)=>{
    const q={...carrier,rot:.15,flow:.15,drive:.12,meal:null,target:null,entry:false,antigen:true,motion:a,cycle:a*2.7};
    painter.cell(g,q,cx,cy,diam)
-  });
+  },carrier.strain);
   g.restore()
  }
  function zoom(c,labels){
@@ -2644,7 +2707,7 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   if(c.target){
    const b=c.target,dx=b.x-c.x,dy=b.y-c.y;
    const x=cx+z*dx,y=cy+z*dy;
-   if(x>-z*R&&x<W+z*R&&y>40&&y<H-45)painter.bacterium(g,x,y,b.r*R*z,b.angle)
+   if(x>-z*R&&x<W+z*R&&y>40&&y<H-45)painter.bacterium(g,x,y,b.r*R*z,b.angle,b.strain)
   }
   if(c.corpse&&!c.engulf){
    const b=c.corpse,px=cx+z*(b.x-c.x),py=cy+z*(b.y-c.y);
@@ -2673,10 +2736,10 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   const px=pus?pus.x*W:0,py=pus?bot+(limitY()-bot)*pus.y:0;
   if(pus)drawPus(g,px,py,base*.89,pus.amount,now);
   for(const c of team)if(tissue(c))shadow(c.x,c.y,c.s,c.s);
-  for(const b of bacteria)if(b.zone<2)painter.bacterium(g,b.x,b.y,R*b.r,b.angle);
+  for(const b of bacteria)if(b.zone<2)painter.bacterium(g,b.x,b.y,R*b.r,b.angle,b.strain);
   for(const c of team)if(tissue(c)&&!c.corpse)drawCell(c,c.x,c.y,1);
   for(const c of team)if(c.entry&&!c.rolling&&!c.gone)drawCell(c,c.x,c.y,1);
-  for(const b of bacteria)if(b.zone===2)painter.bacterium(g,b.x,b.y,R*b.r,b.angle);
+  for(const b of bacteria)if(b.zone===2)painter.bacterium(g,b.x,b.y,R*b.r,b.angle,b.strain);
   for(const c of team)if(c.death&&!c.gone&&!c.collected?.engulf){
    g.save();if(c.fate==='pus')g.globalAlpha*=1-sm(2.81,5.12,now-c.diedAt);
    drawCell(c,c.x,c.y,1);g.restore()
@@ -2691,9 +2754,9 @@ function createDefense({canvas,images,makeCanvas,seed,scale=1}){
   badge('リンパ管',lx+(W-lx)*.56,min(low,limitY()-fs),'#1f6189',fs);
   if(traveler){
    const a=now-leavingAt;
-   const label=a<5.45?'抗原の断片':'リンパ節へ';
+   const label=a<5.45?'細菌'+traveler.strain+'の断片':'リンパ節へ';
    const labelH=traveler.y-.63*traveler.s-fs;
-   badge(label,traveler.x,bound(labelH,bot+fs*1.1,limitY()-fs),'#932361',fs,a<5.45?'#db247a':null)
+   badge(label,traveler.x,bound(labelH,bot+fs*1.1,limitY()-fs),'#92410a',fs,a<5.45?'#ff9716':null)
   }
   if(pus&&pus.amount>.25){
    const offset=(py-base*.25>bot+fs*2)?-1:1;
@@ -3313,9 +3376,10 @@ function drawRecognition(g,painter,scene,t,caseName){
   label('NK細胞',432,top*.47,41,ink);
   label(infected?'感染細胞':'健康な細胞',432,376,41,infected?'#91285c':'#82421e');
   if(stage===0){
-   label(high?'ストレス分子':'MHCクラスⅠ',443,238,37,accent);
+   label(high?'攻撃を促す目印':'攻撃を抑える目印',high?427:441,193,32,accent);
+   label(high?'ストレス分子':'MHCクラスⅠ',high?427:441,253,33,accent);
    if(high)guide(545,261,597,265,amber);
-   else guide(339,260,268,259,blue)
+   else guide(326,257,268,259,blue)
   }else if(stage===1){
    label(signal,441,220,37,accent);
    const x=high?602:283;
@@ -3327,10 +3391,60 @@ function drawRecognition(g,painter,scene,t,caseName){
  }
  g.save();
  g.fillStyle=grad(g.createLinearGradient(0,0,0,418),[0,'#f4fcff'],[.5,'#fffefd'],[1,'#fff6f4']);g.fillRect(0,0,864,418);
+ // Matched targets with preserved class I and weak activating signals.
+ // Only the effector cell changes between the two views.
+ function comparePanel(killer){
+  const color=killer?violet:blue, title=killer?'キラーT細胞':'NK細胞';
+  const zoom=sm(2.9,3.48,t)*(1-sm(8.5,9.1,t));
+  if(zoom<1){
+   const contact=sm(.35,2.84,t)*(1-sm(killer?11.97:9.33,killer?14.2:11.2,t));
+   const y=120+16*contact,dy=278;
+   drawHost(g,216,dy,178,t,1,killer?sm(11.48,15.62,t):0,0,'preserved');
+   const release=killer?sm(8.83,9.95,t)*(1-sm(11.4,12.16,t)):0;
+   drawNK(g,216,y,135,t,PI/2,release,killer);
+   if(killer)lyticContact(g,216,y,135,216,dy,178,t-9.04);
+   if(t<3.48){
+    g.save();g.strokeStyle='#a52761';g.lineWidth=3;g.setLineDash([6,5]);
+    g.beginPath();g.arc(216,194,24+42*zoom,0,TAU);g.stroke();g.restore()
+   }
+   label(title,216,27,32,color);
+   const result=killer?(t<12?'顆粒の中身を放出':'アポトーシス'):'攻撃せず離れる';
+   label(t<4?'感染細胞':result,216,390,31,t<4?'#992657':color)
+  }
+  if(zoom<=0)return;
+  g.save();g.globalAlpha=zoom;g.fillStyle='#fff';g.fillRect(0,0,432,418);
+  const dock=sm(3.75,5.32,t),top=(killer?85:104)-27*(1-dock);
+  edge(top,true,killer?'ctl':'nk');edge(302,false,'infected');
+  for(const x of [53,379])surfaceMolecule(g,x,302,63,0,'self',true);
+  surfaceMolecule(g,216,302,104,0,'viral',true);
+  receptor(216,top,111,killer?'tcr':'inhibit');
+  const col=killer?'#a11658':blue;
+  if(dock>.87){
+   const a=sm(.87,1,dock);
+   g.save();g.globalAlpha*=a;g.lineWidth=4;g.strokeStyle=col;
+   g.beginPath();g.ellipse(killer?216:256,killer?199:227,killer?56:27,killer?32:28,0,0,TAU);g.stroke();
+   const u=(t-5.3)/1.15;
+   if(!killer&&u>=0&&u<2){
+    const yy=mix(193,62,u%1);
+    g.globalAlpha*=sin(PI*(u%1));disk(g,235,yy,19,blue);
+    g.fillStyle='#fff';g.fillRect(225,yy-2,20,4)
+   }
+   g.restore()
+  }
+  label(title,216,27,32,color);
+  if(dock<.93){
+   label('ウイルス由来の断片',216,342,29,'#a11658');
+   label('＋ MHCクラスⅠ',216,385,29,blue)
+  }else{
+   label(killer?'断片とMHCクラスⅠ':'MHCクラスⅠから',216,342,29,col);
+   label(killer?'の組み合わせを認識':'抑制の信号',216,385,29,color)
+  }
+  g.restore()
+ }
  if(scene===10){signalPanel(caseName);g.restore();return}
  for(const i of [0,1]){
   g.save();g.translate(432*i,0);g.beginPath();g.rect(0,0,432,418);g.clip();
-  mhcPanel(i);g.restore()
+  if(scene===12)comparePanel(i);else mhcPanel(i);g.restore()
  }
  g.fillStyle='#a6bbc9';g.fillRect(430,0,4,418);g.restore()
 }
@@ -3397,6 +3511,59 @@ function drawLesson6(g,painter,k,t,caseName='healthy'){
  g.restore()
 }
 
+// Compare two independent encounters under the same conditions. Use the
+// live cell renderer for the uptake phase, including closure of the cup.
+function patternNote(t){
+ if(t<3.4)return 'オレンジ色の突起はAとBで形が違います。青い四角で示した構造はどちらの細菌にもあります。';
+ if(t<6.5)return '食細胞の受容体が、AとBに共通する構造を認識します。ここでは、取り込みにつながる受容体の一例を示しています。';
+ return (t<12?'マクロファージ':'好中球')+'が細菌Aと細菌Bをそれぞれ取り込みます。抗体が結合していなくても、食作用が起こることがあります。'
+}
+function drawPattern(g,painter,t){
+ const ink='#173f59',navy='#173f86',zoom=sm(5.8,6.7,t);
+ const title=(s,x,y,c=ink,fs=30)=>painter.label(g,s,x,y,fs,'center',c);
+ g.save();
+ g.fillStyle=grad(g.createLinearGradient(0,0,0,418),[0,'#f8fdfc'],[1,'#e1f2f2']);
+ g.fillRect(0,0,864,418);g.fillStyle='#c3dedf';g.fillRect(431,0,2,418);
+ for(const [x,type] of [[216,'A'],[648,'B']]){
+  const col=type==='A'?'#006d66':'#633e9b';
+  title('細菌'+type,x,30,col,32);
+  if(zoom<1){
+   g.save();g.globalAlpha=1-zoom;
+   const f=sm(2.65,4.65,t),r=125,cy=142+34*f,mark=cy+.68*r;
+   const lip=290-26*f,base=lip+56,show=sm(2.6,3.4,t);
+   painter.bacterium(g,x,cy,r,0,type);
+   g.save();g.beginPath();g.rect(x-215,0,430,418);g.clip();
+   // Membrane and an open binding site beneath the shared surface motif.
+   g.fillStyle=grad(g.createLinearGradient(0,base-20,0,418),[0,'#ffe394'],[1,'#fff1d4']);
+   g.strokeStyle='#c28832';g.lineWidth=5;
+   g.beginPath();g.moveTo(x-225,base+30);g.bezierCurveTo(x-100,base-11,x+100,base-11,x+225,base+30);
+   g.lineTo(x+225,440);g.lineTo(x-225,440);g.fill();g.stroke();
+   g.lineJoin='round';g.lineCap='round';g.beginPath();
+   g.moveTo(x-21,lip-21);g.lineTo(x-21,lip+6);g.lineTo(x+21,lip+6);g.lineTo(x+21,lip-21);
+   g.moveTo(x,lip+6);g.lineTo(x,base+10);
+   g.lineWidth=15;g.strokeStyle='#174676';g.stroke();g.lineWidth=8;g.strokeStyle='#61b8d7';g.stroke();
+   if(show){
+    g.strokeStyle='#116599';g.lineWidth=3;g.beginPath();g.arc(x,mark-5,36+3*sin(t*6),0,TAU);g.stroke();
+    title('受容体',x+99,lip+12,navy,27);
+    g.beginPath();g.moveTo(x+26,lip+5);g.lineTo(x+53,lip+11);g.stroke()
+   }else{
+    title('共通の目印',x-113,mark+31,navy,27);
+    g.strokeStyle=navy;g.lineWidth=3;g.beginPath();g.moveTo(x-44,mark+25);g.lineTo(x-7,mark-3);g.stroke()
+   }
+   title(f===1?'どちらも認識':'食細胞の表面',x,379,ink,29);
+   g.restore();g.restore()
+  }
+  if(zoom>0){
+   const k=t<12?0:1,u=k?t-12:t-6.5,a=mix(7.25,16.55,sm(.4,4.95,u));
+   const size=282,cx=x,cy=224;
+   g.save();g.globalAlpha=zoom;
+   painter.cell(g,{k,variant:0,motion:u*.6,cycle:u,drive:.19,flow:0,rot:0,meal:{strain:type},a},cx,cy,size);
+   title(k?'好中球':'マクロファージ',cx,389,k?'#8a3774':'#79430c',28);
+   g.restore()
+  }
+ }
+ g.restore()
+}
 function mealClock(t){
  // Slow the membrane fusion and digestion in the close-up only.
  return t<4?7.25+1.35*t:t<7?12.65+1.2*(t-4):t<11?16.25+.825*(t-7):min(22.98,19.55+.75*(t-11))
@@ -3407,7 +3574,7 @@ function drawMealLesson(g,painter,t){
  const x=px-size*z.x,y=py-size*z.y,r=size*z.r;
  const bx=x+size*z.lx,by=y+size*z.ly;
  g.save();g.fillStyle=grad(g.createLinearGradient(0,0,0,418),[0,'#fffaf3'],[1,'#ffe8dc']);g.fillRect(0,0,864,418);
- painter.cell(g,{k:0,variant:0,motion:.42*t,cycle:t,drive:.19,flow:0,rot:0,meal:true,a},x,y,size);
+ painter.cell(g,{k:0,variant:0,motion:.42*t,cycle:t,drive:.19,flow:0,rot:0,meal:{strain:currentBacteria()==='B'?'B':'A'},a},x,y,size);
  function callout(name,tx,ty,X,Y,color,opacity=1){
   if(opacity<=0)return;
   g.save();g.globalAlpha*=opacity;
@@ -3417,10 +3584,10 @@ function drawMealLesson(g,painter,t){
   disk(g,X,Y,5.2,'#fff');disk(g,X,Y,3.6,color);
   painter.label(g,name,tx,ty,29,'center',color);g.restore()
  }
- const green='#00685f',gold='#844906',blue='#174a96';
+ const green=currentBacteria()==='B'?'#643d92':'#00685f',gold='#844906',blue='#174a96';
  callout('マクロファージ',145,297,x-117,y+46,gold,1-sm(4.1,4.65,t));
  callout('仮足',687,110,px+44,py+5-24*sm(8.1,11.2,a),gold,1-sm(11.48,12.33,a));
- if(a<20.8)callout('細菌',mix(190,122,zoom),mix(59,105,zoom),px-.54*r,py-.16*r,green,1-sm(19.8,20.8,a));
+ if(a<20.8)callout(currentBacteria()==='B'?'細菌B':'細菌A',mix(190,122,zoom),mix(59,105,zoom),px-.54*r,py-.16*r,green,1-sm(19.8,20.8,a));
  callout('食胞',mix(684,651,zoom),mix(98,51,zoom),px+.49*r,py-r*(.54+.33*zoom),gold,sm(12.52,13.04,a)*(1-sm(17.05,17.51,a)));
  if(a<18)callout('リソソーム',715,mix(289,168,zoom),bx+.20*size*z.lr,by-.89*size*z.lr,blue,sm(14.0,15.15,a)*(1-sm(17.25,17.65,a)));
  if(a>=17.5&&a<19.65)callout('膜の融合',709,127,px+.977*r,py+.21*r,blue,sm(17.65,18,a)*(1-sm(19.05,19.65,a)));
@@ -3435,8 +3602,8 @@ function drawMealLesson(g,painter,t){
 
 const scenes5=[
  ['血管から出る','好中球が血管の外へ','血流に乗る好中球の一部が、炎症の起きた場所で血管壁に沿って転がり、接着します。形を変えて内皮細胞の間を通り抜け、組織に出ます。',8],
- ['リンパ管へ','樹状細胞が抗原を運ぶ','ピンク色の印は、細菌に由来する抗原の断片です。樹状細胞は断片を表面に載せたままリンパ管に入り、リンパ節へ向かいます。',8.7],
- ['樹状細胞の提示','リンパ節での抗原提示','ここでは、樹状細胞が取り込んだ細菌に由来する断片を、MHCクラスⅡに載せて示します。対応するヘルパーT細胞が、断片とMHCクラスⅡの組み合わせを認識します。',6.5],
+ ['リンパ管へ','樹状細胞と抗原のゆくえ','細菌に由来する抗原の断片（橙色）を追いましょう。',28.5],
+ ['樹状細胞の提示','リンパ節での抗原提示','樹状細胞が、細菌のタンパク質の断片（橙色）をMHCクラスⅡ（青）に載せて提示します。対応するヘルパーT細胞の受容体は、この組み合わせを認識します。',6.5],
  ['好中球の死','食作用を終えた好中球','好中球は活性酸素や酵素などを使って細菌を殺し、分解します。殺菌の過程で自身が傷つく場合もあります。ここでは核が凝縮し、細胞が縮むアポトーシスの一例を示します。',10],
  ['死細胞の処理','マクロファージによる除去','黄色のマクロファージが仮足を伸ばして、死んだ好中球を包み込み、分解します。この働きは炎症が治まるのを助けます。',8],
  ['膿の形成','膿（うみ）に含まれるもの','死んだ好中球や壊れた組織のかけらなどが、体液とともに集まったものが膿です。死んだ好中球のすべてが膿になるわけではありません。',7.6],
@@ -3445,9 +3612,75 @@ const scenes5=[
  ['NK細胞の攻撃','NK細胞が感染細胞を攻撃','NK細胞は細胞表面から受け取る信号の組み合わせで攻撃するかを決めます。接触面にパーフォリンやグランザイムを放出し、感染細胞にアポトーシス（細胞死）を起こさせます。',12],
  ['MHCクラスⅠ','体の細胞も抗原を提示する','ほとんどの有核細胞は、MHCクラスⅠ（青）に自己由来の断片（青緑）を載せて提示します。感染するとウイルス由来の断片（ピンク）も提示され、その断片とMHCの組み合わせを、対応するキラーT細胞が認識します。',12],
  ['NK細胞の認識','NK細胞は何を認識する？','健康な細胞の表面にあるMHCクラスⅠに注目しましょう。',9],
- ['食作用と分解','マクロファージの食作用',macNote(7.25),17]
+ ['食作用と分解','マクロファージの食作用',macNote(7.25),17],
+ ['NKとキラーT','NK細胞とキラーT細胞','同じ感染細胞を左右で比較します。',17],
+ ['共通の目印','食細胞は何を認識する？',patternNote(0),17.5]
 ];
+// In mixed mode, follow the cell that actually left the tissue. Before its
+// first capture the guided scene uses A as one example.
+let transportedStrain='A';
+function journeyStrain(){return transportedStrain}
+function journeyNote(t){
+ const source='細菌'+journeyStrain();
+ if(t<5.1)return '樹状細胞が'+source+'を包み込む様子を、右の拡大図で見てみましょう。';
+ if(t<8.8)return '細胞内で'+source+'のタンパク質が分解されます。橙色の短い断片に注目しましょう。';
+ if(t<13.7)return '断片を青いMHCクラスⅡに載せ、細胞の表面へ運びます。';
+ if(t<22)return '樹状細胞は、'+source+'の断片を表面に示したまま、リンパ管を通ってリンパ節へ向かいます。';
+ return 'リンパ節で、対応するヘルパーT細胞の受容体が、'+source+'の断片とMHCクラスⅡの組み合わせを認識します。'
+}
+function dendriticJourney(g,painter,dc,t,text){
+ const strain=dc.strain=journeyStrain(),blue='#21587f',orange='#984307';
+ if(t>=22){
+  dc.drive=.13;
+  drawPresentation(g,26,10,812,398,(t-22)*.56,(x,y,d)=>painter.cell(g,dc,x,y,d),strain);
+  return
+ }
+ const u=t-13.4,travel=sm(0,8.62,u),zoomOut=sm(12.25,14,t);
+ const x=mix(222,125+659*travel,zoomOut),y=mix(212,219+14*sin(t*2.6)*(1-travel),zoomOut);
+ const size=mix(325,mix(207,158,sm(2.35,4.34,u)),zoomOut);
+ const a=dc.a=Math.min(24.45,4.82+1.66*t),inside=sm(12.57,16.25,a);
+ dc.rot=mix(.4,.65,zoomOut);dc.flow=mix(dc.rot,PI/2,zoomOut);
+ dc.drive=mix(.14,.49,zoomOut);
+ dc.meal=a<24.45?{strain}:null;dc.antigen=!dc.meal;
+ let px=.024*inside*size,py=mix(-.236,-.16,inside)*size;
+ dc.follow=(dx,dy)=>{px=dx;py=dy};
+ if(zoomOut){
+  g.save();g.globalAlpha*=zoomOut;
+  drawLymphVessel(g,864,418,469,216,208,t,sm(2.45,3.77,u)*(1-sm(5.33,6.79,u)));
+  text('リンパ管',551,366,blue);text('リンパ節へ →',746,366,blue);g.restore()
+ }
+ if(a<7.25)py-=size*.19*(1-sm(4.82,7.25,a));
+ function drawCell(){
+  painter.cell(g,dc,x,y,size);
+  if(a<7.25)painter.bacterium(g,x-sin(dc.rot)*py,y+cos(dc.rot)*py,size*.068,dc.rot+.10*cos(a*2.45),strain)
+ }
+ drawCell();
+ if(zoomOut<1){
+  const cx=x+cos(dc.rot)*px-sin(dc.rot)*py,cy=y+sin(dc.rot)*px+cos(dc.rot)*py;
+  const r=39-6*sm(7.7,10,t),X=642,Y=209,R=136;
+  g.save();g.globalAlpha*=1-zoomOut;
+  // Redraw the moving region at lens resolution, using the same time and geometry.
+  g.strokeStyle='#478f9b';g.lineWidth=2;g.beginPath();
+  g.moveTo(cx,cy-r);g.lineTo(X,Y-R);g.moveTo(cx,cy+r);g.lineTo(X,Y+R);g.stroke();
+  g.save();g.beginPath();g.arc(X,Y,R,0,TAU);g.clip();
+  g.fillStyle='#effaff';g.fillRect(X-R,Y-R,2*R,2*R);
+  g.translate(X,Y);g.scale(R/r,R/r);g.translate(-cx,-cy);drawCell();g.restore();
+  g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();g.lineWidth=3;g.beginPath();g.arc(X,Y,R,0,TAU);g.stroke();
+  text('樹状細胞',207,383,'#176a4d',28);
+  text(a<13?'細菌'+strain+'の取り込み':a<18.6?'細菌'+strain+'の分解':'細菌'+strain+'由来の抗原の断片',X,37,a<18.6?blue:orange,29);
+  if(a>=13)text(a<18.6?'食胞':a<20.8?'MHCクラスⅡに載せる':'細胞の表面へ',X,382,blue,28);
+  g.restore()
+ }
+ if(zoomOut){
+  g.save();g.globalAlpha*=zoomOut;
+  text('細菌'+strain+'由来の断片',max(165,min(698,x)),54,orange,28);
+  g.restore()
+ }
+}
+
 function drawLesson5(g,painter,k,t,caseName='healthy'){
+ if(k===12)return drawRecognition(g,painter,k,t,caseName);
+ if(k===13)return drawPattern(g,painter,t);
  if(k===11)return drawMealLesson(g,painter,t);
  if(k>=6)return drawLesson6(g,painter,k,t,caseName);
  const W=864,H=418;
@@ -3472,16 +3705,10 @@ function drawLesson5(g,painter,k,t,caseName='healthy'){
    text('すき間',x+203,wall+v*.53,'#813431',25)
   }
  }else if(k===1){
-  const m=sm(0,8.62,t),x=125+659*m,y=219+14*sin(t*2.6)*(1-m);
-  const sz=mix(207,158,sm(2.35,4.34,t));
-  drawLymphVessel(g,W,H,469,216,208,t,sm(2.45,3.77,t)*(1-sm(5.33,6.79,t)));
-  dc.rot=.65;dc.flow=PI/2;dc.drive=.49;
-  painter.cell(g,dc,x,y,sz);
-  text('抗原の断片',boundX(x,124,720),y-149,'#a12265');
-  disk(g,boundX(x,124,720)-83,y-149,8,'#df217e');
-  text('リンパ管',551,366,'#21587f');text('リンパ節へ →',746,366,'#21587f')
+  dendriticJourney(g,painter,dc,t,text)
  }else if(k===2){
-  drawPresentation(g,26,10,812,398,Math.min(9,t*.56),(x,y,d)=>painter.cell(g,dc,x,y,d))
+  dc.strain=journeyStrain();
+  drawPresentation(g,26,10,812,398,Math.min(9,t*.56),(x,y,d)=>painter.cell(g,dc,x,y,d),dc.strain)
  }else if(k===3){
   q.rot=.66;q.flow=.66;q.a=7.3+min(1,t/5.2)*17.15;q.meal=t<5.2;
   const f=sm(5.65,8.96,t);
@@ -3532,6 +3759,12 @@ function message(title,text){
  write(heading,title);write($('caption').lastElementChild,text);
 }
 let viral=false,images6,legendKind='';
+let bacterialChoice='mixed';
+function currentBacteria(){return bacterialChoice}
+function selectBacteria(choice){
+ bacterialChoice=choice;
+ for(const button of $('strains').children)button.setAttribute('aria-pressed',String(button.dataset.strain===choice))
+}
 function miniIcon(name){
  const c=mk(96,96),g=c.getContext('2d');
  if(name==='単球')drawMonocyte(g,48,48,93,1,0);
@@ -3581,7 +3814,7 @@ function describeVirus(s,u){
  if(h&&u.nk.phase==='inhibited')return message('抑制が優位','NK細胞は攻撃せずに離れます。青いMHCクラスⅠに注目しましょう。');
  if(!u.episode)return message('健康な細胞の表面','青緑の印は自分のタンパク質の断片です。ケガの前後で比べましょう。');
  if(u.cut&&u.enteredAt<0)return message('傷口からの侵入',s.outside?'ウイルス粒子が周囲の液体とともに移動します。':'「ウイルスを追加」で粒子を増やせます。');
- if(h&&u.nk.phase==='checking')return message('NK細胞の認識','細胞表面の分子から、抑制や活性化の信号を受け取ります。');
+ if(h&&u.nk.phase==='checking')return message('NK細胞の認識','青いMHCクラスⅠは攻撃を抑え、橙色のストレス分子は攻撃を促します。');
  if(h&&u.nk.phase==='attacking'){
   const t=u.now-u.nk.releaseAt;
   if(t<.9)return message('活性化が優位','この例ではMHCクラスⅠが減り、橙色のストレス分子が増えます。');
@@ -3607,7 +3840,7 @@ function viralZoom(q){
   const explanation={
    patrol:'周囲の細胞に触れて、表面の分子を調べます。',
    approach:contact+'に近づいています。',
-   checking:'抑制と活性化の信号を受け取ります。',
+   checking:'青は攻撃を抑える目印、橙は攻撃を促す目印です。',
    inhibited:'抑制の信号が強く、攻撃せずに離れます。',
    attacking:'活性化の信号が強く、顆粒の中身を放出して細胞死を誘導します。'
   };
@@ -3622,8 +3855,8 @@ function viralZoom(q){
 function tell(s,u){
  if(u.viral)return describeVirus(s,u);
  const dt=u.now-u.sealedAt,age=u.age;
- if(u.now<feedbackUntil)return message('細菌を20個追加',u.cut?'体外に加え、合計'+s.total+'個になりました。':'傷口が閉じている間は、細菌は体外にとどまります。');
- if(!u.episode)return message('皮膚のバリア','角質層が細菌を遮り、好中球と単球は血管内を流れています。');
+ if(u.now<feedbackUntil)return message(currentBacteria()==='mixed'?'細菌A・Bを10個ずつ追加':'細菌'+currentBacteria()+'を20個追加',u.cut?'体外に加え、合計'+s.total+'個になりました。':'傷口が閉じている間は、細菌は体外にとどまります。');
+ if(!u.episode)return message('皮膚のバリア', (currentBacteria()==='mixed'?'細菌A（青緑）とB（紫）が各'+s.total/2+'個':'細菌'+currentBacteria()+'が'+s.total+'個')+'。角質層が侵入を防いでいます。');
  if(!u.cut&&dt<2.74)return message('傷口が閉じました','体内では食細胞の働きが続きます。');
  if(u.cut&&u.elapsed>27)return message('傷口が閉じる','角質層のすき間が狭くなっています。');
  if(u.cut&&u.enteredAt<0&&!s.inside&&!s.eating)return message('傷口が開きました',s.outside?'細菌はどこから体内に入るでしょうか。':'「さらに細菌を追加」で体外に細菌を増やせます。');
@@ -3633,9 +3866,9 @@ function tell(s,u){
  if(u.mono&&u.now-u.monoStart<2.4)return message('単球の移動','青紫色の単球も血管壁に接着し、組織に出ます。');
  if(u.mono?.monocyte&&!u.mono.entry&&u.now-u.mono.emergedAt<3.3)return message('単球の分化','組織に入った単球が黄色いマクロファージに変化します。');
  if(u.now-u.monoEnd<1.93)return message('新しいマクロファージ','単球から分化した細胞も食作用に加わります。');
- if(u.traveler&&u.now-u.leavingAt<5.42)return message('抗原を運ぶ樹状細胞','ピンク色の印は、細菌の抗原の断片です。');
+ if(u.traveler&&u.now-u.leavingAt<5.42)return message('抗原を運ぶ樹状細胞','青いMHCクラスⅡに、細菌'+u.traveler.strain+'由来の断片（橙色）が載っています。');
  if(u.traveler&&u.now-u.leavingAt<8.3)return message('リンパ管へ','樹状細胞が抗原の断片を表面に載せて進みます。');
- if(u.nodeAt>=0&&u.now-u.nodeAt<3.43)return message('リンパ節での抗原提示','右上を押すと、T細胞との接触を拡大できます。');
+ if(u.nodeAt>=0&&u.now-u.nodeAt<3.43)return message('リンパ節での抗原提示','右上を押すと、ヘルパーT細胞との接触を拡大できます。');
  if(u.pus&&u.now-u.pus.start<4.1)return message('膿（うみ）の形成','死んだ好中球や組織のかけらなどが体液と混ざります。');
  if(u.now-u.lastDeath<2.92)return message('好中球の死','細菌を分解した好中球の一部が縮んでいきます。');
  if(u.team.some(q=>q.engulf))return message('死細胞の処理','マクロファージが死んだ好中球を取り込みます。');
@@ -3681,13 +3914,17 @@ function render(){
   write($('zoomName'),q.trip===4?'リンパ節での抗原提示':q.death?'好中球の死':q.derived?'単球由来のマクロファージ':profiles[q.k].name);
   const note=q.death?'役目を終えた好中球の核が凝縮し、細胞が縮みます。':
    q.corpse?(q.engulf?'死んだ好中球を包み込んで分解します。':'死んだ好中球に近づきます。'):
-   q.trip===4?'樹状細胞が示す抗原の断片を、T細胞が認識します。':
-   q.trip?'抗原の断片を表面に載せた樹状細胞がリンパ節へ向かいます。':
+   q.trip===4?'対応するヘルパーT細胞が、細菌'+q.strain+'由来の断片とMHCクラスⅡの組み合わせを認識します。':
+   q.trip?'細菌'+q.strain+'由来の断片（橙色）をMHCクラスⅡ（青）に載せてリンパ節へ向かいます。':
+   q.k===2&&q.meal&&q.a>18.5?'細菌'+q.meal.strain+'のタンパク質の断片（橙色）をMHCクラスⅡ（青）に載せ、表面に運びます。':
    q.entry?(q.rolling?'血管の中を移動する好中球です。':'好中球が内皮細胞のすき間を通り抜けます。'):
    q.k===0&&q.sensing&&u.age>=0&&u.age<3.1?'オレンジ色の粒は、マクロファージが分泌したサイトカインです。':
    q.meal&&q.k===0?macNote(q.a):
    q.meal?(q.a<12.58?'細胞膜が両側から伸び、細菌を包み込んでいます。':q.a<16.63?'膜が閉じて、細菌を包んだ食胞ができます。':q.k===1?'活性酸素や酵素などが細菌を殺し、分解します。':'食胞の中で、酵素などが細菌を分解しています。'):
    q.target?'仮足を伸ばし、細菌に向かって進みます。':profiles[q.k].desc;
+  const caught=q.meal||q.target;
+  if(caught?.strain&&!q.trip&&!q.death&&!q.corpse)
+   write($('zoomName'),profiles[q.k].name+'と細菌'+caught.strain);
   write($('zoomNote'),note);
  }
 }
@@ -3739,11 +3976,11 @@ const lessonBox=$('lesson');
 let lessonPainter,lessonPlaying=true,lessonIndex=0,lessonTime=0,lessonStart=0;
 const nkCases=[
  {id:'healthy',title:'健康な細胞',next:'感染細胞を見る',notes:[
-  '青い分子がMHCクラスⅠです。',
+  '青いMHCクラスⅠは、NK細胞の攻撃を抑える目印です。',
   '青い受容体が結合し、攻撃を抑える信号（−）を伝えます。',
   '抑制の信号が強いため、NK細胞はこの細胞を攻撃しません。']},
  {id:'reduced',title:'感染細胞（MHCⅠが減る例）',next:'別の感染例を見る',notes:[
-  'この例では、橙色のストレス分子が増えています。',
+  'この例では、攻撃を促す目印となる橙色のストレス分子が増えています。',
   '橙色の受容体が結合し、活性化の信号（＋）を伝えます。',
   '活性化の信号が抑制の信号を上回り、NK細胞はこの感染細胞を攻撃します。']},
  {id:'preserved',title:'感染細胞（MHCⅠを保つ例）',next:'健康な細胞に戻る',notes:[
@@ -3751,9 +3988,16 @@ const nkCases=[
   'ウイルス由来の断片（ピンク）があっても、抑制の信号（−）が伝わります。',
   '感染していても、この例では抑制の信号が強く、NK細胞は攻撃しません。']}
 ];
+function compareNote(t){
+ if(t<3.5)return '左右は同じ感染細胞の例です。MHCクラスⅠは保たれ、ストレス分子は少ない状態です。';
+ if(t<5.1)return 'ピンクの断片と青いMHCクラスⅠに注目しましょう。左右の受容体はどこに結合するでしょうか。';
+ if(t<9)return '左のNK細胞では抑制の信号が優位です。右では活性化したキラーT細胞が、ウイルス由来の断片（ピンク）とMHCクラスⅠ（青）の組み合わせを認識します。';
+ if(t<12)return 'NK細胞は攻撃せずに離れます。右ではキラーT細胞が感染細胞との接触面にパーフォリンやグランザイムを放出します。';
+ return '右の感染細胞にはアポトーシスが起こります。左の感染細胞ではウイルスの増殖が続きます。'
+}
 let nkIndex=0;
 function playLesson(play){
- if(play&&lessonIndex===10&&lessonTime>=scenes5[10][3])lessonTime=0;
+ if(play&&(lessonIndex===10||lessonIndex===12)&&lessonTime>=scenes5[lessonIndex][3])lessonTime=0;
  lessonPlaying=play;
  write($('lessonPlay'),play?'一時停止':'再生');
  lessonStart=performance.now()
@@ -3761,7 +4005,10 @@ function playLesson(play){
 function lessonFrame(){
  const art=$('episodeArt').getContext('2d'),example=nkCases[nkIndex];
  drawLesson5(art,lessonPainter,lessonIndex,lessonTime,example.id);
+ if(lessonIndex===13)write($('episodeNote'),patternNote(lessonTime));
+ if(lessonIndex===1)write($('episodeNote'),journeyNote(lessonTime));
  if(lessonIndex===11)write($('episodeNote'),macNote(mealClock(lessonTime)));
+ if(lessonIndex===12)write($('episodeNote'),compareNote(lessonTime));
  if(lessonIndex===10)write($('episodeNote'),example.notes[nkStage(lessonTime)]);
  $('lessonRange').value=String(lessonTime)
 }
@@ -3770,24 +4017,35 @@ function showLessonMenu(expanded){
  $('nkMenu').setAttribute('aria-expanded',String(expanded));
  write($('nkMenu'),expanded?'一覧を閉じる':'場面一覧')
 }
-function openLesson(i,caseIndex=0){
+function openLesson(i,caseIndex=0,sharedStrain){
+ // Keep the same processed antigen in the journey and its presentation close-up.
+ if(i===1||i===2){
+  if(sharedStrain)transportedStrain=sharedStrain;
+  else if(!lessonBox.open||![1,2].includes(lessonIndex)){
+   transportedStrain=currentBacteria()==='mixed'?(sim.info().carrier?.strain||'A'):currentBacteria()
+  }
+ }
  lessonIndex=i;lessonTime=0;
- const nk=i===10;
+ const nk=i===10,compare=i===12;
  nkIndex=nk?caseIndex:0;
  const [label,title,note,length]=scenes5[i];
  write($('episodeTitle'),title);
- $('nkMenu').hidden=$('nkHead').hidden=$('nkNav').hidden=!nk;
- showLessonMenu(!nk);
+ $('nkMenu').hidden=$('nkNav').hidden=!(nk||compare);
+ $('nkHead').hidden=!nk;
+ $('nkCompare').hidden=!nk||nkIndex!==2;
+ $('nkNext').hidden=compare;
+ $('nkPrev').disabled=nk&&nkIndex===0;
+ write($('nkPrev'),compare?'NKの認識に戻る':'前へ');
+ showLessonMenu(!(nk||compare));
  if(nk){
   const example=nkCases[nkIndex];
   lessonBox.dataset.nk=example.id;
   write($('nkCount'),(nkIndex+1)+' / '+nkCases.length);
   write($('nkTarget'),example.title);
-  $('nkPrev').disabled=nkIndex===0;
   write($('nkNext'),example.next);
   $('episodeArt').setAttribute('aria-label','NK細胞と'+example.title+'の接触面')
  }else{
-  delete lessonBox.dataset.nk;
+  if(compare)lessonBox.dataset.nk='compare';else delete lessonBox.dataset.nk;
   write($('episodeNote'),note);
   $('episodeArt').setAttribute('aria-label',title+'の拡大アニメーション')
  }
@@ -3798,13 +4056,13 @@ function openLesson(i,caseIndex=0){
  lessonBox.scrollTop=0
 }
 function lessonTick(ms){
- if(!lessonPlaying||document.hidden||(lessonIndex===10&&!$('sceneTabs').hidden)){lessonStart=ms;return}
+ if(!lessonPlaying||document.hidden||(lessonBox.hasAttribute('data-nk')&&!$('sceneTabs').hidden)){lessonStart=ms;return}
  const delta=ms-lessonStart;if(delta<31)return;
  lessonStart=ms;
  const length=scenes5[lessonIndex][3];
  lessonTime+=min(.12,delta*.001);
  if(lessonTime>=length){
-  if(lessonIndex===10){lessonTime=length;playLesson(false)}
+  if(lessonIndex===10||lessonIndex===12){lessonTime=length;playLesson(false)}
   else lessonTime%=length
  }
  lessonFrame()
@@ -3815,14 +4073,28 @@ function wireLessons(images){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>openLesson(i);$('sceneTabs').append(b)
  });
+ selectBacteria(currentBacteria());
+ for(const b of $('strains').children){
+  const code=b.dataset.strain,el=b.querySelector('canvas');
+  if(el)lessonPainter.bacterium(el.getContext('2d'),52,36,41,-.24,code);
+  b.disabled=false;
+  b.onclick=()=>{
+   if(viral||currentBacteria()===code)return;
+   selectBacteria(code);sim.reset();feedbackUntil=0;showZoom(-1);frameTime=performance.now()
+  }
+ }
+ $('seePattern').onclick=()=>openLesson(13);
+ $('seeDC').onclick=()=>openLesson(1);
+ $('seePattern').disabled=$('seeDC').disabled=false;
  $('openLessons').onclick=()=>openLesson(viral?7:0);
  $('seeMhc').onclick=()=>openLesson(9);
  $('seeRecognition').onclick=()=>openLesson(10);
  $('nkNext').onclick=()=>openLesson(10,(nkIndex+1)%nkCases.length);
- $('nkPrev').onclick=()=>openLesson(10,max(0,nkIndex-1));
+ $('seeCompare').onclick=$('nkCompare').onclick=()=>openLesson(12);
+ $('nkPrev').onclick=()=>openLesson(10,lessonIndex===12?2:max(0,nkIndex-1));
  $('nkMenu').onclick=()=>{
   showLessonMenu($('sceneTabs').hidden);
-  write($('episodeTitle'),$('sceneTabs').hidden?scenes5[10][1]:'場面を選択');
+  write($('episodeTitle'),$('sceneTabs').hidden?scenes5[lessonIndex][1]:'場面を選択');
   lessonBox.scrollTop=0
  };
  $('lessonClose').onclick=()=>lessonBox.close();
@@ -3852,6 +4124,9 @@ function initUI(){
  for(const [id,kind] of [['selfIcon','self'],['foreignIcon','viral'],['stressIcon','stress']]){
   surfaceMolecule($(id).getContext('2d'),32,56,48,0,kind)
  }
+ const icon=$('seeCompare').querySelector('canvas').getContext('2d');
+ drawNK(icon,23,32,49);drawNK(icon,65,32,49,0,PI,0,true);
+ $('seeCompare').disabled=false;
  for(const id of ['seeMhc','seeRecognition']){
   const g=$(id).querySelector('canvas').getContext('2d');
   surfaceMolecule(g,22,54,42,-.035,'self');
@@ -3864,6 +4139,14 @@ function initUI(){
    e.preventDefault();mode(true);
    $('app').scrollIntoView();
    openLesson(link.hash==='#mhc'?9:10)
+  }
+ });
+ document.querySelectorAll('.mieru-study a[href="#dendritic"],.mieru-study a[href="#shared-pattern"],.mieru-study a[href="#nk-vs-killer"]').forEach(link=>{
+  link.onclick=e=>{
+   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();
+   const idx={'#dendritic':1,'#shared-pattern':13,'#nk-vs-killer':12}[link.hash];
+   mode(idx===12);$('app').scrollIntoView();openLesson(idx)
   }
  });
  $('tryVirus').onclick=e=>{e.preventDefault();mode(true);$('app').scrollIntoView();$('modeVirus').focus({preventScroll:true})};
@@ -3929,12 +4212,18 @@ window.MieruLesson={
  capture(){
   if(!sim)return pendingScene;
   const u=sim.info();
-  if(lessonBox.open)return ['lesson',viral,speed,lessonIndex,nkIndex,Math.round(lessonTime*1000)];
+  const condition=viral&&(!lessonBox.open||[7,8,9,10,12].includes(lessonIndex))?[]:[currentBacteria()];
+  if(lessonBox.open){
+   if([1,2].includes(lessonIndex)&&condition[0]==='mixed')condition.push(journeyStrain());
+   return ['lesson',viral,speed,lessonIndex,nkIndex,Math.round(lessonTime*1000),...condition]
+  }
   // User-selected conditions, not coordinates of randomly moving cells.
-  return ['field',viral,speed,sim.counts().total,u.episode?Math.round(u.elapsed*1000):-1,iconIndex(u.team[focusIndex])];
+  return ['field',viral,speed,sim.counts().total,u.episode?Math.round(u.elapsed*1000):-1,iconIndex(u.team[focusIndex]),...condition];
  },
  restore(state){
-  if(!Array.isArray(state)||state.length!==6)return false;
+  if(!Array.isArray(state)||![6,7,8].includes(state.length))return false;
+  if(state.length>=7&&!['A','B','mixed'].includes(state[6]))return false;
+  if(state.length===8&&(state[0]!=='lesson'||![1,2].includes(state[3])||state[6]!=='mixed'||!['A','B'].includes(state[7])))return false;
   const [view,isVirus,rate,index,sub,at]=state;
   if(typeof isVirus!=='boolean'||![1,.5,.25,1.5,2,4].includes(rate)||
      ![index,sub,at].every(Number.isInteger))return false;
@@ -3946,11 +4235,19 @@ window.MieruLesson={
   }else return false;
   if(!sim){pendingScene=state.slice();return true}
   if(lessonBox.open&&view!=='lesson')lessonBox.close();
+  // Links created before the selector showed one teal type.
+  const choice=state[6]||(isVirus?currentBacteria():'A');
+  const rebuild=view==='lesson'&&!isVirus&&!viral&&currentBacteria()!==choice;
+  selectBacteria(choice);
   mode(isVirus,false,true);
+  if(rebuild){sim.reset();feedbackUntil=0;showZoom(-1)}
   speed=rate;write($('speed'),rateText());$('speed').setAttribute('aria-label','再生速度を変更、現在'+speed+'倍');
   play(false);
   if(view==='lesson'){
-   openLesson(index,sub);playLesson(false);lessonTime=at/1000;lessonFrame();
+   openLesson(index,sub,state[7]);playLesson(false);
+   // Legacy links to scene 1 were timed from entry into the lymphatic vessel.
+   lessonTime=state.length===6&&index===1?13.4+min(8.6,at/1000):at/1000;
+   lessonFrame();
   }else{
    sim.reset();feedbackUntil=0;
    for(let n=20;n<index;n+=20)sim.add();
@@ -3971,12 +4268,12 @@ async function init(){
  }));
  images6=images;
  wireLessons(images);initUI();
- const lessons=new Map([['#scenes',0],['#monocyte',6],['#nk',8],['#mhc',9],['#recognition',10],['#phagocytosis',11]]);
+ const lessons=new Map([['#scenes',0],['#monocyte',6],['#nk',8],['#mhc',9],['#recognition',10],['#phagocytosis',11],['#nk-vs-killer',12],['#shared-pattern',13],['#dendritic',1],['#presentation',2]]);
  function selectHash(initial){
   const k=lessons.get(location.hash);
   if(!initial&&!lessons.has(location.hash)&&!['#virus','#bacteria'].includes(location.hash))return;
   if(lessonBox.open)lessonBox.close();
-  mode(location.hash==='#virus'||(k>=8&&k<=10),initial,true);
+  mode(location.hash==='#virus'||(k>=7&&k<=10)||k===12,initial,true);
   if(k!==undefined)openLesson(k)
  }
  selectHash(true);

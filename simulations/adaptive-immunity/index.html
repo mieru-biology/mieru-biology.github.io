@@ -20,9 +20,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="見える獲得免疫　体液性免疫と細胞性免疫を比較">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="app.js?v=11"></script>
+<script defer src="app.js?v=12"></script>
 <script defer src="/assets/lesson-tools.js?v=adaptive1" data-mieru="adaptive-immunity"></script>
 </head>
 <body>
@@ -112,8 +112,16 @@
 <section id="recallPanel" class="panel experiment" aria-label="免疫記憶と抗体量の変化" hidden>
  <canvas id="viewRecall" width="1800" height="690" role="img" aria-label="B細胞の反応と抗体の産生" aria-describedby="captionRecall"></canvas>
  <div class="responsePlot">
-  <div class="plotKey"><h2>血中の抗体量</h2><span id="keyA">抗A抗体</span><span id="keyB" hidden>抗B抗体</span></div>
-  <canvas id="responseGraph" width="1000" height="175" role="img" aria-label="抗体量の模式図" aria-describedby="captionRecall"></canvas>
+  <div class="plotKey">
+   <div class="plotTitle"><h2 id="plotTitle">血中の抗体量（相対値）</h2><small id="plotBase">一次応答の最大値＝1</small></div>
+   <span id="keyA">抗A抗体</span><span id="keyB" hidden>抗B抗体</span>
+   <div id="plotScale" class="conditions" role="group" aria-label="縦軸の目盛り">
+    <button data-scale="linear" aria-pressed="true" aria-controls="responseGraph">線形</button>
+    <button data-scale="log" aria-pressed="false" aria-controls="responseGraph">対数</button>
+   </div>
+  </div>
+  <canvas id="responseGraph" width="1000" height="175" role="img" aria-label="抗体量の模式図" aria-describedby="plotTitle plotBase plotTime captionRecall experimentFoot"></canvas>
+  <div id="plotTime">初回感染からの経過時間 →</div>
  </div>
  <div class="caption"><p id="captionRecall" aria-live="polite"></p></div>
 </section>
@@ -171,7 +179,7 @@
  <p>「左右で比較」から「抗体なし」「抗体あり」に切り替えると、再生位置を保ったまま片方を大きく表示できます。2つの場面は、それぞれ別のウイルスを追った例です。</p>
  <h3>同じ抗原に再び出会うとどうなる？</h3>
  <p>「免疫記憶」では、初回に細菌Aが侵入します。2回目に同じ抗原Aをもつ細菌と、別の抗原Bをもつ細菌を切り替えます。ここでは抗原Aに対する記憶B細胞が抗原Bに反応しない例を示します。</p>
- <p>グラフの実線は抗原Aに対する抗体、破線は抗原Bに対する抗体の量です。グラフをタップして時点を選び、2回目の抗原を切り替えると、増え始める時期と増え方の違いがわかります。再生時間は実際の感染後の日数には対応しません。</p>
+ <p>グラフの実線は抗原Aに対する抗体、破線は抗原Bに対する抗体の量です。グラフをタップして時点を選び、2回目の抗原を切り替えると、増え始める時期と増え方の違いがわかります。縦軸は一次応答の最大値を1とした相対値です。「対数」にすると、縦軸の1目盛りごとに抗体量は10倍になります。0は対数目盛には表示できません。再生時間は実際の感染後の日数には対応しません。</p>
  <h3>同じウイルスに対して、何を標的にする？</h3>
  <p>「流れで見る」では、上段の細胞性免疫と下段の体液性免疫を左から右へたどります。「左右で比較」では、左が体液性免疫、右が細胞性免疫です。表示を切り替えても再生位置は変わりません。</p>
  <p>流れ図では、同じ細胞を反応の段階ごとに描いています。矢印が色づく順に、リンパ節での反応と、感染した組織での反応をたどってみましょう。</p>

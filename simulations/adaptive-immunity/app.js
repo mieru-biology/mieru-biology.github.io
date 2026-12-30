@@ -2731,7 +2731,7 @@ function drawRecall(g,t,images,labels,condition){
 // animation time, not a calibration in days. Both exposures use the same axes.
 const period=16, comparisonTimes=[0,period,2*period];
 function antibodyAmount(t,antigen){
- const primary=u=>.36*sm(6,11,u)-.29*sm(11,16,u);
+ const primary=u=>primaryPeak*sm(6,11,u)-.29*sm(11,16,u);
  if(antigen==='B')return primary(t-period);
  if(t<=period)return primary(t);
  const u=t-period;
@@ -2739,6 +2739,9 @@ function antibodyAmount(t,antigen){
  if(secondAntigen==='B')return .07-.045*sm(0,16,u);
  return .07+.87*sm(2,7,u)-.59*sm(7,16,u)
 }
+// Both curves use the peak of one primary response, never the maximum so far.
+const primaryPeak=.36;
+const graphInset=w=>w<510?35:43;
 function drawResponseGraph(){
  const c=$('responseGraph'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
  if(!w||!h)return;
@@ -2747,8 +2750,10 @@ function drawResponseGraph(){
  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  g.setTransform(W/w,0,0,H/h,0,0);
  g.clearRect(0,0,w,h);g.lineJoin=g.lineCap='round';
- const small=w<510,left=small?16:27,right=w-left,zero=h-31,top=23;
- const X=t=>mix(left,right,t/32),Y=y=>zero-y*(zero-top);
+ const small=w<510,left=graphInset(w),right=w-left,base=h-30,top=20;
+ const log=graphScale==='log',ticks=log?[.01,.1,1,10]:[0,1,2,3];
+ const X=t=>mix(left,right,t/(2*period));
+ const Y=y=>mix(base,top,log?(Math.log10(y)+2)/3:y/3);
  const other=secondAntigen==='B',teal='#007973',purple='#7145ac',ink='#405f69';
  const label=(txt,x,y,col,align='center')=>{
   g.fillStyle=col;g.textBaseline='middle';g.textAlign=align;
@@ -2756,51 +2761,69 @@ function drawResponseGraph(){
   g.strokeStyle='#ffffffea';g.lineWidth=3;g.strokeText(txt,x,y);g.fillText(txt,x,y)
  };
  g.fillStyle=other?'#f8f5fd':'#f0faf8';
- g.fillRect(X(16),top,right-X(16),zero-top);
- for(const y of [.25,.5,.75,1])segment(g,left,Y(y),right,Y(y),1,'#dfeaea');
- segment(g,left,top,left,zero,1.6,'#76939a');segment(g,left,zero,right,zero,1.6,'#76939a');
- for(const dir of [-1,1])segment(g,left,top,left+5*dir,top+7,1.6,'#76939a');
- save(g,()=>{
-  g.setLineDash([4,4]);segment(g,X(16),top,X(16),zero,1.5,'#8aa2a7')
- });
- for(const start of [0,16]){
-  const col=start&&other?purple:teal,x=X(start);
-  const current=(start===16)===(now>=16);
-  disk(g,x,zero,4.8,'#fff');disk(g,x,zero,3.4,col);
-  label(start?'2回目 '+(other?'B':'A'):'初回 A',x,zero+17,current?col:ink,'left')
+ g.fillRect(X(period),top,right-X(period),base-top);
+ for(const y of ticks){
+  segment(g,left-3,Y(y),right,Y(y),y===1?1.4:1,y===1?'#aad5d0':'#dfeaea');
+  label(String(y),left-7,Y(y),y===1?teal:ink,'right')
  }
- label('時間 →',right,zero+17,ink,'right');
+ segment(g,left,top-8,left,base,1.5,'#76939a');segment(g,left,base,right,base,1.5,'#76939a');
+ for(const dir of [-1,1])segment(g,left,top-8,left+5*dir,top-1,1.5,'#76939a');
+ save(g,()=>{
+  g.setLineDash([4,4]);segment(g,X(period),top,X(period),base,1.5,'#8aa2a7')
+ });
+ // Arrows indicate the exposures independently of the antibody amounts.
+ for(const start of [0,period]){
+  const b=start&&other,col=b?purple:teal,x=X(start),y=base+17;
+  const current=(start===period)===(now>=period),tint=current?col:ink;
+  segment(g,x,y+5,x,base+6,2,tint);
+  for(const dir of [-1,1])segment(g,x,base+6,x+4*dir,base+11,2,tint);
+  g.beginPath();
+  if(b)g.arc(x+17,y+4,7,PI,TAU);
+  else{g.moveTo(x+10,y+6);g.lineTo(x+17,y-6);g.lineTo(x+24,y+6)}
+  g.closePath();g.fillStyle='#ffb43a';g.fill();g.lineWidth=1.2;g.strokeStyle='#924900';g.stroke();
+  label(start?'2回目 '+(b?'B':'A'):'初回 A',x+29,y,tint,'left')
+ }
  const xt=X(now);
- if(now>.1&&now<31.99)segment(g,xt,top,xt,zero,1.3,'#769299');
- function trace(which,a,b,col){
-  const end=min(now,b);if(end<a)return;
-  const curve=new Path2D();curve.moveTo(X(a),Y(antibodyAmount(a,which)));
-  for(let time=a+.1;time<end;time+=.1)curve.lineTo(X(time),Y(antibodyAmount(time,which)));
-  const cx=X(end),cy=Y(antibodyAmount(end,which));
-  curve.lineTo(cx,cy);
-  const area=new Path2D(curve);area.lineTo(cx,zero);area.lineTo(X(a),zero);area.closePath();
-  g.fillStyle=grad(g.createLinearGradient(0,top,0,zero),[0,col+'39'],[1,col+'09']);g.fill(area);
+ if(now>.1&&now<2*period-.01)segment(g,xt,top,xt,base,1.3,'#769299');
+ function trace(which,start,col){
+  if(now<start)return;
+  const rel=t=>antibodyAmount(t,which)/primaryPeak;
+  // Only the initial rise can cross the lower bound. Zero and smaller
+  // positive values are outside the log plot, never pinned to its baseline.
+  if(log){
+   if(rel(now)<ticks[0])return;
+   let lo=start,hi=start+11;
+   for(let i=0;i<20;i++){
+    const mid=(lo+hi)/2;
+    if(rel(mid)<ticks[0])lo=mid;else hi=mid
+   }
+   start=hi
+  }
+  const curve=new Path2D();curve.moveTo(X(start),Y(rel(start)));
+  for(let i=Math.floor(start*10)+1;i/10<now;i++)curve.lineTo(X(i/10),Y(rel(i/10)));
+  const cy=Y(rel(now));
+  curve.lineTo(xt,cy);
+  const area=new Path2D(curve);area.lineTo(xt,base);area.lineTo(X(start),base);area.closePath();
+  g.fillStyle=grad(g.createLinearGradient(0,top,0,base),[0,col+'39'],[1,col+'09']);g.fill(area);
   save(g,()=>{
    g.lineWidth=small?2.7:3.3;g.strokeStyle=col;
    if(which==='B')g.setLineDash([7,4]);
    g.stroke(curve)
   });
-  if(end===now){
-   const r=small?4:5;
-   if(which==='A'){disk(g,cx,cy,r+2,'#fff');disk(g,cx,cy,r,col)}
-   else save(g,()=>{g.translate(cx,cy);g.rotate(PI/4);g.fillStyle='#fff';g.fillRect(-r-1.5,-r-1.5,2*r+3,2*r+3);g.fillStyle=col;g.fillRect(-r,-r,2*r,2*r)})
-  }
+  const r=small?4:5;
+  if(which==='A'){disk(g,xt,cy,r+2,'#fff');disk(g,xt,cy,r,col)}
+  else save(g,()=>{g.translate(xt,cy);g.rotate(PI/4);g.fillStyle='#fff';g.fillRect(-r-1.5,-r-1.5,2*r+3,2*r+3);g.fillStyle=col;g.fillRect(-r,-r,2*r,2*r)})
  }
- trace('A',0,32,teal);
- if(other)trace('B',16,32,purple);
+ trace('A',0,teal);
+ if(other)trace('B',period,purple);
  if(!showLabels)return;
- if(now>=11)label('一次応答',X(10.8),Y(.36)-16,teal);
- if(!other&&now>=23)label('二次応答',X(23),Y(.94)-15,teal);
- if(other&&now>=27)label('一次応答',X(26.9),Y(.36)-16,purple)
+ if(now>=11)label('一次応答',X(11),Y(1)-16,teal);
+ if(!other&&now>=23)label('二次応答',X(23),Y(antibodyAmount(23,'A')/primaryPeak)-16,teal);
+ if(other&&now>=27)label('一次応答',X(27),Y(1)-16,purple)
 }
 // The plotted time and the native playback range use the same seek function.
 function seekFromGraph(e){
- const rect=$('responseGraph').getBoundingClientRect(),pad=rect.width<510?16:27;
+ const rect=$('responseGraph').getBoundingClientRect(),pad=graphInset(rect.width);
  const time=32*unit((e.clientX-rect.left-pad)/(rect.width-2*pad));
  go(Math.round(time*10)/10,false)
 }
@@ -2814,7 +2837,7 @@ $('responseGraph').addEventListener('pointermove',e=>{
 
 // Two linked experiments. A and B identify example surface antigens.
 // Switching a condition changes only the model, leaving the clock untouched.
-let abView='pair',secondAntigen='A';
+let abView='pair',secondAntigen='A',graphScale='linear';
 const comparisons={
  effects:{titles:['中和','食作用'],short:['中和','食作用']},
  recall:{titles:['初回感染','2回目の感染'],short:['初回感染','2回目の感染']}
@@ -2902,10 +2925,13 @@ function conditionLayout(){
  if(recall){
   for(const b of document.querySelectorAll('[data-ag]'))b.setAttribute('aria-pressed',String(b.dataset.ag===secondAntigen));
   $('keyB').hidden=secondAntigen!=='B';
+  const log=graphScale==='log';
+  $('plotTitle').textContent=log?'血中の抗体量（相対値・対数目盛）':'血中の抗体量（相対値）';
+  for(const b of document.querySelectorAll('[data-scale]'))b.setAttribute('aria-pressed',String(b.dataset.scale===graphScale));
   $('responseGraph').setAttribute('aria-label',secondAntigen==='A'?
    '初回と再感染時の抗A抗体の量。2回目の方が早く増え、ピークが高い。':
    '初回に抗A抗体、2回目に抗B抗体が増える。どちらもそれぞれの抗原に対する一次応答。');
-  $('experimentFoot').textContent='反応の速さや抗体量は模式的に示しています。ここではAとBを互いに異なる抗原として扱い、共通の抗原は省いています。'
+  $('experimentFoot').textContent=(log?'対数目盛では1目盛り上がると10倍になります。0を含む0.01未満の値は表示しません。':'')+'反応の速さや抗体量は模式的に示しています。ここではAとBを互いに異なる抗原として扱い、共通の抗原は省いています。'
  }
 }
 function paintExperimentCanvas(id,w,h,draw){
@@ -2937,6 +2963,10 @@ for(const b of document.querySelectorAll('[data-ag]'))b.addEventListener('click'
  // Choose the challenge before playback, or contrast either antigen at the
  // same moment of the second exposure. The first response never changes.
  refresh();render()
+});
+
+for(const b of document.querySelectorAll('[data-scale]'))b.addEventListener('click',()=>{
+ graphScale=b.dataset.scale;conditionLayout();drawResponseGraph()
 });
 
 function relatedStep(){
@@ -3230,17 +3260,18 @@ window.MieruLesson={
     $('detail').open?$('which').value:'',Math.round(zt*1000)/1000,$('zspeed').value,
     bothLayout,fitFlow];
   if(isExperiment())state.push(mode==='effects'?abView:secondAntigen);
+  if(mode==='recall'&&graphScale==='log')state.push(graphScale);
   return state
  },
  async restore(state){
-  if(!Array.isArray(state)||![7,9,10].includes(state.length))return false;
+  if(!Array.isArray(state)||![7,9,10,11].includes(state.length))return false;
   // Earlier links predate the flow diagram and always showed the two panels.
   const [view,t,labels,speed,kind,zoomTime,zoomSpeed,layout='split',fit=false,condition]=state;
   if(isExperiment(view)){
-   if(state.length!==10||kind!=='')return false;
+   if(state.length<10||kind!==''||(state.length===11&&(view!=='recall'||state[10]!=='log')))return false;
    const choices=view==='effects'?['pair','without','with']:['A','B'];
    if(!choices.includes(condition))return false
-  }else if(state.length===10)return false;
+  }else if(state.length>=10)return false;
   if(!['flow','split'].includes(layout)||typeof fit!=='boolean'||
      !['both','b','k','spec','effects','recall'].includes(view)||(view==='spec'&&kind!=='')||!Number.isFinite(t)||t<0||t>timeLimit(view)||
      typeof labels!=='boolean'||!supportedSpeed(speed)||!supportedSpeed(zoomSpeed)||
@@ -3249,7 +3280,7 @@ window.MieruLesson={
   await picturesReady;
   if(!loaded)return false;
   if(view==='effects')abView=condition;
-  if(view==='recall')secondAntigen=condition;
+  if(view==='recall'){secondAntigen=condition;graphScale=state[10]||'linear'}
   bothLayout=layout;fitFlow=fit;
   $('speed').value=speed;
   showLabels=labels;$('names').setAttribute('aria-checked',String(labels));

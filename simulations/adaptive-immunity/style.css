@@ -387,14 +387,27 @@ html:fullscreen{overflow:auto}
 .effectViews canvas{max-width:min(100%,max(346px,calc(112dvh - 484px)),580px);aspect-ratio:500/440;margin:auto}
 #viewRecall{aspect-ratio:900/345;max-width:min(100%,max(530px,calc(250dvh - 1535px)),900px);margin:6px auto 2px}
 .responsePlot{border-top:1px solid #dfebeb;padding:8px 12px 0}
-.plotKey{display:flex;align-items:center;gap:18px;padding-inline:10px;font-size:14px}
+.plotKey{display:flex;align-items:center;gap:15px;padding-inline:10px;font-size:14px}
+.plotTitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.plotTitle small{color:#425d67;font-size:13px;white-space:nowrap;font-weight:600}
+#plotScale{margin-left:auto;padding:3px}
+#plotScale button{font-size:14px;min-height:34px;padding-inline:15px}
+#plotScale button[aria-pressed=true]{color:#fff;background:var(--teal)}
+#plotTime{text-align:center;font-size:14px;font-weight:600;color:#405f69;line-height:1.4;margin-bottom:4px}
 .plotKey h2{font-size:16px;letter-spacing:.03em}
 .plotKey span{font-weight:600;display:flex;align-items:center;gap:6px;color:#007973}
 .plotKey span:before{content:"";width:24px;border-top:3px solid}
 .plotKey #keyB{color:#7145ac}
 .plotKey #keyB:before{border-top-style:dashed}
-#responseGraph{height:clamp(134px,18.5dvh,201px);cursor:crosshair;touch-action:pan-y}
+#responseGraph{height:clamp(133px,17.5dvh,195px);cursor:crosshair;touch-action:pan-y}
+@media(max-width:875px){
+ .plotTitle{display:grid;gap:0}
+}
 @media(max-width:760px){
+ .plotKey{gap:8px;font-size:13px}
+ .plotKey h2{font-size:14px}
+ .plotKey span:before{width:19px}
+ #plotScale button{padding-inline:11px}
  .conditions button{font-size:14px;padding-inline:11px}
  .conditions span{font-size:14px;padding-inline:6px}
  #main:is([data-mode=effects],[data-mode=recall]) .bar{margin-top:6px;padding-block:2px 6px}
@@ -409,7 +422,11 @@ html:fullscreen{overflow:auto}
  .conditions{padding:3px;gap:2px;max-width:100%}
  .conditions button{min-height:36px;padding-inline:clamp(9px,3.1vw,18px)}
  .responsePlot{padding:8px 2px 0}
- .plotKey{font-size:12px;gap:10px}.plotKey span{gap:4px}.plotKey span:before{width:17px}
+ .plotKey{font-size:12px;gap:3px 10px;flex-wrap:wrap}
+ .plotTitle{display:flex;flex:1 0 100%;justify-content:space-between;gap:0 5px}
+ .plotTitle small,#plotTime{font-size:12px}
+ #plotScale button{font-size:13px;padding-inline:11px}
+ .plotKey span{gap:4px}.plotKey span:before{width:17px}
  .plotKey h2{font-size:13px}
  .effectViews h2{font-size:14px;padding:6px 0}
  #responseGraph{height:135px}
@@ -418,7 +435,15 @@ html:fullscreen{overflow:auto}
 @media(max-width:360px){
  .conditions span,.conditions button{font-size:13px}
  .conditions button{padding-inline:9px}
- .plotKey{gap:8px;padding-inline:5px}
+ .plotKey{gap:2px 7px;padding-inline:5px}
  .plotKey span:before{width:13px}
  .experiment .caption{font-size:13px}
+}
+@media(max-width:388px){
+ .plotKey{padding-inline:5px}
+ .plotTitle h2{font-size:12px;letter-spacing:0}
+ .plotTitle small{font-size:11px}
+}
+@media(max-width:343px){
+ .plotTitle{display:grid;gap:0}
 }
