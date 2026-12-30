@@ -92,6 +92,22 @@ h1 i{color:var(--teal);font-size:16px;background:#dbefec;border-radius:8px;paddi
 #strips small{font-size:14px}.strip{height:14px;border-radius:4px;overflow:hidden;display:flex;background:#e2f3f0;margin:1px 0 6px}.strip i{background:#008b7d;flex:none}.strip.orange{background:#feebd9}.strip.orange i{background:#ee995e;border-right:1px solid #fff}#barNote{color:var(--dim);font-size:14px}
 details{border-top:1px solid #d5e4e4;padding:14px 3px}details:last-child{border-bottom:1px solid #d5e4e4}summary{font-weight:700;cursor:pointer}details p,dialog p{margin:.75em 0}details a{display:inline-block;margin:3px 15px 3px 0}
 #below{line-height:1.8}
+#sizeChart{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px 20px;margin:0 0 22px;padding:16px 22px;background:white;border:1px solid var(--edge);border-radius:16px;line-height:1.55;scroll-margin-top:16px}
+#sizeChart img{width:78px;height:auto;box-shadow:0 1px 6px #14344829;border-radius:3px}
+#sizeChart p{font-size:15px;margin:4px 0}
+#sizeChart small{display:block;color:var(--dim);font-size:14px}
+#saveChart{min-height:46px;font-size:16px;padding:12px 18px}
+#chartView{display:block;text-align:center;font-size:14px;margin-top:8px}
+#chartError{color:#96350e;max-width:20em;font-size:14px}
+@media(max-width:760px){
+ #sizeChart{grid-template-columns:auto 1fr;gap:14px;padding:14px}
+ #sizeChart img{width:70px}
+ #sizeChart h2{font-size:18px}
+ #sizeChart p{font-size:14px}
+ #sizeChart small{font-size:13px}
+ #sizeChart .chartActions{grid-column:1/-1}
+ #saveChart{width:100%;white-space:normal}
+}
 dialog{color:var(--ink);width:min(560px,92%);max-height:89svh;border:0;border-radius:18px;padding:25px;box-shadow:0 15px 50px #12334b32}
 dialog::backdrop{background:#102c3f61;backdrop-filter:blur(4px)}dialog h2{font-size:21px}dialog form{float:right;margin-left:8px}dialog form button{min-height:35px}
 #structure{width:100%;display:block;clear:both;padding-top:12px}
@@ -153,7 +169,24 @@ body.wide #exit{display:flex!important}
 <section id="ratio" hidden><div class="ratioHead"><h2>横に何個並ぶ？</h2><div id="inspectNow"></div></div><p id="result" aria-live="polite"></p><div id="strips"></div><p id="barNote"></p></section>
 </section>
 <div class="examples"><h2>注目の比較</h2><button id="toMem">赤血球から細胞膜へ</button><button id="toEgg">卵細胞と精子</button><button id="toBacteria">肝細胞と大腸菌</button><button id="toSame">ミトコンドリアと大腸菌</button></div>
-<div id="below"><p style="margin:0 0 14px"><a href="https://mieru-biology.github.io/#library">教材一覧</a></p>
+<div id="below">
+<section id="sizeChart" aria-labelledby="chartTitle">
+ <img src="cell-size-chart-preview.webp" width="192" height="298" loading="lazy" decoding="async" alt="ゾウリムシ、ヒトの卵細胞と精子、赤血球などを並べた縦長の比較図">
+ <div>
+  <h2 id="chartTitle">細胞の大きさ比較図</h2>
+  <p>ゾウリムシから大腸菌までを同じ縮尺で比較。ウイルスの拡大図付き。</p>
+  <small id="chartInfo">PNG · 4,320 × 6,696 px<span style="white-space:nowrap">（約15.3 MB）</span></small>
+ </div>
+ <div class="chartActions">
+  <button type="button" class="primary" id="saveChart" aria-describedby="chartInfo">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+   <span aria-live="polite">画像をダウンロード</span>
+  </button>
+  <a id="chartView" hidden target="_blank" rel="noopener">画像を開く</a>
+  <div id="chartError" role="status"></div>
+ </div>
+</section>
+<p style="margin:0 0 14px"><a href="https://mieru-biology.github.io/#library">教材一覧</a></p>
 <details><summary>観察のヒント</summary><p>卵細胞の直径と、精子の全長を比べてみましょう。次に、精子の頭部だけを見てみましょう。どの部分が全長の大半を占めていますか？</p><p>赤血球の直径と細胞膜の厚さは、どちらも数字が「7」です。単位をそろえると、何倍違うでしょうか？</p><p>ヒトの肝細胞の横幅に、大腸菌の菌体を端から端まで並べると何個分になるか予想してから確かめましょう。</p></details>
 <details><summary>大きさ・分解能の読み方と参考資料</summary>
 <p>数値は大きさの代表例です。長さ・直径・厚さを区別して読みましょう。面積や体積の比には換算していません。色や形、分子の配置、内部の構造や運動は模式的です。</p>
@@ -205,5 +238,5 @@ body.wide #exit{display:flex!important}
 <script defer data-bundle src="models/molecular.js?v=1"></script>
 <script defer data-bundle src="models/organelles.js?v=1"></script>
 <script defer data-bundle src="models/viruses.js?v=1"></script>
-<script defer data-bundle src="viewer.js?v=1"></script>
+<script defer data-bundle src="viewer.js?v=2"></script>
 </body></html>

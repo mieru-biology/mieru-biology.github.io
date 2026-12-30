@@ -665,7 +665,10 @@ $('full').onclick=async()=>{
 }
 $('exit').onclick=()=>{document.body.classList.remove('wide');if(document.fullscreenElement)document.exitFullscreen()}
 if(location.protocol==='file:')$('offline').hidden=true
-else $('download').onclick=saveOffline
+else {
+ $('download').onclick=saveOffline
+ $('saveChart').onclick=saveChart
+}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('wide')})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('wide')})
 window.MieruLesson={
@@ -693,6 +696,37 @@ $('share').onclick=()=>{
 }
 $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText($('address').value);$('copyLink').textContent='コピーしました'}catch{$('address').select();document.execCommand('copy')}}
 $('sendLink').onclick=async()=>{try{await navigator.share({title:document.title,url:$('address').value})}catch{}}
+async function saveChart(){
+ const button=$('saveChart'),label=button.querySelector('span'),view=$('chartView')
+ button.disabled=true
+ $('chartError').textContent=''
+ try{
+  if(!view.href){
+   label.textContent='画像を準備中…'
+   // The two static parts are consecutive byte ranges of the original PNG.
+   // Fetch only on request, then reuse the same object URL for saving and viewing.
+   const parts=await Promise.all([7662368,7662367].map(async(size,index)=>{
+    const response=await fetch('cell-size-chart-f723c5df.png.part'+index)
+    if(!response.ok)throw Error('Chart unavailable')
+    const part=await response.blob()
+    if(part.size!==size)throw Error('Incomplete chart')
+    return part
+   }))
+   view.href=URL.createObjectURL(new Blob(parts,{type:'image/png'}))
+   view.hidden=false
+  }
+  const a=document.createElement('a')
+  a.href=view.href
+  a.download='見える細胞の大きさ_縦版_大腸菌とウイルスの拡大図.png'
+  document.body.append(a);a.click();a.remove()
+ }catch{
+  $('chartError').textContent='画像を保存できませんでした。もう一度お試しください。'
+ }finally{
+  label.textContent='画像をダウンロード'
+  button.disabled=false
+ }
+}
+
 async function saveOffline(){
  const button=$('download'),label=button.textContent
  button.disabled=true;button.textContent='準備中…'
@@ -700,7 +734,7 @@ async function saveOffline(){
   const read=async url=>{const response=await fetch(url);if(!response.ok)throw Error('Download failed');return response.text()}
   const source=await read(new URL('./',location.href))
   const page=new DOMParser().parseFromString(source,'text/html')
-  page.querySelectorAll('script:not([data-bundle])[src], link[rel="icon"],#offline button').forEach(e=>e.remove())
+  page.querySelectorAll('script:not([data-bundle])[src], link[rel="icon"],#offline button,#sizeChart').forEach(e=>e.remove())
   await Promise.all(Array.from(page.querySelectorAll('script[data-bundle]'),async el=>{
    const js=await read(new URL(el.getAttribute('src'),location.href))
    el.removeAttribute('defer');el.removeAttribute('src');el.removeAttribute('data-bundle')

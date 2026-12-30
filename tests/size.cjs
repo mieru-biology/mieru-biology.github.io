@@ -40,6 +40,17 @@ module.exports=async(browser,atlas,prefix)=>{
   assert.deepEqual(await page.locator('#target option').allTextContents(),objects.map(o=>o[1]))
   assert.equal(await page.locator('a[href*="cell-size.html"]').count(),0)
   await page.screenshot({path:'screenshots/'+prefix+'size-'+width+'.png',fullPage:true})
+  if(width===390){
+   const [chart]=await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button',{name:'画像をダウンロード',exact:true}).tap()
+   ])
+   assert.match(chart.suggestedFilename(),/^見える細胞の大きさ.*\.png$/)
+   // Verify that the two static parts yield the complete approved PNG, in order.
+   const hash=require('node:crypto').createHash('sha256')
+   for await(const chunk of await chart.createReadStream())hash.update(chunk)
+   assert.equal(hash.digest('hex'),'f723c5dffb464219387cd74b935f106144e2f4d1744467d7d04f4e079dce7f07')
+  }
   await page.locator('#prev').click()
   assert.equal(await page.locator('#title').innerText(),'細胞核')
   await page.locator('#next').click()
