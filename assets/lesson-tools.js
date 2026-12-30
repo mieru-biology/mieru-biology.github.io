@@ -159,6 +159,7 @@ const presets={
  metabolism:['#together','#reset'],
  'motor-proteins':['#play','#reset','#speed','#full','#how'],
  muscle:['#play','#reset','#speed','#full','#how'],
+ 'nitrogen-assimilation':['#play','#reset','#rate','#full'],
  'organelle-motion':['#play','#reset','#speed','#full'],
  osmosis:['#toggle,#memPlay','#rewind,#tubeReset','[data-speed]','#fullBtn','#openInfo'],
  'protein-atlas':[],
