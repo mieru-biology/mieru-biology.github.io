@@ -78,18 +78,18 @@ h1{font-size:clamp(24px,2.6vw,32px);margin:0}
 @media(max-width:350px){.fine-controls{gap:6px;padding-inline:5px}.fine-controls label{font-size:11px}}
 @media(max-height:480px){.expanded .fine-title{display:none}.fine-pane.expanded{grid-template-rows:minmax(0,1fr) auto auto}.expanded #focusRow{display:flex;padding:4px}.expanded .fine-controls{padding:4px 8px}}
 
-/* Influenza molecular viewer. The diagram and adenovirus retain their own palette. */
-.flu-fine #fineScene{
+/* Molecular viewers */
+.molecule-fine #fineScene{
  height:clamp(420px,58vh,690px);
  background:radial-gradient(ellipse at 43% 39%,#244859 0%,#102c3e 49%,#071a28 90%)
 }
-.flu-fine .fine-guide{color:#cde1e9;text-shadow:0 1px 4px #051421}
-.flu-fine #expand{background:#112f40d9;color:#e4f4fc;border-color:#527284}
-.flu-fine .fine-title,.flu-fine .fine-controls{border:0}
-.flu-fine #legend strong{white-space:nowrap}
-.flu-fine .fine-source{font-size:13px}
-.flu-fine #finePart{font-size:18px}
-.flu-fine .fine-reading{padding:16px}
+.molecule-fine .fine-guide{color:#cde1e9;text-shadow:0 1px 4px #051421}
+.molecule-fine #expand{background:#112f40d9;color:#e4f4fc;border-color:#527284}
+.molecule-fine .fine-title,.molecule-fine .fine-controls{border:0}
+.molecule-fine #legend strong{white-space:nowrap}
+.molecule-fine .fine-source{font-size:13px}
+.molecule-fine #finePart{font-size:18px}
+.molecule-fine .fine-reading{padding:16px}
 #fluOptions{
  position:absolute;left:13px;top:10px;
  display:flex;background:#092232e8;border:1px solid #49687b;
@@ -101,20 +101,29 @@ h1{font-size:clamp(24px,2.6vw,32px);margin:0}
 }
 #fluOptions [aria-pressed=true]{color:#103238;background:#a7eee0}
 #fluOptions button:hover{background:#2a5762;color:white}
-.flu-fine .expanded #fineScene{height:100%}
+.molecule-fine .expanded #fineScene{height:100%}
 @media(max-width:750px){
- .flu-fine #fineScene{height:clamp(358px,104vw,485px)}
+ .molecule-fine #fineScene{height:clamp(358px,104vw,485px)}
  #fluOptions{top:9px;left:8px;padding:2px}
  #fluOptions button{font-size:12px;padding:3px 8px;min-height:33px}
- .flu-fine .fine-title strong{font-size:clamp(12px,3.5vw,15px)}
+ .molecule-fine .fine-title strong{font-size:clamp(12px,3.5vw,15px)}
 }
 @media(max-width:380px){
  #fluOptions button{font-size:11px;padding-inline:5px}
- .flu-fine .fine-title{gap:3px;padding-inline:7px}
- .flu-fine .fine-title .tag{font-size:9px;padding-inline:4px}
+ .molecule-fine .fine-title{gap:3px;padding-inline:7px}
+ .molecule-fine .fine-title .tag{font-size:9px;padding-inline:4px}
 }
 
 .fine-fallback #fineWait{align-content:center;gap:14px;overflow:auto;text-align:center;padding:10px}
 .fine-fallback #fineWait a,.fine-fallback #fineWait img{display:block;max-width:100%;min-width:0}
 .fine-fallback #fineWait img{max-height:46vh;object-fit:contain}
 .fine-fallback :is(.fine-guide,.fine-controls,#focusRow,#expand,#fluOptions,#fineCanvas,#fineLabels){display:none!important}
+
+@media(max-width:1050px){
+ #focusRow:has(:nth-child(7):last-child){display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+ #focusRow:has(:nth-child(7):last-child) button{grid-column:span 4}
+ #focusRow:has(:nth-child(7):last-child) button:nth-child(n+4){grid-column:span 3}
+}
+@media(max-width:380px){
+ #focusRow:has(:nth-child(7):last-child) button{font-size:11px;padding-inline:0}
+}

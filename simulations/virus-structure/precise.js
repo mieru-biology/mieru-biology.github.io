@@ -35,30 +35,51 @@ window.preciseAtlas=(()=>{
   adeno:{
    name:'ヒトアデノウイルス5型',tag:'エンベロープなし・DNA',
    modes:{
-    whole:['全体','殻の頂点から伸びる繊維','青いタンパク質が並んだ殻がカプシドです。正二十面体の12か所の頂点から、オレンジ色のファイバーが1本ずつ伸びています。','PDB 6B1T ＋ 模式復元'],
-    section:['断面','殻の内側にあるもの','カプシドの手前の一部を取り外しました。殻の内側には、タンパク質と結合した二本鎖DNAが収まっています。脂質の膜はありません。','構造データ＋模式配置'],
-    capsid:['カプシド','殻を組み立てる2種類の部品','ファイバーを隠すと、面に並ぶ水色のヘキソン240個と、頂点に位置する濃い青のペントン基部12個が見分けられます。','PDB 6B1T ・ 主要な殻タンパク質'],
-    hexon:['ヘキソン','ヘキソンの三量体','1個のヘキソンは、3つのタンパク質からできています。回転させて上側の3つの突起と、下側の六角形に近い輪郭を見比べましょう。','PDB 6B1T ・ 三量体'],
-    penton:['ペントン基部','頂点の五量体','5つのタンパク質が集まったペントン基部です。正二十面体の頂点に位置し、ファイバーを支えます。上から見ると、中央を囲む5つの単位を確認できます。','PDB 6B1T ・ 五量体'],
-    core:['DNA','二本鎖DNAとタンパク質','1本の直鎖状の二本鎖DNAが、コアタンパク質と結合して収納されます。ここではDNAを短くし、二重らせんを太く描いています。','内部の模式復元']
+    whole:['全体','ファイバーはどこから伸びる？','水色の殻がカプシドです。回転させて、橙色のファイバーの根元を見てみましょう。正二十面体の12の頂点から、1本ずつ伸びています。','カプシドの直径 約90 nm'],
+    section:['断面','タンパク質の殻の内側へ','手前の殻を取り外しました。紫の二本鎖DNAに、緑のコアタンパク質が結合しています。インフルエンザウイルスと違い、殻の外側に脂質の膜はありません。','内部の配置は模式図'],
+    capsid:['カプシド','面と頂点で違うタンパク質','三角形の面に並ぶのは水色のヘキソン、頂点にあるのは青紫のペントン基部です。殻全体にはヘキソンが240個、ペントン基部が12個あります。','PDB 6B1T ・ 主要な殻タンパク質'],
+    hexon:['ヘキソン','六角形に見えるのに三量体？','1個のヘキソンをつくる3つのタンパク質を色分けしました。「外側」と「内側」を切り替えて、3つの突起と、六角形に近い底の輪郭を見比べましょう。','PDB 6B1T ・ 三量体'],
+    penton:['ペントン基部','頂点をつくる5つの単位','殻の外側から頂点を見ています。中心を囲む5つのタンパク質を数えてみましょう。中央にはファイバーの根元がつながります。','PDB 6B1T ・ 五量体'],
+    fiber:['ファイバー','頂点から伸びるファイバー','青紫のペントン基部から細長い柄が伸び、先端はふくらんでいます。「頭部を拡大」で、細胞に結合する部分の形を見てみましょう。','基部と頭部は構造データ、柄は模式図'],
+    core:['DNA','1本の二本鎖DNAとタンパク質','殻の中には直鎖状の二本鎖DNAが1本入っています。緑のコアタンパク質を隠すと、折りたたまれたDNAの道筋をたどれます。','DNAを短くし、らせんを強調した模式図']
    },
-   legend:[['#80bdda','ヘキソン','面をつくる三量体','hexon'],['#25628b','ペントン基部','頂点の五量体','penton'],['#e88c4a','ファイバー','頂点から伸びる繊維','whole'],['#9361bc','二本鎖DNA','遺伝情報を担う核酸','core'],['#479b90','コアタンパク質','DNAと結合','core']],
-   sources:'ヘキソンとペントン基部は、クライオ電子顕微鏡で得られた<a href="https://www.rcsb.org/structure/6B1T">PDB 6B1T</a>の座標と対称性に基づく表面モデルです。小さな補助タンパク質は省略し、ファイバーと内部のDNA・タンパク質は模式的に補いました。',
+   options:{
+    section:[['open','断面'],['outer','ファイバーあり'],['dna','DNAと殻']],
+    capsid:[['face','面から'],['vertex','頂点から'],['edges','輪郭を表示']],
+    hexon:[['profile','横から'],['outside','外側'],['bottom','内側']],
+    penton:[['outside','外側'],['baseSide','横から'],['joint','根元と一緒に']],
+    fiber:[['length','全体'],['knob','頭部を拡大'],['end','先端から']],
+    core:[['bound','複合体'],['dna','DNAのみ'],['duplex','二重らせん']]
+   },
+   notes:{
+    outer:['殻の内側と外側','橙色のファイバーは殻の外側に伸びています。内側のDNAやコアタンパク質とは、殻を隔ててどのような位置関係にありますか。'],
+    vertex:['1つの頂点を囲むヘキソン','中央の青紫のペントン基部に注目しましょう。周りのヘキソンを明るい水色で示しました。5個で輪をつくっています。'],
+    edges:['三角形が20面集まった殻','黄色い補助線で正二十面体の辺を示しました。回転させて、1つの頂点に三角形の面がいくつ集まっているか数えましょう。','黄色い線は形を示す補助線'],
+    bottom:['内側から見たヘキソン','カプシドの内側に面した部分です。3つのタンパク質が組み合わさって、六角形に近い輪郭をつくっています。'],
+    baseSide:['殻に埋まるペントン基部','上側が殻の外側、下側が内側です。回転させて、5つのタンパク質が横に張り出している様子を観察しましょう。'],
+    joint:['五量体と三量体のつなぎ目','基部は5つの単位、ファイバーは3つの単位からできています。根元が見やすいように、柄を途中まで描きました。','PDB 6B1T ・ ファイバーの根元は模式図'],
+    knob:['ふくらんだ頭部','細長い柄の先にある頭部は、細胞表面の受容体との結合に関わります。「先端から」に切り替えて色の違う部分を数えましょう。','PDB 1KNB ・ 三量体'],
+    end:['先端から見る3つの単位','ファイバーをつくる3つのタンパク質を、黄・橙・赤で示しています。根元で支えるペントン基部の5つの単位と見比べましょう。','PDB 1KNB ・ 三量体'],
+    dna:['折りたたまれた二本鎖DNA','コアタンパク質を隠しました。濃い紫と薄い紫の2本の鎖が、より合わさって1本の二本鎖DNAをつくっています。'],
+    duplex:['2本の鎖をつなぐ塩基対','紫の部分は糖とリン酸が交互につながった骨格です。内側では、向かい合う塩基が対をつくっています。回して、2本の鎖のねじれ方を見てみましょう。','DNAの一部を拡大した模式図']
+   },
+   legend:[['#51b6e4','ヘキソン','面をつくる三量体','hexon'],['#7064df','ペントン基部','頂点の五量体','penton'],['#ed8a38','ファイバー','頂点から伸びる三量体','fiber'],['#9964c9','二本鎖DNA','遺伝情報を担う核酸','core','dna'],['#36af94','コアタンパク質','DNAと結合','core']],
+   sources:'ヘキソンとペントン基部は<a href="https://www.rcsb.org/structure/6B1T">PDB 6B1T</a>、ファイバー頭部は<a href="https://www.rcsb.org/structure/1KNB">PDB 1KNB</a>の座標から表面を滑らかにして描きました。殻の補助タンパク質などは省略しています。ファイバーの柄・接続部、DNAの長さ・折りたたみ方、コアタンパク質の形と配置は模式図です。',
    refs:[['カプシドの構造','https://doi.org/10.1128/JVI.00850-17'],['形と大きさ（ICTV）','https://ictv.global/report/chapter/adenoviridae/adenoviridae']]
   }
  };
  let kind,part,model,scene,camera,renderer,W,H,zoom=1,unit,active=false,visible=true,frame=0,last=0;
- let px=0,py=0,lights,activeView,surfaceLoad;
+ let px=0,py=0,activeView;
+ const surfaceLoads={};
  const down=new Map();
  function init(){
   renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   scene=new T.Scene();camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);camera.position.z=400;
-  const light=new T.DirectionalLight(0xfff8f3,2.18),rim=new T.DirectionalLight(0xd1efff,1.65);
+  const light=new T.DirectionalLight(0xfff8f3,2.55),rim=new T.DirectionalLight(0x8bdfff,2.85);
   light.position.set(-4,6,5);rim.position.set(4,2,-3);
   const fill=new T.DirectionalLight(0xb8d8ff,.75);
   fill.position.set(3,-3,3);
-  lights={light,rim,fill,hemi:new T.HemisphereLight(0xf5ffff,0xe2e0eb,1.76)};
-  scene.add(...Object.values(lights));
+  scene.add(light,rim,fill,new T.HemisphereLight(0xe7faff,0x7882af,1.22));
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;request()}).observe(stage);
  }
@@ -72,7 +93,7 @@ window.preciseAtlas=(()=>{
  }
  function annotate(){
   const narrow=W<540,sz=narrow?11:13,flu=kind==='flu';
-  const rule=flu?'#daeeff':'#345846';
+  const rule='#daeeff';
   ctx.clearRect(0,0,W,H);
   const bar=[.1,.2,.5,1,2,5,10,20,50,100,200].filter(v=>v*unit<(narrow?66:105)).pop()||.1;
   const x0=17,y0=H-16;
@@ -88,6 +109,8 @@ window.preciseAtlas=(()=>{
    if(flu&&part==='section'&&front<.13&&text!=='HA'&&text!=='NA')continue;
    if(flu&&part==='core'&&activeView==='top'&&text==='中央の1本'&&
       Math.abs(model.root.matrixWorld.elements[6])<.82)continue;
+   const width=ctx.measureText(text).width+(narrow?12:18);
+   const edge=(narrow?7:17)+width;
    const tx=left?W*.14:W*.86,ty=height*H;
    let best=Infinity,spot;
    for(const p of anchors){
@@ -95,9 +118,16 @@ window.preciseAtlas=(()=>{
     const z=tmp.z;tmp.project(camera);
     const x=(1+tmp.x)*W/2,y=(1-tmp.y)*H/2;
     if(x<2||x>W-2||y<2||y>H-2)continue;
-    if(flu&&part==='whole'&&z<0)continue;
+    if(part==='whole'&&z<0&&(flu||text!=='ファイバー'||Math.hypot(tmp.x*W/2-px*unit,tmp.y*H/2+py*unit)<46*unit))continue;
+    if(!flu&&part==='capsid'&&z<0)continue;
+    if(!flu&&part==='section'){
+     if((text==='二本鎖DNA'||text==='コアタンパク質')&&front<.34)continue;
+     if((text==='ヘキソン'||text==='ペントン基部'||text==='ファイバー')&&z<0&&Math.hypot(tmp.x*W/2-px*unit,tmp.y*H/2+py*unit)<35*unit)continue;
+    }
     if(flu&&part==='section'&&(text==='HA'||text==='NA')&&z<0&&Math.hypot(tmp.x*W/2-px*unit,tmp.y*H/2+py*unit)<44*unit)continue;
-    const d=Math.hypot(tx-x,ty-y)-(flu&&part==='whole'?.74:.43)*z*unit;
+    const distance=left?x-edge:W-edge-x;
+    const penalty=!flu&&distance<13&&Math.abs(y-ty)<24?240:0;
+    const d=Math.hypot(tx-x,ty-y)-(part==='whole'?.74:.43)*z*unit+penalty;
     if(d<best){best=d;spot={x,y,text,c,left,ty}}
    }
    if(spot)groups[left?0:1].push(spot);
@@ -108,14 +138,14 @@ window.preciseAtlas=(()=>{
    for(const {x,y,text,c,left,ty} of group){
     const w=ctx.measureText(text).width+(narrow?12:18),h=narrow?23:28;
     const bx=left?(narrow?7:17):W-(narrow?7:17)-w;
-    const by=Math.max(ty,next,flu&&!$('fluOptions').hidden?66:28);
+    const by=Math.max(ty,next,!$('fluOptions').hidden?66:28);
     next=by+h+6;
     ctx.beginPath();ctx.moveTo(x,y);const end=left?bx+w:bx;
-    ctx.lineTo(end+(x-end)*.28,by);ctx.lineTo(end,by);if(flu){ctx.strokeStyle='#00152199';ctx.lineWidth=3;ctx.stroke()}
-    ctx.strokeStyle=c+(flu?'ed':'cd');ctx.lineWidth=1.25;ctx.stroke();
+    ctx.lineTo(end+(x-end)*.28,by);ctx.lineTo(end,by);ctx.strokeStyle='#00152199';ctx.lineWidth=3;ctx.stroke()
+    ctx.strokeStyle=c+'ed';ctx.lineWidth=1.25;ctx.stroke();
     ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='white';ctx.stroke();
     ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by-h*.5,w,h,6);else ctx.rect(bx,by-h*.5,w,h);
-    ctx.fillStyle=flu?'#092032f2':'rgba(255,255,255,.96)';ctx.fill();ctx.strokeStyle=c+'55';ctx.stroke();
+    ctx.fillStyle='#092032f2';ctx.fill();ctx.strokeStyle=c+'55';ctx.stroke();
     ctx.fillStyle=c;ctx.fillText(text,bx+w/2,by+.4);
    }
   }
@@ -129,10 +159,8 @@ window.preciseAtlas=(()=>{
   last=now;
   unit=zoom*Math.min(W*(W<510?.92:.98),H-32)/model.span;
   camera.right=W/(2*unit);camera.left=-camera.right;camera.top=H/(2*unit);camera.bottom=-camera.top;
-  if(kind==='flu'){
-   const bound=model.span*.38;
-   px=Math.max(-bound,Math.min(bound,px));py=Math.max(-bound,Math.min(bound,py))
-  }
+  const bound=model.span*.38;
+  px=Math.max(-bound,Math.min(bound,px));py=Math.max(-bound,Math.min(bound,py));
   camera.left-=px;camera.right-=px;camera.top+=py;camera.bottom+=py;
   model.moving?.((spin||down.size>0)&&zoom<1.85);
   camera.updateProjectionMatrix();renderer.render(scene,camera);annotate();
@@ -146,14 +174,15 @@ window.preciseAtlas=(()=>{
   if(!record||!renderer)return;
   const opts=data.options?.[k]||[],view=mode||opts[0]?.[0];
   const note=(view==='side'&&k!=='core'?null:data.notes?.[view])||record.slice(1,3);
-  const hold=model&&part===k&&kind==='flu'&&
+  const hold=model&&part===k&&mode&&
+   (kind==='adeno'?(k==='section'&&view!=='outer'&&activeView!=='outer'||k==='core'&&view!=='duplex'&&activeView!=='duplex'):
     ((k==='core'&&['single','rna'].includes(view)&&['single','rna'].includes(activeView))||
-     (k==='section'&&view!==activeView&&mode));
+     (k==='section'&&view!==activeView)));
   const next=virusSurfaceModel(T,kind,k,view);
   if(hold)next.pivot.quaternion.copy(model.pivot.quaternion);
   if(model){scene.remove(model.pivot);model.dispose()}
   model=next;scene.add(model.pivot);part=k;activeView=view;
-  $('finePart').textContent=note[0];$('fineNote').textContent=note[1];$('origin').textContent=record[3];
+  $('finePart').textContent=note[0];$('fineNote').textContent=note[1];$('origin').textContent=note[2]||record[3];
   const options=$('fluOptions');
   options.hidden=!opts.length;
   if(options.dataset.part!==kind+'-'+k){
@@ -168,39 +197,32 @@ window.preciseAtlas=(()=>{
   $('fineWait').hidden=true;
   if(hold)request();else reset();
  }
- function lighting(flu){
-  const {light,rim,hemi,fill}=lights;
-  hemi.color.setHex(flu?0xe7faff:0xf5ffff);hemi.groundColor.setHex(flu?0x7882af:0xe2e0eb);
-  hemi.intensity=flu?1.22:1.76;
-  light.intensity=flu?2.55:2.18;rim.intensity=flu?2.85:1.65;
-  rim.color.setHex(flu?0x8bdfff:0xd1efff);fill.visible=flu;
- }
- // Only fetch the higher-resolution meshes when the flu precision view is used.
- function loadSurfaces(){
-  if(!surfaceLoad)surfaceLoad=new Promise((resolve,reject)=>{
+ // Load only the molecular surfaces for the selected viewer.
+ function loadSurfaces(k){
+  if(!surfaceLoads[k])surfaceLoads[k]=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src='flu-surface.js?v=flu2';
-   script.onload=()=>window.fluSurface?resolve():reject(new Error('Missing influenza surfaces'));
-   script.onerror=()=>reject(new Error('Influenza surface data unavailable'));
+   script.src=k==='flu'?'flu-surface.js?v=flu2':'adeno-surface.js?v=adeno1';
+   script.onload=()=>window[k+'Surface']?resolve():reject(new Error('Missing molecular surfaces'));
+   script.onerror=()=>reject(new Error('Surface data unavailable'));
    document.head.append(script);
   });
-  return surfaceLoad;
+  return surfaceLoads[k];
  }
  function show(k){
   active=true;kind=k;visible=true;
   const data=info[k];
   pane.classList.remove('fine-fallback');
-  $('precise').classList.toggle('flu-fine',k==='flu');
-  pane.querySelector('.fine-guide').textContent=k==='flu'?
-    (matchMedia('(pointer:coarse)').matches?'1本指で回転・2本指で拡大と移動':'ドラッグで回転・Shift＋ドラッグで移動'):'ドラッグで回転・ピンチで拡大';
+  $('precise').classList.add('molecule-fine');
+  pane.querySelector('.fine-guide').textContent=matchMedia('(pointer:coarse)').matches?'1本指で回転・2本指で拡大と移動':'ドラッグで回転・Shift＋ドラッグで移動';
   $('fineTitle').textContent=data.name;$('fineTag').textContent=data.tag;
-  if(k==='flu'&&!window.fluSurface){
+  if(!window[k+'Surface']){
+   if(model){scene.remove(model.pivot);model.dispose();model=null}
    $('fineWait').hidden=false;$('fineWait').textContent='立体構造を読み込んでいます…';
    $('fluOptions').hidden=true;
    $('focusRow').replaceChildren();$('legend').replaceChildren();$('fineSource').replaceChildren();
    $('finePart').textContent=$('origin').textContent=$('fineNote').textContent='';
-   loadSurfaces().then(()=>{if(active&&kind===k)show(k)}).catch(()=>{
-    surfaceLoad=null;
+   loadSurfaces(k).then(()=>{if(active&&kind===k)show(k)}).catch(()=>{
+    delete surfaceLoads[k];
     if(active&&kind===k){
      const retry=document.createElement('button');retry.textContent='再読み込み';retry.onclick=()=>show(k);
      $('fineWait').replaceChildren('構造データを読み込めませんでした。',retry)
@@ -218,18 +240,19 @@ window.preciseAtlas=(()=>{
   $('fineSource').innerHTML='<h2>モデルの根拠と省略</h2><p>'+data.sources+'</p><p>色は観察用です。スケールは模型上の目安です。</p>'+
    data.refs.map(([text,url])=>'<a href="'+url+'">'+text+' ↗</a>').join('　');
   try{
-   if(!renderer)init();lighting(k==='flu');resize();select('whole');
+   if(!renderer)init();resize();select('whole');
   }catch(err){
    const wait=$('fineWait');
    wait.hidden=false;wait.textContent='精密3Dを表示できません。WebGLが利用できる環境でお試しください。';
-   if(k==='flu'){
+   {
+    const name=k==='flu'?'インフルエンザウイルス':'アデノウイルス';
     const full=document.createElement('a'),img=document.createElement('img');
-    full.href=img.src='flu-overview.jpg';
-    img.alt='インフルエンザウイルスの全体と断面の静止画を開く';
+    full.href=img.src=k+'-overview.jpg';
+    img.alt=name+'の全体と断面の静止画を開く';
     full.append(img);wait.prepend(full);
     $('origin').textContent='静止画';
-    $('finePart').textContent='インフルエンザウイルスの全体と断面';
-    $('fineNote').textContent='左は表面のHAとNA、右は膜の内側に収まるRNAとタンパク質の複合体を示しています。画像を選ぶと拡大して観察できます。';
+    $('finePart').textContent=name+'の全体と断面';
+    $('fineNote').textContent=k==='adeno'?'左は殻とファイバー、右は殻の内側にある二本鎖DNAとコアタンパク質を示しています。画像を選ぶと拡大して観察できます。':'左は表面のHAとNA、右は膜の内側に収まるRNAとタンパク質の複合体を示しています。画像を選ぶと拡大して観察できます。';
     pane.classList.add('fine-fallback');
     $('legend').querySelectorAll('button').forEach(b=>b.disabled=true);
    }
@@ -241,31 +264,31 @@ window.preciseAtlas=(()=>{
   if(pane.classList.contains('expanded'))expand(false);
   if(model){scene.remove(model.pivot);model.dispose();model=null}
  }
- function scale(q){zoom=Math.min(kind==='flu'?9:5.5,Math.max(.58,zoom*q));request()}
+ function scale(q){zoom=Math.min(9,Math.max(.58,zoom*q));request()}
  function rotate(dx,dy){
   if(model)model.pivot.quaternion.premultiply(new T.Quaternion().setFromEuler(new T.Euler(dy*.009,dx*.009,0,'YXZ'))).normalize();
   request()
  }
  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.0015))};
- canvas.onpointerdown=e=>{if(kind==='flu')$('spin').checked=false;canvas.setPointerCapture(e.pointerId);down.set(e.pointerId,e)};
+ canvas.onpointerdown=e=>{$('spin').checked=false;canvas.setPointerCapture(e.pointerId);down.set(e.pointerId,e)};
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{down.delete(e.pointerId);request()};
  canvas.onpointermove=e=>{
   const old=down.get(e.pointerId);if(!old)return;
   const dx=e.clientX-old.clientX,dy=e.clientY-old.clientY;
-  if(kind==='flu'&&unit&&(e.shiftKey||down.size===2)){
+  if(unit&&(e.shiftKey||down.size===2)){
    px+=dx/(unit*down.size);py+=dy/(unit*down.size);request();
   }
   if(down.size===2){
    const other=Array.from(down.values()).find(p=>p!==old),dist=p=>Math.max(1,Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY));
    const before=zoom;
    scale(dist(e)/dist(old));
-   if(kind==='flu'&&unit){
+   if(unit){
     // Keep the point between the fingers stationary as the scale changes.
     const b=canvas.getBoundingClientRect(),delta=(before/zoom-1)/unit;
     px+=((e.clientX+other.clientX)/2-b.left-b.width/2)*delta;
     py+=((e.clientY+other.clientY)/2-b.top-b.height/2)*delta;
    }
-  }else if(kind!=='flu'||!e.shiftKey)rotate(dx,dy);
+  }else if(!e.shiftKey)rotate(dx,dy);
   down.set(e.pointerId,e);
  };
  canvas.onkeydown=e=>{
