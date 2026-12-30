@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>mRNAを読むリボソームと伸びるアミノ酸の鎖</title>
+<g stroke="#527b63" stroke-width="2.1">
+<path fill="#cce8d7" d="M20 64Q13 49 24 41Q28 28 39 31Q46 22 57 28Q67 23 73 28Q90 26 93 41Q105 45 98 64Q60 61 20 64Z"/>
+<path fill="#acd2bc" d="M22 78Q16 85 29 88Q40 94 54 90Q67 94 79 91Q105 92 97 78Q56 81 22 78Z"/>
+</g>
+<path d="M24 48Q29 31 40 35Q45 27 53 31 M77 32Q85 31 89 42" stroke="white" stroke-width="2.5"/>
+<path d="M6 75Q26 72 60 74T114 72" stroke="#137769" stroke-width="4.2"/>
+<g stroke-width="4"><path d="M12 72v-5M47 72v-5M71 72v-5M95 72v-5" stroke="#ed549b"/><path d="M19 72v-5M54 72v-5M78 72v-5M102 72v-5" stroke="#9d72cc"/><path d="M26 72v-5M40 72v-5M109 71v-5" stroke="#eb9a36"/><path d="M33 72v-5M64 72v-5M85 72v-5" stroke="#2da27b"/></g>
+<g fill="#95d6dc" stroke="#356f79" stroke-width="2">
+<path id="trna" d="M44 34v10C31 36 31 55 43 50l1 9h6l1-9C63 55 63 36 50 44V34Z"/>
+<use href="#trna" x="24"/>
+<path d="M41 60h12M65 60h12M47 33v-8M71 33v-7" stroke-width="3"/>
+</g>
+<path d="M16 21L31 13 47 21" stroke="#627f70" stroke-width="4"/>
+<g stroke-width="1.8">
+<circle cx="16" cy="21" r="7.3" fill="#ffd38a" stroke="#af723a"/><circle cx="31" cy="13" r="7.3" fill="#d4b9e7" stroke="#8661ac"/>
+<circle cx="47" cy="21" r="7.3" fill="#fea999" stroke="#b96d64"/><circle cx="71" cy="21" r="7.3" fill="#abd4e9" stroke="#477d9c"/>
+</g></svg>

@@ -9,8 +9,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),37);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),75);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),38);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),77);
+  assert.deepEqual(await bare.locator('#cards [data-id="transcription-translation-basic"] .actions a').evaluateAll(a=>a.map(b=>b.getAttribute('href'))),
+   ['simulations/transcription-translation-basic/','simulations/transcription-translation-basic/#video']);
   assert.equal(await bare.locator('#cards [data-id="respiration"] .actions a').getAttribute('href'),'simulations/respiration/');
   assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] h3').textContent(),'見える転写•翻訳（大学生物）');
   assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] .actions a').getAttribute('href'),'simulations/transcription-translation-university/');
@@ -166,7 +168,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.locator('[data-life="plant"]').click();
   await p.locator('#lifeOptions [data-variant="1"]').click();
   assert.match(await p.locator('#note').textContent(),/ミオシンXI.*葉緑体/);
-  for(const path of ['', 'topics/','topics/cells/','simulations/protein-atlas/folding/','simulations/autophagy/','simulations/vesicle-transport/','simulations/biomagnification/','simulations/selective-permeability/','simulations/osmosis/','simulations/nitrogen-assimilation/','topics/metabolism/','simulations/metabolism/','simulations/respiration/','simulations/enzyme-substrate/','topics/genes/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/','simulations/blood-coagulation/','simulations/succession/']){
+  for(const path of ['', 'topics/','topics/cells/','simulations/protein-atlas/folding/','simulations/autophagy/','simulations/vesicle-transport/','simulations/biomagnification/','simulations/selective-permeability/','simulations/osmosis/','simulations/nitrogen-assimilation/','topics/metabolism/','simulations/metabolism/','simulations/respiration/','simulations/enzyme-substrate/','topics/genes/','simulations/transcription-translation-basic/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/','simulations/blood-coagulation/','simulations/succession/']){
    await p.goto(new URL(path,root).href);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/motor-proteins/"]').count(),1);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/autophagy/"]').count(),1);
