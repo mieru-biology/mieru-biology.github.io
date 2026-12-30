@@ -1,4 +1,4 @@
-import {rendered} from './yeast-plates.js?v=yeast-v1'
+import {rendered} from './yeast-plates.js?v=yeast-er2'
 // All projections and annotations use the same 800 x 600 reference frame.
 const notes={
  rib:'大サブユニットと小サブユニットの間をmRNAが通り、ポリペプチド鎖が大サブユニットから伸びます。',
@@ -59,7 +59,7 @@ export function yeastRender(cell){
 }
 
 const intros={
- yeastER:'紫色の核を囲む外膜に、右のシート状の小胞体と左下の管状の小胞体が続きます。左下のオレンジ色の弧は細胞膜です。',
+ yeastER:'紫色の核を囲む外膜に、右のシート状の小胞体と左下の管状の小胞体が続きます。',
  bud:'全体図より芽が成長し、核分裂が進んだ時期です。左下の母細胞から右上の芽へ、核膜を保ったまま核が伸びています。',
  cyto:'細胞小器官の間を満たす水分の多い部分です。出芽の初期には、くびれを通って母細胞から芽へ続いています。',
  yeastGol:'出芽酵母のゴルジ体では、シス槽と呼ばれる平たい膜の袋が細胞質の各所に散らばっています。'

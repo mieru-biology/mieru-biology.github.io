@@ -1,5 +1,5 @@
 import {microbeView} from './microbe.js?v=microbe-v1'
-import * as yeastView from './yeast-render.js?v=yeast-v1'
+import * as yeastView from './yeast-render.js?v=yeast-er2'
 import * as plantView from './plant.js?v=plant-v1'
 import * as animalView from './animal.js?v=animal-er1'
 import {lessonLinks,cellMap,markLocation,prepareLoupe,closeUp,magnifyLabel} from './observe.js?v=microbe-v1'
