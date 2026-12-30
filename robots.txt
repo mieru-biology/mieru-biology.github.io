@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://mieru-biology.github.io/sitemap.xml
+Sitemap: https://mieru-biology.github.io/image-sitemap.xml

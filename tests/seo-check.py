@@ -18,12 +18,14 @@ class Document(HTMLParser):
     def __init__(self, html):
         super().__init__(convert_charrefs=True)
         self.meta, self.canonical, self.title, self.links, self.cards, self.icons = {}, [], [], [], [], []
+        self.images = []
         self.title_active = False
         self.card = None
         self.library_depth = 0
         self.feed(html)
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "img": self.images.append(a)
         if tag == "meta":
             key = a.get("name") or a.get("property")
             if key: self.meta.setdefault(key, []).append(a.get("content", ""))
@@ -71,6 +73,27 @@ def jpg_size(path):
             return w,h
         i += length
     raise AssertionError(f"{path}: cannot find dimensions")
+
+def check_image_sitemap(page, files, robots):
+    ns = {**NS, "image": "http://www.google.com/schemas/sitemap-image/1.1"}
+    path = "image-sitemap.xml"
+    assert ORIGIN + path in robots.site_maps(), "Image sitemap missing from robots.txt"
+    sitemap = ET.parse(ROOT / path).getroot()
+    entries = sitemap.findall("s:url", ns)
+    assert len(entries) == 1 and entries[0].findtext("s:loc", namespaces=ns) == ORIGIN + "teacher-videos.html"
+    images = [a for a in page.images if a.get("src", "").startswith("assets/teaching/")]
+    expected = set()
+    for img in images:
+        src = img["src"]
+        assert src.endswith(".png") and src in files and img.get("alt", "").strip(), src
+        assert src in page.links, f"Missing full-size link: {src}"
+        assert robots.can_fetch("Googlebot-Image", ORIGIN + src), src
+        thumb = img.get("srcset", "").split(" ")[0]
+        assert thumb in files and thumb.endswith(".webp"), f"Missing thumbnail for {src}"
+        expected.add(ORIGIN + src)
+    urls = [img.findtext("image:loc", namespaces=ns) for img in entries[0].findall("image:image", ns)]
+    assert expected and len(images) == len(urls) == len(expected), "Missing or duplicate teaching image"
+    assert set(urls) == expected, f"Image sitemap mismatch: {set(urls) ^ expected}"
 
 def main():
     ap = argparse.ArgumentParser()
@@ -135,6 +158,7 @@ def main():
                 if f in REDIRECTS: broken.append((p,href,"link to the canonical page directly"))
                 if f not in files: broken.append((p,href,f))
     assert not broken, f"broken local HTML links: {broken}"
+    check_image_sitemap(docs[ORIGIN+"teacher-videos.html"], files, robots)
     home=docs[ORIGIN]
     assert home.cards, "empty lesson grid"
     missing = [c["id"] for c in home.cards if not c["planned"] and not c["links"]]

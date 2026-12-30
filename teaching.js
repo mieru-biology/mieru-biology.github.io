@@ -47,7 +47,7 @@
      const download=link.parentNode.querySelector('.save-image')
      $('#picture-title').textContent=link.dataset.label
      $('#dimensions').textContent=link.dataset.dim
-     large.alt=link.dataset.label
+     large.alt=link.querySelector('img')?.alt || link.dataset.label
      large.src=link.href
      save.download=download.download
      save.href=download.href
