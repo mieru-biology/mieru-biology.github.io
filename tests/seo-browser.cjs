@@ -10,7 +10,8 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),33);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),70);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),71);
+  assert.equal(await bare.locator('#cards [data-id="lipid"] .actions a[href="simulations/membrane/3d.html#videos"]').count(),1);
   assert.deepEqual(await bare.locator('#cards [data-id="adaptive-immunity"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/adaptive-immunity/','simulations/adaptive-immunity/#humoral','simulations/adaptive-immunity/#cellular']);
   assert.equal(await bare.locator('#cards [data-id="protein"] a[href="simulations/protein-atlas/folding/"]').count(),1);
@@ -34,6 +35,14 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.getByRole('link',{name:'酵母の出芽と核分裂',exact:true}).click();
   await bare.waitForURL('**/simulations/yeast-budding/');
   assert.ok(await bare.getByText('観察・考察：',{exact:false}).count());
+  await bare.goto(new URL('simulations/membrane/3d.html#videos',root).href);
+  const films = bare.locator('#videos figure');
+  assert.equal(await films.count(),2);
+  for (const version of ['basic','carbon']) {
+   const src = '../../assets/videos/fluid-mosaic-'+version+'.mp4';
+   const film = films.filter({has:bare.locator('video[src="'+src+'"][controls][playsinline][poster][preload="none"]')});
+   assert.equal(await film.locator('a[href="'+src+'"]').count(),1);
+  }
   await bare.close();
   const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:844}});
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
