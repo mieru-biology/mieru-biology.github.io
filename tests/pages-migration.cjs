@@ -224,16 +224,39 @@ async function run(){
     await page.locator('#reset').click()
     assert.equal(await page.locator('#total').innerText(),'20')
     await page.locator('#openLessons').click()
-    const tabs=page.locator('#sceneTabs button')
-    assert.equal(await tabs.count(),11)
-    const titles=new Set()
-    for(let i=0;i<11;i++){
-     await tabs.nth(i).click()
-     assert.equal(await tabs.nth(i).getAttribute('aria-pressed'),'true')
-     titles.add(await page.locator('#episodeTitle').innerText())
+    const scenes=[
+     ['血管から出る','好中球が血管の外へ'],
+     ['リンパ管へ','樹状細胞が抗原を運ぶ'],
+     ['樹状細胞の提示','リンパ節での抗原提示'],
+     ['好中球の死','食作用を終えた好中球'],
+     ['死細胞の処理','マクロファージによる除去'],
+     ['膿の形成','膿（うみ）に含まれるもの'],
+     ['単球の分化','単球からマクロファージへ'],
+     ['ウイルス感染','細胞外の粒子と細胞内での増殖'],
+     ['NK細胞の攻撃','NK細胞が感染細胞を攻撃'],
+     ['MHCクラスⅠ','体の細胞も抗原を提示する'],
+     ['NK細胞の認識','NK細胞は何を認識する？'],
+     ['食作用と分解','マクロファージの食作用']
+    ]
+    const menu=page.locator('#sceneTabs')
+    const sceneButton=name=>menu.getByRole('button',{name,exact:true})
+    assert.equal(await menu.locator('button').count(),scenes.length)
+    for(const [name,title] of scenes){
+     // NK recognition hides the scene list until the user reopens it.
+     if(await menu.isHidden())await page.locator('#nkMenu').click()
+     await sceneButton(name).click()
+     assert.deepEqual(await menu.locator('button[aria-pressed=true]').allTextContents(),[name])
+     assert.equal(await page.locator('#episodeTitle').innerText(),title,name)
+     if(name==='食作用と分解'){
+      const range=page.locator('#lessonRange')
+      const note=page.locator('#episodeNote')
+      assert.match(await note.innerText(),/仮足/)
+      await range.fill('10')
+      assert.match(await note.innerText(),/食胞とリソソームの膜が融合/)
+      await range.press('End')
+      assert.match(await note.innerText(),/細菌が分解されました/)
+     }
     }
-    assert.equal(titles.size,11)
-    for(const title of ['単球からマクロファージへ','細胞外の粒子と細胞内での増殖','NK細胞が感染細胞を攻撃','体の細胞も抗原を提示する','NK細胞は何を認識する？'])assert.ok(titles.has(title))
     await page.locator('#lessonClose').click()
     assert.equal(await page.locator('#lesson').isVisible(),false)
     await page.locator('#modeVirus').click()
@@ -254,8 +277,8 @@ async function run(){
     }
     assert.equal(await nkDialog.getAttribute('data-nk'),'healthy')
     await page.locator('#nkMenu').click()
-    assert.equal(await tabs.nth(9).isVisible(),true)
-    await tabs.nth(9).click()
+    await sceneButton('MHCクラスⅠ').click()
+    assert.equal(await page.locator('#episodeTitle').innerText(),'体の細胞も抗原を提示する')
     assert.equal(await nkNext.isVisible(),false)
     await page.locator('#lessonClose').click()
     await page.locator('#injure').click()
