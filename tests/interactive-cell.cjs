@@ -199,7 +199,8 @@ module.exports=async function interactiveCell(browser,entry,prefix){
       assert.equal(new URL(page.url()).hash,'#'+type+'/'+key)
       const parts=page.locator('#labels button'),n=await parts.count()
       const image=page.locator('#art svg.renderPlate image')
-      assert.ok((await image.getAttribute('href')).endsWith(platePath(type,key)))
+      const detailURL=new URL(await image.getAttribute('href'),page.url())
+      assert.ok(detailURL.pathname.endsWith(platePath(type,key)), 'Approved detail image for '+type+'/'+key)
       await image.evaluate(async el=>{
         const img=new Image()
         img.src=el.getAttribute('href')
