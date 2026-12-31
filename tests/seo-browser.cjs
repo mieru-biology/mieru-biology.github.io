@@ -9,10 +9,11 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),41);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),80);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),42);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),81);
   assert.equal(await bare.locator('#cards [data-id="cell-division"] .actions a').getAttribute('href'),'simulations/cell-division/');
   assert.equal(await bare.locator('#cards [data-id="dna-replication-basic"] .actions a').getAttribute('href'),'simulations/dna-replication-basic/');
+  assert.equal(await bare.locator('#cards [data-id="dna-replication-high"] .actions a').getAttribute('href'),'simulations/dna-replication-high/');
   assert.deepEqual(await bare.locator('#cards [data-id="transcription-translation-basic"] .actions a').evaluateAll(a=>a.map(b=>b.getAttribute('href'))),
    ['simulations/transcription-translation-basic/','simulations/transcription-translation-basic/#video']);
   assert.equal(await bare.locator('#cards [data-id="respiration"] .actions a').getAttribute('href'),'simulations/respiration/');
@@ -186,11 +187,30 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const beforeFlip=await p.locator('#outcomes').textContent();
   await p.locator('#short').click();
   assert.notEqual(await p.locator('#outcomes').textContent(),beforeFlip);
-  for(const path of ['', 'topics/','topics/cells/','simulations/protein-atlas/folding/','simulations/autophagy/','simulations/vesicle-transport/','simulations/biomagnification/','simulations/selective-permeability/','simulations/osmosis/','simulations/nitrogen-assimilation/','topics/metabolism/','simulations/metabolism/','simulations/respiration/','simulations/fermentation/','simulations/enzyme-substrate/','topics/genes/','simulations/dna-replication-basic/','simulations/transcription-translation-basic/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/','simulations/blood-coagulation/','simulations/succession/']){
+  for(const path of ['', 'topics/','topics/cells/','simulations/protein-atlas/folding/','simulations/autophagy/','simulations/vesicle-transport/','simulations/biomagnification/','simulations/selective-permeability/','simulations/osmosis/','simulations/nitrogen-assimilation/','topics/metabolism/','simulations/metabolism/','simulations/respiration/','simulations/fermentation/','simulations/enzyme-substrate/','topics/genes/','simulations/dna-replication-basic/','simulations/dna-replication-high/','simulations/transcription-translation-basic/','topics/immunity/','topics/diversity/','simulations/animal-behavior/','simulations/life-history/','simulations/sea-urchin/','simulations/frog/','topics/development/','simulations/chemical-evolution/','simulations/endosymbiosis/','simulations/blood-coagulation/','simulations/succession/']){
    await p.goto(new URL(path,root).href);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/motor-proteins/"]').count(),1);
    if(path==='topics/cells/')assert.equal(await p.locator('.unit-card a[href="../../simulations/autophagy/"]').count(),1);
    if(path==='topics/genes/')assert.equal(await p.locator('.unit-card a[href="../../simulations/dna-replication-basic/"]').count(),1);
+   if(path==='topics/genes/')assert.equal(await p.locator('.unit-card a[href="../../simulations/dna-replication-high/"]').count(),1);
+   if(path==='simulations/dna-replication-high/'){
+    assert.equal(await p.locator('#modes button').count(),4);
+    await p.locator('[data-mode="1"]').click();
+    await p.locator('[data-step="3"]').click();
+    const start=await p.locator('#time').inputValue();
+    await p.locator('[data-view="0"]').click();
+    assert.equal(await p.locator('#time').inputValue(),start);
+    await p.locator('[data-follow="2"]').click();
+    assert.equal(await p.locator('#mag').textContent(),'2.5×');
+    await p.locator('[data-mode="2"]').click();
+    await p.locator('[data-step="5"]').click();
+    assert.match(await p.locator('#screen').getAttribute('aria-label'),/ニック/);
+    await p.goto(new URL(path+'#proofreading',root).href);
+    await p.locator('[data-mode="3"][aria-pressed="true"]').waitFor();
+    assert.match(await p.locator('#screen').getAttribute('aria-label'),/誤った取り込み/);
+    await p.locator('#steps button').last().click();
+    assert.match(await p.locator('#key').textContent(),/4C/);
+   }
    if(path==='simulations/dna-replication-basic/'){
     assert.equal(await p.locator('.modes button').count(),3);
     await p.locator('[data-mode="rep"]').click();

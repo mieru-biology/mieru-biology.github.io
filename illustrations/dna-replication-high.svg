@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<title>複製フォークで連続的に伸びる鎖と、短い断片ごとに伸びる鎖</title>
+<g stroke-width="5">
+<path stroke="#ed549b" d="M10 12v6m18 3v7m18-16v6m18-4v6M10 72v7m18 2v7m18-16v7M87 40v8m18 4v8"/>
+<path stroke="#6195ff" d="M10 22v6m18-16v6m18 4v6M10 82v6m18-16v7m18 3v6M64 81v5M87 52v8m18-20v8"/>
+<path stroke="#ffa42b" d="M19 12v6m18 4v6m18-16v6M19 72v6m18 4v6m18-16v6M96 52v8m18-20v8"/>
+<path stroke="#41d899" d="M19 22v6m18-16v6m18 4v6M19 82v6m18-16v6m18 4v6M96 40v8m18 4v8"/>
+</g>
+<path d="M5 11H58C75 11 68 39 87 39H115M5 89H58C75 89 68 61 87 61H115" stroke="#285f90" stroke-width="7"/>
+<path d="M5 11H58C75 11 68 39 87 39H115M5 89H58C75 89 68 61 87 61H115" stroke="#90ccf5" stroke-width="3.5"/>
+<path d="M12 29H55M5 71H23M37 71H50" stroke="#b8582b" stroke-width="7"/>
+<path d="M12 29H55M5 71H23M37 71H50" stroke="#ffad78" stroke-width="3.5"/>
+<path d="M5 29H13M22 71H28M49 71H56" stroke="#69449c" stroke-width="7"/>
+<path d="M5 29H13M22 71H28M49 71H56" stroke="#c5a6eb" stroke-width="3.5"/>
+<path d="M9 43H38l-6-5m6 5-6 5M64 56H37l6-5m-6 5 6 5" stroke="#b8582b" stroke-width="3.3"/>
+<path d="M58 29Q57 22 48 24C41 25 43 14 49 14Q60 10 64 20C71 24 67 38 61 39Q55 46 47 40Q39 34 48 33Q57 35 58 29Z" fill="#73d5b9" stroke="#126756" stroke-width="2" fill-opacity=".91"/>
+<path d="M31 71C33 78 40 76 43 77Q49 79 44 85Q34 92 25 82Q19 80 22 75C18 66 26 59 32 61Q41 61 39 66Q37 68 34 67Q30 67 31 71Z" fill="#7cd6dc" stroke="#116b79" stroke-width="2" fill-opacity=".91"/>
+<g fill="#b69ae9" stroke="#594399" stroke-width="1.5" transform="translate(75 31) rotate(35)">
+<circle cx="0" cy="-10" r="4.5"/><circle cx="7" cy="-6" r="4.5"/><circle cx="7" cy="5" r="4.5"/><circle cx="0" cy="10" r="4.5"/><circle cx="-7" cy="5" r="4.5"/><circle cx="-7" cy="-6" r="4.5"/>
+</g>
+</svg>
