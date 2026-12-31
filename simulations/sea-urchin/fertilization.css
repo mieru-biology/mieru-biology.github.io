@@ -86,3 +86,28 @@ body:has(#fertilization[open]) { overflow:hidden }
 #fertilization .acro-steps button{color:#86381e}
 #fertilization .acro-steps button[aria-current=true]{color:white;background:#ad4524}
 #fertilization .acro-steps button:not([aria-current=true]):hover{background:#ffdecc}
+
+/* On short landscape displays, keep the section and both stage selectors
+   in view together. Only the explanation needs to scroll. */
+@media (orientation:landscape) and (min-width:560px) and (min-height:290px) and (max-height:510px) {
+  #fertilization[open]{
+    display:grid;grid-template-columns:minmax(0,1fr) max(294px,48%);
+    grid-template-rows:40px auto auto auto minmax(0,1fr);
+    height:calc(100dvh - 16px);overflow:hidden;--inset:9px
+  }
+  #fertilization .modalHead{grid-column:1/-1;height:40px}
+  #fertilization .modalHead h2{font-size:17px}
+  #fertilization canvas{grid-area:2 / 1 / -1 / 2;height:100%;min-height:0;min-width:0}
+  #fertilization .fert-controls{grid-area:2 / 2;gap:5px;padding-block:5px}
+  #fertilization .fert-steps{grid-area:3 / 2;gap:3px}
+  #fertilization :is(.fusion-steps,.acro-steps){grid-area:4 / 2;margin-top:4px}
+  #fertilization :is(.fusion-steps,.acro-steps) button,
+  #fertilization .fert-steps button{font-size:clamp(12px,1.55vw,14px);padding:3px 0;min-height:32px}
+  #fertilization .fert-names{font-size:12px;gap:4px}
+  #fertilization [data-play]{width:38px;height:38px;min-width:38px}
+  #fertilization [data-reset]{min-width:29px}
+  #fertilization select{padding:2px;font-size:13px}
+  #fertilization .fert-explain{grid-area:5 / 2;overflow:auto;padding-bottom:8px}
+  #fertilization h3{font-size:16px;margin-top:7px}
+  #fertilization p{font-size:14px;min-height:0;line-height:1.55}
+}
