@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>見えるDNA複製（生物基礎）｜見える生物学</title>
+<meta name="robots" content="index, follow">
+<meta name="description" content="DNAの二重らせんと塩基対を拡大し、元の鎖と新しい鎖を色分けして半保存的複製を観察できます。間期のS期に、染色体数が変わらず核DNA量が2倍になる様子をグラフと一緒に追える高校生物基礎の教材です。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/dna-replication-basic/">
+<meta property="og:title" content="見えるDNA複製（生物基礎）｜見える生物学">
+<meta property="og:description" content="DNAの二重らせんと塩基対を拡大し、元の鎖と新しい鎖を色分けして半保存的複製を観察できます。間期のS期に、染色体数が変わらず核DNA量が2倍になる様子をグラフと一緒に追える高校生物基礎の教材です。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/dna-replication-basic/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-dna-replication-basic.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNAが部分的にほどけ、青い元の鎖に沿ってオレンジの新しい鎖が伸びる模式図">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるDNA複製（生物基礎）","url":"https://mieru-biology.github.io/simulations/dna-replication-basic/","description":"DNAの二重らせんと塩基対を拡大し、元の鎖と新しい鎖を色分けして半保存的複製を観察できます。間期のS期に、染色体数が変わらず核DNA量が2倍になる様子をグラフと一緒に追える高校生物基礎の教材です。","inLanguage":"ja","isAccessibleForFree":true,"educationalLevel":"高等学校 生物基礎","isPartOf":{"@type":"WebSite","name":"見える生物学","url":"https://mieru-biology.github.io/"},"learningResourceType":"シミュレーション","teaches":["DNAの構造と塩基の相補性","半保存的複製","S期の核DNA量と染色体数"]}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>:root{color-scheme:light;--ink:#203c32;--soft:#597068;--green:#126f5a;--rule:#dce7e1;--pale:#e5f3ec;--violet:#744f9c;--f:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",Meiryo,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.65 var(--f);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,select,input,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;transition:background-color .15s,color .15s;font-weight:600}
+button:hover,a{color:var(--green)}button:disabled{opacity:.32;cursor:default}button:active:not(:disabled){transform:scale(.976)}
+:focus-visible{outline:3px solid #ca852d;outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:18px;line-height:1.5}
+.ico{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.wrap{max-width:1230px;width:93%;margin:auto}header{border-bottom:1px solid var(--rule)}
+.head,.brand,.headline,.modes,.topline,.viewtools,#controls,.keys,.speed,#chapters,.molecule,.transfer,.tabletitle,.dialogHead,summary{display:flex;align-items:center}
+.head,.headline,.dialogHead,summary,.tabletitle{justify-content:space-between}
+.head{height:60px}.brand{gap:7px;font-weight:750;letter-spacing:.025em;font-size:19px}.brand svg{width:47px;height:41px}
+#help{color:var(--soft);height:42px;font-size:14px}#help:hover,.viewtools button:hover{color:var(--green)}
+.headline{gap:16px;margin:24px 0 22px}h1{font-size:clamp(24px,2.15vw,32px);line-height:1.45;letter-spacing:.015em}h1 span{font-size:.74em;letter-spacing:0;font-weight:650}
+.modes{border-radius:12px;padding:4px;background:#eff4f1;gap:4px}
+.modes button{height:39px;min-width:98px;border-radius:9px;font-size:15px;padding:0 21px;color:#4b6459}
+.modes button:hover{background:#e0ebe5}.modes [aria-pressed=true],.modes [aria-pressed=true]:hover{color:#fff;background:var(--green)}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,28%,350px);grid-template-areas:"stage aside" "control control" "chapters chapters";border:1px solid #d6e3dc;border-radius:19px;overflow:hidden;background:white;box-shadow:0 5px 20px #16493906}
+.stage{grid-area:stage;min-width:0;display:flex;flex-direction:column}
+.topline{height:60px;gap:12px;padding:9px 23px 5px;flex-shrink:0}
+#place{font-size:14px;font-weight:700;line-height:1.45;white-space:nowrap;padding:4px 13px;border-radius:100px;background:#e6f3ee;color:#166652}
+#place[data-loc=n]{color:#724b95;background:#f2ecfc}#place[data-loc=p]{background:#edf4fb;color:#355e8c}
+#sceneTitle{letter-spacing:.015em}
+.viewtools{margin-left:auto;gap:12px;color:var(--soft)}
+.viewtools button{height:41px}#labels{font-size:14px;font-weight:550;gap:6px}#labels .ico{width:18px}
+#labels i{display:inline-block;width:30px;height:17px;background:#acb6b1;border-radius:12px;position:relative}
+#labels i::after{content:"";position:absolute;top:3px;left:3px;width:11px;height:11px;background:white;border-radius:50%;transition:transform .18s}
+#labels[aria-pressed=true] i{background:var(--green)}#labels[aria-pressed=true] i::after{transform:translateX(13px)}
+#expandBtn{width:34px}
+.art{display:flex;align-items:center;flex:1;justify-content:center;overflow:hidden}
+#scene{width:100%;height:auto;display:block;aspect-ratio:1.92;cursor:pointer;touch-action:manipulation}
+.caption{display:flex;align-items:center;padding:13px 25px 17px;min-height:82px;line-height:1.72;font-size:clamp(15px,1.23vw,17px);font-weight:500;text-wrap:pretty}
+#caption{border-left:3px solid #59aa8c;padding:1px 0 1px 15px}#caption strong{color:var(--green)}
+#panel{grid-area:aside;background:#f8fbf9;border-left:1px solid var(--rule);padding:22px clamp(16px,1.65vw,25px);display:flex;min-width:0}
+#panel section{width:100%;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+#panel h2{font-size:17px}
+.asideNote{border-top:1px solid #dae6df;color:#476359;font-size:14px;line-height:1.75;padding-top:14px}
+#controls{grid-area:control;padding:12px 23px;border-top:1px solid var(--rule);gap:18px}
+.keys{gap:9px}.keys button,#resetBtn{height:40px;width:38px;border-radius:50%}
+.keys button:hover:not(:disabled),#resetBtn:hover{background:#edf5f0}
+#playBtn,#playBtn:hover{width:47px;height:47px;background:var(--green);color:white}
+#playBtn:hover{background:#095b48}.keys .ico{width:23px;height:23px}#nextBtn svg{transform:rotate(180deg)}
+.seek{flex:1;position:relative;display:flex;align-items:center;min-width:36px}
+#progress{width:100%;margin:0;background:transparent;appearance:none;-webkit-appearance:none;height:34px;position:relative;--elapsed:0%;border-radius:5px;touch-action:pan-y}
+#progress::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(to right,var(--green) var(--elapsed),#dae6df var(--elapsed))}
+#progress::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--green);width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #26725c3b;margin-top:-5px}
+#progress::-moz-range-track{border-radius:9px;height:6px;background:#dae6df}
+#progress::-moz-range-progress{background:var(--green);height:6px}
+#progress::-moz-range-thumb{background:var(--green);width:14px;height:14px;border-radius:50%;border:2px solid white}
+.marks{position:absolute;inset:0 8px;pointer-events:none;z-index:1}.marks i{position:absolute;height:6px;width:2px;background:#ffffffcd;top:calc(50% - 3px)}
+#clock{font:600 14px/1.3 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap;color:#486258}
+.speed{position:relative}.speed select{appearance:none;-webkit-appearance:none;margin:0;padding:7px 28px 7px 12px;background:white;border:1px solid #d7e3db;border-radius:9px;font-weight:600;font-size:14px}
+.speed .ico{position:absolute;right:8px;width:16px;pointer-events:none}
+#chapters{grid-area:chapters;padding:0 9px;background:#fafcfb;border-top:1px solid var(--rule);justify-content:center}
+#chapters button{min-height:57px;flex:1;position:relative;font-size:14px;color:var(--soft)}
+#chapters button+button:before{content:'';background:var(--rule);position:absolute;left:0;top:31%;height:38%;width:1px}
+#chapters b{border-radius:50%;font:600 13px/22px var(--f);min-width:22px;background:#e6eee9;color:#456056}
+#chapters button[aria-current=step],#chapters button:hover{color:var(--green)}
+#chapters button[aria-current=step] b{background:var(--green);color:white}
+#chapters button[aria-current=step]:after{content:'';position:absolute;height:3px;bottom:0;left:8%;right:8%;background:#33836c;border-radius:8px}
+.notes{margin:22px 0 45px;font-size:14px;color:var(--soft)}summary{list-style:none;justify-content:flex-start;gap:8px;font-weight:600;min-height:36px}
+summary::-webkit-details-marker{display:none}summary svg{width:16px!important}details[open] summary svg{transform:rotate(180deg)}.notes p{margin:6px 0}
+dialog{color:var(--ink);border:0;border-radius:19px;width:min(91vw,520px);padding:24px 28px;box-shadow:0 16px 55px #163e3329}
+dialog::backdrop{background:#142d2770}#closeBtn{height:35px;width:35px}
+#dlgBody{font-size:15px;line-height:1.85}#dlgBody p{margin-top:14px}#dlgBody strong{color:var(--green)}
+body.zoomed{overflow:hidden}
+#player.full{position:fixed;inset:0;overflow:auto;background:#fff;z-index:100;display:flex;align-items:safe center;justify-content:center;padding:3px;overscroll-behavior:contain}
+.full .shell{width:min(100%,calc((100dvh - 255px)*1.92 + 350px));min-width:min(100%,940px);border-radius:10px}
+@media(max-height:830px) and (min-width:941px){
+ .head{height:50px}.headline{margin:15px 0}.topline{height:50px}.caption{min-height:70px;padding:8px 23px}
+ #controls{padding:8px 21px}#chapters button{min-height:49px}
+ #scene{max-width:calc((100dvh - 378px)*1.92);min-width:min(100%,600px)}
+ #panel{padding:14px 18px}#panel section{gap:6px}
+ #codeTable td button{height:19px}
+ #player.full #scene{max-width:100%}
+}
+@media(max-width:1050px) and (min-width:941px){
+ .wrap{width:96%}.topline{padding:4px 12px}.caption{padding:9px 14px}
+ #panel{padding:13px}#panel section{gap:5px}.modes button{min-width:88px}
+ h2{font-size:17px}#chapters button{font-size:13px}
+}
+@media(max-width:940px){
+ .wrap{width:min(94%,790px)}
+ .shell{grid-template-areas:"stage" "control" "chapters" "aside";grid-template-columns:100%}
+ .head{height:52px}.headline{margin:18px 0;gap:14px}.modes button{min-width:62px;padding:0 15px;font-size:14px}
+ .topline{height:51px}.caption{min-height:76px;padding:9px 18px 14px}
+ #panel{border-left:0;border-top:1px solid var(--rule);padding:18px 22px}
+ #panel section{max-width:580px;margin:auto}
+ .map{flex-direction:row;align-items:center;margin:0;gap:5px;justify-content:space-between}
+ .molecule{flex:1;flex-direction:column;gap:4px;text-align:center;min-width:0}
+ .molecule svg{width:90%;max-width:108px}.molecule b{font-size:15px;white-space:nowrap}.molecule small{font-size:12px;white-space:nowrap}
+ .transfer{flex-direction:column;gap:0;padding:0 4px;font-size:12px}.transfer strong{margin:0;font-size:14px}
+ .transfer i{height:31px;transform:rotate(-90deg);order:2}
+ #mapNote{min-height:0}.asideNote{padding-top:10px}#codeTable td button{height:28px}
+ #controls{gap:9px;padding:9px 15px}.keys{gap:1px}
+ #chapters{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));padding:2px 5px}
+ #chapters button{font-size:13px;min-height:44px;gap:5px}
+ #chapters button[aria-current=step]:after{height:2px}
+ .notes{margin:16px 0 26px}
+ .full .shell{width:100%;min-width:0}.full .topline{position:sticky;top:0;background:white;z-index:3}
+}
+@media(max-width:730px){
+ .headline{flex-direction:column;align-items:stretch;margin:13px 0}.modes{gap:2px;padding:3px}.modes button{height:37px;flex:1;padding:0 10px}
+ h1{font-size:23px;letter-spacing:0}h1 span{font-size:.72em}
+ .head{height:48px}.brand{font-size:16px;gap:4px}.brand svg{width:40px;height:34px}#help{font-size:13px}
+ .shell{border-radius:14px}#place{font-size:12px;padding:3px 9px}
+ .topline{padding:3px 10px;gap:7px;height:47px}#sceneTitle{font-size:15px;letter-spacing:0}.viewtools{gap:3px}#labels{font-size:12px;gap:4px}#labels svg{display:none}
+ #labels i{width:25px;height:15px}#labels i:after{top:2px;left:2px}#labels[aria-pressed=true] i:after{transform:translateX(10px)}
+ #expandBtn{width:30px}.viewtools .ico{width:19px}
+ #chapters{grid-template-columns:repeat(var(--mobile),1fr)}
+ #chapters button{font-size:12px;gap:4px;min-height:41px}
+ #chapters b{font:600 12px/19px var(--f);min-width:19px}
+ .caption{padding:10px 12px;min-height:84px;font-size:14px;line-height:1.6}
+ #caption{padding-left:10px}
+ #controls{display:grid;grid-template-columns:auto 1fr auto auto;gap:0 7px;padding:1px 11px 8px}
+ .seek{grid-row:1;grid-column:1/-1}#progress{height:31px}
+ #playBtn{width:41px;height:41px}#clock{font-size:12px;justify-self:center}
+ .keys button,#resetBtn{width:33px}.speed select{font-size:13px;padding:6px 20px 6px 8px}.speed svg.ico{right:4px;width:14px}
+ #panel{padding:14px 13px}#panel h2{font-size:16px}
+ .transfer{padding:0 2px}.map{gap:6px}.molecule b{font-size:13px}.molecule small{font-size:11px}
+ .molecule svg{width:85%}.asideNote{font-size:13px}.notes{font-size:13px}
+ #codeTable td button{height:30px}
+}
+@media(max-width:390px){
+ .wrap{width:96%}#sceneTitle{font-size:14px}#place{font-size:11px;padding:2px 6px}
+ #controls{gap:0 2px;padding:0 6px 7px}.keys button,#resetBtn{width:30px}.topline{gap:5px;padding:1px 6px}
+ .map{gap:2px}.molecule b{font-size:12px}.molecule small{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #player.full .art{height:calc(100dvh - 170px)}#player.full #scene{height:100%;width:auto;max-width:100%;object-fit:contain}#player.full .topline{height:40px}#player.full .caption{min-height:56px;padding:4px 10px}
+ #player.full #controls{display:flex;padding:4px 12px;gap:8px}
+}
+#mobileData{display:none}
+@media(max-width:940px){#mobileData{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:14px;font-weight:650;color:var(--green)}#mobileData .letter{width:23px;height:25px;font-size:16px}.full #mobileData{margin-top:2px}}
+#chapters b{display:inline-flex;justify-content:center;align-items:center;aspect-ratio:1}
+@media(min-width:941px){.caption{height:92px;padding-block:10px}}
+@media(min-width:941px) and (max-height:830px){.caption{height:76px;padding-block:7px}}
+@media(max-width:730px){#chapters{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}#chapters button{flex-direction:column;gap:1px;font-size:11px;min-height:55px}}
+@media(max-width:360px){#chapters button{font-size:10.5px}}
+@media(max-width:940px){
+ #mobileData[hidden]{display:flex!important;visibility:hidden}
+ #mobileData{min-height:26px}
+ .caption{min-height:82px}
+}
+@media(max-width:730px){.caption{min-height:91px}.topline{min-height:47px}}
+@media(max-width:350px){.caption{min-height:109px}#sceneTitle{font-size:13px}.viewtools{gap:0}}
+@media(max-width:350px){.map{gap:0}.transfer{padding:0}.molecule:last-child{flex:1.19} #overview .transfer{gap:0} #panel{padding-inline:10px}}
+@media(min-width:941px){
+ .stage{min-height:494px}
+ #player.full .shell{width:min(100%,calc((100dvh - 291px)*1.92 + 350px))}
+}
+@media(min-width:941px) and (max-height:830px){
+ .stage{min-height:516px}
+ #player.full .shell{width:min(100%,calc((100dvh - 261px)*1.92 + 350px))}
+}
+@media(min-width:941px) and (min-height:831px) and (max-width:1120px){
+ .stage{min-height:540px}
+}
+@media(min-width:941px) and (max-height:745px){
+ .head{height:41px}.headline{margin:9px 0}.modes button{height:34px}
+ #chapters button{min-height:43px}
+}
+@media(max-width:940px){#player.full{align-items:flex-start}}
+@media(orientation:landscape) and (max-height:560px) and (max-width:1000px){
+ #player.full .shell{display:grid;grid-template-columns:100%;grid-template-areas:"stage" "control" "chapters" "aside";width:100%;min-width:0}
+ #player.full .stage{min-height:0;height:calc(100dvh - 68px);display:grid;grid-template-columns:min(66%,calc((100dvh - 68px) * 1.92)) 1fr;grid-template-areas:"art tool" "art data" "art caption";grid-template-rows:52px 54px minmax(0,1fr)}
+ #player.full .topline{grid-area:tool;position:static;padding:0 6px;gap:5px;flex-wrap:wrap;height:auto;align-content:center}
+ #player.full .viewtools{gap:0}#player.full .viewtools button{height:30px}#player.full #labels{font-size:12px}
+ #player.full #labels svg{display:none}#player.full #place{font-size:11px;padding:2px 5px}#player.full #expandBtn{width:30px}
+ #player.full #sceneTitle{font-size:14px}#player.full #mobileData{grid-area:data;display:flex;margin:0;align-self:center;font-size:13px;flex-wrap:wrap}
+ #player.full .art{grid-area:art;height:100%}
+ #player.full #scene{width:100%;height:auto;object-fit:contain}
+ #player.full .caption{grid-area:caption;font-size:14px;line-height:1.65;align-self:start;padding:4px 10px;height:auto;overflow:auto;max-height:100%}
+ #player.full #caption{padding-left:8px}
+ #player.full #panel{border:0;border-top:1px solid var(--rule)}
+ #player.full #controls{grid-area:control;padding:4px 12px;gap:8px;height:58px}
+ #player.full #chapters{display:grid;grid-template-columns:repeat(var(--cols),1fr)}
+}
+@media(orientation:landscape) and (max-height:420px) and (max-width:740px){
+ #player.full #labels{font-size:0}#player.full #labels svg{display:block}
+ #player.full #labels i{display:none}#player.full #labels[aria-pressed=false]{opacity:.4}
+ #player.full #sceneTitle{font-size:13px}
+ #player.full .caption{font-size:13px;line-height:1.5}
+ #player.full .stage{grid-template-columns:62% 1fr}
+}
+/* Observation controls */
+:root{--old:#28649f;--new:#bd5324}
+.headline .modes button{padding-inline:18px}
+.topline{gap:10px}.topline .viewtools{gap:7px}
+#zoomBtn{width:34px}#zoomBtn[aria-pressed=true]{color:var(--green)}
+#zoomBtn[aria-pressed=true] #vPlus{display:none}
+#scene.zoom{cursor:grab;touch-action:none}#scene.zoom:active{cursor:grabbing}
+#panel section{justify-content:flex-start;gap:12px}
+#panel h2{display:flex;justify-content:space-between;align-items:baseline}
+#panel h2 span{color:var(--soft);font-size:13px;font-weight:500}
+.pairStack,.repFlow{display:flex;flex:1;flex-direction:column;justify-content:space-evenly}
+.pairStack{gap:8px;margin-top:4px}
+.pairStack button{width:100%;display:grid;grid-template-columns:1fr minmax(36px,22%) 1fr;column-gap:0;row-gap:4px;padding:10px 5px 8px;justify-items:center;border-radius:12px;border:1px solid transparent}
+.pairStack button[aria-pressed=true],.pairStack button:hover,#unitZoom:hover{background:#e9f3ee;border-color:#c1ddce}
+.pairStack .letter{width:52px;height:50px;display:grid;place-content:center;font:700 27px/1.2 var(--f);border:2px solid var(--edge);background:var(--lite);color:var(--dark);border-radius:11px}
+.pairStack small{font-size:14px;font-weight:600;color:#34554a}
+.pairStack i{width:126%;display:flex;flex-direction:column;gap:6px}
+.pairStack i em{border-top:2px dashed #79998c}
+.pairHelp{font-size:14px;color:#516b60}
+#structurePanel .asideNote{margin-top:4px;padding-top:14px}
+#unitZoom{width:100%;display:block;border:1px solid transparent;border-radius:12px;padding-block:4px;color:var(--ink)}
+#unitZoom svg{display:block;width:100%;height:auto;max-height:59px}
+#unitZoom>span{display:grid;grid-template-columns:repeat(3,1fr);font-size:14px}
+.unitTitle{display:block;font-size:16px;color:var(--ink);margin-bottom:3px}
+.strandBtns{display:flex;gap:8px}.strandBtns button{font-size:15px;border-radius:9px;min-height:44px;padding:2px;flex:1;border:1px solid #d0e0d9;background:#fff;gap:7px;color:var(--old)}
+.strandBtns button+button{color:var(--new)}
+.old,.new{display:inline-block;width:25px;height:8px;background:#70adec;border-radius:12px;border:1.6px solid var(--old)}
+.new{background:#ff9964;border-color:var(--new)}
+.strandBtns button[aria-pressed=true],.strandBtns button:hover{background:#e5f1fe;border-color:var(--old)}
+.strandBtns button+button[aria-pressed=true],.strandBtns button+button:hover{background:#fff0e7;border-color:var(--new)}
+.rowMol,.barFlow{display:flex;align-items:center;font-weight:700;gap:8%}
+.rowMol svg{width:45%;overflow:visible}
+.rowMol small{display:block;font-size:14px;color:var(--soft);font-weight:500;line-height:1.55}
+.barFlow{color:var(--green);font-size:14px;padding-block:4px}
+.barFlow i{margin-left:22%;width:2px;min-height:30px;background:#77a698;position:relative;margin-right:calc(23% - 2px)}
+.barFlow i:after{content:"";position:absolute;bottom:1px;left:-4px;width:8px;height:8px;border-right:2px solid #77a698;border-bottom:2px solid #77a698;transform:rotate(45deg)}
+#repNote{min-height:68px}#repNote strong{color:var(--green)}
+.stats{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:12px 0 0;font-size:14px;color:var(--soft)}.stats div+div{border-left:1px solid var(--rule)}
+.stats b{display:block;font-size:clamp(23px,2.1vw,29px);color:var(--ink);font-variant-numeric:tabular-nums}
+#dnaAmt{color:var(--green)}
+#plot{flex:1;display:grid;align-items:center}
+#plot svg{width:100%;max-height:218px}
+#cellPanel a{display:inline-block;margin-top:10px;font-weight:600;text-underline-offset:4px}
+.foot{margin:17px 0 38px;display:flex;align-items:baseline;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.foot .notes{margin:0;flex:1 1 auto}.notes[open]{flex-basis:100%}
+.related{display:flex;gap:20px;font-size:14px;flex-wrap:wrap}
+.related a{color:#45695c;text-decoration-color:#acd0c2;text-underline-offset:4px}
+.related a:hover{color:var(--green)}
+#mobileData{font-variant-numeric:tabular-nums}
+#mobileData .strandBtns button{min-height:35px;font-size:13px;padding:1px 9px}
+#mobileData .strandBtns{gap:8px}
+#mobileData .strandBtns i{width:17px}
+#mobileData .sBase{display:inline-grid;place-items:center;font-size:15px;background:var(--lite);color:var(--dark);border:1px solid var(--edge);border-radius:6px;width:25px;height:26px}
+#mobileData button.chipPair{gap:4px;padding:3px 8px;border-radius:7px;border:1px solid transparent;font-size:13px}
+#mobileData .chipPair[aria-pressed=true]{background:#ecf6f0;border-color:#add3bf}
+#mobileData .magUnit{border-left:1px solid #dce7e1;margin-left:5px;padding-left:12px;gap:4px;font-size:13px}
+.magUnit .ico{width:17px}#mobileData b{font-size:14px}
+#mobileData .metric{border-left:1px solid #c7d8d0;margin-left:6px;padding-left:12px}
+#mobileData span.metric{font-weight:600;color:var(--ink)}
+#chapters button{white-space:normal;text-wrap:balance}
+/* Give the illustration the full stage in enlarged view. */
+#player.full .shell{display:grid;grid-template-areas:"stage" "control" "chapters";grid-template-columns:100%;width:100%;min-width:0;border:0}
+#player.full #panel{display:none}
+#player.full .stage{min-height:0}
+#player.full #mobileData{display:flex;gap:6px;align-items:center;justify-content:center;min-height:36px;color:#126f5a;font-size:14px}
+#player.full .art{height:max(260px,calc(100dvh - 290px));flex:none}
+#player.full #scene{height:auto;max-height:100%;min-width:0;width:auto;max-width:100%}
+#player.full .caption{height:auto;min-height:64px;justify-content:center}
+#player.full .shell{max-width:1700px}
+@media(max-height:830px) and (min-width:941px){#panel section{gap:8px}.pairStack .letter{width:45px;height:42px;font-size:24px}.pairStack button{padding:6px 4px}#unitZoom svg{max-height:51px}#repNote{min-height:62px}}
+@media(max-width:1080px){.headline .modes button{padding-inline:12px}.topline{padding-inline:14px}}
+@media(max-width:940px){
+ .headline .modes button{min-width:0;padding:0 10px}
+ #panel section{gap:10px}
+ #panel .pairStack{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:0}
+ #panel .pairStack button{padding:6px 0}
+ .pairStack .letter{width:38px;height:37px;font-size:21px}.pairStack small{font-size:13px}
+ .pairStack i{width:95%;gap:4px}
+ #structurePanel .asideNote{text-align:center;margin:0;padding-top:8px}
+ #unitZoom{width:min(95%,300px)}
+ .unitTitle{font-size:15px}
+ #mobileData{min-height:39px;margin:4px 0 0}
+ #repPanel .strandBtns,#repPanel .pairHelp{display:none}
+ #repPanel .repFlow{display:grid;grid-template-columns:36% 20% 44%;align-items:center}
+ .rowMol{flex-direction:column;text-align:center;font-size:14px;gap:4px}
+ .rowMol svg{width:86%;max-width:120px}.rowMol small{font-size:13px}
+ #postDNA{max-height:93px}.rowMol br{display:none}
+ .barFlow{display:block;text-align:center;font-size:13px}.barFlow i{display:block;transform:rotate(-90deg);margin:0 auto;height:36px}
+ #repNote{min-height:0}.stats{margin:0}#plot svg{max-height:190px}
+ #plot{max-width:360px;margin:auto;width:100%}
+ #cellPanel a{display:block}
+ .foot{gap:10px}.related{gap:8px 20px;font-size:13px}
+}
+@media(max-width:800px){.headline{flex-direction:column;align-items:stretch;margin:14px 0;gap:10px}.headline .modes button{flex:1}}
+@media(max-width:730px){
+ h1{font-size:22px}.headline .modes{display:grid;grid-template-columns:1fr 1fr 1.66fr}
+ .headline .modes button{padding:0 2px;font-size:clamp(12px,3.42vw,14px);height:39px}
+ .topline{gap:6px;padding-inline:8px}.topline .viewtools{gap:0}#zoomBtn,#expandBtn{width:32px}
+ #sceneTitle{font-size:clamp(13px,3.8vw,16px);line-height:1.3;text-wrap:balance}
+ #labels{font-size:12px}#labels i{margin-right:4px}
+ #chapters button{font-size:12px;min-height:56px;line-height:1.4;gap:3px}
+ #mobileData .magUnit{margin-left:0;padding-left:7px}
+ .caption{min-height:88px}
+ #player.full .art{height:max(238px,calc(100dvh - 338px))}
+ #player.full .caption{min-height:85px}
+ #mobileData button.chipPair{padding-inline:4px}
+ .related{gap:9px 14px}
+}
+@media(max-width:380px){
+ #labels i{display:none}#labels .ico{display:block}#labels{font-size:0;gap:0;width:34px}
+ #labels[aria-pressed=false]{opacity:.43}.topline{padding:2px 6px;gap:4px}
+ .pairStack small{font-size:11px}
+ #mobileData .magUnit .ico{display:none}
+ #chapters button{font-size:11px}
+ #mobileData{gap:3px}#mobileData .magUnit{font-size:12px}
+ #mobileData .metric{margin-left:2px;padding-left:7px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #player.full .shell{width:100%;max-height:100%;align-self:flex-start}
+ #player.full .stage{grid-template-columns:min(65%,calc((100dvh - 68px) * 1.92)) 1fr;display:grid;grid-template-areas:"art tool" "art data" "art caption";grid-template-rows:52px 54px minmax(0,1fr);height:calc(100dvh - 68px)}
+ #player.full .topline{grid-area:tool;flex-wrap:wrap;align-content:center}
+ #player.full #mobileData{grid-area:data;flex-wrap:wrap;gap:2px;align-content:center}
+ #player.full .caption{grid-area:caption;overflow:auto;max-height:100%;height:auto;align-self:start;min-height:0;font-size:13px;padding:5px 10px}
+ #player.full .art{grid-area:art;height:100%;width:100%}
+ #player.full #scene{height:auto;width:100%;max-height:100%}
+ #player.full .topline #labels{font-size:0;gap:0}#player.full #labels .ico{display:block}#player.full #labels i{display:none}
+ #player.full .magUnit{display:none}#player.full #mobileData .strandBtns button{font-size:12px;padding-inline:5px}
+ #player.full #mobileData .metric{font-size:12px}
+ #player.full #controls{max-height:60px}
+}
+#player.full .shell{align-self:safe center}
+#player.full .art{height:max(235px,calc(100dvh - 307px))}
+@media(max-width:730px) and (orientation:portrait){
+ #player.full .art{height:auto;min-height:0;flex:0 0 auto}
+ #player.full #scene{width:100%}
+ #player.full .shell{align-self:safe center}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #player.full .art{height:100%}#player.full .shell{align-self:flex-start}
+}
+@media(max-width:360px){.headline .modes button{font-size:11.7px}}
+.brand{color:var(--ink);text-decoration:none}
+.brand:hover{color:var(--green)}
+@media(max-width:730px){.brand img{width:36px;height:30px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.25 9a2.85 2.85 0 1 1 4.1 2.4q-1.35.7-1.35 2.3M12 17v.1"/></symbol>
+<symbol id="quiz" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 13l3 3 5-6"/></symbol>
+<symbol id="atom" viewBox="0 0 24 24"><g><circle cx="11" cy="12" r="4"/><circle cx="5" cy="4" r="2.4"/><circle cx="19.5" cy="7" r="2.4"/><circle cx="5" cy="20" r="2.4"/><path d="m7 6 1.5 2.6m6.3 1.5L17 8m-8.5 7L7 18"/></g></symbol>
+<symbol id="formula" viewBox="0 0 24 24"><path d="M3 8.3 10 4l7 4.3v8L10 20l-7-3.7zM17 8l5-3M10 7l4.2 2.5"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12s4-7.3 10.5-7.3S22.5 12 22.5 12s-4 7.3-10.5 7.3S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="1.2" d="M19 5v14L8 12z"/><path stroke-width="2.5" d="M5 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.9Q6.5 3 8.4 4L20 11q1.6 1 0 2L8.4 20Q6.5 21 6.5 19.1Z" stroke="none" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5.5v13m8-13v13" stroke-width="4.4"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 9a9 9 0 1 1 .1 7"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs></svg>
+
+<header><div class="wrap head"><a class="brand" href="../../#library"><img src="../../illustrations/17-home.svg" width="45" height="38" alt="">見える生物学</a>
+<button id="help"><svg class="ico"><use href="#question"/></svg>使い方</button>
+</div></header>
+<main id="simulation" class="wrap">
+<noscript>この教材を操作するには、ブラウザのJavaScriptを有効にしてください。</noscript>
+<div class="headline">
+<h1>見えるDNA複製<span>（生物基礎）</span></h1>
+<nav class="modes" aria-label="観察モード">
+<button data-mode="structure" aria-pressed="true">DNAの構造</button><button data-mode="rep" aria-pressed="false">DNAの複製</button><button data-mode="cell" aria-pressed="false">細胞内でのDNA複製</button>
+</nav></div>
+<article id="player" aria-label="DNA複製のアニメーション">
+<div class="shell">
+<div class="stage">
+<div class="topline">
+<div id="place"></div><h2 id="sceneTitle"></h2>
+<div class="viewtools">
+<button id="labels" aria-pressed="true" title="図のラベルを切り替える"><svg class="ico"><use href="#eye"/></svg>ラベル<i></i></button>
+<button id="zoomBtn" title="図を拡大" aria-label="図を拡大" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M7 10h6"/><path id="vPlus" d="M10 7v6"/></svg></button>
+<button id="expandBtn" title="全画面表示" aria-label="全画面表示"><svg class="ico"><use href="#expand"/></svg></button>
+</div></div>
+<div class="art"><canvas id="scene" width="1440" height="750" role="img" aria-label="DNAの二重らせん"></canvas></div>
+<div id="mobileData" hidden></div><div class="caption"><div id="caption" aria-live="polite"></div></div>
+</div>
+<aside id="panel" aria-label="図と連動した資料">
+<section id="structurePanel">
+  <h2>相補的な塩基対</h2>
+  <div class="pairStack" id="pairStack"></div>
+  <div class="pairHelp">塩基対を選ぶと、図で拡大できます。</div>
+  <div class="asideNote">
+    <b class="unitTitle">ヌクレオチドの構造</b>
+    <button id="unitZoom" title="ヌクレオチドを拡大する" aria-label="リン酸、糖、塩基を拡大する">
+      <svg viewBox="0 0 285 61" aria-hidden="true">
+      <path d="M48 31H238" stroke="#65869b" stroke-width="5"/>
+      <circle cx="46" cy="31" r="19" fill="#ffdfa3" stroke="#ba7825" stroke-width="2.2"/>
+      <path d="M141 6 166 23 157 52 125 52 116 23Z" fill="#c2e5fc" stroke="#376e99" stroke-width="2.2"/>
+      <rect x="209" y="12" width="58" height="38" rx="9" fill="#ffe2ef" stroke="#c52d76" stroke-width="2.2" id="miniTile"/>
+      <text x="238" y="39" font-size="23" font-weight="700" fill="#8d1d57" id="miniBase" text-anchor="middle">A</text></svg>
+      <span><span>リン酸</span><span>糖</span><span>塩基</span></span>
+    </button>
+  </div>
+</section>
+<section id="repPanel" hidden>
+  <h2>元の鎖はどこへ行く？</h2>
+  <div class="strandBtns"><button data-focus="old" aria-pressed="false"><i class="old"></i>元の鎖</button><button data-focus="new" aria-pressed="false"><i class="new"></i>新しい鎖</button></div>
+  <div class="pairHelp">選んだ鎖を強調します。もう一度押すと両方を表示します。</div>
+  <div class="repFlow">
+    <div class="rowMol"><svg viewBox="0 0 130 62" id="preDNA" aria-hidden="true"></svg><div>複製前<small>元の鎖 2本</small></div></div>
+    <div class="barFlow"><i></i><span id="repChange">複製</span></div>
+    <div class="rowMol"><svg viewBox="0 0 130 127" id="postDNA" aria-hidden="true"></svg><div>複製後<small>どちらも</small><small>元の鎖 1本と<br>新しい鎖 1本</small></div></div>
+  </div>
+  <div class="asideNote" id="repNote"></div>
+</section>
+<section id="cellPanel" hidden>
+  <h2>間期の変化<span>動物細胞　2n＝4</span></h2>
+  <div class="stats"><div>核DNA量<b id="dnaAmt">2C</b></div><div>染色体数<b>4本</b></div></div>
+  <div id="plot">
+   <svg viewBox="0 0 296 192" role="img" aria-label="1細胞あたりの核DNA量。G₁期は2C、S期に増え、G₂期は4C。">
+    <rect x="93" y="26" width="132" height="126" rx="2" fill="#e2f3ed"/>
+    <path d="M43 38H275M43 94H275" stroke="#b9cdc6" stroke-dasharray="4 4" fill="none"/>
+    <path d="M43 24V152H277" fill="none" stroke="#6c857c" stroke-width="1.6"/>
+    <g text-anchor="end" fill="#4a665b" font-size="15"><text x="33" y="44">4C</text><text x="33" y="100">2C</text><text x="33" y="157">0</text></g>
+    <g text-anchor="middle" font-size="16" fill="#385549" font-weight="600"><text x="68" y="177">G₁期</text><text x="159" y="177">S期</text><text x="250" y="177">G₂期</text></g>
+    <path d="M43 94H93L225 38H275" stroke="#9cc0b4" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <path id="trace" stroke="#126f5a" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <path id="guide" stroke="#126f5a" stroke-dasharray="3 3" stroke-width="1.5"/>
+    <circle id="dot" cx="43" cy="94" r="6.5" fill="#126f5a" stroke="#fff" stroke-width="2"/>
+   </svg>
+  </div>
+  <div class="asideNote">1Cは、複製前の染色体1セット分のDNA量です。<br><a href="../cell-division/">「見える細胞分裂」で続きを見る</a></div>
+</section>
+</aside>
+<div id="controls">
+<div class="keys">
+<button id="prevBtn" aria-label="前の動き" title="前の動き"><svg class="ico"><use href="#prev"/></svg></button>
+<button id="playBtn" aria-label="再生" title="再生"><svg class="ico"><use href="#play"/></svg></button>
+<button id="nextBtn" aria-label="次の動き" title="次の動き"><svg class="ico"><use href="#prev"/></svg></button>
+</div>
+<div class="seek"><div class="marks" id="marks"></div><input type="range" id="progress" step=".01" min="0" max="87" value="0" aria-label="再生位置"></div>
+<div id="clock">0:00 / 1:27</div>
+<div class="speed"><select id="speed" aria-label="再生速度">
+<option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value=".75">0.75倍</option><option value="1" selected>1倍速</option><option value="1.5">1.5倍</option><option value="2">2倍速</option>
+</select><svg class="ico"><use href="#chev"/></svg></div>
+<button id="resetBtn" aria-label="最初に戻る" title="最初に戻る"><svg class="ico"><use href="#reset"/></svg></button>
+</div>
+<nav id="chapters" aria-label="場面の切り替え"></nav>
+</div>
+</article>
+<div class="foot">
+<details class="notes"><summary>このモデルについて<svg class="ico"><use href="#chev"/></svg></summary>
+<p>半保存的複製に注目した模式図です。塩基の配列は一例で、分子の大きさや時間の比率を変えています。はしご状の図では、ねじれを伸ばして塩基の並びを見せています。</p>
+<p>実際には、2本の鎖は互いに逆向きに並び、新しい鎖の一方は短い断片をつなぎ合わせてつくられます。ここでは、合成の向きや酵素の働き、材料のリン酸の数を簡略化しました。塩基間の点線は水素結合を表します。</p>
+<p>「細胞内でのDNA複製」は「見える細胞分裂」と同じ、染色体が4本の動物細胞の例です。核内の糸はDNAとタンパク質からなる染色質を表します。緑や紫の糸1本には二本鎖DNAが含まれます。複製が始まる場所の数や、核DNA量が増える速さは簡略化しています。</p>
+<p>参考資料　<a href="https://www.genome.gov/genetics-glossary/Double-Helix" target="_blank" rel="noopener noreferrer">NHGRI「二重らせん」</a>　<a href="https://www.ncbi.nlm.nih.gov/books/NBK26869/" target="_blank" rel="noopener noreferrer">NCBI Bookshelf「細胞周期」</a></p>
+</details>
+<nav class="related" aria-label="関連教材"><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a><a href="../dna-atlas/">見える染色体とDNA</a><a href="../cell-division/">見える細胞分裂</a><a href="../transcription-translation-basic/">見える転写・翻訳（生物基礎）</a></nav>
+</div>
+</main>
+<dialog id="popup" aria-labelledby="dlgTitle"><div class="dialogHead"><h2 id="dlgTitle"></h2><button id="closeBtn" aria-label="閉じる"><svg class="ico"><use href="#close"/></svg></button></div><div id="dlgBody"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.getElementById(s);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+function ease(x,a,b){const p=clamp((x-a)/(b-a));return p*p*(3-2*p)}
+const font='-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",Meiryo,sans-serif';
+const canvas=$('scene'), c=canvas.getContext("2d",{alpha:false});
+const ink='#203e39',mint='#147462',rnaInk='#158979',blue='#265782',amber='#985514',purple='#684192';
+const bases={
+ A:['#c52d76','#ffe2ef','#ed549b','#8d1d57','アデニン'],
+ T:['#285ed2','#e0ecff','#6195ff','#174991','チミン'],
+ G:['#ba6005','#ffedd0','#ffa42b','#8a4508','グアニン'],
+ C:['#11855b','#d1f7e6','#41d899','#09603f','シトシン']
+};
+let labels=true;
+function layer(op,fn){if(op<=0)return;c.save();c.globalAlpha*=clamp(op);fn();c.restore()}
+function move(x,y,fn,angle=0,k=1){c.save();c.translate(x,y);if(angle)c.rotate(angle);if(k!==1)c.scale(k,k);fn();c.restore()}
+function path(d,fill,stroke,w=2){let p=typeof d==='string'?new Path2D(d):d;if(fill){c.fillStyle=fill;c.fill(p)}if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke(p)}}
+function line(x,y,u,v,col,w=2){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function disc(x,y,r,fill,str,w=2){const p=new Path2D();p.arc(x,y,r,0,Math.PI*2);path(p,fill,str,w)}
+function box(x,y,w,h,r,bg,stroke,lw=2){let p=new Path2D();p.roundRect(x,y,w,h,r);path(p,bg,stroke,lw)}
+function linear(x,y,u,v,...colors){let g=c.createLinearGradient(x,y,u,v);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g}
+function radial(x,y,r,...colors){let g=c.createRadialGradient(x-r*.37,y-r*.44,0,x-r*.12,y-r*.14,r*1.2);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g}
+function txt(t,x,y,size=23,color=ink,bold=700,align='center',halo=0){
+ c.textBaseline='middle';c.textAlign=align;c.font=bold+' '+size+'px '+font;
+ if(halo){c.lineWidth=halo;c.strokeStyle='#fffffff5';c.strokeText(t,x,y)}
+ c.fillStyle=color;c.fillText(t,x,y)
+}
+function lead(s,x,y,tx,ty,color=ink,sz=23,align='center'){
+ if(!labels)return;
+ const dy=(ty<y?-1:1),dx=(tx<x?-1:1),horiz=Math.abs(tx-x)>Math.abs(ty-y)*1.5;
+ const sx=x,sy=y+dy*(sz*.7);
+ let p=new Path2D();p.moveTo(sx,sy);
+ if(horiz)p.lineTo(tx-dx*Math.min(34,Math.abs(tx-x)/2),sy);
+ else p.lineTo(sx,mix(sy,ty,.39));
+ p.lineTo(tx,ty);path(p,null,'#ffffffd8',5);path(p,null,color,1.8);disc(tx,ty,3.6,color,'#fff',1.1);
+ txt(s,x,y,sz,color,700,align,7)
+}
+function tile(x,y,b,w=33,h=38,emph=false){
+ const [edge,fade,sat,deep]=bases[b];
+ if(emph)box(x-w/2-3,y-h/2-3,w+6,h+6,10,'white',edge,2.5);
+ box(x-w/2,y-h/2,w,h,Math.min(8,w*.23),linear(x,y-h/2,x,y+h/2,'#fff',fade,fade),edge,1.8);
+ txt(b,x,y+.4,w*.73,deep,700)
+}
+function dash(x,y,u,v,col='#66827a',w=2.6){c.setLineDash([3.6,4.8]);line(x,y,u,v,col,w);c.setLineDash([])}
+function tube(p,sz,col,light){
+ path(p,null,col,sz);path(p,null,light,sz*.66);c.save();c.translate(0,-sz*.15);path(p,null,'#ffffff8c',sz*.16);c.restore()
+}
+
+// Coordinates in the molecule views are in a 960 by 500 field.
+const opposite={A:'T',T:'A',G:'C',C:'G'},TAU=Math.PI*2;
+const SSEQ="TAGCATGCATAGTCGATACGATCG", DSEQ="AGTCATCGGTACGA";
+const colour={old:['#265d91','#78b8ed','#daefff'],new:['#a54c26','#ff9560','#ffe4c1']};
+function mix3(A,B,h){return A.map((v,i)=>mix(v,B[i],h))}
+function between(a,b,u){return [mix(a[0],b[0],u),mix(a[1],b[1],u)]}
+function roundBond(a,b,d,rim,tint,hi){
+ const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+ if(len<.2)return;
+ let nx=-dy/len*d*.5,ny=dx/len*d*.5;if(ny<0){nx=-nx;ny=-ny}
+ line(...a,...b,rim,d+2.6);
+ line(...a,...b,linear(a[0]-nx,a[1]-ny,a[0]+nx,a[1]+ny,tint,hi,tint,tint,rim),d);
+}
+function sugar(x,y,r,sg=1,tint=colour.old){
+ let p=new Path2D();for(let j=0;j<5;j++){
+  const a=TAU*j/5+sg*Math.PI/2;
+  p.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))
+ }p.closePath();
+ path(p,linear(x-.2*r,y-r,x+.2*r,y+r,'#f8fdff',tint[2],tint[1]),tint[0],clamp(r*.103,1.5,3.4));
+}
+function phosphate(x,y,r){
+ disc(x,y,r,radial(x,y,r,'#fffcea','#ffe3a0','#f1b554'),'#ad7228',clamp(r*.107,1.4,3));
+}
+function baseBlock(x,y,b,w,h,fs){
+ let [edge,lite,vivid,dark]=bases[b];
+ box(x-w/2,y-h/2,w,h,Math.min(14,w*.21),linear(x,y-h/2,x,y+h/2,'#ffffff',lite,lite),edge,clamp(w*.048,1.7,3.2));
+ txt(b,x,y+.3,fs,dark,700)
+}
+function hydrogen(x,y1,y2,b,step=7,w=2.2){
+ let n='AT'.includes(b)?2:3;
+ for(let j=0;j<n;j++){
+  let u=x+step*(j-(n-1)/2);dash(u,y1,u,y2,'#60817b',w)
+ }
+}
+
+function letterFor(seq,i,s){return s<0?seq[i]:opposite[seq[i]]}
+// Project the twist in depth, then decompose each backbone into half-steps.
+// Distal, central, and proximal pieces are painted back to front.
+function helix(seq,center,dx,cy,R,spin,angle,kinds,flat=0,dim=1,startX=480,offset=0,selection=null,deform=null){
+ const pieces=[],N=seq.length;
+ const cs=Math.cos(angle),sn=Math.sin(angle);
+ const p=(i,s)=>{
+   const local=deform?deform(i):flat;
+   const th=((i-center)*TAU/10.5+spin),z=-R*s*Math.sin(th)*(1-local);
+   let u=(i-center)*dx+z*(deform ? .08 : .12),v=s*mix(R*Math.cos(th),deform?65:R,local);
+   return [startX+cs*u-sn*v,cy+sn*u+cs*v,z]
+ };
+ const sz=clamp(R/100,.66,1.1),lit=i=>selection?selection(i):1;
+ for(let side=0;side<=1;side++){
+  const s=side?1:-1,co=colour[kinds[side]];
+  const opacity=dim*strandOpacity(kinds[side]);
+  for(let i=0;i<N;i++){
+   const b=letterFor(seq,i,s),pc=p(i,0),q=p(i,s);
+   if(q[0]<-120||q[0]>1080)continue;
+   const a=between(q,pc,.91),l=Math.hypot(q[0]-a[0],q[1]-a[1]);
+   const f=lit(i);
+   if(f<.001&&!deform)continue;
+   pieces.push([q[2]*.46,()=>layer(opacity*f,()=>{
+    roundBond(q.slice(0,2),a,16*sz,bases[b][0],bases[b][2],bases[b][1]);
+    const opacity=ease(l,48,73)*(1-(deform?deform(i):flat));
+    if(opacity>.01){
+      const m=between(q,pc,.56);
+      layer(opacity,()=>txt(b,...m,16*sz,bases[b][3],800,'center',3.8));
+    }
+   })]);
+   if(side===0){
+    const a=p(i,-1),b2=p(i,1);
+    pieces.push([0,()=>layer(opacity*f,()=>{
+     for(let j=0;j<('AT'.includes(b)?2:3);j++){
+      const o=(j-('AT'.includes(b)?.5:1))*4.6*sz;
+      const d=between(a,b2,.445),e=between(a,b2,.555);
+      line(d[0]+o*cs,d[1]+o*sn,e[0]+o*cs,e[1]+o*sn,'#789e9e',2*sz)
+     }
+    })])
+   }
+   if(i<N-1){
+    for(let step=0;step<2;step++){
+     const k=i+step/2,pt=p(k+.25,s),thick=sz*(16.2+3.3*pt[2]/R);
+     const strength=deform?(1-ease(deform(k+.5),.97,1)):Math.min(f,lit(i+1));
+     pieces.push([pt[2],()=>layer(opacity*strength,()=>{
+      const q=new Path2D();
+      for(let r=0;r<=8;r++){const a=p(k+r/16,s);q.lineTo(a[0],a[1])}
+      const start=p(k,s),end=p(k+.5,s),len=Math.hypot(start[0]-end[0],start[1]-end[1]);
+      let nx=(end[1]-start[1])/len*thick*.5,ny=(start[0]-end[0])/len*thick*.5;
+      if(ny<0){nx*=-1;ny*=-1}
+      path(q,null,co[0],thick+2.7);
+      path(q,null,linear(pt[0]-nx,pt[1]-ny,pt[0]+nx,pt[1]+ny,co[1],co[2],co[1],co[1],co[0]),thick)
+     })])
+    }
+    const pm=p(i+.5,s);
+    pieces.push([pm[2]+19,()=>layer(opacity*Math.min(f,lit(i+1)),()=>{
+     if(phase==='structure')phosphate(pm[0],pm[1],sz*(9.9+pm[2]*.013));
+     else disc(pm[0],pm[1],sz*8.6,radial(pm[0],pm[1],sz*8.6,co[2],co[1],co[1]),co[0],1.1)
+    })])
+   }
+   pieces.push([q[2]+22,()=>layer(opacity*f,()=>{
+    const r=sz*(13+2.1*q[2]/R);
+    if(phase==='structure')sugar(q[0],q[1],r,-s,co);
+    else disc(q[0],q[1],r,radial(q[0],q[1],r,'white',co[1],co[1]),co[0],1.65)
+   })])
+  }
+ }
+ pieces.sort((a,b)=>a[0]-b[0]);for(let a of pieces)a[1]();
+ return p
+}
+function callout(str,x,y,p,col=ink,size=24,align='center'){
+ if(!labels)return;
+ const [u,v]=p;
+ const direction=y<v?1:-1;
+ const start=y+direction*size*.73;
+ const pp=new Path2D();pp.moveTo(x,start);pp.lineTo(x,mix(start,v,.48));pp.lineTo(u,v);
+ path(pp,null,'#fffffff5',6);path(pp,null,col,2.1);disc(u,v,4.4,col,'white',1.6);
+ txt(str,x,y,size,col,700,align,7)
+}
+function structInfo(t){
+ let index=t<21?10:t<24?11:t<27?12:13;
+ return {index,base:SSEQ[index],pair:'AT'.includes(SSEQ[index])?'AT':'GC'}
+}
+function drawStructure(t,compact){
+ const {index,base}=structInfo(t), L=compact?32:24;
+ const flat=ease(t,4.8,8), close=ease(t,8.1,10.45)*(1-ease(t,15,17.8)),f=ease(flat,.78,1);
+ const angle=-.27*(1-flat), spin=(.32+t*.5)*(1-flat);
+ const center=mix(11.5,10,close),ax=mix(480,529,close),dx=mix(mix(36.6,186,flat),493,close),R=mix(109,131,flat);
+ let pp;
+ layer(1-f,()=>{pp=helix(SSEQ,center,dx,250,R,spin,angle,['old','old'],flat,1,ax,0,
+  i=>i>=10&&i<14?1:1-ease(flat,.28,.91))});
+ layer(1-ease(t,4.1,4.85),()=>{
+   const p1=pp(6.5,-1),pu=pp(6.5,1),p2=pp(16,0),
+   anchor=p1[1]<pu[1]?p1:pu;
+   callout('糖とリン酸のつながり',248,55,anchor,blue,L);
+   callout('塩基対',706,444,p2,'#315950',L+1)
+ });
+ if(f<.001)return;
+ layer(f,()=>{
+  const gap=dx/2,x=i=>ax+(i-center)*dx;
+  const selected=ease(t,17.4,18.2);
+  const focusX=x(index);
+  const focusTint=bases[base][0];
+  if(selected)layer(selected,()=>{
+    box(focusX-76,67,152,370,31,'#e8f7f18c','#7abca3',2.5);
+  });
+  const y=(s)=>s===-1?mix(119,182,close):381+190*close;
+  const by=(s)=>y(s)-s*mix(75,139,close);
+  const w=84+45*close,h=69+24*close,sr=33+23*close,pr=23+17*close;
+  const focusA=1-ease(close,0,.9);
+  layer(close,()=>{
+   let a=x(10)-gap-70;
+   c.setLineDash([9,7]);box(a,86,gap+170,334,37,'#f4fbf7','#5c9f8d',2.8);c.setLineDash([]);
+   if(labels)layer(ease(close,.42,.82),()=>txt('ヌクレオチド 1個',a+gap/2+85,48,L+3,mint,700));
+  });
+  for(let s of [-1,1]){
+   const v=y(s),z=by(s);
+   for(let i=10;i<=13;i++){
+    const a=x(i),p=a+s*gap,b=letterFor(SSEQ,i,s),opacity=(i===10&&s===-1)?1:focusA;
+    if(a>1260)continue;
+    layer(opacity,()=>{
+     roundBond([a,v],[p,v],13,'#386d95','#8cc1e9','#edfaff');
+     if(i+s>=10&&i+s<=13)roundBond([p,v],[a+2*s*gap,v],13,'#386d95','#8cc1e9','#edfaff');
+     roundBond([a,v],[a,z],11,'#4d7587','#98b8c2','#fff');
+    })
+   }
+   for(let i=10;i<=13;i++){
+    const a=x(i),p=a+s*gap,b=letterFor(SSEQ,i,s),opacity=(i===10&&s===-1)?1:focusA;
+    if(a>1260)continue;
+    layer(opacity,()=>{
+      if(s===1)hydrogen(a,by(-1)+h/2+4,by(1)-h/2-4,b,13,3.1);
+      phosphate(p,v,pr);sugar(a,v,sr,-s);
+      baseBlock(a,z,b,w,h,43+close*15);
+    })
+   }
+  }
+  if(labels){
+   layer(ease(close,.55,.99),()=>{
+    callout('リン酸',128,110,[x(10)-gap-34,y(-1)-17],amber,L+3);
+    callout('糖',774,83,[x(10)+44,y(-1)-20],blue,L+3);
+    txt('（デオキシリボース）',777,207,L-2,blue,600,'center',6);
+    callout('塩基',763,271,[x(10)+w/2-4,by(-1)],bases.A[3],L+3);
+    txt('アデニン',763,375,L-1,bases.A[3],600)
+   });
+   layer(1-ease(close,.05,.38),()=>{
+    txt('糖',x(10),40,L,blue,700,'center',6);txt('リン酸',x(12)-gap,40,L,amber,700,'center',6);
+    if(selected>.01)txt(base+' と '+opposite[base]+' が対になる',480,463,L+1,mint);
+    else txt('糖とリン酸が交互につながる',480,460,L,mint)
+   })
+  }
+ })
+}
+// A 14-pair window. Both templates keep their sequence and their identity.
+// The time of joining is offset so that the two new chains can be followed separately.
+const N=DSEQ.length,delayFor=s=>s<0?0:.41;
+function repState(t){
+ const progress=(t-8.25)/1.4;
+ const fork=-5.2+10.1*ease(t,2.35,7.75)+Math.max(0,progress-.35);
+ const done=s=>clamp(Math.floor(progress-delayFor(s)+.06),0,N);
+ return {fork,progress,done}
+}
+function strandOpacity(k){return (phase==='rep'&&focus&&focus!==k)?.18:1}
+function drawRep(t,compact){
+ const {progress,fork,done}=repState(t),L=compact?31:23;
+ const dx=60.4,center=(N-1)/2,x=i=>480+(i-center)*dx;
+ const open=i=>ease(fork-i,.18,2.87),flat=i=>ease(fork-i,-3.35,-.25),paper=i=>ease(flat(i),.955,.999);
+ const roll=ease(t,32.3,35.6),spin=t*.48+.13;
+ const y=(i,s)=>250+s*(65+122*open(i));
+ const bondY=s=>250+s*61, oldY=s=>250+s*187;
+ const first=1-ease(roll,.005,.24);
+ const age=(i,s)=>progress-i-delayFor(s);
+ const incoming=(i,s)=>{
+   const a=age(i,s),unfold=ease(a,.23,.86),fit=ease(a,-.53,.54),drift=1-fit;
+   let start=x(i)-98+Math.min(0,a+.41)*162;
+   if(i===0)start=-60+229*ease(t-(s>0?.32:0),5.0,7.0);
+   if(i===1)start=-60+124*ease(t-(s>0?.32:0),6.42,8.4);
+   const u=mix(start,x(i),fit)+drift*Math.sin(i*2.4+t*1.93)*7;
+   const vy=mix(250+s*(11+3*Math.cos(1.8*t+i*2.8)),bondY(s),unfold);
+   const scale=mix(.58,1,ease(a,.24,.8)),rot=(.15*Math.sin(i*1.7+t*1.9)+.035)*drift;
+   return {u,vy,scale,rot};
+ };
+ const W=compact?45:42,H=compact?43:39,F=compact?35:30;
+ const oldA=strandOpacity('old'),newA=strandOpacity('new');
+ if(fork<N+3){
+  helix(DSEQ,center,dx,250,107,spin,0,['old','old'],0,1,480,0,i=>1-paper(i),flat)
+ }
+ layer(first,()=>{
+  // The original two chains are continuous through the moving fork.
+  for(let s of [-1,1]){
+   const at=i=>[x(i),y(i,s)],lo=colour.old;
+   layer(oldA,()=>{
+    if(fork>-3.5){
+      const rail=new Path2D();let last=0;
+      for(let j=0;j<=(N-1)*16;j++){
+       const q=j/16;
+       if(flat(q)<.957)break;
+       rail.lineTo(...at(q));last=q
+      }
+      if(last>0)tube(rail,14,lo[0],lo[1])
+    }
+    for(let i=0;i<N;i++){
+      const a=x(i),v=y(i,s), b=letterFor(DSEQ,i,s), h=paper(i);
+      if(h<.001)continue;
+      layer(h,()=>{
+       if(s<0)layer(1-ease(open(i),0,.19),()=>hydrogen(a,v+36+H/2,500-v-36-H/2,b,7,2));
+       line(a,v,a,v-s*33,lo[0],5);
+       sugar(a,v,13,-s);
+       if(i<N-1&&paper(i+.5)>.1){const [u,w]=at(i+.5);disc(u,w,8.4,'#c4e6fd',lo[0],1.9)}
+       baseBlock(a,v-s*33,b,W,H,F)
+      })
+    }
+   });
+  }
+  // Nucleotides enter through the open end and move intact to their positions.
+  for(let s of [-1,1]){
+   const co=colour.new,v=bondY(s);
+   layer(newA,()=>{
+    const lastPos=clamp(progress-delayFor(s)-.88,0,N-1);
+    if(lastPos>0){
+     let q=Math.floor(lastPos),end=Math.min(N-1,q+ease(lastPos-q,.78,1));
+     if(end>0)roundBond([x(0),v],[x(end),v],10,co[0],co[1],co[2])
+    }
+    for(let i=N-1;i>=0;i--){
+     const a=age(i,s),b=letterFor(DSEQ,i,-s),fit=ease(a,-.53,.54), linked=ease(a,.7,.94);
+     const {u,vy,scale,rot}=incoming(i,s);
+     if(u< -80||t<4.3)continue;
+     const opacity=ease(t,4.3,5.4)*mix(.85,1,fit);
+     layer(opacity,()=>{
+      const flash=ease(a,.53,.76)*(1-ease(a,.93,1.47));
+      if(flash>0)layer(flash,()=>{
+       box(x(i)-27,Math.min(v,oldY(s))+9,54,108,12,'#ffed9c55','#ce9326',2.5)
+      });
+      if(linked>0)layer(linked*oldA,()=>{
+       hydrogen(x(i),oldY(s)-s*(36+H/2),v+s*(36+H/2),b,7,2.2)
+      });
+      move(u,vy,()=>{
+       line(0,0,0,s*33,co[0],5);
+       line(0,0,-dx*.5,0,co[0],5);
+       disc(-dx*.5,0,8.5,'#ffd1ac',co[0],2);
+       sugar(0,0,13,s,co);baseBlock(0,s*33,b,W,H,F)
+      },rot,scale)
+     })
+    }
+   })
+  }
+ });
+ if(roll>0){
+  for(let s of [-1,1])layer(1-first,()=>{
+   const spin2=(4.1*(roll-1)+(t-35.6)*.48)*roll;
+   helix(DSEQ,center,dx,250+s*125,mix(63,78,roll),spin2,0,s===-1?['old','new']:['new','old'],1-roll)
+  })
+ }
+ if(!labels)return;
+ const ht=compact?30:23;
+ layer(1-ease(t,2.35,3.5),()=>{
+  txt('複製前のDNA  1分子',480,62,L+2,blue,700);
+  txt('2本とも元の鎖',480,432,L,blue,600)
+ });
+ layer(ease(t,4.6,6.8)*(1-ease(t,31.9,32.9))*oldA,()=>{
+  for(const s of [-1,1])txt(t<9?'元の鎖（鋳型）':'元の鎖',t<9?175:139,250+s*224,ht,blue,700,'center',5);
+ });
+ layer(ease(t,5.25,6.6)*(1-ease(t,7.65,8.6)),()=>{
+  callout('二重らせんがほどける',584,77,[x(fork-1.35),y(fork-1.35,-1)-3],mint,ht)
+ });
+ layer(ease(t,6.3,7.4)*(1-ease(t,8.7,9.3)),()=>{
+  const {u,vy,scale}=incoming(0,1);
+  callout('ヌクレオチド',524,424,[u,vy+32*scale],amber,ht)
+ });
+ layer(ease(t,11.6,13.5)*(1-ease(t,27,28.5))*newA,()=>{
+  for(let s of [-1,1]){
+   const Y=bondY(s),lineX=34;
+   line(lineX,Y,lineX,Y+s*45,'#a64d27',2);
+   line(lineX,Y,57,Y,'#a64d27',2);
+   disc(57,Y,4,'#b1522d','#fff',1);
+   for(let j=0;j<4;j++)txt('新しい鎖'[j],lineX,Y+s*102+(j-1.5)*ht,ht-3,'#ae4a1c',700,'center',3)
+  }
+ });
+ layer(ease(t,28.1,29.4)*(1-ease(t,31.9,32.9))*newA,()=>{
+  for(const s of [-1,1])txt('新しい鎖',480,250+s*29,ht,'#ae4a1c',700,'center',6)
+ });
+ layer(ease(t,33.1,34.8),()=>{
+  txt('DNA ①',108,22,ht,ink,700,'center',7);
+  txt('DNA ②',108,478,ht,ink,700,'center',7);
+  txt('それぞれに',281,250,ht,ink,700,'center',8);
+  layer(focus==='new'?.45:1,()=>txt('元の鎖 1本',464,250,ht,blue,700,'center',8));
+  txt('＋',567,250,ht,ink,700,'center',8);
+  layer(focus==='old'?.45:1,()=>txt('新しい鎖 1本',687,250,ht,'#a1461f',700,'center',8));
+ });
+}
+// The animal cell reuses the illustration in 見える転写・翻訳（生物基礎）.
+// Each chromatin fibre below represents duplex DNA with associated proteins.
+function drawNuclear(t,compact){
+  const {cos,sin,PI}=Math,lerp=mix;
+  const zoom=ease(t,2.1,5.45), p=clamp((t-6)/16), scale=1+.77*zoom;
+  const cx=lerp(387,252,zoom),cy=lerp(244,251,zoom);
+  const membrane = 'M 154 230 C 175 139 270 46 402 34 C 516 21 665 56 757 163 C 802 211 815 289 777 348 C 731 421 672 419 571 450 C 479 477 356 482 247 424 C 167 380 134 308 154 230Z';
+
+    c.save();c.lineCap='round';c.lineJoin='round';c.textBaseline='middle';
+    function local(x,y,z,r,draw){
+      c.save(); c.translate(x,y);c.rotate(r);c.scale(z,z);draw(); c.restore()
+    }
+    function fade(a,draw){if(a<=0)return;c.save();c.globalAlpha*=a;draw();c.restore()}
+    function paint(p,f,s,w=1){
+      if(f){c.fillStyle=f;c.fill(p)}
+      if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke(p)}
+    }
+    function path(d,f,s,w){paint(new Path2D(d),f,s,w)}
+    function oval(x,y,a,b,f,s,w=1,r=0){
+      const p=new Path2D();p.ellipse(x,y,a,b,r,0,2*PI);paint(p,f,s,w)
+    }
+    function line(pts,s,w){
+      let p=new Path2D(); p.moveTo(...pts[0]); for(let j=1;j<pts.length;j++)p.lineTo(...pts[j]);paint(p,null,s,w)
+    }
+    function grad(g,colors){colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));return g}
+    function radial(x,y,a,...cols){return grad(c.createRadialGradient(x,y,0,x,y,a),cols)}
+    function vertical(y1,y2,...cols){return grad(c.createLinearGradient(0,y1,0,y2),cols)}
+    function leader(str,x,y,ax,ay,col='#254d54',align='left',size=25,stopX=null){
+      if(!labels)return;
+      c.font='bold '+size+'px "Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+      c.textAlign=align;
+      if(ax!=null){
+        const end=align==='left'?x-12:x+12;
+        let pts=[[ax,ay],[stopX!=null?stopX:(ax+end)*.5,y],[end,y]];
+        line(pts,'#ffffffee',5.5);line(pts,col,1.8);oval(ax,ay,4,4,col,'#fff',1.7)
+      }
+      c.strokeStyle='#ffffffeb'; c.lineWidth=6;c.strokeText(str,x,y);c.fillStyle=col;c.fillText(str,x,y);
+    }
+    function bead(x,y,r,shade=0){
+      let [a,b,s]=[['#fffdef','#f6b45f','#b6773d'],['#f4fbff','#72c6d2','#397e96'],['#fffffb','#b997dc','#8269af'],['#fff8f3','#f49e8a','#ad5f53']][shade];
+      oval(x,y,r,r,radial(x-r*.29,y-r*.34,r*1.34,a,b,b),s,Math.min(1.6,r*.14))
+    }
+    function mito(x,y,z,r){
+      local(x,y,z,r,()=>{
+        const border='M-56 0 C-55 -26 -26 -27 -3 -20 C18 -13 39 -23 51 -9 C77 21 21 36 -18 24 C-42 16 -55 19 -56 0Z';
+        path(border,vertical(-25,27,'#fff4d6','#ffbc87','#f58368'),'#a45446',2.2);
+        const crista='M-47 -1 C-48 -13 -36 -18 -25 -13 C-22 -11 -36 4 -28 6 C-22 8 -20 -12 -13 -10 C-7 -9 -20 9 -12 11 C-4 14 -5 -9 3 -8 C11 -6 -1 14 7 14 C14 14 13 -8 20 -9 C28 -9 19 10 29 10 C35 8 29 -10 37 -8 C51 -4 46 11 36 14 C15 22 -3 19 -23 13 C-39 9 -44 9 -47 -1Z';
+        path(crista,'#ffeebd','#bc5f44',2.6);
+        path('M-48 -10Q-38 -23 -14 -17 M25 -14Q38 -16 45 -11',null,'#fff9e4',3)
+      })
+    }
+    function rib(x,y,z=1){
+      oval(x,y+1,3.5*z,2.4*z,'#6874a0','#3e5572',.7);
+      oval(x-.3,y-2,2.5*z,1.3*z,'#a8acd7','#515b88',.7)
+    }
+    function reticulum(x,y,z,r,n){
+      local(x,y,z,r,()=>{
+        for(let i=0;i<n;i++){
+          const R=133+i*16,u0=-.56+.085*cos(i*4)+i*.065,u1=.78+.14*sin(i*3.4)-i*.066;
+          const p=new Path2D(),point=(u)=>[(R+2.1*sin(11*u+i*.9))*cos(u),(R+2*sin(10*u+i))*sin(u)];
+          p.moveTo(...point(u0));
+          for(let j=1;j<=50;j++)p.lineTo(...point(lerp(u0,u1,j/50)));
+          paint(p,null,'#4d829d',10.5); paint(p,null,vertical(-112,117,'#d7f4f7','#81cddb','#73b6d5'),7);
+          paint(p,null,'#ecfeff98',2.3);
+          for(let u=u0+.02;u<u1;u+=.094){
+            const [a,b]=point(u); rib(a+7.5*cos(u),b+7.5*sin(u),.91);
+          }
+        }
+      })
+    }
+    function golgi(x,y,z,r){
+      local(x,y,z,r,()=>{
+        for(let i=0;i<5;i++){
+          const a=51+9*cos(i*2.3);
+          local(0,i*13-26,1,0,()=>{
+            let d='M'+(-a)+' -11 Q-4 15 '+a+' -11 C'+(a+16)+' -14 '+(a+15)+' 2 '+a+' 0 Q0 25 '+(-a)+' 0 C'+(-a-14)+' 0 '+(-a-16)+' -15 '+(-a)+' -11Z';
+            path(d,vertical(-13,12,'#fff0ee','#eeb1c0','#e291ab'),'#ac637d',1.8);
+            path('M-41 -2Q0 11 41 -2',null,'#fff0ebba',2);
+          })
+        }
+        for(const [a,b,k] of [[-68,-46,6],[-44,-53,4],[54,-52,7],[69,-38,3],[0,53,8],[24,48,4],[-42,39,5]])bead(a,b,k,3)
+      })
+    }
+    function whole(){
+      path(membrane,radial(423,201,417,'#f3fffb','#def6ef','#9cd8c9'),'#427e72',8.5);
+      path(membrane,null,'#a7dfcb',5.1);
+      path(membrane,null,'#e6ffed',1.8);
+      c.save();c.clip(new Path2D(membrane));
+      for(let i=0;i<580;i++){
+        const x=145+670*(.5+.5*sin(i*28.398317)), y=17+465*(.5+.5*cos(i*51.8175)),r=.5+.75*(1+sin(i*214.41));
+        oval(x,y,r,r,i%2?'#529b9950':'#ffffffcc')
+      }
+      for(let i=0;i<54;i++){
+        const x=465+289*sin(i*4.8077),y=250+175*cos(i*3.1373+.532*i);
+        if((x-455)**2/314**2+(y-250)**2/198**2<.85)rib(x,y,.9);
+      }
+      c.restore();
+      reticulum(387,244,1,-1.1,3);reticulum(387,244,1,.03,4);
+      reticulum(387,244,.99,1.96,3);reticulum(387,244,.97,3.09,2);
+      golgi(660,225,1.04,-1.22);
+      mito(268,124,.81,-.64);mito(545,113,.76,.46);mito(226,311,.83,.99);mito(462,396,.88,-.41);mito(695,357,.87,-.45);
+      for(let [x,y,r,k] of [[206,223,12,0],[234,207,5,1],[371,79,8,1],[586,323,15,2],[564,360,7,0],[370,419,6,2],[650,138,10,0],[455,60,5,0],[745,260,15,0],[737,291,6,1],[288,387,8,3],[599,206,8,1],[249,181,6,0],[639,317,6,1],[522,387,7,1],[310,141,5,3],[500,346,10,0],[597,394,11,1],[649,387,6,0]])bead(x,y,r,k);
+
+    }
+    // Each set of Bézier curves describes one chromosome territory in interphase.
+    const longer = [[12,-50],[15,-19,42,-15,50,-32],[61,-54,12,-47,14,-75],
+      [16,-101,47,-92,58,-67],[68,-45,92,-49,91,-27],[90,-12,80,-10,64,-12]];
+    const shorter = [[16,74],[39,100,75,56,43,48],[12,40,50,2,75,17],
+      [102,31,85,53,74,64]];
+    function curve(cubics,k){
+      const pts=[],flip=k%2?-1:1;
+      let [x,y]=cubics[0];
+      for(let j=1;j<cubics.length;j++){
+        const [a,b,d,e,f,g]=cubics[j];
+        for(let i=0;i<=32;i++){
+          if(j>1 && !i)continue;
+          const v=i/32,u=1-v,q=(v+j-1)/(cubics.length-1);
+          let X=flip*(x*u**3+3*a*v*u*u+3*d*v*v*u+f*v**3);
+          let Y=y*u**3+3*b*v*u*u+3*e*v*v*u+g*v**3;
+          // Different folds, identical nominal length within each homologous pair.
+          if(k===1){X+=3*sin(q*14.8);Y+=4*cos(q*13)}
+          if(k===3){
+            const ox=X+48,oy=Y-46;
+            X=-47-.85*ox-.44*oy+2*cos(11*q);
+            Y=42+.44*ox-.85*oy+3*sin(12*q+1)
+          }
+          X+=1.1*sin(q*12+1.3*t+k*1.6);
+          Y+=.9*cos(q*9+1.08*t+k);
+          const last=pts[pts.length-1],length=last?last[2]+Math.hypot(X-last[0],Y-last[1]):0;
+          pts.push([X,Y,length]);
+        }
+        x=f;y=g
+      }
+      const N=pts.length-1,total=pts[N][2];
+      return pts.map(([X,Y,s],i)=>{
+        const a=pts[Math.max(0,i-1)],b=pts[Math.min(N,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+        return [X,Y,s/total,(a[1]-b[1])/m,(b[0]-a[0])/m]
+      })
+    }
+    const traces=[longer,longer,shorter,shorter].map(curve);
+    const sky=['#086960','#219f97','#78e2ce','#cefff1'],violet=['#613897','#9363c9','#d7afff','#f6eaff'];
+    function chromatin(k,detail=false){
+      const [rim,core,lit,shine]=(k===0||k===3)?sky:violet;
+      const pts=traces[k], spread=detail?5:4.35;
+      const fibers=[[],[]],fronts=[];
+      const loc=k<2?.61:.4;
+      let pin,near=Infinity,previousU=-1;
+      for(let [x,y,u,nx,ny] of pts){
+        const v=Math.abs(u-.5)*2;
+        const branch=ease(p*1.09,v,v+.09);
+        const gap=branch*(spread-2.7*Math.exp(-((u-loc)**2)/.00072));
+        fibers[0].push([x+nx*gap,y+ny*gap]);
+        fibers[1].push([x-nx*gap,y-ny*gap]);
+        for(let direction of [-1,1]){
+          const edge=.5+direction*.5*clamp((p-.035)/.93);
+          if(previousU<edge && edge<=u && (!fronts.length || Math.hypot(x-fronts[0][0],y-fronts[0][1])>6))fronts.push([x,y])
+        }
+        if(Math.abs(u-loc)<near){pin=[x,y,nx,ny,branch];near=Math.abs(u-loc)}
+        previousU=u;
+      }
+      const width=detail?3.75:4.1;
+      function fiber(points){
+        const shape=new Path2D();
+        for(let i=0;i<points.length;i++)shape[i?'lineTo':'moveTo'](...points[i]);
+        paint(shape,null,'#fff9',width+1.55);
+        paint(shape,null,rim,width);
+        paint(shape,null,core,width*.71);
+        c.save();c.translate(-.25,-.4);paint(shape,null,lit,width*.36);c.restore();
+        for(let i=2;i<points.length-2;i+=4){
+          const [a,b]=points[i];
+          oval(a,b,1.87,1.87,core,rim,.42);
+          oval(a-.34,b-.55,1.22,.94,lit);
+          oval(a-.54,b-.87,.69,.49,shine)
+        }
+      }
+      fiber(fibers[0]);
+      if(p>0)fiber(fibers[1]);
+      if(pin){
+        const [x,y,nx,ny,a]=pin;
+        fade(a,()=>local(x,y,1,Math.atan2(ny,nx),()=>{
+          oval(0,0,4.45,1.72,'#e4e6fa','#5b658f',.54);
+          oval(-1,-.35,2.5,.5,'#ffffff')
+        }))
+      }
+      const intensity=ease(p,0,.021)*(1-ease(p,.978,1));
+      fade(intensity,()=>{
+        for(let [x,y] of fronts){
+          const r=detail?4.6:5.1;
+          oval(x,y,r*1.85,r*1.85,radial(x,y,r*1.85,'#ffce7577','#ffd25000'));
+          oval(x,y,r,r,'#ffc63845','#fff',1.55);
+          oval(x,y,r,r,null,'#bf7000',.96)
+        }
+      });
+      return fibers.map(f=>f[f.length-1])
+    }
+    function nucleus(){
+      oval(0,0,119,116,radial(-37,-39,184,'#fffcff','#eee4f9','#c3aedb'),'#6962a7',7);
+      oval(0,0,119,116,null,'#bfcdea',4.3);
+      oval(0,0,113,110,null,'#9872b9',2);
+      for(let i=0;i<19;i++){
+        const u=i*PI*2/19;local(117*cos(u),114*sin(u),1,u,()=>{
+          oval(0,0,5.5,6,'#72bdc5','#447f92',1.1);oval(0,0,1.9,3.5,'#2e7187')
+        })
+      }
+      for(let i=0;i<172;i++){
+        const a=i*2.399,r=107*Math.sqrt(i/172);
+        oval(r*cos(a),r*sin(a),.86,.86,i%3?'#9a8fc746':'#ffffffce')
+      }
+      oval(0,0,17,16.6,radial(-6,-7,24,'#fde4f4','#d48bb7','#ae609d'),'#ae609d',1.35);
+      for(let i=0;i<31;i++){let r=5+9*sin(i*1.328);oval(r*cos(i*1.74),r*sin(i*1.74),.98,.8,'#a3548968')}
+      oval(-5,-6,6,3,'#fff1ff82',null,1,-.4);
+      for(let j=0;j<4;j++)chromatin(j)
+    }
+    local(cx,cy,scale,0,()=>{
+      c.save();c.translate(-387,-244);whole();c.restore();
+      if(zoom>0){
+        c.fillStyle='rgba(255,255,255,'+(.8*zoom)+')'; c.fillRect(-600,-300,2000,700)
+      }
+      nucleus()
+    });
+    const sz=compact?32:25;
+    fade(1-ease(t,1.9,2.55),()=>{
+      leader('核',100,322,314,250,'#63478b','right',sz+2,174);
+      leader('染色質',126,148,334,186,'#5b4086','right',sz,201);
+      leader('細胞質',832,121,599,136,'#255a56','left',sz,787);
+      leader('細胞膜',832,393,782,339,'#255a56','left',sz,807)
+    });
+    fade(ease(t,3,4.85),()=>{
+      const g=c.createLinearGradient(398,0,556,0);
+      g.addColorStop(0,'#ffffff00');g.addColorStop(1,'#fff');
+      c.fillStyle=g;c.fillRect(398,0,570,500);
+    });
+    fade(ease(t,4.28,5.5),()=>{
+      const x0=cx+3*scale,y0=cy-104*scale,s=101*scale;
+      const mid=726,base=237,big=3.13;
+      const band=new Path2D();
+      band.moveTo(x0+s-24,y0+8);band.lineTo(653,71);band.lineTo(653,409);band.lineTo(x0+s-9,y0+s-3);band.closePath();
+      paint(band,'#dfefeeb5',null);
+      line([[x0+s-24,y0+8],[653,71]],'#7ab1a9',1.75);
+      line([[x0+s-9,y0+s-3],[653,409]],'#7ab1a9',1.75);
+      const select=new Path2D();select.roundRect(x0,y0,s,s,[25,60,23,63]);
+      paint(select,'#e3fbf943','#fff',4.5);
+      c.setLineDash([7,5]);paint(select,null,'#218276',2.35);c.setLineDash([]);
+      oval(mid,base,211,192,radial(mid-32,base-47,277,'#ffffff','#f4fffd','#d8f0e9'),'#90bcb4',2.4);
+      oval(mid,base,205,186,null,'#ffffff',3.2);
+      let tips;
+      local(mid-51*big,base+50*big,big,0,()=>{tips=chromatin(0,true)});
+      leader('核',53,62,138,118,'#644e94','right',sz+2,92);
+      leader('染色質',131,460,cx+traces[3][45][0]*scale,cy+traces[3][45][1]*scale,'#644e94','right',sz,158);
+      if(!labels)return;
+      txt('染色体1本を拡大',mid,23,sz,'#226159',700,'center',5);
+      if(p===0 || p===1){
+        let ends=p===1?tips:tips.slice(0,1);
+        for(let [x,y] of ends){
+          const X=mid+(x-51)*big,Y=base+(y+50)*big;
+          const tail=[[X,Y],[X-39,Y+1],[mid-19+(p===1?(x===ends[0][0]?-11:11):0),431]];
+          line(tail,'#fff',5.6);line(tail,'#385e58',2.3);oval(X,Y,4.6,4.6,'#28514c','#fff',2);
+        }
+        txt(p===1?'姉妹染色分体':'二本鎖DNAが1分子',mid,461,sz,'#20524c',700,'center',5)
+      }else{
+        oval(mid-3.95*sz,461,sz*.34,sz*.34,'#ffc63833','#bf7000',3);
+        txt('複製が進む場所',mid+.5*sz,461,sz,'#764a0e',700,'center',5)
+      }
+    });
+    c.restore()
+}
+
+function clock(t){let q=Math.floor(t+.00001);return Math.floor(q/60)+':'+String(q%60).padStart(2,'0')}
+function pause(){playing=false;cancelAnimationFrame(raf);lastFrame=0}
+function tick(ms){
+ if(!playing)return;
+ if(lastFrame)time=Math.min(to,time+Math.min((ms-lastFrame)/1000,.15)*speed);
+ lastFrame=ms;if(time>=to)pause();draw();
+ if(playing)raf=requestAnimationFrame(tick)
+}
+function toggle(){
+ if(playing)pause();else{
+  if(time>=to)time=from;playing=true;lastFrame=0;raf=requestAnimationFrame(tick)
+ }
+ draw()
+}
+function seek(t,halt=true){
+ if(halt)pause();time=clamp(t,from,to);if(time>=to)pause();draw()
+}
+function stepBy(dir){
+ const next=dir>0?stops.find(s=>s>time+.045):[...stops].reverse().find(s=>s<time-.045);
+ seek(next??(dir>0?to:from))
+}
+$('playBtn').onclick=toggle;
+$('prevBtn').onclick=()=>stepBy(-1);$('nextBtn').onclick=()=>stepBy(1);
+$('resetBtn').onclick=()=>seek(from);
+$('speed').onchange=()=>speed=+$('speed').value;
+$('progress').oninput=()=>seek(from+Number($('progress').value));
+$('labels').onclick=()=>{labels=!labels;$('labels').setAttribute('aria-pressed',String(labels));draw()};
+$('chapters').onclick=e=>{let b=e.target.closest('[data-sec]');if(b)seek(+b.dataset.sec,!playing)};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(phase!==b.dataset.mode)changeMode(b.dataset.mode)});
+function full(on){
+ $('player').classList.toggle('full',on);document.body.classList.toggle('zoomed',on);
+ let btn=$('expandBtn');btn.title=on?'全画面を終了':'全画面表示';btn.setAttribute('aria-label',btn.title);btn.querySelector('use').setAttribute('href',on?'#shrink':'#expand')
+}
+$('expandBtn').onclick=async()=>{
+ const el=$('player');
+ if(!el.classList.contains('full')){
+  full(true);
+  try{if(el.requestFullscreen)await el.requestFullscreen()}catch{}
+ }else{
+  full(false);if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{})
+ }
+};
+document.addEventListener('fullscreenchange',()=>full(!!document.fullscreenElement));
+document.addEventListener('visibilitychange',()=>{lastFrame=0});
+document.addEventListener('keydown',e=>{
+ if($('popup').open)return;
+ if(e.key==='Escape'&&zoom>1){resetZoom();return}
+ if(e.key==='Escape'&&$('player').classList.contains('full')){full(false);return}
+ if(e.target.matches('input,select,summary')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();toggle()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stepBy(e.key==='ArrowRight'?1:-1)}
+});
+let playing=false,phase='',time=0,from=0,to=0,speed=1,lastFrame=0,raf=0,stops=[],chapterId=-1,focus='',lastCaption='',panelId='';
+let zoom=1, panX=0,panY=0, compact=false;
+const groups={
+ structure:{end:30,chapters:[[0,'二重らせん'],[10.5,'ヌクレオチド'],[18.25,'塩基対']],marks:[3,5,8,12.5,15,18.25,21,24,27]},
+ rep:{end:39,chapters:[[0,'複製前'],[7.55,'ほどける'],[10.23,'塩基が対に'],[16.6,'鎖が伸びる'],[29.7,'複製完了']],marks:[3,5,6.4,8.4,...Array.from({length:N},(_,i)=>[9.59+i*1.4,10.16+i*1.4]).flat(),31.5,34,36.4]},
+ cell:{end:28,chapters:[[0,'G₁期　複製前'],[6,'S期　複製中'],[22,'G₂期　複製後']],marks:[2,4,5.5,8,10,12,14,16,18,20,24.5]}
+};
+function describe(){
+ const t=time;
+ if(phase==='structure'){
+  if(t<4.8)return ['DNA','二重らせん','DNAは、2本の鎖が互いに巻きついた<strong>二重らせん構造</strong>をしています。鎖の外側と内側に注目しましょう。'];
+  if(t<8.3)return ['DNA','鎖を拡大','ねじれを伸ばしてみましょう。外側では<strong>糖とリン酸</strong>が交互につながり、内側には塩基が並んでいます。'];
+  if(t<15.3)return ['DNA','ヌクレオチド','<strong>リン酸・糖・塩基</strong>が1つずつ組み合わさった単位を、ヌクレオチドといいます。DNAの糖はデオキシリボースです。'];
+  if(t<18.25)return ['DNA','塩基の並び','糖に結合した<strong>塩基</strong>は、もう一方の鎖の塩基と向かい合っています。どの組み合わせが見つかりますか。'];
+  const b=structInfo(t).base;
+  return ['DNA','相補的な塩基対','<strong>'+bases[b][4]+'（'+b+'）</strong>は<strong>'+bases[opposite[b]][4]+'（'+opposite[b]+'）</strong>と対になります。このように相手が決まる性質を、塩基の相補性といいます。']
+ }
+ if(phase==='rep'){
+  if(t<3.7)return ['模式図','複製前のDNA','DNAが1分子から2分子になるとき、<strong>元の2本の鎖</strong>はどこに残るのでしょうか。'];
+  if(t<6.8)return ['模式図','一部がほどける','二重らせんの一部がほどけ、塩基どうしの<strong>水素結合</strong>が切れて、2本の鎖が離れます。'];
+  if(t<8.8)return ['模式図','2本の鎖が鋳型に','元の鎖が<strong>それぞれ鋳型</strong>となります。周囲にあるヌクレオチドのうち、どれが対になるでしょうか。'];
+  if(t<11.55)return ['模式図','相補的な結合','図の左端では、上の鎖の<strong>AにT</strong>が、下の鎖の<strong>TにA</strong>が向かい合います。塩基の相補性によって、取り込まれる材料が決まります。'];
+  if(t<17.5)return ['模式図','新しい鎖が伸びる','<strong>GにはC、CにはG</strong>が対になります。隣り合うヌクレオチドがつながり、新しい鎖が伸びます。'];
+  if(t<24)return ['模式図','2本の鋳型','元の鎖の塩基配列に従って、新しい鎖がつくられます。<strong>上下のDNAの塩基配列</strong>を見比べてください。'];
+  if(t<28.55)return ['模式図','合成が進む','上のDNAと下のDNAで、同じ位置の塩基を比べてみましょう。どちらにも<strong>同じ並び</strong>ができています。'];
+  if(t<32.3)return ['模式図','半保存的複製','同じ塩基配列のDNAが2分子できました。「元の鎖」を選んで、<strong>複製前の2本</strong>がどこに残ったか確かめましょう。'];
+  return ['模式図','半保存的複製','2分子のDNAは、どちらも<strong>元の鎖1本と新しい鎖1本</strong>からなります。この複製のしくみを<strong>半保存的複製</strong>といいます。']
+ }
+ if(t<6)return ['間期','G₁期　複製前','染色体が<strong>4本</strong>の動物細胞を例に、核の中を見てみましょう。複製前の核DNA量は<strong>2C</strong>です。'];
+ if(t<11)return ['間期','S期　複製中','間期の<strong>S期</strong>に、核内でDNAの複製が進みます。拡大図では、染色体1本の中で複製が進む様子を示しています。'];
+ if(t<17)return ['間期','S期　複製中','1分子の二本鎖DNAから、2分子の二本鎖DNAができます。核DNA量が増えても、<strong>染色体数は4本</strong>のままです。'];
+ if(t<22)return ['間期','S期　複製中','複製でできる2本の<strong>姉妹染色分体</strong>は、互いにつながっています。この状態では、2本をまとめて染色体1本と数えます。'];
+ if(t<25.2)return ['間期','G₂期　複製後','核DNA量は2Cから4Cへと<strong>2倍</strong>になりました。姉妹染色分体はまだ離れていないので、染色体数は<strong>4本のまま</strong>です。'];
+ return ['間期','G₂期　複製後','この後の体細胞分裂では、姉妹染色分体が分かれて、2つの娘細胞に分配されます。<strong>「見える細胞分裂」</strong>で続きを観察できます。']
+}
+function letter(b,cn='letter'){let [edge,lite,vivid,dark]=bases[b];return '<span class="'+cn+'" style="--edge:'+edge+';--lite:'+lite+';--dark:'+dark+'">'+b+'</span>'}
+function pairButton(pair,mini=false){
+ const [a,b]=pair;
+ return '<button data-pair="'+pair+'" class="'+(mini?'chipPair':'pairItem')+'" aria-pressed="false" aria-label="'+a+'と'+b+'の塩基対を拡大">'+(mini?letter(a,'sBase')+'と'+letter(b,'sBase'):letter(a)+'<i>'+'<em></em>'.repeat(a==='A'?2:3)+'</i>'+letter(b)+'<small>'+bases[a][4]+'</small><span></span><small>'+bases[b][4]+'</small>')+'</button>'
+}
+$('pairStack').innerHTML=pairButton('AT')+pairButton('GC');
+function duplexMini(y,k1,k2){
+ let lines='';
+ for(let i=0;i<8;i++){
+  const x=12+i*15.1,b=DSEQ[i];
+  lines+='<path d="M'+x+' '+(y-15)+'v13" stroke="'+bases[b][2]+'" stroke-width="5.8"/><path d="M'+x+' '+(y+15)+'v-13" stroke="'+bases[opposite[b]][2]+'" stroke-width="5.8"/>';
+ }
+ for(const [k,v] of [[k1,y-17],[k2,y+17]]){
+  lines+='<g class="rail-'+k+'" stroke-linecap="round"><path d="M7 '+v+'H123" stroke="'+colour[k][0]+'" stroke-width="9"/><path d="M7 '+(v-.5)+'H123" stroke="'+colour[k][1]+'" stroke-width="6"/></g>'
+ }
+ return lines
+}
+$('preDNA').innerHTML=duplexMini(31,'old','old');
+$('postDNA').innerHTML=duplexMini(31,'old','new')+duplexMini(96,'new','old');
+function updatePanel(){
+ if(phase==='structure'){
+   const {pair,base}=structInfo(time),active=time>=18.18;
+   const id=active?base:'-';if(id===panelId)return;panelId=id;
+   document.querySelectorAll('[data-pair]').forEach(b=>b.setAttribute('aria-pressed',String(active&&b.dataset.pair===pair)));
+   $('miniTile').setAttribute('fill',bases[base][1]);$('miniTile').setAttribute('stroke',bases[base][0]);$('miniBase').setAttribute('fill',bases[base][3]);$('miniBase').textContent=base;
+ }else if(phase==='rep'){
+   const id=(time>=28.5?'end':time>=8?'mid':'start')+focus;
+   if(id===panelId)return;panelId=id;
+   document.querySelectorAll('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',String(focus===b.dataset.focus)));
+   for(let k of ['new','old'])document.querySelectorAll('.rail-'+k).forEach(a=>a.setAttribute('opacity',strandOpacity(k)));
+   $('repNote').innerHTML=(time>=28.5?'<strong>半保存的複製</strong>では、元の鎖が1本ずつ残ります。':'合成の向きや酵素の働きは簡略化しています。');
+   $('repChange').textContent=time<8?'複製':time>=28.5?'複製完了':'複製中';
+ }else{
+   let p=clamp((time-6)/16),a=2+p*2,v=p===0?'2C':p===1?'4C':a.toFixed(1)+'C';
+   const x=time<=6?43+50*time/6:time<=22?93+132*p:225+50*(time-22)/6,y=94-p*56;
+   $('dnaAmt').textContent=v;
+   $('trace').setAttribute('d','M43 94'+(time>6?'H93':'')+(time>22?'L225 38':'')+'L'+x+' '+y);
+   $('dot').setAttribute('cx',x);$('dot').setAttribute('cy',y);
+   $('guide').setAttribute('d','M'+x+' '+y+'V152');
+   $('smallValue').textContent=v;
+ }
+}
+function changeMode(mode){
+ pause();phase=mode;time=0;to=groups[mode].end;zoom=1;panX=0;panY=0;focus='';panelId='';chapterId=-1;lastCaption='';
+ document.querySelectorAll('[data-mode]').forEach(b=>{let k=b.dataset.mode;b.setAttribute('aria-pressed',String(mode===k));$(k+'Panel').hidden=mode!==k});
+ const steps=groups[mode].chapters,nav=$('chapters');
+ nav.innerHTML=steps.map(([v,l],i)=>'<button data-sec="'+v+'"><b>'+(i+1)+'</b>'+l+'</button>').join('');
+ nav.style.setProperty('--cols',steps.length);
+ if(mode==='cell'){nav.children[1].dataset.sec='14';nav.children[1].title='S期の途中を観察'}
+ $('progress').max=to;
+ $('marks').innerHTML=steps.slice(1).map(([v])=>'<i style="left:'+100*v/to+'%"></i>').join('');
+ stops=Array.from(new Set([0,...groups[mode].marks,...steps.map(a=>a[0]),to])).sort((a,b)=>a-b);
+ const mobile=$('mobileData');mobile.hidden=false;
+ mobile.innerHTML=mode==='structure'?pairButton('AT',true)+pairButton('GC',true)+'<button class="magUnit" data-unit><svg class="ico"><use href="#atom"/></svg>ヌクレオチド</button>':mode==='rep'?document.querySelector('#repPanel .strandBtns').outerHTML:'<b>核DNA量　<span id="smallValue">2C</span></b><span class="metric">染色体数　4本</span>';
+ updateZoom();draw()
+}
+function draw(){
+ const t=time;
+ c.setTransform(canvas.width/960,0,0,canvas.height/500,0,0);
+ c.fillStyle='#fff';c.fillRect(0,0,960,500);
+ c.save();c.lineCap=c.lineJoin='round';
+ c.translate(480+panX,250+panY);c.scale(zoom,zoom);c.translate(-480,-250);
+ if(phase==='cell')drawNuclear(t,compact);else if(phase==='rep')drawRep(t,compact);else drawStructure(t,compact);
+ c.restore();
+ updatePanel();
+ const [place,title,desc]=describe();
+ if(lastCaption!==desc){
+  $('place').textContent=place;$('place').dataset.loc=phase==='cell'?'n':phase==='rep'?'p':'c';
+  $('sceneTitle').textContent=title;$('caption').innerHTML=desc;
+  canvas.setAttribute('aria-label',title+'。'+$('caption').textContent);
+  lastCaption=desc
+ }
+ let idx=groups[phase].chapters.reduce((a,[v],i)=>v<=t?i:a,0);
+ if(chapterId!==idx){
+  for(let b of $('chapters').children)b.removeAttribute('aria-current');
+  $('chapters').children[idx].setAttribute('aria-current','step');chapterId=idx;
+ }
+ let bar=$('progress');bar.value=t;bar.style.setProperty('--elapsed',100*t/to+'%');
+ const stamp=clock(t)+' / '+clock(to);if(stamp!==$('clock').textContent){$('clock').textContent=stamp;bar.setAttribute('aria-valuetext',stamp)}
+ $('prevBtn').disabled=t<=.001;$('nextBtn').disabled=t>=to-.001;
+ const action=playing?'pause':t>=to?'reset':'play',btn=$('playBtn');
+ if(btn.dataset.icon!==action){
+  btn.dataset.icon=action;btn.querySelector('use').setAttribute('href','#'+action);
+  btn.title=playing?'一時停止':t>=to?'もう一度再生':'再生';btn.setAttribute('aria-label',btn.title)
+ }
+}
+function updateZoom(){
+ const on=zoom>1,btn=$('zoomBtn');
+ btn.setAttribute('aria-pressed',String(on));btn.title=on?'元の大きさに戻す':'図を拡大';btn.setAttribute('aria-label',btn.title);
+ canvas.classList.toggle('zoom',on)
+}
+function resetZoom(){zoom=1;panX=panY=0;updateZoom();draw()}
+$('zoomBtn').onclick=()=>{
+ if(zoom>1){resetZoom();return}
+ zoom=1.9;
+ if(phase==='cell'&&time>5)panX=-382;
+ if(phase==='rep'&&time>5&&time<28.6)panX=clamp((6.5-Math.max(0,repState(time).progress))*102,-415,415);
+ if(phase==='structure'&&time>=18)panX=clamp((11.5-structInfo(time).index)*320,-412,412);
+ updateZoom();draw()
+};
+let grab=null,dragged=false;
+canvas.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary)return;
+ dragged=false;
+ if(zoom===1)return;
+ canvas.setPointerCapture(e.pointerId);
+ grab={x:e.clientX,y:e.clientY,X:panX,Y:panY}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!grab||!e.isPrimary||zoom===1)return;
+ let dx=e.clientX-grab.x,dy=e.clientY-grab.y;
+ if(Math.abs(dx)+Math.abs(dy)<4&&!dragged)return;
+ dragged=true;panX=clamp(grab.X+dx*960/canvas.clientWidth,-480*(zoom-1),480*(zoom-1));
+ panY=clamp(grab.Y+dy*500/canvas.clientHeight,-250*(zoom-1),250*(zoom-1));draw()
+});
+canvas.addEventListener('lostpointercapture',()=>{grab=null});
+canvas.onclick=e=>{if(dragged){dragged=false;return}toggle()};
+$('player').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-pair')){
+   let pair=b.dataset.pair;
+   resetZoom();seek(pair==='AT'?18.25:21);
+ }else if(b.hasAttribute('data-unit')||b.id==='unitZoom'){
+   resetZoom();seek(10.5)
+ }else if(b.hasAttribute('data-focus')){
+   focus=focus===b.dataset.focus?'':b.dataset.focus;draw()
+ }
+});
+$('help').onclick=()=>{
+ pause();draw();$('dlgTitle').textContent='使い方';
+ $('dlgBody').innerHTML='<p><strong>観察する場面を選ぶ</strong><br>上の3つのモードで、構造・複製・細胞内の変化を切り替えます。番号のついた場面か再生バーを押すと、その場面に移ります。</p><p><strong>動きを止めて比べる</strong><br>図か再生ボタンを押すと再生と一時停止が切り替わります。左右のボタンで前後の動きに移れます。キーボードのスペースキーと左右キーも使えます。</p><p><strong>拡大して見る</strong><br>虫めがねで図を拡大し、ドラッグで観察位置を変えます。四隅のマークで全画面に切り替えられます。スマートフォンは横向きでも使えます。</p><p><strong>色で追いかける</strong><br>「DNAの構造」では塩基対やヌクレオチドを選べます。「DNAの複製」では青い元の鎖とオレンジの新しい鎖を選び、別々に追えます。</p>';
+ $('popup').showModal()
+};
+$('closeBtn').onclick=()=>$('popup').close();
+$('popup').onclick=e=>{if(e.target===$('popup'))$('popup').close()};
+function resizeArt(){
+ const w=clamp(Math.round((canvas.clientWidth||760)*Math.max(1.6,window.devicePixelRatio||1)/48),22,54)*48;
+ compact=canvas.clientWidth<640;
+ if(canvas.width!==w){canvas.width=w;canvas.height=w*25/48}
+ draw()
+}
+function openLessonLink(){
+ const fragment=location.hash.toLowerCase();
+ if(fragment==='#cell'||fragment==='#s-phase'){
+   changeMode('cell');
+   if(fragment==='#s-phase')seek(14);
+ }else if(fragment==='#replication'||fragment==='#semiconservative'){
+   changeMode('rep');
+   if(fragment==='#semiconservative')seek(36.4);
+ }else changeMode('structure');
+}
+window.addEventListener('hashchange',openLessonLink);
+openLessonLink();
+new ResizeObserver(resizeArt).observe(canvas);resizeArt();
+
+</script>
+</body>
+</html>

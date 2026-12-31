@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<title>2本の元の鎖に沿って新しい鎖が伸びるDNA複製の模式図</title>
+<g stroke-width="5">
+<path d="M12 13v7m18 2v9m18-9v-9M12 68v10m18 1v8m18-19v10m23-39v10m19 3v9m19-22v10" stroke="#ed549b"/>
+<path d="M12 24v7m18-19v7m18 5v7M12 80v8m18-19v7m18 5v7m23-36v9m19-22v10m19 3v9" stroke="#6195ff"/>
+<path d="M21 13v7m18 4v7m18-15v8M21 69v8m18 3v7m18-19v9m24-26v9m19-21v9" stroke="#ffa42b"/>
+<path d="M21 24v7m18-18v7m18 7v5M21 80v7m18-18v7m18 4v6m24-47v9m19 3v10" stroke="#41d899"/>
+</g>
+<path id="old" d="M6 12h42C66 12 60 39 79 39h35M6 88h42c18 0 12-27 31-27h35" stroke="#285f90" stroke-width="7"/>
+<path d="M6 12h42C66 12 60 39 79 39h35M6 88h42c18 0 12-27 31-27h35" stroke="#90ccf5" stroke-width="3.6"/>
+<path d="M6 32H56M6 68H56" stroke="#b8582b" stroke-width="7"/>
+<path d="M6 32H56M6 68H56" stroke="#ffad78" stroke-width="3.6"/>
+<g stroke="#b8582b" stroke-width="1.5" fill="#ffb889">
+<path d="M23 47l5-3 4 4-3 5-6-1Z"/><path d="M46 55l4-4 5 3-1 6-6 1Z"/>
+</g>
+<path d="M27 43v-4" stroke="#ffa42b" stroke-width="5"/><path d="M51 51v-5" stroke="#41d899" stroke-width="5"/>
+</svg>
