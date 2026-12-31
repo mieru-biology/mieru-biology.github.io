@@ -30,7 +30,7 @@ const stages=[
  ['32細胞','第5卵割','32細胞期','割球がさらに上下に分かれ、代表的な配置では8個ずつの4段になります。胚全体はほぼ同じ大きさのままです。'],
  ['桑実胚','卵割の進行','桑実胚','小さな割球が集まり、桑の実のように見えます。卵黄の多い植物極側では、動物極側よりも分裂が遅れがちです。'],
  ['胞胚','胞胚の形成','胞胚','<strong>胞胚腔</strong>が動物極側に偏って広がります。多くの卵黄を含む大きな細胞が、胞胚腔の底をつくっています。'],
- ['初期原腸','原腸形成','初期原腸胚','将来の背側に三日月形のくぼみが現れます。<strong>原口背唇</strong>の縁を回り込んで、細胞が胚の内側へ移動します。'],
+ ['初期原腸','原腸形成','初期原腸胚','背側に三日月形のくぼみが現れます。細胞は<strong>原口背唇</strong>を回り込み、胚の内側へ移動します。'],
  ['中期原腸','原腸形成','中期原腸胚','<strong>原腸</strong>が広がり、胞胚腔は小さくなります。原口に見える卵黄の多い細胞の塊が<strong>卵黄栓</strong>です。植物極側からも見てみましょう。'],
  ['後期原腸','原腸形成','後期原腸胚','卵黄栓が小さくなり、原口が狭まります。外側の<strong>外胚葉</strong>、原腸を囲む<strong>内胚葉</strong>、その間の<strong>中胚葉</strong>を色分けして確認できます。'],
  ['神経板','神経胚初期','神経板の形成','背側の外胚葉の一部が厚くなり、平らな<strong>神経板</strong>ができます。横断面は上が背側です。直下の中胚葉にある<strong>脊索</strong>を探しましょう。'],
@@ -48,8 +48,8 @@ const motion=[
  ['第5卵割','割球が上下に分かれ、動物極側と植物極側で大きさの差が見られます。'],
  ['第6卵割','動物極側の分裂が先に進み、割球ごとに分裂のタイミングがずれていきます。'],
  ['胞胚腔の拡大','卵割がさらに進み、内部の液体で満たされた空間が動物極側で広がっていきます。'],
- ['原口の形成','植物半球の背側で細胞層がくぼみます。胞胚腔とは別の空間ができ始めます。'],
- ['原腸の拡大','原口の縁から細胞が内側へ回り込みます。外側の細胞層は植物極側へと広がります。'],
+ ['原口の形成','植物半球の背側がくぼみ、<strong>原口</strong>ができます。縁に近づく細胞を追ってみましょう。'],
+ ['原腸の拡大','<strong>原口背唇</strong>を回り込んだ細胞は、外側の細胞層に沿って動物極側へ進みます。外側の層は植物極側へ広がります。'],
  ['原口の縮小','卵黄の多い細胞が胚の中に取り込まれます。原腸と胞胚腔の大きさを比べてみましょう。'],
  ['神経板の広がり','ここからは背側に注目します。脊索などからの働きかけで、外胚葉の一部が神経組織になります。'],
  ['神経板の折れ曲がり','神経板の中央がくぼみ、<strong>神経溝</strong>が深くなります。左右で盛り上がる<strong>神経ひだ</strong>に注目しましょう。'],
@@ -68,7 +68,9 @@ const tissueNotes={
  '腎節':'体節と側板の間にある中間中胚葉です。胴の前方では、その一部から幼生の腎臓である前腎ができます。',
  '側板':'体壁側と内臓側の二層に分かれます。間のすき間が体腔です。内胚葉に囲まれた原腸腔と見比べましょう。'
 };
-let focus='',neuralRun=false,freeCut=false;
+let focus='',neuralRun=false,gasRun=false,freeCut=false;
+const gastrulating=at=>at>=8&&at<=11;
+let autoPaint=false,paintChosen=false;
 const neuralStage=at=>at>=11.65&&at<=14.76;
 function pickTissue(value){
  focus=value;
@@ -124,6 +126,7 @@ function setMode(m,action=false){
  for(let b of $$('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
  $('depthRow').hidden=mode!=='cut';$('depth').value=0;
  if(action&&t>7){let [a,b]=natural(t);turn(a,b);autoCamera=true}
+ if(action)showText();
  dirty=true;
 }
 function switchAuto(){
@@ -134,6 +137,14 @@ function switchAuto(){
 }
 function showText(){
  const detailed=t>=14.38&&t<14.68;
+ const gas=gastrulating(t);
+ $('gasPlay').hidden=!gas;
+ const gasText=gasRun?(playing?'一時停止':'続きから'):'原腸形成を再生';
+ if($('gasPlay').textContent!==gasText)$('gasPlay').innerHTML=icon(gasRun&&playing?'pause':'play')+gasText;
+ if(!paintChosen){
+   if(t>=7.74&&t<=11&&!$('color').checked){$('color').checked=true;autoPaint=true}
+   if((t<7.74||t>11)&&autoPaint){$('color').checked=false;autoPaint=false}
+ }
  $('neuralPlay').hidden=t<11.65||t>14.76;
  const buttonText=neuralRun?(playing?'一時停止':'続きから'):'神経胚を再生';
  if($('neuralPlay').textContent!==buttonText)$('neuralPlay').innerHTML=icon(neuralRun&&playing?'pause':'play')+buttonText;
@@ -148,9 +159,11 @@ function showText(){
  if(detailed){name=advanced[2];kind=advanced[1];prose=advanced[3]}
  else if(t>14.04&&t<14.38){kind='神経胚後期';name='中胚葉の分化が進む';prose='体節の腹側に、前腎のもとになる部分が見え始めます。側板の中にもすき間ができます。'}
  else if(t>=13.76&&t<13.91){kind='神経胚';name='神経管の閉鎖';prose='左右の神経ひだが合わさると、溝の内側が<strong>神経管</strong>の内面になります。管は表皮から分かれていきます。'}
- if(lastText!==name){
+ const watching=gas&&mode==='cut'&&$('flow').checked;
+ if(watching&&t<=9.04)prose+=' 正中断面の<strong>白い丸</strong>は、予定中胚葉の細胞の一つです。';
+ if(lastText!==name+watching){
   $('stageName').textContent=miniTitle.textContent=name;$('kind').textContent=kind;
-  $('description').innerHTML=prose;lastText=name;
+  $('description').innerHTML=prose;lastText=name+watching;
  }
  const stageIndex=steps.reduce((a,v,i)=>Math.abs(v-t)<Math.abs(steps[a]-t)?i:a,0);
  if(lastStage!==stageIndex){
@@ -192,7 +205,7 @@ function recenter(){
  turn(...natural(t));autoCamera=true;
 }
 function seek(at,jump=false){
- neuralRun=false;setPlay(false);t=clamp(at,0,limit);switchAuto();
+ gasRun=neuralRun=false;setPlay(false);t=clamp(at,0,limit);switchAuto();
  if(autoCamera){let [a,b]=natural(t);heading=a;tilt=b;viewTween=null}
  showText();dirty=true;
 }
@@ -201,7 +214,7 @@ function setPlay(play){
  playing=play;if(software)size();
  $('play').innerHTML=icon(play?'pause':'play');
  $('play').title=play?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
- prevStamp=0;dirty=true;if(neuralRun)showText();
+ prevStamp=0;dirty=true;if(neuralRun||gasRun)showText();
 }
 function setRotate(a){rotating=a;if(software)size();$('rotate').setAttribute('aria-pressed',a);if(a){autoCamera=false;viewTween=null}dirty=true}
 function turn(a,b){
@@ -218,6 +231,16 @@ function focusCamera(i){
 }
 function magnify(by){zoom=clamp(zoom*by,.63,3.2);dirty=true}
 $('play').onclick=()=>setPlay(!playing);
+function midline(){
+ setRotate(false);zoom=1;viewTween=null;manual=false;
+ setMode('cut');heading=tilt=0;autoCamera=true;dirty=true;
+}
+$('cutMap').onclick=midline;
+$('gasPlay').onclick=()=>{
+ if(gasRun){setPlay(!playing);return}
+ midline();$('flow').checked=true;
+ seek(8,true);gasRun=true;setPlay(true);
+};
 $('neuralPlay').onclick=()=>{
  if(neuralRun){setPlay(!playing);return}
  // Keep a chosen transverse angle for a close look at the moving folds.
@@ -244,7 +267,7 @@ $('rotate').onclick=()=>setRotate(!rotating);
 $('home').onclick=recenter;$('zoomIn').onclick=()=>magnify(1.19);$('zoomOut').onclick=()=>magnify(1/1.19);
 $$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
 $$('[data-cam]').forEach(b=>b.onclick=()=>focusCamera(+b.dataset.cam));
-$$('.options input').forEach(el=>el.oninput=()=>{dirty=true;showText()});
+$$('.options input').forEach(el=>el.oninput=()=>{if(el.id==='color')paintChosen=true;dirty=true;showText()});
 function spin(x,y){viewTween=null;autoCamera=false;setRotate(false);heading-=x;tilt=clamp(tilt+y,-1.5707,1.5707);dirty=true}
 const fingers=new Map();
 view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);setRotate(false);viewTween=null};
@@ -281,8 +304,56 @@ document.addEventListener('keydown',e=>{
 function project(x,y,z){
  let p=new T.Vector3(x,y,z).project(camera);return [(1+p.x)*W/2,(1-p.y)*H/2];
 }
+function drawCellMotion({paths}){
+ const w=clamp(scale*.018,2.3,4.7);
+ ctx.save();ctx.lineJoin=ctx.lineCap='round';
+ for(const route of paths){
+   const points=route.map(p=>project(...p)),[x,y]=points.pop();
+   const length=w*3.3;
+   while(points.length>1&&Math.hypot(x-points.at(-1)[0],y-points.at(-1)[1])<length*.84)points.pop();
+   const [a,b]=points.at(-1),angle=Math.atan2(y-b,x-a);
+   const line=new Path2D();
+   for(const p of points)line.lineTo(...p);
+   line.lineTo(x-length*.66*Math.cos(angle),y-length*.66*Math.sin(angle));
+   const tip=new Path2D();tip.moveTo(x,y);
+   for(const k of [1,-1])tip.lineTo(x-length*Math.cos(angle+k*.46),y-length*Math.sin(angle+k*.46));
+   tip.closePath();
+   ctx.strokeStyle='#fff9ee';ctx.lineWidth=w+2.6;ctx.stroke(line);
+   ctx.lineWidth=2.5;ctx.stroke(tip);
+   ctx.fillStyle=ctx.strokeStyle='#c31532';ctx.lineWidth=w;ctx.stroke(line);ctx.fill(tip);
+ }
+ ctx.restore();
+}
+function drawTracer(mark){
+ if(mark){
+   ctx.save();
+   const [x,y]=project(...mark),r=clamp(.035*scale,4,10);
+   ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+   ctx.globalCompositeOperation='destination-out';ctx.fill();ctx.globalCompositeOperation='source-over';
+   ctx.lineWidth=4.7;ctx.strokeStyle='#53202f';ctx.stroke();
+   ctx.lineWidth=2.7;ctx.strokeStyle='#fff';ctx.stroke();
+   ctx.restore();
+ }
+}
+
 function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
+ const sectional=gastrulating(t)&&mode==='cut';
+ const median=sectional&&Math.abs(eye.z)>.99995&&Math.abs(plane.constant)<.001;
+ $('cutMap').hidden=!sectional;$('flowRow').hidden=!sectional;
+ let tracer=null;
+ if(sectional){
+   const guides=models[1].guides(),map=$('cutMap'),label=map.lastElementChild;
+   const title=median?'正中断面':Math.abs(eye.z)>.99995?'縦断面':Math.abs(eye.y)>.99995?'水平断面':'断面の位置';
+   if(label.textContent!==title)label.textContent=title;
+   const side=eye.z>0?'左が背側':'右が背側';
+   const info=median?title+'・'+side:title;
+   if(map.dataset.view!==info){
+     map.dataset.view=info;map.setAttribute('aria-label',info+'。押すと標準の正中断面に戻ります');
+   }
+   drawGastrulaLocator(map.querySelector('canvas'),plane,guides.lip,guides.lipReach,guides.fold,opt.color);
+   if(median&&$('flow').checked){drawCellMotion(guides);tracer=guides.mark}
+ }
  const section=t>11&&models[2].crossSection(playing);
  $('sectionMap').hidden=!section;
  if(section){
@@ -298,9 +369,10 @@ function annotate(labs,opt){
  else labs.push([eye.y>0?'動物極':'植物極',0,Math.sign(eye.y),0])
  }
  const legend=$('legend');
- const legendBottom=!legend.hidden&&W>580?legend.offsetTop+legend.offsetHeight+23:0;
+ const legendBottom=!legend.hidden&&W>580&&(!sectional||legend.offsetTop<H*.5)?legend.offsetTop+legend.offsetHeight+23:0;
  let placed=[];ctx.font='600 '+(narrow?12:small?13:15)+'px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
  const h=narrow?24:30;
+ if(sectional&&narrow&&opt.axes)labs=labs.filter(([s])=>s!=='動物極側の細胞');
  let labels=labs.filter(a=>opt.labels||['動物極','植物極'].includes(a[0])).map(([s,...point],i)=>{
  let [x,y]=project(...point);let side=x<W*.46?-1:x>W*.54?1:(i%2===0?-1:1);
  if(s==='胞胚腔'||s==='卵黄栓'||s==='神経ひだ')side=1;
@@ -309,6 +381,9 @@ function annotate(labs,opt){
  if(s==='大きな割球'&&Math.abs(x-W*.5)<W*.18)side=1;
  if(s==='卵黄に富む細胞'&&x>W*.4)side=1;
  if(s==='動物極'||s==='植物極')side=1;
+ if(sectional&&narrow){
+   if(s==='動物極'||s==='植物極')side=-1;
+ }
  let wd=ctx.measureText(s).width+(narrow?12:20);
  return {s,x,y,side,wd};
  }).filter(o=>o.x>0&&o.x<W&&o.y>0&&o.y<H).sort((a,b)=>a.y-b.y);
@@ -331,19 +406,31 @@ function annotate(labs,opt){
  if(s==='精子'&&W<580)ly=high;
  if(side<0&&legendBottom&&W/2-scale*1.14-wd-18<legend.offsetLeft+legend.offsetWidth+10)high=Math.max(high,legendBottom);
 
- if(s==='原口'&&t>9.7&&W<630){side=1;ly=H*.61;}
+ if(!sectional&&s==='原口'&&t>9.7&&W<630){side=1;ly=H*.61;}
+ if(sectional){
+   if(eye.z<-.99&&['原腸','原口','原口背唇','卵黄栓','胞胚腔'].includes(s))side*=-1;
+   if(s==='中胚葉')ly=H*.32;
+   if(s==='動物極')ly=high;
+   if(s==='植物極')ly=low;
+   if(s==='胞胚腔'&&t<9.58)ly=H*.408;
+   if(s==='卵黄に富む細胞'&&narrow)ly=H*.74;
+   if(s==='原口'||s==='原口背唇')ly=(opt.axes&&narrow?.625:.765)*H;
+   if(s==='原腸')ly=clamp(ly,H*.49,H*.61);
+   if(side===1)high=Math.max(high,$('cutMap').offsetTop+$('cutMap').offsetHeight+h*.5+3);
+ }
  if(narrow&&s==='卵黄栓')ly=low;
  if(narrow&&s==='小さな割球')ly=high;
  if(narrow&&s==='大きな割球')ly=low;
- if(W<=580&&!legend.hidden)low-=31;
+ if(!legend.hidden&&(W<=580||sectional&&legend.offsetTop>H*.5))low-=31;
  ly=clamp(ly,high,low);
  let avoid=yy=>placed.some(q=>q.side===side&&Math.abs(q.y-yy)<h+7);
  if(avoid(ly)){
  let base=ly;for(let i=1;i<10;i++){let yn=base+(i%2?1:-1)*Math.ceil(i/2)*(h+7);if(yn>=high&&yn<=low&&!avoid(yn)){ly=yn;break}}
  }
- let inside=Math.abs(ly-H/2)<78,edge=side>0&&inside?(small?51:78):(small?10:22);
+ let inside=Math.abs(ly-H/2)<(sectional&&narrow?72:78),edge=side>0&&inside?(small?51:78):(small?10:22);
  const offset=narrow?.83:1.14;
  let lx=side<0?Math.max(edge,W/2-scale*offset-wd-18):Math.min(W-edge-wd,W/2+scale*offset+18);
+ if(sectional&&narrow&&side===1&&s==='卵黄に富む細胞'){lx=W-wd-8;ly=H/2+72}
  if(narrow&&side===1&&inside&&lx<x+8){
    let yy=ly<H/2?H/2-83:H/2+83;
    if(yy>=high&&yy<=low&&!avoid(yy)){ly=yy;lx=W-wd-10}
@@ -354,12 +441,17 @@ function annotate(labs,opt){
  ctx.beginPath();ctx.arc(x,y,3.7,0,Math.PI*2);ctx.fillStyle='#237d67';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.945)';ctx.strokeStyle='#d1e2da';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(lx,ly-h/2,wd,h,7);ctx.fill();ctx.stroke();ctx.fillStyle='#1b5449';ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(s,lx+wd/2,ly+.6);
  }
+ drawTracer(tracer);
 }
 const softEdge=document.createElement('canvas');softEdge.id='dissolve';softEdge.style.cssText='position:absolute;inset:0;height:100%;width:100%;pointer-events:none;';view.after(softEdge);softEdge.hidden=true;
 function draw(){
  eye.set(Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),Math.cos(heading)*Math.cos(tilt));
  const frame=Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26);
  scale=frame*zoom*(1-.18*smooth((t-14.5)/1.5)*(W/H<1.27?1:0)+.34*smooth((t-12)/2)*smooth((Math.abs(eye.x)-.73)/.23)*(mode==="cut"?1:0))*(.895+.105*smooth(t/.6))*(1-.078*(W<=580&&!$('legend').hidden));
+ const gasCut=mode==='cut'&&t>=7.74&&t<=11;
+ const raise=gasCut&&!$('legend').hidden&&(W<=580||$('legend').offsetTop>H*.5)?14:0;
+ if(gasCut&&W<=580)scale=zoom*Math.max(63,Math.min((H-111-raise*2)*.485,(W-119)*.493));
+ else if(raise)scale*=.91;
  const fixed=mode==='cut'&&neuralStage(t)&&!freeCut;
  if(fixed){
   const small=W<=580,extra=small&&!$('legend').hidden?27:0;
@@ -375,6 +467,7 @@ function draw(){
   const offset=-Math.cos(heading)*(.115+.23*smooth((t-12)/2));
   camera.left+=offset;camera.right+=offset;
  }
+ camera.top-=raise/scale;camera.bottom-=raise/scale;
  camera.updateProjectionMatrix();
 
  camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld();
@@ -410,8 +503,9 @@ function draw(){
 function stageDuration(at){
  // Give the folding and fusion time to read at the normal playback rate.
  // Vary the pace continuously through both stage boundaries.
+ if(at>=8&&at<11)return at<9?5:at<10?7.2:6;
  if(at>=12&&at<14)return 5.1+1.3*smooth((at-12)/.95)+3.2*smooth((at-13.3)/.7);
- return at<1?4.75:at<4?3.7:at<6?5.5:at<8?4.6:at<11?5.45:at>=14&&at<15?9.6:5.1;
+ return at<1?4.75:at<4?3.7:at<6?5.5:at<8?4.6:at>=14&&at<15?9.6:5.1;
 }
 function loop(now){
  requestAnimationFrame(loop);
@@ -428,6 +522,7 @@ function loop(now){
    let [a,b]=natural(t),d=1-Math.exp(-5*dt);
    heading+=(a-heading)*d;tilt+=(b-tilt)*d;
   }
+  if(gasRun&&t>=11){t=11;gasRun=false;setPlay(false)}
   if(neuralRun&&t>=14.5){t=14.5;neuralRun=false;setPlay(false)}
   if(t>=limit)setPlay(false);showText();
  }
@@ -437,8 +532,8 @@ function loop(now){
 }
 size();setMode(defaultMode(start));seek(start,true);
 const displayQuery=new URLSearchParams(location.search);
-if((t===5&&displayQuery.get('view')==='vegetal')||(t===8&&displayQuery.get('paint')==='1')){
- $('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
+if((t===5&&displayQuery.get('view')==='vegetal')||(gastrulating(t)&&displayQuery.get('paint')==='1')){
+ autoPaint=false;paintChosen=true;$('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
 }
 if(t>=11.65){
  if(displayQuery.get('view')==='cut'){setMode('cut');heading=Math.PI/2;tilt=0;autoCamera=false}
@@ -454,3 +549,81 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlay(fal
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();setPlay(false);$('startup').hidden=false;$('startup').textContent='3D表示を復旧しています…'});
 view.addEventListener('webglcontextrestored',()=>{dirty=true});
 })();
+
+// Fixed oblique view from the dorsal and vegetal sides. The plane and its
+// intersection with the unit sphere follow the live cut in embryo coordinates.
+function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint){
+ const ctx=canvas.getContext('2d'),V=THREE.Vector3;
+ const {sin,cos,acos,atan2,hypot,sqrt,min,max,abs,PI}=Math;
+ const az=.94,el=.37,eye=new V(-sin(az)*cos(el),-sin(el),cos(az)*cos(el));
+ const right=new V(cos(az),0,sin(az)),down=right.clone().cross(eye);
+ const project=p=>[right.dot(p),down.dot(p)];
+ const n=plane.normal,center=n.clone().multiplyScalar(-plane.constant);
+ const u=n.clone().cross(abs(n.y)>.994?new V(0,0,1):new V(0,1,0)).normalize();
+ const v=u.clone().cross(n),sheet=new Path2D();
+ let extent=1.47;
+ for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   const [x,y]=project(center.clone().addScaledVector(u,1.17*a).addScaledVector(v,1.15*b));
+   extent=max(extent,abs(x)+.07,abs(y)+.07);
+   sheet.lineTo(x,y);
+ }
+ sheet.closePath();
+ const half=canvas.width/2,scale=half/extent;
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.setTransform(scale,0,0,scale,half,half);ctx.lineJoin=ctx.lineCap='round';
+ const disk=new Path2D();disk.arc(0,0,1,0,2*PI);
+ function line(path,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke(path)}
+ function fill(path,color){ctx.fillStyle=color;ctx.fill(path,'evenodd')}
+ // For the cap axis·p >= d, the visible edge has eye·p >= 0.
+ // Close that arc along the silhouette to paint only the exposed surface.
+ function cap(axis,d){
+   const [x,y]=project(axis),z=eye.dot(axis),h=hypot(x,y),a=atan2(y,x),r=sqrt(1-d*d);
+   const edge=new Path2D(),area=new Path2D(),hidden=abs(d)>=h&&z*d<0;
+   const angle=abs(d)>=h?PI:acos(max(-1,min(1,-z*d/(h*r))));
+   for(let i=0;i<=88;i++){
+     const f=angle*(i/44-1),p=h*d-z*r*cos(f),q=r*sin(f);
+     edge.lineTo(cos(a)*p-sin(a)*q,sin(a)*p+cos(a)*q);
+   }
+   if(hidden){
+     if(d<0)area.addPath(disk);
+     return {edge,area,hidden};
+   }
+   area.addPath(edge);
+   if(abs(d)<h){
+     const b=acos(d/h);
+     area.arc(0,0,1,a+b,a-b,true);
+   }else if(z<0)area.addPath(disk);
+   return {edge,area};
+ }
+ function plate(){
+   fill(sheet,'#53b9ff66');line(sheet,'#117cbd',.05);
+ }
+ plate();
+ const vegetal=new V(0,-1,0);
+ fill(disk,paint?'#80c6ea':'#9d7156');
+ if(paint)fill(cap(vegetal,cos(lip+.56*(1-fold)+.16*max(0,min(1,(lip-.46)/.56)))).area,'#f28772');
+ fill(cap(vegetal,cos(lip+(paint?0:.34*(1-fold)))).area,paint?'#ffc048':'#ffe2a1');
+ const light=ctx.createRadialGradient(-.34,-.41,.07,-.17,-.18,1.2);
+ light.addColorStop(0,'#ffffff86');light.addColorStop(.56,'#ffffff09');light.addColorStop(1,'#4226145e');
+ fill(disk,light);line(disk,'#624738',.045);
+ if(fold>0&&lipReach>0){
+   const groove=new Path2D(),arc=min(PI,lipReach);
+   let drawing=false;
+   for(let i=-56;i<=56;i++){
+     const f=arc*i/56,p=new V(-sin(lip)*cos(f),-cos(lip),sin(lip)*sin(f));
+     if(eye.dot(p)<0){drawing=false;continue}
+     if(drawing)groove.lineTo(...project(p));else groove.moveTo(...project(p));
+     drawing=true;
+   }
+   ctx.globalAlpha=fold;
+   line(groove,'#ffedbe',.12);line(groove,'#802d23',.071);
+   ctx.globalAlpha=1;
+ }
+ const sign=eye.dot(n)>0?-1:1;
+ const {area,edge,hidden}=cap(n.clone().multiplyScalar(sign),-sign*plane.constant);
+ ctx.save();ctx.clip(area,'evenodd');plate();ctx.restore();
+ // A deep cut can lie entirely behind the visible hemisphere.
+ if(hidden)ctx.globalAlpha=.43;
+ ctx.setLineDash([.18,.16]);line(edge,'#ffffff',.137);line(edge,'#00529e',.081);
+ ctx.restore();
+}

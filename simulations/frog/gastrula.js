@@ -137,10 +137,21 @@ function makeGastrula(){
   if(current)current.obj.visible=false;
   current=sheets[n]||(sheets[n]=surface(n));current.obj.visible=true;
   let {all,cells,geo,pos,rgb}=current,j=0;
+  const f=flowState();
   for(let a of all){
    // Surface epiboly, stretching the animal cap towards the vegetal pole.
    let u=a.u,phi=a.phi;
-   let theta=u-(1.14-lip)*(u<1.14?u/1.14:(pi-u)/(pi-1.14));
+   const passed=mix(f.ventral,f.dorsal,.5+.5*cos(phi));
+   const edge=marginEdge(passed);
+   // The exposed portion of the marginal belt feeds into the groove.
+   // Its leading edge sinks below the lip as the animal cap spreads.
+   let theta;
+   if(u<=1.14)theta=u*lip/1.14;
+   else if(u<1.854){
+     const s=(u-1.14)/.714;
+     const remaining=max(.027,1-passed);
+     theta=lip+(edge-lip)*(.04*s+.96*max(0,1-(1-s)/remaining));
+   }else theta=pi-(pi-edge)*(pi-u)/(pi-1.854);
    let q=age(a.a)*exp(-(((theta-lip)/.066)**2)),r=1-.078*q;
    a.x.set(-sin(theta)*cos(phi),-cos(theta),sin(theta)*sin(phi));a.v.copy(a.x).multiplyScalar(r);
    a.theta=theta;a.groove=q;
@@ -148,7 +159,7 @@ function makeGastrula(){
   for(let a of cells){
    const v=a.v,size=(1.04-.30*a.noise)/n;
    if(op.color){
-    let m=region(v.x,v.y,v.z,v.length());c.copy([blue,red,yellow][m]);
+    const m=time<7.74?region(v.x,v.y,v.z,v.length()):a.u<1.14?2:a.u<1.854?1:0;c.copy([blue,red,yellow][m]);
    }else{
     c.copy(cream).lerp(pigment,pigmentAt(a.theta,a.a));
     if(a.theta<lip+.15&&a.theta>lip-.15)c.lerp(black,.72*a.groove);
@@ -194,37 +205,203 @@ function makeGastrula(){
   }
   return d;
  }
+ // Material coordinates are assigned once. Each moving site carries its own
+ // layer, shade and nucleus. A cut is the intersection of the 3D Voronoi
+ // diagram with the actual clipping plane, including for oblique/deep cuts.
+ const sites=[];
+ function shell(layer,row,steps,longitude){
+   for(let j=0;j<steps;j++){
+     const count=2*Math.max(1,Math.round(longitude((j+.5)/steps)/2));
+     for(let i=0;i<count;i++){
+       const id=sites.length+1;
+       const phi=tau*(i+.13*(j%2?1:-1)+.22*(rand(id+8)-.5))/count;
+       const s=(j+.5+.42*(rand(id+.25)-.5))/steps;
+       sites.push({id,layer,row,s,phi,cs:cos(phi),sn:sin(phi),noise:rand(id+36),
+         jitter:.028*(rand(id+.81)-.5)});
+     }
+   }
+ }
+ for(let row=0;row<2;row++){
+   shell(0,row,31,s=>76*sin(2.1*s));
+   shell(1,row,22,s=>50-7*s);
+ }
+ // Deep cells of the blastocoel roof spread with the cap. Their radial
+ // position follows the approaching front of the involuting mantle.
+ shell(0,2,20,s=>53*sin(1.56*s));
+ // Large vegetal cells and the deep endoderm. The surface of the yolk plug
+ // contracts while the bulk of the tissue is displaced towards the animal pole.
+ const spacing=.094;
+ for(let k=-11;k<=11;k++)for(let j=-12;j<=9;j++)for(let i=-11;i<=11;i++){
+   const id=10000+(k+11)*511+(j+12)*23+i+11;
+   const x=spacing*(i+.46*(j&1)+.42*(rand(id+.3)-.5)),
+         y=spacing*(.89*j+.38*(rand(id+.7)-.5)),
+         z=spacing*(.91*k+.42*(rand(id+.1)-.5));
+   const r=hypot(x,y,z),theta=acos(-y/(r||1));
+   if(r>(theta<1.14?.997:.737))continue;
+   sites.push({id,layer:2,r,theta,baseX:x,baseY:y,baseZ:z,noise:rand(id+3)});
+ }
+ // Follow a single dorsal marginal cell even during backwards scrubbing.
+ const tracer=sites.filter(q=>q.layer===1&&!q.row&&q.cs>.99)
+   .sort((a,b)=>abs(a.s-.51)-abs(b.s-.51))[0];
+ // Centre this example on the initial median plane.
+ tracer.cs=1;tracer.sn=0;
+ let mark=null;
+ const phase=(a,b,t)=>{const u=sat((t-a)/(b-a));return .68*u+.32*u*u*(3-2*u)};
+ function flowState(){
+   const a=phase(8.08,9,time),b=phase(9,10,time),d=phase(10,11,time);
+   return {a,b,d,dorsal:.345*a+.445*b+.276*d,ventral:.035*a+.39*b+.641*d,
+     long:2.03+.93*b+.235*d,short:1.59+.62*d};
+ }
+ function marginEdge(passed){
+   return lip+.074+.64*max(0,1-passed)-.06*S(.9,1.065,passed);
+ }
+ function streamline(layer,s,row,cs,f){
+   const dorsal=.5+.5*cs,
+     passed=mix(f.ventral,f.dorsal,dorsal),
+     length=mix(f.short,f.long,dorsal);
+   if(layer===0){
+     // Expansion of the animal cap towards the moving marginal zone.
+     const edge=marginEdge(passed);
+     const theta=pi-(pi-edge)*s*(row===2?.89:1);
+     if(row===2)return [theta,0]; // roof radius also depends on azimuth
+     const roof=S(1.78,2.25,theta)*(1-S(8.6,9.77,time));
+     return [theta,.969-.062*row-(.012+.094*row)*roof];
+   }
+   if(layer===1){
+     // Signed distance from the turn. Successive marginal cells approach
+     // the lip, bend inwards, then extend back under the spreading cap.
+     const u=s-passed,v=u*mix(length,.64,S(-.16,-.005,u));
+     const bend=.094-.046*row;
+     const turn=v/hypot(v,bend);
+     const theta=lip+.17+.113*S(.045,-.09,u)+hypot(v,bend)-bend;
+     const r=.878+.095*turn+row*(-.066*turn)-.008*(1-turn*turn);
+     return [theta,r];
+   }
+ }
+ function moveCells(f){
+   const up=.078*f.a+.134*f.b+.107*f.d;
+   for(const q of sites){
+     if(q.layer<2){
+       const {layer,row,s,cs,sn,jitter}=q;
+       const [back,r0]=streamline(layer,s,row,1,f),[belly,r1]=streamline(layer,s,row,-1,f);
+       let r=mix(r1,r0,.5+.5*cs)+jitter;
+       if(row===2&&layer===0){
+         const side=(cs+1)*.5;
+         const leading=lip+.175+mix(f.ventral*f.short,f.dorsal*f.long,side);
+         const thin=max(S(leading+.55,leading+.04,mix(belly,back,side)),S(9.71,10.85,time));
+         r=mix(.763-.043*f.a-.018*f.b,.889,thin)+jitter;
+       }
+       // Tilt the whole latitude as dorsal and ventral involution diverge.
+       // The advancing sheet then crosses the pole without collapsing there.
+       const theta=(back+belly)*.5,tilt=(back-belly)*.5;
+       const x=-r*sin(theta)*cs,y=-r*cos(theta);
+       q.x=x*cos(tilt)+y*sin(tilt);q.y=y*cos(tilt)-x*sin(tilt);q.z=r*sin(theta)*sn;
+     }else{
+       const {baseX:x,baseY:y,baseZ:z,r,theta}=q;
+       const free=1-S(.32,.755,r);
+       const indent=S(.21,.45,y)*(1-S(9.66,10.73,time))*S(.39,.739,r);
+       const chamber=1-.26*indent;
+       const h=up*free;
+       const plug=S(.65,.97,r)*S(1.2,.92,theta);
+       const margin=S(.61,.88,r)*S(1.2,1.13,theta);
+       const roll=margin*(1.14-lip);
+       const contraction=1-roll*(.46+.32*S(.87,.34,theta));
+       q.x=x*contraction*chamber+h*(.46+.2*y);
+       q.z=z*contraction*chamber;
+       q.y=y*chamber+h*(1-.26*y)+roll*(.10+.07*S(.4,1,theta))-.073*plug*S(.7,.25,lip)*S(.34,.04,theta);
+     }
+   }
+ }
+ const binSize=.12,gridSize=24,grid=Array.from({length:gridSize*gridSize},()=>[]);
+ const neighbours=[0];
+ for(let r=1;r<=2;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)
+   if(max(abs(i),abs(j))===r)neighbours.push(i+j*gridSize);
+ function livingSection(op){
+   const normal=op.plane.normal,offset=op.plane.constant,near=[];
+   mark=null;
+   for(const cell of grid)cell.length=0;
+   for(const q of sites){
+     const {x,y,z}=q;
+     const dist=x*normal.x+y*normal.y+z*normal.z+offset;
+     if(abs(dist)>.119)continue;
+     q.u=x*e1.x+y*e1.y+z*e1.z;q.v=x*e2.x+y*e2.y+z*e2.z;
+     q.d=dist*dist;
+     q.bin=12+Math.floor(q.u/binSize)+gridSize*(12+Math.floor(q.v/binSize));
+     grid[q.bin].push(q);near.push(q);
+   }
+   function vertex(u,v){
+     const x=center.x+u*e1.x+v*e2.x,y=center.y+u*e1.y+v*e2.y,z=center.z+u*e1.z+v*e2.z;
+     return {x,y,z,f:value(x,y,z)};
+   }
+   // Intersect half-planes of nearby sites. Squared distance to the cut is
+   // the power correction: cells shrink continuously as they leave the slice.
+   for(const q of near){
+     const {u,v,bin}=q;
+     let poly=[[-.14,-.14],[.14,-.14],[.14,.14],[-.14,.14]];
+     for(const di of neighbours){
+       for(const other of grid[bin+di]){
+         if(other===q)continue;
+         const x=other.u-u,y=other.v-v,l=x*x+y*y;
+         const c=(l+other.d-q.d)*.5;
+         if(c>.16*(abs(x)+abs(y)))continue;
+         let a=poly[poly.length-1],fa=x*a[0]+y*a[1]-c;
+         let keep=0;
+         for(const b of poly)if(x*b[0]+y*b[1]<=c)keep++;
+         if(keep===poly.length)continue;
+         if(!keep){poly=[];break}
+         const out=[];
+         for(const b of poly){
+           const fb=x*b[0]+y*b[1]-c;
+           if((fa<=0)!==(fb<=0)){
+             const k=fa/(fa-fb);
+             out.push([mix(a[0],b[0],k),mix(a[1],b[1],k)]);
+           }
+           if(fb<=0)out.push(b);
+           a=b;fa=fb;
+         }
+         poly=out;
+       }
+       if(!poly.length)break;
+     }
+     if(poly.length<3)continue;
+     const corners=poly.map(([a,b])=>vertex(u+a,v+b));
+     const first=num;
+     sectionCell(corners,q.layer===2?.093:.069,q.noise,op,q.layer);
+     if(q===tracer&&num>first)mark=[q.x,q.y,q.z];
+   }
+ }
+
  const ring=[];
  let num=0,ind=0,nu=0;
- function sectionCell(corners,size,seed,op){
+ function sectionCell(corners,size,seed,op,layer){
    let n=corners.length;ring.length=0;
    const start=corners.findIndex(q=>q.f<0);
-   if(start<0){ring.push(...corners);emitCell(size,seed,op);return}
+   if(start<0){ring.push(...corners);emitCell(size,seed,op,layer);return}
    for(let i=0;i<n;i++){
     let q=corners[(i+start)%n],r=corners[(i+start+1)%n];
     if(q.f>=0)ring.push(q);
     if((r.f>=0)!==(q.f>=0)){
      let t=q.f/(q.f-r.f);
      ring.push({x:mix(q.x,r.x,t),y:mix(q.y,r.y,t),z:mix(q.z,r.z,t)});
-     if(r.f<0){emitCell(size,seed,op);ring.length=0}
+     if(r.f<0){emitCell(size,seed,op,layer);ring.length=0}
     }
    }
  }
- function emitCell(size,seed,op){
+ function emitCell(size,seed,op,layer){
    let n=ring.length;if(n<3)return;
    let x=0,y=0,z=0;
    for(let q of ring){x+=q.x;y+=q.y;z+=q.z}
    x/=n;y/=n;z/=n;
    const radius=hypot(x,y,z)||.001;
-   const type=region(x,y,z,radius);
+   const type=layer??region(x,y,z,radius);
    c.copy((op.color?[blue,red,yellow]:[cortex,tan,yolk])[type]);
    if(!op.color&&radius>.911)c.lerp(pigment,.83*pigmentAt(acos(-y/radius),atan2(abs(z),-x)));
-   const lum=.93+.145*seed+y*.066-x*.047;
+   const lum=.89+.224*seed+y*.066-x*.047;
    c.multiplyScalar(lum);
    const j=num;
    cp.setXYZ(num,x,y,z);cc.setXYZ(num++,c.r*1.14,c.g*1.14,c.b*1.14);
    for(let k=0;k<2;k++){
-     const g=k?1:.77,shade=k?.55:1;
+     const g=k?1:.77,shade=k?.46:1;
      for(let v of ring){
        cp.setXYZ(num,mix(x,v.x,g),mix(y,v.y,g),mix(z,v.z,g));
        cc.setXYZ(num++,c.r*shade,c.g*shade,c.b*shade);
@@ -250,6 +427,11 @@ function makeGastrula(){
     return {x,y,z,f:value(x,y,z)};
    }
    num=ind=0;
+   if(time>=7.74){
+     moveCells(flowState());livingSection(op);
+     cp.needsUpdate=cc.needsUpdate=ci.needsUpdate=true;sectionGeo.setDrawRange(0,ind);
+     return;
+   }
    let rows=[];
    for(let k=0;k<=bands;k++){
     let r=radius*(1-(1-k/bands)**1.27),count=k===0?1:max(6,Math.round(tau*r/dr*(.66+.48*S(.68,.94,r))));
@@ -320,16 +502,14 @@ function makeGastrula(){
     if(cut)op.plane.projectPoint(point,point);
     return value(point.x,point.y,point.z)<-.012;
    };
-   if(t<10.85||!op.color){
-    point.set(bx,by,0);
-    if(cut){
+   point.set(bx,by,0);
+   if(cut){
      // Project the ellipsoid centre in unit-sphere coordinates.
      const n=new V(normal.x*bw,normal.y*bh,normal.z*bd),d=op.plane.distanceToPoint(point)/n.lengthSq();
      point.x-=d*n.x*bw;point.y-=d*n.y*bh;point.z-=d*n.z*bd;
-    }
-    if(!cut||hypot((point.x-bx)/bw,(point.y-by)/bh,point.z/bd)<.96)labels.push(['胞胚腔',...point.toArray()]);
    }
-   if(t<9.47)labels.push(['卵黄に富む細胞',.29,-.56,-.02]);
+   if(!cut||hypot((point.x-bx)/bw,(point.y-by)/bh,point.z/bd)<.96)labels.push(['胞胚腔',...point.toArray()]);
+   if(t<9.47)labels.push(['卵黄に富む細胞',.35,-.58,-.02]);
    if(t<8.67)labels.push(['動物極側の細胞',-.33,.82,-.02]);
    if(t>=9.04)for(let j of [31,37,26,42,20,46,14]){
     let f=path[j];
@@ -337,7 +517,10 @@ function makeGastrula(){
      labels.push(['原腸',...point.toArray()]);break;
     }
    }
-   if(t>9.7&&op.color)labels.push(['中胚葉',-.824,.13,-.02]);
+   if(t>9.53&&op.color){
+     const a=min(2.31,streamline(1,.025,0,1,flowState())[0]-.74);
+     labels.push(['中胚葉',-.811*sin(a),-.811*cos(a),0]);
+   }
   }else if(t<8.7){
    labels.push(['動物極側の細胞',-.29,.64,.7],['植物極側の細胞',.365,-.658,.625]);
   }
@@ -353,5 +536,36 @@ function makeGastrula(){
   }).slice(0,5);
   return labels.slice(0,5);
  }
- return {root,update};
+ function guides(){
+   const f=flowState(),paths=[];
+   // Arrows use the same meridian and moving lip as the sites. Positions
+   // are in embryo coordinates: zoom, projection and reversal stay in sync.
+   function arc(side,r,from,to,count=18){
+     return Array.from({length:count+1},(_,i)=>{
+       const a=mix(from,to,i/count);
+       return [side*r*sin(a),-r*cos(a),0];
+     });
+   }
+   const edge=marginEdge(f.ventral);
+   paths.push(arc(1,.94,edge+.98,edge+.51));
+   const advance=.09*f.a+.14*f.b+.11*f.d;
+   const x=.022+.4*advance,y=-.54+.51*advance;
+   paths.push([[x,y,0],[x+.029,y+.128,0],[x+.072,y+.248,0],[x+.135,y+.356,0]]);
+   if(time<8.55){
+     paths.push(arc(-1,.925,lip+.69,lip+.24));
+   }else{
+     const a=lip+.294,ring=arc(-1,.944,a+.30,a);
+     for(let i=1;i<=18;i++){
+       const b=pi*i/18,theta=a-.102*sin(b),r=.872+.072*cos(b);
+       ring.push([-r*sin(theta),-r*cos(theta),0]);
+     }
+     ring.push(...arc(-1,.8,a,a+.18+.16*fold));
+     if(f.dorsal<.995)paths.push(ring);
+     const front=streamline(1,.022,0,1,f)[0];
+     if(front>lip+1.41)paths.push(arc(-1,.804,front-.59,front-.083));
+     if(f.dorsal>=.995)paths.push(arc(-1,.812,lip+.28,lip+.81));
+   }
+   return {paths,mark,lip,lipReach,fold};
+ }
+ return {root,update,guides};
 }

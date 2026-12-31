@@ -122,3 +122,39 @@ aside:has(#organPanel:not([hidden])) .options{margin-top:auto;padding-top:10px}
 @media(min-width:791px) and (max-width:966px){
  #field:has(~ aside #sectionMap:not([hidden])) #legend {top:auto;bottom:65px;left:50%;transform:translateX(-50%);flex-direction:row;width:max-content;padding:4px 7px;gap:7px;font-size:12px}
 }
+
+#gasPlay{background:#e4f4ed;color:#105c4b;font-size:13px;border-radius:20px;padding:0 10px;min-height:33px;gap:4px}
+#gasPlay:hover{background:#ceecdd}
+#gasPlay svg{width:14px;height:14px}
+#cutMap{position:absolute;top:18px;right:83px;width:110px;padding:2px 0 7px;gap:0;flex-direction:column;background:#ffffffda;border:1px solid #bedddc;color:#16506c;border-radius:14px;font-size:13px;line-height:1.25;box-shadow:0 2px 7px #225e4b08}
+#cutMap:hover{background:white;border-color:#68abbb}
+#cutMap canvas{width:100%;height:auto;display:block}
+body.theater #cutMap{right:130px}
+@media(max-width:1199px){
+ #cutMap{width:88px;right:78px;top:14px;font-size:12px}
+ #gasPlay{font-size:12px;padding:0 8px}
+}
+@media(max-width:960px){
+ #cutMap{width:75px;right:66px;top:12px;font-size:11px}
+}
+@media(max-width:580px){
+ #cutMap,body.theater #cutMap{width:73px;right:8px;top:7px;padding:0 0 4px;border-radius:10px}
+ #field:has(#cutMap:not([hidden])) #rotate{right:89px}
+ body.theater #field:has(#cutMap:not([hidden])) #rotate{right:137px}
+ body.theater #field:has(#cutMap:not([hidden])) #expand{right:89px}
+ body.theater #field:has(#cutMap:not([hidden])) .modes button{padding:0 8px}
+ body.theater #field:has(#cutMap:not([hidden])) .modes svg{display:none}
+}
+@media(max-width:374px){
+ #field:has(#cutMap:not([hidden])) .modes svg{display:none}
+ #field:has(#cutMap:not([hidden])) .modes button,body.theater #field:has(#cutMap:not([hidden])) .modes button{min-width:33px;padding:0 4px}
+}
+@media(min-width:791px) and (max-width:980px){
+ #field:has(#cutMap:not([hidden])) #legend{top:auto;bottom:65px;left:50%;transform:translateX(-50%);width:max-content;padding:4px 7px;gap:7px;flex-direction:row;font-size:12px}
+}
+@media(min-width:791px) and (max-height:850px){
+ aside:has(#flowRow:not([hidden])){gap:10px;padding:17px 22px}
+ aside:has(#flowRow:not([hidden])) .options{padding-top:10px}
+ aside:has(#flowRow:not([hidden])) .options label{min-height:36px;padding:5px 0}
+ aside:has(#flowRow:not([hidden])) #description{line-height:1.65;font-size:15px}
+}
