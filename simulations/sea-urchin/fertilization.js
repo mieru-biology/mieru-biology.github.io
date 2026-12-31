@@ -8,7 +8,7 @@
     ['膜融合','精子の細胞膜と卵の細胞膜が融合する',
       '<strong>先体突起を覆う膜</strong>が卵の細胞膜とつながり、両者の細胞質が連続します。つながった部分が広がると、精子の核が卵の中に入ります。'],
     ['表層反応','表層粒が中身を放出する',
-      'カルシウムイオン濃度が上がると、卵の<strong>表層粒</strong>の膜が細胞膜と融合します。中身が卵の外に出る様子を見てみましょう。これを<strong>開口放出</strong>といいます。'],
+      '卵の中でカルシウムイオン濃度が上がると、<strong>表層粒</strong>の膜と卵の細胞膜が融合し、<strong>開口放出</strong>が起こります。卵の外では、別の精子が先体の中身を放出します。'],
     ['受精膜','受精膜ができ、多精を防ぐ',
       '表層粒から出た物質が働くと、<strong>卵黄膜</strong>が持ち上がって硬くなり、<strong>受精膜</strong>になります。他の精子は卵の細胞膜に届かなくなります（多精拒否）。'],
     ['前核','雌雄の前核が近づく',
@@ -22,6 +22,16 @@
   ];
   const intro=[0,'反応前','精子がゼリー層に近づく','精子の核の先にある袋を<strong>先体</strong>といいます。鞭毛の付け根を囲む１個のミトコンドリアは、縦断面では左右に分かれて見えます。'];
   const attachment=[.96,'先体突起','先体突起が卵黄膜に接着する','先体突起の表面にあるタンパク質、<strong>バインディン</strong>が卵黄膜への接着に働きます。卵黄膜の内側に、黄色の<strong>卵の細胞膜</strong>が見えます。'];
+  const jellyContact=2.09;
+  const blockPhases=[
+    [2,'別の精子','別の精子がゼリー層に近づく','卵の中には最初の精子の核が見えます。<strong>ゼリー層</strong>に近づく別の精子では、先体がまだ閉じています。'],
+    [2.555,'突起形成','別の精子にも先体突起ができる','ゼリー層の成分に触れた別の精子も<strong>先体反応</strong>を起こし、先体突起を伸ばします。卵では<strong>表層粒</strong>が中身を放出しています。'],
+    [2.96,'膜の上昇','卵黄膜が持ち上がる','表層粒から出た物質の働きで、<strong>卵黄膜</strong>（水色）が卵の細胞膜（黄色）から離れていきます。別の精子の先端は、卵黄膜の外側にあります。'],
+    [3.78,'多精拒否','別の精子は卵に入れない','先体突起を伸ばした精子も、<strong>受精膜</strong>の外側で卵から離れていきます。こうして複数の精子の侵入を防ぐしくみを<strong>多精拒否</strong>といいます。']
+  ];
+  const contactInfo=[0,'','ゼリー層に触れて先体反応が始まる','ゼリー層の成分に触れた別の精子にも、<strong>先体反応</strong>が起こります。'];
+  const barrierInfo=[0,'',stages[3][1],stages[3][2]];
+  const releaseInfo=[0,'',stages[2][1],stages[2][2]];
   const phases=[
     [1.105,'接近','先体突起の先が卵の細胞膜に近づく','先体突起が水色の<strong>卵黄膜</strong>を通り抜けます。突起を覆う<strong>先体由来の膜</strong>（赤橙色）が、黄色の<strong>卵の細胞膜</strong>に近づきます。'],
     [1.33,'融合','２つの細胞膜がつながる','先体突起の先で、<strong>精子の細胞膜と卵の細胞膜</strong>が融合します。両者の間に小さな通り道が開き、細胞質がつながります。'],
@@ -53,8 +63,6 @@
     const lifted=-13*rise;
     const fused=t>=1.225, open=ease(1.225,1.545,t);
     const sink=ease(1.54,1.985,t), entry=ease(1.445,1.93,t);
-    const dock=ease(.21,.3,t), aperture=ease(.3,.523,t);
-    const unfold=ease(.648,.761,t), grow=ease(.726,.902,t);
     // The process meets the outside of the vitelline layer first, then
     // progresses through it to the raised egg membrane.
     const tipLength=91;
@@ -68,13 +76,15 @@
     const kDetail=Math.min(w/(cellScale*(186-18*closedView+44*lengthView+39*contactView)),h/(hUnits*cellScale));
     const portrait=ease(.031,.096,t);
     const broadK=mix(Math.min(w/347,h/380),Math.min(w/208,h/186),portrait);
-    const sceneK=Math.min(w/414,h/350)*(1+.58*mag);
+    // Pull back in time to see the second intact acrosome above the jelly.
+    const broader=ease(1.765,1.995,t)*(1-ease(3.915,4.26,t));
+    const sceneK=mix(Math.min(w/414,h/350)*(1+.58*mag),Math.min(w/418,h/390),broader);
     const k=mix(mix(broadK,sceneK,ease(.88,1.43,t)),kDetail,detail);
     const half=w/(2*k);
     // Compose the camera in world coordinates, then project. The selected
     // cell stays centred as the scale changes in either direction.
     const focus=mix(-39,-13,closedView)+15*lengthView+57*contactView;
-    const wideFocus=mix(mix(-104,apex-46,portrait),-.115*h/k,ease(.72,1.49,t));
+    const wideFocus=mix(mix(-104,apex-46,portrait),-(.115+.085*broader)*h/k,ease(.72,1.49,t));
     const base=h/2-k*mix(wideFocus,apex+focus*cellScale,detail);
     const font=Math.max(11,Math.min(15,w*.022,h*.044));
     c.clearRect(0,0,w,h);
@@ -95,7 +105,7 @@
       if (!names || !Number.isFinite(x+y) || y<1 || y>h-1 || x<0 || x>w) return;
       c.font='600 '+font+'px "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif';
       const width=c.measureText(text).width+font*1.14,height=font*1.86;
-      const color=({'先体の膜':'#a1351b','先体由来の膜':'#a1351b','分解酵素など':'#9d371b','バインディン':'#234f9e','ミトコンドリア':'#91480b','精子の核':'#513b74','開口部':'#184653','融合部':'#713787','精子の細胞膜':'#70398a','精子由来の膜':'#70398a','卵の細胞膜':'#904811','卵黄膜':'#15637d','受精膜':'#15637d'})[text]||'#195f54';
+      const color=({'先体の膜':'#a1351b','先体由来の膜':'#a1351b','分解酵素など':'#9d371b','バインディン':'#234f9e','ミトコンドリア':'#91480b','精子の核':'#513b74','開口部':'#184653','融合部':'#713787','精子の細胞膜':'#70398a','精子由来の膜':'#70398a','卵の細胞膜':'#904811','別の精子':'#593481','先体':'#ac3816','卵黄膜':'#15637d','受精膜':'#15637d'})[text]||'#195f54';
       const left=side>0?w-width-w*.032:w*.032, edge=side>0?left:left+width;
       const cy=Math.max(height*.6,Math.min(h-height*.6,h*row));
       c.beginPath(); c.moveTo(x,y); c.lineTo(edge-side*font,cy); c.lineTo(edge,cy);
@@ -106,65 +116,59 @@
       c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;
       c.fillText(text,left+width/2,cy+.5);
     }
-    // The second sperm follows the earlier approach and retreat, using the
-    // same longitudinal anatomy and an already exposed acrosomal process.
-    function otherSperm(x,y,angle){
-      c.save();c.translate(x,y);c.rotate(angle);c.scale(.155,.155);c.translate(0,132);
-      c.beginPath();c.moveTo(0,-345);
-      for(let i=1;i<=72;i++){
-        const u=i/72;
-        c.lineTo(u*(160*Math.sin(10*u-35*t)+110*Math.cos(7*t)),-345-1110*u);
-      }
-      line('#59407c',12);line('#cab5df',5);
-      both(tipLine);fill('#e4dcf4');bilayer('plasma',6.5);
-      both(exposed);bilayer('acrosome',5.5);
-      c.beginPath();c.moveTo(0,-56);c.lineTo(0,86);line('#0b8e71',7);
-      midpiece();contents(true,true);c.restore();
-    }
     const calciumRadius=half*Math.max(0,t-1.4)*.97;
-    const lift=x=>ease(2.21,3.37,t-.64*Math.abs(x)/half);
+    // The elevation spreads outwards from a rounded region around the entry point.
+    const lift=x=>ease(2.21,3.37,t-.64*(Math.hypot(x/half,.155)-.155)/.857);
     const membrane=x=>surface(x)+lifted*Math.exp(-((x/44)**2))+villi(x);
     const coat=x=>surface(x)-17-73*lift(x)+villi(x);
     const join=cellScale*14+open*23+sink*8, sideY=membrane(join);
     const top=mix(apex-345*cellScale,0,sink);
-    const isOpen=t>=.30;
-    const poreR=1.65+9.35*aperture;
-    const seamY=-.9-8.1*aperture;
     const blend=(a,b,q)=>a.map((v,i)=>mix(v,b[i],q));
     const tween=(p,q,f)=>p.map((v,i)=>blend(v,q[i],f));
-    // The common start of each curve is the posterior pole. Left and
-    // mirrored right halves share endpoints, including at both fusion pores.
-    const outer=[
-      [0,-345],[-18,-345],[-53,-347],[-55,-320],
-      [-56,-311],[-54,-304],[-48,-297],[-70,-264],[-54,-154],[-40,-87],
-      [-35,-62],[-30,-44],[-26,-29]
-    ];
-    const cone=[
-      [-26,-29],[-20,-4],[-9,0],[0,0]
-    ];
-    const lip=[
-      [-26,-29],[-23,-11],[-poreR-2.3,seamY+6*aperture+1],[-poreR,seamY]
-    ];
-    const root=[
-      [-26,-29],[-23,-20],[-20,-16],[-16,-14]
-    ];
-    const casing=outer.concat((isOpen?tween(lip,root,unfold):cone).slice(1));
-    // Inside the vesicle is outside the cell as soon as the pore opens.
-    // Turn the pocket outwards over the elongating bundle, keeping its
-    // membrane patch continuously attached at both lips.
-    const vault=[
-      [-poreR,seamY],[-poreR,seamY-5],[-18,-7-aperture*6],[-18,-22],
-      [-18,-30.7],[-10,-37.75],[0,-37.75]
-    ];
-    const shallow=[[-16,-14],[-10,-15],[-10,-20],[-7,-22],[-5,-24],[-3,-25],[0,-25]];
-    const shaft=[[-16,-14],[-7,-9],[-7.2,-4],[-7.2,tipLength-7],
-      [-7.2,tipLength-2.7],[-4.4,tipLength],[0,tipLength]];
-    const exposed=tween(tween(vault,shallow,unfold),shaft,grow);
-    if(isOpen)exposed[0]=casing[casing.length-1];
-    const before=[[0,-5.3+5.3*dock],[-9.94,-5.3+5.3*dock],[-18,-12.5+2*dock],[-18,-22],
-      [-18,-30.7],[-10,-37.75],[0,-37.75]];
-    const patch=isOpen?exposed:before;
-    const tipLine=isOpen?casing.concat(exposed.slice(1)):casing;
+    // The two sperm share one geometry, parameterized by progress through
+    // the acrosome reaction rather than by the stage of the egg.
+    function acrosomeAt(t){
+      const dock=ease(.21,.3,t), aperture=ease(.3,.523,t);
+      const unfold=ease(.648,.761,t), grow=ease(.726,.902,t);
+      const isOpen=t>=.30;
+      const poreR=1.65+9.35*aperture;
+      const seamY=-.9-8.1*aperture;
+      // The common start of each curve is the posterior pole. Left and
+      // mirrored right halves share endpoints, including at both fusion pores.
+      const outer=[
+        [0,-345],[-18,-345],[-53,-347],[-55,-320],
+        [-56,-311],[-54,-304],[-48,-297],[-70,-264],[-54,-154],[-40,-87],
+        [-35,-62],[-30,-44],[-26,-29]
+      ];
+      const cone=[
+        [-26,-29],[-20,-4],[-9,0],[0,0]
+      ];
+      const lip=[
+        [-26,-29],[-23,-11],[-poreR-2.3,seamY+6*aperture+1],[-poreR,seamY]
+      ];
+      const root=[
+        [-26,-29],[-23,-20],[-20,-16],[-16,-14]
+      ];
+      const casing=outer.concat((isOpen?tween(lip,root,unfold):cone).slice(1));
+      // Inside the vesicle is outside the cell as soon as the pore opens.
+      // Turn the pocket outwards over the elongating bundle, keeping its
+      // membrane patch continuously attached at both lips.
+      const vault=[
+        [-poreR,seamY],[-poreR,seamY-5],[-18,-7-aperture*6],[-18,-22],
+        [-18,-30.7],[-10,-37.75],[0,-37.75]
+      ];
+      const shallow=[[-16,-14],[-10,-15],[-10,-20],[-7,-22],[-5,-24],[-3,-25],[0,-25]];
+      const shaft=[[-16,-14],[-7,-9],[-7.2,-4],[-7.2,tipLength-7],
+        [-7.2,tipLength-2.7],[-4.4,tipLength],[0,tipLength]];
+      const exposed=tween(tween(vault,shallow,unfold),shaft,grow);
+      if(isOpen)exposed[0]=casing[casing.length-1];
+      const before=[[0,-5.3+5.3*dock],[-9.94,-5.3+5.3*dock],[-18,-12.5+2*dock],[-18,-22],
+        [-18,-30.7],[-10,-37.75],[0,-37.75]];
+      const patch=isOpen?exposed:before;
+      const tipLine=isOpen?casing.concat(exposed.slice(1)):casing;
+      return {casing,isOpen,exposed,patch,tipLine,grow,poreR,seamY};
+    }
+    const {casing,isOpen,exposed,patch,tipLine,grow,poreR,seamY}=acrosomeAt(t);
     // Once the egg and sperm have fused, the egg path makes a detour
     // around the sperm. The widening neck never crosses the moving nucleus.
     const waist=7.2+open*62;
@@ -274,12 +278,12 @@
     }
     // Twenty-two representative enzyme particles. Each starts in the lumen,
     // converges on the aperture, passes it, then disperses in the jelly.
-    function cargo(j){
+    function cargo(j,phase=t){
       const [x,y]=enzymeSites[j];
       const start=.392+(-y-8)*.0078+.016*rand(122+j);
-      const align=ease(start,start+.051,t);
-      const exit=ease(start+.026,start+.104,t);
-      const drift=Math.max(0,Math.min(1,(t-start-.078)/.209));
+      const align=ease(start,start+.051,phase);
+      const exit=ease(start+.026,start+.104,phase);
+      const drift=Math.max(0,Math.min(1,(phase-start-.078)/.209));
       const side=x<0?-1:1;
       return {
         x:mix(x,x*.39,align)+side*(15+rand(90+j)*29)*drift**1.32,
@@ -466,7 +470,7 @@
         egg('卵の細胞膜',-half*.43,membrane(-half*.43),-1,.815);
         egg('精子由来の膜',0,top,1,.36);
         egg('精子の核',0,sy,1,.84);
-        const cy=Math.min(.95*calciumRadius,.301*h/k);
+        const cy=Math.min(.95*calciumRadius,.301*h/k,(h*.94-base)/k);
         egg('Ca²⁺の増加',-Math.sqrt(calciumRadius**2-cy**2),cy,-1,.938);
       }
     }
@@ -481,14 +485,86 @@
       return -(4.2+.8*Math.sin(x*.097))*Math.max(tall,short)
         *ease(gap,gap+24-15*detail,Math.abs(x))*(1-ease(1.56,1.95,t));
     }
+    const jellyAt=x=>surface(x)-130+3*Math.sin(x*.06);
+    // Keep this sperm on its own reaction clock. Its unopened tip reaches the
+    // visible jelly boundary before the acrosome opens. Only the first sperm fuses.
+    function secondSperm(){
+      if(t<1.765||t>=4.25)return null;
+      const contact=jellyContact;
+      const arrival=ease(1.765,contact,t), swim=ease(2.295,2.74,t);
+      const slide=ease(2.74,3.36,t), leave=ease(3.315,4.17,t);
+      const phase=.2*arrival+.73*Math.min(1,Math.max(0,(t-contact)/.5));
+      const turn=.36-.12*arrival-.066*swim+.074*slide+1.17*leave+.034*Math.sin(19*t);
+      const sn=Math.sin(turn),cs=Math.cos(turn);
+      const x=half*(.39-.20*arrival-.041*swim-.046*slide-.31*leave);
+      // Anchor the tip to the same moving surface used for the fertilization
+      // envelope. Allow for the thickness of both outlines, even on small screens.
+      const tipX=x-tipLength*cellScale*sn;
+      const gap=14+4*slide+68*leave;
+      const limit=coat(tipX)-gap-tipLength*cellScale*cs;
+      const y=mix(jellyAt(x)-119*(1-arrival)+13*ease(contact,2.41,t),limit,swim);
+      const shape=acrosomeAt(phase);
+      const at=localY=>[x-sn*cellScale*localY,y+cs*cellScale*localY];
+      const center=at(-158);
+      center[0]+=cs*11;center[1]+=sn*11;
+      return {x,y,turn,phase,shape,center,process:at(shape.exposed[6][1]*.6)};
+    }
+    const second=secondSperm();
+    function drawSecond({x,y,turn,phase,shape}){
+      const {tipLine,patch,exposed,grow}=shape;
+      c.save();c.translate(x,y);c.rotate(turn);c.scale(cellScale,cellScale);
+      c.beginPath();c.moveTo(0,-345);
+      for(let i=1;i<=72;i++){
+        const u=i/72;
+        c.lineTo(Math.sqrt(u)*(65*Math.sin(12*u-31*t)+38*Math.cos(9*t)),-345-765*u);
+      }
+      line('#59407c',8);line('#cab5df',4);
+      both(tipLine);
+      const cyt=c.createLinearGradient(-51,0,51,0);
+      cyt.addColorStop(0,'#beaad8');cyt.addColorStop(.5,'#f4ecff');cyt.addColorStop(1,'#cdb9e5');
+      fill(cyt);bilayer('plasma',5.5);
+      both(patch);
+      if(phase<.69){
+        c.save();c.globalAlpha*=1-ease(.389,.69,phase);fill('#ffc075');c.restore();
+      }
+      bilayer('acrosome',5);
+      // At this scale simplify the bundle to a solid strand. Particles move
+      // through the same aperture and use the same paths as in the first close-up.
+      if(phase<.86){
+        for(let i=0;i<enzymeSites.length;i+=2){
+          const p=cargo(i,phase);
+          if(p.alpha<=0)continue;
+          c.save();c.globalAlpha*=p.alpha;
+          const r=p.r+2.6*ease(-8,10,p.y);
+          disc(p.x,p.y,r,'#dc5928');line('#a23412',.85);c.restore();
+        }
+      }
+      const bundle=ease(.49,.735,phase);
+      for(const [ax,ay] of actinSites){
+        disc(mix(ax,ax*.5,bundle),mix(ay,ay*.68-15,bundle),2.3,'#08896b');
+      }
+      if(bundle>0){
+        c.beginPath();c.moveTo(0,-54);
+        c.lineTo(0,mix(-40,exposed[6][1]-5,bundle));
+        line('#058364',7.8);line('#6bd7aa',2.5);
+      }
+      if(grow>0){
+        for(let i=0;i<12;i++){
+          const py=-2+7.45*i;
+          if(py>exposed[6][1]-8)break;
+          for(const side of [-1,1])disc(side*11,py,2.35,'#366eca');
+        }
+      }
+      midpiece();contents(true,true);c.restore();
+    }
     function renderJelly() {
-      if(t>=3.32) return;
+      if(t>=3.56) return;
       const limit=Math.ceil(half)+5;
       c.save();
-      c.globalAlpha*=1-ease(1.9,3.32,t);
+      c.globalAlpha*=1-ease(2.51,3.56,t);
       c.beginPath();
       for(let x=-limit;x<=limit;x+=2)
-        c.lineTo(x,surface(x)-130+3*Math.sin(x*.06));
+        c.lineTo(x,jellyAt(x));
       line('#5db4a9ba',1.24-.8*detail);
       for(let x=limit;x>=-limit;x-=2)c.lineTo(x,coat(x));
       c.closePath();
@@ -655,31 +731,36 @@
         c.save();c.translate(sx,apex);c.rotate(angle);c.translate(0,-apex);
         drawHead();c.restore();
       }
-      let otherX,otherY;
-      if(t>=2.93) {
-        const back=ease(3.7,4.38,t), approach=ease(2.93,3.57,t);
-        otherX=half*(.76-.57*approach-.36*back);
-        const turn=.35+.1*Math.sin(13*t)+.8*back;
-        const tipOffset=(132+tipLength)*.155;
-        const barrier=coat(otherX-tipOffset*Math.sin(turn));
-        otherY=barrier-tipOffset*Math.cos(turn)-4.5-179*(1-approach)-95*back;
-        otherSperm(otherX,otherY,turn);
-      }
+      if(second)drawSecond(second);
       c.restore();
       const point=(s,x,y,side,row)=>label(s,w*.5+k*x,base+k*y,side,row);
       if(t<2) {
         if(names)sectionLabels();
-      } else if(t<3) {
-        const releasing=granules.find(g=>g.u>=.15&&g.u<.53&&g.x>0&&g.x<half*.9);
-        if(releasing)point('開口放出',releasing.x,membrane(releasing.x),1,.36);
-        const closed=granules.find(g=>g.u<.12&&g.x>-half*.68&&g.x<0);
-        if(closed)point('表層粒',closed.x,closed.y,-1,.89);
-        point('卵黄膜',-half*.31,coat(-half*.31),-1,.49);
-        point('卵の細胞膜',0,surface(0),1,.83);
+        if(second&&t>=1.94)point('別の精子',...second.center,1,.104);
+      } else if(t<4){
+        point('別の精子',...second.center,1,.12+.258*ease(3.57,3.87,t));
+        if(t<2.28)point('ゼリー層',-half*.21,-101,-1,.405);
+        if(second.phase>.812&&t<3.68)point('先体突起',...second.process,1,.352);
+        else if(t<2.16)point('先体',second.x,second.y-5,1,.312);
+        else if(t>=2.28&&t<2.45){
+          const grain=cargo(second.phase<.595?20:6,second.phase);
+          const dx=grain.x*cellScale,dy=grain.y*cellScale;
+          point('分解酵素など',second.x+dx*Math.cos(second.turn)-dy*Math.sin(second.turn),
+            second.y+dx*Math.sin(second.turn)+dy*Math.cos(second.turn),-1,.46);
+        }
+        const here=-half*.315;
+        point(t<3?'卵黄膜':'受精膜',here,coat(here),-1,t<2.45?.615:.52);
+        if(t<3){
+          const releasing=granules.find(g=>g.u>=.15&&g.u<.53&&g.x>0&&g.x<half*.9);
+          if(releasing)point('開口放出',releasing.x,membrane(releasing.x),1,.575);
+          const closed=granules.find(g=>g.u<.12&&g.x>-half*.68&&g.x<0);
+          if(closed)point('表層粒',closed.x,closed.y,-1,.89);
+        }
+        // The lipid membrane stays intact between adjacent granules.
+        point('卵の細胞膜',pitch,membrane(pitch),1,.866);
       } else {
         point('受精膜',-half*.22,coat(-half*.22),-1,.51);
-        if(t>=3.34)point('別の精子',otherX,otherY,1,.18);
-        point('卵の細胞膜',half*.18,surface(half*.18),1,.78);
+        point('卵の細胞膜',pitch,membrane(pitch),1,.78);
       }
     }
     function overview() {
@@ -747,6 +828,7 @@
 
   let show;
   const query=new URLSearchParams(location.search);
+  let startAtBlock=query.get('study')==='fertilization'&&query.get('step')==='polyspermy';
   let startAtAcrosome=query.get('study')==='fertilization'&&query.get('step')==='acrosome';
   let startAtFusion=query.get('study')==='fertilization'&&query.get('step')==='fusion';
   function createViewer() {
@@ -774,30 +856,46 @@
       <div class="fusion-steps" role="group" aria-label="膜融合の前後を比較" hidden>
         ${phases.map(([,name])=>'<button type="button">'+name+'</button>').join('')}
       </div>
+      <div class="block-steps" role="group" aria-label="別の精子と多精拒否の過程" hidden>
+        ${blockPhases.map(([,name])=>'<button type="button">'+name+'</button>').join('')}
+      </div>
       <div class="fert-explain"><h3 aria-live="polite"></h3><p id="fert-detail"></p>
-      <small>緑の枠は拡大した範囲です。膜の由来を色で示した模式図です。大きさ・粒の数・時間は模式的に示し、鞭毛の取り込みは省略しています。</small></div>`;
+      <small>緑の枠は拡大した範囲です。膜の由来を色で示した模式図です。大きさ・粒の数・時間は模式的に示し、鞭毛の取り込みは省略しています。別の精子の動きは一例です。</small></div>`;
     document.body.appendChild(dlg);
     const get=s=>dlg.querySelector(s), canvas=get('canvas'), c=canvas.getContext('2d');
     const play=get('[data-play]'), slider=get('[type=range]'), names=get('[type=checkbox]'), rate=get('select');
     const buttons=Array.from(dlg.querySelectorAll('.fert-steps button'));
     const phasesBox=get('.fusion-steps'),details=Array.from(phasesBox.querySelectorAll('button'));
     const acroBox=get('.acro-steps'),acroButtons=Array.from(acroBox.querySelectorAll('button'));
-    let current=-1,substage=-1;
+    const blockBox=get('.block-steps'),blockButtons=Array.from(blockBox.querySelectorAll('button'));
+    let current=-1,caption=null;
     let t=0, step=-1, running=false, frame=0, prev=0;
-    function stepInfo(idx,ph) {
-      if(idx===0)return acroPhases[ph];
-      if(idx===1)return phases[ph];
+    function phaseAt(stage){
+      if(stage===0)return t<.30?0:t<.428?1:t<.699?2:3;
+      if(stage===1)return t<1.225?0:t<1.55?1:t<1.79?2:3;
+      if(stage===2||stage===3)return t<2.465?0:t<2.735?1:t<3.335?2:3;
+      return -1;
+    }
+    function stepInfo(stage,ph) {
+      if(stage===0)return t<.132?intro:t>=.926?attachment:acroPhases[ph];
+      if(stage===1)return phases[ph];
+      if(stage===2||stage===3){
+        if(t>=jellyContact&&t<2.225)return contactInfo;
+        if(t>=2.225&&t<2.465)return releaseInfo;
+        if(t>=3.335&&t<3.695)return barrierInfo;
+        return blockPhases[ph];
+      }
       return null;
     }
     function update() {
       const next=Math.min(4,Math.floor(t));
-      const ph=next===0?(t<.30?0:t<.428?1:t<.699?2:3):next!==1?-1:t<1.225?0:t<1.55?1:t<1.79?2:3;
-      const sub=t<.132?1:t>=.926&&t<1?2:0;
-      if (step!==next||current!==ph||sub!==substage) {
-        substage=sub;
+      const block=next===2||next===3;
+      const ph=phaseAt(next),info=stepInfo(next,ph);
+      if (step!==next||current!==ph||caption!==info) {
+        caption=info;
         acroBox.hidden=next!==0;
         phasesBox.hidden=next!==1;
-        const info=sub===1?intro:sub===2?attachment:stepInfo(next,ph);
+        blockBox.hidden=!block;
         get('.fert-explain').scrollTop=0;
         current=ph;
         step=next;
@@ -805,6 +903,7 @@
         get('#fert-detail').innerHTML=ph<0?stages[step][2]:info[3];
         details.forEach((b,i)=>b.setAttribute('aria-current',String(step===1&&i===ph)));
         acroButtons.forEach((b,i)=>b.setAttribute('aria-current',String(step===0&&i===ph)));
+        blockButtons.forEach((b,i)=>b.setAttribute('aria-current',String(block&&i===ph)));
         buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===step)));
         slider.setAttribute('aria-valuetext',ph<0?stages[step][0]:info[2]);
       }
@@ -820,7 +919,7 @@
     }
     function tick(now) {
       if (!running||!dlg.open) return;
-      if (prev)t=Math.min(5,t+Math.min(150,now-prev)*Number(rate.value)/(t<.132?30600:t<1?15600:t<2?11200:5400));
+      if (prev)t=Math.min(5,t+Math.min(150,now-prev)*Number(rate.value)/(t<.132?30600:t<1?15600:t<2?11200:t<2.74?10000:t<4?6600:5400));
       prev=now;
       update();
       if(t===5)toggle(false);
@@ -845,6 +944,7 @@
       toggle(false);t=[acroPhases[0][0],1.33,2.43,3.61,4.55][i];update();
     });
     acroButtons.forEach((b,i)=>b.onclick=()=>{toggle(false);t=acroPhases[i][0];update()});
+    blockButtons.forEach((b,i)=>b.onclick=()=>{toggle(false);t=blockPhases[i][0];update()});
     details.forEach((b,i)=>b.onclick=()=>{toggle(false);t=phases[i][0];update()});
     dlg.onclose=()=>{if(!dlg.open)toggle(false)};
     dlg.onclick=e=>{
@@ -857,8 +957,8 @@
       if(dlg.open)return;
       dlg.showModal();dlg.scrollTop=0;
       const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      t=startAtFusion?phases[0][0]:(startAtAcrosome||reduced?acroPhases[0][0]:0);
-      toggle(!reduced&&!startAtFusion&&!startAtAcrosome);startAtFusion=false;startAtAcrosome=false;
+      t=startAtBlock?blockPhases[0][0]:startAtFusion?phases[0][0]:(startAtAcrosome||reduced?acroPhases[0][0]:0);
+      toggle(!reduced&&!startAtFusion&&!startAtAcrosome&&!startAtBlock);startAtBlock=false;startAtFusion=false;startAtAcrosome=false;
       update();play.focus({preventScroll:true});
     };
   }

@@ -70,14 +70,14 @@ body:has(#fertilization[open]) { overflow:hidden }
 @media(max-height:500px) and (orientation:landscape){
   #fertilization .fert-controls {padding:5px var(--inset)}
 }
-#fertilization :is(.fusion-steps,.acro-steps){
+#fertilization :is(.fusion-steps,.acro-steps,.block-steps){
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px var(--inset) 0;
   padding:3px;gap:3px;background:#f2edf7;border-radius:12px
 }
-#fertilization :is(.fusion-steps,.acro-steps)[hidden]{display:none}
-#fertilization :is(.fusion-steps,.acro-steps) button{color:#684080;font-size:clamp(12px,2.8vw,14px);min-width:0;min-height:33px;padding:0 3px;transition:none}
-#fertilization :is(.fusion-steps,.acro-steps) button[aria-current=true]{background:#6a4286;color:#fff}
-#fertilization :is(.fusion-steps,.acro-steps) button:not([aria-current=true]):hover{background:#e4d8ee}
+#fertilization :is(.fusion-steps,.acro-steps,.block-steps)[hidden]{display:none}
+#fertilization :is(.fusion-steps,.acro-steps,.block-steps) button{color:#684080;font-size:clamp(12px,2.8vw,14px);min-width:0;min-height:33px;padding:0 3px;transition:none}
+#fertilization :is(.fusion-steps,.acro-steps,.block-steps) button[aria-current=true]{background:#6a4286;color:#fff}
+#fertilization :is(.fusion-steps,.acro-steps,.block-steps) button:not([aria-current=true]):hover{background:#e4d8ee}
 @media(max-height:600px){
   #fertilization canvas{height:clamp(172px,52dvh,290px)}
 }
@@ -86,6 +86,11 @@ body:has(#fertilization[open]) { overflow:hidden }
 #fertilization .acro-steps button{color:#86381e}
 #fertilization .acro-steps button[aria-current=true]{color:white;background:#ad4524}
 #fertilization .acro-steps button:not([aria-current=true]):hover{background:#ffdecc}
+
+#fertilization .block-steps{background:#e6f4f8}
+#fertilization .block-steps button{color:#15556d}
+#fertilization .block-steps button[aria-current=true]{color:#fff;background:#176882}
+#fertilization .block-steps button:not([aria-current=true]):hover{background:#cde8f1}
 
 /* On short landscape displays, keep the section and both stage selectors
    in view together. Only the explanation needs to scroll. */
@@ -100,8 +105,8 @@ body:has(#fertilization[open]) { overflow:hidden }
   #fertilization canvas{grid-area:2 / 1 / -1 / 2;height:100%;min-height:0;min-width:0}
   #fertilization .fert-controls{grid-area:2 / 2;gap:5px;padding-block:5px}
   #fertilization .fert-steps{grid-area:3 / 2;gap:3px}
-  #fertilization :is(.fusion-steps,.acro-steps){grid-area:4 / 2;margin-top:4px}
-  #fertilization :is(.fusion-steps,.acro-steps) button,
+  #fertilization :is(.fusion-steps,.acro-steps,.block-steps){grid-area:4 / 2;margin-top:4px}
+  #fertilization :is(.fusion-steps,.acro-steps,.block-steps) button,
   #fertilization .fert-steps button{font-size:clamp(12px,1.55vw,14px);padding:3px 0;min-height:32px}
   #fertilization .fert-names{font-size:12px;gap:4px}
   #fertilization [data-play]{width:38px;height:38px;min-width:38px}
