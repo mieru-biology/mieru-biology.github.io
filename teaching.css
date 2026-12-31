@@ -105,3 +105,62 @@ body:has(#picture[open]){overflow:hidden}
  .credit-line{padding:12px}
 }
 @media(max-width:370px){.material-links a,.material-links a:last-child{font-size:13px}.material-heading a{width:100%}.jump-group{font-size:12px}.save-image{font-size:12px;gap:4px}.classroom .sheet-grid h3,.classroom .cut-grid h3{font-size:15px}}
+
+/* Embryology sheets and stage sets */
+#development{border-top:1px solid var(--edge);margin-top:36px;padding-top:29px}
+.dev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;margin-top:17px}
+.dev-grid article{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:16px 22px;background:#fff;border:1px solid var(--edge);border-radius:13px;padding:18px}
+.dev-grid article:hover{border-color:#88ac96}
+.dev-grid .sheet-preview{width:100%;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);aspect-ratio:3/5;align-items:center;max-height:310px}
+.dev-grid .sheet-preview img{width:100%;height:100%;object-fit:contain}
+.dev-info h3{font-size:21px;line-height:1.45}
+.dev-info h3 small{font-size:13px;font-weight:600;color:var(--quiet);white-space:nowrap}
+.classroom main .dev-info p{font-size:14px;line-height:1.6;margin-top:4px}
+.dev-actions{display:grid;gap:8px;margin:14px 0 8px}
+.dev-actions .dev-save{display:flex;align-items:center;gap:7px;padding:10px 12px;min-height:46px;border:0;border-radius:8px;line-height:1.55;background:var(--pale);color:var(--pine);font-size:15px;font-weight:650;text-align:left}
+.dev-actions .dev-save[hidden]{display:none}
+.dev-actions .dev-save:hover{background:#d3e7d8}
+.dev-actions a.save-image{color:white;background:var(--pine)}
+.dev-actions a.save-image:hover{background:#113c30}
+.dev-actions svg{flex:none}
+.dev-actions small,.dev-parts small{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.dev-actions button:disabled{cursor:progress;opacity:.73}
+.classroom main .dev-status:empty{display:none}
+.classroom main .dev-status{font-size:13px;margin:9px 0;overflow-wrap:anywhere}
+.dev-observe,.dev-parts{color:var(--pine);font-weight:600;font-size:14px;text-underline-offset:4px}
+.dev-observe{display:inline-block;padding:4px 0}
+.dev-parts{grid-column:1/-1;border-top:1px solid var(--edge);margin-bottom:-10px}
+.dev-parts summary{cursor:pointer;line-height:1.5;padding:12px 0}
+.dev-parts summary:hover,.dev-parts a:hover{text-decoration:underline}
+.dev-parts h4{margin:0;background:var(--pale);padding:5px 10px}
+.dev-parts a{display:flex;align-items:center;gap:10px;justify-content:space-between;text-decoration:none;border-bottom:1px solid var(--edge);line-height:1.6;padding:8px 10px;min-height:44px;font-weight:500}
+.dev-parts div{margin-bottom:14px}
+#dev-credit{user-select:all;flex:auto}
+.classroom #copy-dev-credit{border-radius:8px;padding:8px 16px;background:white;border:1px solid #bdd3c4;font-size:14px;line-height:1.65;font-weight:650;color:var(--pine);min-height:44px}
+#copy-dev-credit:hover{background:var(--pale)}
+#dev-copied:empty{display:none}
+@media(max-width:1080px){
+ .dev-grid article{grid-template-columns:32% 1fr;gap:12px;padding:14px}
+ .dev-actions .dev-save{font-size:14px;padding:9px;gap:5px}
+}
+@media(max-width:960px){.dev-grid{grid-template-columns:minmax(0,1fr)}.dev-grid .sheet-preview{width:100%;height:260px;aspect-ratio:auto}.dev-grid article{gap:15px 24px;padding:18px}}
+@media(max-width:740px){
+ #development{margin-top:24px;padding-top:18px}
+ .material-links a:last-child{grid-column:1/-1}
+ .dev-grid{margin-top:12px}
+ .dev-grid article{padding:13px;gap:12px 17px}
+ .dev-info h3{font-size:18px}
+ .classroom main .dev-info p{font-size:13px}
+ .dev-observe{font-size:13px}
+}
+@media(max-width:560px){
+ .dev-grid article{grid-template-columns:31% minmax(0,1fr);align-items:center;gap:11px 16px}
+ .dev-grid .sheet-preview{height:auto;aspect-ratio:3/5;grid-row:1;max-height:220px}
+ .dev-info{display:contents}
+ .dev-intro{grid-column:2;grid-row:1}
+ .dev-info h3 small{display:block;margin-top:3px}
+ .dev-actions,.dev-observe,.dev-status{grid-column:1/-1}
+ .dev-actions{margin:4px 0 0;gap:7px}
+ .dev-actions .dev-save{padding:9px 13px;font-size:15px}
+ .dev-observe{justify-self:center}
+}

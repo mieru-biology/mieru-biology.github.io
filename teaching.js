@@ -60,21 +60,76 @@
    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
    dialog.addEventListener('close',()=>large.removeAttribute('src'))
  }
- const copy=$('#copy-credit')
- copy.hidden=false
- let expire
- copy.addEventListener('click',async()=>{
-   let ok=false
-   try{await navigator.clipboard.writeText($('#credit').textContent);ok=true}
-   catch{
-     const selection=window.getSelection(), range=document.createRange()
-     range.selectNodeContents($('#credit'))
-     selection.removeAllRanges()
-     selection.addRange(range)
-     try{ok=document.execCommand('copy')}catch{}
+ function wireCredit(copy,credit,status){
+  copy.hidden=false
+  let expire
+  copy.addEventListener('click',async()=>{
+    let ok=false
+    try{await navigator.clipboard.writeText(credit.textContent);ok=true}
+    catch{
+      const selection=window.getSelection(), range=document.createRange()
+      range.selectNodeContents(credit)
+      selection.removeAllRanges()
+      selection.addRange(range)
+      try{ok=document.execCommand('copy')}catch{}
+    }
+    status.textContent=ok?'コピーしました':'選択した出典をコピーしてください。'
+    clearTimeout(expire)
+    expire=setTimeout(()=>status.textContent='',3000)
+  })
+ }
+ wireCredit($('#copy-credit'),$('#credit'),$('#copied'))
+ wireCredit($('#copy-dev-credit'),$('#dev-credit'),$('#dev-copied'))
+
+ // Each small ZIP works independently. For the full set, use its local records
+ // and the original central directory to restore the exact published archive.
+ async function readFile(url,expected){
+   const res=await fetch(url)
+   if(!res.ok)throw new Error('Download failed')
+   const data=await res.blob()
+   if(data.size!==Number(expected))throw new Error('Incomplete file')
+   return data
+ }
+ if(window.fetch && window.URL && URL.createObjectURL && 'download' in document.createElement('a')){
+   for(const button of all('button[data-parts]')){
+     button.hidden=false
+     button.addEventListener('click',async()=>{
+       const card=button.closest('article')
+       const status=card.querySelector('.dev-status')
+       const buttons=card.querySelectorAll('button[data-parts]')
+       const group=document.getElementById(button.dataset.parts)
+       const links=Array.from(group.querySelectorAll('a[data-body]'))
+       const title=button.querySelector('span').textContent
+       const parts=[]
+       buttons.forEach(b=>b.disabled=true)
+       try{
+         for(const link of links){
+           status.textContent=title+' を準備中（'+(parts.length+1)+' / '+links.length+'）'
+           const file=await readFile(link.href,link.dataset.size)
+           parts.push(file.slice(0,Number(link.dataset.body)))
+         }
+         parts.push(await readFile(button.dataset.index,button.dataset.indexSize))
+         const archive=new Blob(parts,{type:'application/zip'})
+         if(archive.size!==Number(button.dataset.bytes))throw new Error('Invalid size')
+         const url=URL.createObjectURL(archive)
+         const link=document.createElement('a')
+         link.href=url
+         link.download=button.dataset.download
+         link.textContent='保存が始まらない場合はこちら'
+         status.textContent='ダウンロードを開始しました。'
+         status.append(link)
+         link.click()
+         setTimeout(()=>{
+           URL.revokeObjectURL(url)
+           if(status.contains(link))status.textContent=''
+         },120000)
+       }catch{
+         status.textContent='一括保存できませんでした。もう一度試すか、下の小分けZIPをお使いください。'
+         card.querySelector('.dev-parts').open=true
+       }finally{
+         buttons.forEach(b=>b.disabled=false)
+       }
+     })
    }
-   $('#copied').textContent=ok?'コピーしました':'選択した出典をコピーしてください。'
-   clearTimeout(expire)
-   expire=setTimeout(()=>$('#copied').textContent='',3000)
- })
+ }
 })()
