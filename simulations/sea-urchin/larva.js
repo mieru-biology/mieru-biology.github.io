@@ -197,12 +197,13 @@ function makeLarva(){
   const hairs=geom(11000), hairMat=new T.LineBasicMaterial({transparent:true,depthWrite:false,color:0x885f3d,opacity:.73}),
     fringe=new T.LineSegments(hairs,hairMat);
   fringe.frustumCulled=false;fringe.renderOrder=8;root.add(fringe);
+  const guide={joints:[]};
   let seeds=[],lastT=-1,labels=[];
   function update(t,opts,clock=0){
     const h=sm(t-11),growth=sm(t-12),opened=sm((t-12)/.22),al=sm((t-12.36)/.64),po=sm((t-12.04)/.96);
     const tri=(a,b,c)=>mix(mix(a,b,h),c,growth);
     const blend=(a,b,c)=>vMix(vMix(a,b,h),c,growth);
-    const color=opts.color,cut=opts.mode==='cut',xr=opts.mode==='xray';
+    const color=opts.color,cut=opts.mode==='cut',xr=opts.mode==='xray',lineage=opts.focus==='lineage';
     const clips=cut&&opts.plane?[opts.plane]:[];
     [skin,beltMat,hairMat,spotMat].forEach(m=>{
       if((m.clippingPlanes||[]).length!==clips.length)m.needsUpdate=true;
@@ -210,11 +211,12 @@ function makeLarva(){
     });
     skin.uniforms.hue.value.set(color?0x58addd:0xf7cb7e);
     skin.uniforms.edge.value.set(color?0x194d77:0x8f5624);
-    skin.uniforms.alpha.value=xr?.114:cut?.48:tri(.85,.63,.43);
+    skin.uniforms.alpha.value=xr?.114:lineage?.26:cut?.48:tri(.85,.63,.43);
     skin.uniforms.age.value=tri(0,.39,1);
     skin.userData.softColor=skin.uniforms.hue.value;skin.opacity=skin.uniforms.alpha.value*.72;
     stomachMat.color.set(color?0xf4bb4a:0xdf8947);rimMat.color.set(color?0xefa424:0xf2b45f);
-    rodMat.color.set(color?0xe86f64:0xb77435);
+    rodMat.color.set(lineage?0xdf3162:color?0xe86f64:0xb77435);
+    rodMat.emissive.setHex(lineage?0x550c1c:0);
     muscle.color.set(color?0xe86f64:0xe8ab79);
     beltMat.color.set(color?0x3289bb:0xcb8e43);
     hairMat.color.set(color?0x236e9a:0x906b41);
@@ -259,6 +261,11 @@ function makeLarva(){
       upd(stomach);upd(lumen);
       function ring(i,n,s=1){return Array.from({length:n},(_,j)=>gut[i].clone().addScaledVector(radial(i,j*tau/n),width[i]*s));}
       [0,72].forEach((i,j)=>drawPipe(lips[j],ring(i,36,.83),width[i]*.18,true));
+      // Share the exact centre and the two radii of each lip with the projection.
+      const opening=i=>({center:gut[i],u:radial(i,0).multiplyScalar(width[i]),v:radial(i,pi/2).multiplyScalar(width[i])});
+      guide.anus=opening(0);
+      guide.mouth=opening(72);
+      guide.opened=opened;
       rings.forEach((o,j)=>{
         o.visible=h>.4;
         if(o.visible)drawPipe(o.geometry,ring(50+3*j,26,1.03),.0057*h,true);
@@ -275,6 +282,7 @@ function makeLarva(){
           hood=blend(V(s*.64,-.34,.198),V(s*.422,.309,.25),V(s*.173,.11,-.075));
         const bodyEnd=blend(V(s*.5,-.614,.137),V(s*.21,-.675,-.52),V(s*.017,-.91,-.172));
         const transverse=blend(V(s*.473,-.491,.358),V(s*.104,-.341,.58),V(s*.03,-.196,.294));
+        guide.joints[a]=joint;
         const armPoint=(id,n)=>{
           const p=arms[2*a+id],l=p.rings[n];
           return vMix(pt(l[0]),pt(l[l.length/2]),.5);
@@ -351,7 +359,13 @@ function makeLarva(){
       set(hairs,cursor++,p.clone().add(n).addScaledVector(q,w+.13));
     }
     hairs.setDrawRange(0,cursor);hairs.attributes.position.needsUpdate=true;
-    return labels;
+    // Make the switch reversible even while the animation is paused.
+    const result=labels.slice();
+    if(opts.rings){
+      result[2]=[t<=12.1?'原口（将来の肛門）':'肛門',...guide.anus.center.toArray()];
+      if(t>12&&opened<.95)result[0]=['開き始めた口',...guide.mouth.center.toArray()];
+    }
+    return result;
   }
-  return {root,update};
+  return {root,guide,update};
 }

@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="見えるウニの発生　受精膜の中の8細胞期のウニの胚">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるウニの発生","url":"https://mieru-biology.github.io/simulations/sea-urchin/","image":"https://mieru-biology.github.io/assets/og/simulations-sea-urchin.jpg","inLanguage":"ja","description":"ウニの受精から卵割、胞胚、原腸胚、プルテウス幼生までを3Dで観察できる高校生物の無料教材です。発生の途中で止めて胚を回転し、不等割や原腸形成を断面でも確かめられます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=u26"><link rel="stylesheet" href="observation.css?v=u26"><link rel="stylesheet" href="fertilization.css?v=u26">
 </head>
 <body>
 <header><div class="wrap">
@@ -29,6 +29,15 @@
 <div id="headTools"><button id="help" aria-label="使い方"><i data-i="help"></i><span>使い方</span></button><button id="expand" aria-label="全画面表示" title="全画面表示"><i data-i="expand"></i></button></div>
 </div></header>
 <main class="wrap">
+<nav class="studies" aria-label="重点観察">
+<strong>重点観察</strong>
+<button id="fertZoom" aria-haspopup="dialog"><i data-i="lens"></i>受精を拡大</button>
+<button data-study="cleave" aria-pressed="false" aria-label="卵割を再生"><i data-i="play"></i>卵割</button>
+<button data-study="fourth" aria-pressed="false" aria-label="第4卵割を繰り返し再生" title="8細胞期から16細胞期まで繰り返す"><i data-i="repeat"></i>第4卵割</button>
+<button data-study="gastrula" aria-pressed="false" aria-label="原腸形成を再生"><i data-i="play"></i>原腸形成</button>
+<button data-study="larva" aria-pressed="false" aria-label="幼生形成を再生"><i data-i="play"></i>幼生形成</button>
+<button data-study="lineage" aria-pressed="false" aria-label="小割球の行方を追う"><i data-i="route"></i>小割球の行方</button>
+</nav>
 <div class="lab">
 <section id="field" aria-label="3D観察">
 <div id="sky"></div>
@@ -46,6 +55,7 @@
 </div>
 <div id="gesture"><i data-i="hand"></i>ドラッグで回転</div>
 <div id="legend" hidden></div>
+<button id="cutMap" hidden title="基準の断面に戻す" aria-label="切断面の位置。押すと基準の断面に戻ります"><canvas width="224" height="224" aria-hidden="true"></canvas><span>正中断面</span></button>
 <div id="startup">3Dモデルを準備中…</div><noscript><style>#startup{display:none}</style><p>ウニの受精から卵割、原腸形成、プルテウス幼生までを観察するには、JavaScriptを有効にしてください。</p></noscript>
 </section>
 <aside>
@@ -53,9 +63,18 @@
 <div id="kind"></div>
 <h2 id="stageName" aria-live="polite"></h2>
 <p id="description"></p>
+<div id="inspect" hidden>
+<div role="group" aria-label="間充織細胞の比較"><button data-focus="primary" aria-pressed="false">一次間充織</button><button data-focus="secondary" aria-pressed="false">二次間充織</button></div>
+<button id="elongate" aria-haspopup="dialog"><i data-i="lens"></i>原腸の伸び方を拡大</button>
+</div>
+<p id="hint" hidden></p>
 </div>
 <section class="options"><h3><i data-i="sliders"></i>表示設定</h3>
 <label><span>名称ラベル</span><input id="labels" type="checkbox" checked></label>
+<label id="flowRow" hidden><span>細胞の動き</span><input id="flow" type="checkbox" checked></label>
+<label id="spaceRow" hidden><span>腔の色分け</span><input id="cavities" type="checkbox" checked></label>
+<label id="ringsRow" hidden><span>原口・口の追跡</span><input id="rings" type="checkbox" checked></label>
+<label id="outlineRow" hidden><span>受精卵の輪郭</span><input id="outline" type="checkbox"></label>
 <label id="axesRow"><span>動物極・植物極</span><input id="axes" type="checkbox"></label>
 <label id="nucRow"><span>核・染色体</span><input id="nuclei" type="checkbox"></label>
 <label id="divRow"><span>卵割面・収縮環</span><input id="division" type="checkbox"></label>
@@ -79,22 +98,36 @@
 </main>
 <dialog id="modal"><div class="modalHead"><h2 id="modalTitle"></h2><button id="close" aria-label="閉じる"><i data-i="close"></i></button></div>
 <div id="guide">
+<h3>見たい場面を選ぶ</h3><p>「受精を拡大」で卵の表面と内部を観察できます。「卵割」「原腸形成」「幼生形成」は指定した区間の終わりで停止します。「第4卵割」は8細胞期から16細胞期までを繰り返します。選択中のボタンをもう一度押すと重点観察を終了します。</p>
 <h3>卵割をじっくり見る</h3><p>「最初から」で受精から再生します。途中の図を選ぶと、その発生段階で停止します。スライダーを左右に動かすと、分裂溝が深くなるところを少しずつ戻して観察できます。</p>
 <h3>第4卵割を見比べる</h3><p>8細胞期を選び、「植物極側」から再生します。小割球が4個現れたら、動物極側からも数えましょう。「割球の色分け」を使うと位置の違いを確認できます。</p>
+<h3>小割球の子孫を追う</h3><p>「小割球の行方」で、ピンクの縁取りを追いましょう。小割球が分かれた後は、大きいほうの娘細胞から一次間充織細胞を経て、その細胞が作る骨片を強調します。途中で止めて発生段階を行き来できます。</p>
+<h3>細胞の動きと空間を見分ける</h3><p>「原腸形成」で、植物極側から離れる細胞と、層のまま折れ込む細胞を見比べましょう。基準の断面で白い丸と矢印を追えます。小図の青い面が切断面です。回転や位置調整の後、小図を押すと元の断面に戻ります。</p><p>青緑の胞胚腔と、原口を通して外につながる紫の原腸腔を区別しましょう。「一次間充織」「二次間充織」を選ぶとそれぞれの細胞が見える段階で止まります。「原腸の伸び方を拡大」で細胞の並び替えを観察できます。</p>
+<h3>原口はどこへ行く？</h3><p>「幼生形成」で赤橙の輪を追い、肛門になることを確かめましょう。別の位置に開く口を青緑の輪で示します。</p>
 <h3>胚の内側をのぞく</h3><p>胞胚で「断面」を選び、原腸胚まで再生します。切る位置は表示設定で調整できます。「透過」では手前の細胞を残して内部を見られます。</p>
 <h3>視点と再生の操作</h3><p>ドラッグで回転、ピンチまたはホイールで拡大・縮小します。再生中は原腸形成が見えるように断面に切り替わります。自分で表示方法を選ぶと、その設定を保持します。</p><p>スペースキーで再生・停止、左右キーで前後の段階に移動できます。モデルにフォーカスすると矢印キーで回転できます。</p>
 </div>
 <div id="sources" hidden><h3>モデルの読み方</h3>
 <p>主にウニの一種 <i>Paracentrotus lividus</i> の発生図譜を参考にしています。発生の速さは種や水温によって異なります。各段階を観察しやすい大きさに調整したため、画面上の大きさで成長量は比較できません。</p>
 <p>初期卵割の分裂方向と割球数をモデル化しました。収縮環、紡錘体、染色体は位置と動きを強調した模式表現です。染色体の本数、細胞の形や体積、後期の細胞数は実測値ではありません。桑実胚以降の細胞の増加や幼生への移行には、モデルの切り替えと補間を使っています。</p>
-<p>8細胞期の色は動物極側と植物極側、16細胞期の色は割球の種類、胞胚以降の色は予定胚域や胚葉の区別です。大割球の子孫は内胚葉と中胚葉の両方に寄与します。小割球の一部は骨格を作る一次間充織細胞になります。色分けは個々の細胞の追跡には対応していません。</p>
+<p>8細胞期の色は動物極側と植物極側、16細胞期の色は割球の種類、胞胚以降の色は予定胚域や胚葉の区別です。大割球の子孫は内胚葉と中胚葉の両方に寄与します。小割球の子孫の一部は、骨片を作る一次間充織細胞になります。同じ色でも段階によって意味が変わります。「小割球の行方」は代表的な細胞群の系譜を示します。骨片は一次間充織細胞が作る構造です。</p>
 <p>「卵割面」は、進行中または直前の分裂位置を示します。核と染色体を表示すると、初期の割球は半透明になります。断面は視線に垂直な面で切り、奥側を表示します。</p>
+<p>点線は同じ倍率で重ねた受精卵の外形の目安です。受精膜を含みません。白い丸はモデル上で同じ細胞を追う印です。移動速度や軌跡は模式的です。小図は胚の形を簡略化し、青い面で切る位置と向きを示します。</p>
+<p>拡大図は説明のため大きさや時間の比率を変えています。原腸伸長に関わる仕組みの一つとして細胞の並び替えを示し、細胞の形の変化や先端から伸びる突起などによる力は単純化しています。受精や卵割の経過には種差があります。</p>
 <h3>参考資料</h3><ul>
 <li><a href="https://doi.org/10.3389/fcell.2022.966408" target="_blank" rel="noopener">Formery ほか（2022）ウニの発生図譜</a>　図4〜9を参照。</li>
 <li><a href="https://doi.org/10.1002/wdev.18" target="_blank" rel="noopener">Lyons ほか（2012）原腸形成と細胞の運動</a></li>
-<li><a href="https://doi.org/10.1016/bs.ctdb.2021.10.008" target="_blank" rel="noopener">Emura・Yajima（2022）小割球の形成と役割</a></li></ul>
+<li><a href="https://doi.org/10.1016/bs.ctdb.2021.10.008" target="_blank" rel="noopener">Emura・Yajima（2022）小割球の形成と役割</a></li>
+<li><a href="https://home.hiroshima-u.ac.jp/naosaka/cleavage.html" target="_blank" rel="noopener">広島大学　ウニの卵割と割球の行方</a></li>
+<li><a href="https://home.hiroshima-u.ac.jp/naosaka/blastula.html" target="_blank" rel="noopener">広島大学　胞胚期から原腸胚期まで</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6727778/" target="_blank" rel="noopener">原腸の収束伸長と細胞の並び替え</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/574986/" target="_blank" rel="noopener">ウニの先体反応と膜融合</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/9652072/" target="_blank" rel="noopener">カルシウムイオンと表層粒の開口放出</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3888873/" target="_blank" rel="noopener">受精膜と多精拒否</a></li></ul>
 <p><a href="../dna-atlas/three-license.txt" target="_blank">Three.js ライセンス</a></p></div>
 </dialog>
-<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js"></script><script src="larva.js"></script><script src="app.js?v=85ccc9a8ba"></script>
+<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js?v=u26"></script><script src="gastrula.js?v=u26"></script><script src="larva.js?v=u26"></script>
+<script src="gastrula-guide.js?v=u26"></script><script src="trajectory.js?v=u26"></script><script src="section-map.js?v=u26"></script>
+<script src="fertilization.js?v=u26"></script><script src="extension.js?v=u26"></script><script src="app.js?v=u26"></script>
 <script defer src="/assets/lesson-tools.js?v=1" data-mieru="sea-urchin"></script>
 </body></html>

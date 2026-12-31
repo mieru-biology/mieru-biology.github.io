@@ -1,0 +1,130 @@
+/* Short observation sequences use the original camera, controls and time scale. */
+.studies{display:flex;align-items:center;justify-content:center;gap:clamp(5px,.7vw,12px);padding:14px 0 0;flex-wrap:wrap}
+.studies strong{font-size:14px;margin-right:6px;letter-spacing:.03em}
+.studies button,#inspect button{background:#fff;border:1px solid #c9dfd6;color:#13644f;min-height:38px;padding:4px clamp(8px,1vw,16px);font-size:14px}
+.studies svg,#inspect svg{width:16px;height:16px}
+.studies [aria-pressed=true],#inspect [aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.lab{margin-top:13px}
+#inspect{margin-top:10px}
+#inspect div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#inspect button{min-height:34px;font-size:13px;padding:3px 5px;border-radius:9px}
+#inspect #elongate{width:100%;margin-top:6px;background:#eaf6f1;border:1px solid transparent}
+#inspect #elongate:hover{background:#dbefe6}
+#hint{margin-top:10px;padding:8px 11px;background:#edfaf5;border-radius:9px;font-size:13px;color:#225844;line-height:1.65}
+#legend b{font-size:12px;color:#36594f}
+#cutMap{position:absolute;top:17px;right:80px;display:flex;flex-direction:column;width:100px;padding:0 0 6px;gap:0;background:#ffffffed;border:1px solid #bedddc;color:#16506c;font-size:12px;line-height:1.3;border-radius:14px}
+#cutMap:hover{background:white;border-color:#68abbb}
+#cutMap canvas{display:block;width:100%;height:auto}
+body.theater .studies{display:none}
+body.theater #cutMap{right:125px}
+@media(min-width:791px){
+ .lab{align-items:stretch}
+ aside{padding:18px clamp(16px,1.6vw,26px);gap:14px}
+ .description{min-height:0}
+ #description{font-size:15px;line-height:1.65}
+ .description h2{margin:5px 0 7px;font-size:clamp(23px,2.05vw,30px)}
+ .options{padding-top:12px}
+ .options label{min-height:34px;padding:4px 0;font-size:14px}
+ .options h3{margin-bottom:4px}
+ #field{min-height:clamp(510px,58vh,730px)}
+}
+@media(max-width:1060px){
+ #cutMap{top:12px;right:74px;width:80px;font-size:11px}
+ .studies strong{display:none}
+ .studies button{font-size:13px;gap:5px;padding:3px 8px}
+}
+@media(max-width:850px){
+ .studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-top:8px}
+ .studies button{border-radius:9px;min-height:35px}
+ .lab{margin-top:8px}
+}
+@media(max-width:790px){
+ #cutMap,body.theater #cutMap{right:8px;top:8px;width:70px;font-size:11px;padding:0 0 4px;border-radius:10px;line-height:1.15}
+ #field:has(#cutMap:not([hidden])) #rotate{right:86px}
+ body.theater #field:has(#cutMap:not([hidden])) #rotate{right:132px}
+ body.theater #field:has(#cutMap:not([hidden])) #expand{right:85px}
+ #field:has(#cutMap:not([hidden])) .modes button{padding:0 8px}
+ #inspect button{min-height:38px}
+}
+@media(max-width:580px){
+ .studies button{padding:2px 0;font-size:13px;gap:4px}
+ .studies svg{width:14px;height:14px}
+ .studies button:last-child{font-size:12px}
+ #field{height:clamp(358px,46svh,470px)}
+ #legend{padding:4px 8px;gap:6px;font-size:11px}
+ #legend b{display:inline;font-size:10px}
+ #legend span{gap:3px}
+ #legend i{width:8px;height:8px}
+ #field:has(#cutMap:not([hidden])) .modes svg{display:none}
+ body.theater #field:has(#cutMap:not([hidden])) .modes button{min-width:33px;padding:0 5px}
+ .options label{font-size:13px}
+ body.theater #theaterTitle{font-size:13px;top:54px}
+}
+@media(max-width:362px){
+ .studies button{font-size:12px}
+ .studies button:last-child svg{display:none}
+ #legend b{display:none}
+ .modes svg{display:none}
+ #field:has(#cutMap:not([hidden])) .modes button{padding:0 5px}
+}
+@media(max-height:536px) and (orientation:landscape){
+ body.theater #cutMap{width:61px;top:6px}
+ body.theater #legend{font-size:11px}
+}
+body:has(#extension[open]){overflow:hidden}
+#extension{width:min(780px,96vw);padding:0 0 17px;max-height:94dvh;max-width:none;overscroll-behavior:contain}
+#extension .modalHead{padding:0 16px;height:58px;z-index:1}
+#extension h2{font-size:clamp(16px,4.5vw,21px)}
+#extension canvas{width:100%;height:clamp(288px,49dvh,460px);display:block;background:radial-gradient(ellipse,#fbfffd,#e1f2ed)}
+.extBar,.extSteps{display:flex;align-items:center;gap:7px;margin:10px 14px}
+.extBar input{flex:1;min-width:0}
+.extBar button[data-toggle]{background:var(--green);color:white;width:85px}
+.extSteps button{flex:1;background:#eef6f3}
+#extension p,#extension small{display:block;margin:9px 18px 0;line-height:1.65;font-size:15px}
+#extension small{font-size:12px;color:#506f67}
+@media(max-width:570px){#extension canvas{height:clamp(280px,40dvh,356px)}.extSteps button{padding:3px 4px;font-size:13px}#extension p{font-size:14px}}
+@media(min-width:791px){
+ .lab{grid-template-columns:minmax(0,1fr) clamp(311px,27vw,365px)}
+ .options{display:grid;grid-template-columns:1fr 1fr;column-gap:13px}
+ .options h3,#depthRow{grid-column:1/-1}
+ .options label{gap:4px;font-size:13px;letter-spacing:-.025em;min-height:34px}
+ .options input[type=checkbox]{width:34px;height:20px}
+ .options input[type=checkbox]:before{width:14px;height:14px}
+ .options input:checked:before{transform:translateX(14px)}
+ #field{min-height:clamp(490px,57vh,715px)}
+ #hint{padding:6px 9px;margin-top:8px;line-height:1.55}
+ #inspect{margin-top:7px}
+ .timing{padding:12px 18px}
+ #chapters{margin-top:5px}
+}
+@media(min-width:791px) and (max-width:1120px){
+ aside{padding:15px 14px}
+ .options label{font-size:12px}
+ #description{font-size:14px}
+ #hint{font-size:12px}
+}
+@media(min-width:791px) and (max-width:960px){
+ .lab{grid-template-columns:minmax(0,1fr) 292px}
+ .options{column-gap:8px}
+ #cutMap{width:66px;right:63px}
+ #legend{font-size:11px}
+}
+@media(min-width:791px) and (max-height:850px){
+ .studies{padding-top:8px}
+ .lab{margin-top:8px}
+ #field{min-height:clamp(443px,56vh,475px)}
+ #description{line-height:1.55;font-size:14px}
+ #hint{font-size:12px;line-height:1.5}
+ .options label{min-height:30px}
+ .options{padding-top:8px}
+ .timing{padding:8px 16px}
+ #chapters{margin-top:2px}
+}
+#extension .extSteps button[aria-pressed=true]{background:var(--green);color:#fff}
+#extension .extSteps button:hover:not([aria-pressed=true]){background:#d6eee6;color:#175c4b}
+#inspect button[aria-pressed=true]:hover,.studies button[aria-pressed=true]:hover{color:#fff;background:#0a5546}
+.studies button:hover:not([aria-pressed=true]),#inspect button:hover:not([aria-pressed=true]){background:#e4f4ee}
+@media(max-width:850px) and (min-width:791px){
+ .studies{display:flex;flex-wrap:nowrap}
+ .studies button{padding:3px 7px}
+}

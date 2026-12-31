@@ -2,6 +2,9 @@
 (()=>{
 const $=id=>document.getElementById(id),$$=s=>Array.from(document.querySelectorAll(s)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=v=>clamp(v,0,1)**2*(3-2*clamp(v,0,1));
 const paths={
+lens:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5M7 10.5h7m-3.5-3.5v7"/>',
+repeat:'<path d="M16 2l4 4-4 4M20 6H8a5 5 0 0 0-5 5m5 11-4-4 4-4M4 18h12a5 5 0 0 0 5-5"/>',
+route:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8"/>',
 help:'<circle cx="12" cy="12" r="9.6"/><path d="M9.4 9a2.65 2.65 0 1 1 4.6 1.9C12.8 12 12 12.3 12 14m0 3h.01"/>',
 expand:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
 reduce:'<path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/>',
@@ -27,12 +30,12 @@ const stages=[
  ['4細胞','第2卵割','4細胞期','第1卵割面と直交し、動物極と植物極を通る面で分かれます。動物極側から見ると、4個の割球が並びます。'],
  ['8細胞','第3卵割','8細胞期','動物極と植物極を結ぶ軸にほぼ垂直な面で分かれます。動物極側に<strong>4個</strong>、植物極側に<strong>4個</strong>の割球が並びます。'],
  ['16細胞','第4卵割','16細胞期','動物極側に<strong>中割球8個</strong>、植物極側では不等割によって<strong>大割球4個</strong>と<strong>小割球4個</strong>が生じます。植物極側から小割球を探しましょう。'],
- ['32細胞','第5卵割','32細胞期','中割球と大割球が先に分かれ、一時的に28細胞になります。遅れて小割球が不等割し、32細胞になります。'],
+ ['32細胞','第5卵割','32細胞期','このウニでは中割球と大割球が先に分かれ、一時的に28細胞になります。遅れて小割球が不等割し、32細胞になります。'],
  ['桑実胚','卵割の進行','桑実胚','分裂のタイミングがずれてきます。このモデルでは小割球の子孫の一部が分裂せず、<strong>60細胞</strong>に達した時点を示しています。'],
  ['胞胚','胞胚の形成','胞胚','細胞が一層に並び、内部に<strong>胞胚腔</strong>が広がります。表面には繊毛が生え、胚は受精膜から出て泳ぎ始めます。'],
  ['間充織胞胚','原腸形成の始まり','間充織胞胚','植物極側の細胞層から<strong>一次間充織細胞</strong>が離れ、胞胚腔の中を移動します。のちに幼生の骨格をつくります。'],
- ['初期原腸胚','原腸形成','初期原腸胚','植物極側の細胞層が内側にくぼみ、<strong>原腸</strong>ができ始めます。外につながっている開口部が<strong>原口</strong>です。'],
- ['後期原腸胚','原腸形成','後期原腸胚','原腸が胞胚腔の中を伸び、将来の口の位置に近づきます。原腸の先端付近には<strong>二次間充織細胞</strong>が見えます。'],
+ ['初期原腸胚','原腸形成','初期原腸胚','植物極側の細胞層がくぼみ、<strong>原腸</strong>ができ始めます。原腸の内側（原腸腔）は、<strong>原口</strong>を通して外とつながります。'],
+ ['後期原腸胚','原腸形成','後期原腸胚','原腸が<strong>胞胚腔</strong>の中を伸びます。原腸の内側が<strong>原腸腔</strong>です。先端付近の二次間充織細胞が突起を伸ばします。'],
  ['プリズム','幼生の形成','プリズム期','胚は角ばった形になり、消化管と骨格が発達します。口になるくぼみが原腸の先端に近づきます。この段階ではまだ口は開いていません。'],
  ['プルテウス','幼生の形成','プルテウス幼生','骨格に支えられた4本の腕が伸びます。原口に由来する<strong>肛門</strong>とは別の場所に<strong>口</strong>が開き、消化管がつながります。']
 ];
@@ -77,10 +80,59 @@ function setMode(m,action=false){
  if(action&&mode==='cut'&&t>7&&t<11.8){turn(Math.PI/2,0);autoCamera=true}
  dirty=true;
 }
+const sequences={cleave:[1,7],fourth:[4,5],gastrula:[8,11],larva:[11,13],lineage:[5,13]};
+let study='',focus='',hold=0,previousDivision=false;
+const focusButtons=$$('[data-focus]'),studyButtons=$$('[data-study]');
+function selectStudy(key){
+ if(study==='fourth')$('division').checked=previousDivision;
+ if(key==='fourth')previousDivision=$('division').checked;
+ study=key;hold=0;focus=key==='lineage'?'lineage':'';
+ for(const b of studyButtons)b.setAttribute('aria-pressed',b.dataset.study===key);
+}
+function observe(key){
+ setPlay(false);
+ if(study===key){selectStudy('');switchAuto();showText();dirty=true;return}
+ selectStudy(key);
+ setRotate(false);viewTween=null;zoom=1;autoCamera=true;manual=false;$('depth').value=0;
+ if(key==='gastrula'){$('flow').checked=true;$('cavities').checked=true}
+ if(key==='larva')$('rings').checked=true;
+ if(key==='cleave')$('outline').checked=true;
+ if(key==='fourth'||key==='lineage')$('color').checked=true;
+ seek(sequences[key][0],true);
+ setPlay(true);
+}
+function explain(){
+ const gastrula=t>=7.73&&t<=11;
+ $('inspect').hidden=!gastrula;
+ $('flowRow').hidden=!gastrula||mode==='outer';
+ $('spaceRow').hidden=t<7.32||t>11||mode!=='cut';
+ $('ringsRow').hidden=t<9.55;
+ $('outlineRow').hidden=t<1||t>7;
+ $('division').disabled=study==='fourth';
+ if(study==='fourth')$('division').checked=true;
+ for(const b of focusButtons)b.setAttribute('aria-pressed',b.dataset.focus===focus);
+ let msg='';
+ if(focus==='primary')msg='一次間充織細胞は植物極側から先に離れ、胞胚腔の壁に沿って移動します。幼生の骨片を作ります。';
+ else if(focus==='secondary')msg='二次間充織細胞は原腸の先端付近に現れ、突起を伸ばします。一部は筋肉や色素細胞などになります。';
+ else if(study==='lineage'){
+  msg=t<5.48?'ピンクの印は植物極側の小割球です。次の分裂でできる大きいほうの娘細胞を追います。':
+      t<=7?'印は小割球から生じた、大きいほうの娘細胞とその子孫です。':
+      t<8.5?'これから植物極側の細胞層を離れる、小割球の子孫に注目しましょう。':
+      t<=11?'印は小割球の子孫の一部である一次間充織細胞です。やがて左右に集まります。':
+      '一次間充織細胞が作る骨片を強調しています。伸びた骨片が幼生の腕を支えます。';
+ }else if(study==='fourth')msg='青緑の面は動物極側、紫の面は植物極側の分裂面です。「第4卵割」をもう一度押すと繰り返しを終了します。';
+ else if(t>=11.01&&$('rings').checked)msg=t<=12?'赤橙の輪が原口の位置です。別の場所に口のくぼみができます。':'赤橙の輪が肛門、青緑の輪が口です。透過で消化管をたどれます。';
+ else if(t>7&&t<8.45&&$('color').checked)msg='ここから色は予定胚域を示します。割球ごとの色と一対一には対応しません。';
+ else if(gastrula&&mode==='cut'&&$('flow').checked)msg=t<9.3?'白い丸は層に残る細胞です。先に離れる一次間充織細胞と見比べましょう。':'白い丸は陥入する細胞です。小図を押すと基準の断面に戻ります。';
+ else if(t>=1&&t<=7&&$('outline').checked)msg='点線は受精卵の輪郭です。胚全体と割球一つの大きさを見比べましょう。';
+ if(gastrula&&!focus&&mode==='cut'&&$('flow').checked&&(Math.sin(heading)*Math.cos(tilt)<.9999||+$('depth').value!==0))msg='小図を押すと基準の断面に戻り、白い丸と移動の矢印を追えます。';
+ const el=$('hint');if(el.textContent!==msg)el.textContent=msg;el.hidden=!msg;
+}
 function switchAuto(){
- if(!manual){let m=t>=7.32&&t<11.68?'cut':'outer';if(m!==mode){setMode(m);if(m==='cut'&&!rotating){autoCamera=true;viewTween=null}}}
+ if(!manual){let m=t>=7.32&&t<11.68?'cut':t>=11.68&&(study==='lineage'||study==='larva')?'xray':'outer';if(m!==mode){setMode(m);if(m==='cut'&&!rotating){autoCamera=true;viewTween=null}}}
 }
 function showText(){
+ explain();
  const idx=Math.min(13,Math.floor(t+.00001)),frac=t-idx;
  let on=frac>.04&&frac<.91&&idx<13;
  let n=Math.min(13,idx+(frac>=.91?1:0)),stage=stages[n],name=on?animTitles[idx]:stage[2],
@@ -108,7 +160,9 @@ function showText(){
  if(visible){
  const names=t<4.44?['動物極側','植物極側']:t<=7?(t>5.32?['中割球由来','大割球由来','小割球由来']:['中割球','大割球','小割球']):t<9.25?['予定外胚葉','予定内胚葉','予定中胚葉']:['外胚葉','内胚葉','中胚葉'];
  if(legend.dataset.set!==names[0]){
- legend.innerHTML=names.map((n,i)=>'<span><i style="background:'+(t<4.44?['#6dadd7','#f6ab54']:['#58addd','#f4bb4a','#e86f64'])[i]+'"></i>'+n+'</span>').join('');legend.dataset.set=names[0];
+ const title=t<4.44?'位置':t<=7?(t>5.32?'由来':'種類'):t<9.25?'予定胚域':'胚葉';
+ legend.setAttribute('aria-label',title+'の色分け');
+ legend.innerHTML='<b>'+title+'</b>'+names.map((n,i)=>'<span><i style="background:'+(t<4.44?['#6dadd7','#f6ab54']:['#58addd','#f4bb4a','#e86f64'])[i]+'"></i>'+n+'</span>').join('');legend.dataset.set=names[0];
  }}
  for(let [i,btn] of $$('[data-cam]').entries()){
   let txt=t>11.4?['正面','側面','背面'][i]:['動物極側','側面','植物極側'][i];
@@ -116,6 +170,8 @@ function showText(){
  }
 }
 function natural(time){
+ if(study==='fourth')return [.37,-.28];
+ if(study==='lineage'&&time<7.32)return [.26,-1.46+.49*smooth((time-5.65)/1.35)];
  if(time<7.32)return [.31,.34-.56*smooth((time-4.32)/.6)+.48*smooth((time-5.25)/1.8)];
  if(time<=11.4)return [Math.PI/2,0];
  return [.26,.12];
@@ -125,14 +181,18 @@ function recenter(){
  turn(a,b);autoCamera=true;
 }
 function seek(at,jump=false){
- setPlay(false);t=clamp(at,0,13);switchAuto();
+ setPlay(false);t=clamp(at,0,13);hold=0;
+ if(study&&(t<sequences[study][0]||t>sequences[study][1]))selectStudy('');
+ if(focus!=='lineage'&&(t<7.73||t>11||focus==='secondary'&&t<10.42))focus='';
+ switchAuto();
  if(autoCamera){let [a,b]=natural(t);heading=a;tilt=b;viewTween=null}
  if(jump&&t>=7.32&&t<11.4&&mode==='cut'&&!manual){heading=Math.PI/2;tilt=0;autoCamera=true;viewTween=null}
  if(jump&&t>11.4&&Math.abs(tilt)>1.2)recenter();
  showText();dirty=true;
 }
 function setPlay(play){
- if(play&&t>=12.999){seek(0,true)}
+ if(play&&study&&t>=sequences[study][1]-.0005)seek(sequences[study][0],true);
+ else if(play&&!study&&t>=12.999)seek(0,true);
  playing=play;if(software)size();
  $('play').innerHTML=icon(play?'pause':'play');
  $('play').title=play?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
@@ -151,13 +211,29 @@ function magnify(by){zoom=clamp(zoom*by,.63,3.2);dirty=true}
 $('play').onclick=()=>setPlay(!playing);
 $('prev').onclick=()=>seek(Math.ceil(t-.0001)-1,true);
 $('next').onclick=()=>seek(Math.floor(t+.0001)+1,true);
-$('rewind').onclick=()=>{autoCamera=true;manual=false;setRotate(false);zoom=1;seek(0,true);setPlay(true)};
+$('rewind').onclick=()=>{selectStudy('');viewTween=null;autoCamera=true;manual=false;setRotate(false);zoom=1;seek(0,true);setPlay(true)};
 $('time').oninput=e=>seek(+e.target.value);
 $('rotate').onclick=()=>setRotate(!rotating);
 $('home').onclick=recenter;$('zoomIn').onclick=()=>magnify(1.19);$('zoomOut').onclick=()=>magnify(1/1.19);
-$$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
+$$('[data-mode]').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode,true);explain()});
 $$('[data-cam]').forEach(b=>b.onclick=()=>focusCamera(+b.dataset.cam));
 $$('.options input').forEach(el=>el.oninput=()=>{dirty=true;showText()});
+for(const b of studyButtons)b.onclick=()=>observe(b.dataset.study);
+for(const b of focusButtons)b.onclick=()=>{
+ const key=b.dataset.focus;
+ if(focus===key){focus='';explain();dirty=true;return}
+ selectStudy('');focus=key;
+ setRotate(false);viewTween=null;autoCamera=true;manual=false;zoom=1;
+ $('depth').value=0;
+ // Keep both populations in the same frame when comparing them at late gastrula.
+ seek(t>=10.68&&t<=11?t:key==='primary'?9:11,true);
+};
+$('fertZoom').onclick=()=>{setPlay(false);setRotate(false);openFertilization()};
+$('elongate').onclick=()=>{setPlay(false);setRotate(false);openExtension(t)};
+$('cutMap').onclick=()=>{
+ setRotate(false);viewTween=null;$('depth').value=0;zoom=1;
+ heading=t>7&&t<=11?Math.PI/2:0;tilt=0;autoCamera=t>7&&t<=11;dirty=true;
+};
 function spin(x,y){viewTween=null;autoCamera=false;setRotate(false);heading-=x;tilt=clamp(tilt+y,-1.5707,1.5707);dirty=true}
 const fingers=new Map();
 view.onpointerdown=e=>{view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);setRotate(false);viewTween=null};
@@ -183,7 +259,7 @@ function theater(){
 }
 $('expand').onclick=theater;
 document.addEventListener('keydown',e=>{
- if($('modal').open)return;
+ if(document.querySelector('dialog[open]'))return;
  if(e.key==='Escape'&&document.body.classList.contains('theater')){theater();return}
  if(e.target.matches('select,input,button,a'))return;
  if(e.code==='Space'){e.preventDefault();setPlay(!playing);return}
@@ -196,6 +272,16 @@ function project(x,y,z){
 }
 function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
+ const map=$('cutMap');map.hidden=mode!=='cut';
+ if(!map.hidden){
+   const normal=opt.eye,center=Math.abs(opt.plane.constant)<.001,median=normal.x>.9999&&center;
+   const title=Math.abs(normal.y)>.9999?'水平断面':t>7&&t<=11&&median?'正中断面':Math.abs(normal.y)<.001?'縦断面':'切断位置';
+   if(map.lastElementChild.textContent!==title)map.lastElementChild.textContent=title;
+   if(map.dataset.median!==String(median)){map.dataset.median=String(median);explain()}
+   drawUrchinLocator(map.firstElementChild,plane,t,opt.color,models[2]);
+ }
+ if(t>7&&t<=11)drawGastrulaGuide(ctx,t,opt,project,scale,models[1]);
+ drawTrajectory(ctx,t,opt,project,scale,models);
  let narrow=W<550,small=W<700;
  if(opt.axes&&t<=11.4){
  let u=project(0,1.19,0),v=project(0,-1.19,0);
@@ -203,12 +289,18 @@ function annotate(labs,opt){
  if(Math.abs(u[1]-v[1])>48){labs.push(['動物極',0,1.13,0],['植物極',0,-1.13,0])}
  else labs.push([eye.y>0?'動物極':'植物極',0,Math.sign(eye.y),0])
  }
+ const legend=$('legend'),legendBottom=legend.offsetTop>H/2;
  let placed=[];ctx.font='600 '+(narrow?12:small?13:15)+'px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
  const h=narrow?24:30;
  let labels=labs.filter(a=>opt.labels||['動物極','植物極'].includes(a[0])).map(([s,...point],i)=>{
  let [x,y]=project(...point);let side=x<W*.46?-1:x>W*.54?1:(i%2===0?-1:1);
  if(s==='受精膜')side=-1;
- if(W<720&&s==='胞胚腔')side=1;
+ if(s==='原腸腔'||s==='原腸')side=-1;
+ if(s==='二次間充織細胞'||s==='一次間充織細胞')side=-1;
+ if(s==='胞胚腔')side=1;
+ if(s==='原口')side=1;
+ if(W<600&&s==='原口（将来の肛門）')s='原口→肛門';
+
  if(s==='割球'&&x>W*.35)side=1;
  if(s==='動物極'||s==='植物極')side=1;
  let wd=ctx.measureText(s).width+(narrow?12:20);
@@ -216,16 +308,21 @@ function annotate(labs,opt){
  }).filter(o=>o.x>0&&o.x<W&&o.y>0&&o.y<H).sort((a,b)=>a.y-b.y);
  for(let {s,x,y,side,wd} of labels){
  let ly=clamp(H*.5+(y-H*.5)*1.24,small?69:87,H-(small?70:78));
- if(W<580&&s==='大割球')ly=H*.51;
+ if(W<580&&s==='大割球'&&Math.abs(eye.y)<.84)ly=H*.51;
+ if(s==='小割球'&&eye.y<-.84)ly=Math.max(ly,H*.52);
  if(narrow&&labels.length>1&&s==='割球')ly=Math.max(ly,H*.68);
- if(s==='受精膜'&&!$('legend').hidden&&!narrow)ly=Math.max(ly,198);
+ if(s==='受精膜'&&!legend.hidden&&!legendBottom)ly=Math.max(ly,legend.offsetTop+legend.offsetHeight+20);
  let high=small?68:87,low=H-(small?65:77);
- if(side<0&&!$('legend').hidden&&W>580&&W/2-scale*1.14-wd-18<140)high=195;
- if(W<860&&s==='二次間充織細胞'){side=1;high=small?68:87}
- if(W<580&&s==='一次間充織細胞')side=-1;
- if(W<580&&s==='原口')side=1;
+ if(side<0&&!legend.hidden&&!legendBottom&&W/2-scale*1.14-wd-18<150)high=Math.max(high,legend.offsetTop+legend.offsetHeight+h/2+6);
+ if(W<860&&s==='二次間充織細胞')ly=Math.min(ly,H*.33);
+ if(W<860&&s==='一次間充織細胞'&&t<10.35)ly=H*.54;
+
+ if(!map.hidden&&side>0&&W/2+scale*1.14+wd>map.offsetLeft-18)high=Math.max(high,map.offsetTop+map.offsetHeight+h*.5+4);
  if(s==='精子'&&W<580)ly=high;
- if(narrow&&!$('legend').hidden)low-=31;
+ if(legendBottom&&!legend.hidden)low=Math.min(low,legend.offsetTop-h/2-4);
+ if(W<860&&(s==='植物板'||s==='原腸腔'&&t<10.35))ly=low;
+ if(t>=7.73&&t<=11&&W<860&&s==='胞胚腔')ly=H*.365;
+ if(high>low)high=low;
  ly=clamp(ly,high,low);
  let avoid=yy=>placed.some(q=>q.side===side&&Math.abs(q.y-yy)<h+7);
  if(avoid(ly)){
@@ -234,7 +331,7 @@ function annotate(labs,opt){
  let inside=Math.abs(ly-H/2)<78,edge=side>0&&inside?(small?51:78):(small?10:22);
  const offset=narrow?.83:1.14;
  let lx=side<0?Math.max(edge,W/2-scale*offset-wd-18):Math.min(W-edge-wd,W/2+scale*offset+18);
- if(narrow&&side===1&&inside&&ly<H/2+78&&lx<x+8){
+ if(narrow&&side===1&&inside&&ly<H/2+78&&lx<x+8&&s!=='胞胚腔'){
    let yy=ly<H/2?H/2-83:H/2+83;
    if(yy>high&&yy<low&&!avoid(yy)){ly=yy;lx=W-wd-10}
  }
@@ -247,13 +344,14 @@ function annotate(labs,opt){
 }
 const softEdge=document.createElement('canvas');softEdge.id='dissolve';softEdge.style.cssText='position:absolute;inset:0;height:100%;width:100%;pointer-events:none;';view.after(softEdge);softEdge.hidden=true;
 function draw(){
- const frame=Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26);
- scale=frame*zoom*(.895+.105*smooth(t/.6))*(1-.078*(W<=580&&!$('legend').hidden));
+ const frame=Math.max(1,Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26));
+ scale=frame*zoom*(.895+.105*smooth(t/.6))*(1-.10*(W<=580&&!$('legend').hidden)-.06*(W<600&&t>7&&t<=11));
  camera.left=-W/2/scale;camera.right=-camera.left;camera.top=H/2/scale;camera.bottom=-camera.top;camera.updateProjectionMatrix();
  eye.set(Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),Math.cos(heading)*Math.cos(tilt));
  camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  plane.normal.copy(eye).negate();plane.constant=+$('depth').value/100;
- let opt={mode,plane,eye,color:$('color').checked&&t>=4,nuclei:$('nuclei').checked&&t>=1&&t<=11.1,axes:$('axes').checked,division:$('division').checked&&t<=7,labels:$('labels').checked};
+ let opt={mode,plane,eye,color:$('color').checked&&t>=4,nuclei:$('nuclei').checked&&t>=1&&t<=11.1,axes:$('axes').checked,division:$('division').checked&&t<=7,labels:$('labels').checked,
+  motion:$('flow').checked,cavities:$('cavities').checked,rings:$('rings').checked,outline:$('outline').checked,fourth:study==='fourth',focus};
  let m=t<=7?0:t<=11?1:2;
  let alpha=t>7&&t<7.15?smooth((t-7)/.15):t>11&&t<11.17?smooth((t-11)/.17):1;
  function render(i,tt){
@@ -276,24 +374,56 @@ function draw(){
 }
 function loop(now){
  requestAnimationFrame(loop);
- if(document.hidden||!W||!H)return;
+ if(document.hidden||!W||!H||(!dirty&&($('fertilization')?.open||$('extension')?.open)))return;
  let idle=!playing&&!rotating&&!viewTween&&!dirty;
  if(idle&&(t>1&&t<=7||matchMedia('(prefers-reduced-motion: reduce)').matches||$('modal').open))return;
  if(!dirty&&now-lastFrame<(idle?software?120:48:software?34:15))return;
  let dt=prevStamp?Math.min(.21,(now-prevStamp)/1000):0;prevStamp=lastFrame=now;clock+=dt;
  if(playing){
-  t=Math.min(13,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:5.1));
+  const end=study?sequences[study][1]:13;
+  if(study==='fourth'&&t===5){
+   hold+=dt;if(hold>.95){t=4;hold=0}
+  }else t=Math.min(end,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:5.1));
+  if(end-t<.0005)t=end;
+  if(t>11&&focus!=='lineage')focus='';
   switchAuto();
   if(autoCamera&&!viewTween){
    let [a,b]=natural(t),d=1-Math.exp(-5*dt);
    heading+=(a-heading)*d;tilt+=(b-tilt)*d;
   }
-  if(t>=13)setPlay(false);showText();
+  if(t>=end&&study!=='fourth')setPlay(false);showText();
  }
  if(rotating)heading+=dt*.36;
  if(viewTween){let s=smooth((now-viewTween.start)/440);heading=viewTween.a+viewTween.x*s;tilt=viewTween.b+viewTween.y*s;if(s===1)viewTween=null}
  draw();dirty=false;$('startup').hidden=true;
 }
+// Keep the nine fields in older classroom links in their original order.
+const modes=['outer','cut','xray'],switches=['labels','axes','nuclei','division','color','flow','cavities','rings','outline'];
+window.MieruLesson={
+ capture(){
+   const checks=switches.map(id=>$(id).checked);
+   if(study==='fourth')checks[3]=previousDivision;
+   return [+t.toFixed(4),modes.indexOf(mode),+$('depth').value,...checks.slice(0,5),$('rate').value,
+    ...checks.slice(5),study,focus,heading,tilt,zoom,manual,autoCamera];
+ },
+ restore(state){
+   if(![9,20].includes(state.length))return false;
+   const [at,m,d,labels,axes,nuc,div,paint,speed,flow,spaces,rings,outline,part,highlight,az,el,mag,manualMode,automatic]=state;
+   if(!Number.isFinite(at)||at<0||at>13||!Number.isInteger(m)||!modes[m])return false;
+   if(part&&!studyButtons.some(b=>b.dataset.study===part))return false;
+   selectStudy(part||'');seek(at,true);
+   if(highlight==='primary'||highlight==='secondary')focus=highlight;
+   [labels,axes,nuc,div,paint,flow,spaces,rings,outline].forEach((v,i)=>{if(typeof v==='boolean')$(switches[i]).checked=v});
+   if(study==='fourth')previousDivision=div===true;
+   if([...$('rate').options].some(o=>o.value===speed))$('rate').value=speed;
+   setMode(modes[m]);manual=manualMode===true||state.length===9;
+   if(Number.isFinite(d))$('depth').value=clamp(d,-72,72);
+   if(Number.isFinite(az)&&Number.isFinite(el)&&Number.isFinite(mag)){
+     heading=az%(Math.PI*2);tilt=clamp(el,-1.5707,1.5707);zoom=clamp(mag,.63,3.2);autoCamera=automatic===true;
+   }
+   showText();dirty=true;return true;
+ }
+};
 size();setMode(mode);showText();
 const requestedStage=new URLSearchParams(location.search).get('stage');
 if(requestedStage!==null&&/^(?:[0-9]|1[0-3])$/.test(requestedStage))seek(Number(requestedStage),true);
@@ -301,6 +431,9 @@ const displayQuery=new URLSearchParams(location.search);
 if((t===5&&displayQuery.get('view')==='vegetal')||(t===8&&displayQuery.get('paint')==='1')){
  $('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
 }
+if(displayQuery.get('study')==='fertilization')$('fertZoom').click();
+else if(displayQuery.get('study')==='extension'){seek(10,true);$('elongate').click()}
+else if(studyButtons.some(b=>b.dataset.study===displayQuery.get('study')))observe(displayQuery.get('study'));
 requestAnimationFrame(loop);
 let todo=[4,1,2,5,6];
 function warm(){if(todo.length){if(!playing&&!rotating&&!viewTween&&!fingers.size)models[0].prepare(todo.shift());setTimeout(warm,playing?600:270)}}

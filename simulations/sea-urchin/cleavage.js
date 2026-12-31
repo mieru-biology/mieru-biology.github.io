@@ -59,7 +59,9 @@ function makeCleavage(){
  cell(6,.855,-.149,b,.304,2,c5,.292);cell(6,.717,-.511,b,.291,2,c5,.28);
  }
  let lg=cell(5,.445,-.73,a,.256,3,mic,.237),sm=cell(5,.15,-.916,a,.152,3,mic,.134);
- for(let k of [-1,1])cell(6,.473,-.757,a+k*PI/8,.202,3,lg,.183);
+ // Only the large daughters of the four micromeres enter the skeletogenic lineage.
+ lg.skeletogenic=true;
+ for(let k of [-1,1])cell(6,.473,-.757,a+k*PI/8,.202,3,lg,.183).skeletogenic=true;
  cell(6,.15,-.916,a,.152,3,sm,.134);
  }}
  // Weighted nearest-neighbour contacts keep unequal sisters separated.
@@ -103,6 +105,13 @@ function makeCleavage(){
  const ringM=mat(0xeb7341,{emissive:0x712513});
  const sectionMat=new T.MeshBasicMaterial({color:0x178981,side:T.DoubleSide,transparent:true,opacity:.18,depthWrite:false});
  const lineM=new T.LineBasicMaterial({color:0x117372,transparent:true,opacity:.82});
+ const fourthMaterials=[0x008d8c,0x783dbd].map(tint=>{
+   const pane=sectionMat.clone(),edge=lineM.clone();
+   pane.color.setHex(tint);pane.opacity=.36;
+   edge.color.setHex(tint);edge.opacity=.99;
+   return {pane,edge};
+ });
+ const guide={eggRadius:egg.s,markers:[]};
  const lightDir=V(-.28,.9,.2).normalize();
  function createLevel(k){
  const group=groups[k]=new T.Group();root.add(group);group.visible=false;
@@ -129,7 +138,7 @@ function makeCleavage(){
  let cont=Array.from({length:N},(_,i)=>parentPoint(b1.clone().multiplyScalar(Math.cos(TAU*i/N)).addScaledVector(b2,Math.sin(TAU*i/N))));
  let disk=new T.BufferGeometry().setFromPoints([q,...cont]);disk.setIndex(cont.flatMap((_,i)=>[0,i+1,(i+1)%N+1]));
  let pane=add(disk,sectionMat,group);pane.renderOrder=8;
- let loop=new T.LineLoop(new T.BufferGeometry().setFromPoints(cont),lineM);loop.renderOrder=9;group.add(loop);plns.push(pane,loop);
+ let loop=new T.LineLoop(new T.BufferGeometry().setFromPoints(cont),lineM);loop.renderOrder=9;group.add(loop);plns.push({pane,loop,side:p.p.y<0?1:0});
  let ring=add(new T.TorusGeometry(1,.029,6,64),ringM,group);ring.quaternion.setFromUnitVectors(V(0,0,1),axis);ring.position.copy(q);ring.renderOrder=8;rgs.push({ring,p});
  }
  let n1=ball(1,nucmat,group),n2=ball(1,nucmat,group);
@@ -178,14 +187,20 @@ function makeCleavage(){
  const pn=[ball(.125,nucmat),ball(.106,nucmat)];
  let last=-1;
  function update(t,o,clock){
- let k=Math.min(6,Math.max(1,Math.ceil(t-1.000001))),p=cl(t-k);
+ const fourth=o.fourth&&t>=4&&t<=5;
+ let k=fourth?4:Math.min(6,Math.max(1,Math.ceil(t-1.000001))),p=cl(t-k);
+ guide.markers.length=0;
  if(!groups[k])createLevel(k);
  if(last!==k){if(last>0)groups[last].visible=false;groups[k].visible=true;last=k;}
  let eggtime=cl(t),fuse=ease((eggtime-.25)/.38);
  let xray=o.mode==='xray',cut=o.mode==='cut',nuc=o.nuclei||xray;
- let half=o.division&&t>=1,lighten=xray?.245:cut?1:nuc?.51:half?.73:1;
+ let half=fourth||o.division&&t>=1,lighten=xray?.245:fourth?.57:cut?1:nuc?.51:half?.73:1;
  let plane=cut?[o.plane]:null;
  for(let m of [dotmat,nucmat,spindleM,chromMat,ringM,sectionMat,lineM]){if(!!m.clippingPlanes!==cut)m.needsUpdate=true;m.clippingPlanes=plane}
+ if(fourth)for(let {pane,edge} of fourthMaterials)for(let m of [pane,edge]){
+   if(!!m.clippingPlanes!==cut)m.needsUpdate=true;
+   m.clippingPlanes=plane;
+ }
  let stageProgress=kind=>k>=5&&kind===3?ease((p-.70)/.244):ease((p-(k>=5?.195:.24))/(k>=5?.4:.635));
  shell.scale.setScalar(mix(.948,1.13,fuse));shell.visible=t>.25;shellM.uniforms.alpha.value=fuse*(cut?.53:1);
  for(let {g,tail,a} of sperms){
@@ -225,11 +240,27 @@ function makeCleavage(){
  if(o.color&&k===3)m.color.setHex(c.p.y>0?0x6dadd7:0xf6ab54);
  if(o.color&&k===4)m.color.setHex(pa.p.y>0?0x6dadd7:0xf6ab54).lerp(new T.Color(mapColors[c.kind]),d);
  if(!o.color)m.color.multiplyScalar(1+.026*mix(Math.cos(14*pa.id),Math.cos(14*c.id),d));
+ if(o.focus==='lineage'&&c.kind===3){
+   // The late fifth division separates the central small micromeres.
+   const amount=k===4?ease((d-.55)/.4):c.skeletogenic?1:1-d;
+   if(amount>0)m.color.lerp(new T.Color(0xe52c5c),.68*amount);
+   if((k===4||c.skeletogenic)&&amount>0){
+     const center=pa.p.clone().lerp(c.p,d),direction=center.clone().normalize();
+     if(cut?o.plane.distanceToPoint(center)>=-.01:xray||direction.dot(o.eye)>.025){
+       if(!cut)center.addScaledVector(direction,.24*mix(pa.s,c.s,d));
+       guide.markers.push({center,amount});
+     }
+   }
+ }
  let opacity= t<1?Math.min(lighten,.55+.45*ease((t-.81)/.19)):lighten;
  if(m.transparent!==(opacity<1)||!!m.clippingPlanes!==cut)m.needsUpdate=true;
  m.transparent=opacity<1;m.opacity=opacity;m.depthWrite=!m.transparent;m.clippingPlanes=plane;m.side=cut?T.DoubleSide:T.FrontSide;
  }
- for(let pane of planes[k])pane.visible=half;
+ for(let {pane,loop,side} of planes[k]){
+   pane.visible=loop.visible=half;
+   pane.material=fourth?fourthMaterials[side].pane:sectionMat;
+   loop.material=fourth?fourthMaterials[side].edge:lineM;
+ }
  for(let {ring,p:par} of rings[k]){
  let d=stageProgress(par.kind);ring.visible=half&&d>.035&&d<.965;
  ring.scale.setScalar(par.s*(1-d)*.79);
@@ -264,7 +295,12 @@ function makeCleavage(){
  }else lab.push([nuc?'核':'割球',...a.p.toArray()])}
  else if(nuc)lab.push([p>.16&&p<.69?'染色体':'核',0,0,0]);
  }
+ if(t>=5.93&&!nuc&&guide.markers.length){
+   const best=guide.markers.reduce((a,b)=>a.center.dot(o.eye)>b.center.dot(o.eye)?a:b);
+   lab=lab.filter(([name])=>name!=='割球');
+   lab.push(['骨格形成の系譜',...best.center.toArray()]);
+ }
  return lab;
  }
- return {root,update,prepare:k=>{if(!groups[k])createLevel(k)}};
+ return {root,guide,update,prepare:k=>{if(!groups[k])createLevel(k)}};
 }

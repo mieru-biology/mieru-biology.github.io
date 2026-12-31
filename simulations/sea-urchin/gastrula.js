@@ -116,9 +116,9 @@ function makeGastrula(){
  const early=[[.51,-.79,0,0],[.399,-.815,0,0],[.316,-.807,0,0],[.26,-.766,0,0],[.214,-.685,0,0],[.206,-.58,0,0],[.201,-.48,0,0],[.172,-.392,0,0],[.108,-.337,0,0],[0,-.312,0,0]],
        late=[[.409,-.862,0,0],[.279,-.88,0,0],[.195,-.815,0,0],[.157,-.626,0,0],[.156,-.377,0,0],[.157,-.13,0,0],[.171,.105,.021,.28],[.174,.312,.137,.7],[.153,.473,.345,1.03],[0,.56,.55,1.2]];
  const pf=new Float64Array(4*503);
- function profile(t,h){
+ function profile(t,h,first=0,last=500){
   let R=1-h,bend=smooth(9.15,10,t),elong=smooth(10,11,t),flat=smooth(8.0,8.95,t);
-  for(let i=0;i<=500;i++){
+  for(let i=first;i<=last;i++){
    let u=i/500,theta=PI*u,r=R*Math.sin(theta),y=R*Math.cos(theta);
    y=mix(y,-.785+.025*(r*r-.17),flat*smooth(.715,.89,u));
    let x=0,a=0,y1,r1;
@@ -164,18 +164,23 @@ function makeGastrula(){
    }
    geo.attributes.normal.needsUpdate=true;
  }
+ const guide=makeGastrulaGuide(deform);
+ const pink=RGB(0xdf3162),muted=RGB(0x986653);
  function buildSheet(t,op,sheet,h){
   let {geo,all,cells,layers,pos,rgb,bands}=sheet;
   profile(t,h);for(let v of all)deform(v);
   let n=0,inset=smooth(7.03,7.76,t),
     rounding=1-.86*Math.max(...[7.22,7.45,7.69].map(v=>smooth(.075,0,Math.abs(t-v)))),
     division=smooth(8.1,9.15,t),growth=smooth(9.2,10.98,t);
+  const thickness=u=>h*(1+smooth(.66,.84,u)*division*(.48-.58*growth));
+  guide.prepare(t,thickness);
   for(let c of cells){
-   let u=c.u,vege=smooth(.66,.84,u),thick=h*(1+vege*division*(.48-.58*growth)),size=thick*(1+.145*(c.r-.5)*rounding);
+   let u=c.u,vege=smooth(.66,.84,u),thick=thickness(u),size=thick*(1+.145*(c.r-.5)*rounding);
    c.h=size;
    let end=u>.671-.020*growth,mes=u>.883+.066*growth;
    col.copy(op.color?(mes?meso:end?endo:ecto):(end?arch:honey));
    if(!op.color&&mes)col.lerp(copper,.47);
+   if((op.focus==='lineage'||op.focus==='primary')&&u>.894&&t<8.95)col.lerp(pink,.9*(1-smooth(8.23,8.95,t)));
    col.multiplyScalar((.985+.27*(c.r-.5)*rounding)*(1-.08*vege));
    // The apical face of the folded wall receives less scattered light
    // deep inside the lumen. Keep the basal face distinct on cutaways.
@@ -222,36 +227,68 @@ function makeGastrula(){
  }
  const coord=new V(),dest=new V();
  function mesenchyme(t,op,sheet,clock){
-  let congregate=smooth(10,11,t),later=smooth(10,11,t),count=0;
+  let later=smooth(10,11,t),count=0;
+  guide.primary.length=guide.secondary.length=guide.tips.length=0;
+  let group='primary';
+  const focus=op.focus==='lineage'?'primary':op.focus;
+  const base=op.color?meso:copper;
   let primary=null,secondary=null;
   filaments.reset();
   let cell=(c,normal,a,b,d,r)=>{
    put(pmcs,count,c.x,c.y,c.z,a,b,d,normal,r);
+   pmcs.setColorAt(count,!focus?base:group===focus?pink:muted);
+   if(a>.018){
+     const center=c.clone();
+     center.axes=[(a+d)*.46,b*.87];
+     guide[group].push(center);
+   }
    put(nuclei,sheet.cells.length+count,c.x,c.y,c.z,a*.53,b*.60,d*.53,normal,r);count++;
   };
-  function filament(p,q,wiggle){
+  function filament(p,q,wiggle,highlight=false){
+    const path=highlight?[p.clone()]:null;
     from.copy(p);
     for(let j=1;j<=4;j++){
      to.lerpVectors(p,q,j/4);to.x+=wiggle*Math.sin(j*PI/4);to.y+=wiggle*.69*Math.sin(j*PI*.5);
      filaments.seg(from,to);from.copy(to);
+     if(path)path.push(to.clone());
     }
+    if(path)guide.tips.push(path);
   }
-  for(let i=0;i<32;i++){
+  function primaryAt(i,t,coord){
+    const congregate=smooth(10,11,t);
     let r=rand(42+i),a=TAU*(i+.1*rand(i+4))/32,delay=.44*r,start=8.23+delay,progress=smooth(start,start+.46,t);
-    if(progress<.01)continue;
     let emergence=smooth(start,start+.25,t),towall=smooth(start+.29,9.72,t);
     let ang=a+.22*Math.sin(2*a)*Math.sin(PI*towall);
-    let x=Math.cos(ang),z=Math.sin(ang),rr=mix(.104+.23*rand(i+811),.413+.073*r,progress),
-       y=-.773+.235*emergence+.038*(r-.5);
+    const site=.104+.23*rand(i+811);
+    // Start at the vegetal plate as it flattens, including the first cells
+    // to leave it, instead of appearing above its inner surface.
+    const baseY=mix(-Math.sqrt(.945*.945-site*site),-.785+.025*(site*site-.17),smooth(8,8.95,t));
+    let x=Math.cos(ang),z=Math.sin(ang),rr=mix(site,.413+.073*r,progress),
+       y=mix(baseY,-.538+.038*(r-.5),emergence);
     // Follow the basal surface to a ring, followed by two bilateral groups.
     let clustered=Math.sin(a*3+1.2)>.00?congregate*.76:0;
     let xa=mix(x*.655,Math.sign(x)*(.568+.15*r),clustered),za=mix(z*.655,.275+.39*(rand(i+333)-.5),clustered);
     let yt=-.484+.094*(r-.5)+.037*Math.cos(a*2.0)-.025*clustered;
     coord.set(mix(rr*x,xa,towall),mix(y,yt,towall),mix(rr*z,za,towall));
+    return {progress,emergence,r,a};
+  }
+  if(op.motion&&guide.median&&t>=8&&t<9.45){
+    for(let i of [10,23]){
+      const path=[],start=8.23+.44*rand(42+i);
+      const lo=Math.max(start,t-.49),hi=Math.min(9.72,Math.max(t,start+.22)+.31);
+      for(let k=0;k<10;k++){
+        const p=new V();primaryAt(i,mix(lo,hi,k/9),p);path.push(p);
+      }
+      guide.paths.push(path);
+    }
+  }
+  for(let i=0;i<32;i++){
+    const {progress,emergence,r,a}=primaryAt(i,t,coord);
+    if(progress<.01)continue;
     axis.copy(coord).normalize();
     let s=(.044+.012*r)*Math.sqrt(emergence);
     cell(coord,axis,s*1.22,s*(1.57-.84*progress),s*.84,a+.33*i);
-    if(!primary||i===14)primary=coord.toArray();
+    if(!primary||i===9)primary=coord.toArray();
     for(let j=0;j<3;j++){
       let dir=TAU*j/3+.83*i+.17*Math.sin(clock*.7+i);
       let radius=.095+.060*r;
@@ -260,6 +297,7 @@ function makeGastrula(){
       filament(coord,dest,.013*Math.sin(i+j*2.4));
     }
   }
+  group='secondary';
   let head=sheet.cells[sheet.cells.length-1].v;
   for(let j=0;j<10;j++){
     let a=j*TAU/10,r=rand(333+j),s=smooth(9.80+.24*r,10.36+.10*r,t);
@@ -278,8 +316,13 @@ function makeGastrula(){
       dest.set(x*.78+(k-.5)*.22,.6+.33*r,z*.67+.43);
       dest.setLength(.887);
       dest.lerp(coord,1-(.16+.81*reach)*s);
-      filament(coord,dest,(.025+.012*Math.sin(clock*3+j))*x);
+      filament(coord,dest,(.025+.012*Math.sin(clock*3+j))*x,
+        reach>.07&&k===1&&j%2===1&&(op.motion||focus==='secondary'));
     }
+  }
+  if(pmcs.instanceColor)pmcs.instanceColor.needsUpdate=true;
+  if(!guide.primary.length&&focus==='primary'&&t<8.95){
+    for(const c of sheet.cells)if(c.u>.894)guide.primary.push(c.v);
   }
   pmcs.count=count;pmcs.visible=count>0;pmcs.instanceMatrix.needsUpdate=true;
   nuclei.visible=!!op.nuclei;nuclei.count=sheet.cells.length+count;nuclei.instanceMatrix.needsUpdate=true;
@@ -293,7 +336,7 @@ function makeGastrula(){
   let sheet=meshes[bands]||(meshes[bands]=tessellate(bands));
   if(prev!==sheet){if(prev)prev.obj.visible=false;sheet.obj.visible=true;prev=sheet}
   let h=.055+.184*(1-smooth(7,7.95,t));
-  let key=t+'-'+!!op.color;
+  let key=t+'-'+!!op.color+'-'+op.focus;
   if(key!==last){buildSheet(t,op,sheet,h);last=key}
   env.visible=t<7.98;env.material.uniforms.fade.value=1-smooth(7.75,7.98,t);
   let xray=op.mode==='xray',cut=op.mode==='cut',clip=cut?[op.plane]:null,alpha=op.nuclei?.56:1;
@@ -310,26 +353,54 @@ function makeGastrula(){
       if(m.side!==face){m.side=face;m.needsUpdate=true}
     }
   }
-  migrating.color.copy(op.color?meso:copper);
-  filoMat.color.copy(migrating.color);
+  migrating.color.setHex(0xffffff);
+  filoMat.color.copy(op.color?meso:copper);
   ciliaMat.color.set(op.color?0x397e9e:0x816140);
   hairMotion(sheet.cells,t,clock,op.mode);
+  guide.median=cut&&op.eye.x>.9999&&Math.abs(op.plane.constant)<.001;
+  guide.paths.length=0;guide.mark=null;
+  if(op.motion&&guide.median&&t>=7.78){
+    // This cell stays in the folding sheet. Pick its stable mesh id once.
+    if(!sheet.traced)sheet.traced=sheet.cells.filter(c=>c.row===20&&c.c<=0).sort((a,b)=>a.s-b.s)[0];
+    guide.mark=sheet.traced.v;
+    if(t>=9.28){
+      // Sample the actual movement of the same two rings around this time.
+      const paths=[[],[]],lo=Math.min(10.58,Math.max(9.15,t-.26)),hi=Math.min(11,Math.max(9.75,t+.30));
+      for(let i=0;i<=8;i++){
+        profile(mix(lo,hi,i/8),h,356,424);
+        for(let j=0;j<2;j++){
+          const point={u:j?.72:.84,c:0,s:j?-1:1,v:new V(),n:new V()};
+          deform(point);paths[j].push(point.v);
+        }
+      }
+      profile(t,h,356,424);guide.paths.push(...paths);
+    }
+  }
   let {primary,secondary,head}=mesenchyme(t,op,sheet,clock);
   let labels=[],open=cut||xray;
   if(t<7.80)labels.push(['受精膜',.675,.906,0]);
   if(t<7.50)labels.push(['割球',-.61,.46,.60]);
   else if(t<8.64)labels.push(['胞胚の細胞',-.60,.556,.55]);
   if(t>7.73&&t<9.65)labels.push(['繊毛',.29,1.04,.16]);
-  if(open&&t>7.15&&t<10.68)labels.push(['胞胚腔',0,.22,-.39]);
+  if(cut)guide.section(op);
+  const blast=cut?guide.blast?.label:[0,.22,-.39];
+  if(open&&t>7.15&&blast)labels.push(['胞胚腔',...blast]);
   if(t>8.3&&t<9.55)labels.push(['植物板',0,-.856,.14]);
-  if(open&&primary&&t>8.57)labels.push(['一次間充織細胞',...primary]);
+  const visible=p=>!cut||op.plane.distanceToPoint(p)>0;
+  const target=(name,p,list)=>{
+    if(p&&(!cut||visible(new V(...p))))labels.push([name,...p]);
+    else {const q=list.find(visible);if(q)labels.push([name,...q.toArray()])}
+  };
+  if(open&&t>8.57)target('一次間充織細胞',primary,guide.primary);
   if(t>=9.56){
-    labels.push(['原口',0,mix(-.853,-.921,smooth(10,11,t)),0]);
-    if(open)labels.push(['原腸',0,mix(-.82,head.y,.60),head.z*.15]);
-    if(open&&secondary&&t>=10.68)labels.push(['二次間充織細胞',...secondary]);
+    labels.push(['原口',0,guide.mouth.y,0]);
+    if(open&&cut&&op.cavities){
+      if(guide.gut?.label)labels.push(['原腸腔',...guide.gut.label]);
+    }else if(open)labels.push(['原腸',0,mix(-.82,head.y,.60),head.z*.15]);
+    if(open&&secondary&&(t>=10.68||op.focus==='secondary'))target('二次間充織細胞',secondary,guide.secondary);
     if(!open)labels.push(['胚の表面',-.6,.63,.44]);
   }
-  return labels.slice(0,4);
+  return labels;
  }
- return {root,update};
+ return {root,update,guide};
 }

@@ -1,0 +1,73 @@
+/* The surface close-up is independent of the 3D player's playback controls. */
+#fertilization {
+  width:min(1000px,96vw);max-width:none;max-height:95dvh;
+  padding:0;overflow:auto;overscroll-behavior:contain;
+  --inset:clamp(14px,2.2vw,26px);
+}
+body:has(#fertilization[open]) { overflow:hidden }
+#fertilization .modalHead {
+  z-index:1;height:60px;padding:0 var(--inset);
+}
+#fertilization .modalHead h2 {font-size:clamp(18px,2.2vw,22px)}
+#fertilization .modalHead button {padding:0;margin-right:-6px}
+#fertilization canvas {
+  width:100%;display:block;height:clamp(290px,48dvh,486px);
+  background:radial-gradient(ellipse at 50% 44%,#fcfffc,#e5f5f2 70%,#d2eae8);
+}
+#fertilization .fert-controls {
+  display:flex;align-items:center;gap:10px;padding:12px var(--inset);
+}
+#fertilization [data-play] {
+  padding:0;border-radius:50%;width:44px;height:44px;
+  color:white;background:var(--green);
+}
+#fertilization [data-play]:hover {background:#09543e}
+#fertilization [data-play] svg {fill:currentColor;stroke:none}
+#fertilization [data-reset] {padding:0}
+#fertilization input[type=range] {min-width:28px;height:38px;flex:1}
+#fertilization select {
+  min-height:38px;background:white;border-radius:10px;
+  border:1px solid var(--rule);font-size:14px;padding:4px 7px;cursor:pointer;
+}
+#fertilization .fert-names {
+  display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;
+}
+#fertilization .fert-names input {width:34px;height:20px}
+#fertilization .fert-names input::before {width:14px;height:14px}
+#fertilization .fert-names input:checked::before {transform:translateX(14px)}
+#fertilization .fert-steps {
+  display:grid;grid-template-columns:repeat(5,1fr);
+  padding:0 var(--inset);gap:5px;
+}
+#fertilization .fert-steps button {
+  padding:5px 3px;min-width:0;min-height:42px;font-weight:600;
+  background:#f2f7f5;color:#395e54;border:1px solid transparent;
+}
+#fertilization .fert-steps button[aria-current=true],
+#fertilization .fert-steps button:hover {
+  color:#0e644f;background:#e5f5ed;border-color:#25846a;
+}
+#fertilization .fert-explain {padding:0 var(--inset) 16px}
+#fertilization h3 {margin:16px 0 0;font-size:19px}
+#fertilization p {line-height:1.65;font-size:15px;margin-top:5px;min-height:3.3em}
+#fertilization strong {color:#11674f}
+#fertilization small {display:block;color:#526e65;margin-top:7px;font-size:12px;line-height:1.5}
+@media(max-width:600px){
+  #fertilization {width:98vw;--inset:10px;border-radius:14px}
+  #fertilization .modalHead {height:50px}
+  #fertilization canvas {height:clamp(278px,42dvh,375px)}
+  #fertilization .fert-controls {gap:5px;padding:8px var(--inset)}
+  #fertilization [data-play] {width:40px;height:40px}
+  #fertilization [data-reset] {min-width:32px}
+  #fertilization .fert-names {font-size:12px;gap:4px}
+  #fertilization select {font-size:13px;padding:3px}
+  #fertilization .fert-steps {gap:3px}
+  #fertilization .fert-steps button {font-size:clamp(11px,3vw,13px);letter-spacing:-.03em;padding:4px 0}
+  #fertilization h3 {font-size:17px;margin-top:10px}
+  #fertilization p {font-size:14px;min-height:4.95em}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #fertilization .modalHead {height:42px}
+  #fertilization canvas {height:clamp(162px,53dvh,268px)}
+  #fertilization .fert-controls {padding:5px var(--inset)}
+}
