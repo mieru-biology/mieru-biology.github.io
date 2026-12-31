@@ -16,7 +16,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
    ['simulations/transcription-translation-basic/','simulations/transcription-translation-basic/#video']);
   assert.equal(await bare.locator('#cards [data-id="respiration"] .actions a').getAttribute('href'),'simulations/respiration/');
   assert.equal(await bare.locator('#cards [data-id="fermentation"] .actions a').getAttribute('href'),'simulations/fermentation/');
-  assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] h3').textContent(),'見える転写•翻訳（大学生物）');
+  assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] h3').textContent(),'見える転写•翻訳（高校生物）');
   assert.equal(await bare.locator('#cards [data-id="transcription-translation-university"] .actions a').getAttribute('href'),'simulations/transcription-translation-university/');
   assert.equal(await bare.locator('#cards [data-id="photosynthesis"] .actions a').getAttribute('href'),'simulations/photosynthesis/');
   assert.deepEqual(await bare.locator('#cards [data-id="scale"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
