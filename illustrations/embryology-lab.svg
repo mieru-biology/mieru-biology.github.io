@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="カエルの胚の割球を紫色に標識する様子">
+  <title>見える発生実験</title>
+  <g stroke="#4b705b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="47" cy="54" r="40" fill="#dfeee3"/>
+    <g stroke="#54463b" fill="#f7dba2">
+      <circle cx="47" cy="54" r="35"/>
+      <path d="M12 56Q47 64 82 56M17 72Q47 80 77 72M47 58V89M23 58Q24 78 38 88M71 58Q70 78 56 88" fill="none"/>
+      <path d="M12 55C12 34 28 19 47 19S82 34 82 55Q79 59 71 57Q60 62 47 59Q34 62 23 57Q15 59 12 55Z" fill="#997155"/>
+      <path d="M16 39Q19 42 26 41Q35 45 47 43Q58 45 68 41Q75 42 78 39C66 12 28 12 16 39Z" fill="#836249"/>
+      <path d="M47 19V59M39 20Q23 29 23 57M55 20Q68 27 71 57" fill="none"/>
+      <path d="M47 43Q58 44 68 41Q71 48 71 57Q61 62 47 59Z" fill="#9971e2" stroke="#503788"/>
+    </g>
+    <path d="M25 34Q29 29 35 27" stroke="#fff" stroke-width="3" opacity=".72"/>
+    <g transform="translate(61 49) rotate(-40)" stroke="#365763">
+      <path d="M0 0L20 -3L27 -7H56V7H27L20 3Z" fill="#f2fbfd"/>
+      <path d="M14 0L22 -1.6L28 -4.5H42V4.5H28L22 1.6Z" fill="#9971e2" stroke="none"/>
+      <path d="M52 -7H61A7 7 0 0 1 61 7H52Z" fill="#5db6af"/>
+      <rect x="49" y="-9" width="6" height="18" rx="2" fill="#a7dcd8"/>
+      <path d="M34 -7V-4M41 -7V-4"/>
+    </g>
+  </g>
+</svg>

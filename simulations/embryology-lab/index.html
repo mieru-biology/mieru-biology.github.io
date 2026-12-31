@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>見える発生実験｜見える生物学</title>
+<meta name="description" content="イモリやカエルの胚で細胞の行き先を追い、移植する時期や組織の組み合わせを変えて、分化と誘導のしくみを調べる高校生物の無料教材です。7つの発生実験を解説モードと実験モードで学べます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/embryology-lab/">
+<meta name="robots" content="index, follow">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見える発生実験｜見える生物学">
+<meta property="og:description" content="イモリやカエルの胚で細胞の行き先を追い、移植する時期や組織の組み合わせを変えて、分化と誘導のしくみを調べる高校生物の無料教材です。7つの発生実験を解説モードと実験モードで学べます。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/embryology-lab/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-embryology-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える発生実験　アフリカツメガエルの割球B1に由来する細胞の移動を示した原腸胚の断面">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見える発生実験","url":"https://mieru-biology.github.io/simulations/embryology-lab/","image":"https://mieru-biology.github.io/assets/og/simulations-embryology-lab.jpg","inLanguage":"ja","description":"イモリやカエルの胚で細胞の行き先を追い、移植する時期や組織の組み合わせを変えて、分化と誘導のしくみを調べる高校生物の無料教材です。7つの発生実験を解説モードと実験モードで学べます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="https://mieru-biology.github.io/#library" target="_blank" rel="noopener" aria-label="見える生物学の教材一覧へ"><img src="../../illustrations/17-home.svg" width="42" height="35" alt=""><span>見える生物学</span></a>
+<h1>見える発生実験</h1>
+<div id="headTools">
+<button id="book" aria-label="実験ノート" title="実験ノート"><i data-icon="note"></i><span>実験ノート</span><b class="count" hidden></b></button>
+<button id="help" aria-label="使い方" title="使い方"><i data-i="help"></i><span>使い方</span></button>
+<button id="expand" aria-label="全画面表示" title="全画面表示"><i data-i="expand"></i></button>
+</div>
+</div></header>
+<main class="wrap">
+<div class="lab">
+<section id="field" aria-label="発生実験の観察">
+<div id="sky"></div>
+<canvas id="view" aria-label="実験の模式図" tabindex="0" role="img"></canvas>
+<div class="modes" role="group" aria-label="学習モード">
+<button data-mode="learn" id="learn" aria-pressed="true" aria-label="解説モード"><i data-i="book"></i>解説<span>モード</span></button>
+<button data-mode="trial" id="try" aria-pressed="false" aria-label="実験モード"><i data-icon="flask"></i>実験<span>モード</span></button>
+</div>
+<button id="rotate" title="自動回転" aria-label="自動回転" aria-pressed="false" hidden><i data-i="rotate"></i></button>
+<button id="compare" title="条件を並べて比較" aria-label="条件を並べて比較"><i data-icon="compare"></i><span>条件を比較</span></button>
+<div id="magnify">
+<button id="zoomIn" aria-label="拡大" title="拡大"><i data-i="plus"></i></button>
+<button id="zoomOut" aria-label="縮小" title="縮小"><i data-i="minus"></i></button>
+<button id="home" aria-label="視点を戻す" title="視点を戻す"><i data-i="focus"></i></button>
+</div>
+<div id="cameras" role="group" aria-label="実験の段階を選択"></div>
+<div id="gesture"></div><div id="theaterTitle" hidden></div>
+<div id="need" hidden><button>予想を選ぶ</button></div>
+<noscript><style>#field{height:auto;min-height:0}.lab{display:block}.lab aside,.timing,#field>:not(noscript),#headTools{display:none}</style>
+<p style="padding:18px">JavaScriptを有効にすると、実験を操作できます。</p><img width="100%" src="./poster.webp" alt="局所生体染色の模式図"></noscript>
+</section>
+<aside>
+<div class="description">
+<div class="intro"><div id="kind"></div><button id="neuralPlay" hidden><i data-i="book"></i>原基分布図</button></div>
+<h2 id="stageName"></h2>
+<p id="description" aria-live="polite"></p>
+</div>
+<div id="organPanel">
+<h3 id="condTitle"></h3>
+<div id="organs" role="group" aria-labelledby="condTitle"></div>
+<p id="organNote"></p>
+</div>
+<div id="experimentArea" hidden></div>
+<section class="options">
+<h3><i data-i="sliders"></i>表示設定</h3>
+<label><span>名称ラベル</span><input id="labels" type="checkbox" checked></label>
+<label id="flowRow"><span>細胞の動き</span><input id="flow" type="checkbox" checked></label>
+<label id="nucRow"><span>核の表示</span><input id="nuclei" type="checkbox"></label>
+<label id="colorRow"><span id="paintName">胚葉の色分け</span><input id="color" type="checkbox"></label>
+<div id="keyRow" hidden></div>
+<label><span>観察のポイント</span><input id="point" type="checkbox" checked></label>
+</section>
+</aside>
+<section class="timing" aria-label="実験の再生と選択">
+<div id="player">
+<button id="play" aria-label="再生" title="再生"><i data-i="play"></i></button>
+<button id="prev" aria-label="前の段階" title="前の段階"><i data-i="prev"></i></button>
+<button id="next" aria-label="次の段階" title="次の段階"><i data-i="next"></i></button>
+<button id="rewind" aria-label="最初から再生" title="最初から再生"><i data-i="back"></i><span>最初から</span></button>
+<div class="scrub"><div class="bar"><span></span></div><input aria-label="実験の進み具合" id="time" type="range" min="0" max="3" step="0.001" value="0"></div>
+<div class="speed"><select id="rate" aria-label="再生速度"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select><i data-i="down"></i></div>
+</div>
+
+<div id="chapters" class="nav" role="group" aria-label="実験を選択"></div>
+</section>
+</div>
+<footer>
+<a class="compare" target="_blank" rel="noopener" href="https://mieru-biology.github.io/simulations/frog/">カエルの発生を観察</a>
+<span>図は模式図です。再生時間は実際の経過時間と異なります。</span>
+<button id="refs"><i data-i="book"></i>モデルと参考資料</button>
+</footer>
+</main>
+<dialog id="dialog" aria-labelledby="dTitle">
+<div class="modalHead"><h2 id="dTitle"></h2><button id="close" aria-label="閉じる"><i data-i="close"></i></button></div><div id="dBody"></div>
+</dialog>
+<template id="guide">
+<h3>実験を選ぶ</h3>
+<p>再生バーの下にある7枚の図から実験を選びます。スマートフォンでは図の列を横にスワイプできます。選んだ実験の条件は、解説欄で変えられます。</p>
+<h3>解説モード</h3>
+<p>再生すると段階ごとに説明が切り替わります。観察画面の下の4つのボタンで、見たい場面に直接移れます。「条件を比較」で異なる条件の図を並べ、同じ速さで再生できます。</p>
+<h3>実験モード</h3>
+<p>条件を選んで結果を予想し、「実験を始める」を押します。結果まで進むと条件と予想、観察結果が実験ノートに記録されます。考察を書き込み、画面を閉じる前にノートを保存できます。同じ実験で2条件以上を観察すると、試した条件を並べて比較できます。</p>
+<h3>細胞の動きを追う</h3>
+<p>①と②は、左の小図で染めた場所を確かめ、中央の断面で同じ色の細胞を追います。赤い矢印は移動の向き、白い輪は注目する細胞です。右上の小図に切断面を示します。正中断面では左が背側、神経胚の横断面では上が背側です。</p>
+<p>「細胞の動き」で矢印を切り替えられます。①と②では核の表示や色分けも切り替えられます。再生速度を0.25倍にするか、再生バーをゆっくり動かすと、細胞が内側へ入るところを観察できます。</p>
+<h3>図を操作する</h3>
+<p>局所生体染色と割球の追跡では、開始時に図の記号を押して場所を選べます。原口背唇の移植では移植片を点線の位置へドラッグできます。胚が伸びたら、幼生を左右にドラッグして回転できます。</p>
+<p>＋と−、ホイール、ピンチで拡大・縮小します。拡大した図をドラッグして移動し、照準ボタンで視点を戻せます。キーボードではスペースで再生・停止、左右キーで前後の段階に移動します。</p>
+</template>
+<template id="sources"><h3>モデルの読み方</h3><p id="extra"></p><p>①〜⑤に登場する両生類の胚は「見えるカエルの発生」のモデルを共通に使っています。イモリの体色や細胞配置の種差は省略しました。染色・移植した細胞の分布と誘導の結果は、各実験の代表例を示す模式図です。</p><p>①②は外観から正中断面、最後に横断面へ視点を切り替えます。原腸形成中は細胞ごとの位置を計算しています。32細胞期の割球と原腸胚の細胞群、神経胚の組織の対応は代表例で、個々の細胞の全系譜を再現したものではありません。</p><p>図は発生の仕組みを理解するための模式図です。色・縮尺・時間・細胞数は実物と異なります。実験モードの記録はこの画面を閉じると消えます。残したいときは実験ノートから保存してください。</p>
+<h3>参考資料</h3><div class="refs">高校生物の教科書『高等学校 生物』（啓林館）と以下の資料を参考に、実験の代表例を再構成しました。<br>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK10101/" target="_blank" rel="noopener">Gilbert『Developmental Biology』両生類の体軸形成</a>
+<a href="https://pubmed.ncbi.nlm.nih.gov/3665770/" target="_blank" rel="noopener">Dale &amp; Slack（1987）32細胞期の予定運命図</a>
+<a href="https://pubmed.ncbi.nlm.nih.gov/37281124/" target="_blank" rel="noopener">Takasaki（1987）背側割球の追跡</a>
+<a href="https://pubmed.ncbi.nlm.nih.gov/28305409/" target="_blank" rel="noopener">フィルターを用いた誘導実験</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6945772/" target="_blank" rel="noopener">神経誘導の研究</a>
+<a href="https://w3.biosci.utexas.edu/experimentalembryology/lens.html" target="_blank" rel="noopener">イモリの水晶体誘導</a></div></template>
+<script src="../dna-atlas/three.min.js"></script>
+<script src="./embryo.js"></script>
+<script src="./app.js"></script>
+<script defer src="/assets/lesson-tools.js?v=embryology1" data-mieru="embryology-lab"></script>
+</body>
+</html>

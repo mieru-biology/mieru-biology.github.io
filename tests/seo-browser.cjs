@@ -9,9 +9,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),42);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),81);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),43);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),82);
   assert.equal(await bare.locator('#cards [data-id="cell-division"] .actions a').getAttribute('href'),'simulations/cell-division/');
+  assert.equal(await bare.locator('#cards [data-id="embryology-lab"] .actions a').getAttribute('href'),'simulations/embryology-lab/');
   assert.equal(await bare.locator('#cards [data-id="dna-replication-basic"] .actions a').getAttribute('href'),'simulations/dna-replication-basic/');
   assert.equal(await bare.locator('#cards [data-id="dna-replication-high"] .actions a').getAttribute('href'),'simulations/dna-replication-high/');
   assert.deepEqual(await bare.locator('#cards [data-id="transcription-translation-basic"] .actions a').evaluateAll(a=>a.map(b=>b.getAttribute('href'))),
@@ -116,7 +117,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   assert.equal(await p.locator('#cards .item').count(),cardCount);
   assert.equal(await p.locator('#liveCell video').getAttribute('src'),null,'reduced motion must not start the hero movie');
   console.log('Mobile viewport navigation timings (CI browser, not real-user Core Web Vitals):',await p.evaluate(()=>{const t=performance.getEntriesByType('navigation')[0];return {domContentLoadedMs:Math.round(t.domContentLoadedEventEnd),loadMs:Math.round(t.loadEventEnd),htmlTransferBytes:t.transferSize}}));
-  for(const [query,id] of [['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['モータータンパク質 小胞','motor-proteins'],['キネシン ダイニン ミオシン','motor-proteins'],['窒素同化 グルタミン酸','nitrogen-assimilation'],['自食作用 リソソーム','autophagy'],['エンドサイトーシス 食作用','vesicle-transport'],['エキソサイトーシス 神経伝達物質','vesicle-transport'],['マイトファジー ミトコンドリア','autophagy'],['代謝 同化 異化','metabolism'],['解糖系 クエン酸回路','respiration'],['乳酸発酵 アルコール発酵','fermentation'],['酵素基質複合体 誘導適合','enzyme-substrate'],['基質特異性 鍵と鍵穴','enzyme-substrate'],['基質濃度 非競争的阻害','enzyme'],['体液性免疫 細胞性免疫','adaptive-immunity'],['食胞 リソソーム','adaptive-immunity'],['選択的透過性 アクアポリン','permeability'],['浸透圧 赤血球','osmosis'],['原形質分離 植物細胞','osmosis'],['なめくじ きゅうり','osmosis'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['シャペロン GroEL','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['カエル 腎節 側板','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['血小板 フィブリン','blood-coagulation'],['陽樹 陰樹 極相','succession'],['撹乱 ギャップ','disturbance'],['キーストーン種 ヒトデ','keystone-species'],['ラッコ ウニ 海中林','keystone-species'],['DDT 食物連鎖','biomagnification'],['攪乱 陽樹 陰樹','disturbance'],['かく乱 土砂崩れ','disturbance'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
+  for(const [query,id] of [['原口背唇 移植','embryology-lab'],['高校生物 原核細胞 真核細胞','cell'],['酵母 出芽 アニメーション','cell'],['膜脂質 エーテル結合','lipid'],['モータータンパク質 小胞','motor-proteins'],['キネシン ダイニン ミオシン','motor-proteins'],['窒素同化 グルタミン酸','nitrogen-assimilation'],['自食作用 リソソーム','autophagy'],['エンドサイトーシス 食作用','vesicle-transport'],['エキソサイトーシス 神経伝達物質','vesicle-transport'],['マイトファジー ミトコンドリア','autophagy'],['代謝 同化 異化','metabolism'],['解糖系 クエン酸回路','respiration'],['乳酸発酵 アルコール発酵','fermentation'],['酵素基質複合体 誘導適合','enzyme-substrate'],['基質特異性 鍵と鍵穴','enzyme-substrate'],['基質濃度 非競争的阻害','enzyme'],['体液性免疫 細胞性免疫','adaptive-immunity'],['食胞 リソソーム','adaptive-immunity'],['選択的透過性 アクアポリン','permeability'],['浸透圧 赤血球','osmosis'],['原形質分離 植物細胞','osmosis'],['なめくじ きゅうり','osmosis'],['ナトリウムポンプ 能動輸送','permeability'],['ゾウリムシ 収縮胞','protist'],['ペプチド結合 翻訳','protein'],['シャペロン GroEL','protein'],['ＡＴＰ合成酵素 ３Ｄ','atp'],['動物の行動 アメフラシ','behavior'],['シロアリ 分業','behavior'],['ウニ 卵割','sea-urchin'],['カエル 神経管','frog'],['カエル 腎節 側板','frog'],['生殖と発生 卵黄栓','frog'],['生殖と発生 原腸胚','sea-urchin'],['地質時代 カンブリア紀','life-history'],['血小板 フィブリン','blood-coagulation'],['陽樹 陰樹 極相','succession'],['撹乱 ギャップ','disturbance'],['キーストーン種 ヒトデ','keystone-species'],['ラッコ ウニ 海中林','keystone-species'],['DDT 食物連鎖','biomagnification'],['攪乱 陽樹 陰樹','disturbance'],['かく乱 土砂崩れ','disturbance'],['化学進化 RNAワールド','chemical-evolution'],['細胞内共生説 葉緑体','endosymbiosis'],['食作用 シアノバクテリア','endosymbiosis'],['陥入 核膜 小胞体','endosymbiosis']]){
    await p.locator('#search').fill(query);
    assert.equal(await p.locator('#cards [data-id="'+id+'"]').count(),1,query);
   }
@@ -172,6 +173,17 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.locator('[data-life="plant"]').click();
   await p.locator('#lifeOptions [data-variant="1"]').click();
   assert.match(await p.locator('#note').textContent(),/ミオシンXI.*葉緑体/);
+  await p.goto(new URL('simulations/embryology-lab/?lab=2&c=1&part=1.8&paint=1',root).href);
+  assert.equal(await p.locator('#chapters button[data-n]').count(),7);
+  assert.equal(await p.locator('#chapters [aria-current="true"]').getAttribute('data-n'),'2');
+  assert.match(await p.locator('#organs [aria-pressed="true"]').getAttribute('aria-label'),/B1/);
+  assert.equal(await p.locator('#color').isChecked(),true);
+  assert.equal(Number(await p.locator('#time').inputValue()),1.8);
+  await p.locator('#try').click();
+  assert.equal(await p.locator('#try').getAttribute('aria-pressed'),'true');
+  assert.ok(await p.locator('.predict button[data-a]').count()>1);
+  await p.locator('#learn').click();
+  assert.equal(await p.locator('#learn').getAttribute('aria-pressed'),'true');
   await p.goto(new URL('simulations/cell-division/',root).href);
   await p.locator('[data-mode="both"]').click();
   await p.locator('#stops button').filter({hasText:'後期Ⅰ'}).first().click();

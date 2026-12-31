@@ -35,6 +35,7 @@ const fields={
  'virus-disinfection':['@button[data-method]','!#target','@#detail,#wide','#labels','#cut','#follow','#speed','#time'],
  'yeast-budding':['@button[data-mode]','#rate','#progress'],
  't4-cycle':['#film'],
+ 'embryology-lab':['@#chapters button[data-n]','@#organs button[data-c]','#time','#labels','#flow','#nuclei','#color','#point','#rate','@button[data-mode]'],
  frog:['#time','@button[data-mode]','#depth','#labels','#axes','#nuclei','#division','#color','@button[data-organ]','#rate'],
  'sea-urchin':['#time','@button[data-mode]','#depth','#labels','#axes','#nuclei','#division','#color','#rate']
 };
@@ -149,6 +150,7 @@ const presets={
  'dna-atlas':[null,'#home'],
  endosymbiosis:['#run','#reset','#speed','#full','[data-open="refs"]'],
  'enzyme-substrate':['#play','#reset','[data-rate]','#expand'],
+ 'embryology-lab':['#play','#rewind','#rate','#expand','#refs'],
  frog:['#play','#rewind','#rate','#expand','#refs'],
  'sea-urchin':['#play','#rewind','#rate','#expand','#refs'],
  'immune-cells':['#play','#reset','#speed','#expand','#help'],
