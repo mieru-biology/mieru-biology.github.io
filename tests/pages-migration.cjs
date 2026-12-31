@@ -239,7 +239,7 @@ async function run(){
     await page.locator('#openLessons').click()
     const scenes=[
      ['血管から出る','好中球が血管の外へ'],
-     ['リンパ管へ','樹状細胞が抗原を運ぶ'],
+     ['リンパ管へ','樹状細胞と抗原のゆくえ'],
      ['樹状細胞の提示','リンパ節での抗原提示'],
      ['好中球の死','食作用を終えた好中球'],
      ['死細胞の処理','マクロファージによる除去'],
@@ -249,25 +249,42 @@ async function run(){
      ['NK細胞の攻撃','NK細胞が感染細胞を攻撃'],
      ['MHCクラスⅠ','体の細胞も抗原を提示する'],
      ['NK細胞の認識','NK細胞は何を認識する？'],
-     ['食作用と分解','マクロファージの食作用']
+     ['食作用と分解','マクロファージの食作用'],
+     ['NKとキラーT','NK細胞とキラーT細胞'],
+     ['共通の目印','食細胞は何を認識する？']
     ]
     const menu=page.locator('#sceneTabs')
     const sceneButton=name=>menu.getByRole('button',{name,exact:true})
-    assert.equal(await menu.locator('button').count(),scenes.length)
+    assert.deepEqual(await menu.locator('button').allTextContents(),scenes.map(([name])=>name),'immune cell scene menu')
+    const range=page.locator('#lessonRange')
+    const note=page.locator('#episodeNote')
     for(const [name,title] of scenes){
-     // NK recognition hides the scene list until the user reopens it.
+     // Both NK recognition and the comparison hide the scene list.
      if(await menu.isHidden())await page.locator('#nkMenu').click()
      await sceneButton(name).click()
      assert.deepEqual(await menu.locator('button[aria-pressed=true]').allTextContents(),[name])
      assert.equal(await page.locator('#episodeTitle').innerText(),title,name)
-     if(name==='食作用と分解'){
-      const range=page.locator('#lessonRange')
-      const note=page.locator('#episodeNote')
+     if(name==='リンパ管へ'){
+      await range.press('End')
+      assert.match(await note.innerText(),/リンパ節.*ヘルパーT細胞.*MHCクラスⅡ/)
+     }else if(name==='食作用と分解'){
       assert.match(await note.innerText(),/仮足/)
       await range.fill('10')
       assert.match(await note.innerText(),/食胞とリソソームの膜が融合/)
       await range.press('End')
       assert.match(await note.innerText(),/細菌が分解されました/)
+     }else if(name==='NKとキラーT'){
+      assert.equal(await menu.isVisible(),false)
+      await range.fill('10')
+      assert.match(await note.innerText(),/NK細胞は攻撃せず.*キラーT細胞/)
+      await range.press('End')
+      assert.match(await note.innerText(),/アポトーシス.*ウイルスの増殖/)
+     }else if(name==='共通の目印'){
+      assert.ok(await menu.isVisible())
+      await range.fill('5')
+      assert.match(await note.innerText(),/AとBに共通する構造/)
+      await range.press('End')
+      assert.match(await note.innerText(),/好中球が細菌Aと細菌B/)
      }
     }
     await page.locator('#lessonClose').click()
