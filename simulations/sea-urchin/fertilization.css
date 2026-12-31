@@ -1,17 +1,18 @@
 /* The surface close-up is independent of the 3D player's playback controls. */
 #fertilization {
-  width:min(1000px,96vw);max-width:none;max-height:95dvh;
+  width:min(1000px,96vw);max-width:none;max-height:calc(100dvh - 16px);
+  margin:clamp(7px,calc((100dvh - 830px) * .5),125px) auto auto;
   padding:0;overflow:auto;overscroll-behavior:contain;
   --inset:clamp(14px,2.2vw,26px);
 }
 body:has(#fertilization[open]) { overflow:hidden }
 #fertilization .modalHead {
-  z-index:1;height:60px;padding:0 var(--inset);
+  z-index:1;height:48px;padding:0 var(--inset);
 }
 #fertilization .modalHead h2 {font-size:clamp(18px,2.2vw,22px)}
 #fertilization .modalHead button {padding:0;margin-right:-6px}
 #fertilization canvas {
-  width:100%;display:block;height:clamp(290px,48dvh,486px);
+  width:100%;display:block;height:clamp(205px,100dvh - 377px,478px);
   background:radial-gradient(ellipse at 50% 44%,#fcfffc,#e5f5f2 70%,#d2eae8);
 }
 #fertilization .fert-controls {
@@ -40,7 +41,7 @@ body:has(#fertilization[open]) { overflow:hidden }
   padding:0 var(--inset);gap:5px;
 }
 #fertilization .fert-steps button {
-  padding:5px 3px;min-width:0;min-height:42px;font-weight:600;
+  padding:5px 3px;min-width:0;min-height:38px;font-weight:600;
   background:#f2f7f5;color:#395e54;border:1px solid transparent;
 }
 #fertilization .fert-steps button[aria-current=true],
@@ -54,8 +55,8 @@ body:has(#fertilization[open]) { overflow:hidden }
 #fertilization small {display:block;color:#526e65;margin-top:7px;font-size:12px;line-height:1.5}
 @media(max-width:600px){
   #fertilization {width:98vw;--inset:10px;border-radius:14px}
-  #fertilization .modalHead {height:50px}
-  #fertilization canvas {height:clamp(278px,42dvh,375px)}
+  #fertilization .modalHead {height:43px}
+  #fertilization canvas {height:clamp(200px,min(100dvh - 394px,100vw),396px)}
   #fertilization .fert-controls {gap:5px;padding:8px var(--inset)}
   #fertilization [data-play] {width:40px;height:40px}
   #fertilization [data-reset] {min-width:32px}
@@ -67,7 +68,16 @@ body:has(#fertilization[open]) { overflow:hidden }
   #fertilization p {font-size:14px;min-height:4.95em}
 }
 @media(max-height:500px) and (orientation:landscape){
-  #fertilization .modalHead {height:42px}
-  #fertilization canvas {height:clamp(162px,53dvh,268px)}
   #fertilization .fert-controls {padding:5px var(--inset)}
+}
+#fertilization .fusion-steps{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px var(--inset) 0;
+  padding:3px;gap:3px;background:#f2edf7;border-radius:12px
+}
+#fertilization .fusion-steps[hidden]{display:none}
+#fertilization .fusion-steps button{color:#684080;font-size:clamp(12px,2.8vw,14px);min-width:0;min-height:33px;padding:0 3px;transition:none}
+#fertilization .fusion-steps button[aria-current=true]{background:#6a4286;color:#fff}
+#fertilization .fusion-steps button:not([aria-current=true]):hover{background:#e4d8ee}
+@media(max-height:600px){
+  #fertilization canvas{height:clamp(172px,52dvh,290px)}
 }
