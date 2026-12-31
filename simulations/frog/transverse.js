@@ -36,7 +36,7 @@ function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
      if(side>0&&lx+w>magL-4&&Math.abs(ly-height/2)<mag.height/2+h/2+4){
        lx=magL-w-5;
      }
-     prev=ly;bubbles.push({s,tx,ty,ly,lx,w,side,alpha,selected:focus===s});
+     prev=ly;bubbles.push({s,tx,ty,ly,lx,w,side,alpha,selected:focus===s||(focus==='腎節'&&s==='前腎原基')});
    }
  }
  ctx.save();

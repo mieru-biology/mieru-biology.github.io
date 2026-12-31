@@ -59,19 +59,20 @@ const motion=[
 ];
 // Preserve all existing stage URLs, including tailbud (15) and larva (16).
 const limit=stages.length-1;
-const advanced=['神経胚後期','神経胚後期','中胚葉の分化','尾芽胚の初めにかけて、<strong>体節</strong>の腹側に<strong>腎節</strong>が見えてきます。<strong>側板</strong>が二層に分かれ、その間に<strong>体腔</strong>ができます。'];
+const advanced=['神経胚後期','神経胚後期','中胚葉の分化','<strong>体節</strong>のすぐ腹側にある<strong>腎節</strong>は、<strong>側板</strong>とつながっています。側板が二層に分かれ、その間に<strong>体腔</strong>ができます。'];
 const steps=stages.map((_,i)=>i);steps.splice(15,0,14.5);
 const chapterAt=i=>i===14.5?advanced:stages[i];
 const tissueNotes={
  '脊索':'神経管のすぐ下を頭から尾に向かって走り、胚の体軸を支えます。神経管と脊索は由来する胚葉が異なります。',
  '体節':'脊索の左右で中胚葉が前から順に区切られます。体節は骨格筋や椎骨などのもとになります。',
- '腎節':'体節と側板の間にある中間中胚葉です。胴の前方では、その一部から幼生の腎臓である前腎ができます。',
+ '腎節':'体節と側板の間にある中間中胚葉です。胴の前方では、その一部が膨らみ、幼生の腎臓のもとになる前腎原基ができます。',
  '側板':'体壁側と内臓側の二層に分かれます。間のすき間が体腔です。内胚葉に囲まれた原腸腔と見比べましょう。'
 };
-let focus='',neuralRun=false,gasRun=false,freeCut=false;
+let focus='',neuralRun=false,kidneyRun=false,gasRun=false,freeCut=false;
 const gastrulating=at=>at>=8&&at<=11;
 let autoPaint=false,paintChosen=false;
-const neuralStage=at=>at>=11.65&&at<=14.76;
+const neuralStage=at=>at>=11.65&&at<=15;
+const renalStage=at=>at>=14.38&&at<=15;
 function pickTissue(value){
  focus=value;
  for(const b of $$('[data-organ]'))b.setAttribute('aria-pressed',b.dataset.organ===value);
@@ -96,7 +97,7 @@ const models=[makeCleavage(),makeGastrula(),makeLarva()];
 for(let m of models)scene.add(m.root);
 const chapterEls=steps.map(i=>{
  const [short,cat,name]=chapterAt(i);
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=12&&i<=14.5?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i===14.5?'?v=nephric1':i>=12&&i<=14?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
  b.dataset.step=i;b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
 const dots=steps.map(i=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
@@ -118,7 +119,7 @@ function chapterScroll(i,live){
  if(x.left<r.left+10||x.right>r.right-14)row.scrollTo({left:row.scrollLeft+(x.left+x.width/2)-(r.left+r.width/2),behavior:live?'smooth':'instant'});
 }
 function defaultMode(at){
- return (at>=7.4&&at<11.2)||(at>=11.7&&at<14.73)?'cut':'outer';
+ return (at>=7.4&&at<11.2)||(at>=11.7&&at<14.99)?'cut':'outer';
 }
 function setMode(m,action=false){
  mode=m;if(action)manual=true;
@@ -132,13 +133,13 @@ function setMode(m,action=false){
  dirty=true;
 }
 function switchAuto(){
- if(!manual&&mode!==defaultMode(t)){
+ if(!manual&&!kidneyRun&&mode!==defaultMode(t)){
   setMode(defaultMode(t));
   if(!rotating){autoCamera=true;viewTween=null}
  }
 }
 function showText(){
- const detailed=t>=14.38&&t<14.68;
+ const detailed=renalStage(t);
  const gas=gastrulating(t);
  $('gasPlay').hidden=!gas;
  const gasText=gasRun?(playing?'一時停止':'続きから'):'原腸形成を再生';
@@ -147,10 +148,12 @@ function showText(){
    if(t>=7.74&&t<=11&&!$('color').checked){$('color').checked=true;autoPaint=true}
    if((t<7.74||t>11)&&autoPaint){$('color').checked=false;autoPaint=false}
  }
- $('neuralPlay').hidden=t<11.65||t>14.76;
+ $('neuralPlay').hidden=t<11.65||t>15;
  const buttonText=neuralRun?(playing?'一時停止':'続きから'):'神経胚を再生';
  if($('neuralPlay').textContent!==buttonText)$('neuralPlay').innerHTML=icon(neuralRun&&playing?'pause':'play')+buttonText;
  $('organPanel').hidden=!detailed;
+ const kidneyText=kidneyRun?(playing?'一時停止':'続きから'):'前腎原基の形成を再生';
+ if($('kidneyPlay').textContent!==kidneyText)$('kidneyPlay').innerHTML=icon(kidneyRun&&playing?'pause':'play')+kidneyText;
  if(!detailed&&focus)pickTissue('');
 
  const idx=Math.min(limit,Math.floor(t+.00001)),frac=t-idx;
@@ -158,8 +161,21 @@ function showText(){
  let n=Math.min(limit,idx+(frac>=.91?1:0)),stage=stages[n],name=on?motion[idx][0]:stage[2],
  kind=on?(idx>=1&&idx<7?(2**(idx-1)+' → '+2**idx+' 細胞'):stages[idx+1][1]):stage[1];
  let prose=on?motion[idx][1]:stage[3];
- if(detailed){name=advanced[2];kind=advanced[1];prose=advanced[3]}
- else if(t>14.04&&t<14.38){kind='神経胚後期';name='中胚葉の分化が進む';prose='体節の腹側に、前腎のもとになる部分が見え始めます。側板の中にもすき間ができます。'}
+ if(detailed&&t>=14.58&&mode!=='outer'){
+   kind='尾芽胚初期';
+   if(t<14.79){
+     name='腎節の膨らみ';
+     prose='胴の前方で、左右の<strong>腎節</strong>の一部が厚くなります。膨らみの根元はどう変化するでしょうか。';
+   }else if(t<14.96){
+     name='前腎原基の分離';
+     prose='膨らみの根元がくびれ、<strong>前腎原基</strong>が周囲の中胚葉から分かれます。側板に続く部分にも注目しましょう。';
+   }else{
+     name='前腎原基の形成';
+     prose='腎節の一部が分かれ、左右に<strong>前腎原基</strong>ができました。ここから幼生の腎臓である<strong>前腎</strong>が発達します。';
+   }
+ }
+ else if(detailed&&t<14.58){name=advanced[2];kind=advanced[1];prose=advanced[3]}
+ else if(t>14.04&&t<14.38){kind='神経胚後期';name='中胚葉の分化が進む';prose='体節の腹側に、側板と連続した腎節が見えてきます。側板の中にもすき間ができます。'}
  else if(t>=13.76&&t<13.91){kind='神経胚';name='神経管の閉鎖';prose='左右の神経ひだが合わさると、溝の内側が<strong>神経管</strong>の内面になります。管は表皮から分かれていきます。'}
  const watching=gas&&mode==='cut'&&$('flow').checked;
  if(watching&&t<=9.04){
@@ -204,7 +220,10 @@ function natural(time){
    return [.30+.16*top,.125+.52*top];
  }
  if(time<=11.2)return mode==='cut'?[0,0]:[.05,.17-1.26*smooth((time-8)/2.1)];
- if(mode==='cut')return neuralStage(time)&&!freeCut?[Math.PI/2+.54,.155]:[Math.PI/2,0];
+ if(mode==='cut'){
+   const oblique=neuralStage(time)&&!freeCut?1-smooth((time-14.50)/.33):0;
+   return [Math.PI/2+.54*oblique,.155*oblique];
+ }
  return [0,1.31-1.185*smooth((time-13.8)/1.2)];
 }
 function recenter(){
@@ -212,7 +231,7 @@ function recenter(){
  turn(...natural(t));autoCamera=true;
 }
 function seek(at,jump=false){
- gasRun=neuralRun=false;setPlay(false);t=clamp(at,0,limit);switchAuto();
+ gasRun=neuralRun=kidneyRun=false;setPlay(false);t=clamp(at,0,limit);switchAuto();
  if(autoCamera){let [a,b]=natural(t);heading=a;tilt=b;viewTween=null}
  showText();dirty=true;
 }
@@ -221,7 +240,7 @@ function setPlay(play){
  playing=play;if(software)size();
  $('play').innerHTML=icon(play?'pause':'play');
  $('play').title=play?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
- prevStamp=0;dirty=true;if(neuralRun||gasRun)showText();
+ prevStamp=0;dirty=true;if(neuralRun||gasRun||kidneyRun)showText();
 }
 function setRotate(a){rotating=a;if(software)size();$('rotate').setAttribute('aria-pressed',a);if(a){autoCamera=false;viewTween=null}dirty=true}
 function turn(a,b){
@@ -257,12 +276,23 @@ $('neuralPlay').onclick=()=>{
  if(!keepView){zoom=1;$('depth').value=0}
  seek(12,true);neuralRun=true;setPlay(true);
 };
+$('kidneyPlay').onclick=()=>{
+ if(kidneyRun){setPlay(!playing);return}
+ // Replay the same two chapters in a fixed transverse view. Stop on
+ // the separated primordia without changing the normal tailbud preset.
+ setRotate(false);viewTween=null;manual=false;autoCamera=false;
+ heading=Math.PI/2;tilt=0;zoom=1;
+ setMode('cut');seek(14.5,true);
+ if(focus&&focus!=='腎節')pickTissue('');
+ if(field.getBoundingClientRect().top<0)field.scrollIntoView({block:'center'});
+ kidneyRun=true;setPlay(true);
+};
 $('prev').onclick=()=>seek(steps.filter(x=>x<t-.0001).pop()??0,true);
 $('next').onclick=()=>seek(steps.find(x=>x>t+.0001)??limit,true);
 $$('[data-organ]').forEach(btn=>btn.onclick=()=>{
  const value=btn.dataset.organ;
  if(focus===value){pickTissue('');return}
- neuralRun=false;setPlay(false);t=14.5;zoom=1;setRotate(false);
+ neuralRun=kidneyRun=false;setPlay(false);zoom=1;setRotate(false);
  const keepAngle=mode==='cut'&&!freeCut&&eye.x>.5;
  setMode('cut');viewTween=null;manual=false;autoCamera=true;
  if(!keepAngle)[heading,tilt]=natural(t);
@@ -398,10 +428,11 @@ function annotate(labs,opt){
  let ly=clamp(H*.5+(y-H*.5)*1.24,small?69:87,H-(small?70:78));
 
  if(s==='神経ひだ')ly=H*.30;
- if(s==='腎節')ly=H*.65;
+ if(s==='腎節'||s==='前腎原基')ly=H*.65;
  if(s==='神経溝')ly=H*.60;
  if(s==='神経管')ly=H*.21;
  if(s==='脊索')ly=H*.52;
+ if(s==='脊索'&&mode==='xray'&&t>=14.72&&t<=15.15){ly=H*.34;side=1}
  if(s==='眼'&&t>=14.46)ly=H*.27;
  if(s==='尾びれ')ly=H*.24;
  if(s==='尾の筋肉'||s==='尾芽')ly=H*.77;
@@ -467,7 +498,9 @@ function draw(){
   const unit=.895-.094*smooth(t-12)-.12*smooth(t-13)-.029*smooth((t-14.01)/.49);
   const side=Math.hypot(eye.y,eye.z);
   const sideFit=1+smooth((side-.55)/.45)*(.14+.35*smooth((t-12)/2));
-  scale=zoom*Math.max(65,radius)/(unit*(1+.075*smooth(t-12)+.116*smooth(t-13))*sideFit);
+  // Compensate for trunk narrowing as the tail extends.
+  const trunk=unit-.245*smooth((t-14.5)/.5);
+  scale=zoom*Math.max(65,radius)/(trunk*(1+.075*smooth(t-12)+.116*smooth(t-13))*sideFit);
  }
  camera.left=-W/2/scale;camera.right=-camera.left;camera.top=H/2/scale;camera.bottom=-camera.top;
  if(fixed){
@@ -512,6 +545,7 @@ function stageDuration(at){
  // Give the folding and fusion time to read at the normal playback rate.
  // Vary the pace continuously through both stage boundaries.
  if(at>=8&&at<11)return at<9?5:at<10?7.2:6;
+ if(kidneyRun)return 14;
  if(at>=12&&at<14)return 5.1+1.3*smooth((at-12)/.95)+3.2*smooth((at-13.3)/.7);
  return at<1?4.75:at<4?3.7:at<6?5.5:at<8?4.6:at>=14&&at<15?9.6:5.1;
 }
@@ -533,6 +567,7 @@ function loop(now){
   }
   if(gasRun&&t>=11){t=11;gasRun=false;setPlay(false)}
   if(neuralRun&&t>=14.5){t=14.5;neuralRun=false;setPlay(false)}
+  if(kidneyRun&&t>=15){t=15;kidneyRun=false;setPlay(false)}
   if(t>=limit)setPlay(false);showText();
  }
  if(rotating)heading+=dt*.36;

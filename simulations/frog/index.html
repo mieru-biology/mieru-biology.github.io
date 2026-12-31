@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="見えるカエルの発生　動物極側の小さな割球と植物極側の大きな割球が見える8細胞期の胚">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるカエルの発生","url":"https://mieru-biology.github.io/simulations/frog/","image":"https://mieru-biology.github.io/assets/og/simulations-frog.jpg","inLanguage":"ja","description":"アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管ができる過程や体節・腎節・側板の位置関係を横断面で確かめられます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=890e704001">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=56e0d843fa">
 </head>
 <body>
 <header><div class="wrap">
@@ -56,6 +56,7 @@
 <p id="description"></p>
 </div>
 <div id="organPanel" hidden>
+<button id="kidneyPlay" type="button"><i data-i="play"></i>前腎原基の形成を再生</button>
 <div id="organs" role="group" aria-label="横断面で中胚葉の各部を強調">
 <button data-organ="脊索" aria-pressed="false">脊索</button><button data-organ="体節" aria-pressed="false">体節</button><button data-organ="腎節" aria-pressed="false">腎節</button><button data-organ="側板" aria-pressed="false">側板</button>
 </div>
@@ -94,7 +95,8 @@
 <p>小図の青い面が切断面です。正中断面では上が動物極、下が植物極、左が背側、右が腹側です。断面を回したり、切る位置を変えたりすると、小図も変化します。小図を押すと正中断面に戻り、矢印と白い丸を見られます。</p>
 <h3>2つの空間を見分ける</h3><p>「胞胚」から「後期原腸」まで、断面で見てみましょう。青緑で示す胞胚腔と、紫で示す原腸の内腔がどう変化するかを追ってください。</p>
 <h3>神経板が管になるまで</h3><p>「神経板」を選んでから「神経胚を再生」を押すと、神経板から神経胚後期までが横断面で再生されます。「横断面」を押してから再生すると、正面から追えます。神経板の中央がくぼんで神経溝になり、左右の神経ひだが合わさって表皮の下に神経管ができます。溝の内側の面がどこに移るか、脊索を目印に追ってみましょう。</p>
-<h3>腎節と側板を見分ける</h3><p>「神経胚後期」を選び、解説の下の「腎節」を押します。体節のすぐ腹側にある左右一対の部分を確かめてください。「側板」に切り替え、体腔はどこにできるか見てみましょう。もう一度同じボタンを押すと強調を解除します。</p>
+<h3>腎節と側板を見分ける</h3><p>「神経胚後期」を選び、解説の下の「腎節」を押します。体節のすぐ腹側で、腎節が側板につながるところを確かめてください。「側板」に切り替え、体腔はどこにできるか見てみましょう。もう一度同じボタンを押すと強調を解除します。</p>
+<h3>前腎のもとができるまで</h3><p>「神経胚後期」または「尾芽胚」で「前腎原基の形成を再生」を押します。左右の腎節のうち、どの部分が膨らんで分かれるでしょうか。変化を見直すには、時間のスライダーを戻すか、もう一度同じボタンを押します。断面の位置を頭側や尾側に動かして、膨らみが見える範囲も確かめてみましょう。</p>
 <h3>視点と再生の操作</h3><p>ドラッグで回転、ピンチやホイールで拡大・縮小します。神経胚は切り口を少し斜めから表示します。「横断面」を押すと切り口を正面から見られます。ドラッグで同じ切り口を別の角度から観察できます。上の「断面」を押すと、視点に合わせて手前を切り取ります。スライダーで切る位置を変えられます。「透過」では表面を残して内部を観察できます。</p>
 <p>「最初から」で自動の視点に戻ります。スペースキーで再生・停止、左右キーで前後の段階へ移動できます。モデルを選択すると矢印キーで回転できます。</p>
 </div>
@@ -103,11 +105,13 @@
 <p>初期の割球数と代表的な卵割の向きを示しています。精子や卵を包む膜は観察しやすい大きさに調整しています。分裂のタイミング、割球の形、細胞の大きさには個体差があります。染色体の本数や核の位置、胞胚以降の細胞数は模式的に示しています。</p>
 <p>「割球の色分け」は第3卵割で分かれた上下の細胞群を表します。胞胚以降の色は予定胚域や胚葉を区別します。原腸形成では、細胞が原口の縁で巻き込まれる動きと、外側の細胞層が胚を覆う動きを模式的に示します。白い丸はモデル上で同じ細胞を追う目印です。細胞の軌跡や速度は実測値ではありません。神経組織は外胚葉に由来します。</p>
 <p>神経胚の横断面は、頭尾軸に垂直に切り、背側を上、腹側を下にして示しています。観察しやすいように視点と倍率を変えているため、画面上の長さから実際の成長量は比較できません。えらや消化管の細部、変態は省略しています。</p>
-<p>横断面の位置は、背側から見た小図の破線で示します。「神経胚後期」は、神経管が閉じるころから尾芽胚初期にかけて胴部で起こる変化をまとめた横断面です。腎節（中間中胚葉）のうち、前方の体節の腹側で厚くなる前腎原基を強調しています。腎節と側板の境界や体腔の幅は見やすく調整しました。内胚葉は腸管の上皮などになります。内胚葉が囲む原腸腔は、のちに腸管が形成される過程で一時的に狭くなります。</p>
+<p>横断面の位置は、背側から見た小図の破線で示します。神経胚後期では腎節（中間中胚葉）と側板が連続しています。尾芽胚にかけて、胴の前方で腎節の一部が厚くなり、前腎原基として分かれる過程を示します。前腎原基の膨らみと周囲との境界、体腔の幅は観察しやすいように強調しました。内胚葉は腸管の上皮などになります。内胚葉が囲む原腸腔は、のちに腸管が形成される過程で一時的に狭くなります。</p>
 <p>神経胚の横断面は、3Dモデルの各組織を頭尾軸に垂直に切って表示します。切り口の凹凸は細胞の質感を示すためのもので、細胞の数や大きさは実測値ではありません。切る位置によって見える組織は変わります。</p>
 <h3>参考資料</h3><ul>
 <li><a href="https://www.tmd.ac.jp/artsci/biol/textlife/develop.htm" target="_blank" rel="noopener">東京医科歯科大学　個体の発生と分化</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3042965/" target="_blank" rel="noopener">アフリカツメガエルの中間中胚葉と腎臓の発生</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10551014/#Fig1" target="_blank" rel="noopener">Cervino ほか（2023）神経胚と尾芽胚の横断切片（図1）</a></li>
+<li><a href="https://doi.org/10.1006/dbio.1997.8629" target="_blank" rel="noopener">Vize ほか（1997）前腎原基が分かれる過程（図4）</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2094051/" target="_blank" rel="noopener">前腎と前方の体節の位置関係</a></li>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/10603354/" target="_blank" rel="noopener">原腸腔から消化管の内腔への変化</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9445888/" target="_blank" rel="noopener">Zahn ほか（2022）アフリカツメガエルの発生図譜</a></li>
@@ -117,6 +121,6 @@
 <li><a href="https://www.frontiersin.org/journals/neural-circuits/articles/10.3389/fncir.2017.00090/full" target="_blank" rel="noopener">アフリカツメガエルの神経管と脊髄の発生</a></li></ul>
 <p><a href="../dna-atlas/three-license.txt" target="_blank">Three.js ライセンス</a></p></div>
 </dialog>
-<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js?v=627e6dba8e"></script><script src="larva.js?v=9d6369c403"></script><script src="cell-detail.js?v=684604a279"></script><script src="transverse.js?v=7c01f4c43d"></script><script src="app.js?v=642f859019"></script>
+<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js?v=627e6dba8e"></script><script src="larva.js?v=ade344a2c1"></script><script src="cell-detail.js?v=684604a279"></script><script src="transverse.js?v=ab58a7fd32"></script><script src="app.js?v=995b2eac19"></script>
 <script defer src="/assets/lesson-tools.js?v=1" data-mieru="frog"></script>
 </body></html>

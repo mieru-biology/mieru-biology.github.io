@@ -166,3 +166,13 @@ body.theater #cutMap{right:130px}
 @media(min-width:1200px){
  aside:has(#flowRow:not([hidden])) #description{min-height:4lh}
 }
+
+#kidneyPlay{width:100%;border-radius:10px;min-height:36px;background:#e4f4ed;color:#105c4b;margin-bottom:9px}
+#kidneyPlay:hover{background:#ceecdd}
+#kidneyPlay svg{width:16px;height:16px}
+@media(min-width:791px){
+ aside:has(#organPanel:not([hidden])) #description{min-height:5lh}
+}
+@media(min-width:1200px){
+ aside:has(#organPanel:not([hidden])) #description{min-height:4lh}
+}

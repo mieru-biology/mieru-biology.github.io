@@ -211,13 +211,14 @@ function makeLarva(){
  }
  const skin=tissue(86,140,true),nerve=tissue(86,86,true),rod=tissue(58,32),yolk=tissue(64,112,true),
   somitic=[tissue(94,32),tissue(94,32)],kidneys=[tissue(50,32),tissue(50,32)],
+  primordia=[tissue(50,48),tissue(50,48)],
   flank=tissue(56,100),visceral=tissue(56,100),fins=[tissue(48,16,true,true),tissue(48,16,true,true)];
- const internal=[rod,yolk,flank,visceral,...somitic,...kidneys];
+ const internal=[rod,yolk,flank,visceral,...somitic,...kidneys,...primordia];
  rod.organ='脊索';
  for(const o of somitic)o.organ='体節';
- for(const o of kidneys)o.organ='腎節';
+ for(const o of [...kidneys,...primordia])o.organ='腎節';
  flank.organ=visceral.organ='側板';
- function isTransverse(){return cut&&abs(clip.normal.x)>.999995&&t>=11.65&&t<=14.76}
+ function isTransverse(){return cut&&abs(clip.normal.x)>.999995&&t>=11.65&&t<=15}
  function sliceX(){return -clip.constant/clip.normal.x}
  function cutFace(o){
    const cap=o.cap;
@@ -229,7 +230,7 @@ function makeLarva(){
    for(let j=o.edge*m;j<(o.edge+1)*m;j++)ring.push([p.getY(j),p.getZ(j)]);
    if(!o.relief)o.relief=makeSectionSurface();
    const kind=o===skin?'skin':o===nerve?'nerve':o===yolk?'yolk':o===flank||o===visceral?'plate':
-     o===rod?'rod':kidneys.includes(o)?'kidney':'somite';
+     o===rod?'rod':o.organ==='腎節'?'kidney':'somite';
    o.relief.update(kind,x,ring,-Math.sign(clip.normal.x));
    cap.geometry=o.relief.geometry;cap.material=o.relief.material;
    cap.material.color.copy(o.plain.color);
@@ -240,7 +241,6 @@ function makeLarva(){
  // intermediate mesoderm. Coordinates are [lateral distance, dorsal height].
  const band=[[.128,.61],[.175,.736],[.314,.786],[.484,.693],[.633,.529],[.749,.323],[.799,.138],[.741,.177],[.628,.282],[.47,.388],[.286,.429],[.161,.484]];
  const block=[[.151,.549],[.217,.717],[.292,.807],[.398,.753],[.492,.624],[.56,.504],[.557,.435],[.486,.405],[.382,.394],[.286,.405],[.184,.444],[.146,.486]];
- const nephric=[[.317,.319],[.367,.375],[.452,.376],[.557,.342],[.644,.267],[.685,.183],[.664,.139],[.615,.18],[.546,.225],[.457,.258],[.38,.264],[.334,.272]];
  function contour(knots,b){
    const u=b*knots.length,k=Math.floor(u),v=u-k;
    const get=i=>knots[(k+i+knots.length)%knots.length];
@@ -248,22 +248,66 @@ function makeLarva(){
    return p.map((m,i)=>m+.5*v*(q[i]-a[i]+v*(2*a[i]-5*m+4*q[i]-z[i]+v*(3*(m-q[i])+z[i]-a[i]))));
  }
  const sampleContour=(knots,m)=>Array.from({length:m},(_,i)=>contour(knots,i/m));
- const bands=sampleContour(band,somitic[0].m),blocks=sampleContour(block,somitic[0].m),
-   nephricRim=sampleContour(nephric,kidneys[0].m);
- function axialLevel(q){return q-.094*bud-.085*larva}
+ const bands=sampleContour(band,somitic[0].m),blocks=sampleContour(block,somitic[0].m);
+ // Track the same anterior trunk region as the head and tail elongate.
+ function nephricLevel(){return .48-.055*bud-.085*larva}
  function nephricScale(q){
-   // The anterior trunk thickens first. Avoid extending a pair of
-   // pronephric primordia into the head and tail.
-   const a=q-axialLevel(.465);
-   return late*smooth(a,-.186,-.095)*smooth(a,.214,.099)*(.38+.62*gauss(a,0,.157));
+   const a=q-nephricLevel();
+   return late*(1-larva)*smooth(a,-.216,-.115)*smooth(a,.229,.102);
  }
+ function plateStart(r){return r.plateStart??=mix(1.39,1.12,sealed)+.265*nephricScale(r.q)}
  function gap(r,a){
-   return late*(.026+.079*sin(a)**2)*smooth(a,1.12,1.40)*smooth(pi-a,0,.62)
+   const start=plateStart(r);
+   return late*(.026+.079*sin(a)**2)*smooth(a,start,start+.28)*smooth(pi-a,0,.62)
      *smooth(r.q,.095,.25)*smooth(r.q,.87-.22*bud,.66-.21*bud);
  }
  function plateLayer(r,a,d,inside){
    const width=.046;
    return .903-width*(d+(inside?1:0))-(inside?gap(r,a):0);
+ }
+ // Local coordinates along and normal to the junction. The two margins
+ // of the intermediate mesoderm land on the actual rims of the lateral
+ // plate. Its dorsal face is the floor shared with the forming primordium.
+ function nephricProfile(r){
+   const a=r.q-nephricLevel(),zone=smooth(a,-.161,-.081)*smooth(a,.161,.081);
+   const part=smooth(t,14.85,14.96);
+   const amount=nephricScale(r.q),angle=plateStart(r);
+   const rim=radius=>[radius*sin(angle),radius*cos(angle)];
+   const outer=rim(plateLayer(r,angle,0,false)),inner=rim(plateLayer(r,angle,1,true));
+   const [z0,y0]=rim(.857);
+   const delta=1.385-angle,c=cos(delta),h=sin(delta);
+   const xy=(s,d)=>{
+     const z=.679+.94*s+.341*d,y=.245-.341*s+.94*d-.019*part*zone;
+     return [mix(z0,c*z-h*y,amount),mix(y0,h*z+c*y,amount)];
+   };
+   // Outside the anterior field retain the band without a separate bud.
+   const grow=smooth(t,14.50,14.78),pinch=smooth(t,14.64,14.85);
+   const center=-.032*grow-.005*part,width=zone*(.139-.018*grow);
+   const base=.046*part*zone,waist=width*(.88*(1-pinch));
+   const round=(.016+.091*pinch)*zone;
+   const height=(.094+.123*grow)*zone;
+   const anchor=xy(center,base+height*.49);
+   return {xy,outer,inner,anchor,zone,center,width,base,waist,round,height};
+ }
+ // The stalk tapers while the adjoining band stays attached.
+ // The lower arc only lifts off once the contact width has gone to zero.
+ function budPoint(p,j){
+   const {xy,center,width,waist,base,round,height}=p;
+   if(j<=24){
+     const a=pi*j/24;
+     return xy(center-width*cos(a),base+round+(height-round)*sin(a));
+   }
+   const sign=j<=36?1:-1;
+   const i=j<=36?j-24:48-j;
+   if(i>9)return xy(center+sign*waist*(12-i)/3,base);
+   const a=pi*.5*i/9;
+   return xy(center+sign*(waist+(width-waist)*cos(a)),base+round*(1-sin(a)));
+ }
+ function nephricTag(r){
+   const p=nephricProfile(r);
+   const formed=p.zone>.4&&t>=14.71;
+   const [z,y]=p.zone>.4?p.anchor:p.xy(-.109,-.039);
+   return [formed?'前腎原基':'腎節',z,y];
  }
  function ribbon(j,m){
    const d=j>=m/2?1:0;
@@ -327,11 +371,30 @@ function makeLarva(){
          return point(r,mix(.557,y,seg*taper),sign*mix(.363,z+shift,seg*taper));
        };
      });
-     draw(kidneys[k],paint?0xc7356b:0xb35c48,paint?0xe04b79:0xc46e52,late>0&&larva<1?1:0,q=>{
-       const r=profile(axialLevel(.465)-.186+.40*q),a=nephricScale(r.q);
+     const visible=late>0&&larva<1;
+     const profileAt=q=>profile(nephricLevel()-.216+.445*q);
+     draw(kidneys[k],paint?0xc7356b:0xb35c48,paint?0xe04b79:0xc46e52,visible?1:0,q=>{
+       const r=profileAt(q),{xy,inner,outer}=nephricProfile(r);
+       // Keep a straight contact face and round the medial tip without
+       // crossing the plate rim, even where the axial band tapers away.
+       const arc=(a,b,c,u)=>a.map((v,i)=>mix(mix(v,b[i],u),mix(b[i],c[i],u),u));
+       const tip=xy(-.212,0),lower=xy(-.196,-.066),corner=xy(.142,0);
+       const bend=xy(.189,0),medial=xy(-.306,-.022),floor=xy(.058,-.083);
        return j=>{
-         const [z,y]=nephricRim[j];
-         return point(r,mix(.295,y,a),sign*mix(.482,z,a));
+         const [z,y]=j===0?inner:
+           j<=6?arc(outer,bend,corner,(j-1)/5):
+           j<=14?xy(mix(.142,-.212,(j-6)/8),0):
+           j<=22?arc(tip,medial,lower,(j-14)/8):
+           arc(lower,floor,inner,(j-22)/10);
+         return point(r,y,sign*z);
+       };
+     });
+     const tint=C(paint?0xe04b79:0xc46e52).lerp(C(paint?0xc12861:0xb14637),smooth(t,14.52,14.82));
+     draw(primordia[k],paint?0xc7356b:0xb35c48,tint,visible?1:0,q=>{
+       const r=profileAt(q),p=nephricProfile(r);
+       return j=>{
+         const [z,y]=budPoint(p,j);
+         return point(r,y,sign*z);
        };
      });
    }
@@ -339,9 +402,9 @@ function makeLarva(){
    for(const o of [flank,visceral]){
      const inside=o===visceral;
      draw(o,paint?0xf0806d:0xd69878,paint?0xf68672:0xd99578,ray?.095:1,q=>{
-       const r=profile(q);
+       const r=profile(q),start=plateStart(r);
        return j=>{
-         const [d,v]=ribbon(j,o.m),a=pi+v*(pi-mix(1.39,1.12,sealed));
+         const [d,v]=ribbon(j,o.m),a=pi+v*(pi-start);
          const rad=plateLayer(r,Math.min(a,2*pi-a),d,inside);
          return point(r,rad*cos(a),rad*sin(a));
        };
@@ -461,13 +524,14 @@ function makeLarva(){
      if(inside){
        tag('脊索',point(r,rodHeight(r),0));
        if(abs(eye.x)>.5)tag(t<13.73?'中胚葉':'体節',point(r,.554,-.36));
-       if(nephricScale(q)>.28)tag('腎節',point(r,.295,.482*sg));
+       if(nephricScale(q)>.28){const [name,z,y]=nephricTag(r);tag(name,point(r,y,z*sg))}
        if(cut||!late)tag('原腸腔',point(r,.143+.057*sealed,0));
      }
    }else{
      const f=faces[sg===1?1:0];
      if(cut&&abs(eye.x)>.84){
        tag('神経管',point(r,.852-.087*bud,0));
+       if(nephricScale(q)>.28){const [name,z,y]=nephricTag(r);tag(name,point(r,y,z*sg))}
        tag('脊索',point(r,rodHeight(r),0));
        tag(t<15.48?'体節':'筋肉',point(r,.55,-.355));
        return L;
@@ -477,6 +541,7 @@ function makeLarva(){
      else tag('尾びれ',finLoc(0,.71,.83));
      if(inside){
        const rr=profile(.33);
+       if(ray&&t<=15.15){const cr=profile(nephricLevel()),[name,z,y]=nephricTag(cr);tag(name,point(cr,y,z*sg))}
        tag('神経管',point(rr,.852-.087*bud,0));tag('脊索',point(profile(.662),.466,0));
      }else if(t>15.47)tag('尾の筋肉',point(profile(.617),0,.85*sg));
    }
@@ -545,7 +610,7 @@ function makeLarva(){
    const sign=-Math.sign(clip.normal.x);
    const a=1.76,nephric=nephricScale(q)>.2;
    const hasSomites=t>13.72&&q<.22+.55*sealed&&q>.18;
-   const split=gap(r,a);
+   const split=gap(r,2.22);
    const labels=[];
    // Anchors expressed in section space. The last two fields are the
    // preferred label column and vertical slot, not projected positions.
@@ -561,9 +626,18 @@ function makeLarva(){
    }else add(tube?'表皮':'外胚葉',.67,.686,1,.098,opacity);
    if(q>.155&&rod.edge>=0)add('脊索',0,rodHeight(r),-1,.278);
    if(somitic[0].edge>=0&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
-   if(nephric)add('腎節',.482,.295,1,.409);
+   let splitLabel=0;
+   if(nephric){
+     const p=nephricProfile(r),[rz,ry]=p.xy(-.062,-.034);
+     // Use the opposite side for the new label, leaving the original
+     // leader on the band where it remains joined to the lateral plate.
+     splitLabel=p.zone>.4?smooth(t,14.69,14.76):0;
+     const [z,y]=p.zone>.4?p.anchor:[rz,ry];
+     if(splitLabel>0)add('前腎原基',-z,y,-1,.411,splitLabel);
+     add('腎節',mix(z,rz,splitLabel),mix(y,ry,splitLabel),1,mix(.409,.475,splitLabel));
+   }
    if(yolk.edge>=0){
-     add('原腸腔',0,.143+.057*sealed,-1,.49);
+     add('原腸腔',0,.143+.057*sealed,-1,mix(.49,.575,splitLabel));
      add('内胚葉',-.333,-.319,-1,.788);
    }
    if(hasSomites)add('側板',.88*sin(a),.88*cos(a),1,.68);
