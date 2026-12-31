@@ -176,3 +176,57 @@ body.theater #cutMap{right:130px}
 @media(min-width:1200px){
  aside:has(#organPanel:not([hidden])) #description{min-height:4lh}
 }
+
+/* Keep the neural crest control available in the observation area, including full screen. */
+#crestRow{position:absolute;right:76px;top:20px;min-height:44px;display:flex;align-items:center;gap:10px;padding:0 13px;border-radius:13px;background:#ffffffef;box-shadow:0 0 0 1px #1d5b4820;cursor:pointer;color:#403356;font-size:14px;font-weight:600;white-space:nowrap}
+#crestRow:has(:checked){background:#f6f0ff;color:#5c2a92;box-shadow:0 0 0 1px #aa88d0}
+#crest{width:33px;height:19px;padding:2px}
+#crest:checked{background:#773eb4}
+#crest:before{width:15px;height:15px}
+#crest:checked:before{transform:translateX(14px)}
+#crestPanel{display:flex;gap:6px}
+#crestPanel button{background:#f1eafb;color:#603491;min-height:36px}
+#crestPanel button:hover{background:#e6d8f6}
+#crestPlay{flex:1;font-size:14px;padding:0 5px}
+#crestPlay svg{width:16px}
+#crestHelp{width:38px;min-width:38px;padding:0}
+#crestInfo h3{color:#623098}
+#description .violet{color:#67359c}
+body.theater #crestRow{right:128px}
+@media(max-width:960px){
+ #crestRow{right:68px;top:13px;font-size:13px}
+ #crestPlay{font-size:13px}
+}
+@media(min-width:581px) and (max-width:790px){
+ aside:has(#crestPanel:not([hidden])) .options{grid-row:1 / 4;grid-column:2;margin:0}
+ aside:has(#crestPanel:not([hidden])) #organPanel{grid-row:3}
+ #crestPanel{grid-column:1}
+ body.theater #crestRow{right:112px}
+}
+@media(max-width:580px){
+ #crestRow{top:10px;right:56px;min-height:40px;padding:0 8px;gap:5px;font-size:12px}
+ #crest{width:26px;height:16px}
+ #crest:before{width:12px;height:12px}
+ #crest:checked:before{transform:translateX(10px)}
+ #field:has(#crestRow:not([hidden])) .modes button{padding:0 7px}
+ body.theater #crestRow{right:104px}
+ body.theater #field:has(#crestRow:not([hidden])) .modes svg{display:none}
+ body.theater #field:has(#crestRow:not([hidden])) #theaterTitle{top:auto;left:12px;bottom:18px;font-size:13px}
+}
+@media(max-width:389px){
+ #field:has(#crestRow:not([hidden])) .modes svg{display:none}
+ body.theater #field:has(#crestRow:not([hidden])) .modes button{min-width:30px;padding:0 4px}
+}
+@media(max-width:485px){
+ body.theater #field:has(#crestRow:not([hidden])) #theaterTitle{display:none}
+}
+@media(max-width:344px){
+ body.theater #field:has(#crestRow:not([hidden])) .modes button{min-width:25px;font-size:12px;padding:0 2px}
+ body.theater #crestRow{gap:3px;padding:0 3px}
+}
+
+@media(min-width:791px){
+ aside:has(#crestPanel:not([hidden])) h2{font-size:clamp(25px,2.14vw,32px)}
+ aside:has(#crestPanel:not([hidden])):has(#organPanel:not([hidden])){gap:8px;padding-block:18px}
+ aside:has(#crestPanel:not([hidden])):has(#organPanel:not([hidden])) #description{line-height:1.65}
+}

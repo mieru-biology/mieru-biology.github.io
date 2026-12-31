@@ -1,6 +1,6 @@
 // Only annotations use the HUD. Anchor each leader in world space
 // and project it with the same camera that renders the section.
-function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
+function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend,crestHits){
  const {labels,center,sign}=section;
  const rx=scale*section.width;
  const [cx]=project(...center),narrow=width<580;
@@ -42,20 +42,23 @@ function drawSectionLabels(ctx,section,project,scale,width,height,focus,legend){
  ctx.save();
  for(const b of bubbles){
    ctx.globalAlpha=b.alpha;
+   const crest=b.s==='神経堤細胞';
    const {tx,ty,side,lx,ly,w,selected}=b,bx=side<0?lx+w:lx;
+   if(crest)crestHits.push([lx+w/2,ly,w/2,h/2]);
    const k=bx-side*Math.min(narrow?5:18,Math.abs(bx-tx)*.4);
    ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(k,ly);ctx.lineTo(bx,ly);
    ctx.lineJoin='round';ctx.lineWidth=selected?4:2.8;ctx.strokeStyle='#ffffffde';ctx.stroke();
-   ctx.lineWidth=selected?2.2:1.15;ctx.strokeStyle=selected?'#00583e':'#285e53';ctx.stroke();
+   ctx.lineWidth=selected?2.2:1.15;ctx.strokeStyle=crest?'#69349c':selected?'#00583e':'#285e53';ctx.stroke();
    ctx.beginPath();ctx.arc(tx,ty,selected?4.2:Math.min(3.35,rx*.022),0,Math.PI*2);
-   ctx.fillStyle='#12624f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
+   ctx.fillStyle=crest?'#8240b7':'#12624f';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke();
  }
  for(const {s,lx,ly,w,selected,alpha} of bubbles){
    ctx.globalAlpha=alpha;
+   const crest=s==='神経堤細胞';
    ctx.fillStyle=selected?'#08664e':'rgba(255,255,255,.962)';
-   ctx.strokeStyle=selected?'#075f4c':'#c4dcd4';ctx.lineWidth=1;
+   ctx.strokeStyle=crest?'#b69ad6':selected?'#075f4c':'#c4dcd4';ctx.lineWidth=1;
    ctx.beginPath();ctx.roundRect(lx,ly-h/2,w,h,6);ctx.fill();ctx.stroke();
-   ctx.fillStyle=selected?'#fff':'#164f42';ctx.textBaseline='middle';ctx.textAlign='center';
+   ctx.fillStyle=crest?'#5f2f95':selected?'#fff':'#164f42';ctx.textBaseline='middle';ctx.textAlign='center';
    ctx.fillText(s,lx+w/2,ly+.5);
  }
  ctx.restore();

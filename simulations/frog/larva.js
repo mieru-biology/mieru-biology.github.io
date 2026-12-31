@@ -56,24 +56,26 @@ function makeLarva(){
    const o=new T.Mesh(g,m);o.frustumCulled=false;root.add(o);return o;
  }
  // Ring loft. Each sample gives a point and optional local colour.
- function loft(n,m,cutEnd=false){
+ function loft(n,m,cutEnd=false,tubular=false){
    const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array((n+1)*m*3),3),ids=[];
    g.setAttribute('position',p);
    g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.array.length),3));
    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+     // Outer and inner loops close independently; never bridge the lumen.
+     if(tubular&&(j===m/2-1||j===m-1))continue;
      let a=i*m+j,b=i*m+(j+1)%m;ids.push(a,a+m,b,b,a+m,b+m);
    }
    // The clipped loft ends on the cellular mesh. A triangle fan here
    // would bridge the lumen and distort the normals at the exposed lip.
-   if(!cutEnd)for(let j=2;j<m;j++)ids.push(0,j-1,j,n*m,n*m+j,n*m+j-1);
+   if(!cutEnd&&!tubular)for(let j=2;j<m;j++)ids.push(0,j-1,j,n*m,n*m+j,n*m+j-1);
    g.setIndex(ids);
    return g;
  }
- function tissue(n,m,detail=false,fin=false){
-   const g=loft(n,m);
+ function tissue(n,m,detail=false,fin=false,tubular=false){
+   const g=loft(n,m,false,tubular);
    const mat=new T.MeshPhongMaterial({side:T.DoubleSide,shininess:27,specular:0x39312c,vertexColors:true});
    mat.userData.grain=detail&&!fin;
-   let o={mesh:mesh(g,mat),cap:mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide})),n,m,fin,detail};
+   let o={mesh:mesh(g,mat),cap:mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({side:T.DoubleSide})),n,m,fin,detail,tubular};
    o.whole=g;o.fullN=n;o.flat=o.cap.geometry;o.plain=o.cap.material;
    solids.push(o);return o;
  }
@@ -96,7 +98,7 @@ function makeLarva(){
        if(left)stop=q;else start=q;
        o.n=detail?24:somitic.includes(o)?28:16;
        o.edge=left?o.n:0;
-       if(!o.section)o.section=loft(o.n,m,true);
+       if(!o.section)o.section=loft(o.n,m,true,o.tubular);
        mesh.geometry=o.section;
      }
    }
@@ -125,7 +127,7 @@ function makeLarva(){
        // All points in this ring are equally far behind the cut.
        if(!j&&transverse)attenuation=1-exp(-8*Math.max(0,clip.constant+clip.normal.x*x));
        const strength=j<m/2?(o===skin?0:o===nerve?.28+.60*sealed:.76):o===yolk?.92:.76;
-       const light=1-strength*attenuation;
+       const light=(1-strength*attenuation)*(o.tubular&&j>=m/2 ? .14 : 1);
        if(detail)col.setXYZ(k,c.r*light,c.g*light,c.b*light);
        else col.setXYZ(k,light,light,light);
      }
@@ -210,8 +212,8 @@ function makeLarva(){
    return [radius*cos(phi)-bevel,Math.sign(b)*(radius*sin(phi)-.43*bevel)];
  }
  const skin=tissue(86,140,true),nerve=tissue(86,86,true),rod=tissue(58,32),yolk=tissue(64,112,true),
-  somitic=[tissue(94,32),tissue(94,32)],kidneys=[tissue(50,32),tissue(50,32)],
-  primordia=[tissue(50,48),tissue(50,48)],
+  somitic=[tissue(94,32),tissue(94,32)],kidneys=[tissue(50,50),tissue(50,50)],
+  primordia=[0,1].map(()=>tissue(50,50,false,false,true)),
   flank=tissue(56,100),visceral=tissue(56,100),fins=[tissue(48,16,true,true),tissue(48,16,true,true)];
  const internal=[rod,yolk,flank,visceral,...somitic,...kidneys,...primordia];
  rod.organ='脊索';
@@ -229,8 +231,8 @@ function makeLarva(){
    const x=sliceX(),p=o.mesh.geometry.attributes.position,{m}=o,ring=[];
    for(let j=o.edge*m;j<(o.edge+1)*m;j++)ring.push([p.getY(j),p.getZ(j)]);
    if(!o.relief)o.relief=makeSectionSurface();
-   const kind=o===skin?'skin':o===nerve?'nerve':o===yolk?'yolk':o===flank||o===visceral?'plate':
-     o===rod?'rod':o.organ==='腎節'?'kidney':'somite';
+   const kind=o===skin?'skin':o===nerve?'nerve':o===yolk?'yolk':o===flank||o===visceral||o.organ==='腎節'?'plate':
+     o===rod?'rod':'somite';
    o.relief.update(kind,x,ring,-Math.sign(clip.normal.x));
    cap.geometry=o.relief.geometry;cap.material=o.relief.material;
    cap.material.color.copy(o.plain.color);
@@ -255,10 +257,13 @@ function makeLarva(){
    const a=q-nephricLevel();
    return late*(1-larva)*smooth(a,-.216,-.115)*smooth(a,.229,.102);
  }
- function plateStart(r){return r.plateStart??=mix(1.39,1.12,sealed)+.265*nephricScale(r.q)}
+ function plateStart(r){return r.plateStart??=mix(1.39,1.12,sealed)+.351*nephricScale(r.q)}
  function gap(r,a){
    const start=plateStart(r);
-   return late*(.026+.079*sin(a)**2)*smooth(a,start,start+.28)*smooth(pi-a,0,.62)
+   // The coelomic slit remains open across the junction. Away from the
+   // anterior trunk the sheets still meet at their original dorsal rim.
+   const mouth=.048*nephricScale(r.q);
+   return mix(mouth,late*(.026+.079*sin(a)**2),smooth(a,start,start+.28))*smooth(pi-a,0,.62)
      *smooth(r.q,.095,.25)*smooth(r.q,.87-.22*bud,.66-.21*bud);
  }
  function plateLayer(r,a,d,inside){
@@ -273,9 +278,9 @@ function makeLarva(){
    const part=smooth(t,14.85,14.96);
    const amount=nephricScale(r.q),angle=plateStart(r);
    const rim=radius=>[radius*sin(angle),radius*cos(angle)];
-   const outer=rim(plateLayer(r,angle,0,false)),inner=rim(plateLayer(r,angle,1,true));
+   const rimAt=(d,inside)=>rim(plateLayer(r,angle,d,inside));
    const [z0,y0]=rim(.857);
-   const delta=1.385-angle,c=cos(delta),h=sin(delta);
+   const delta=1.471-angle,c=cos(delta),h=sin(delta);
    const xy=(s,d)=>{
      const z=.679+.94*s+.341*d,y=.245-.341*s+.94*d-.019*part*zone;
      return [mix(z0,c*z-h*y,amount),mix(y0,h*z+c*y,amount)];
@@ -284,10 +289,19 @@ function makeLarva(){
    const grow=smooth(t,14.50,14.78),pinch=smooth(t,14.64,14.85);
    const center=-.032*grow-.005*part,width=zone*(.139-.018*grow);
    const base=.046*part*zone,waist=width*(.88*(1-pinch));
-   const round=(.016+.091*pinch)*zone;
-   const height=(.094+.123*grow)*zone;
-   const anchor=xy(center,base+height*.49);
-   return {xy,outer,inner,anchor,zone,center,width,base,waist,round,height};
+   const round=(.007+.009*grow+.091*pinch)*zone;
+   const height=(.038+.179*grow)*zone;
+   // A new, independent lumen opens inside the detached epithelial
+   // primordium, anterior first. Keep the leader on the surrounding wall.
+   const lumen=.39*smooth(t,14.90+.13*a,14.98+.13*a);
+   const wall=smooth(t,14.79,14.88);
+   const anchor=xy(center+width*.665*wall,base+height*(.49+.12*wall));
+   // The remaining fold shortens and flattens as the bud lifts away.
+   const folded=(s,d)=>{
+     const shift=Math.max(0,.146-s)*part*zone;
+     return xy(s+.355*shift,d-.114*shift+.011*part*zone);
+   };
+   return {xy,folded,rimAt,anchor,zone,center,width,base,waist,round,height,lumen};
  }
  // The stalk tapers while the adjoining band stays attached.
  // The lower arc only lifts off once the contact width has gone to zero.
@@ -306,7 +320,7 @@ function makeLarva(){
  function nephricTag(r){
    const p=nephricProfile(r);
    const formed=p.zone>.4&&t>=14.71;
-   const [z,y]=p.zone>.4?p.anchor:p.xy(-.109,-.039);
+   const [z,y]=p.zone>.4?p.anchor:p.folded(-.109,-.02);
    return [formed?'前腎原基':'腎節',z,y];
  }
  function ribbon(j,m){
@@ -367,33 +381,41 @@ function makeLarva(){
        return j=>{
          const [za,ya]=bands[j],[zb,yb]=blocks[j];
          const z=mix(za,zb,separate),y=mix(ya,yb,separate);
-         const shift=.068*r.f*(1-r.close)*gauss(z,.17,.164)*smooth(y,.48,.69);
+         // Leave a narrow corridor medial to the somite for the migrating cells.
+         const shift=.043*separate*smooth(z,.36,.16)+.068*r.f*(1-r.close)*gauss(z,.17,.164)*smooth(y,.48,.69);
          return point(r,mix(.557,y,seg*taper),sign*mix(.363,z+shift,seg*taper));
        };
      });
      const visible=late>0&&larva<1;
      const profileAt=q=>profile(nephricLevel()-.216+.445*q);
      draw(kidneys[k],paint?0xc7356b:0xb35c48,paint?0xe04b79:0xc46e52,visible?1:0,q=>{
-       const r=profileAt(q),{xy,inner,outer}=nephricProfile(r);
-       // Keep a straight contact face and round the medial tip without
-       // crossing the plate rim, even where the axial band tapers away.
+       const r=profileAt(q),{folded:xy,rimAt}=nephricProfile(r);
+       // Fold both layers back around one rounded medial lip. Pair their
+       // vertices all the way to the four margins of the lateral plate.
+       // The space between the two arms is continuous with the coelom.
        const arc=(a,b,c,u)=>a.map((v,i)=>mix(mix(v,b[i],u),mix(b[i],c[i],u),u));
-       const tip=xy(-.212,0),lower=xy(-.196,-.066),corner=xy(.142,0);
-       const bend=xy(.189,0),medial=xy(-.306,-.022),floor=xy(.058,-.083);
        return j=>{
-         const [z,y]=j===0?inner:
-           j<=6?arc(outer,bend,corner,(j-1)/5):
-           j<=14?xy(mix(.142,-.212,(j-6)/8),0):
-           j<=22?arc(tip,medial,lower,(j-14)/8):
-           arc(lower,floor,inner,(j-22)/10);
-         return point(r,y,sign*z);
+         const d=j>=25?1:0,i=d?49-j:j;
+         const top=-.04*d,low=-.103+.042*d;
+         let pt;
+         if(i<3)pt=arc(rimAt(d,false),xy(.218-.043*d,top),xy(.146,top),i/3);
+         else if(i<11)pt=xy(mix(.146,-.145,(i-3)/8),top);
+         else if(i<17){
+           const u=pi*(i-11)/6;
+           pt=xy(-.145-(.054-.042*d)*sin(u),mix(top,low,(1-cos(u))/2));
+         }else if(i<=22)pt=xy(mix(-.145,.03,(i-17)/5),low-.02*(i-17)/5);
+         else pt=arc(xy(.03,low-.02),xy(.115+.036*d,low-.018),rimAt(1-d,true),(i-22)/2);
+         return point(r,pt[1],sign*pt[0]);
        };
      });
      const tint=C(paint?0xe04b79:0xc46e52).lerp(C(paint?0xc12861:0xb14637),smooth(t,14.52,14.82));
      draw(primordia[k],paint?0xc7356b:0xb35c48,tint,visible?1:0,q=>{
        const r=profileAt(q),p=nephricProfile(r);
+       const [cz,cy]=p.xy(p.center,p.base+p.height*.5);
        return j=>{
-         const [z,y]=budPoint(p,j);
+         const inner=j>=25;
+         let [z,y]=budPoint(p,2*(inner?49-j:j));
+         if(inner){z=mix(cz,z,p.lumen);y=mix(cy,y,p.lumen)}
          return point(r,y,sign*z);
        };
      });
@@ -628,7 +650,7 @@ function makeLarva(){
    if(somitic[0].edge>=0&&q>.152)add(hasSomites?'体節':'中胚葉',.353,.571,1,.253);
    let splitLabel=0;
    if(nephric){
-     const p=nephricProfile(r),[rz,ry]=p.xy(-.062,-.034);
+     const p=nephricProfile(r),[rz,ry]=p.folded(-.062,-.02);
      // Use the opposite side for the new label, leaving the original
      // leader on the band where it remains joined to the lateral plate.
      splitLabel=p.zone>.4?smooth(t,14.69,14.76):0;
@@ -644,5 +666,12 @@ function makeLarva(){
    if(split>.045)add('体腔',(.857-.5*split)*sin(2.22),(.857-.5*split)*cos(2.22),1,.861);
    return {sign,labels,center:[x,r.y,r.z],height:r.h,width:r.w,dorsalMap};
  }
- return {root,update,crossSection,hasFocus:()=>!!focus};
+ // Use the same axial profile as the neural plate, even when the user
+ // changes the depth of the transverse cut or rotates the entire embryo.
+ function crestLevel(q){
+   const r=profile(q);
+   return {r,lip:neural(r,1,.45),roof:neural(r,1,1),bud};
+ }
+ const crestLevelX=x=>.5+.5*x/profile(1).x;
+ return {root,update,crossSection,crestLevel,crestLevelX,hasFocus:()=>!!focus};
 }

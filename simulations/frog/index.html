@@ -5,22 +5,22 @@
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>見えるカエルの発生｜見える生物学</title>
-<meta name="description" content="アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管ができる過程や体節・腎節・側板の位置関係を横断面で確かめられます。">
+<meta name="description" content="アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管の形成、神経堤細胞の移動、体節・腎節・側板の位置関係を横断面で確かめられます。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/frog/">
 <meta name="robots" content="index, follow">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
 <meta property="og:title" content="見えるカエルの発生｜見える生物学">
-<meta property="og:description" content="アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管ができる過程や体節・腎節・側板の位置関係を横断面で確かめられます。">
+<meta property="og:description" content="アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管の形成、神経堤細胞の移動、体節・腎節・側板の位置関係を横断面で確かめられます。">
 <meta property="og:url" content="https://mieru-biology.github.io/simulations/frog/">
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-frog.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="見えるカエルの発生　動物極側の小さな割球と植物極側の大きな割球が見える8細胞期の胚">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるカエルの発生","url":"https://mieru-biology.github.io/simulations/frog/","image":"https://mieru-biology.github.io/assets/og/simulations-frog.jpg","inLanguage":"ja","description":"アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管ができる過程や体節・腎節・側板の位置関係を横断面で確かめられます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=56e0d843fa">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるカエルの発生","url":"https://mieru-biology.github.io/simulations/frog/","image":"https://mieru-biology.github.io/assets/og/simulations-frog.jpg","inLanguage":"ja","description":"アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管の形成、神経堤細胞の移動、体節・腎節・側板の位置関係を横断面で確かめられます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=d551cab102">
 </head>
 <body>
 <header><div class="wrap">
@@ -39,6 +39,7 @@
 <button data-mode="cut"><i data-i="cut"></i>断面</button>
 <button data-mode="xray"><i data-i="xray"></i>透過</button>
 </div>
+<label id="crestRow" hidden title="神経堤細胞の表示を切り替えます"><span>神経堤細胞</span><input type="checkbox" id="crest" autocomplete="off"></label>
 <button id="rotate" title="自動回転" aria-label="自動回転" aria-pressed="false"><i data-i="rotate"></i></button>
 <div id="magnify"><button title="拡大" aria-label="拡大" id="zoomIn"><i data-i="plus"></i></button><button title="縮小" aria-label="縮小" id="zoomOut"><i data-i="minus"></i></button><button title="視点を戻す" aria-label="視点を戻す" id="home"><i data-i="focus"></i></button></div>
 <div id="cameras" role="group" aria-label="視点を選択">
@@ -54,6 +55,10 @@
 <div class="intro"><div id="kind"></div><button id="gasPlay" hidden><i data-i="play"></i>原腸形成を再生</button><button id="neuralPlay" hidden><i data-i="play"></i>神経胚を再生</button></div>
 <h2 id="stageName" aria-live="polite"></h2>
 <p id="description"></p>
+</div>
+<div id="crestPanel" hidden>
+<button id="crestPlay" type="button"><i data-i="play"></i>神経堤細胞の移動を再生</button>
+<button id="crestHelp" type="button" aria-haspopup="dialog" aria-label="神経堤細胞の由来と分化先" title="神経堤細胞の由来と分化先"><i data-i="help"></i></button>
 </div>
 <div id="organPanel" hidden>
 <button id="kidneyPlay" type="button"><i data-i="play"></i>前腎原基の形成を再生</button>
@@ -88,6 +93,11 @@
 <footer><a class="compare" href="../../topics/development/">ウニとカエルを比較</a><a class="compare" href="../embryology-lab/">見える発生実験へ →</a><span>神経胚の横断面は上が背側、下が腹側です。再生時間は実際の経過時間と異なります。</span><button id="refs"><i data-i="book"></i>モデルと参考資料</button></footer>
 </main>
 <dialog id="modal"><div class="modalHead"><h2 id="modalTitle"></h2><button id="close" aria-label="閉じる"><i data-i="close"></i></button></div>
+<div id="crestInfo" hidden>
+<h3>どこから来る？</h3><p>神経堤細胞は外胚葉に由来します。神経板の縁で生じ、神経ひだが閉じると神経管の背側に位置します。</p>
+<h3>どこを通る？</h3><p>アフリカツメガエルの体幹では、尾芽胚になると神経堤細胞が周囲へ移動し始めます。神経管と体節の間を通って脊索の近くへ進む細胞も、体節と表皮の間を進む細胞もあります。</p>
+<h3>何になる？</h3><p>例えば、感覚を伝える脊髄神経節の神経細胞や、体の色をつくる色素細胞などになります。</p>
+</div>
 <div id="guide">
 <h3>卵割をじっくり見る</h3><p>「最初から」で受精から再生します。途中の図を選ぶと、その発生段階で停止します。スライダーを左右に動かすと、分裂溝が深くなるところを少しずつ戻して観察できます。</p>
 <h3>第3卵割の位置を調べる</h3><p>「4細胞」を選び、「側面」から0.5倍速で再生します。割球を上下に分ける溝は赤道のどちら側にできますか。8細胞期で止めて「割球の色分け」をオンにすると、上下の大きさを比べられます。</p>
@@ -95,6 +105,7 @@
 <p>小図の青い面が切断面です。正中断面では上が動物極、下が植物極、左が背側、右が腹側です。断面を回したり、切る位置を変えたりすると、小図も変化します。小図を押すと正中断面に戻り、矢印と白い丸を見られます。</p>
 <h3>2つの空間を見分ける</h3><p>「胞胚」から「後期原腸」まで、断面で見てみましょう。青緑で示す胞胚腔と、紫で示す原腸の内腔がどう変化するかを追ってください。</p>
 <h3>神経板が管になるまで</h3><p>「神経板」を選んでから「神経胚を再生」を押すと、神経板から神経胚後期までが横断面で再生されます。「横断面」を押してから再生すると、正面から追えます。神経板の中央がくぼんで神経溝になり、左右の神経ひだが合わさって表皮の下に神経管ができます。溝の内側の面がどこに移るか、脊索を目印に追ってみましょう。</p>
+<h3>神経堤細胞を追う</h3><p>「神経板」から「尾芽胚」まで、観察画面上部の「神経堤細胞」をオンにできます。「神経胚を再生」で紫の細胞が集まる様子を、「神経堤細胞の移動を再生」で神経管の背側から離れる様子を追います。紫の細胞をタップすると由来と分化先がわかります。</p>
 <h3>腎節と側板を見分ける</h3><p>「神経胚後期」を選び、解説の下の「腎節」を押します。体節のすぐ腹側で、腎節が側板につながるところを確かめてください。「側板」に切り替え、体腔はどこにできるか見てみましょう。もう一度同じボタンを押すと強調を解除します。</p>
 <h3>前腎のもとができるまで</h3><p>「神経胚後期」または「尾芽胚」で「前腎原基の形成を再生」を押します。左右の腎節のうち、どの部分が膨らんで分かれるでしょうか。変化を見直すには、時間のスライダーを戻すか、もう一度同じボタンを押します。断面の位置を頭側や尾側に動かして、膨らみが見える範囲も確かめてみましょう。</p>
 <h3>視点と再生の操作</h3><p>ドラッグで回転、ピンチやホイールで拡大・縮小します。神経胚は切り口を少し斜めから表示します。「横断面」を押すと切り口を正面から見られます。ドラッグで同じ切り口を別の角度から観察できます。上の「断面」を押すと、視点に合わせて手前を切り取ります。スライダーで切る位置を変えられます。「透過」では表面を残して内部を観察できます。</p>
@@ -107,7 +118,11 @@
 <p>神経胚の横断面は、頭尾軸に垂直に切り、背側を上、腹側を下にして示しています。観察しやすいように視点と倍率を変えているため、画面上の長さから実際の成長量は比較できません。えらや消化管の細部、変態は省略しています。</p>
 <p>横断面の位置は、背側から見た小図の破線で示します。神経胚後期では腎節（中間中胚葉）と側板が連続しています。尾芽胚にかけて、胴の前方で腎節の一部が厚くなり、前腎原基として分かれる過程を示します。前腎原基の膨らみと周囲との境界、体腔の幅は観察しやすいように強調しました。内胚葉は腸管の上皮などになります。内胚葉が囲む原腸腔は、のちに腸管が形成される過程で一時的に狭くなります。</p>
 <p>神経胚の横断面は、3Dモデルの各組織を頭尾軸に垂直に切って表示します。切り口の凹凸は細胞の質感を示すためのもので、細胞の数や大きさは実測値ではありません。切る位置によって見える組織は変わります。</p>
+<p>紫は体幹の神経堤細胞を追うための色です。外観と透過では胚の内部にある細胞の位置を重ねて示します。横断面では、切った位置に対応する代表的な細胞を示します。体幹の前方で先に移動が始まり、後方が続きます。頭部では時期や経路が異なります。細胞の大きさ、数、移動経路や所要時間は模式的です。</p>
 <h3>参考資料</h3><ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/7693414/" target="_blank" rel="noopener">Collazo ほか（1993）体幹の神経堤細胞の追跡と分化先</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/2452101/" target="_blank" rel="noopener">Krotoski ほか（1988）神経堤細胞が移動する経路</a></li>
+<li><a href="https://ijdb.ehu.eus/article/pdf/10535314" target="_blank" rel="noopener">Brändli（1999）中間中胚葉の二層と前腎の形成</a></li>
 <li><a href="https://www.tmd.ac.jp/artsci/biol/textlife/develop.htm" target="_blank" rel="noopener">東京医科歯科大学　個体の発生と分化</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3042965/" target="_blank" rel="noopener">アフリカツメガエルの中間中胚葉と腎臓の発生</a></li>
 <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10551014/#Fig1" target="_blank" rel="noopener">Cervino ほか（2023）神経胚と尾芽胚の横断切片（図1）</a></li>
@@ -121,6 +136,6 @@
 <li><a href="https://www.frontiersin.org/journals/neural-circuits/articles/10.3389/fncir.2017.00090/full" target="_blank" rel="noopener">アフリカツメガエルの神経管と脊髄の発生</a></li></ul>
 <p><a href="../dna-atlas/three-license.txt" target="_blank">Three.js ライセンス</a></p></div>
 </dialog>
-<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js?v=627e6dba8e"></script><script src="larva.js?v=ade344a2c1"></script><script src="cell-detail.js?v=684604a279"></script><script src="transverse.js?v=ab58a7fd32"></script><script src="app.js?v=995b2eac19"></script>
-<script defer src="/assets/lesson-tools.js?v=1" data-mieru="frog"></script>
+<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js?v=627e6dba8e"></script><script src="larva.js?v=ae600d57df"></script><script src="cell-detail.js?v=684604a279"></script><script src="transverse.js?v=61e675be68"></script><script src="neural-crest.js?v=45ed576562"></script><script src="app.js?v=0367ef882f"></script>
+<script defer src="/assets/lesson-tools.js?v=c23c834bda" data-mieru="frog"></script>
 </body></html>

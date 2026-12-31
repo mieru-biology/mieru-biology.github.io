@@ -117,6 +117,7 @@ function sceneURL(){
   const v=from.searchParams.get(name);
   if(v&&/^[\w.-]{1,40}$/.test(v))url.searchParams.set(name,v);
  }
+ if(key==='frog'&&$('#crest')?.checked)url.searchParams.set('crest','1');
  if(/^#[\w/-]{1,120}$/.test(from.hash))url.hash=from.hash;
  const state=adapter()?.capture();
  if(!valid(state))throw Error('state');
