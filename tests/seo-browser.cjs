@@ -617,6 +617,7 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.getByRole('button',{name:'胞胚',exact:true}).click();
   await p.locator('#frogLink').click();
   await p.locator('#startup').waitFor({state:'hidden'});
+  assert.equal(await p.getByRole('link',{name:/見える発生実験/}).getAttribute('href'),'../embryology-lab/');
   assert.equal(await p.locator('#stageName').textContent(),'胞胚');
   assert.deepEqual(await p.locator('#chapters button').evaluateAll(bs=>bs.map(b=>Number(b.dataset.step))),[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,14.5,15,16]);
   assert.ok(await p.locator('#chapters img').evaluateAll(ims=>Promise.all(ims.map(im=>im.decode())).then(()=>ims.every(im=>im.naturalWidth>0))));
