@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f8f5">
+<title>見える細胞分裂｜体細胞分裂と減数分裂の比較シミュレーション｜見える生物学</title>
+<meta name="description" content="動物細胞（2n＝4）で体細胞分裂と減数分裂を同時に比較できる高校生物の無料教材。DNAの複製、相同染色体の対合、乗換え、姉妹染色分体の分離を拡大し、核相・染色体数・DNA量の変化をグラフとともに確認できます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/cell-division/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える細胞分裂｜体細胞分裂と減数分裂の比較シミュレーション｜見える生物学">
+<meta property="og:description" content="動物細胞（2n＝4）で体細胞分裂と減数分裂を同時に比較できる高校生物の無料教材。DNAの複製、相同染色体の対合、乗換え、姉妹染色分体の分離を拡大し、核相・染色体数・DNA量の変化をグラフとともに確認できます。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/cell-division/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-cell-division.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="体細胞分裂と減数第一分裂で赤道面に並ぶ染色体の比較">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える細胞分裂","url":"https://mieru-biology.github.io/simulations/cell-division/","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"description":"動物細胞（2n＝4）で体細胞分裂と減数分裂を同時に比較できる高校生物の無料教材。DNAの複製、相同染色体の対合、乗換え、姉妹染色分体の分離を拡大し、核相・染色体数・DNA量の変化をグラフとともに確認できます。","inLanguage":"ja","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"シミュレーション","image":"https://mieru-biology.github.io/assets/og/simulations-cell-division.jpg"}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>:root{--ink:#183f38;--green:#146850;--muted:#526e66;--border:#d8e5de;--soft:#e5f4ed;--paper:#f4f8f5;--blue:#397ddd;--red:#ee6574;color:var(--ink);background:var(--paper);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif;accent-color:var(--green);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,select{background:white;border:1px solid var(--border);border-radius:9px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;line-height:1.4;padding:6px 12px;white-space:nowrap}
+button:not(:disabled):hover,select:hover{border-color:#84b39e;background:#f1f9f5}button:disabled{opacity:.35;cursor:default}
+button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #d99736;outline-offset:1px}
+.wrap{max-width:1390px;padding:0 clamp(14px,3.4vw,50px);margin:auto}
+header{background:white;border-bottom:1px solid var(--border)}
+header .wrap,.brand,.heading,.title,nav,.toolbar,.views,.tools,label,.key,.origin,.origin span,.zoom,.row,.seekbar,.assortMain,.pairs,.assortTitle,.modelHead,.upper,.graphTop{display:flex;align-items:center;gap:8px}
+header .wrap,.heading,.toolbar,.key,.assortMain,.modelHead,.upper,.graphTop{justify-content:space-between}
+header .wrap{min-height:62px}
+.brand{font-size:19px;letter-spacing:.04em;font-weight:780;color:#154d3d;line-height:1.35}
+.brand small{display:block;font-size:10px;font-weight:500;letter-spacing:.23em}
+.back,.fine,.title span,.speed,.tools,.zoom,.notes p{color:var(--muted)}
+.back{font-size:13px}
+.heading{padding:20px 0 18px;gap:12px;flex-wrap:wrap}
+.title{gap:18px}
+.title span{font-size:14px;font-weight:550;white-space:nowrap}
+h1{font-size:clamp(25px,2.25vw,34px);letter-spacing:.025em;line-height:1.4}
+nav button{min-height:44px;border-radius:24px;padding:6px 18px;gap:8px}
+nav button svg{stroke:#427764;stroke-width:1.45;width:26px;height:24px}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover,button.primary,button.primary:not(:disabled):hover{background:var(--green);color:white;border-color:var(--green)}
+nav button[aria-pressed=true] svg{stroke:#d4fff0}nav button[aria-pressed=true] svg path,nav button[aria-pressed=true] svg ellipse,nav button[aria-pressed=true] svg rect{fill:#146850}nav button[aria-pressed=true] svg circle{fill:#e6f9ff;stroke:none}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,395px);align-items:start;gap:16px}
+.viewer,.dataCard,#assort{background:white;border:1px solid var(--border);border-radius:18px;box-shadow:0 5px 18px #143f2b06;overflow:hidden;min-width:0}
+.toolbar{height:54px;padding:0 14px 0 18px;border-bottom:1px solid var(--border)}
+.views{gap:5px;height:100%}
+.views button{height:100%;padding:3px 16px 0;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--muted);font-size:15px}
+.views button[aria-pressed=true]{color:var(--green);border-color:var(--green);font-weight:750}
+.tools{font-size:14px;font-weight:550;gap:12px}
+.tools label{min-height:40px;cursor:pointer;gap:6px;white-space:nowrap}
+.tools input{width:17px;height:17px;margin:0}
+.bare{background:none;border-color:transparent;padding:6px 8px;color:var(--muted)}
+#pictures{display:grid;grid-template-columns:minmax(0,1fr)}
+.model{min-width:0;background:radial-gradient(ellipse at 50% 45%,#fffefa 3%,#f1f8f4 73%,#e7f2ee);position:relative}
+.modelHead,.compact{display:none}
+.model canvas{width:100%;display:block;aspect-ratio:1.86;max-height:clamp(358px,calc(100svh - 383px),642px);min-height:295px;user-select:none;touch-action:pan-y;cursor:zoom-in}
+.magnified .model canvas{touch-action:none;cursor:grab}.magnified .model canvas:active{cursor:grabbing}
+.key{padding:6px 16px;font-size:13px;background:#fbfdfb;border-block:1px solid var(--border)}
+.origin{gap:18px;color:#355449;font-weight:550}
+.origin span{gap:6px}
+i.father,i.mother{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--blue)}
+i.mother{background:var(--red)}
+#focusLabel{font-weight:500;color:var(--muted);padding-left:14px;border-left:1px solid var(--border)}
+.zoom{gap:3px}
+.zoom button{font-size:13px;min-width:34px;min-height:32px;padding:4px;border-color:transparent;background:none}
+#actual{min-width:54px;font-variant-numeric:tabular-nums}
+.player{padding:13px 18px 14px}
+.row{gap:7px}
+.primary{min-width:103px;height:41px;padding-inline:9px}
+.primary:hover{filter:brightness(1.1)}
+.step{padding:5px}
+#prev{margin-left:5px}
+#scene{width:min(42%,224px);min-width:0;color:var(--ink);text-overflow:ellipsis}
+select{padding:6px 9px}
+.speed{margin-left:auto;font-size:13px;font-weight:600}
+#rate{color:var(--ink)}
+.seekbar{gap:14px;margin:7px 1px 4px}
+#seek{flex:1;min-width:20px;height:24px;margin:0;background:none;appearance:none;-webkit-appearance:none;touch-action:pan-y}
+#seek::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--green) var(--pos),#dce8e1 var(--pos))}
+#seek::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,var(--green) var(--pos),#dce8e1 var(--pos))}
+#seek::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border:2px solid white;border-radius:50%;background:var(--green);box-shadow:0 0 0 1px #14685050;margin-top:-5.5px}
+#time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#stops{display:flex;gap:4px;flex-wrap:wrap}
+#stops button{background:#f2f7f4;border:1px solid transparent;border-radius:7px;font-size:13px;color:#405e55;min-height:34px;padding:4px 6px;flex:auto}
+#stops button:hover{border-color:#91b9a8}
+#stops button[aria-pressed=true],#choices button[aria-pressed=true]{color:#11543d;background:#dff3e9;border:1px solid #86bfa6}
+#info{min-width:0;align-self:stretch;display:grid}
+.dataCard{display:flex;flex-direction:column}
+.dataCard section{padding:18px 21px}
+.dataCard section+section{border-top:1px solid var(--border)}
+.tag{font-size:13px;color:var(--green);font-weight:700}
+.tag b{font-size:16px}
+.dataCard h2{font-size:clamp(22px,1.68vw,26px);line-height:1.45;margin:5px 0 7px;letter-spacing:.03em}
+.dataCard p{font-size:14px;line-height:1.8;color:#37554d}
+.dataCard h3,#assort h2{font-size:16px;letter-spacing:.025em}
+.dataCard .readout{min-height:161px}
+.numbers{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;text-align:center;margin-top:14px}
+.numbers>div+div{border-left:1px solid var(--border)}
+.numbers span{display:block;color:var(--muted);font-size:13px}
+.numbers b{font-size:26px;display:block;line-height:1.45;font-weight:700;font-variant-numeric:tabular-nums}
+.numbers small{font-size:15px;margin-left:3px}
+.dataCard .extra{background:#eef7f2;color:#275b49;font-weight:600;font-size:13px;line-height:1.7;border-radius:8px;margin-top:13px;padding:8px 10px}
+.dataCard .graph{margin-top:auto;padding:17px 19px 12px}
+.graphTop span{font-size:12px;color:var(--muted)}
+.plot{margin-top:6px;width:100%;aspect-ratio:320/154;display:block;cursor:pointer;touch-action:pan-y}
+.both .workspace{grid-template-columns:minmax(0,1fr)}
+.both #pictures,.both #info{grid-template-columns:repeat(2,minmax(0,1fr))}
+.both #info{gap:16px}
+.both #meiModel{border-left:1px solid var(--border)}
+.both .modelHead{padding:10px 20px 2px;display:flex}
+.modelHead b{color:var(--green);font-size:16px}
+.modelHead span{font-weight:650;font-size:15px}
+.both .model canvas{min-height:0;aspect-ratio:1.85;max-height:none}
+.both .compact{display:block;text-align:center;font-weight:550;font-size:14px;padding:3px 8px 10px;color:#244f43}
+.both .row #scene{width:240px}
+.both .dataCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.both .dataCard .readout{grid-column:1/-1;min-height:0}
+.both .dataCard h2{font-size:19px}
+.both .dataCard section{padding:15px}
+.both .dataCard .graph{margin:0;padding-inline:9px}
+.both .numbers b{font-size:22px}
+.both .graphTop span{display:none}
+#assort{margin-top:16px;overflow:hidden}
+.assortMain{padding:15px 20px;gap:12px;flex-wrap:wrap}
+.assortTitle{gap:16px}
+#goMeta{border:none;text-decoration:underline;text-underline-offset:4px;min-height:35px;color:var(--green);padding:0 2px;font-size:13px}
+.pairs button{gap:12px;padding:6px 14px;min-height:43px}
+.pairs button svg{width:44px;height:28px;stroke-width:4.5}
+#outcomes{font-size:14px;line-height:1.8}
+#outcomes div+div{margin-top:2px}
+#outcomes span{font-weight:650;white-space:nowrap;padding-left:12px}
+#outcomes i{margin-right:5px}
+#assort details{border-top:1px solid var(--border);padding:0 20px}
+summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:650;padding:12px 0}
+.options{padding:0 0 16px;display:flex;gap:22px;font-size:14px;align-items:center}
+#choices{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto}
+#choices button{font-size:13px}
+.notes{margin-top:11px}
+.notes summary{display:inline list-item;width:fit-content}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:16px 32px;font-size:14px;padding:6px 0 18px}
+.reading h3{font-size:15px;margin-bottom:5px}
+.fine{font-size:12px;padding-bottom:22px}
+body.wide{overflow:hidden}
+.wide #lab{position:fixed;inset:0;z-index:3;background:var(--paper);overflow:auto;padding:8px}
+.wide #lab .workspace{display:block}
+.wide #info{display:none}
+.wide .model canvas,.wide .both .model canvas{height:calc(100dvh - 283px);max-height:none;min-height:240px;aspect-ratio:auto}
+.wide .both .model canvas{height:calc(100dvh - 359px)}
+.wide #assort{margin-top:8px}
+@media(max-width:1100px){
+ .wrap{padding-inline:20px}
+ .workspace{grid-template-columns:minmax(0,1fr) 318px;gap:12px}
+ .dataCard section{padding:15px}
+ .player{padding:11px 12px}
+ .row{gap:3px}.speed span,#start span{display:none}#prev{margin-left:0}
+ .primary{min-width:94px}.title{gap:12px}
+ .both .dataCard{display:flex}.both .dataCard .graph{padding-inline:15px}
+ .both .graphTop span{display:block}
+ .options{display:block}#choices{margin-top:10px}
+}
+@media(max-width:900px){
+ .heading{padding:14px 0;gap:10px}.title span{font-size:13px}nav button{padding:6px 12px}
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ .dataCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .dataCard .readout{min-height:0;grid-column:1/-1}
+ .dataCard .graph{margin-top:0}
+ .model canvas{min-height:0;max-height:52svh}
+ .both .modelHead{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px 2px}
+ .both .modelHead span,.both .compact{font-size:13px}
+ #assort{margin-top:12px}.assortMain{justify-content:flex-start;gap:12px 24px}
+ #outcomes{display:flex;gap:3px 22px;flex-wrap:wrap}#outcomes div+div{margin:0}
+ .both #info{gap:10px}
+}
+@media(max-width:780px){
+ .heading{display:grid;grid-template-columns:100%}.title{justify-content:space-between}nav button{flex:1}
+ .origin{gap:11px}.key{padding:4px 10px}
+ .wide .model canvas,.wide .both .model canvas{min-height:0;height:auto;aspect-ratio:1.65}
+}
+@media(max-width:650px){
+ .wrap{padding-inline:10px}header .wrap{min-height:48px}
+ .brand{font-size:16px;gap:4px}.brand>img{width:39px;height:34px}.brand small{font-size:8px}.back{font-size:11px}
+ .heading{padding:11px 0}.title{padding:0 4px}h1{font-size:24px}
+ nav{gap:5px}nav button{padding:6px 4px;min-height:40px;gap:5px;font-size:13px}
+ nav button svg{width:22px;height:22px}
+ .viewer,.dataCard,#assort{border-radius:13px}
+ .toolbar{height:46px;padding:0 5px 0 7px}.views button{font-size:14px;padding-inline:9px}
+ .tools{gap:4px;font-size:13px}.tools label{gap:4px}.tools .bare{min-width:35px}
+ .model canvas{aspect-ratio:1.65}
+ .key{padding:2px 7px 2px 11px;font-size:12px}.origin{gap:10px}.origin span{gap:4px}.zoom{gap:0}.zoom button{min-height:36px;min-width:32px}
+ #focusLabel{display:none!important}#actual{min-width:46px}
+ .player{padding:9px}.row{display:grid;grid-template-columns:36px auto 1fr 36px auto;gap:4px}
+ #play{grid-column:2/4;grid-row:1;min-width:0}
+ #start{grid-column:1/2;grid-row:1}
+ #prev{grid-column:1;grid-row:2}#next{grid-column:5;grid-row:2}
+ .speed{grid-column:4/6;grid-row:1;margin-left:6px}.speed select{min-width:80px}
+ #scene,.both .row #scene{grid-column:2/5;grid-row:2;width:100%;font-size:14px;text-align:center}
+ .row button,.row select{min-height:39px}
+ #stops{gap:3px}#stops button{font-size:12px;padding:4px 6px;min-height:34px}
+ .seekbar{margin:5px 3px 4px}.reading,.both #pictures,.both #info,.dataCard{display:block}
+ .both #meiModel{border-left:0;border-top:1px solid var(--border)}.both .modelHead b{font-size:14px}.both .compact{font-size:12px;padding:1px 3px 6px}
+ .both .modelHead{padding-top:5px}.both .model canvas{aspect-ratio:2.02;max-height:27svh}
+ .both .dataCard+.dataCard{margin-top:10px}
+ .dataCard h2{font-size:20px;margin:3px 0 6px}.numbers{margin-top:9px}
+ .dataCard .graph{padding:15px 17px 9px}.dataCard .plot{max-height:190px}
+ .assortMain,.both .dataCard section,.dataCard section{padding:13px 15px}
+ .pairs{width:100%}.pairs button{flex:1;font-size:13px;gap:7px;padding:5px}
+ #outcomes{font-size:13px}.options{font-size:13px}
+ .reading>div{margin-bottom:15px}.fine{font-size:11px}
+ .wide .model canvas{aspect-ratio:1.2}
+ .wide .both .model canvas{aspect-ratio:1.87}
+}
+@media(max-width:395px){nav button svg{display:none}.views button{font-size:13px;padding-inline:6px}.tools{gap:0}.pairs button{gap:4px}.pairs button svg{width:36px}.tools label{font-size:12px}.zoom button{padding:3px}.title span{font-size:12px}.origin{gap:7px}h1{font-size:22px}.heading{gap:8px}.assortMain{padding-inline:10px}}
+@media(max-height:570px) and (orientation:landscape){
+ .wide .model canvas,.wide .both .model canvas{height:calc(100dvh - 160px);min-height:155px}
+ .wide .toolbar{height:42px}.wide .player{padding:4px 10px}.wide .key,.wide #stops{display:none}
+ .wide .both .model canvas{height:calc(100dvh - 205px)}
+}
+#lab{overflow-anchor:none}
+.sample{margin-top:16px;background:#f4f8f6;border-radius:10px;padding:12px 8px;text-align:center;font-size:13px;color:#3c5a51}
+.sample span{display:block;margin-top:6px}
+.inventory,.set{display:flex;align-items:center;justify-content:center;gap:10px}
+.inventory{justify-content:space-evenly;gap:4px}
+.set{gap:6px}
+.set:has(small){gap:2px}
+.set small{font-size:12px;white-space:nowrap}
+.set svg{width:27px;height:42px}
+.set:has(small) svg{width:19px}
+.rep progress{width:83%;height:9px;display:block;margin:9px auto 3px}
+.both .sample{display:none}
+.swapBtns{display:flex;gap:8px;margin-top:10px}
+.swapBtns button{font-size:13px;min-height:33px;padding:5px 11px}
+.swapBtns button[aria-pressed=true]{background:var(--soft);color:var(--green);border-color:#74aa93}
+.both .graphTop span{display:block}
+.dataCard .extra{padding:6px 10px}
+.dataCard .graph{padding-top:15px}
+@media(min-width:901px) and (max-height:850px){
+ .sample{padding:6px;margin-top:10px}
+ .set svg{height:34px}
+ .dataCard section{padding-block:13px}
+ .dataCard .readout{min-height:148px}
+ .dataCard .graph{padding-block:13px 8px}
+ .dataCard .plot{max-height:152px}
+}
+@media(max-width:900px){
+ .model .compact{display:block;text-align:center;color:#244f43;padding:1px 4px 6px;font-size:13px;font-weight:550}
+ .sample{padding:8px 5px}
+ .set:has(small) svg{width:16px}
+ .set:has(small){gap:1px}
+}
+@media(max-width:650px){
+ .model .compact{font-size:12px}
+ .title span{letter-spacing:0}
+ .swapBtns button{min-height:39px}
+ .reading{padding-inline:4px}
+}
+@media(max-width:900px){
+ #lab{display:flex;flex-direction:column;gap:12px}
+ #lab .workspace{display:contents}
+ #assort{margin:0;order:1}
+ #info{order:2}
+ #lab .viewer,#lab #assort,#lab #info{flex-shrink:0}
+ #outcomes{font-size:12px}
+ .assortMain{padding-block:9px;gap:7px 18px}
+ #assort summary{padding:8px 0}
+ .wide #lab{display:block}.wide #assort{margin-top:9px}
+}
+@media(max-width:440px){
+ #stops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #lab:has(#meiModel:not([hidden])) #stops{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #stops button{font-size:12px;padding-inline:1px}
+ .assortTitle{justify-content:space-between;width:100%}
+ .pairs button{min-height:40px}
+ #outcomes{width:100%;justify-content:space-between;column-gap:8px}
+ #outcomes span{padding-left:5px}#outcomes i{width:9px;height:9px;margin-right:2px}
+ .dataCard .graph{padding-block:12px}
+}
+@media(max-width:350px){
+ .tools .bare{min-width:0;padding:5px}
+ .tools label{gap:2px}
+ .views{gap:2px}
+ .title span{font-size:11px}
+ .views button{padding-inline:4px}
+ #stops button{font-size:11px}
+ #lab .numbers b{font-size:21px}
+ #lab .sample .set:has(small) svg{width:13px}
+ .origin{font-size:11px;gap:6px}
+ .origin i{width:9px;height:9px}
+}
+.player{container-type:inline-size}
+#stops.many button{padding-inline:3px}
+@container (min-width:730px){
+ #stops.many{gap:3px}
+ #stops.many button{padding-inline:2px}
+}
+@container (max-width:729px){
+ #stops.many{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ #stops.many button{padding-inline:1px}
+}
+@container (max-width:495px){
+ #stops:not(.many){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.reading .sources{grid-column:1/-1;border-top:1px solid var(--border);padding-top:12px}
+.sources p{font-size:12px;overflow-wrap:anywhere}
+.brand{text-decoration:none}.back{font-size:14px;color:var(--green);text-underline-offset:4px;min-height:42px;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="../../"><img src="../../illustrations/17-home.svg" alt="" width="48" height="40"><span>見える生物学<small>Visual Biology</small></span></a><a class="back" href="../../#library">教材一覧へ</a></div></header>
+<main class="wrap">
+<div class="heading"><div class="title"><h1>見える細胞分裂</h1><span>動物細胞　2n = 4</span></div>
+<nav aria-label="分裂の種類">
+<button data-mode="mit" aria-pressed="true"><svg viewBox="0 0 32 26" aria-hidden="true"><path fill="#c8ede2" d="M2 13C2 4 9 1 16 6C23 1 30 4 30 13S23 25 16 20C9 25 2 22 2 13Z"/><g fill="#a19dd8"><circle cx="9" cy="13" r="3.6"/><circle cx="23" cy="13" r="3.6"/></g></svg>体細胞分裂</button>
+<button data-mode="mei" aria-pressed="false"><svg viewBox="0 0 32 26" aria-hidden="true"><g fill="#c8ede2"><ellipse cx="9" cy="6.8" rx="6.3" ry="5.3"/><ellipse cx="23" cy="6.8" rx="6.3" ry="5.3"/><ellipse cx="9" cy="19.2" rx="6.3" ry="5.3"/><ellipse cx="23" cy="19.2" rx="6.3" ry="5.3"/></g><g fill="#a19dd8" stroke="none"><circle cx="9" cy="6.8" r="2.5"/><circle cx="23" cy="6.8" r="2.5"/><circle cx="9" cy="19.2" r="2.5"/><circle cx="23" cy="19.2" r="2.5"/></g></svg>減数分裂</button>
+<button data-mode="both" aria-pressed="false" aria-label="体細胞分裂と減数分裂の同時比較"><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="2" y="3" width="12" height="20" rx="3" fill="#d6eae6"/><rect x="18" y="3" width="12" height="20" rx="3" fill="#d6eae6"/><g fill="#a19dd8"><circle cx="8" cy="13" r="3.3"/><circle cx="24" cy="9" r="2.8"/><circle cx="24" cy="17" r="2.8"/></g></svg>同時比較</button>
+</nav></div>
+<section id="lab" aria-label="細胞分裂のシミュレーション">
+<div class="workspace">
+<div class="viewer">
+<div class="toolbar">
+<div class="views" role="group" aria-label="観察する範囲"><button data-view="0" aria-pressed="true">細胞全体</button><button data-view="1" aria-pressed="false">染色体の拡大</button></div>
+<div class="tools">
+<label><input type="checkbox" id="labels" checked>名称</label>
+<button id="expand" class="bare" title="大きく表示" aria-label="大きく表示"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div></div>
+<div id="pictures">
+<section id="mitModel" class="model"><div class="modelHead"><b>体細胞分裂</b><span></span></div><canvas id="mitCell" role="img" aria-label="体細胞分裂の模式図"></canvas><div class="compact"></div></section>
+<section id="meiModel" class="model" hidden><div class="modelHead"><b>減数分裂</b><span></span></div><canvas id="meiCell" role="img" aria-label="減数分裂の模式図"></canvas><div class="compact"></div></section>
+</div>
+<div class="key">
+<div class="origin"><span><i class="father"></i>父由来</span><span><i class="mother"></i>母由来</span><span id="focusLabel">長い対に注目</span></div>
+<div class="zoom" role="group" aria-label="表示倍率">
+<button id="minus" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="actual" aria-label="倍率と位置を戻す" title="倍率と位置を戻す">100%</button><button id="plus" title="拡大" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+</div>
+<div class="player">
+<div class="row">
+<button id="play" class="primary"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg><span>再生</span></button>
+<button id="start" class="bare" aria-label="最初に巻き戻す" title="最初に巻き戻す"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg><span>最初へ</span></button>
+<button id="prev" class="bare step" aria-label="前の場面" title="前の場面"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<select id="scene" aria-label="場面を選択"></select>
+<button id="next" class="bare step" aria-label="次の場面" title="次の場面"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<label class="speed"><span>速さ</span><select id="rate" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option></select></label>
+</div>
+<div class="seekbar"><input type="range" id="seek" min="0" max="62" step=".01" value="38" aria-label="再生位置"><span id="time"></span></div>
+<div id="stops" role="group" aria-label="場面へ移動"></div>
+</div>
+</div>
+<div id="info"></div>
+</div>
+<div id="assort" hidden>
+<div class="assortMain">
+<div class="assortTitle"><h2>独立の分配</h2><button id="goMeta">第一分裂の中期を見る</button></div>
+<div class="pairs"><button id="long" aria-label="長い対の左右を反転"></button><button id="short" aria-label="短い対の左右を反転"></button></div>
+<div id="outcomes"></div></div>
+<details><summary>組合せを選んで比べる</summary><div class="options"><p>第一分裂で左の極に向かう染色体を、セントロメアの由来で区別します。長い対と短い対がそれぞれ独立に並ぶので、複数回の減数分裂を考えると、左側の組合せは4通りです。右側には残りの組合せが入ります。</p><div id="choices"></div></div></details>
+</div>
+</section>
+<details class="notes"><summary>図の見方と数え方</summary>
+<div class="reading">
+<div><h3>核相・染色体数・DNA量</h3><p>核相は染色体のセット数を表します。長い染色体1本と短い染色体1本で1セット（n）です。染色体は、複製でできた姉妹染色分体がつながっている間は2本合わせて1本、分離するとそれぞれを1本と数えます。1Cは複製前の1セット分の核DNA量です。</p></div>
+<div><h3>分裂中の数値とグラフ</h3><p>後期から細胞質分裂の完了までは、分裂中の1細胞の合計と、片方の極に向かう1組を区別します。核相はそれぞれの極に示します。グラフは分裂のたびに娘細胞を1つ選んで追うため、分裂が完了したところで値が半分になります。</p></div>
+<div><h3>色と拡大図</h3><p>青は父、赤は母から受け継いだ領域を表します。長い対の乗換えを1か所だけ示し、短い対の乗換えは省略しました。拡大図では、細胞内での向きや凝縮の程度を調整して、長い染色体のDNAを追いやすくしています。DNAを巻きつけるヒストンなどは省略し、複製は1つの起点を例に示します。数値欄の棒状の染色体は、本数と由来を数えるための模式図です。</p></div>
+<div><h3>このモデルの範囲</h3><p>中心体をもつ動物細胞で、減数分裂では均等に4細胞ができる例です。第一分裂後に核膜が一時的に戻る例を示します。中心体の複製時期や核膜の変化は生物により異なります。微小管の本数、構造の大きさ、実際の時間比を簡略化し、比較では対応する時期をそろえました。</p></div>
+<div class="sources"><h3>参考資料</h3>
+<p>Alberts ほか『Molecular Biology of the Cell』第4版（2002）第20章「Meiosis」図20–11。NCBI Bookshelf NBK26840。</p>
+<p>Wellard ほか（2021）マウスの精母細胞における中心体の形成。EMBO Reports 22, e51023, 図1。DOI 10.15252/embr.202051023。</p></div>
+</div>
+</details>
+<div class="fine">模式図です。各時期の長さは観察しやすいように調整しています。</div>
+<noscript>この教材の操作にはJavaScriptが必要です。ブラウザでJavaScriptを有効にしてください。</noscript>
+</main>
+<script>
+"use strict";
+// All geometry is a function of lesson time. Rewinding restores the material on each chromosome.
+function drawCell(c,t,mei,flips,labels=true,small=false){
+ c.save();c.translate(380,210);
+ const pi=Math.PI,T=2*pi,co=Math.cos,si=Math.sin,abs=Math.abs;
+ const clamp=x=>Math.min(1,Math.max(0,x)),mix=(x,y,t)=>x+(y-x)*t;
+ const lin=(a,b)=>clamp((t-a)/(b-a)),sm=x=>x*x*(3-2*x),s=(a,b)=>sm(lin(a,b));
+ const lerp=([x,y],[w,z],f)=>[mix(x,w,f),mix(y,z,f)];
+ const polar=(x,y,l,a)=>[x+l*co(a),y+l*si(a)];
+ const colors=[['#2152ac','#397ddd','#85c4ff','#d2f0ff'],['#b63251','#ee6574','#ffa8aa','#ffe4df']];
+ const sides=[-1,1],val=(a,i)=>a[(i+1)/2];
+ const dot=(x,y,r,col,h=r)=>{c.beginPath();c.ellipse(x,y,r,h,0,0,T);c.fillStyle=col;c.fill()};
+ const stroke=(col,w=1)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+ const line=(pts,col,w=1)=>{c.beginPath();for(let p of pts)c.lineTo(...p);stroke(col,w)};
+ function grad(g,cols){cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v));return g}
+ function glow(x,y,r,...cols){dot(x,y,r,grad(c.createRadialGradient(x,y,0,x,y,r),cols))}
+ function fade(alpha,fn){if(alpha<=0)return;c.save();c.globalAlpha*=clamp(alpha);fn();c.restore()}
+ c.lineCap='round';c.lineJoin='round';
+ // A continuous furrow becomes two independent outlines at abscission.
+ function membrane(x,y,w,h,neck,angle=0,split=0){
+  c.save();c.translate(x,y);c.rotate(angle);let k=.55228475;
+  const base=h*(1-neck), mid=mix(0,w*.5,Math.sqrt(neck)), high=h*(1-.08*Math.sin(neck*pi));
+  function shell(scale){
+   c.save();c.scale(scale,scale);c.beginPath();c.moveTo(-w,0);
+   for(let sign of [-1,1]){
+    let a=sign;
+    c.bezierCurveTo(a*w,sign*k*high,a*(mid+(w-mid)*k),sign*high,a*mid,sign*high);
+    c.bezierCurveTo(a*mid*(1-k),sign*high,0,sign*(base+(high-base)*k),0,sign*base);
+    c.bezierCurveTo(0,sign*(base+(high-base)*k),-a*mid*(1-k),sign*high,-a*mid,sign*high);
+    c.bezierCurveTo(-a*(mid+(w-mid)*k),sign*high,-a*w,sign*high,-a*w,0)
+   }c.closePath();c.restore()
+  }
+  shell(1);c.save();c.shadowColor='#235c6535';c.shadowBlur=11;c.shadowOffsetY=6;c.fillStyle='#ecfaf7';c.fill();c.restore();
+  c.save();c.clip();c.rotate(-angle);
+  const rw=angle?h:w,rh=angle?w:h;
+  c.scale(rw,rh);
+  c.fillStyle=grad(c.createRadialGradient(-.17,-.23,.13,0,0,1.24),['#fcfffd','#ecfcf8','#ddf5ee','#bce9dc','#93d3c3']);c.fillRect(-1.1,-1.1,2.2,2.2);
+  c.restore();c.save();shell(1);c.clip();
+  // Soft cortex and a sparse cytoplasmic texture
+  stroke('#62b5a133',32);stroke('#7bc8b777',14);stroke('#edfffb',9);stroke('#7ac5b6',5);
+  c.rotate(-angle);
+  let seed=7642;const rand=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  const rr=angle?h:w,hh=angle?w:h;
+  for(let i=0;i<245;i++){
+   const a=rand()*T,r=Math.sqrt(rand())*.94,sz=rand()*2.25+.4;
+   let px=rr*co(a)*r,py=hh*si(a)*r;
+   dot(px+si(t*.39+px)*1.5,py+co(t*.29+py)*1.3,sz,i%3?'#4caa9b1b':'#ffffffa0')
+  }
+  c.restore();shell(1);stroke('#459a8c',1.75);
+  if(neck<.28)fade(.6*(1-neck/.28),()=>{c.rotate(-angle);c.beginPath();c.ellipse(0,0,rr-10,hh-10,0,3.84,4.65);stroke('#fff',4)});
+  c.restore()
+ }
+ function nucleus(x,y,w,h,a,breaks=0){
+  fade(a,()=>{c.save();c.translate(x,y);c.scale(w,h);
+   let g=grad(c.createRadialGradient(-.2,-.3,.1,0,0,1),['#ffffff','#f5f3ff','#e4e1f6','#ccc9ed']);
+   dot(0,0,1,g);c.restore();
+   for(let i=0;i<2;i++){c.beginPath();c.ellipse(x,y,w-4*i,h-4*i,0,0,T);c.setLineDash([12,breaks*22+.15]);stroke(i?'#aaa4d5':'#807eaf',i?1.3:2)}
+   c.setLineDash([]);if(w>46)for(let i=0;i<16;i++){let a=T*i/16+.15;dot(x+(w-2)*co(a),y+(h-2)*si(a),2.65,'#9289bf');dot(x+(w-2)*co(a),y+(h-2)*si(a),1.35,'#f5f3ff')}
+  })
+ }
+ // Centrosomes: two orthogonal barrels with radial astral microtubules.
+ function aster([x,y],a,r,spin){
+  fade(a,()=>{glow(x,y,r,'#6bd8b663','#8dcbb800');
+   for(let i=0;i<23;i++){
+    let q=i*2.4+spin,len=r*(.54+.38*si(i*13.1)**2+.07*si(1.5*t+i));
+    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(...polar(x,y,len*.58,q+.1*co(i)),...polar(x,y,len,q));stroke(i%2?'#309f9188':'#429d9b7a',1.1+i%3*.3)
+   }
+  })
+ }
+ function center([x,y],size=1,rotation=0){
+  if(size<.02)return;c.save();c.translate(x,y);c.rotate(rotation);c.scale(size,size);
+  glow(0,0,24,'#ffdc7299','#ffda5500');
+  for(let i=0;i<2;i++){
+   c.save();c.translate(i?-5:4,i?3:-5);c.rotate(i?-.45:1.12);
+   c.beginPath();c.roundRect(-4.4,-8.4,8.8,16.8,2.4);c.fillStyle=grad(c.createLinearGradient(-4,0,4,0),['#d98631','#ffe597','#f5af46']);c.fill();stroke('#9a622d',1.4);
+   for(let b of [-2,1.8])line([[b,-6],[b,6]],'#b26f32',1);
+   dot(0,-6.7,4,'#fff1af',1.85);stroke('#af7334',1);c.restore()
+  } c.restore()
+ }
+ function bundle(a,b,f,offset,active,alpha=1){
+  if(f<=0)return;fade(alpha,()=>{
+   let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;
+   function pos(u,r){let z=u*(1-u)*4*r;return [a[0]+dx*u+nx*z,a[1]+dy*u+ny*z]}
+   for(let j=-1;j<=1;j++){
+    let u=clamp(f*(1+j*.024)+.03*sm(f)),v=offset+j*(active?4.5:6.2),end=pos(u,v);
+    c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...pos(u/2,v/(2-u)),...end);
+    stroke(active?(j?'#289994cb':'#157f79'):(j?'#45b6a455':'#2f9f9290'),active?1.8:1.35);
+    if(u<.998)dot(...end,1.65,'#57bcb3')
+   }
+  })
+ }
+ function plate(x1,y1,x2,y2,a){fade(a,()=>{c.setLineDash([5,6]);line([[x1,y1],[x2,y2]],'#41887899',1.65)})}
+ function kinet([x,y],a,rot=0){
+  fade(a,()=>{c.translate(x,y);c.rotate(rot);dot(0,0,3.8,'#ffd767',5.4);stroke('#875a31',1.3);dot(-.65,-1,1.75,'#fff6c8',2.7)})
+ }
+ function label(tx,ty,txt,X,Y,a=1,side=1){
+  if(!labels)return;
+  fade(a,()=>{
+   c.font='600 '+(small?25:19)+'px "Hiragino Sans","Noto Sans CJK JP",sans-serif';c.textBaseline='middle';c.textAlign=side===1?'left':'right';
+   let end=tx+side*(c.measureText(txt).width+8),p=[end,ty],b=[end+side*14,ty];
+   const pts=[p,b,[X,Y]];line(pts,'#ffffffdc',4.4);line(pts,'#52766f',1.5);
+   dot(X,Y,3.2,'#355d53');stroke('white',1.2);
+   c.lineWidth=5;c.strokeStyle='#ffffffec';c.strokeText(txt,tx,ty);
+   c.fillStyle='#214b43';c.fillText(txt,tx,ty)
+  })
+ }
+ // From a thin chromatin thread to a compact, textured chromatid.
+ function strand(points,a,width,parent,exchanged=false){
+  if(a<.002)return;
+  fade(a,()=>{
+   function part(pts,p,startIndex){
+    let [dark,base,lit,rim]=colors[p];
+    const paint=(col,f,x=0,y=0)=>{c.save();c.translate(x,y);line(pts,col,f);c.restore()};
+    paint(dark,width+Math.min(2.35,width*.42));
+    paint(base,width);paint(lit,width*.55,-width*.12,-width*.07);
+    paint(rim,width*.17,-width*.19,-width*.1);
+    if(width>6){
+     for(let j=1;j<pts.length-1;j++){
+      if((j+startIndex)%(points.length>80?6:2))continue;
+      const [x,y]=pts[j],[xx,yy]=pts[j-1],d=Math.hypot(x-xx,y-yy);
+      if(d<.1)continue;
+      let nx=(x-xx)/d,ny=(y-yy)/d,r=width*.42;
+      let o=si((j+startIndex)*9)*.4;
+      line([[x-r*ny+nx*o,y+r*nx+ny*o],[x+r*ny-nx*o,y-r*nx-ny*o]],dark+'42',.95)
+     }
+    }
+   }
+   if(!exchanged)part(points,parent,0);
+   else{let b=Math.round((points.length-1)*.85);part(points.slice(0,b+1),parent,0);part(points.slice(b),1-parent,b)}
+  })
+ }
+ // Position of a chromatid segment relative to its centromere.
+ function chr({pos,h,w,pii=0,origin,j,compact=1,split=0,angle=0,mir=1,swap=false,coil=[33,30],extent=1,pairBend=0}){
+  let pts=[],seed=origin*17+pii*2.3;
+  let samples=compact===1?60:192;
+  for(let n=0;n<=Math.round(samples*extent);n++){
+   let u=n*2/samples-1,k=abs(u),sgn=j===0?-1:1;
+   let dx=sgn*mir*(mix(w*.46,0,split)+w*(1.14*si(k*1.15)+.12*si(u*5+seed)*k)*(1-split))+w*.087*si(14*u+seed)*k;
+   dx+=-sgn*mir*split*h*.34*k**1.4;
+   dx+=pairBend*sm(clamp((u-.13)/.53))*(1-.96*sm(clamp((u-.70)/.30))*s(30.5,32.25));
+   let dy=h*u*(1-.10*split);
+   let q=u*pi;
+   const x=coil[0]*(.54*si(2.25*q+seed)+.24*si(5.2*q+1)+.14*si(9*q+seed)+.08*si(13.7*q)+.045*si(1.6*t+9*q)) + sgn*4*lin(5,15)*(1-s(49,54));
+   const y=coil[1]*(.58*u+.26*co(3.75*q+seed)+.13*si(7.4*q)+.065*co(12.9*q+seed));
+   pts.push([pos[0]+mix(x,dx*co(angle)-dy*si(angle),compact),pos[1]+mix(y,dy*co(angle)+dx*si(angle),compact)])
+  }
+  if(pts.length>1)strand(pts,1,mix(2.2,w,compact),origin,swap)
+ }
+ const ana=s(40,49),part=s(40,41.4),furrow=s(47,58),nucBack=s(48.7,53.4);
+ const col=s(18,mei?24:27),pair=mei?s(23,28):0,align=s(mei?33:29,37);
+ const bd=s(mei?32.7:25.5,mei?34.7:29.5),spindle=s(mei?33.7:28,36.9),fadeSp=1-s(48,51.8);
+ const tight2=s(62,68),a2=s(76,85),p2=s(76,77.4),nuc2=s(84.8,89),fur2=s(83,94);
+ const isSecond=mei&&t>=58,dist=142+13*s(58,60.7),gap2=94+7*s(94,96.5);
+ const halfWidth=238+28*s(18,36)+18*ana,halfHeight=180+9*s(18,36)-47*furrow;
+ 
+ if(t<58)membrane(0,0,halfWidth,halfHeight,furrow);
+ else for(let q of sides){
+  if(!mei||t<94)membrane(q*dist,0,142+46*a2,142-24*fur2,fur2,pi/2);
+  else for(let k of sides)membrane(q*dist,k*gap2,118,94,0)
+ }
+ if(t<58){
+  nucleus(0,0,148,128,1-bd,bd);
+ }
+ let daughterX=142*ana+13*s(58,60.7);
+ for(let q of sides){
+  let nx=q*daughterX;
+  if(t>=48)nucleus(nx,0,mei?82:92,mei?97:107,nucBack*(1-s(63,67)),s(63,67));
+  if(isSecond)for(let k of sides)nucleus(nx,k*(94*a2+gap2-94),69,56,nuc2)
+ }
+ if(!isSecond){
+  const dupe=mei?s(18,22.5):s(6,14);
+  function pole(q){
+   const theta=pi/2*(1-s(mei?21.2:18.5,mei?34.4:29));
+   return [q*((164+43*align)*co(theta)+(14*dupe)*si(theta)+28*ana+(mei?12:19)*nucBack+13*s(58,60.7)),-147*si(theta)]
+  }
+  const ast=s(16,24);
+  for(let q of sides){
+   const p=pole(q);
+   aster(p,(q<0?1:dupe)*(.3+.7*ast*fadeSp),39+11*align-10*ana,q);
+   for(let k of sides)bundle(p,[-q*48,k*158],s(mei?33.9:28.9,37),k*q*45,false,fadeSp*.9);
+  }
+  plate(0,-172,0,172,align*(1-s(40,41.5)));
+  let records=[];
+  const loose=[[-63,-53],[55,-51],[-59,52],[57,50]];
+  for(let b=0;b<2;b++)for(let o=0;o<2;o++){
+   const i=b*2+o,id=2*o-1,orient=mei&&flips[b]?-1:1;
+   let hv=(b?22:32),target=[0,[-116,-30,45,110][i]],p0=loose[i];
+   let P=lerp(p0,[p0[0]*1.13,p0[1]*1.08],col);
+   if(mei){
+    P[0]*=orient;P=lerp(P,[id*orient*30,b?61:-48],pair);
+    target=[id*orient*(30+(b?-5:13)*align),b?69:-51];
+   }
+   P=lerp(P,target,align);
+   if(!mei)P[1]=mix(p0[1]*mix(1,1.08,col),target[1],s(28,35.2));
+   const q=id*(mei&&flips[b]?-1:1);
+   const tilt=orient*(i%2?1:-1)*(.26+.08*si(i))*(1-(mei?pair:align));
+   const h=mei?mix(b?32:47,b?36:57,align)*(1-.27*ana):hv*(1-.38*ana);
+   const w=mei?(12.7-3.4*ana):(10.9-2.3*ana);
+   const compression=mei?col:col*(1-s(50,56.4));
+   for(let j of [0,1]){
+    let side=j?1:-1;
+    let pos=mei?lerp(P,[q*(142+13*s(58,60.7)),b?47:-38],ana):lerp(P,[side*(142+13*s(58,60.7)),[-67,-20,27,68][i]],ana);
+    if(!mei){pos[0]+=side*(1-ana)*part*13;}
+    let kin=mei?[pos[0]+id*orient*w,pos[1]]:[pos[0]+side*w*(1-.65*part),pos[1]];
+    let qPole=mei?q:side;
+    if(!mei||j===o){
+     bundle(pole(qPole),kin,s((mei?34.4:29.5)+i*.17,36.6+i*.105),-qPole*(pos[1]*.13),true,fadeSp);
+     records.push({kin,a:col*fadeSp})
+    }
+    const swap=mei&&!b&&j!==o&&t>=30.5;
+    const bent=mei&&j!==o&&b===0?-id*orient*(18+13*align-10*s(30.5,32.25))*s(28,30.35)*(1-s(40,41.65)):0;
+    records.push({pos,h,w,pii:b,origin:o,j,compact:compression,split:mei?0:part,angle:tilt,mir:mei?orient:1,swap,coil:t<40?[b?43:52,42]:[b?40:50,20],extent:j?lin(5,15):1,pairBend:bent})
+   }
+  }
+  for(let spec of records)if(spec.pos)chr(spec);
+  for(let r of records)if(r.kin)kinet(r.kin,r.a);
+  for(let q of sides)center(pole(q),q<0?1:dupe,q*.18);
+  if(t<18){
+   label(-357,-120,'核膜',-115,-80);
+   label(356,87,'染色質',64,58,1,-1);
+   label(354,-135,'中心体',...pole(dupe>.55?1:-1),1,-1)
+  }else if(t<34&&mei){
+   label(-354,-102,pair>.7?'二価染色体':'染色体',mix(-68,-43,pair),-58);
+   label(357,110,'核膜',114,81,1-bd,-1);
+   label(357,-53,t<30.5?'乗換え':'乗換え部位',0,-18,s(27.5,29),-1);
+  }else if(t<49){
+   let low=s(35.5,37)*(1-s(40,41));
+   label(-356,-91,'中心体',...pole(-1));
+   const tips=records.filter(d=>d.kin),leftTip=tips[mei?(flips[1]?3:2):6].kin;
+   const ab=lerp(pole(-1),leftTip,.46);
+   const shift=leftTip[1]*.064, ang=Math.atan2(leftTip[1]-pole(-1)[1],leftTip[0]-pole(-1)[0]);
+   label(-355,118,'微小管',ab[0]-si(ang)*shift,ab[1]+co(ang)*shift,s(34.7,36.8)*fadeSp);
+   label(355,-112,'動原体',...tips[mei&&flips[0]?0:1].kin,spindle*fadeSp,-1);
+   label(355,122,mei?'二価染色体':'染色体',mei?40:12,mei?92:121,low,-1);
+   label(358,116,mei?'相同染色体':'娘染色体',Math.abs(leftTip[0])+(mei?1:2),leftTip[1]+(mei?12:0),s(42,46),-1);
+   label(132,-183,'赤道面',0,-167,low,-1)
+  }else{
+   label(-357,-145,'核膜',-daughterX-54,mei?-73:-85,nucBack);
+   label(350,147,'分裂溝',0,halfHeight*(1-furrow),s(50,54)*(1-s(57,58)),-1)
+  }
+ }else{
+  const bd2=s(63,67),sp2=s(64.7,69.7),fs2=1-s(84,88.5);
+  const dup2=s(58.3,61.8),dec=s(86,92.8);
+  for(let q of sides){
+   let x=q*dist;
+   const pole2=k=>{
+    let theta=(1-s(61.8,67.9))*pi/2;
+    return [x+q*105*si(theta),k*(110*co(theta)+12*dup2*si(theta)+55*a2+gap2-94)]
+   };
+   plate(x-121,0,x+121,0,tight2*(1-s(76,78)));
+   for(let k of sides){
+    let p=pole2(k);
+    aster(p,(k<0?1:dup2)*(.29+.71*sp2*fs2),32,k);
+    for(let l of sides)bundle(p,[x+93*l,-k*25],sp2,k*l*16,false,fs2);
+   }
+   let chrom=[],kn=[];
+   for(let b of [0,1]){
+    let o=(q*(flips[b]?-1:1)+1)/2;
+    let pos0=[x+(b?-54:40)*si(pi/2*tight2),(b?47:-38)*co(pi/2*tight2)];
+    let h=(b?26.28:41.61)*(1-.34*a2);
+    for(let j of [0,1]){
+     let k=j?1:-1;
+     let pos=lerp(pos0,[x+(b?-29:23),k*gap2],a2);pos[1]+=k*p2*10*(1-a2);
+     let kin=polar(pos[0],pos[1],k*9*(1-.72*p2)*(flips[b]?-1:1),tight2*pi/2*(flips[b]?-1:1));
+     bundle(pole2(k),kin,s(65+b*.3,69.5),k*(pos[0]-x)*.12,true,fs2);
+     kn.push(kin);
+     chrom.push({pos,h,w:9.3-1.6*a2,pii:b,origin:o,j,compact:1-dec,split:p2,angle:tight2*pi/2*(flips[b]?-1:1),mir:flips[b]?-1:1,swap:b===0&&o!==j,coil:[23,32]})
+    }
+   }
+   for(let z of chrom)chr(z);
+   for(let p of kn)kinet(p,sp2*fs2,pi/2);
+   center(pole2(-1),1,q*.18);center(pole2(1),dup2,-q*.18);
+   if(q<0)label(-356,-170,'中心体',...pole2(-1),1-s(81,84));
+   if(q>0)label(356,-170,'動原体',...kn[0],sp2*(1-s(80,85)),-1);
+  }
+  if(t<63)label(355,145,'核膜',207,73,1,-1);
+  if(t>86)label(-353,159,'核膜',-206,129,nuc2)
+ }
+ c.restore()
+}
+
+/* Long chromosome pair, in a fixed 760 × 420 teaching plane.
+ * i = parent of centromere, s = sister index before the first division.
+ * Flipping a bivalent changes its destination, never the crossover history. */
+function drawDetail(ctx, t, mei, flips = [0,0], labels = true) {
+  const c = ctx, pi = Math.PI, cos = Math.cos, sin = Math.sin;
+  const clamp = x => Math.max(0,Math.min(1,x));
+  const lerp = (a,b,k) => a + (b-a)*k;
+  const ease = x => (x=clamp(x), x*x*(3-2*x));
+  const step = (a,b) => ease((t-a)/(b-a));
+  const ink='#173f3b', sub='#315d58', guide='#567d78';
+  const colors = [
+    {base:'#397ddd', rim:'#2358a9', glow:'#8cc3ff', dark:'#1b509c', strand:'#468fe0', rung:'#75b3ee'},
+    {base:'#ee6574', rim:'#c23d56', glow:'#ffa7a6', dark:'#b72947', strand:'#f1687d', rung:'#f7a4a4'}
+  ];
+  c.save();
+  c.lineJoin='round'; c.lineCap='round';
+  const line=(pts, color, width, alpha=1, cap='round')=>{
+    if (alpha<=.001 || pts.length<2) return;
+    const prev=c.globalAlpha; c.globalAlpha*=alpha;
+    c.beginPath(); c.moveTo(...pts[0]); for(let k=1; k<pts.length; k++) c.lineTo(...pts[k]);
+    c.strokeStyle=color; c.lineWidth=width; c.lineCap=cap; c.stroke(); c.globalAlpha=prev;
+  };
+  const disk=(x,y,r,col,alpha=1)=>{
+    if(alpha<=.001) return;
+    const a=c.globalAlpha; c.globalAlpha*=alpha; c.beginPath(); c.arc(x,y,r,0,2*pi);
+    c.fillStyle=col; c.fill(); c.globalAlpha=a;
+  };
+  const text=(x,y,str,size=23,col=ink,alpha=1)=>{
+    if(!labels || alpha<=.01) return;
+    const a=c.globalAlpha; c.globalAlpha*=alpha;
+    c.textAlign='center'; c.textBaseline='middle';
+    c.font='bold '+size+'px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+    c.fillStyle=col; c.fillText(str,x,y); c.globalAlpha=a;
+  };
+  const leader=(p,col=guide)=>{
+    if(!labels)return;
+    line(p,'#ffffff',5,.85); line(p,col,1.8);
+    const end=p[p.length-1]; disk(...end,4.5,'#fff'); disk(...end,3.1,col);
+  };
+  const bracket=(x1,x2,y)=>{
+    if(labels) line([[x1,y+7],[x1,y],[x2,y],[x2,y+7]],guide,1.8);
+  };
+  const attach1=step(mei?34.4:29.5,37)*(1-step(48,51)), attach2=mei?step(65,70)*(1-step(84,87)):0;
+  const kin1=step(mei?35.2:30,36.3)*(1-step(48,51)),kin2=mei?step(67,69)*(1-step(84,87)):0;
+  const S=clamp((t-5)/10), cond=step(18,23), pair=mei?step(23,28):0;
+  const an1=step(40,49), an2=mei?step(76,85):0, turn=mei?step(62,68):0;
+  const div1=step(50,58), div2=mei?step(86,94):0;
+  const relax=mei?step(85,94):step(49,58), compact=cond*(1-relax);
+  const align=step(33,37), flip=mei&&flips[0]?1:0;
+  const switched=mei&&t>=30.5, contact=mei?step(28,30.5)*(1-step(40,42)):0;
+  const cut=.70, N=160, cutAt=Math.round((cut+1)*N/2);
+  const X0=380, Y0=206;
+  const topLabels=(a,b)=>{
+    text(190,28,a); text(570,28,b);
+  };
+  // Delimit the products without implying that this selected pair is the entire genome.
+  if(div1>0){
+    c.setLineDash([5,7]); line([[380,56],[380,355]],'#85a6bd',1.6,.65*div1);
+    if(div2>0) for(let j of [0,1])line([[j*380+40,Y0],[j*380+340,Y0]],'#85a6bd',1.6,.65*div2);
+    c.setLineDash([]);
+  }
+  // A bundle ending on the gold plate, a marker for the kinetochore.
+  const bundle=(x,y,ex,ey,alpha)=>{
+    if(alpha<.001)return;
+    const dx=ex-x,dy=ey-y,mag=Math.max(1,Math.hypot(dx,dy));
+    const startX=x,startY=y; ex=lerp(x,ex,alpha); ey=lerp(y,ey,alpha);
+    c.save(); c.globalAlpha*=Math.min(1,alpha*2); c.lineCap='round';
+    for(let k=-1;k<=1;k++){
+      const ofx=-dy/mag*k*Math.min(1,alpha*5),ofy=dx/mag*k*Math.min(1,alpha*5);
+      c.beginPath(); c.moveTo(startX+ofx*4,startY+ofy*4);
+      c.quadraticCurveTo((startX+ex)/2+ofx*9,(startY+ey)/2+ofy*9,ex+ofx*2.5,ey+ofy*2.5);
+      c.lineWidth=k===0?3.6:2; c.strokeStyle=k===0?'#2e998e':'#6abdb2'; c.stroke();
+    }
+    c.restore();
+  };
+  const plate=(x,y,d,a,twins=false)=>{
+    if(a<.001)return;
+    c.save(); c.globalAlpha*=a;
+    for(const offset of twins?[-5,5]:[0]){
+      const h=twins?3.4:7.3;
+      const p=[[x+d*1.6,y+offset-h],[x,y+offset],[x+d*1.6,y+offset+h]];
+      line(p,'#986126',7); line(p,'#ffc34d',4.8); line(p,'#fff0aa',1.7);
+    }
+    c.restore();
+  };
+  // The visible molecule is schematic. Each replicated sister contains a separate duplex.
+  const fiber=(points, first,last, i, w, twist, alpha=1)=>{
+    if(last-first<1 || alpha<.001)return;
+    c.save(); c.globalAlpha*=alpha;
+    const p=colors[i], body=points.slice(first,last+1);
+    const thick=compact;
+    if(thick>.001) {
+      c.save(); c.globalAlpha*=thick;
+      const start=first===0, end=last===N, q0=body[0], q1=body[body.length-1];
+      // A flat join at the exchanged segment keeps the two colours unambiguous.
+      line(body,p.rim,w+2.7,1,'butt');
+      if(start)disk(...q0,w*.5+1.35,p.rim);
+      if(end)disk(...q1,w*.5+1.35,p.rim);
+      line(body,p.base,w,1,'butt');
+      if(start)disk(...q0,w*.5,p.base);
+      if(end)disk(...q1,w*.5,p.base);
+      line(body.map(([x,y])=>[x-w*.325,y]),p.glow,w*.19,.66,'butt');
+      line(body.map(([x,y])=>[x+w*.345,y]),p.rim,w*.14,.54,'butt');
+      if(start)disk(q0[0]-w*.19,q0[1]-w*.19,w*.11,'#fff',.38);
+      if(end)disk(q1[0]-w*.19,q1[1]+w*.19,w*.11,'#fff',.32);
+      c.restore();
+    }
+    const A=[], B=[], str1=[], str2=[];
+    const r=lerp(17-3*step(5,10),w*.225,thick);
+    const sw=lerp(5.4-1.6*rows,Math.max(1.55,w*.072),thick);
+    const turns=lerp(5,3,rows);
+    // A small perspective cue alternates which backbone passes in front.
+    const kL=lerp(1,.58,thick);
+    c.beginPath();
+    for(let n=first;n<=last;n++){
+      const [x,y]=points[n], phase=(n/N)*2*turns*pi+twist, rot=cos(phase);
+      const a=[x+r*rot,y],b=[x-r*rot,y];
+      A.push(a); B.push(b);
+      if(n%3===0 && Math.abs(rot)>.22) {
+        c.moveTo(...a); c.lineTo(...b);
+      }
+      if(n!==first && (sin(phase)<0)!==(sin(phase-2*turns*pi/N)<0)){
+        const prev=n-first;
+        (sin(phase)<0?str1:str2).push([prev-1,Math.min(prev+Math.floor(.5*N/turns)-1,last-first)]);
+      }
+    }
+    const rungAlpha=c.globalAlpha;
+    if(thick<1){ c.globalAlpha=rungAlpha*(1-thick); c.strokeStyle=p.rung; c.lineWidth=sw*.55; c.stroke(); }
+    if(thick>0){ c.globalAlpha=rungAlpha*.72*thick; c.strokeStyle='#fff'; c.lineWidth=Math.max(1.15,sw*.45); c.stroke(); }
+    c.globalAlpha=rungAlpha;
+    const threads=(a,b,colA,colB,opacity)=>{
+      if(opacity<.001)return;
+      line(a,colA,sw,opacity*kL); line(b,colB,sw,opacity*kL);
+      for(const [lo,hi] of str1)line(a.slice(lo,hi+1),colA,sw,opacity);
+      for(const [lo,hi] of str2)line(b.slice(lo,hi+1),colB,sw,opacity);
+    };
+    threads(A,B,p.dark,p.strand,1-ease((thick-.2)/.46));
+    threads(A,B,'#fff','#e7f4ff',ease((thick-.1)/.47));
+    c.restore();
+  };
+  // In mitosis the homologues line up independently in different rows.
+  const rows=mei?0:step(23,34);
+  const half=mei?lerp(119,106,turn):lerp(119,52,rows);
+  const spread=mei?lerp(65,81,align):0;
+  const sep=mei?lerp(lerp(178,spread,pair),190,an1):178*(1-rows);
+  const order=flip<.5?[0,1]:[1,0];
+  const chroms=[];
+  for(const i of order){
+    const d=i*2-1, j=mei&&flips[0]?1-i:i;
+    const x=X0+d*sep*(1-2*flip);
+    const depth=sin(flip*pi);
+    const y=Y0+(mei?d*23*depth:d*77*rows);
+    const mir=1-2*flip;
+    const split=mei?an2:an1;
+    const w=mei?lerp(32,30,turn):lerp(34,26,rows);
+    const reach=mei?96:190;
+    const center=lerp(w*.49+14*(mei?step(76,77.4):step(40,41.4)),reach,split);
+    const theta=pi*.5*turn*mir;
+    const offset=mei?lerp(43,32,pair)+4*an1:lerp(43,26,rows);
+    const prec = [];
+    for(let s=0;s<2;s++){
+      if(s===1 && S<=0)continue;
+      const sign=2*s-1, inner=s!==i, pts=[];
+      const n0=s===1 ? Math.round((1-S)*N/2) : 0;
+      const n1=N-n0;
+      for(let n=0;n<=N;n++){
+        const u=n/N*2-1, v=Math.abs(u);
+        // Growing central replication bubble with the two duplexes sharing a fork.
+        const fork=ease((S-v)/.095)*(1-step(15,15.75))+step(15,15.75);
+        const wave=(sin(u*5.7+i*1.55+t*.12)*17+sin(u*3.3-i*.4)*9);
+        const before=wave*(1-.44*fork)+sign*mir*fork*(46-11*cos(u*pi*.86));
+        const pinch=1-Math.exp(-v*v/.077);
+        let dx=sign*(center+pinch*(offset-w*.49)*(1-split)+Math.pow(v,1.32)*5*(1-split));
+        // Elongating arms lag behind the centromere as the sisters separate.
+        dx-=sign*pinch*(mei?26:25)*sin(split*pi);
+        dx*=mir;
+        dx+=relax*wave*.48;
+        if(inner&&mei&&u>.35&&contact>0){
+          const b=ease((u-.35)/(cut-.35))*(1-ease((u-cut)/(1-cut)));
+          let target=x+dx;
+          target=lerp(target,X0+d*mir*(w*.5-1)*step(30.5,32.25),contact*b);
+          if(switched&&u>cut){
+            target=lerp(target,2*X0-target,1-step(30.5,32.25));
+          }
+          dx=target-x;
+        }
+        pts.push([lerp(before,dx,cond)+d*11*u*depth, u*lerp(129,half,cond)*(1-.19*depth)-sign*6*sin(pi*turn)*flip]);
+      }
+      prec.push({s,inner,pts,n0,n1,sign});
+    }
+    chroms.push({i,j,d,x,y,w,theta,prec,center});
+  }
+  for(const {i,j,d,x,y,theta,center,w} of chroms){
+    if(mei) {
+      const dir=2*j-1;
+      bundle(X0+dir*319,Y0,x+dir*(center+w*.5+1),y,attach1);
+      for(const sign of [-1,1])bundle(x,Y0+sign*152,x+sign*(center+w*.5+1)*cos(theta)*(flips[0]?-1:1),y+sign*(center+w*.5+1)*sin(theta)*(flips[0]?-1:1),attach2);
+    } else {
+      for(const sign of [-1,1]) bundle(X0+sign*320,Y0,x+sign*(center+w*.5+1),y,attach1);
+    }
+  }
+  for(const {i,j,d,x,y,w,theta,prec,center} of chroms){
+    c.save(); c.translate(x,y); c.rotate(theta);
+    if(mei)c.globalAlpha*=1-(i===1?.44:0)*sin(pi*flip);
+    if(compact>.02){
+      c.save(); c.globalAlpha*=compact*(1-step(mei?76:40,mei?76.6:40.6));
+      line([[-center,0],[center,0]],colors[i].rim,12);
+      line([[-center,0],[center,0]],colors[i].base,7);
+      c.restore();
+    }
+    // Each sister's post-exchange colour is determined before pole assignment.
+    for(const {s,inner,pts,n0,n1,sign} of prec){
+      const twist=.7*i+.08*t+sign*.11*step(15,18);
+      if(switched && inner){
+        fiber(pts,0,cutAt,i,w,twist);
+        fiber(pts,cutAt,N,1-i,w,twist);
+      }else fiber(pts,n0,n1,i,w,twist,s===1?step(5,5.7):1);
+    }
+    if(mei) plate((2*j-1)*(center+w*.5+2),0,2*j-1,kin1,true);
+    for(const s of [-1,1])plate(s*(center+w*.5+2),0,s,mei?kin2:kin1);
+    c.restore();
+  }
+  if(!labels){ c.restore(); return; }
+  let caption='';
+  const parents=()=>{
+    for(const {i,x,y} of chroms){
+      const p=colors[i];
+      text(x,28,i===0?'父由来':'母由来',24,p.dark);
+      if(t>6&&t<23.1) bracket(x-56,x+56,54);
+    }
+  };
+  if(t<18) {
+    parents();
+    if(t<5) {
+      text(380,193,'DNAの',24,sub);
+      text(380,222,'二重らせん',23,sub);
+      for(const {x,i,prec} of chroms){
+        const q=prec[0].pts[N/2], d=Math.sign(x-X0);
+        leader([[380+d*69,Y0],[x+q[0]-d*16,Y0]],colors[i].dark);
+      }
+      caption='複製前は、染色体1本にDNAが1分子';
+    } else if(t<15){
+      text(380,191,'DNAの',22,sub);
+      text(380,221,'複製',24,sub);
+      caption='1分子のDNAから、同じ遺伝情報をもつ2分子ができる';
+    } else {
+      text(380,191,'姉妹',23,sub); text(380,220,'染色分体',23,sub);
+      const {x,prec}=chroms.find(q=>q.i===0);
+      for(const [s,n] of [[0,42],[1,117]]){
+        const [dx,dy]=prec[s].pts[n];
+        leader([[380-55*(1-2*flip),202+(s?13:-13)],[380-88*(1-2*flip),Y0+dy],[x+dx,Y0+dy]]);
+      }
+      caption='複製後も、2本の姉妹染色分体で染色体1本';
+    }
+  } else if(t<23){
+    parents(); caption='凝縮しても、姉妹染色分体1本につきDNAは1分子';
+  } else if(!mei){
+    if(t<33){
+      text(380,28,'姉妹染色分体');
+      const {x,y,prec}=chroms.find(q=>q.i===0);
+      for(const {pts} of prec)leader([[380+Math.sign(pts[0][0])*37,47],[x+pts[0][0],y+pts[0][1]]]);
+      caption='相同染色体は対合せず、それぞれが赤道面へ向かう';
+    } else if(t<40){
+      text(380,28,'染色体が1本ずつ並ぶ');
+      if(t>=36.5){
+        text(109,83,'動原体',23,sub); leader([[155,83],[242,83],[352,129]]);
+        text(647,307,'微小管',23,sub); leader([[592,307],[548,307],[512,259]]);
+      }
+      caption='姉妹染色分体の動原体に、反対の極から微小管が結合';
+    } else if(t<49){
+      text(380,28,'姉妹染色分体の分離'); caption='分かれた染色分体は、それぞれが1本の染色体になる';
+    } else {
+      topLabels(t<58?'左の極':'左の娘細胞',t<58?'右の極':'右の娘細胞');
+      caption='長い染色体は、左右に父由来と母由来が1本ずつ';
+    }
+  } else if(t<27.8){
+    parents(); caption='相同染色体が対合して、二価染色体ができる';
+  } else if(t<33){
+    text(380,28,'非姉妹染色分体');
+    for(const {x,y,prec} of chroms){
+      const p=prec.find(q=>q.inner).pts[0];
+      leader([[380+Math.sign(x-380)*30,47],[x+p[0],y+p[1]]]);
+    }
+    for(const {i,x,y,prec} of chroms){
+      const d=Math.sign(x-X0);
+      text(380+d*228,179,i===0?'父由来':'母由来',23,colors[i].dark);
+      leader([[380+d*179,179],[x+prec[i].pts[62][0],y+prec[i].pts[62][1]]],colors[i].dark);
+    }
+    caption=t<30.5?'非姉妹染色分体が、対応する位置で交差する':'乗換えで、先端のDNAが入れ替わる';
+  } else if(t<40){
+    text(380,28,'二価染色体'); bracket(380-spread-51,380+spread+51,51);
+    if(t>=36.7){
+      text(115,122,'動原体',23,sub);leader([[160,122],[211,122],[265,204]]);
+      text(647,284,'微小管',23,sub);leader([[602,284],[557,284],[548,206]]);
+    }
+    caption='姉妹染色分体の動原体は、同じ極を向く';
+  } else if(t<49){
+    text(380,28,'第一分裂での分離'); caption='相同染色体が分かれ、姉妹染色分体はつながったまま';
+  } else if(t<62){
+    topLabels(t<58?'左の極':'左の娘細胞',t<58?'右の極':'右の娘細胞');
+    caption=t<58?'長い染色体は左右に1本ずつ。1本にDNAが2分子':'第二分裂の前に、DNAの複製は起こらない';
+  } else if(t<76){
+    topLabels('左の細胞','右の細胞');
+    caption='第二分裂では、姉妹染色分体の動原体が反対の極を向く';
+  } else if(t<85){
+    text(380,28,'第二分裂での分離'); caption='姉妹染色分体が、上下の極へ分かれる';
+  } else {
+    text(380,28,t<94?'それぞれの極に移った染色体':'4つの娘細胞が受け取った染色体');
+    caption='長い染色体は1本ずつ。乗換えで交換した部分も残る';
+  }
+  text(380,387,caption,24,ink);
+  c.restore();
+}
+
+// A small countable inventory remains visible even when the chromatin uncoils.
+function inventory(m,t){
+ const post1=m&&t>=40, post2=m&&t>=76, two=t>=15&&(m?t<76:t<40);
+ const light=['#397ddd','#e65b6f'];
+ function glyph(parent,short,chromatid=null){
+  let swap=m&&t>=30.5&&!short;
+  let h=short?10:16;
+  function bar(j){
+   let d=two?(j===0?-1:1):0,w=d*7.4,bend=two?d*1.95:0;
+   const col=light[parent],ex=swap&&parent!==j;
+   let upper='M'+w+' '+(-h)+' C'+w+' '+(-h*.62)+' '+bend+' -5 '+bend+' 0';
+   let lower=' Q'+bend+' '+(h*.24)+' '+(w*.86)+' '+(h*.72);
+   let tail='M'+(w*.86)+' '+(h*.72)+' L'+w+' '+h;
+   return '<path stroke="'+col+'" d="'+upper+lower+'"/><path stroke="'+(ex?light[1-parent]:col)+'" d="'+tail+'"/>'
+  }
+  return '<svg viewBox="-13 -20 26 40" aria-hidden="true"><g fill="none" stroke-width="5.4" stroke-linecap="round">'+(two?bar(0)+bar(1):bar(chromatid??0))+'</g></svg>'
+ }
+ if(t>=5&&t<15)return '<div class="rep"><div>DNA複製の進み具合　'+Math.floor((t-5)*10)+'%</div><progress max="10" value="'+(t-5)+'"></progress></div>';
+ const subset=(side,top=null)=>glyph(flips[0]^side,false,top)+glyph(flips[1]^side,true,top);
+ const group=(caption,frag)=>'<div class="set">'+(caption?'<small>'+caption+'</small>':'')+frag+'</div>';
+ const sequence=post2?[0,1].map(side=>[0,1].map(j=>group((side?'右':'左')+(j?'下':'上'),subset(side,j))).join('')).join(''):post1?group('左',subset(0))+group('右',subset(1)):group('',[0,1].map(b=>[0,1].map(o=>glyph(m?o^flips[b]:o,b)).join('')).join(''));
+ const d=post2?2:post1?4:two?8:4,unit=t<40?'1細胞':(t<58||m&&t>=76&&t<94)?'片方の極':'1細胞';
+ return '<div class="inventory">'+sequence+'</div><span>'+unit+'に二本鎖DNAが'+d+'分子</span>'
+}
+
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const phases=[
+ // start, seek target, short name, teaching point, explanation
+ [0,0,'G1期','複製前の核','長い染色体と短い染色体が1対ずつあります。核内では、DNAはタンパク質とともに、ほどけた染色質の状態で存在します。'],
+ [5,9.5,'S期','DNAの複製','1分子の二本鎖DNAから2分子ができます。染色体数は4本のまま、核DNA量が2Cから4Cに増えます。'],
+ [15,16,'G2期','DNAの複製が完了','各染色体は、姉妹染色分体2本からなります。それぞれに二本鎖DNAが1分子ずつあり、細胞全体では8分子です。']
+];
+const common=[
+ [37,38,'中期','赤道面に並ぶ','4本の染色体が赤道面に1本ずつ並びます。姉妹染色分体の動原体には、反対の極から微小管が結合しています。'],
+ [40,44.6,'後期','姉妹染色分体の分離','動原体に結合した微小管が短くなります。分かれた姉妹染色分体は独立した染色体となり、両極へ4本ずつ移動します。'],
+ [49,51.6,'終期','核膜の再形成','それぞれの極に集まった4本の染色体の周囲に核膜ができ、染色体がほどけ始めます。紡錘体は消えていきます。'],
+ [53,54.9,'細胞質分裂','細胞がくびれる','細胞の中央のくびれが深まり、細胞質が分かれます。分裂が完了するまでは、1細胞に2つの核があります。']
+];
+const mit=[...phases,
+ [18,24.8,'前期','染色質の凝縮','染色質が凝縮して、染色体が見えやすくなります。間期に複製された中心体は核の両側へ移り、微小管が伸び始めます。'],
+ [26,32.5,'前期の後半','紡錘体の形成','核膜が崩れ、両極から伸びた微小管が、セントロメアにできた動原体に結合します。染色体は赤道面へ移動します。'],
+ ...common,
+ [58,60.7,'分裂完了','2つの娘細胞','どちらの娘細胞も分裂前と同じ2nです。長い染色体と短い染色体を、父由来と母由来からそれぞれ1本ずつ受け取ります。']
+];
+const mei=[...phases,
+ [18,22.4,'前期','染色質の凝縮','染色質が凝縮します。複製された染色体1本には、2本の姉妹染色分体があります。中心体も複製され、離れていきます。'],
+ [23,27.5,'対合','二価染色体の形成','長いものどうし、短いものどうしで相同染色体が対合します。二価染色体1つには、染色体が2本、染色分体が4本あります。'],
+ [28,29.8,'乗換え','非姉妹染色分体の乗換え','相同染色体のうち、異なる染色体に属する染色分体どうしで、対応する部分が交換されます。長い対の内側の2本に注目しましょう。'],
+ [33,35.7,'前期の後半','紡錘体の形成','核膜が崩れ、微小管が伸びます。1本の染色体にある姉妹染色分体の動原体は、どちらも同じ極を向きます。'],
+ [37,38,'中期','二価染色体が並ぶ','2組の二価染色体が赤道面に並びます。どちらの相同染色体が左の極を向くかは、長い対と短い対で独立に決まります。'],
+ [40,44.6,'後期','相同染色体の分離','相同染色体が分かれ、長い染色体と短い染色体が1本ずつ各極に移ります。姉妹染色分体はまだつながっています。'],
+ [49,51.6,'終期','各極に1セット','各極には、姉妹染色分体がつながった染色体が2本ずつあります。ここでは核膜が一時的に再形成される例を示します。'],
+ [53,54.9,'細胞質分裂','細胞がくびれる','細胞質が分かれ、長い染色体と短い染色体を1本ずつもつ2つの細胞ができます。各染色体は複製された状態を保っています。'],
+ [58,60.7,'分裂間期','DNA複製は起こらない','第一分裂後の細胞はそれぞれn・2本・2Cです。核DNAの複製は起こりません。この例では中心体が複製されます。'],
+ [62,66.3,'前期','2つの紡錘体ができる','2つの細胞で核膜が崩れ、中心体が両極へ移り、微小管が伸びます。姉妹染色分体の動原体は反対の極を向きます。'],
+ [70,73,'中期','染色体が1本ずつ並ぶ','2つの細胞で、それぞれ2本の染色体が赤道面に並びます。各染色体には両極から伸びた微小管が結合しています。'],
+ [76,80.6,'後期','姉妹染色分体の分離','姉妹染色分体が分かれ、各極に2本ずつ染色体が移ります。長い染色体では、乗換えをした部分の色も追ってください。'],
+ [85,87.5,'終期','4つの核ができる','2つの細胞で染色体の周囲に核膜ができます。1つの核に、長い染色体と短い染色体が1本ずつ入ります。'],
+ [89,90.9,'細胞質分裂','2つの細胞がさらに分かれる','それぞれの細胞の中央がくびれます。各極にできた核には、1セット分の染色体があります。'],
+ [94,97,'分裂完了','4つの娘細胞','各細胞はn・2本・1Cです。長い対と短い対の分配、さらに乗換えによって、受け継ぐDNAの組合せに違いが生じます。']
+];
+function section(a,isMei){
+ let t=a[0];
+ if(t<18)return '間期';
+ if(!isMei)return t>=58?'体細胞分裂':'分裂期';
+ if(t<58)return '第一分裂';
+ if(t<62)return '第一分裂後';
+ return t>=94?'減数分裂':'第二分裂'
+}
+function stageText(a,isMei){
+ if(a[0]===58||a[0]===94)return a[2];
+ if([23,28].includes(a[0]))return '第一分裂・前期（'+a[2]+'）';
+ return (a[0]<18?'間期・':isMei?section(a,true)+'・':'')+a[2]
+}
+function getIndex(list,t){let i=0;while(i+1<list.length&&t>=list[i+1][0])i++;return i}
+function amount(t,m){return t<5?2:t<15?2+(t-5)/5:t<58?4:m&&t>=94?1:2}
+function numbers(t,m){
+ const one=t>=40&&t<58,two=m&&t>=76&&t<94,pole=one||two;
+ const phase=m&&t>=40?'n':'2n', n=phase==='n'?2:4;
+ const amt=amount(t,m),dna=pole?(two?'1C':'2C'):(t>5&&t<15?'約'+amt.toFixed(2):String(amt))+'C';
+ const which=pole?(t<(two?85:49)?'片方の極に向かう染色体':t<(two?89:53)?'片方の極に集まった染色体':'娘核1つあたり'):m&&t>=94?'娘細胞1個あたり（全4個）':t>=58?(m?'1細胞あたり（全2個）':'娘細胞1個あたり（全2個）'):'1細胞あたり';
+ const sub=pole?'分裂中の1細胞全体　'+2*n+'本・'+amt+'C':t>=5&&t<15?'複製中も染色体数は4本です。':m&&t>=58&&t<76?'第一分裂後に核DNAの複製はありません。':'';
+ return {phase,n,amt,dna,which,sub,pole}
+}
+let mode='mit',detail=false,time=38,running=false,flips=[0,1],last=0,raf=0,zoom=1,pan=[0,0],idx=-1;
+const kinds=()=>mode==='both'?['mit','mei']:[mode], max=()=>mode==='mit'?62:100, scenes=()=>mode==='mit'?mit:mei;
+const cards={};
+function card(id){
+ const m=id==='mei',el=document.createElement('article');el.className='dataCard';el.setAttribute('aria-label',m?'減数分裂の記録':'体細胞分裂の記録');
+ el.innerHTML='<section class="readout" aria-live="polite"><div class="tag"></div><h2></h2><p></p><div class="swapBtns" hidden><button>乗換え直前</button><button>乗換え後</button></div></section><section class="quant"><h3></h3><div class="numbers"><div><span>核相</span><b></b></div><div><span>染色体数</span><b></b></div><div><span>DNA量</span><b></b></div></div><p class="extra" hidden></p><div class="sample"></div></section><section class="graph"><div class="graphTop"><h3>DNA量の変化</h3><span>1細胞あたり</span></div><canvas class="plot" role="img" title="グラフを押すとその場面に移動します"></canvas></section>';
+ const q=s=>el.querySelector(s),pic=$(id+'Model'),chart=q('.plot'),canvas=$(id+'Cell');
+ cards[id]={el,m,tag:q('.tag'),title:q('h2'),desc:q('p'),which:q('h3'),nums:el.querySelectorAll('.numbers b'),extra:q('.extra'),sample:q('.sample'),chart,canvas,head:pic.querySelector('.modelHead span'),compact:pic.querySelector('.compact')};
+ cards[id].swap=q('.swapBtns');
+ cards[id].swap.firstElementChild.onclick=()=>{setView(true);jump(30.35);reveal()};
+ cards[id].swap.lastElementChild.onclick=()=>{setView(true);jump(32.5);reveal()};
+ const move=e=>{let box=chart.getBoundingClientRect();jump(Math.max(0,Math.min(1,(e.clientX-box.left-32)/(box.width-45)))*max())};
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);move(e)};
+ chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId)&&e.buttons)move(e)};
+ let drag=null;
+ canvas.onpointerdown=e=>{
+  if(e.button!==0)return;
+  drag={x:e.clientX,y:e.clientY,u:pan[0],v:pan[1]};canvas.setPointerCapture(e.pointerId)
+ };
+ canvas.onpointermove=e=>{
+  if(!drag||zoom===1||!canvas.hasPointerCapture(e.pointerId))return;
+  let unit=Math.min(canvas.clientWidth/760,canvas.clientHeight/420);
+  pan=[drag.u+(e.clientX-drag.x)/unit,drag.v+(e.clientY-drag.y)/unit];clampPan();paint()
+ };
+ canvas.onpointerup=e=>{
+  if(zoom===1&&drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)setView(!detail);
+  drag=null
+ };canvas.onpointercancel=()=>drag=null
+}
+function put(el,v){if(el.textContent!==v)el.textContent=v}
+function updateCard(id){
+ let k=cards[id],m=k.m,t=m?time:Math.min(time,62),seq=m?mei:mit,p=seq[getIndex(seq,t)],label=stageText(p,m);
+ let item=(m?'減数分裂':'体細胞分裂')+'　'+label;
+ put(k.tag,item);put(k.head,label);
+ k.swap.hidden=!(m&&t>=23&&t<37);
+ if(!k.swap.hidden){
+  k.swap.firstElementChild.setAttribute('aria-pressed',detail&&t>=28&&t<30.5);
+  k.swap.lastElementChild.setAttribute('aria-pressed',detail&&t>=30.5);
+ }
+ let headline=p[3],line=p[4];
+ if(!m&&t>=5&&t<15&&!detail)line='DNAの複製で核DNA量が2Cから4Cに増えます。核の外では、中心体の複製も進みます。';
+ if(m&&t>=37&&t<40&&detail)line='二価染色体をつくる2本の相同染色体は、反対の極から伸びた微小管と結合します。1本の染色体の姉妹染色分体は同じ極を向きます。';
+ if(t>=30.5&&t<33&&m){headline='交換した部分を追う';line='長い染色体の青と赤の一部が入れ替わりました。交換した部分は、第一分裂と第二分裂を経ても同じ染色分体に残ります。'}
+ if(detail&&t<18)line=t<5?'長い染色体の対を拡大しています。複製前の染色体1本には、二本鎖DNAが1分子あります。':t<15?'二本鎖DNAがほどけ、それぞれの鎖を鋳型に新しい鎖ができます。DNAの複製を1か所だけ拡大した模式図です。':'複製後、1本の染色体をつくる姉妹染色分体には、二本鎖DNAが1分子ずつ含まれます。';
+ put(k.title,headline);put(k.desc,line);
+ const d=numbers(t,m);put(k.which,d.which);
+ put(k.nums[0],d.phase);if(k.nums[1].dataset.n!==String(d.n)){k.nums[1].innerHTML=d.n+'<small>本</small>';k.nums[1].dataset.n=d.n}
+ put(k.nums[2],d.dna);k.nums[2].style.fontSize=d.dna.includes('約')?'18px':'';
+ put(k.extra,d.sub);k.extra.hidden=!d.sub;
+ const key=[p[0],t>=30.5,flips.join(''),t>=5&&t<15?Math.round(t*10):0,mode].join('-');
+ if(k.key!==key && mode!=='both'){k.key=key;k.sample.innerHTML=inventory(m,t)}
+ const summary=(d.pole?'各極あたり':d.which)+'　'+d.phase+'・'+d.n+'本・'+d.dna;
+ put(k.compact,summary);
+ k.canvas.setAttribute('aria-label',item+'　'+(detail?'染色体の拡大図':'細胞全体')+'。'+line);
+ k.chart.setAttribute('aria-label','1細胞あたりの核DNA量。'+(m?'2Cから4C、2C、1C':'2Cから4C、2C')+'。現在は'+(t>5&&t<15?d.dna:d.amt+'C')+'。')
+}
+function prep(canvas){
+ let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const ratio=Math.min(3,Math.max(1.35,window.devicePixelRatio||1));
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+ const g=canvas.getContext('2d');g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);g.clearRect(0,0,w,h);
+ return {g,w,h}
+}
+function chart(k){
+ const data=prep(k.chart);if(!data)return;
+ const {g,w,h}=data,m=k.m,end=max(),x=t=>32+(w-45)*t/end,y=v=>11+(h-39)*(4-v)/4;
+ const path=(ps,col,l=1)=>{g.beginPath();ps.forEach(pt=>g.lineTo(...pt));g.strokeStyle=col;g.lineWidth=l;g.stroke()};
+ const text=(s,x,y,anchor='center',color='#506e65')=>{g.font='500 '+(w<260?'11':'12')+'px system-ui,"Noto Sans CJK JP",sans-serif';g.fillStyle=color;g.textAlign=anchor;g.textBaseline='middle';g.fillText(s,x,y)};
+ g.fillStyle='#f0f7f3';g.fillRect(x(5),y(4),x(15)-x(5),y(0)-y(4));
+ for(let n=0;n<=4;n++){path([[32,y(n)],[x(end),y(n)]],n===0?'#b7cdc3':'#e3ece6');text(n?n+'C':'0',24,y(n),'right')}
+ const pts=[[0,2],[5,2],[15,4],[58,4],[58,2]];if(m)pts.push([94,2],[94,1]);pts.push([end,m?1:2]);
+ g.setLineDash([3,4]);for(let i of m?[58,94]:[58])path([[x(i),y(4)],[x(i),y(0)]],'#9db9ad');g.setLineDash([]);
+ let curve=pts.map(([a,b])=>[x(a),y(b)]);
+ g.lineJoin='round';path(curve,'#96bcb2',2.4);
+ g.save();g.beginPath();g.rect(0,0,x(time),h);g.clip();path(curve,'#10775c',3);g.restore();
+ let pos=x(time),level=y(amount(time,m));
+ path([[pos,y(4)-2],[pos,y(0)+2]],'#24795ac4',1.4);
+ g.beginPath();g.arc(pos,level,5.4,0,Math.PI*2);g.fillStyle='#12694f';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+ text('S期',x(10),h-12);text(m?'第一分裂':'体細胞分裂',x(37),h-12);
+ if(m)text('第二分裂',x(77),h-12);else if(end===100)text('分裂完了',x(80),h-12);
+}
+function paint(){
+ for(let id of kinds()){
+  let k=cards[id],data=prep(k.canvas);if(!data)continue;
+  const {g,w,h}=data,ratio=Math.min(w/760,h/420);
+  g.save();g.translate(w/2,h/2);g.scale(ratio,ratio);g.translate(...pan);g.scale(zoom,zoom);g.translate(-380,-210);
+  (detail?drawDetail:drawCell)(g,k.m?time:Math.min(time,62),k.m,flips,$('labels').checked,ratio<.67);
+  g.restore();chart(k)
+ }
+}
+function render(){
+ const seq=scenes(),n=getIndex(seq,time);
+ if(n!==idx){
+  idx=n;$('scene').value=String(n);$('prev').disabled=n===0;$('next').disabled=n===seq.length-1;
+  for(let btn of all('#stops button'))btn.setAttribute('aria-pressed',btn.dataset.targets.split(',').includes(String(n)));
+  if(mode!=='mit')orientation();
+ }
+ for(let id of kinds())updateCard(id);
+ $('seek').value=time;$('seek').style.setProperty('--pos',time*100/max()+'%');
+ $('seek').setAttribute('aria-valuetext',stageText(seq[idx],mode!=='mit')+' '+Math.floor(time)+'秒');
+ const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ put($('time'),stamp(time)+' / '+stamp(max()));
+ $('start').disabled=time===0;paint()
+}
+function pause(){
+ running=false;cancelAnimationFrame(raf);$('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg><span>'+(time>=max()?'もう一度':'再生')+'</span>'
+}
+function jump(t){time=Math.min(max(),Math.max(0,t));pause();render()}
+function go(i){let p=scenes()[i];if(p)jump(p[1])}
+function frame(now){
+ if(!running)return;
+ if(now-last>=1000/48){
+  time=Math.min(max(),time+Math.min((now-last)/1000,.19)*Number($('rate').value));last=now;render();
+  if(time>=max()){pause();return}
+ }
+ raf=requestAnimationFrame(frame)
+}
+function play(){
+ if(running)return pause();
+ if(time>=max())time=0;
+ running=true;last=performance.now();$('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg><span>一時停止</span>';
+ raf=requestAnimationFrame(frame)
+}
+function orientation(){
+ for(let b of [0,1]){
+  const icon=(x,color)=>'<path d="M'+(x-5)+' '+(b?7:3)+'q10 '+(b?7:11)+' 0 '+(b?14:22)+'m10 0q-10 -'+(b?7:11)+' 0 -'+(b?14:22)+'" stroke="'+color+'"/>';
+  $(b?'short':'long').innerHTML='<svg viewBox="0 0 44 28" aria-hidden="true">'+icon(11,flips[b]?'#ee6574':'#397ddd')+icon(33,flips[b]?'#397ddd':'#ee6574')+'</svg>'+(b?'短い':'長い')+'対を反転';
+ }
+ const out=(b,q)=>'<span><i class="'+(flips[b]===q?'father':'mother')+'"></i>'+(b?'短':'長')+'・'+(flips[b]===q?'父':'母')+'</span>';
+ $('outcomes').innerHTML=[0,1].map(q=>'<div>'+(q?'右':'左')+(time<40?'の極へ':time<58?'の極':'の細胞')+out(0,q)+out(1,q)+'</div>').join('');
+ for(let b of all('#choices button'))b.setAttribute('aria-pressed',Number(b.dataset.pair)===(flips[0]*2+flips[1]))
+}
+function reveal(){if($('pictures').getBoundingClientRect().top<-65)$('pictures').scrollIntoView({block:'start'})}
+function changePair(a,b){
+ flips=[a,b];orientation();jump(time<37?38:time);if(detail)setView(false);reveal()
+}
+function clampPan(){
+ const bounds=[380*(zoom-1),210*(zoom-1)];pan=pan.map((p,i)=>Math.max(-bounds[i],Math.min(bounds[i],p)))
+}
+function setZoom(value){
+ zoom=Math.max(1,Math.min(3,value));clampPan();$('lab').classList.toggle('magnified',zoom>1);
+ $('minus').disabled=zoom===1;$('plus').disabled=zoom===3;put($('actual'),Math.round(zoom*100)+'%');paint()
+}
+function setView(on){
+ detail=on;for(let b of all('[data-view]'))b.setAttribute('aria-pressed',Boolean(+b.dataset.view)===on);
+ $('focusLabel').hidden=!detail;setZoom(1);render()
+}
+function switchMode(which){
+ let from=mode;mode=which;
+ if(which==='mit'){
+  if(from!=='mit')switchMode.meiTime=time;
+  time=Math.min(62,time)
+ }else if(from==='mit'&&time>=62)time=(switchMode.meiTime>=62?switchMode.meiTime:60.7);
+ pause();idx=-1;$('lab').classList.toggle('both',mode==='both');
+ for(let b of all('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+ for(let id of ['mit','mei'])$(id+'Model').hidden=!kinds().includes(id);
+ $('info').replaceChildren(...kinds().map(id=>cards[id].el));
+ $('assort').hidden=mode==='mit';$('seek').max=String(max());
+ $('scene').replaceChildren(...scenes().map((p,i)=>new Option(stageText(p,mode!=='mit'),i)));
+ const buttons=mode==='mit'?[['間期',0],['DNA複製',1,2],['前期',3,4],['中期',5],['後期',6],['終期',7],['細胞質分裂',8],['完了',9]]:[['間期',0],['DNA複製',1,2],['前期Ⅰ',3],['対合',4],['乗換え',5],['紡錘体',6],['中期Ⅰ',7],['後期Ⅰ',8],['終期Ⅰ',9,10],['分裂間期',11],['前期Ⅱ',12],['中期Ⅱ',13],['後期Ⅱ',14],['終期Ⅱ',15,16],['完了',17]];
+ $('stops').classList.toggle('many',mode!=='mit');
+ $('stops').replaceChildren(...buttons.map(([label,...targets])=>{
+  let b=document.createElement('button');b.textContent=label;b.dataset.targets=targets.join(',');b.onclick=()=>go(targets[0]);return b
+ }));
+ setZoom(1);render()
+}
+function full(){
+ const on=document.body.classList.toggle('wide');const text=on?'元の表示に戻す':'大きく表示';
+ $('expand').setAttribute('aria-label',text);$('expand').title=text;
+ $('expand').innerHTML='<svg viewBox="0 0 24 24"><path d="'+(on?'m5 5 14 14M19 5 5 19':'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5')+'"/></svg>';
+ $('lab').scrollTop=0;paint()
+}
+for(let id of ['mit','mei'])card(id);
+for(let b of all('[data-mode]'))b.onclick=()=>switchMode(b.dataset.mode);
+for(let b of all('[data-view]'))b.onclick=()=>setView(!!Number(b.dataset.view));
+for(let i=0;i<4;i++){
+ let btn=document.createElement('button');btn.dataset.pair=i;
+ btn.textContent='長・'+(i<2?'父':'母')+'　短・'+(i%2?'母':'父');btn.onclick=()=>changePair(i>>1,i%2);$('choices').appendChild(btn)
+}
+$('long').onclick=()=>changePair(1-flips[0],flips[1]);$('short').onclick=()=>changePair(flips[0],1-flips[1]);
+$('goMeta').onclick=()=>{setView(false);jump(38);$('pictures').scrollIntoView({block:'nearest'})};
+$('expand').onclick=full;
+$('minus').onclick=()=>setZoom(zoom-.25);$('plus').onclick=()=>setZoom(zoom+.25);$('actual').onclick=()=>setZoom(1);
+$('labels').onchange=paint;$('seek').oninput=e=>jump(+e.target.value);
+$('play').onclick=play;$('start').onclick=()=>jump(0);$('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
+$('scene').onchange=e=>go(+e.target.value);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.body.classList.contains('wide'))full();
+ if(e.target.closest('button,summary,input,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Space'){e.preventDefault();play()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(time+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?.1:1))}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('resize',paint);
+$('focusLabel').hidden=true;
+switchMode('mit');
+if(window.ResizeObserver){
+ const observer=new ResizeObserver(()=>paint());
+ for(const node of all('.model, #info, .viewer'))observer.observe(node)
+}
+
+</script></body></html>
