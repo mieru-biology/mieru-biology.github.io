@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>見える発酵｜乳酸発酵・アルコール発酵とNAD⁺の再生｜見える生物学</title>
+<meta name="description" content="乳酸発酵とアルコール発酵を並べて、グルコースの炭素6個と電子の行方を追います。NAD⁺の再生を止めると解糖系はどうなるでしょうか。呼吸との違いとATPの収支も比較できます。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/fermentation/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:title" content="見える発酵｜乳酸発酵・アルコール発酵とNAD⁺の再生｜見える生物学">
+<meta property="og:description" content="乳酸発酵とアルコール発酵を並べて、グルコースの炭素6個と電子の行方を追います。NAD⁺の再生を止めると解糖系はどうなるでしょうか。呼吸との違いとATPの収支も比較できます。">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/fermentation/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-fermentation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="グルコースから乳酸ができるときの炭素の移動と、NADHからNAD⁺への再生を示す図">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える発酵","url":"https://mieru-biology.github.io/simulations/fermentation/","description":"乳酸発酵とアルコール発酵を並べて、グルコースの炭素6個と電子の行方を追います。NAD⁺の再生を止めると解糖系はどうなるでしょうか。呼吸との違いとATPの収支も比較できます。","image":"https://mieru-biology.github.io/assets/og/simulations-fermentation.jpg","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"educationalLevel":"高等学校","learningResourceType":"シミュレーション","inLanguage":"ja","isAccessibleForFree":true}
+</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<style>
+:root{color-scheme:light;--ink:#153e38;--deep:#00685e;--muted:#4d6b64;--line:#d4e3de;--pale:#f2f8f5;
+font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif;color:var(--ink);background:white;accent-color:var(--deep)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+a{color:var(--deep);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #b3671a;outline-offset:2px}
+button,a,select,summary,label,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,label,input,summary,select{cursor:pointer}
+button,select{font:inherit;line-height:1.35;font-weight:650;display:inline-flex;justify-content:center;align-items:center;padding:0;border:0;background:none;color:inherit;min-height:42px;border-radius:10px}
+button:hover,select:hover{background:#edf5f2}
+button:active{transform:translateY(1px)}
+.icon{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;flex:none}
+nav,main,footer{width:min(1120px,94%);margin:auto}
+nav,nav a,.intro,.tabs,.topline,.toggle,.transport,.speed,footer,.legend,.legend span,.where,.actions,.conditions,.condition,.panel-head,.switches,.stat,.stat>span{display:flex;align-items:center}
+header{border-bottom:1px solid var(--line)}
+nav{height:60px;gap:28px}
+nav a,footer a{font-size:14px;font-weight:650;gap:6px}
+nav a .icon{width:17px}
+.brand{font-size:19px;letter-spacing:.02em;margin-right:auto;color:#1c5143}
+.brand svg{width:45px;height:38px}
+.intro,footer,.topline{justify-content:space-between}
+.intro{gap:14px;padding:clamp(13px,2.3vh,26px) 0}
+h1{font-size:clamp(26px,3vw,35px);line-height:1.4;letter-spacing:.025em;font-weight:760}
+.tabs{border:1px solid #dce8e1;background:#e9f0ec;padding:4px;border-radius:14px}
+.tabs button{min-height:39px;padding:6px 17px;font-size:15px;line-height:1.4;font-weight:700;color:#46675f;gap:8px;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:0 1px 4px #143e3421}
+.tabs button:not([aria-pressed=true]):hover{color:#003e32}
+.player{background:#fff;border:1px solid #ccdfd9;border-radius:21px;box-shadow:0 6px 24px #0f4a3c09;overflow:hidden}
+.conditions{padding:10px 22px;background:#f3f8f5;gap:22px;flex-wrap:wrap;border-bottom:1px solid #e0eae4}
+.condition{gap:5px}
+.condition>span{font-size:14px;font-weight:650;color:var(--muted);padding-right:6px}
+.condition button{min-height:36px;gap:6px;border:1px solid #cadbd4;font-size:14px;padding:4px 12px;background:white;color:#47695e}
+.condition button[aria-pressed=true]{border-color:#288674;color:#006252;background:#def3e9}
+#conditionNote{flex:1 1 220px;font-size:14px;line-height:1.55;color:#365950}
+.topline{padding:6px 21px 0;gap:14px;min-height:59px;font-size:14px;font-weight:640;color:#395f55}
+.where{color:#255747;font-size:15px;gap:5px;flex:1}
+.where svg{width:75px;height:54px;flex:none;margin-left:-5px}
+.legend,.switches{gap:17px}
+.legend span,.toggle{gap:6px}
+.toggle{min-height:36px;line-height:1.35}
+.toggle input{margin:0 2px 0 0;appearance:none;-webkit-appearance:none;background:#819a98;width:35px;height:21px;border-radius:40px;padding:3px;flex:none}
+.toggle input:before{content:"";width:15px;height:15px;display:block;border-radius:50%;background:#fff;box-shadow:0 1px 3px #12433835}
+.toggle input:checked{background:#00786b}
+.toggle input:checked:before{transform:translateX(14px)}
+.legend i{display:inline-block;width:16px;height:16px;border:1px solid #17857566;border-radius:50%;background:radial-gradient(circle at 32% 25%,#d6fff5,#4ac8b1 50%,#168673)}
+.legend .e{background:#347ace;color:white;font:800 14px/12px system-ui;text-align:center;border-color:#2764ad;width:15px;height:15px}
+.legend{margin-right:10px}
+#stage{width:100%;display:block;margin:auto;max-width:100%;height:auto}
+.caption{font-size:clamp(16px,1.62vw,19px);font-weight:550;line-height:1.55;letter-spacing:.01em;display:grid;place-items:center;text-align:center;min-height:57px;padding:6px 16px 10px;text-wrap:pretty}
+strong{color:var(--deep);font-weight:760}
+.caption strong{display:inline-block}
+.caption.blocked{background:#fff6df;color:#813c09}
+.caption.blocked strong{color:#8a460e}
+.controls{padding:0 24px 14px;border-top:1px solid #e5eee9}
+.scrub{display:flex;align-items:center;height:33px}
+#seek{display:block;appearance:none;-webkit-appearance:none;height:29px;width:100%;margin:0;cursor:pointer;background:linear-gradient(to right,#008175 var(--progress,0%),#dce9e5 var(--progress,0%)) center/100% 5px no-repeat;touch-action:pan-y}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;background:#00756b;border:2px solid white;width:18px;height:18px;box-shadow:0 1px 4px #0b4a4444;border-radius:100%}
+#seek::-moz-range-thumb{background:#00756b;border:2px solid white;width:15px;height:15px;border-radius:100%}
+.transport{gap:8px}
+.transport>button{width:42px}
+#play{width:134px;height:44px;gap:8px;background:var(--deep);color:white;letter-spacing:.035em;box-shadow:0 2px 5px #0447391a}
+#play:hover{background:#004f49}
+#play .icon{width:16px;height:16px;stroke-width:2;fill:currentColor}
+.speed{padding:3px;background:#eff3f1;border-radius:11px}
+.speed button{font-variant-numeric:tabular-nums;width:56px;min-height:34px;border-radius:8px;font-size:15px;font-weight:650;color:#55716b}
+.speed button[aria-pressed=true]{color:#07554c;background:white;box-shadow:0 1px 4px #24433a23}
+.actions{margin:auto;justify-content:center;gap:clamp(14px,2.2vw,32px);font-size:14px;font-weight:640;color:#315e51}
+select{font-size:14px;border:1px solid #c7dcd1;padding:0 30px 0 12px;color:#285949;appearance:none;-webkit-appearance:none}
+.choice{position:relative;display:flex;align-items:center}
+.choice .icon{pointer-events:none;position:absolute;right:9px;width:16px}
+#scene{width:166px}
+#expand{margin-left:3px}
+.stat{justify-content:center;gap:20px;background:var(--pale);padding:11px 20px;font-size:15px;line-height:1.55;color:#38574e;font-weight:560}
+.stat>span{gap:8px}
+.stat b{font-size:17px;color:#154d41;font-weight:720}
+.stat .separator{height:19px;width:1px;background:#b8d4c9}
+#amount{font-size:13px;color:#48685e}
+.player.zoom{position:fixed;inset:0;z-index:20;border:0;border-radius:0;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.player.zoom>*{flex:none}
+.player.zoom #stage{margin:auto}
+body:has(.zoom){overflow:hidden}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:24px 4px 20px}
+h2{font-size:19px;line-height:1.5}
+.notes p,details p{font-size:15px;margin-top:7px;color:#3c5953;line-height:1.85}
+details{border-top:1px solid var(--line);padding:13px 4px}
+summary{font-weight:660}
+.eq{line-height:1.8;margin:8px 0;font-size:15px}
+.eq span{display:inline-block;min-width:122px;font-weight:680}
+.table{margin:10px 0 2px}
+table{border-collapse:collapse;text-align:center;width:100%;font-size:15px;line-height:1.6}
+th,td{padding:9px 5px;border-bottom:1px solid #dce9e3}
+th{font-weight:650}
+thead th{background:#edf6f1}
+tbody th{text-align:left}
+tr:last-child td,tr:last-child th{border-bottom:0}
+details .fine,.sources{font-size:13px;color:#516962}
+.sources a{display:inline-block;text-decoration:underline;margin:6px 12px 3px 0}
+footer{border-top:1px solid var(--line);padding:16px 0 42px}
+@media(max-width:960px){
+ .transport{gap:4px}.actions{gap:12px}#play{width:112px}.speed button{width:48px}#scene{width:148px}
+ .controls{padding-inline:14px}.tabs button{padding-inline:12px;font-size:14px}.stat{gap:12px;font-size:14px}.stat b{font-size:15px}.conditions{gap:6px 18px;justify-content:space-between}
+ #conditionNote{flex-basis:100%}.topline{padding-inline:16px}.legend{margin-right:4px}
+}
+@media(max-width:760px){
+ nav{height:49px;gap:16px}nav .unit{display:none}.brand{font-size:17px;gap:4px}.brand svg{width:36px;height:33px}
+ .intro{align-items:flex-start;flex-direction:column;gap:10px;padding-block:12px}
+ .tabs{width:100%;padding:3px;display:grid;grid-template-columns:1fr 1.55fr 1fr 1.1fr}
+ .tabs button{font-size:clamp(11px,3.3vw,14px);padding-inline:1px;min-height:38px}
+ .player{border-radius:16px}
+ .topline{padding:3px 10px 0;gap:8px;font-size:12px;min-height:44px}
+ .where{font-size:13px;gap:1px}.where svg{width:54px;height:42px}
+ .legend{gap:6px}.legend span{gap:3px}.legend i,.legend .e{width:13px;height:13px}.legend .e{font-size:11px;line-height:10px}
+ .toggle{gap:4px}.toggle input{width:32px;height:19px}.toggle input:before{width:13px;height:13px}.toggle input:checked:before{transform:translateX(13px)}
+ .caption{min-height:61px;font-size:15px;padding:5px 12px 8px}
+ .controls{padding:0 10px 9px}.transport{display:grid;grid-template-columns:auto 36px 1fr 34px;gap:4px}
+ .transport>button{width:100%}#play{width:102px;gap:5px;font-size:14px;height:41px}
+ #expand{margin:0}.speed{justify-self:end}.speed button{width:clamp(39px,11.8vw,55px);font-size:14px}
+ .actions{grid-area:2/1/3/-1;justify-content:space-between;width:100%;padding-top:3px;font-size:13px}
+ .scrub{height:28px}#scene{min-height:39px;width:159px;font-size:13px}#regenLabel{margin-right:4px}
+ .stat{gap:2px 10px;flex-wrap:wrap;padding:8px;font-size:13px}.stat b{font-size:14px}.stat>span{gap:5px}
+ #amount{width:100%;justify-content:center;font-size:12px}.stat #divider1{display:none}.stat #divider2{height:15px}
+ .conditions{gap:4px;padding:7px 10px}.condition{gap:4px}.condition button{padding:4px 8px;font-size:12px;min-height:35px}
+ .condition>span{display:none}#conditionNote{font-size:12px}
+ .notes{grid-template-columns:1fr;gap:18px;padding-block:18px}
+ h2{font-size:17px}.notes p,details p,.eq{font-size:14px}.eq span{display:block}
+ table{font-size:12px;table-layout:fixed}th,td{padding:8px 2px;overflow-wrap:anywhere;text-wrap:balance}
+ th:first-child{width:25%}th:nth-child(3){width:30%}summary{font-size:15px}footer a{font-size:13px}
+}
+@media(max-width:450px){
+ .legend .carbon,.stat #divider2{display:none}.stat{column-gap:12px}
+ .condition button{padding:4px 5px}.condition:nth-child(2) button{font-size:11px}
+ .tabs{grid-template-columns:1fr 1.6fr 1fr 1.1fr}
+}
+@media(max-width:365px){
+ .topline{padding-inline:6px}.where svg{width:45px}.where{font-size:12px}.legend{margin:0}
+ .transport{gap:1px;grid-template-columns:auto 32px 1fr 30px}#play{width:90px;font-size:13px}.speed button{width:37px;font-size:12px}
+ #scene{width:138px}.actions{gap:4px}.condition button,.condition:nth-child(2) button{font-size:10.8px;padding-inline:4px}
+ .caption{font-size:14px}.stat{gap:2px 6px}.tabs button{letter-spacing:-.035em}
+}
+@media print{.controls,header,footer,.switches,.conditions button[aria-pressed=false]{display:none}.player{break-inside:avoid}main{width:100%}}
+</style>
+</head>
+<body>
+<header><nav aria-label="メインメニュー">
+<a class="brand" href="https://mieru-biology.github.io/" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true" aria-label="マクロファージが細菌を仮足で包み込む"><title>見える生物学</title><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<a class="unit" href="https://mieru-biology.github.io/topics/metabolism/" target="_blank" rel="noopener noreferrer">代謝・呼吸・光合成</a>
+<a href="https://mieru-biology.github.io/#library" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>教材一覧</a>
+</nav></header>
+<main>
+<div class="intro">
+<h1>見える発酵</h1>
+<div class="tabs" role="group" aria-label="経路の切り替え">
+<button data-mode="lac" aria-pressed="true">乳酸発酵</button>
+<button data-mode="alc" aria-pressed="false">アルコール発酵</button>
+<button data-mode="both" aria-pressed="false">発酵の比較</button>
+<button data-mode="oxy" aria-pressed="false">呼吸と酸素</button>
+</div></div>
+<section class="player" id="player" aria-label="発酵と呼吸のシミュレーション">
+<div class="conditions" id="conditions" hidden>
+<div class="condition" role="group" aria-label="細胞のモデル"><span>モデル</span><button data-model="muscle" aria-pressed="true">ヒトの筋細胞</button><button data-model="yeast" aria-pressed="false">パン酵母</button></div>
+<div class="condition" role="group" aria-label="酸素条件"><span>酸素</span><button data-oxygen="none" aria-pressed="false">酸素なし</button><button data-oxygen="air" aria-pressed="true">酸素あり</button></div>
+<p id="conditionNote" aria-live="polite"></p>
+</div>
+<div class="topline">
+<div class="where"><span id="cell" style="display:flex"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="8 6 132 88" role="img" aria-label="紫の核と、細胞内の小器官を含む動物細胞"><title>細胞の構造</title><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 51C13 29 37 14 61 14C85 14 108 26 108 50C108 73 89 86 58 86C31 86 13 73 13 51Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="49" cy="43" r="15.5" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="51.17" cy="41.14" r="5.58" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><path d="M29.5 41C26.5 57 41 68 57 62M24 45C23.5 62 40 73 54 69" fill="none" stroke="#59999a" stroke-width="3.4"/><g transform="translate(83 35) rotate(24) scale(1)" ><rect x="-13" y="-6.5" width="26" height="13" rx="6.5" fill="#fbc7b3" stroke-width="2"/><path d="M-7.7 -5.8V.8Q-7 5 -4.6 .8V-1.5Q-3 -5 -1.2 -1.5V1.3Q.6 4 2.2 1V-1Q4 -4.4 6 -1V5.8" fill="none" stroke="#a75f4e" stroke-width="1.65"/></g><g transform="translate(79 61) rotate(-20) scale(1)" ><path d="M-10 -6Q0 -1 10 -6 M-14 -1Q0 5 13 -1 M-11 5Q-2 9 10 5" fill="none" stroke="#D79139" stroke-width="3.6"/><circle cx="16" cy="5" r="2.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.7"/></g><circle cx="66" cy="22.5" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.6"/><circle cx="63" cy="75" r="3.5" fill="#fa9886" stroke="#527b63" stroke-width="1.7"/><circle cx="94" cy="49" r="1.8" fill="#527b63" stroke="none" stroke-width="0"/><circle cx="31" cy="30" r="1.8" fill="#527b63" stroke="none" stroke-width="0"/></g><circle cx="77" cy="47" r="6.5" stroke="white" stroke-width="3" fill="#007662"/><path stroke="#007662" stroke-width="2.6" d="M77 47H140"/></svg></span><span id="yeast" style="display:flex" hidden><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="31 3 132 88" role="img" aria-label="出芽している酵母"><title>酵母</title><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(81 47) rotate(9) scale(1.115)" ><ellipse cx="0" cy="4" rx="19" ry="24" fill="#fff9e7" stroke-width="2"/><ellipse cx="14" cy="-18" rx="11" ry="12" fill="#fff9e7" stroke-width="2"/><path d="M-17 4Q-15 -19 4 -17Q7 -16 7 -20Q10 -30 19 -25Q27 -16 17 -11Q10 -10 13 -5C24 20 -7 42 -17 4Z" fill="#d7eab6" stroke="#527b63" stroke-width="1.45"/><circle cx="-5" cy="-0.3" r="6.6" fill="#c7b3e4" stroke="#527b63" stroke-width="1.65"/><circle cx="5" cy="12" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.5"/><circle cx="15" cy="-19" r="2.6" fill="#ffd38a" stroke="none" stroke-width="0"/></g></g><circle cx="91" cy="46" r="6" stroke="white" stroke-width="3" fill="#007662"/><path stroke="#007662" stroke-width="2.4" d="M91 46H163"/></svg></span><span>細胞質基質</span></div>
+<div class="legend"><span class="carbon"><i></i>炭素</span><span><i class="e">−</i>電子</span></div>
+<label class="toggle"><input type="checkbox" id="numbers" checked>炭素の番号</label>
+</div>
+<canvas id="stage" role="img" aria-label="乳酸発酵の模式図" aria-describedby="caption"></canvas>
+<div class="caption" id="caption"><p id="message"></p></div>
+<div class="controls" id="controls">
+<label class="scrub"><input type="range" id="seek" aria-label="再生位置" min="0" max="1000" value="0" step="1"></label>
+<div class="transport">
+<button id="play" aria-controls="stage"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path id="playPath" d="M5 3 17 10 5 17Z"/></svg><span>再生</span></button>
+<button id="reset" title="全体図に戻す" aria-label="全体図に戻す"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6m-6 0a9 9 0 1 1 2 7"/></svg></button>
+<div class="actions">
+<label class="choice"><select id="scene" aria-label="場面を選ぶ"></select><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+<label class="toggle" id="regenLabel"><input type="checkbox" id="regen" checked>NAD⁺の再生</label>
+</div>
+<div class="speed" role="group" aria-label="再生速度">
+<button data-rate="0.5" aria-pressed="false">0.5×</button><button data-rate="1" aria-pressed="true">1×</button><button data-rate="2" aria-pressed="false">2×</button>
+</div>
+<button id="expand" aria-label="拡大表示" title="拡大表示"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="expandPath" d="M9 4H4v5m11-5h5v5m-5 11h5v-5M9 20H4v-5"/></svg></button>
+</div>
+</div>
+<div class="stat" id="stat"><span id="amount">グルコース 1 分子あたり</span><i class="separator" id="divider1"></i><span id="carbon"></span><i class="separator" id="divider2"></i><span id="energy"></span></div>
+<noscript>シミュレーションを見るには、ブラウザの JavaScript を有効にしてください。</noscript>
+</section>
+<div class="notes">
+<section><h2>発酵で解糖系が続くのはなぜ？</h2>
+<p>解糖系では、NAD⁺ が電子を受け取って NADH に変わります。発酵では NADH が電子を渡し、<strong>NAD⁺ に戻ります</strong>。再び電子を受け取れるので、次のグルコースも分解できます。</p>
+</section>
+<section><h2>ATP はどこで増える？</h2>
+<p>グルコース 1 分子の分解で、解糖系は ATP を 2 分子使い、4 分子つくります。差し引き<strong>正味 2 分子</strong>です。ピルビン酸から乳酸やエタノールができる過程で、ATP は増えません。</p>
+</section></div>
+<details id="comparison"><summary>グルコース 1 分子の行方を比べる</summary>
+<div class="table"><table aria-label="発酵と好気呼吸の比較"><thead>
+<tr><th>経路</th><th>電子の受け手</th><th>炭素を含む生成物</th><th>正味の ATP</th></tr>
+</thead><tbody>
+<tr><th>乳酸発酵</th><td>ピルビン酸</td><td>乳酸 2 分子<br>3 × 2 ＝ 6</td><td>2 分子</td></tr>
+<tr><th>アルコール<wbr>発酵</th><td>アセト<wbr>アルデヒド</td><td>エタノール 2 分子<br>＋ CO₂ 2 分子<br>2 × 2 ＋ 1 × 2 ＝ 6</td><td>2 分子</td></tr>
+<tr><th>好気呼吸</th><td>最終的に酸素</td><td>CO₂ 6 分子<br>1 × 6 ＝ 6</td><td>約 30〜32 分子</td></tr>
+</tbody></table></div>
+<p>ヒトの細胞の好気呼吸では、解糖系に続いてミトコンドリアでピルビン酸の酸化やクエン酸回路の反応が進み、CO₂ が生じます。電子伝達系の最後で酸素が電子を受け取り、水ができます。ATP の多くは、内膜を隔てた H⁺ の濃度差などを利用して合成されます。</p>
+<p class="fine">ATP の数は解糖系を含む合計です。好気呼吸の値は真核細胞の一例で、電子の受け渡し方や条件によって変わります。表の発酵は図に示す 2 種類の経路に限ります。</p>
+</details>
+<details><summary>電子の受け渡しを反応式で見る</summary>
+<p>1 分子の NADH が運ぶ電子は 2 個です。解糖系で生じる NADH 2 分子から、合計 4 個の電子が渡ります。</p>
+<div class="eq"><span>解糖系</span>グルコース ＋ 2 NAD⁺ ＋ 2 ADP ＋ 2 リン酸 → 2 ピルビン酸 ＋ 2 NADH ＋ 2 H⁺ ＋ 2 ATP ＋ 2 H₂O</div>
+<div class="eq"><span>乳酸発酵</span>2 ピルビン酸 ＋ 2 NADH ＋ 2 H⁺ → 2 乳酸 ＋ 2 NAD⁺</div>
+<div class="eq"><span>アルコール発酵</span>2 ピルビン酸 ＋ 2 H⁺ → 2 アセトアルデヒド ＋ 2 CO₂<br><span></span>2 アセトアルデヒド ＋ 2 NADH ＋ 2 H⁺ → 2 エタノール ＋ 2 NAD⁺</div>
+<p class="fine">ピルビン酸と乳酸は細胞内では主にイオンとして存在します。式ではそれぞれピルビン酸イオン、乳酸イオンを指します。図では酵素を介した水素と電子の受け渡しのうち、電子に注目しています。</p>
+</details>
+<details><summary>図の見方とモデルの範囲</summary>
+<p>色のついた球はグルコース由来の炭素です。番号はグルコースの炭素の位置を表します。③ と ④ がアルコール発酵でどこへ行くか、再生位置を動かして確かめてみましょう。</p>
+<p>図は炭素骨格を中心に、還元によって変わる部分の O と OH などを示した模式図です。結合の角度や粒子の大きさ、移動距離、反応時間は実際とは異なります。細胞内を電子が単独で飛び回るわけではありません。再生中の薄い輪郭は分子の位置の目印です。</p>
+<p>「NAD⁺の再生」をオフにすると、解糖系に使える NAD⁺ が 2 分子だけで、ほかに NAD⁺ を再生する経路がない場合を試せます。発酵経路で NADH が電子を渡せなくなると、次の解糖系が続きません。</p>
+<p>「呼吸と酸素」では、選んだ細胞と条件で起こりうる経路を一つずつ示します。筋細胞は酸素があっても乳酸をつくることがあります。パン酵母は糖が多いと酸素があってもアルコール発酵を行い、呼吸と発酵が同時に進むこともあります。生物の種類や細胞の状態によって、使われる経路は異なります。</p>
+<p>好気呼吸の図では、細胞質基質でできた NADH からミトコンドリアへ、シャトルを介して電子が渡る様子を簡略化しています。酸素と水の絵は、解糖系由来の電子 4 個に注目した反応（O₂ ＋ 4 H⁺ ＋ 4 e⁻ → 2 H₂O）を表します。ミトコンドリア内で生じる別の NADH や FADH₂ などは省略しています。CO₂ は、クエン酸回路が何度も回るうちに、グルコース由来の炭素が最終的にどうなるかをまとめて示しています。</p>
+</details>
+<details class="sources"><summary>参考資料</summary>
+<a target="_blank" rel="noopener noreferrer" href="https://openstax.org/books/biology/pages/7-2-glycolysis">OpenStax Biology｜解糖系</a>
+<a target="_blank" rel="noopener noreferrer" href="https://openstax.org/books/biology-2e/pages/7-5-metabolism-without-oxygen">OpenStax Biology 2e｜発酵</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.rhea-db.org/rhea/45484">Rhea｜ピルビン酸の脱炭酸</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.bu.edu/aldolase/biochemistry2/7_Glycolysis.pdf">Boston University｜炭素の追跡</a>
+<a target="_blank" rel="noopener noreferrer" href="https://pressbooks.cuny.edu/bio1010bc/chapter/5a-3-citric-acid-cycle-and-oxidative-phosphorylation/">CUNY｜呼吸の ATP 収支</a>
+<a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4305316/">Hagman &amp; Piškur（2015）｜酵母の好気的な発酵</a>
+</details>
+</main>
+<footer><a href="https://mieru-biology.github.io/topics/metabolism/" target="_blank" rel="noopener noreferrer">代謝・呼吸・光合成の教材へ</a><a target="_blank" href="https://mieru-biology.github.io/simulations/atp-synthesis/" rel="noopener noreferrer">見えるATP合成 →</a></footer>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const stage=$('stage'), c=stage.getContext('2d'), PI=Math.PI, tau=PI*2;
+const ink='#153e38',teal='#00786b',blue='#296f9f',violet='#764ca7', muted='#536f66',red='#b34338';
+const font='system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif';
+const palette=[
+ ['#c0f8ea','#61d4be','#26a58e','#168673'],
+ ['#d5efff','#85ccfa','#4c9fd9','#3376b2'],
+ ['#eee5ff','#c6acf7','#9b7bd9','#805eb2'],
+ ['#ffdfd9','#ffab9d','#ed7a6e','#c65c56'],
+ ['#efffce','#b5e58b','#80bd5f','#5a9f48'],
+ ['#fff5c5','#ffcf72','#eba241','#cd7d22']
+];
+const clamp=x=>Math.max(0,Math.min(1,x)), mix=(a,b,v)=>a+(b-a)*v;
+const ramp=(v,l,h)=>clamp((v-l)/(h-l)), smooth=v=>v*v*(3-2*v), ease=(v,l,h)=>smooth(ramp(v,l,h));
+const pt=(a,b,k)=>[mix(a[0],b[0],k),mix(a[1],b[1],k)];
+function bez(a,b,d,e,k){let u=1-k;return [0,1].map(i=>a[i]*u*u*u+3*b[i]*u*u*k+3*d[i]*u*k*k+e[i]*k*k*k)}
+const ids=[[1,2,3],[6,5,4]];
+let mode='lac',model='muscle',oxygen='air',running=false,overview=true,t=0,rate=1,prev=null,zoom=false,blocked=false;
+let W,H,compact,smallCompare,ratio=1,sceneList=[],lastText='',resumeOnEnable=false;
+const duration=18,lockTime=.669;
+const route=()=>mode!=='oxy'?mode:model==='yeast'?'alc':oxygen==='air'?'resp':'lac';
+const canRegen=()=>route()==='resp'||$('regen').checked;
+const isPlaying=()=>running&&!blocked;
+function group(x,y,scale,draw,rotation=0){
+ c.save();c.translate(x,y);c.rotate(rotation);c.scale(scale,scale);draw();c.restore();
+}
+function opacity(alpha,draw){if(alpha<=0)return;c.save();c.globalAlpha*=clamp(alpha);draw();c.restore()}
+function circle(x,y,r,fill,stroke,w=1){
+ c.beginPath();c.arc(x,y,r,0,tau);
+ if(fill){c.fillStyle=fill;c.fill()} if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+function line(points,col,w=2,dash=[]){
+ c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function rect(x,y,w,h,r,fill,edge,bw=1){
+ c.beginPath();
+ r=Math.min(w/2,h/2,r);c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+ c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+ if(fill){c.fillStyle=fill;c.fill()}if(edge){c.strokeStyle=edge;c.lineWidth=bw;c.stroke()}
+}
+function text(s,x,y,size=18,col=ink,weight=700,outline=0){
+ c.font=weight+' '+size+'px '+font;c.textAlign='center';c.textBaseline='middle';
+ if(outline){c.strokeStyle='#fff';c.lineWidth=outline;c.strokeText(s,x,y)}
+ c.fillStyle=col;c.fillText(s,x,y);
+}
+function arrowHead(x,y,dir,col,size){
+ group(x,y,size,()=>{c.beginPath();c.moveTo(0,0);c.lineTo(-1,-.62);c.quadraticCurveTo(-.79,0,-1,.62);c.closePath();c.fillStyle=col;c.fill()},dir)
+}
+function arrow(x,y,x2,y2,col,w=3,sz=14){
+ const ang=Math.atan2(y2-y,x2-x);
+ line([[x,y],[x2-.75*sz*Math.cos(ang),y2-.75*sz*Math.sin(ang)]],col,w);
+ arrowHead(x2,y2,ang,col,sz)
+}
+function carbon(p,n,r,ghost=false){
+ let [x,y]=p;
+ if(ghost){circle(x,y,r,'#f8fbfa','#d7e4df',1.5);return}
+ let g=c.createRadialGradient(x-.4*r,y-.52*r,.05*r,x-.35*r,y-.45*r,1.48*r);
+ palette[n-1].forEach((s,i)=>g.addColorStop([0,.44,.84,1][i],s));
+ circle(x,y,r,g,'#214d5348',Math.max(.8,r*.079));
+ group(x-r*.38,y-r*.57,r,()=>{c.beginPath();c.ellipse(0,0,.29,.16,0,0,tau);c.fillStyle='#ffffff9a';c.fill()},-.52);
+ if($('numbers').checked)text(''+n,x,y+r*.035,Math.max(9,r*1.03),'#19393c',720);
+}
+function bond(p1,p2,r,ghost=false){
+ line([p1,p2],ghost?'#e1ece7':'#506773',r*.46);
+ if(!ghost)line([p1,p2],'#93a9b2',r*.18)
+}
+function oxyGroup(p,r,amount,alcohol,ghost){
+ if(amount<=0)return;
+ opacity(amount,()=>{
+  let x=p[0],y=p[1],col=ghost?'#dde6e3':red;
+  let f=r*.98,g=y-r*1.9;
+  for(let a of [-1,1])line([[x+a*r*.135*(1-alcohol),y-r*.65],[x+a*r*.135*(1-alcohol),g+r*.31]],ghost?'#e1eae7':'#736875',r*.114);
+  if(alcohol<1)opacity(1-alcohol,()=>text('O',x,g,f,col,760));
+  if(alcohol>0)opacity(alcohol,()=>text('OH',x+r*.3,g,f,col,760))
+ })
+}
+function molecule(pts,nums,r,oxygen=0,oh=0,ghost=false,link=1){
+ pts.forEach((p,i)=>{if(i)opacity(i===3?link:1,()=>bond(pts[i-1],p,r,ghost))});
+ if(oxygen&&pts.length>=2)oxyGroup(pts[1],r,oxygen,oh,ghost);
+ pts.forEach((p,i)=>carbon(p,nums[i],r,ghost))
+}
+function co2(p,n,r,ghost=false,appear=1){
+ const [x,y]=p;
+ for(let k of [-1,1]){
+  let e=[x+k*1.94*r*appear,y];
+  opacity(appear,()=>{
+   for(let h of [-.13,.13])line([[x,y+h*r],[e[0],y+h*r]],ghost?'#e0eae6':'#907b78',r*.13);
+   circle(...e,r*.67,ghost?'#f8fbfa':'#ffb2a5',ghost?'#d7e4df':'#bb5b54',1.2);
+   if(!ghost)text('O',...e,r*.83,'#852d28',700)
+  })
+ }carbon(p,n,r,ghost)
+}
+function electron(x,y,r=8){
+ circle(x,y,r+1.45,'white');circle(x,y,r,'#347ace','#225ca6',.8);
+ line([[x-r*.44,y],[x+r*.44,y]],'white',r*.235)
+}
+function capsule(x,y,full,scale=1,loaded=full,angle=0){
+ group(x,y,scale,()=>{
+  const bg=full?'#e2f2ff':'#efe6fc',edge=full?'#428ac1':'#9a78cb';
+  const fade=c.createLinearGradient(0,-19,0,19);fade.addColorStop(0,'#ffffff');fade.addColorStop(.58,bg);fade.addColorStop(1,full?'#c7e4ff':'#e3d3fa');
+  rect(-46,-19,92,38,19,fade,edge,1.6);
+  text(full?'NADH':'NAD⁺',0,0,20,full?'#155d9b':'#694195',730);
+  if(loaded){electron(-11,19,8.3);electron(11,19,8.3)}
+ },angle);
+}
+function atpIcon(x,y,scale){
+ group(x,y,scale,()=>{
+  line([[-35,0],[37,0]],'#655b73',3);
+  function shape(ps,fill,edge){c.beginPath();for(let [x,y] of ps)c.lineTo(x,y);c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=1.4;c.strokeStyle=edge;c.stroke()}
+  shape([[-46,0],[-40,-7],[-26,-7],[-26,7],[-40,7]],'#9de1f3','#2886a1');
+  shape([[-21,0],[-13,-7],[-5,0],[-8,9],[-18,9]],'#ffd299','#c17031');
+  for(let i=0;i<3;i++){let a=6+i*16;circle(a,0,6.7,'#ffb5c5','#b54a71',1);text('P',a,.3,8.5,'#792543',720)}
+ })
+}
+function atpBadge(x,y,sc,pulse){
+ group(x,y,sc,()=>{
+  const a=pulse>0?1+.075*pulse:1;
+  if(pulse>0)opacity(pulse*.8,()=>rect(-66,-15,132,55,12,'#fff0be'));
+  atpIcon(0,-2,a);text('正味 2 ATP',0,23,18*a,'#905015',740)
+ })
+}
+function oxygenIcon(x,y,k=1){
+ group(x,y,k,()=>{for(let i of [-1,1]){circle(i*9,0,10.6,'#ffb2a5','#b6584f',1.4);text('O',i*9,0,13,'#8f3933',750)}})
+}
+function mitochondrion(x,y,k,angle=0){
+ group(x,y,k,()=>{
+  let outer=new Path2D("M-43 0C-43-16-28-21-10-19C8-16 18-23 31-18C47-13 48 10 32 17C20 23 7 16-8 19C-29 23-43 16-43 0Z"),
+   inner=new Path2D("M-36 0Q-36-12-25-12V0C-25 6-18 6-18 0V-13L-8-12V-3C-8 4-1 4-1-3V-12L10-12V0C10 6 17 6 17 0V-13C38-18 44 11 26 12L7 12V6C7 1 1 1 1 6V12L-10 12V7C-10 2-17 2-17 7V13Q-36 16-36 0Z");
+  c.fillStyle='#fbc7b3';c.fill(outer);c.lineWidth=1.65;c.strokeStyle='#7a685a';c.stroke(outer);
+  c.fillStyle='#fff9df';c.fill(inner);c.lineWidth=1.5;c.strokeStyle='#b46b52';c.stroke(inner)
+ },angle)
+}
+
+// Coordinates mark the centres of the carbon skeletons. Each branch keeps
+// the original glucose numbers, from the methyl to the carboxyl carbon.
+function layout(kind,vertical,mini=false){
+ const a=kind==='alc',b=kind==='resp';
+ if(mini)return {kind,v:true,mini:true,r:10.7,g:[96,67],p:[[52,194],[140,194]],
+  mid:[[53,280],[139,280]],end:[[52,383],[140,383]],gas:[[53,433],[139,433]],gly:[96,136],red:[96,334]};
+ if(vertical)return {kind,v:true,r:14,g:[130,36],p:[[71,201],[187,201]],mid:[[70,321],[187,321]],
+  end:a?[[58,466],[154,466]]:[[70,371],[186,371]],gas:[[247,466],[337,466]],gly:[130,119],red:[130,a?402:302],
+  lx:266,rx:348,ly:118,ry:a?379:b?255:289,mito:[118,341],out:[[39,438],[101,438],[163,438],[225,438],[287,438],[349,438]]};
+ const x=a?382:b?423:522,finalX=a?896:941,G=a?265:b?293:335,F=a?773:b?678:742;
+ return {kind,v:false,r:a?17:19,g:[a?111:128,237],p:[[x,198],[x,294]],mid:[[640,198],[640,294]],
+  end:[[finalX,198],[finalX,294]],gas:[[1022,198],[1022,294]],gly:[G,237],red:[F,237],
+  lx:G,rx:F,ly:30,ry:94,mito:[695,242],out:[[849,202],[930,202],[1011,202],[849,287],[930,287],[1011,287]]}
+}
+function sugar(L){
+ const [x,y]=L.g,d=L.r*1.84;
+ return [0,1,2,3,4,5].map(i=>[x+(i-2.5)*d,y+(i%2?-.51:.51)*L.r])
+}
+function triple(p,r){return [[p[0]-1.89*r,p[1]+.44*r],[p[0],p[1]-.48*r],[p[0]+1.89*r,p[1]+.44*r]]}
+function pair(p,r){return [[p[0]-.98*r,p[1]+.27*r],[p[0]+.98*r,p[1]-.27*r]]}
+function endpoint(L,i){
+ return L.kind==='alc'?pair(L.end[i],L.r):triple(L.end[i],L.r)
+}
+function fading(u,lo,hi,still){
+ return still?1:1-ease(u,lo,lo+.017)+ease(u,hi-.017,hi)
+}
+function shortNames(L,u,still){
+ const {kind,p,g,r,end,gas,mid}=L;
+ text(kind==='alc'?'アルコール発酵':'乳酸発酵',96,18,16,teal);
+ opacity(fading(u,.046,.178,still),()=>text('グルコース',g[0],94,14));
+ opacity(fading(u,.455,.595,still),()=>text('ピルビン酸 × 2',96,219,14));
+ if(kind==='alc'){
+  opacity(fading(u,.595,.801,still),()=>text('アセトアルデヒド × 2',96,305,13));
+  text('エタノール × 2',96,410,14);
+  text('CO₂ × 2',96,452,12,red);
+ }else text('乳酸 × 2',96,410,14)
+}
+function names(L,u,still){
+ const {kind,p,g,r,end,gas,mid,v}=L;
+ if(L.mini){shortNames(L,u,still);return}
+ const a=kind==='alc',b=kind==='resp';
+ let fs=v?16:a?20:22;
+ opacity(fading(u,.046,.178,still||!v),()=>text('グルコース',g[0],v?73:355,fs));
+ opacity(fading(u,.45,.598,still||!v),()=>text('ピルビン酸 × 2',v?129:p[0][0],v?237:355,fs));
+ if(a){
+  opacity(fading(u,.601,.809,still||!v),()=>text('アセトアルデヒド × 2',v?129:mid[0][0],v?351:355,v?15:19));
+  text('エタノール × 2',v?106:end[0][0]-9,v?500:355,v?16:18);
+  text('CO₂ × 2',v?296:gas[0][0]+1,v?500:355,v?16:18);
+ }else if(!b)text('乳酸 × 2',v?129:end[0][0],v?end[0][1]+37:355,fs);
+ else{
+  text('CO₂ × 6',v?192:930,v?472:355,fs);
+  opacity(fading(u,.63,.835,still||!v),()=>text('ミトコンドリア',v?118:690,v?398:355,v?14:18,'#88482e'))
+ }
+}
+function staticMolecules(L,which='all',ghost=false){
+ const {g,r,p,gas,end,mid,kind}=L;
+ if(which==='all'||which==='g')molecule(sugar(L),[1,2,3,4,5,6],r,0,0,ghost);
+ for(let i of [0,1]){
+  let ns=ids[i];
+  if(which==='all'||which==='p')molecule(triple(p[i],r),ns,r,1,0,ghost);
+  if(kind==='alc'&&(which==='all'||which==='mid'))molecule(pair(mid[i],r),ns,r,1,0,ghost);
+  if(which==='all'||which==='end'){
+   if(kind==='resp'){
+    ns.forEach((n,j)=>co2(L.out[i*3+j],n,L.v?10:13,ghost))
+   }else{
+    molecule(endpoint(L,i),ns,r,1,1,ghost);
+    if(kind==='alc')co2(gas[i],ns[2],r*(L.mini?.7:.88),ghost)
+   }
+  }
+ }
+}
+function routes(L,u,still){
+ const {kind,v,gly,red:dest,mini}=L,a=kind==='alc',b=kind==='resp';
+ const pulse=still?0:Math.sin(PI*ramp(u,.262,.46));
+ let pre=still?1:fading(u,.04,.395,still), post=still?1:fading(u,.44,.86,still);
+ const pale=still?1:.22,sz=v?12:16;
+ const [x,y]=gly,[X,Y]=dest;
+ if(mini){
+  opacity(.18+.82*pre,()=>arrow(96,111,96,161,blue,2,10));
+  opacity(pre,()=>text('解糖系',47,131,13,blue));
+  opacity(pre,()=>text('2 ATP',143,131,13,'#905015'));
+  if(a){
+   opacity(.18+.82*post,()=>arrow(96,232,96,249,teal,2,9));
+   opacity(post,()=>text('脱炭酸',48,241,13,teal));
+   opacity(post,()=>arrow(96,319,96,346,teal,2,10));
+  }else{
+   opacity(.18+.82*post,()=>arrow(96,239,96,346,teal,2,10));
+   opacity(post,()=>text('還元',50,300,14,teal));
+   text('CO₂ なし',96,439,13,muted,600,5)
+  }
+  return
+ }
+ if(v){
+  opacity(.16+.84*pre,()=>arrow(130,91,130,154,blue,3,sz));
+  opacity(pre,()=>text('解糖系',66,121,18,blue));
+  opacity(still?1:fading(u,.042,.352,still),()=>atpBadge(195,110,.83,pulse));
+  if(a){
+   opacity(post,()=>{
+    arrow(130,253,130,278,teal,3,sz);text('脱炭酸',68,265,17,teal);
+    arrow(130,374,130,420,teal,3,sz);text('還元',69,398,17,teal);text('追加 0 ATP',195,397,14,muted,640);
+   })
+  }else if(b){
+   opacity(post,()=>{arrow(120,258,120,300,teal,3,sz);text('好気呼吸',65,275,16,teal)});
+  }else{
+   opacity(post,()=>{arrow(130,258,130,L.end[0][1]-47,teal,3,sz);text('還元',67,Y-10,18,teal);text('追加 0 ATP',193,Y-10,15,muted,640)})
+  }
+ }else{
+  opacity(.14+.86*pre,()=>arrow(a?216:246,y,L.p[0][0]-73,y,blue,4,sz));
+  opacity(pre,()=>text('解糖系',x,y-36,22,blue));
+  opacity(still?1:fading(u,.04,.367,still),()=>atpBadge(x,y+38,a?.93:1,pulse));
+  if(a){
+   opacity(post,()=>{
+    arrow(458,y,562,y,teal,4,sz);text('脱炭酸',509,201,21,teal);
+    arrow(702,y,837,y,teal,4,sz);text('還元',X,201,21,teal);
+    text('追加 0 ATP',X,277,18,muted,620)
+   })
+  }else if(b){
+   opacity(post,()=>{arrow(500,y,582,y,teal,4,sz);arrow(795,y,813,y,teal,3,12);text('好気呼吸',542,195,18,teal)})
+  }else{
+   opacity(post,()=>{arrow(610,y,852,y,teal,4,sz);text('ピルビン酸の還元',735,200,21,teal);text('追加 0 ATP',735,278,19,muted,620)})
+  }
+ }
+}
+function respiration(L,u,still){
+ const {v,mito:m}=L;
+ mitochondrion(...m,v?1.73:2.29,-.14);
+ const pos=v?[251,362]:[892,68],out=v?[339,362]:[1010,68];
+ const off=still?0:Math.sin(PI*ramp(u,.61,.80));
+ oxygenIcon(pos[0],pos[1]+5*off,v?.87:1.04);
+ text('O₂',pos[0],pos[1]+(v?25:30),v?14:17,red,670);
+ arrow(pos[0]+(v?23:32),pos[1],out[0]-(v?35:43),out[1],teal,2.5,v?9:13);
+ const pulse=still?0:Math.sin(PI*ramp(u,.841,.946));
+ for(let j of [-1,1])group(out[0]+j*(v?16:20),out[1],(v?.81:.99)*(1+pulse*.1),()=>{
+  circle(0,0,10.6,'#ffb2a5','#b6584f',1.25);text('O',0,0,13,'#8f3933');
+  for(let i of [-1,1]){circle(11*i,-8,6.4,'#f7fbfc','#81a7b5',1);text('H',11*i,-8,8,'#39678c')}
+ });
+ text('2 H₂O',out[0],pos[1]+(v?25:30),v?14:17,blue);
+ if(!still&&u>=.748&&u<.853){
+  let s=ease(u,.748,.853);
+  for(let i of [0,1]){
+   let path=bez([m[0]+(i?20:-20)+(v?9.8:0),m[1]-(v?16:30.25)],
+    v?[152+i*31,309]:[755+i*50,140],v?[180+i*28,324]:[771+i*42,68],[pos[0]+(i?9:-9),pos[1]],s);
+   for(let j of [-1,1])opacity(1-ease(s,.91,1),()=>electron(path[0]+(v?0:j*11*(1-s)),path[1]+j*(v?7:9*s),6.4))
+  }
+ }
+}
+
+// One path for both NAD molecules. The upper/outer path is the return trip.
+function loop(L,u,still){
+ let {v,lx,rx,ly,ry,kind,r}=L;
+ let midX=(lx+rx)/2, midY=(ly+ry)/2;
+ const arrive=v?[lx,ry]:[rx,ry],start=v?[lx,ly]:[lx,ry];
+ const pathCol='#6ba7cf',returnCol='#ad92cb';
+ function curve(a,b,d,e,col){
+  c.beginPath();c.moveTo(...a);c.bezierCurveTo(...b,...d,...e);
+  c.strokeStyle=col;c.lineWidth=v?2.25:2.9;c.stroke()
+ }
+ if(v){
+  curve([rx,ly],[rx,ly-52],[lx,ly-52],[lx,ly],returnCol);
+  curve([lx,ry],[lx,ry+52],[rx,ry+52],[rx,ry],returnCol);
+  line([[lx,ly],[lx,ry]],pathCol,2.6);line([[rx,ry],[rx,ly]],returnCol,2.6);
+  arrowHead(lx,ry-33,PI/2,pathCol,11);arrowHead(rx,ly+36,-PI/2,returnCol,11)
+ }else{
+  curve([lx,ly],[lx-60,ly],[lx-60,ry],[lx,ry],returnCol);
+  curve([rx,ry],[rx+60,ry],[rx+60,ly],[rx,ly],returnCol);
+  line([[lx,ry],[rx,ry]],pathCol,3);line([[rx,ly],[lx,ly]],returnCol,3);
+  arrowHead(rx-34,ry,0,pathCol,15);arrowHead(lx+34,ly,PI,returnCol,15)
+ }
+ if(still){
+  if(v){
+   capsule(lx,midY,true,.73);capsule(rx,midY,false,.73);
+   text('× 2',lx,midY+34,14,blue,710,6);text('× 2',rx,midY+34,14,violet,710,6);
+  }else{
+   capsule(midX-11,ry,true,1);capsule(midX-11,ly,false,1);
+   text('× 2',midX+62,ry,18,blue,720,7);text('× 2',midX+62,ly,18,violet,720,7)
+  }
+  return []
+ }
+ let pos=pt(start,arrive,v&&kind==='alc'?ease(u,.555,.669):ease(u,.283,.618));
+ if(u>=.756){
+  if(v){
+   if(u<.84)pos=bez(arrive,[lx,ry+52],[rx,ry+52],[rx,ry],ramp(u,.756,.84));
+   else if(u<.925)pos=pt([rx,ry],[rx,ly],ramp(u,.84,.925));
+   else pos=bez([rx,ly],[rx,ly-52],[lx,ly-52],start,ease(u,.925,1))
+  }else{
+   if(u<.82)pos=bez(arrive,[rx+60,ry],[rx+60,ly],[rx,ly],ramp(u,.756,.82));
+   else if(u<.942)pos=pt([rx,ly],[lx,ly],ramp(u,.82,.942));
+   else pos=bez([lx,ly],[lx-60,ly],[lx-60,ry],start,ease(u,.942,1))
+  }
+ }
+ const full=u>=.268&&u<.732,loaded=u>=.268&&u<.674;
+ const sc=v?.7:.88;
+ return [0,1].map(i=>{
+  let k=2*i-1,x=pos[0]+(v?0:k*45),y=pos[1]+(v?k*20:0);
+  capsule(x,y,full,sc,loaded);
+  return [[x-11*sc,y+19*sc],[x+11*sc,y+19*sc]]
+ })
+}
+function moveElectrons(L,u,nad,inter,dest){
+ const pickup=u>=.177&&u<.268,donate=u>=.674&&u<.748;
+ if(!pickup&&!donate)return;
+ const v=L.v,r=L.r;
+ let f=pickup?ease(u,.177,.268):ease(u,.674,.748);
+ for(let i of [0,1]){
+  let m=pickup?inter[i][2]:(L.kind==='resp'?[L.mito[0]+(i?20:-20),L.mito[1]-16]:dest[i][1]);
+  for(let j of [0,1]){
+   let offset=2*j-1;
+   const a=nad[i][j],b=[m[0]+(v?r*.7:offset*11),m[1]+(v?offset*7:-r*.75)];
+   let [x,y]=a,[xx,yy]=b;
+   const ctrl1=v?[x-35,y+(i?6:-38)+offset*6]:[x+(i?60:-15)+offset*12,y+27],
+         ctrl2=v?[xx+(i?18:56),yy+(i?9:-57)+offset*9]:[xx+(i?114:-26)+offset*14,yy-38];
+   const pos=bez(a,ctrl1,ctrl2,b,pickup?1-f:f);
+   opacity(.32,()=>{c.beginPath();c.moveTo(...a);c.bezierCurveTo(...ctrl1,...ctrl2,...b);c.strokeStyle='#347ace';c.lineWidth=2;c.setLineDash([3,6]);c.stroke();c.setLineDash([])});
+   opacity(!pickup&&L.kind==='resp'?1:ease(pickup?f:1-f,0,.13),()=>electron(...pos,v?6.2:7.7))
+  }
+ }
+}
+function intermediates(L){
+ const {gly:g,v,r,p}=L;
+ return [0,1].map(i=>triple(v?[p[i][0],g[1]+6]:[g[0]-15,p[i][1]],r))
+}
+function sugarSplit(L,u,I){
+ const S=sugar(L),{r,v}=L;
+ let k=ease(u,.042,.18),shift=ease(u,.265,.4);
+ let ps=[[],[]];
+ for(let i of [0,1]){
+  const start=i?S[4]:S[1],target=I[i][1];
+  const mid=pt(start,target,k);
+  if(i===1){mid[1]+=Math.sin(k*PI)*r*.94;mid[0]+=Math.sin(k*PI)*r*.42}
+  else{mid[1]-=Math.sin(k*PI)*r*.8;mid[0]-=Math.sin(k*PI)*r*.5}
+  for(let j of [0,1,2]){
+   const orig=S[ids[i][j]-1];
+   const theta=i?PI*k:0;
+   let dx=orig[0]-start[0],dy=orig[1]-start[1];
+   let q=[mid[0]+dx*Math.cos(theta)-dy*Math.sin(theta),mid[1]+dx*Math.sin(theta)+dy*Math.cos(theta)];
+   q=pt(q,I[i][j],ease(k,.78,1));
+   ps[i].push(pt(q,triple(L.p[i],r)[j],shift))
+  }
+ }
+ if(k<.15)opacity(1-k/.15,()=>bond(ps[0][2],ps[1][2],r));
+ ps.forEach((p,i)=>molecule(p,ids[i],r,ease(u,.307,.398)))
+}
+function alcGas(L,u,i,start){
+ const f=ease(u,.482,.675),r=L.r;
+ let [x,y]=start,[X,Y]=L.gas[i],q;
+ if(L.mini){
+  let outer=i?173:19;
+  q=bez(start,[outer,y+50],[outer,Y-32],L.gas[i],f);
+ }else if(L.v){
+  const via=[X,259];
+  if(u<.562)q=bez(start,[x+40,y+5],[X-27,238],via,ease(u,.482,.562));
+  else q=pt(via,L.gas[i],ease(u,.562,.67))
+ }else{
+  let bend=i?42:-92;
+  q=bez(start,[x+119,y+bend],[X-93,Y+bend],L.gas[i],f)
+ }
+ co2(q,ids[i][2],r*mix(1,L.mini?.7:.88,f),false,ease(f,0,.34))
+}
+function active(L,u,nad){
+ const {kind,p,mid,end,r,v,mini}=L,a=kind==='alc',b=kind==='resp',I=intermediates(L);
+ if(u<.4){
+  sugarSplit(L,u,I);if(!mini)moveElectrons(L,u,nad,I,null);return
+ }
+ let dest=[];
+ for(let i of [0,1]){
+  let ns=ids[i],start=triple(p[i],r),via=a?pair(mid[i],r):start;
+  if(a&&u<.482){
+   let f=ease(u,.456,.482);
+   let a1=start.map((q,j)=>pt(q,[q[0]+(v?0:14),q[1]+(v?9:0)],f));
+   molecule(a1,ns,r,1);
+   continue
+  }
+  if(a){
+   let f=ease(u,.482,.591);
+   let moved=start.map(q=>[q[0]+(v?0:14),q[1]+(v?9:0)]);
+   if(f<.11)opacity(1-f/.11,()=>bond(moved[1],moved[2],r));
+   alcGas(L,u,i,moved[2]);
+   via=via.map((q,j)=>pt(moved[j],q,f))
+  }
+  if(b){
+   let f=ease(u,.464,.623),det=ease(u,.61,.834);
+   let center=[L.mito[0]+(v?(i?37:-37):0),L.mito[1]+(v?0:i?18:-18)];
+   let q=triple(center,r*.58);
+   let tmp=start.map((a,j)=>pt(a,q[j],f));
+   if(det===0)molecule(tmp,ns,r*mix(1,.58,f),1-f);
+   else tmp.forEach((p,j)=>{
+    const k=ease(u,.61+(2-j)*.019,.797+(2-j)*.019);
+    let end=L.out[i*3+j],current=pt(p,end,k);
+    current[1]-=Math.sin(k*PI)*(v?10:18)*(1-i*2);
+    co2(current,ns[j],mix(r*.58,v?10:13,k),false,ease(k,0,.32))
+   });
+   continue
+  }
+  let en=endpoint(L,i),q=triple(v?[p[i][0],L.red[1]]:[L.red[0],p[i][1]],r);
+  if(a)q=pair(v?[mid[i][0],L.red[1]]:[L.red[0],mid[i][1]],r);
+  let f=ease(u,a?.6:.489,.66),to=ease(u,.751,.852);
+  let pts=via.map((k,j)=>pt(pt(k,q[j],f),en[j],to));
+  molecule(pts,ns,r,1,ease(u,.709,.758));dest.push(pts)
+ }
+ if(!mini)moveElectrons(L,u,nad,I,dest);
+}
+function diagram(L,u,still){
+ names(L,u,still);
+ if(L.kind==='resp')respiration(L,u,still);
+ routes(L,u,still);
+ let nad=L.mini?[]:loop(L,u,still);
+ if(still)staticMolecules(L);
+ else{
+  if(u>.08)opacity(ease(u,.08,.16),()=>staticMolecules(L,'g',true));
+  if(u<.36||u>.48)opacity(1-ease(u,.3,.36)+ease(u,.48,.558),()=>staticMolecules(L,'p',true));
+  if(L.kind==='alc')opacity(1-ease(u,.53,.59)+ease(u,.61,.66),()=>staticMolecules(L,'mid',true));
+  if(u<.816)opacity(1-ease(u,.77,.816),()=>staticMolecules(L,'end',true));
+  opacity(1-ease(u,.946,1),()=>active(L,u,nad));
+  if(u>.928)opacity(ease(u,.928,1),()=>group(0,0,1,()=>{
+   c.translate(L.v?0:-12*(1-ease(u,.928,1)),L.v?-8*(1-ease(u,.928,1)):0);staticMolecules(L,'g',false)
+  }))
+ }
+}
+
+// A cycle is a function of a single playhead. Scrubbing, pausing and
+// switching the comparison view never changes the chemical state.
+function resize(){
+ const box=$('player'), width=box.clientWidth,kind=route();
+ compact=width<720;smallCompare=kind==='both'&&width<710;
+ if(kind==='both'){W=smallCompare?384:830;H=smallCompare?516:558}
+ else if(compact){W=384;H=kind==='alc'?530:kind==='resp'?500:438}
+ else {W=1080;H=385}
+ let cssWidth=Math.min(width,compact?485:kind==='both'?Math.min(855,Math.max(715,(innerHeight-395)*W/H)):1160);
+ if(zoom){
+  let extra=['conditions','caption','controls','stat'].reduce((s,id)=>s+$(id).offsetHeight,0)+box.querySelector('.topline').offsetHeight;
+  cssWidth=Math.min(width,Math.max(Math.min(width,compact?310:745),(box.clientHeight-extra-8)*W/H))
+ }
+ stage.style.width=cssWidth+'px';stage.style.height=(cssWidth*H/W)+'px';
+ ratio=Math.min(3,window.devicePixelRatio||1);
+ stage.width=Math.round(cssWidth*ratio);stage.height=Math.round(cssWidth*H/W*ratio);
+ draw()
+}
+function comparison(u){
+ if(smallCompare){
+  line([[192,5],[192,452]],'#d5e4de',1.2);
+  for(let i of [0,1])group(i*192,0,1,()=>diagram(layout(i?'alc':'lac',true,true),u,overview));
+  line([[15,462],[369,462]],'#d5e4de',1);
+  if(overview){
+   capsule(62,487,true,.69);text('× 2',110,487,14,blue);
+   arrow(138,487,245,487,teal,2.4,11);
+   capsule(293,487,false,.69);text('× 2',342,487,14,violet)
+  }else{
+   const charged=u>=.268&&u<.732,loaded=charged&&u<.674;
+   const collect=u>=.177&&u<.268,give=u>=.674&&u<.748;
+   line([[192,461],[192,512]],'#d5e4de',1.2);
+   for(let path of [0,1])for(let i of [0,1]){
+    const base=path*192,x=base+(i?140:52),side=base+(i?178:14);
+    capsule(x,489,charged,.75,false);
+    for(let sign of [-1,1]){
+     const a=[x+8*sign,475];
+     if(loaded)electron(...a,5.8);
+     if(!collect&&!give)continue;
+     const f=collect?1-ease(u,.177,.268):ease(u,.674,.748);
+     const mid=[side+sign*6,428],z=[x+sign*6+(collect?20:path?10:0),collect?143:321];
+     const p=f<.31?bez(a,[a[0],452],[mid[0],464],mid,f/.31):
+       bez(mid,[mid[0],collect?282:376],[mid[0],z[1]-10],z,(f-.31)/.69);
+     opacity(ease(1-f,0,.1),()=>electron(...p,5.8))
+    }
+   }
+  }
+ }else{
+  line([[415,8],[415,538]],'#d5e4de',1.25);
+  for(let i of [0,1]){
+   text(i?'アルコール発酵':'乳酸発酵',i?623:207,20,21,teal);
+   let L=layout(i?'alc':'lac',true);
+   if(!i){L.end=[[71,466],[187,466]];L.red=[130,375];L.ry=375}
+   group(i?430:14,37,1,()=>diagram(L,u,overview))
+  }
+ }
+}
+function draw(){
+ if(!W)return;
+ c.setTransform(stage.width/W,0,0,stage.height/H,0,0);
+ c.fillStyle='#fff';c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+ if(route()==='both')comparison(t);
+ else diagram(layout(route(),compact),t,overview);
+}
+function caption(){
+ const kind=route(),a=kind==='alc',b=kind==='resp',both=kind==='both';
+ if(overview){
+  if(b)return '好気呼吸では、電子が最終的に<strong>酸素</strong>に渡り、水ができます。';
+  if(both&&$('numbers').checked)return 'グルコースの <strong>③ と ④</strong> の炭素は、それぞれどこへ行くでしょうか。';
+  if(both)return '同じ 6 個の炭素が<strong>乳酸</strong>と<strong>エタノール・CO₂</strong>にそれぞれどう分かれるでしょうか。';
+  if(a)return 'ピルビン酸から <strong>CO₂</strong> が離れ、残ったアセトアルデヒドが電子を受け取ります。';
+  return 'ピルビン酸が NADH から電子を受け取り、<strong>乳酸</strong>になります。'
+ }
+ if(blocked)return '<strong>NAD⁺ が不足。</strong> 次の解糖系に進めません。「NAD⁺の再生」をオンにしてみましょう。';
+ if(t<.065)return '細胞質基質で、<strong>炭素 6 個</strong>のグルコースが解糖系に入ります。';
+ if(t<.175)return 'ATP を 2 分子使い、炭素 6 個の糖が<strong>炭素 3 個ずつ</strong>に分かれます。';
+ if(t<.276)return '解糖系の途中で、2 分子の NAD⁺ が<strong>電子を 2 個ずつ</strong>受け取ります。';
+ if(t<.39)return 'NADH が 2 分子できました。解糖系の後半で ATP を計 4 分子つくります。';
+ if(t<.475)return '<strong>ピルビン酸が 2 分子</strong>できました。解糖系で得た ATP は 4 − 2 ＝ 2 分子です。';
+ if(t<.674){
+  if(b)return 'ピルビン酸がミトコンドリアに入り、酸化されて <strong>CO₂</strong> が生じます。';
+  if(both)return 'アルコール発酵では <strong>CO₂ が 2 分子</strong>離れ、乳酸発酵では離れません。';
+  if(a)return 'ピルビン酸から CO₂ が 1 分子ずつ離れ、<strong>アセトアルデヒド</strong>ができます。';
+  return 'NADH がピルビン酸に電子を運びます。<strong>炭素 3 個</strong>はつながったままです。'
+ }
+ if(t<.762){
+  if(b)return 'NADH の電子はシャトルを介してミトコンドリアに渡り、<strong>NAD⁺</strong> が再生します。';
+  if(both)return 'NADH が、乳酸発酵ではピルビン酸に、アルコール発酵ではアセトアルデヒドに電子を渡します。';
+  return 'NADH が'+(a?'アセトアルデヒド':'ピルビン酸')+'に電子を渡し、<strong>NAD⁺</strong> に戻ります。'
+ }
+ if(t<.874){
+  if(b)return '電子伝達系の最後で酸素が電子を受け取り、水ができます。<strong>ATP の多く</strong>がミトコンドリアでつくられます。';
+  if(both)return 'どちらも<strong>NAD⁺ が 2 分子</strong>再生しました。ピルビン酸ができた後に ATP は増えません。';
+  return (a?'<strong>エタノール 2 分子と CO₂ 2 分子</strong>':'<strong>乳酸 2 分子</strong>')+'ができました。追加の ATP は 0 分子です。'
+ }
+ return '再生した<strong>NAD⁺</strong> が再び電子を受け取れるので、次の解糖系が進みます。'
+}
+function update(){
+ const msg=caption();
+ if(msg!==lastText){$('message').innerHTML=msg;lastText=msg}
+ $('caption').classList.toggle('blocked',blocked);
+ if(blocked){
+  $('amount').textContent='NAD⁺ の再生を停止中';
+  $('carbon').innerHTML='<b>NAD⁺ 0 分子</b>・ NADH 2 分子';
+  $('energy').innerHTML='解糖系で<b>正味 2 ATP</b>';
+ }else if($('amount').textContent!=='グルコース 1 分子あたり'){
+  $('amount').textContent='グルコース 1 分子あたり';
+  balance()
+ }
+ let state=overview?-1:t;
+ let k=sceneList.length-1;while(k>0&&state<sceneList[k][2])--k;
+ $('scene').value=sceneList[Math.max(k,0)][0];
+ const n=Math.round(t*1000);
+ $('seek').value=n;$('seek').style.setProperty('--progress',n/10+'%');
+ $('seek').setAttribute('aria-valuetext',overview?'全体図':$('scene').selectedOptions[0].textContent+' '+Math.round(n/10)+'%');
+ const playText=blocked?'再開':isPlaying()?'一時停止':'再生';
+ const btn=$('play');
+ if(btn.lastElementChild.textContent!==playText){
+  btn.lastElementChild.textContent=playText;
+  $('playPath').setAttribute('d',isPlaying()?'M5 4H8V16H5Z M12 4H15V16H12Z':'M5 3 17 10 5 17Z')
+ }
+ btn.title=blocked?'NAD⁺の再生をオンにして続ける':playText;
+ draw()
+}
+function balance(){
+ let kind=route(),a=kind==='alc',b=kind==='resp',both=kind==='both';
+ $('carbon').innerHTML=b?'<b>CO₂ 6 分子</b>＋ 水':both?'<b>炭素はどちらも 6 個</b>':a?'<b>エタノール 2 分子</b>＋<b>CO₂ 2 分子</b>':'<b>乳酸 2 分子</b>・ CO₂ なし';
+ $('energy').innerHTML=b?'呼吸全体で<b>約 30〜32 ATP</b>':(both?'ともに':'解糖系で')+'<b>正味 2 ATP</b>';
+}
+function modeInfo(){
+ let kind=route(),a=kind==='alc',b=kind==='resp',both=kind==='both';
+ $('conditions').hidden=mode!=='oxy';$('regenLabel').hidden=b;
+ $('cell').hidden=a;$('yeast').hidden=!a;
+ $('conditionNote').textContent=model==='yeast'?(oxygen==='air'?'糖が多いと、酸素があっても発酵します。ここでは発酵に注目します。':'酸素がない条件で、アルコール発酵を行う例です。'):(oxygen==='air'?'酸素を使い、グルコースを完全に分解する例です。':'酸素が使えないとき、乳酸発酵で解糖系を続ける例です。');
+ const result=b?'CO₂ 6 分子と水':a?'エタノール 2 分子と CO₂ 2 分子':'乳酸 2 分子';
+ stage.setAttribute('aria-label',both?'左は乳酸発酵、右はアルコール発酵。グルコース由来の炭素 6 個の行方を比較します。':'グルコース 1 分子から解糖系でピルビン酸 2 分子ができ、'+result+'が生じます。NADH は電子を渡し、NAD⁺ に戻ります。');
+ balance();
+ sceneList=[[-1,'全体図',-1],[0,'解糖系',0],[.228,'NADH の生成',.17],[.43,'ピルビン酸',.375],
+   [.59,b?'ミトコンドリア':a?'脱炭酸':both?'炭素の行方':'NADH の移動',.475],
+   [.709,'電子の受け渡し',.674],[.847,b?'呼吸の生成物':'NAD⁺ の再生',.762],[.94,'次の解糖系',.91]];
+ $('scene').replaceChildren(...sceneList.map(([v,label])=>new Option(label,v)));
+ if(b){blocked=false;resumeOnEnable=false}
+ checkBlock();update();resize()
+}
+function checkBlock(){
+ if(!canRegen()&&t>=lockTime){
+  if(!blocked)resumeOnEnable=running;
+  t=lockTime;blocked=true;running=false;
+ }else blocked=false
+}
+function reset(){
+ t=0;running=false;blocked=false;overview=true;prev=null;resumeOnEnable=false;
+ $('regen').checked=true;update()
+}
+function jump(f){
+ if(f<0){reset();return}
+ overview=false;t=clamp(f);running=false;resumeOnEnable=false;prev=null;checkBlock();update()
+}
+function play(){
+ if(blocked){$('regen').checked=true;blocked=false;running=true}
+ else{if(t>=1)t=0;overview=false;running=!running}
+ prev=null;update()
+}
+function tick(now){
+ if(isPlaying()&&!document.hidden){
+  if(prev!==null){t+=Math.min(now-prev,100)/1000/duration*rate;if(t>=1)t%=1}
+  prev=now;checkBlock();update()
+ }
+ requestAnimationFrame(tick)
+}
+function setZoom(){
+ zoom=!zoom;$('player').classList.toggle('zoom',zoom);
+ const name=zoom?'拡大表示を終了':'拡大表示';$('expand').title=name;$('expand').setAttribute('aria-label',name);
+ $('expandPath').setAttribute('d',zoom?'M4 9H9V4m6 0v5h5m0 6h-5v5M4 15h5v5':'M9 4H4v5m11-5h5v5m-5 11h5v-5M9 20H4v-5');
+ for(const el of all('header,.intro,.notes,main>details,footer'))el.inert=zoom;
+ resize()
+}
+for(const key of ['mode','rate','model','oxygen']){
+ const buttons=all('[data-'+key+']');
+ for(const button of buttons)button.addEventListener('click',()=>{
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+  const value=button.dataset[key];
+  if(key==='rate'){rate=+value;return}
+  if(key==='mode'){mode=value}
+  if(key==='model')model=value;
+  if(key==='oxygen')oxygen=value;
+  modeInfo()
+ })
+}
+$('play').addEventListener('click',play);$('reset').addEventListener('click',reset);
+function pauseForScene(){if(isPlaying()){running=false;prev=null;update()}}
+$('scene').addEventListener('pointerdown',pauseForScene);
+$('scene').addEventListener('keydown',pauseForScene);
+$('scene').addEventListener('change',()=>jump(+$('scene').value));
+$('seek').addEventListener('input',()=>jump(+$('seek').value/1000));
+$('numbers').addEventListener('change',update);
+$('regen').addEventListener('change',()=>{
+ if($('regen').checked){
+  if(blocked&&resumeOnEnable){running=true;prev=null}
+  blocked=false;resumeOnEnable=false
+ }else{
+  if(overview||t>=lockTime){let resume=overview||running;jump(lockTime);resumeOnEnable=resume}
+ }
+ update()
+});
+$('expand').addEventListener('click',setZoom);
+document.addEventListener('visibilitychange',()=>{prev=null});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&zoom)setZoom();
+ if(e.target.matches('select,input,button,summary,a')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)play()}
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(t+(e.key==='ArrowRight'?.025:-.025))}
+});
+window.addEventListener('resize',resize);
+modeInfo();requestAnimationFrame(tick);
+})();
+</script>
+</body></html>
+

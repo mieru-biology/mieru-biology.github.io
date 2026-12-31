@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="出芽する酵母とアルコール発酵で生じる二酸化炭素">
+<title>見える発酵</title>
+<g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(31 53) rotate(9) scale(1.27)" ><ellipse cx="0" cy="4" rx="19" ry="24" fill="#fff9e7" stroke-width="2"/><ellipse cx="14" cy="-18" rx="11" ry="12" fill="#fff9e7" stroke-width="2"/><path d="M-17 4Q-15 -19 4 -17Q7 -16 7 -20Q10 -30 19 -25Q27 -16 17 -11Q10 -10 13 -5C24 20 -7 42 -17 4Z" fill="#d7eab6" stroke="#527b63" stroke-width="1.45"/><circle cx="-5" cy="-0.3" r="6.6" fill="#c7b3e4" stroke="#527b63" stroke-width="1.65"/><circle cx="5" cy="12" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.5"/><circle cx="15" cy="-19" r="2.6" fill="#ffd38a" stroke="none" stroke-width="0"/></g></g>
+<g stroke-linecap="round" fill="none" stroke="#78ad9b" stroke-width="1.8">
+<path d="M66 66Q84 59 84 40" stroke-dasharray="3 5"/><path d="M79 44L84 37L89 43"/>
+<circle cx="94" cy="75" r="12" fill="#e5f7ef"/><circle cx="97" cy="50" r="4.5" fill="#e5f7ef"/><circle cx="73" cy="80" r="5" fill="#e5f7ef"/>
+</g><g transform="translate(91 21) rotate(-17)">
+<path d="M-20 -2H20M-20 2H20" stroke="#756b68" stroke-width="2"/>
+<circle cx="-19" r="8" fill="#ffb2a5" stroke="#bb5b54" stroke-width="1.8"/><circle cx="19" r="8" fill="#ffb2a5" stroke="#bb5b54" stroke-width="1.8"/>
+<circle r="10" fill="#c6acf7" stroke="#805eb2" stroke-width="1.8"/>
+<path d="M-4 -5L-1 -6M-22 -3L-20 -4M16 -3L18 -4" stroke="#fff" stroke-width="2.3" stroke-linecap="round" opacity=".9"/></g>
+</svg>
