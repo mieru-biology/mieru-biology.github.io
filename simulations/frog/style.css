@@ -158,3 +158,11 @@ body.theater #cutMap{right:130px}
  aside:has(#flowRow:not([hidden])) .options label{min-height:36px;padding:5px 0}
  aside:has(#flowRow:not([hidden])) #description{line-height:1.65;font-size:15px}
 }
+
+/* Keep the embryo stationary while adjacent stage descriptions change. */
+@media(min-width:791px){
+ aside:has(#flowRow:not([hidden])) #description{min-height:5lh}
+}
+@media(min-width:1200px){
+ aside:has(#flowRow:not([hidden])) #description{min-height:4lh}
+}

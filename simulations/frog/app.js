@@ -48,7 +48,7 @@ const motion=[
  ['第5卵割','割球が上下に分かれ、動物極側と植物極側で大きさの差が見られます。'],
  ['第6卵割','動物極側の分裂が先に進み、割球ごとに分裂のタイミングがずれていきます。'],
  ['胞胚腔の拡大','卵割がさらに進み、内部の液体で満たされた空間が動物極側で広がっていきます。'],
- ['原口の形成','植物半球の背側がくぼみ、<strong>原口</strong>ができます。縁に近づく細胞を追ってみましょう。'],
+ ['原口の形成','植物半球の背側がくぼみ、<strong>原口</strong>ができます。縁に近づく細胞を追いましょう。'],
  ['原腸の拡大','<strong>原口背唇</strong>を回り込んだ細胞は、外側の細胞層に沿って動物極側へ進みます。外側の層は植物極側へ広がります。'],
  ['原口の縮小','卵黄の多い細胞が胚の中に取り込まれます。原腸と胞胚腔の大きさを比べてみましょう。'],
  ['神経板の広がり','ここからは背側に注目します。脊索などからの働きかけで、外胚葉の一部が神経組織になります。'],
@@ -108,7 +108,9 @@ function size(){
  if(resized&&lastStage>=0)chapterScroll(lastStage,false);
  notes.width=Math.round(W*px);notes.height=Math.round(H*px);ctx.setTransform(px,0,0,px,0,0);dirty=true;
 }
-new ResizeObserver(size).observe(field);
+// Resizing clears both canvases. Do so immediately before rendering, never
+// in the observer between a completed frame and the browser's paint.
+new ResizeObserver(()=>{dirty=true}).observe(field);
 function chapterScroll(i,live){
  let el=chapterEls[i],row=$('chapters');
  if(!el)return;
@@ -160,10 +162,15 @@ function showText(){
  else if(t>14.04&&t<14.38){kind='神経胚後期';name='中胚葉の分化が進む';prose='体節の腹側に、前腎のもとになる部分が見え始めます。側板の中にもすき間ができます。'}
  else if(t>=13.76&&t<13.91){kind='神経胚';name='神経管の閉鎖';prose='左右の神経ひだが合わさると、溝の内側が<strong>神経管</strong>の内面になります。管は表皮から分かれていきます。'}
  const watching=gas&&mode==='cut'&&$('flow').checked;
- if(watching&&t<=9.04)prose+=' 正中断面の<strong>白い丸</strong>は、予定中胚葉の細胞の一つです。';
- if(lastText!==name+watching){
+ if(watching&&t<=9.04){
+   if(name==='胞胚')prose='<strong>胞胚腔</strong>は動物極側にあり、卵黄を多く含む細胞がその底をつくります。';
+   if(name==='初期原腸胚')prose='背側に三日月形のくぼみが現れ、細胞が<strong>原口背唇</strong>を回り込みます。';
+   prose+=' 正中断面の<strong>白い丸</strong>は予定中胚葉の細胞です。';
+ }
+ const textKey=name+(watching?'_flow':'');
+ if(lastText!==textKey){
   $('stageName').textContent=miniTitle.textContent=name;$('kind').textContent=kind;
-  $('description').innerHTML=prose;lastText=name+watching;
+  $('description').innerHTML=prose;lastText=textKey;
  }
  const stageIndex=steps.reduce((a,v,i)=>Math.abs(v-t)<Math.abs(steps[a]-t)?i:a,0);
  if(lastStage!==stageIndex){
@@ -445,6 +452,7 @@ function annotate(labs,opt){
 }
 const softEdge=document.createElement('canvas');softEdge.id='dissolve';softEdge.style.cssText='position:absolute;inset:0;height:100%;width:100%;pointer-events:none;';view.after(softEdge);softEdge.hidden=true;
 function draw(){
+ if(W!==field.clientWidth||H!==field.clientHeight||px!==Math.min(devicePixelRatio||1,2))size();
  eye.set(Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),Math.cos(heading)*Math.cos(tilt));
  const frame=Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26);
  scale=frame*zoom*(1-.18*smooth((t-14.5)/1.5)*(W/H<1.27?1:0)+.34*smooth((t-12)/2)*smooth((Math.abs(eye.x)-.73)/.23)*(mode==="cut"?1:0))*(.895+.105*smooth(t/.6))*(1-.078*(W<=580&&!$('legend').hidden));
@@ -509,7 +517,8 @@ function stageDuration(at){
 }
 function loop(now){
  requestAnimationFrame(loop);
- if(document.hidden||!W||!H)return;
+ if(document.hidden)return;
+ if(!W||!H){size();if(!W||!H)return}
  let idle=!playing&&!rotating&&!viewTween&&!dirty;
  if(idle&&(t>=1&&t<=15||matchMedia('(prefers-reduced-motion: reduce)').matches||$('modal').open))return;
  const frameGap=software?(neuralStage(t)?31:34):15;
