@@ -1057,7 +1057,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.playing){stop();render()}});
-for(let a of document.querySelectorAll('nav a'))a.addEventListener('click',()=>{$(a.hash.slice(1)).open=true});
+for(let a of document.querySelectorAll('nav a[href^="#"]'))a.addEventListener('click',()=>{$(a.hash.slice(1)).open=true});
 narrow.addEventListener('change',()=>{state.mobile=0;render()});
 new ResizeObserver(()=>{fitPlots();draw()}).observe($('stage'));
 window.addEventListener('resize',()=>{fitPlots();draw()});
