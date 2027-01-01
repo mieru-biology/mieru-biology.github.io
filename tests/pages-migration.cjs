@@ -40,6 +40,30 @@ async function getAsset(api,p){
   await pause(delay)
  }
 }
+// Existing deep links should select the relevant material without a second click.
+async function checkTeacherMaterials(page){
+ const select=id=>page.locator('.material-links a[href="#'+id+'"]').click()
+ const visible=page.locator('main > section:visible')
+ assert.equal(await visible.count(),1)
+ assert.equal(await visible.getAttribute('id'),'images')
+ assert.equal(await page.locator('.sheet-grid article:visible').count(),5)
+ await select('cutouts')
+ const shown=page.locator('.cut-grid article:visible')
+ assert.equal(await shown.count(),10)
+ const first=await shown.first().locator('h3').textContent()
+ await page.locator('.cut-pages [data-step="1"]').click()
+ assert.notEqual(await shown.first().locator('h3').textContent(),first)
+ await page.locator('#query').fill('ミトコンドリア')
+ assert.ok(await shown.count()>0)
+ for(const title of await shown.locator('h3').allTextContents())assert.match(title,/ミトコンドリア/)
+ await select('video')
+ assert.equal(await page.locator('.lesson-film:visible').count(),3)
+ await page.locator('.guide-link').click()
+ assert.equal(await page.locator('#copy-dev-credit').isVisible(),true)
+ await select('development')
+ assert.equal(await visible.getAttribute('id'),'development')
+ await checkTailbudDownloads(page)
+}
 // Tailbud originals are served separately from the smaller local previews.
 async function checkTailbudDownloads(page){
  const originals=['frog-development-tailbud.png','frog-tailbud-sections-4k.png']
@@ -112,7 +136,7 @@ async function run(){
    const route=path.replace(/index\.html$/,'')
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
-   if(path==='teacher-videos.html')await checkTailbudDownloads(page)
+   if(path==='teacher-videos.html')await checkTeacherMaterials(page)
    const target=redirects.get(path)
    if(target){
     const fragment=path===cellSize?'':path===microbes||path===cellLab?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'
@@ -148,6 +172,7 @@ async function run(){
    for(const width of [390,320]){
     await page.setViewportSize({width,height:850})
     assert.ok(await page.locator('body').isVisible(),path+' body '+width)
+    if(path==='teacher-videos.html')assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' overflow at '+width)
    }
    await page.setViewportSize({width:1280,height:850})
    if(path===cellLab){

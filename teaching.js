@@ -8,31 +8,73 @@
  const cards=all('.cut-grid article').map(node=>({
    node, text:normalize(node.querySelector('.picture-detail span').textContent+' '+node.querySelector('h3').textContent+' '+node.dataset.keywords)
  }))
- let group='all'
- function update(){
+ let group='all',page=0
+ const pager=$('.cut-pages'),pageSize=10
+ function update(nextPage=0){
    const words=normalize(query.value).trim().split(/\s+/)
-   let n=0
-   for(const {node,text} of cards){
-     const match=(group==='all'||node.dataset.type===group)&&words.every(word=>text.includes(word))
-     node.hidden=!match
-     if(match)n++
-   }
+   const matches=cards.filter(({node,text})=>
+     (group==='all'||node.dataset.type===group)&&words.every(word=>text.includes(word)))
+   const n=matches.length
+   const pages=Math.max(1,Math.ceil(n/pageSize))
+   page=Math.max(0,Math.min(nextPage,pages-1))
+   const start=page*pageSize, end=Math.min(start+pageSize,n)
+   const visible=new Set(matches.slice(start,end))
+   for(const card of cards)card.node.hidden=!visible.has(card)
    for(const btn of filters)btn.setAttribute('aria-pressed',String(btn.dataset.filter===group))
-   $('#count').textContent=n+'点'
+   $('#count').textContent=pages>1?(start+1)+'〜'+end+' / '+n+'点':n+'点'
    $('#missing').hidden=n>0
+   pager.hidden=pages===1
+   $('#page-count').textContent=(page+1)+' / '+pages
+   pager.querySelector('[data-step="-1"]').disabled=page===0
+   pager.querySelector('[data-step="1"]').disabled=page===pages-1
  }
  $('.material-filters').hidden=false
  $('.lookup').hidden=false
  for(const button of filters)button.addEventListener('click',()=>{group=button.dataset.filter;update()})
- query.addEventListener('input',update)
- for(const link of all('.jump-group'))link.addEventListener('click',()=>{
-   group=link.dataset.filter
-   query.value=''
-   update()
+ query.addEventListener('input',()=>update())
+ function reset(filter='all'){query.value='';group=filter;update()}
+ $('#missing button').addEventListener('click',()=>{reset();query.focus()})
+ for(const button of pager.querySelectorAll('button'))button.addEventListener('click',()=>{
+   update(page+Number(button.dataset.step))
+   $('#cut-title').focus({preventScroll:true})
+   $('#cutouts').scrollIntoView({block:'start'})
  })
- function reset(){query.value='';group='all';update()}
- $('#missing button').addEventListener('click',reset)
- $('.material-links a[href="#cutouts"]').addEventListener('click',reset)
+ update()
+
+ // Keep ordinary fragment links usable on entry, on Back, and without scripts.
+ const sections=all('main > section')
+ const categories=all('.material-links a,.guide-link')
+ function selectSection(hash){
+   const target=document.getElementById(hash.slice(1))
+   const selected=target?.closest('main > section')||$('#images')
+   for(const section of sections){
+     if(section!==selected&&!section.hidden){
+       for(const movie of section.querySelectorAll('video'))if(!movie.paused)movie.pause()
+     }
+     section.hidden=section!==selected
+   }
+   for(const link of categories){
+     if(selected.contains(document.getElementById(link.hash.slice(1))))link.setAttribute('aria-current','location')
+     else link.removeAttribute('aria-current')
+   }
+   const details=target?.closest('details')
+   if(details)details.open=true
+ }
+ for(const link of [...categories,...all('.jump-group')]){
+   link.addEventListener('click',event=>{
+     if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+     if(link.hash==='#cutouts')reset(link.dataset.filter)
+     selectSection(link.hash)
+   })
+ }
+ window.addEventListener('hashchange',()=>{
+   selectSection(location.hash)
+   // The old fragment may have been hidden while the browser navigated.
+   const target=document.getElementById(location.hash.slice(1))
+   if(target&&target.closest('main > section'))target.scrollIntoView({block:'start'})
+ })
+ selectSection(location.hash)
+ document.querySelector('main').classList.add('by-category')
  const dialog=$('#picture'), large=$('#original'), stage=$('.picture-stage'), save=$('#save'), enlarge=$('#enlarge')
  function zoom(on){
    stage.classList.toggle('enlarged',on)
