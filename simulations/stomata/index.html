@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<title>見える気孔の開閉｜孔辺細胞とガス交換｜見える生物学</title>
+<meta name="description" content="光や水分の条件を変え、孔辺細胞の膨圧と気孔の開き方、ガス交換の関係を調べる。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/stomata/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える気孔の開閉｜孔辺細胞とガス交換｜見える生物学">
+<meta property="og:description" content="光や水分の条件を変え、孔辺細胞の膨圧と気孔の開き方、ガス交換の関係を調べる。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/stomata/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-stomata.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える気孔の開閉　孔辺細胞とガス交換">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える気孔の開閉","url":"https://mieru-biology.github.io/simulations/stomata/","description":"光や水分の条件を変え、孔辺細胞の膨圧と気孔の開き方、ガス交換の関係を調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-stomata.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="stomata"></script>
+<style>
+:root{--ink:#163e32;--green:#14664f;--muted:#526e64;--line:#d4e3da;--pale:#edf6f1;--deep:#0e513d;color:var(--ink);background:white;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans CJK JP",sans-serif;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body,p,h1,h2,h3,figure,fieldset,ul{margin:0}
+button,select,input,summary{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+select,button{background:#fff;border-radius:10px;min-height:42px;border:1px solid #c5d7cc;font-size:15px;font-weight:650;padding:6px 13px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.4}
+select{padding:6px 8px}
+button:active{transform:translateY(1px)}
+button:hover,select:hover{border-color:#438473}
+button:disabled{cursor:default;opacity:.43}
+:focus-visible{outline:3px solid #dfa43a;outline-offset:3px}
+[hidden]{display:none!important}
+a{color:var(--green);text-underline-offset:3px}
+svg{display:block;flex-shrink:0;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none;width:20px;height:20px}
+.sprites{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{width:min(1140px,94%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.head,.brand,.intro,nav,.row,.switcher,.legend,.legend span,.caption,.toolbar,.speed,.rail label,.rail h2,.metrics h2,.dialogtitle,.light,.desc,.stagebar,.pair,.methead{display:flex;align-items:center}
+.head,.intro,.toolbar,.rail h2,.rail label,.pair,.dialogtitle,.methead,.stagebar,.desc{justify-content:space-between}
+.head{height:59px}
+.brand{font-size:19px;color:var(--green);font-weight:750;letter-spacing:.03em;gap:7px}
+.brand svg{width:45px;height:38px;stroke:none}
+nav{gap:22px}
+.plain,nav button{background:none;border:0;padding:0;color:#36594b;font-size:14px}
+.plain:hover,nav button:hover{text-decoration:underline;text-underline-offset:4px}
+.intro{padding:17px 0;gap:12px}
+h1{font-size:clamp(28px,3vw,37px);line-height:1.4;letter-spacing:.025em}
+.switcher{padding:4px;background:#eaf2ed;border:1px solid var(--line);gap:3px;border-radius:40px}
+.switcher button{border:0;border-radius:32px;background:transparent;min-width:100px;color:#426357;padding:6px 18px;min-height:40px}
+.switcher button:hover{background:#f8fbfa}
+.switcher [aria-pressed=true],.primary{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover{background:var(--deep)}
+.primary{min-width:122px}
+.primary svg{stroke:none;fill:currentColor;width:16px;height:16px}
+.panel{border:1px solid #ccdfd4;border-radius:19px;background:white;overflow:hidden;box-shadow:0 3px 16px #13412c08}
+.flexgrid{display:grid;grid-template-columns:minmax(0,1fr) 275px;grid-template-rows:auto auto}
+.field{min-width:0;align-self:center;padding:2px 0;grid-area:1/1}
+.rail{grid-area:1/2/3/3;padding:0 22px;margin:18px 0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-evenly;gap:10px}
+.art{position:relative;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:820/424;touch-action:pan-y pinch-zoom}
+#overview{position:absolute;top:15%;left:2%;width:26%;height:65%;background:transparent;border:none;border-radius:30%}
+#overview:hover{box-shadow:0 0 0 2px #76b09865}
+.stagebar{gap:6px;padding:0 18px 10px;min-height:49px}
+.legend{gap:18px;font-size:14px;font-weight:650;flex-wrap:wrap}
+.legend span{gap:6px}
+.legend i{display:inline-block;width:15px;height:15px;box-shadow:inset -1px -2px 3px #0001;border:1px solid var(--edge);border-radius:50%;background:radial-gradient(at 28% 22%,#ffffffb0,transparent 56%),var(--dot)}
+.legend i.gas{border-radius:2px;clip-path:polygon(0 32%,60% 32%,60% 5%,100% 50%,60% 95%,60% 68%,0 68%);border:none;width:21px;background:var(--dot)}
+#zoom{padding:5px 10px;min-height:38px;font-size:14px}
+.caption{grid-area:2/1;min-height:59px;background:#f2f8f4;gap:13px;padding:10px 18px;align-self:stretch}
+.caption p{font-weight:550;line-height:1.6;font-size:15px;text-wrap:pretty}
+#status{font-weight:700;color:var(--deep);font-size:14px;white-space:nowrap;background:#dceddf;padding:4px 12px;border-radius:24px}
+h2{font-size:18px;line-height:1.45;font-weight:720}
+.rail h2{min-height:33px}
+.rail h2 .plain{font-size:13px;min-height:36px;gap:4px}
+.rail h2 .plain svg{width:16px}
+.rail label,.pair{font-size:16px;font-weight:680}
+.rail .row,.metrics h2,.speed{gap:8px}
+.rail output{font-variant-numeric:tabular-nums;font-size:17px}
+.sun svg{stroke:#c47c11;fill:#ffc84e;width:22px;height:22px}
+.water svg{stroke:#1977b4;fill:#8edbf7;width:22px;height:22px}
+input[type=range]{appearance:none;-webkit-appearance:none;display:block;background:transparent;width:100%;height:31px;margin:3px 0 0;accent-color:var(--color);touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:8px;background:linear-gradient(to right,var(--color) var(--v,100%),#e1eae5 var(--v,100%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:21px;width:21px;border-radius:50%;border:2.5px solid var(--color);background:white;box-shadow:0 1px 4px #1d453225;margin-top:-7px}
+input[type=range]::-moz-range-track{height:7px;background:#e1eae5;border-radius:8px}
+input[type=range]::-moz-range-progress{height:7px;background:var(--color);border-radius:8px}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border:2.5px solid var(--color);background:white;border-radius:50%}
+.desc{margin-top:-3px}
+.desc button{min-height:31px;padding:0 1px;border:0;font-size:13px;font-weight:550;color:var(--muted)}
+.desc button:hover{color:var(--green);text-decoration:underline}
+.aba{padding-top:10px;border-top:1px solid var(--line)}
+.pair svg{color:#a8502c;fill:#fdc794}
+#aba{gap:8px;padding:0;border:0;background:transparent;font-size:16px;width:100%;justify-content:space-between}
+.track{height:26px;width:45px;border-radius:24px;background:#889e98;padding:3px;flex-shrink:0}
+.track:after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 2px #132a2236;transition:transform .16s}
+#aba[aria-checked=true] .track{background:var(--green)}
+#aba[aria-checked=true] .track:after{transform:translateX(19px)}
+.aba p{font-size:13px;color:var(--muted);line-height:1.6;margin:6px 0 0}
+.aba .strength{margin-top:4px;font-size:14px;font-weight:620;color:#98461f;display:flex;align-items:center;gap:9px}
+.trackbar{background:#edf1ef;margin:7px 0;height:9px;border-radius:20px;position:relative}
+.strength .trackbar{height:7px;flex:1;background:#f5e9df}
+.fill{display:block;background:var(--color);border-radius:20px;height:100%;width:0}
+.toolbar{border-top:1px solid var(--line);gap:16px;padding:13px 18px}
+.toolbar .row{gap:10px}
+.icon{padding:0;width:43px}
+.speed{font-size:14px;font-weight:650}
+.toolbar .speed{margin-left:7px}
+#compare{color:var(--green);border-color:#97baa8}#compare span{margin-left:-.4em}#compare .hideTiny{margin:0 -.4em 0 0}
+#compare:hover{background:#f2f8f4}
+.metrics{padding:20px 2px 3px}
+.methead{min-height:32px;gap:10px}
+.methead small{font-size:13px;color:var(--muted);font-weight:500}
+.methead .plain{min-height:30px;font-size:13px;gap:4px}
+.values{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin:13px 0 9px}
+.metric{padding:0 20px;border-left:1px solid var(--line)}
+.metric:first-child{border-left:0;padding-left:0}
+.metric:last-child{padding-right:0}
+.metric .row{justify-content:space-between;gap:4px;font-size:14px;font-weight:670;line-height:1.35}
+.metric b{color:var(--color);font-weight:730;font-size:21px;font-variant-numeric:tabular-nums}
+.marker{position:absolute;left:0;top:-4px;width:3px;height:17px;transform:translateX(-50%);border-radius:5px;background:#163e32;box-shadow:0 0 0 1.5px white}
+.record{font-size:13px;color:var(--muted)}
+#saved{padding:9px 12px;font-size:14px;background:#f3f8f5;border-radius:10px;margin:10px 0 4px}
+#saved .row{justify-content:space-between;flex-wrap:wrap;gap:4px}
+#saved button{min-height:32px}
+#result{font-weight:630;margin:2px 0}
+.note{font-size:13px;color:var(--muted);padding:4px 0 12px}
+details{border-top:1px solid var(--line);font-size:15px}
+summary{display:flex;gap:12px;align-items:center;list-style:none;padding:13px 3px;color:var(--green);font-size:16px;font-weight:690}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;margin:0 5px 4px auto;transform:rotate(45deg);flex-shrink:0}
+details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+details p{margin:0 5px 16px;max-width:925px}
+footer{padding:18px 0 26px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+dialog{width:min(620px,94%);border:1px solid #c5d7cc;border-radius:18px;padding:20px 25px;color:var(--ink);max-height:88dvh;overscroll-behavior:contain;background:white;font-size:15px}
+dialog::backdrop{background:#102d2566}
+.dialogtitle{position:sticky;top:-20px;background:white;margin:-10px 0 10px;padding:10px 0;border-bottom:1px solid var(--line);z-index:1}
+dialog h3{font-size:16px;color:var(--green);margin:14px 0 3px}
+dialog ul{padding-left:21px}
+dialog li{margin:6px 0}
+#lens{width:min(96vw,1500px);max-width:none;max-height:96vh;max-height:96dvh;padding:0;overflow:hidden}
+#lens[open]{display:flex;flex-direction:column}
+#lens .dialogtitle{padding:7px 13px;margin:0;position:static;gap:10px}
+#lens .dialogtitle .row{gap:7px}
+#lens canvas{width:100%;height:100%;aspect-ratio:auto;touch-action:none;cursor:grab}
+#lens canvas:active{cursor:grabbing}
+#viewport{height:calc(93vh - 140px);height:min(104vw,calc(93dvh - 140px));width:100%;min-height:70px;overflow:hidden;position:relative}
+#lens .toolbar{padding:10px 13px;flex-wrap:wrap;gap:6px}
+#hint{color:var(--muted);font-size:13px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:1000px){
+.flexgrid{grid-template-columns:minmax(0,1fr) 233px}
+.rail{margin:10px 0;padding:0 15px;gap:9px}
+.rail h2{font-size:17px}
+.rail label,#aba{font-size:15px}
+.legend{gap:10px;font-size:13px}
+.stagebar{padding:0 12px 7px}
+.metric{padding:0 10px}
+.metric .row{font-size:13px}
+.metric b{font-size:19px}
+.caption{padding:10px 12px;gap:9px}
+.caption p{font-size:14px}
+.switcher button{min-width:0;padding:7px 14px}
+}
+@media(max-width:850px){
+.wrap{width:min(740px,96%)}
+.flexgrid{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+.rail{grid-area:3/1;margin:0;border:0;display:grid;grid-template-columns:1fr 1fr 1.16fr;padding:12px 16px;column-gap:21px;align-items:start}
+.rail h2{display:none}
+.aba{padding:0 0 0 16px;border:0;border-left:1px solid var(--line)}
+.aba p{display:none}
+.aba .strength{font-size:13px;margin:2px 0}
+#aba{min-height:33px}
+.metric .row{align-items:flex-start;flex-direction:column}
+.metric b{font-size:21px}
+.toolbar{padding:10px 14px}
+.head{height:52px}
+.intro{padding:12px 0}
+#resetMobile{display:inline-flex}
+}
+@media(min-width:851px){#resetMobile{display:none}}
+@media(max-width:680px){
+.wrap{width:calc(100% - 22px)}
+.head{height:47px}
+.brand{font-size:16px;gap:4px}
+.brand svg{width:34px;height:30px}
+nav{gap:13px}
+nav button{font-size:12px;gap:4px}
+nav svg{width:16px;height:16px}
+.intro{flex-direction:column;align-items:stretch;gap:9px;padding:10px 0 11px}
+h1{font-size:26px;text-align:center}
+.switcher{gap:1px;padding:3px}
+.switcher button{min-width:0;flex:1;padding:7px 0;font-size:clamp(12px,3.54vw,15px);min-height:38px}
+.panel{border-radius:14px}
+canvas{aspect-ratio:548/424}
+#overview{display:none}
+.stagebar{padding:0 9px 7px;min-height:43px}
+.legend{font-size:13px;gap:12px}
+.legend span{gap:4px}
+.legend .long{display:none}
+.legend i{width:13px;height:13px}
+#zoom{min-height:36px;gap:3px;padding:4px 8px;font-size:13px}
+#zoom svg{width:17px}
+.caption{min-height:62px;padding:8px 9px;gap:9px}
+.caption p{font-size:13px}
+#status{padding:4px 8px;font-size:12px}
+.rail{grid-template-columns:1fr 1fr;padding:10px 13px 5px;gap:2px 20px}
+.rail label,.rail output,#aba{font-size:14px}
+.rail label svg,.pair svg{width:18px;height:18px}
+.rail .row{gap:5px}
+.rail input{margin-top:0;height:29px}
+.desc button{min-height:27px;font-size:12px}
+.aba{border:0;border-top:1px solid var(--line);grid-column:span 2;padding:3px 0 0;display:flex;align-items:center;gap:17px}
+#aba{min-height:40px;width:auto;gap:9px}
+.aba .strength{margin:0;flex:1;font-size:12px}
+.toolbar{padding:9px;gap:5px}
+.toolbar .row{gap:6px}
+.toolbar .speed{margin:0;gap:4px}
+.speed span,.hideSmall{display:none}
+button,select{font-size:14px;padding:5px 9px}
+.primary{min-width:88px;gap:5px}
+.primary svg{width:13px;height:13px}
+.icon{width:40px}
+#compare{gap:5px}
+#compare svg{width:17px}
+.metrics{padding-top:12px}
+.metrics h2{font-size:16px;gap:5px}
+.methead small{font-size:12px}
+.values{grid-template-columns:repeat(6,1fr);gap:12px 0;margin:8px 0 4px}
+.metric{grid-column:span 2;padding:0 8px}
+.metric:nth-child(3){padding-right:0}
+.metric:nth-child(4){padding-left:0;border:0}
+.metric:nth-child(n+4){grid-column:span 3}
+.metric .row{flex-direction:row;align-items:center;font-size:12px}
+.metric b{font-size:17px}
+.metric .trackbar{height:7px}
+.marker{height:15px}
+.note,footer{font-size:12px}
+summary{font-size:15px}
+dialog{padding:16px}
+.dialogtitle{top:-16px}
+#lens .dialogtitle{padding:6px 8px}
+#lens h2{font-size:16px}
+#lens .dialogtitle .row{gap:4px}
+#lens .toolbar{justify-content:center}
+#hint{font-size:12px}
+}
+@media(max-width:350px){.hideTiny{display:none}.toolbar select{width:65px;padding:5px 3px}.panel .toolbar .primary{min-width:75px}}
+@media(max-width:380px){
+nav svg,#compare svg{display:none}
+nav{gap:10px}
+.brand{font-size:15px}
+.brand svg{width:29px}
+.rail{padding:9px 9px 4px}
+.aba{gap:10px}
+#aba{font-size:13px;gap:6px}
+.aba .strength{gap:4px}
+.toolbar{padding:8px 6px}
+.toolbar .row{gap:4px}
+.toolbar button,select{font-size:13px;padding:5px 7px}
+.toolbar .primary{min-width:78px}
+.metric .row{font-size:11px}
+.metric b{font-size:15px}
+.metric{padding:0 5px}
+.legend{gap:7px;font-size:12px}
+#lens h2{font-size:14px}
+}
+@media(min-width:851px) and (max-height:820px){
+.head{height:48px}.intro{padding:10px 0}h1{font-size:31px}
+.art{max-width:694px;margin:auto}.stagebar{padding-bottom:6px;min-height:44px}
+.rail{margin:9px 0;gap:7px}.caption{min-height:50px}
+.toolbar{padding:9px 18px}.metrics{padding-top:12px}.values{margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){.track:after{transition:none}}
+</style>
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="ihelp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.6 2.5c-1.4.8-1.6 1.2-1.6 2.5M12 17v.15"/></symbol><symbol id="ibook" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol><symbol id="isun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4 4l1.5 1.5M18.5 18.5 20 20M20 4l-1.5 1.5M5.5 18.5 4 20"/></symbol><symbol id="iwater" viewBox="0 0 24 24"><path d="M12 1C9 6 4.5 10 4.5 14.5a7.5 7.5 0 0 0 15 0C19.5 10 15 6 12 1Z"/><path d="M8 14q-.3 3.1 3 4.2" stroke="white"/></symbol><symbol id="imol" viewBox="0 0 24 24"><path d="m6 8 6 7 6-9"/><circle cx="5" cy="7" r="3"/><circle cx="18" cy="5" r="2.6"/><circle cx="12" cy="16" r="4"/></symbol><symbol id="ireplay" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .7 6M4 4v6h6"/></symbol><symbol id="izoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.3"/><path d="m15.4 15.4 6 6M7 10h6M10 7v6"/></symbol><symbol id="iplay" viewBox="0 0 24 24"><path d="M5 3Q5 1 7 2L21 11Q22 12 21 13L7 22Q5 23 5 21Z"/></symbol><symbol id="ipause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol><symbol id="ipin" viewBox="0 0 24 24"><path d="m8 3 11 2-4 7 2 4-14-2 4-3zM10 15l-1 6"/></symbol><symbol id="iclose" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="iminus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol><symbol id="iplus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol><symbol id="ichart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-6M12 16V4M18 16V8" stroke-width="2.6"/></symbol></defs></svg>
+<header><div class="wrap head">
+<a class="brand" href="../../" style="text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<nav aria-label="教材の案内"><button data-open="help"><svg aria-hidden="true"><use href="#ihelp"/></svg>使い方</button><button data-open="refs"><svg aria-hidden="true"><use href="#ibook"/></svg>モデルと資料</button></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<h1>見える気孔の開閉</h1>
+<div class="switcher" role="group" aria-label="場面選択">
+<button data-scene="0" aria-pressed="false">葉の表皮</button><button data-scene="1" aria-pressed="true">孔辺細胞</button><button data-scene="2" aria-pressed="false">細胞膜</button><button data-scene="3" aria-pressed="false">ガス交換</button>
+</div></div>
+<section class="panel" aria-label="気孔の観察">
+<div class="flexgrid">
+<figure class="field"><div class="art"><canvas id="drawing" role="img" aria-describedby="caption">気孔の開き方と物質の移動を示す模式図</canvas>
+<button id="overview" title="葉の表皮を見る" aria-label="葉の表皮を見る"></button></div>
+<figcaption class="stagebar"><div class="legend" id="legend"></div><button id="zoom"><svg aria-hidden="true"><use href="#izoom"/></svg>拡大</button></figcaption>
+</figure>
+<div class="caption"><span id="status"></span><p id="caption"></p></div>
+<section class="rail" aria-label="環境条件">
+<h2>条件を変える<button class="plain reset"><svg aria-hidden="true"><use href="#ireplay"/></svg>初期化</button></h2>
+<div class="sun"><label for="light"><span class="row"><svg aria-hidden="true"><use href="#isun"/></svg>光の強さ</span><output id="lightVal" for="light">100</output></label><input type="range" id="light" min="0" max="100" step="1" value="100" style="--color:#e3a126" aria-label="光の強さ"><div class="desc"><button data-end="light" data-val="0" aria-label="光の強さを0にする">暗い</button><button data-end="light" data-val="100" aria-label="光の強さを100にする">明るい</button></div></div><div class="water"><label for="supply"><span class="row"><svg aria-hidden="true"><use href="#iwater"/></svg>水分の供給</span><output id="supplyVal" for="supply">100</output></label><input type="range" id="supply" min="0" max="100" step="1" value="100" style="--color:#288bc5" aria-label="水分の供給"><div class="desc"><button data-end="supply" data-val="0" aria-label="水分の供給を0にする">乾燥</button><button data-end="supply" data-val="100" aria-label="水分の供給を100にする">十分</button></div></div>
+<div class="aba">
+<div class="pair"><button id="aba" role="switch" aria-checked="false" aria-label="アブシシン酸（ABA）を加える"><span class="row"><svg aria-hidden="true"><use href="#imol"/></svg>ABAを加える</span><span class="track"></span></button></div>
+<div class="strength">ABAの作用<div class="trackbar" aria-hidden="true"><i id="signal" class="fill" style="--color:#d47849"></i></div><span id="level">弱</span></div>
+<p>水分が不足すると、植物の体内でもアブシシン酸（ABA）が増えます。</p>
+</div>
+</section></div>
+<div class="toolbar"><div class="row"><button class="primary play"><svg aria-hidden="true"><use href="#ipause"/></svg><span>一時停止</span></button><button class="icon replay" title="この条件でもう一度" aria-label="この条件でもう一度"><svg aria-hidden="true"><use href="#ireplay"/></svg></button><label class="speed"><span>再生速度</span><select aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option></select></label></div><button id="compare" aria-label="今の値を記録して比較"><svg aria-hidden="true"><use href="#ipin"/></svg><span class="hideTiny">今の</span>値を記録<span class="hideSmall">して比較</span></button></div>
+</section>
+<section class="metrics" aria-label="測定値と比較">
+<div class="methead"><h2><svg aria-hidden="true"><use href="#ichart"/></svg>今の状態 <small>相対値 0〜100</small></h2><button class="plain reset" id="resetMobile"><svg aria-hidden="true"><use href="#ireplay"/></svg>初期化</button></div>
+<div class="values"><div class="metric" style="--color:#a16318"><div class="row"><span>溶質量</span><b id="v0">0</b></div><div class="trackbar" aria-hidden="true"><i class="fill" id="f0"></i><i class="marker" id="m0" hidden></i></div><div class="record" id="r0" hidden></div></div><div class="metric" style="--color:#558637"><div class="row"><span>膨圧</span><b id="v1">0</b></div><div class="trackbar" aria-hidden="true"><i class="fill" id="f1"></i><i class="marker" id="m1" hidden></i></div><div class="record" id="r1" hidden></div></div><div class="metric" style="--color:#147259"><div class="row"><span>気孔の開度</span><b id="v2">0</b></div><div class="trackbar" aria-hidden="true"><i class="fill" id="f2"></i><i class="marker" id="m2" hidden></i></div><div class="record" id="r2" hidden></div></div><div class="metric" style="--color:#7353ad"><div class="row"><span>CO₂取り込み</span><b id="v3">0</b></div><div class="trackbar" aria-hidden="true"><i class="fill" id="f3"></i><i class="marker" id="m3" hidden></i></div><div class="record" id="r3" hidden></div></div><div class="metric" style="--color:#147eb7"><div class="row"><span>蒸散量</span><b id="v4">0</b></div><div class="trackbar" aria-hidden="true"><i class="fill" id="f4"></i><i class="marker" id="m4" hidden></i></div><div class="record" id="r4" hidden></div></div></div>
+<div id="saved" hidden><div class="row"><span id="conditions"></span><button class="plain" id="clear"><svg aria-hidden="true"><use href="#iclose"/></svg>記録を消す</button></div><p id="result"></p></div>
+<p class="note">形・動き・数値は実物の観察を補う模式モデルです。各指標の 0 はこのモデルの最小値を表します。</p>
+</section>
+<section aria-label="解説">
+<details><summary>明るくなると、なぜ気孔が開く？</summary>
+<p>青色光などの刺激で孔辺細胞の細胞膜にあるポンプが働き、H⁺ を外にくみ出します。細胞の内側がより負になると、K⁺ がチャネルから入りやすくなります。Cl⁻ などの陰イオンも取り込まれ、リンゴ酸イオンなどもつくられます。</p>
+<p>溶質が増えると孔辺細胞内の水ポテンシャルが一時的に下がり、水が浸透によって流入します。膨圧が高まると、細胞壁の繊維の向きや両端の固定などによって一対の孔辺細胞が外側に弓なりに曲がり、間のすきまが広がります。</p></details>
+<details><summary>明るくても、水が足りないときは？</summary>
+<p>植物体の水分が不足すると、植物ホルモンのアブシシン酸（ABA）が増えます。孔辺細胞がその信号を受け取ると、陰イオンが外に出て膜電位が変わり、K⁺ も流出しやすくなります。水が出て膨圧が低下し、気孔は閉じる方向に動きます。</p>
+<p>水分の供給を「十分」に戻し、光を当てたまま「ABAを加える」をオンにしてみましょう。乾燥させずに、ABAの作用を比べられます。暗くした場合にも気孔は閉じやすくなりますが、暗さが乾燥と同じようにABAを増やすとは限りません。</p></details>
+<details><summary>気孔を開くと、葉は何を得て、何を失う？</summary>
+<p>光合成が盛んな葉では、外気の CO₂ が気孔から葉の内部に拡散します。一方、葉肉細胞の湿った細胞壁から蒸発した水は、水蒸気として気孔から外へ拡散します。気孔を閉じると水の損失を抑えられますが、光合成に必要な CO₂ も取り込みにくくなります。</p>
+<p>明るく水分が十分なときの値を記録し、水分の供給だけを下げてみましょう。次は光だけを弱めて、CO₂ 取り込みと蒸散量の変わり方を比べてください。</p></details>
+</section>
+<footer>見える生物学　｜　生物・植物の環境応答</footer>
+</main>
+<dialog id="help" aria-labelledby="howTitle"><h2 class="dialogtitle" id="howTitle">使い方<button class="icon" aria-label="閉じる" data-close><svg aria-hidden="true"><use href="#iclose"/></svg></button></h2>
+<h3>見たい場所を選ぶ</h3><p>上の4つのボタンで視点を切り替えます。条件と時間はどの場面でも共通です。「拡大」では、＋・− とドラッグで見たい部分を調整できます。</p>
+<h3>明るさや水分を変える</h3><p>つまみを動かすか、両端の文字を押してください。「ABAを加える」でアブシシン酸を十分な量だけ外から与えた場合を試せます。水分が不足すると、添加しなくても体内のABAの作用が強まります。</p>
+<h3>動きを何度でも見る</h3><p>一時停止中も条件を選べます。変化を見るには「再生」を押します。再生ボタン横の丸い矢印は、今の条件で、開いた状態または閉じた状態から動きを再現します。「初期化」は条件・記録・速度・表示を元に戻します。</p>
+<h3>今の値を記録して比較</h3><p>記録した時点の値を棒の上の縦線で示します。条件を一つ変えて、動きが落ち着いたところで比べてみましょう。記録できるのは1件で、画面を閉じると消えます。</p></dialog>
+<dialog id="refs" aria-labelledby="refsTitle"><h2 class="dialogtitle" id="refsTitle">モデルと資料<button class="icon" aria-label="閉じる" data-close><svg aria-hidden="true"><use href="#iclose"/></svg></button></h2>
+<h3>モデルが表す範囲</h3><p>昼に気孔を開く、腎臓形の孔辺細胞をもつ植物を例にしています。形・動き・時間・数値は実物の観察を補うための模式化で、実測値ではありません。葉の表皮の気孔は同じ条件で一緒に動くものとしました。種による差、体内時計や温度変化は省いています。</p>
+<h3>溶質と水の移動</h3><p>橙の K⁺ と紫の Cl⁻ は溶質の例です。糖・リンゴ酸など、液胞への輸送、H⁺ ポンプや複数の輸送体の詳細は省略し、細胞質と液胞をまとめて示します。細胞膜の図では物質ごとに複数の輸送経路を一つにまとめています。K⁺ と Cl⁻ は電荷のつり合いを簡略化し、一緒に動かしています。細胞壁は水や小さなイオンを通します。</p>
+<p>動く粒は移動の例で、個数は濃度や粒子数の比を表しません。矢印は正味の向きです。水はつり合った後も両方向に動いています。溶質量と膨圧の 0 は、溶質や膨圧が完全になくなることを意味しません。</p>
+<h3>条件と指標の関係</h3><p>光が強いほど溶質が蓄積しやすく、水分不足やABAの添加で蓄積が抑えられ、流出しやすくなると仮定しています。水分の供給は吸水のしやすさにも影響します。水分量、膨圧、気孔の開度は順に遅れて変わります。ABAの添加は十分に強い刺激としました。</p>
+<p>空気の湿度・温度・風・外気の CO₂ 濃度は一定です。蒸散量は気孔の開度に応じて増加し、CO₂ 取り込みは開度と光の強さの両方に制限されます。光合成に伴う取り込みだけを示し、呼吸による CO₂ 放出やクチクラからの蒸散は含めません。各指標は別々に規格化しており、異なる指標どうしの絶対量は比べられません。</p>
+<h3>参考資料</h3><ul>
+<li><a href="https://www.bio.nagoya-u.ac.jp/~plant4/research.html" target="_blank" rel="noopener noreferrer">名古屋大学 植物生理学グループ「研究内容」</a>（光とABAへの応答）</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3243356/" target="_blank" rel="noopener noreferrer">The Clickable Guard Cell, Version II</a>（孔辺細胞のイオン輸送）</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1761994/" target="_blank" rel="noopener noreferrer">The Control of Transpiration. Insights from Arabidopsis</a>（蒸散の制御）</li>
+<li><a href="https://doi.org/10.1016/j.tplants.2018.06.003" target="_blank" rel="noopener noreferrer">Models and Mechanisms of Stomatal Mechanics</a>（細胞壁と開閉の仕組み）</li></ul>
+</dialog>
+<dialog id="lens" aria-labelledby="lensTitle"><div class="dialogtitle"><h2 id="lensTitle">孔辺細胞</h2><div class="row"><button class="icon" id="less" aria-label="縮小"><svg aria-hidden="true"><use href="#iminus"/></svg></button><button id="fit" title="全体を表示" aria-label="全体を表示">100%</button><button class="icon" id="more" aria-label="さらに拡大"><svg aria-hidden="true"><use href="#iplus"/></svg></button><button class="icon" aria-label="閉じる" data-close><svg aria-hidden="true"><use href="#iclose"/></svg></button></div></div>
+<div id="viewport"><canvas id="big" tabindex="0" role="img" aria-label="拡大表示。矢印キーで移動できます。"></canvas></div>
+<div class="toolbar"><div class="row"><button class="primary play"><svg aria-hidden="true"><use href="#ipause"/></svg><span>一時停止</span></button><button class="icon replay" title="この条件でもう一度" aria-label="この条件でもう一度"><svg aria-hidden="true"><use href="#ireplay"/></svg></button><label class="speed"><span>再生速度</span><select aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option></select></label></div><span id="hint">ドラッグで移動・倍率の数字で全体表示</span></div></dialog>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+const PI=Math.PI, TAU=2*PI, sin=Math.sin,cos=Math.cos, abs=Math.abs, min=Math.min,max=Math.max;
+const clamp=(x,a=0,b=1)=>min(b,max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
+function smooth(a,b,x){let f=clamp((x-a)/(b-a));return f*f*(3-2*f)}
+function txt(el,val){if(el.textContent!==String(val))el.textContent=val}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const model={light:1,supply:1,aba:false,ions:.45,water:.34,pressure:.26,aperture:.21,lit:1,t:0};
+let playing=!reduce,speed=1,view=1,remember=null,dirty=true;
+const M=model;
+function targets(){
+ const stress=smooth(.08,.94,1-M.supply);
+ const signal=M.aba?1:stress;
+ const ions=(1-signal)*Math.pow(M.light,.68);
+ const water=M.ions*(.60+.40*M.supply);
+ return {signal,ions,water,final:ions*(.60+.40*M.supply)};
+}
+function gas(){
+ const aperture=M.aperture, light=M.lit;
+ const co2=aperture*light*1.2/(.2+.54*aperture+.46*light);
+ return [co2, aperture];
+}
+function readings(){return [M.ions,M.pressure,M.aperture,...gas()].map(x=>Math.round(100*clamp(x)))}
+function approach(value,goal,k,cap,dt){
+ const diff=goal-value;
+ return abs(diff)<.00015?goal:clamp(value+clamp(diff*(1-Math.exp(-k*dt)),-cap*dt,cap*dt));
+}
+function step(dt){
+ const to=targets();
+ M.lit=approach(M.lit,M.light,3,2.5,dt);
+ M.ions=approach(M.ions,to.ions,1.15,.17,dt);
+ M.water=approach(M.water,to.water,1.25,.205,dt);
+ M.pressure=approach(M.pressure,M.water,1.9,.25,dt);
+ M.aperture=approach(M.aperture,M.pressure,2.6,.3,dt);
+ M.t+=dt;
+}
+function advance(dt){while(dt>0){const tick=min(dt,1/60);step(tick);dt-=tick}}
+function flux(kind){
+ let t=targets();return kind==='w'?t.water-M.water:t.ions-M.ions;
+}
+function readState(){
+ let t=targets(),d=t.final-M.aperture,change=abs(d)>.006||abs(flux('k'))>.006||abs(flux('w'))>.006;
+ let motion=M.pressure-M.aperture;
+ let status=change?(motion>.0008?'開く途中':motion<-.0008?'閉じる途中':'変化中'):(M.aperture<.01?'閉じている':M.aperture>.985?'開いている':'一部開く');
+ const io=v=>v>0?'流入':'流出';
+ let str='';
+ if(!playing&&change){status='一時停止';str='再生すると、今の条件に応じて気孔の変化が続きます。'}
+ else if(view===3){
+  str=M.light===0?'暗いと光合成による CO₂ の取り込みは止まり、気孔も閉じます。':t.final<.01?'気孔が閉じると水の損失は減り、CO₂ も取り込みにくくなります。':'気孔を通り、CO₂ は葉の中へ、水蒸気は外気へ拡散します。';
+ }else if(view===0){
+  str='葉の表皮にある一対の孔辺細胞が曲がると、その間のすきまが広がります。';
+ }else if(view===2){
+  const a=flux('k'),b=flux('w');
+  if(abs(a)>.006&&abs(b)>.006)str=(a*b>0?'イオンと水が'+io(a):'イオンは'+io(a)+'、水は'+io(b))+'しています。矢印は正味の移動の向きです。';
+  else if(abs(b)>.006)str='水が浸透によって'+io(b)+'し、孔辺細胞の膨圧が変わります。';
+  else if(abs(a)>.006)str=a>0?'K⁺ や Cl⁻ が孔辺細胞内へ入ります。続いて水の移動にも注目しましょう。':'陰イオンが流出すると、K⁺ も細胞の外へ出やすくなります。';
+  else str='正味の移動はほぼゼロです。水はつり合った状態でも両方向に動きます。';
+ }else if(t.signal>.1&&t.final<.99&&(d<-.005||!change)){
+  str=(M.aba?'加えたABA':'水分不足で増えたABA')+(change?'がイオンの放出を促し、水が出て膨圧が下がります。':'の作用で、孔辺細胞の膨圧が低くなり、気孔が開きにくくなっています。');
+ }else if(M.light===0){
+  str='暗くなるとイオンと水が孔辺細胞から出て、膨圧が下がり気孔が閉じます。';
+ }else if(change&&d<0){
+  str='孔辺細胞からイオンと水が出ると、膨圧が下がり、すきまが狭くなります。';
+ }else if(change){
+  str='孔辺細胞にイオンがたまると水が入り、膨圧が高まって細胞が外側に曲がります。';
+ }else if(t.final<.99){
+  str='光と水分の条件に応じて、孔辺細胞の膨圧と気孔の開き方が変わります。';
+ }else{
+  str='膨圧の高い孔辺細胞が弓なりに曲がっています。光や水分を減らすとどうなるでしょう。';
+ }
+ if(!playing)status='一時停止';
+ return [status,str];
+}
+const colors={k:['#ffb638','#b7670d','K⁺','#663808'],cl:['#c199ed','#8457b6','Cl⁻','#422565'],w:['#62c5f3','#1d85c5','水','#0d526c'],g:['#91d675','#437e45','孔辺細胞','#245635'],p:['#d9efc4','#7ba979','表皮細胞','#346240'],co2:['#8558bc','#7047aa','CO₂','#6840a6'],vapor:['#2194c9','#1370aa','水蒸気','#116895']};
+const sceneText=[
+ ['葉の表皮','葉の裏面を上から見た表皮と、散在する複数の気孔。'],
+ ['孔辺細胞','一対の孔辺細胞に出入りするイオンと水、膨圧による気孔の開閉。'],
+ ['細胞膜','左は孔辺細胞内、右は細胞外。イオンと水が細胞膜を横切って移動します。'],
+ ['ガス交換','葉の断面。上が外気、下が葉の内部で、気孔を介した気体の拡散を示します。']
+];
+const draw=$('drawing'),big=$('big'),lens=$('lens');
+let c,W,H,wide,scaleFactor=1,offsetX=0,offsetY=0;
+const ink='#163e32',green='#17674e',mid='#517267';
+function fillStroke(fill,stroke,w=1){
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}
+}
+function path(pts,fill,stroke,width=1,loop=false){
+ c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(loop)c.closePath();fillStroke(fill,stroke,width);
+}
+function dot(x,y,r,fill,stroke,w=1){c.beginPath();c.arc(x,y,r,0,TAU);fillStroke(fill,stroke,w)}
+function oval(x,y,rx,ry,angle,fill,stroke,w=1){c.beginPath();c.ellipse(x,y,rx,ry,angle,0,TAU);fillStroke(fill,stroke,w)}
+function box(x,y,w,h,r,f,s,l=1){c.beginPath();c.roundRect(x,y,w,h,r);fillStroke(f,s,l)}
+function gradient(x,y,u,v,...stops){let g=c.createLinearGradient(x,y,u,v);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
+function glow(x,y,r,...stops){let g=c.createRadialGradient(x-r*.26,y-r*.31,0,x,y,r);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
+function label(str,x,y,size=16,color=ink,align='center',weight=640,halo=0){
+ c.textAlign=align;c.textBaseline='middle';c.font=weight+' '+size+'px system-ui,"Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif';
+ if(halo){c.lineWidth=halo;c.strokeStyle='#fffffff5';c.strokeText(str,x,y)}
+ c.fillStyle=color;c.fillText(str,x,y);
+}
+function callout(str,x,y,tx,ty,align='center',color=ink,size=wide?17:21){
+ let ym=y+(ty>y?size*.8:-size*.8),xm=x+(align==='left'?size*1.25:align==='right'?-size*1.25:0);
+ let pts=[[xm,ym],[xm,mix(ym,ty,.34)],[tx,ty]];
+ path(pts,null,'#ffffffdb',4.4);path(pts,null,mid,1.65);dot(tx,ty,3.1,mid,'#fff',1.25);
+ label(str,x,y,size,color,align,650,4);
+}
+function tip(x,y,theta,n,col){
+ c.save();c.translate(x,y);c.rotate(theta);path([[0,0],[-n,-n*.65],[-n*.78,0],[-n,n*.65]],col,null,1,true);c.restore();
+}
+function arrow(x,y,xx,yy,col,w=3,tipLen=w*2.5,both=false){
+ let a=Math.atan2(yy-y,xx-x),dx=cos(a)*tipLen*.45,dy=sin(a)*tipLen*.45;
+ path([[x+(both?dx:0),y+(both?dy:0)],[xx-dx,yy-dy]],null,col,w);tip(xx,yy,a,tipLen,col);
+ if(both)tip(x,y,a+PI,tipLen,col)
+}
+function bead(x,y,k,r,marked=true){
+ const [base,edge,s,col]=colors[k];
+ dot(x,y,r,glow(x,y,r,k==='w'?'#e0faff':'#fff7e3',base,base),edge,max(1,r*.105));
+ if(k!=='w'&&marked)label(s,x,y+.3,k==='k'?r*1.12:r*.96,col,'center',760);
+ else if(k==='w'){oval(x-r*.3,y-r*.32,r*.31,r*.18,-.62,'#ffffffc7')}
+}
+function nucleus(x,y,r){
+ dot(x,y,r,glow(x,y,r,'#f2e7fb','#dbcbee','#b69dd4'),'#8773aa',1.7);
+ dot(x+r*.15,y-r*.1,r*.41,'#ab8acc','#9575b7',1);
+ for(let i=0;i<6;i++)dot(x+cos(i*1.16)*r*.68,y+sin(i*1.16)*r*.63,r*.067,'#a88cca')
+}
+function chloroplast(x,y,theta,z=1,mini=false){
+ c.save();c.translate(x,y);c.rotate(theta);c.scale(z,z);
+ oval(0,0,16,9.6,0,gradient(0,-10,0,10,'#b0e774','#72ca52','#3aa358'),'#318348',1.6);
+ if(!mini){
+  oval(0,0,13.7,7.7,0,null,'#d6f78388',1);
+  path([[-11,0],[10,0]],null,'#377e48',1.1);
+  for(let q=-1;q<=1;q++)for(let i=-1;i<=1;i++){
+   let u=q*7.3,v=i*2.65+q*1.15;
+   box(u-2.55,v-1,5.4,2,1,'#368a41','#2f8141',.45)
+  }
+  oval(-6,-5,4.8,1.1,-.26,'#eaffafaa');
+ }
+ c.restore()
+}
+function noise(i){let n=sin(12.9898*i+78.233)*43758.5453;return n-Math.floor(n)}
+
+// Each cross-section of a guard cell runs from the pore wall to the outer wall.
+const halfHeight=158;
+function inner(y,f){
+ let a=abs(y),b=max(0,1-(y/122)**2);
+ return f*48*b**.88+(a>144?14*(1-Math.sqrt(max(0,1-((a-144)/14)**2))):0);
+}
+function outer(y,f){
+ let u=y/halfHeight;
+ return 14*u**4+(108+61*f+(14+26*f)*u*u)*Math.sqrt(max(0,1-u*u));
+}
+function membraneX(y,f){
+ const height=y/.955;
+ return outer(height,f)-7.5*(1-(height/halfHeight)**2);
+}
+function cellPath(f){
+ c.beginPath();c.moveTo(14,-halfHeight);
+ for(let i=1;i<=96;i++){let y=-halfHeight*cos(i*PI/96);c.lineTo(outer(y,f),y)}
+ for(let i=0;i<=96;i++){let y=halfHeight*cos(i*PI/96);c.lineTo(inner(y,f),y)}
+ c.closePath();
+}
+function organelles(f,side,small){
+ let x=(y,a)=>mix(inner(y,f),outer(y,f),a);
+ const group=[[-133,.49,-.15,.83],[-90,.24,-.81,.76],[-46,.24,-1.13,.84],[46,.24,1.27,.9],[91,.79,-.84,.86],[85,.26,.64,.75],[133,.49,-.22,.74]];
+ for(let [y,s,t,z] of group){
+   if(side<0)y+=2.0;
+   chloroplast(x(y,s),y,t*side,z,small);
+ }
+ nucleus(x(0,.294),0,small?20:15.85);
+ if(!small){
+  c.save();c.scale(side,1);
+  bead(side*x(-95,.52),-95,'k',10.2);
+  bead(side*x(-104,.77),-104,'cl',10.3);
+  bead(side*x(89,.50),89,'w',7.3);
+  c.restore()
+ }
+}
+function cell(f,side,small){
+ c.save();c.scale(side,1);
+ cellPath(f);
+ fillStroke(small?'#a8e28a':gradient(0,-160,0,158,'#91ce66','#d6f2a4','#d5f1a1','#97d76d'),'#478354',small?9:3);
+ c.save();c.clip();
+ if(!small){
+  c.lineWidth=15;c.strokeStyle='#b0d680';c.stroke();
+  c.lineWidth=3.8;c.strokeStyle='#5a995c';c.stroke();
+  for(let j=-14;j<=14;j++){
+   let y=j*10.3,xx=outer(y,f),ii=inner(y,f),s=y*.035;
+   path([[xx-12,y-s],[xx,y+s*.26]],null,'#5b984b77',1.25);
+   path([[ii,y],[ii+14,y+s]],null,'#578b4488',1.2)
+  }
+  // Narrow line immediately inside the wall marks the plasma membrane.
+  let out=[],inside=[];
+  for(let i=0;i<81;i++){
+   let u=-cos(PI*i/80),y=u*halfHeight;
+   let ix=inner(y,f);
+   out.push([membraneX(y*.955,f),y*.955]);
+   inside.unshift([ix+12.7*(1-u*u)+2.4*u*u,y*.955]);
+  }
+  path(out.concat(inside),gradient(0,-155,0,155,'#c1ed86','#e6f9bb','#e8fabd','#b8e486'),'#268775',2.15,true);
+  c.save();c.clip();
+  let edge=[],re=[];
+  for(let i=0;i<=50;i++){
+    let u=-cos(PI*i/50),y=u*140,ix=inner(y,f),ox=outer(y,f);
+    let k=.38*Math.sqrt(max(0,1-u*u));
+    edge.push([mix(ix,ox,.54+k),y]);
+    re.unshift([mix(ix,ox,.54-k),y]);
+  }
+  path(edge.concat(re),gradient(0,-140,0,140,'#bbeba948','#d4f6d2','#d1f6d1','#b5e89c66'),null,1,true);
+  for(let j=0;j<95;j++){
+    let y=(noise(j*3+side*.75)*2-1)*150,x=mix(inner(y,f),outer(y,f),noise(j*3+1+side*.49));
+    dot(x,y,.6+noise(j+320)*1.65,j%2?'#6dae4c38':'#369e7140')
+  }
+  c.restore();
+ }
+ let a=[]; for(let j=-72;j<=72;j++)a.push([inner(j*2,f)+1.3,j*2]);
+ path(a,null,'#62994a',small?18:12);
+ if(!small){path(a,null,'#bddf80',8);path(a,null,'#709b51',2)}
+ organelles(f,side,small);
+ c.restore();
+ cellPath(f);fillStroke(null,'#397c50',small?6.8:2.25);
+ c.restore()
+}
+function pairAt(x,y,scale,rot,f,small=true){
+ c.save();c.translate(x,y);c.rotate(rot);c.scale(scale,scale);
+ let pts=[];for(let i=-122;i<=122;i+=2)pts.push([-inner(i,f),i]);
+ for(let i=122;i>=-122;i-=2)pts.push([inner(i,f),i]);
+ path(pts,small?'#2f654b':gradient(-47*f,0,47*f,0,'#477754','#21493d','#163d37','#20473d','#477754'),null,1,true);
+ for(let sign of [-1,1])cell(f,sign,small);
+ if(!small&&f>.07){
+  c.save();c.globalAlpha=smooth(.07,.35,f);
+  let w=inner(0,f)-4;
+  if(w>4)arrow(-w,0,w,0,'#ffffffed',2.45,min(9,w*.48),true);
+  c.restore()
+ }
+ c.restore()
+}
+// The same markers travel backwards if the conditions change mid-flight.
+// They are never recycled and no ion or water marker is faded out.
+const lanes=[['k',-67,.25],['cl',-40,.25],['w',-13,.25],['w',13,.75],['k',40,.75],['cl',67,.75]];
+function movingBeads(cx,cy,f){
+ for(let side of [-1,1])for(let j=0;j<lanes.length;j++){
+  let [kind,y,when]=lanes[j],u=kind==='w'?M.water:M.ions;
+  const q=smooth(when-.25,when+.25,u);
+  let wall=membraneX(y,f);
+  let bath=214+10*cos(2*j+side),inside=mix(inner(y,f),wall,[.63,.71,.62,.68,.72,.63][j]);
+  let x=q<.27?mix(bath,wall+27,q/.27):q>.73?mix(wall-27,inside,(q-.73)/.27):wall+27*(.5-q)/.23;
+  let vibrate=(1-4*q*(1-q))*1.35;
+  let dx=sin(M.t*1.9+j*2.1+side*.53)*vibrate;
+  let dy=cos(M.t*1.75+j*.73+side)*vibrate*.68;
+  let current=flux(kind);
+  if(abs(current)>.003&&q>.003&&q<.997){
+    c.save();c.globalAlpha=smooth(.003,.14,q)*smooth(.003,.14,1-q);
+    let a=cx+side*(wall+28),b=cx+side*(wall-28);
+    arrow(current>0?a:b,cy+y,current>0?b:a,cy+y,colors[kind][1],3.6,9);
+    c.restore()
+  }
+  bead(cx+side*(x+dx),cy+y+dy,kind,kind==='w'?8.9:11.5)
+ }
+}
+function guardScene(){
+ let f=M.aperture,cx=wide?523:274,cy=207;
+ if(wide){
+  c.save();c.setLineDash([4.5,5.5]);
+  path([[147,162],[cx-54,68]],null,'#87b59c',1.55);
+  path([[147,211],[cx-89,366]],null,'#87b59c',1.55);
+  c.restore();
+  epidermis(128,184,102,f,true);
+  dot(128,184,31,null,'white',5.5);dot(128,184,31,null,green,2.3);
+  label('葉の裏面の表皮',128,316,16,green);
+  label('上から見たところ',128,341,13.4,mid,'center',510);
+ }
+ pairAt(cx,cy,1,0,f,false);movingBeads(cx,cy,f);
+ let X=(y,s)=>mix(inner(y,f),outer(y,f),s);
+ callout('孔辺細胞',cx-184,32,cx-X(-115,.33),cy-115);
+ callout(f<.01?'閉じた気孔':'すきま',cx,18,cx,cy-95);
+ callout('細胞膜',cx+185,32,cx+membraneX(-90,f),cy-90);
+ callout('葉緑体',cx-183,389,cx-X(93,.79),cy+93);
+ callout('細胞壁',cx+182,389,cx+outer(98,f)-3,cy+98);
+ label('細胞外',cx+226,cy-101,wide?14:18,mid,'center',560,5);
+ label('細胞外',cx-226,cy-101,wide?14:18,mid,'center',560,5);
+ label('細胞内',cx+X(111,.5),cy+111,wide?15:18,ink,'center',620,4);
+ label('細胞内',cx-X(111,.5),cy+111,wide?15:18,ink,'center',620,4);
+}
+// Shared wavy edge for neighbouring epidermal cells
+function pavement(ctx,x,y,r){
+ let old=c;c=ctx;
+ c.save();c.translate(x,y);c.scale(r/200,r/200);
+ c.beginPath();c.arc(0,0,200,0,TAU);c.clip();
+ c.fillStyle='#ecf6d9';c.fillRect(-200,-200,400,400);
+ let seed=(i,j)=>3000+i+37*j;
+ let point=(i,j)=>[(i-.5)*94+30*(noise(seed(i,j))-.5),(j-.5)*75+29*(noise(seed(i,j)+560)-.5)];
+ function edge(i,j,dx,dy,back){
+  let [a,b]=point(i,j),[e,g]=point(i+dx,j+dy);
+  let z=noise(seed(i,j)+235*dy),dir=z<.5?-1:1;
+  let amp=(dy?13:11)+z*5;
+  let points=[];
+  for(let k=0;k<=28;k++){
+   let t=k/28,s=sin(PI*t)**.66*(sin(t*3.3*PI+z)*amp*dir+sin(t*6*PI)*2.6);
+   points.push([mix(a,e,t)+dy*s,mix(b,g,t)-dx*s])
+  }
+  return back?points.reverse():points;
+ }
+ for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+  let pts=[...edge(i,j,1,0,false),...edge(i+1,j,0,1,false),...edge(i,j+1,1,0,true),...edge(i,j,0,1,true)];
+  let a=noise(seed(i,j)+116),xx=i*94,yy=j*75;
+  path(pts,glow(xx,yy,68,'#f1f9dc',a>.48?'#e5f3cd':'#dceec1','#c4dfac'),'#80ae79',3,true);
+  c.save();c.clip();c.lineWidth=6;c.strokeStyle='#93c2886b';c.stroke();c.lineWidth=2;c.strokeStyle='#739e6b';c.stroke();
+  oval(xx-17,yy-12,7,5.8,a*PI,'#d9d3e4','#aea7c5',1.2);
+  dot(xx-16,yy-13,2.6,'#b6a7c9');
+  for(let n=0;n<12;n++)dot(xx+80*(noise(320+n*7+i)-.5),yy+70*(noise(140*n+j)-.5),1.4,'#6d99503d');
+  c.restore()
+ }
+ c.restore();c=old
+}
+let background=null;
+function epidermis(x,y,r,f,tiny=false){
+ if(!background){
+  background=document.createElement('canvas');background.width=background.height=1100;
+  let ctx=background.getContext('2d');ctx.lineJoin=ctx.lineCap='round';pavement(ctx,550,550,550)
+ }
+ c.save();dot(x,y,r,'white','#8aae82',2.3);c.clip();
+ c.drawImage(background,x-r,y-r,2*r,2*r);
+ c.translate(x,y);c.scale(r/200,r/200);
+ for(let [u,v,z,t] of [[0,0,.241,0],[-105,-86,.187,-.55],[101,-91,.173,.7],[-115,73,.18,.48],[115,77,.193,-.27],[7,158,.17,1.25],[-16,-160,.168,-1.3]]){
+  pairAt(u,v,z,t,f);
+ }
+ c.restore();dot(x,y,r,null,'#77a478',2.1)
+}
+function leaf(x,y,z){
+ c.save();c.translate(x,y);c.rotate(.42);c.scale(z,z);
+ c.beginPath();c.moveTo(0,93);c.bezierCurveTo(-90,72,-85,-21,-5,-114);c.bezierCurveTo(36,-64,123,40,0,93);
+ fillStroke(gradient(-65,0,68,0,'#63ae4c','#a3d966','#5ca544'),'#3d864c',2.3);
+ c.save();c.clip();
+ for(let side of [-1,1])for(let j=0;j<7;j++){
+  let v=-67+25*j,dx=side*(35+32*sin(j*.49));
+  c.beginPath();c.moveTo(0,v+13);c.quadraticCurveTo(dx*.68,v-5,dx,v-46);fillStroke(null,'#d5ef8c',2.3);
+  for(let q=1;q<4;q++)path([[dx*q*.2,v+12-q*8],[dx*q*.17,v-q*11-6]],null,'#d5ef8caa',1.3);
+ }
+ c.restore();
+ c.beginPath();c.moveTo(-12,144);c.quadraticCurveTo(10,81,-4,-95);fillStroke(null,'#437d43',7);fillStroke(null,'#b1d773',4.25);
+ dot(27,-3,14,'#ffffff26','white',3);c.restore()
+}
+function leafScene(){
+ const f=M.aperture,x=wide?487:273,y=211,r=wide?194:174;
+ if(wide){
+  c.save();c.setLineDash([5,5]);
+  for(let s of [-1,1])path([[160,197+s*11],[x-92,y+s*170]],null,'#8ab6a0',1.7);
+  c.restore();leaf(123,183,1.14);label('葉の裏面',122,370,18,green);
+ }
+ epidermis(x,y,r,f);
+ const rr=r*.289;
+ dot(x,y,rr,null,'#fff',5);dot(x,y,rr,null,green,2.1);
+ callout('気孔',wide?739:483,wide?87:36,x,y-6);
+ callout('表皮細胞',wide?750:466,wide?332:386,x+r*.61,y+r*.14);
+ callout('孔辺細胞',wide?271:71,wide?369:381,x-r*.11,y+r*.025);
+}
+
+function membraneScene(){
+ const cx=wide?390:264,cy=207;
+ const start=wide?57:48,step=wide?152:96;
+ const innerColor='#eaf8d8',f=wide?17:20;
+ c.save();box(13,6,W-26,410,19,'#fff');c.clip();
+ c.fillStyle=gradient(13,0,cx,0,'#f6fbef',innerColor,'#ddf3be');c.fillRect(13,6,cx-13,410);
+ c.fillStyle=gradient(cx,0,W,0,'#f6fbf1','#f9fcf8','#f8fcfc');c.fillRect(cx,6,W-cx-13,410);
+ for(let j=0;j<80;j++)dot(18+(cx-26)*noise(j+501),5+409*noise(j),noise(j+2)*2+.35,'#82a9713a');
+ let wallStart=cx+26,wallEnd=wallStart+(wide?76:59);
+ c.fillStyle='#eff5d7';c.fillRect(wallStart,6,wallEnd-wallStart,410);
+ c.save();c.beginPath();c.rect(wallStart,6,wallEnd-wallStart,410);c.clip();
+ for(let a=0;a<3;a++)for(let j=-3;j<25;j++){
+  let x=wallStart,y=j*20+a*4;
+  c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+25,y+13,x+42,y-24+20*a,wallEnd,y+(a-1)*39);
+  fillStroke(null,['#afc978','#bed890','#96b563'][a],2.5);
+ }
+ c.restore();
+ for(let x of [wallStart,wallEnd])path([[x,6],[x,416]],null,'#9abb68',2.2);
+ // Membrane with hydrophilic heads facing the two aqueous phases.
+ c.fillStyle='#f9edc2';c.fillRect(cx-16,6,32,410);
+ const ys=[107,208,309];
+ for(let i=-1;i<=35;i++){
+   let y=12*i+8;
+   if(ys.some(p=>abs(y-p)<27))continue;
+   for(let side of [-1,1]){
+    let x=cx+17*side;
+    for(let a of [-1,1])path([[x,y+a*2.1],[cx+side*8,y+a*2.5],[cx+side*2,y+a*3.5]],null,'#c59246',2.3);
+    dot(x,y,5.1,glow(x,y,5,'#efffcc','#67c4a9','#38ac91'),'#257f70',1.15)
+   }
+ }
+ c.restore();
+ const title=wide?20:22;
+ label('孔辺細胞の内側',cx*.46,37,title,green);
+ label('細胞外',mix(wallEnd,W,.53),37,title,'#446557');
+ for(let i=0;i<3;i++){
+   const kind=['k','cl','w'][i],y=ys[i],[base,edge,s,col]=colors[kind],q=kind==='w'?M.water:M.ions;
+   for(let side of [-1,1]){
+    let v=y+side*22;
+    c.beginPath();c.moveTo(cx-34,v-side*9);
+    c.bezierCurveTo(cx-20,v-side*5,cx+20,v-side*5,cx+34,v-side*9);
+    c.bezierCurveTo(cx+46,v+side*5,cx+22,v+side*20,cx+13,v+side*10);
+    c.quadraticCurveTo(cx,v+side*6,cx-16,v+side*11);
+    c.bezierCurveTo(cx-33,v+side*17,cx-47,v+side*2,cx-34,v-side*9);
+    c.closePath();fillStroke(gradient(cx-30,0,cx+34,0,base,'#ffffff',base),edge,1.8);
+   }
+   label(['K⁺','Cl⁻','H₂O'][i],start,y,wide?23:21,col);
+   let d=flux(kind);
+   let from=cx+step*.8,to=cx-step*.8;
+   let msg=abs(d)>.004?(d>0?'流入':'流出'):'つり合い';
+   label(msg,W-(wide?73:58),y,f,col);
+   if(abs(d)>.004){
+     c.save();c.globalAlpha=.45+.55*smooth(0,.05,abs(d));
+     let a=d>0?from:to,b=d>0?to:from;
+     arrow(a,y-36,b,y-36,'#fffffff5',9,16);
+     arrow(a,y-36,b,y-36,edge,4,13);
+     c.restore();
+   }
+   // Each row contains a fixed queue. The central part of every path
+   // passes through the protein opening. Transport direction is reversible.
+   for(let j=0;j<2;j++){
+     let pos=(j+.5-2*q)*step,fr=smooth(40,78,abs(pos));
+     let wobble=sin(M.t*1.05+j*2.7+i*1.4)*fr;
+     let offset=fr*fr*(j===1?-10:-5);
+     bead(cx+pos+3*wobble,y+offset+3*fr*cos(j*2+M.t*1.55+i),kind,kind==='w'?11.7:14.7);
+   }
+   // Reserve markers stay on each side, including at both extremes.
+   for(let side of [-1,1]){
+    let dx=side*(1.33*step+3*cos(i+side+M.t));
+    bead(cx+dx,y+28+2.3*sin(2*i+side+M.t*1.42),kind,kind==='w'?10:13.8)
+   }
+ }
+ callout('細胞膜',cx-100,388,cx-18,357,'center',green,f);
+ callout('細胞壁',cx+126,388,(wallStart+wallEnd)/2,357,'center',green,f);
+}
+function irregular(x,y,rx,ry,t,seed,base,edge,meso){
+ c.save();c.translate(x,y);c.rotate(t);
+ let pts=[];
+ for(let i=0;i<92;i++){
+   let a=TAU*i/92,m=meso?1+.07*sin(a*4+seed)+.04*cos(a*6+1.2*seed):1+.028*sin(a*8+seed);
+   let shape=v=>meso?v:Math.sign(v)*Math.pow(abs(v),.57);
+   pts.push([rx*shape(cos(a))*m,ry*shape(sin(a))*m])
+ }
+ path(pts,gradient(0,-ry,0,ry,base,meso?'#e0f2b6':'#eef5cc',base),edge,3,true);
+ c.save();c.clip();c.lineWidth=11;c.strokeStyle='#679e5250';c.stroke();
+ if(meso){
+  for(let n=0;n<8;n++){
+   let a=TAU*n/8+.1*seed;
+   chloroplast(.74*rx*cos(a),.71*ry*sin(a),a+PI*.5,.62);
+  }
+  nucleus(-rx*.22,ry*.17,9.5)
+ }else nucleus(-rx*.46,ry*.1,8.5);
+ c.restore();c.restore()
+}
+function gasScene(){
+ const cx=W/2,sy=173,f=M.aperture,half=52*f;
+ let [carbon,vapor]=gas(),sz=wide?17:21;
+ c.save();box(10,6,W-20,410,18,'#ffffff');c.clip();
+ c.fillStyle=gradient(0,6,0,sy-43,'#edf9ff','#fbfdff','#fff');c.fillRect(0,6,W,sy-41);
+ c.fillStyle=gradient(0,sy+20,0,412,'#fff','#f0f8e4','#e4f4ce');c.fillRect(0,sy+20,W,420);
+ for(let s of [-1,1]){
+   let contact=half+101+14*f,end=cx+s*contact;
+   let block=(W/2-contact)/2;
+   for(let n=0;n<2;n++){
+     irregular(end+s*(n+.5)*block,sy,block*.515,39-n*2,0,s*(n+1),'#d4edb2','#7ea86a',false);
+     path([[end+s*n*block,sy-42],[end+s*(n+1)*block,sy-42]],null,'#91aa5c',6)
+   }
+   // Cross section through the two guard cells. Their inner walls meet at f=0.
+   c.save();c.translate(cx,sy);c.scale(s,1);
+   const width=contact-half;
+   c.beginPath();c.moveTo(half,-11);
+   c.bezierCurveTo(half,-70,contact,-71,contact,-7);
+   c.bezierCurveTo(contact,65,half,68,half,13);c.closePath();
+   fillStroke(gradient(0,-55,0,52,'#91cb67','#dcf6a7','#92d167'),'#488552',3);
+   c.save();c.clip();c.lineWidth=13;c.strokeStyle='#86b758';c.stroke();c.lineWidth=4;c.strokeStyle='#46884d';c.stroke();c.restore();
+   path([[half+3,-17],[half+2,0],[half+3,17]],null,'#588340',8);
+   for(let n=0;n<4;n++){const a=n*PI/2-.48;chloroplast(half+width*.5+width*.29*cos(a),28*sin(a)-2,a+PI/2,.68)}
+   nucleus(half+width*.6,2,10);
+   c.restore();
+   let mx=cx+s*(wide?237:181);
+   irregular(mx,300,wide?112:73,54,-.15*s,s*3,'#addb7e','#6da457',true);
+   irregular(cx+s*80,404,81,56,.11*s,s*6,'#b6dc82','#69a251',true);
+   irregular(cx+s*(wide?278:240),420,108,55,-.2*s,s+7,'#bfdf94','#6aa454',true)
+ }
+ c.restore();
+ label('外気',wide?83:54,42,sz,mid);
+ label('葉の内部',wide?84:72,228,sz,mid,'center',640,5);
+ label('CO₂',cx-93,37,sz+6,colors.co2[3],'center',750);
+ label('水蒸気',cx+101,37,sz+2,colors.vapor[3],'center',720);
+ function flowGas(isCo2,rate){
+   let sign=isCo2?-1:1,k=isCo2?'co2':'vapor',col=colors[k][0];
+   if(rate<.001||half<1.3)return;
+   let x=cx+sign*half*.48;
+   c.save();c.globalAlpha=smooth(0,.10,rate);
+   let pt=new Path2D();pt.moveTo(cx+sign*93,62);
+   pt.bezierCurveTo(cx+sign*89,111,x,77,x,sy-37);
+   pt.lineTo(x,sy+37);
+   pt.bezierCurveTo(x,263,cx+sign*73,254,cx+sign*78,322);
+   let w=min(5+rate*9,.70*half);
+   c.strokeStyle=col;c.lineWidth=w;c.stroke(pt);
+   c.strokeStyle='#ffffffbc';c.lineWidth=w*.31;c.setLineDash([6,17]);
+   c.lineDashOffset=(isCo2?-1:1)*M.t*(37+50*rate);c.stroke(pt);
+   c.setLineDash([]);
+   if(isCo2)tip(cx-79,333,PI*.54,15+rate*6,col);else tip(cx+94,52,-PI*.48,15+rate*6,col);
+   c.restore()
+ }
+ flowGas(true,carbon);flowGas(false,vapor);
+ callout('孔辺細胞',wide?172:90,93,cx-half-60,sy-26,'center',ink,sz);
+ label('葉肉細胞',cx+(wide?232:181),301,sz,green,'center',670,5);
+ callout('気孔',cx,sy+105,cx,sy+25,'center',ink,sz);
+ if(f<.01)label('閉鎖',cx,sy,sz,green,'center',650,6);
+}
+
+const sliders=['light','supply'];
+const playerButtons=all('.play'),speeds=all('.speed select');
+const metricEls=Array.from({length:5},(_,i)=>[$('v'+i),$('f'+i),$('m'+i),$('r'+i)]);
+function setPlaying(value){
+ playing=value;dirty=true;refreshMetrics();
+ for(let button of playerButtons){
+  button.querySelector('use').setAttribute('href',playing?'#ipause':'#iplay');
+  txt(button.querySelector('span'),playing?'一時停止':'再生');
+ }
+}
+function refreshConditions(){
+ for(let k of sliders){
+  let v=Math.round(M[k]*100);
+  $(k).value=v;$(k).style.setProperty('--v',v+'%');txt($(k+'Val'),v)
+ }
+ let s=targets().signal;
+ $('aba').setAttribute('aria-checked',String(M.aba));
+ $('signal').style.width=(100*s)+'%';txt($('level'),s<.25?'弱':s<.72?'中':'強');
+ dirty=true;
+}
+function refreshMetrics(){
+ const arr=readings();
+ arr.forEach((n,i)=>{
+   const [v,f]=metricEls[i];
+   if(v.textContent!==String(n)||f.style.width===''){txt(v,n);f.style.width=n+'%'}
+ });
+ if(remember){
+  let diff=i=>{let x=arr[i]-remember.values[i];return x===0?'±0':x>0?'＋'+x:'−'+abs(x)};
+  txt($('result'),'記録との差　CO₂ 取り込み '+diff(3)+'　蒸散量 '+diff(4));
+ }
+ let [s,p]=readState();txt($('status'),s);txt($('caption'),p);
+}
+function record(set){
+ remember=set?{values:readings(),light:Math.round(M.light*100),supply:Math.round(M.supply*100),aba:M.aba}:null;
+ $('saved').hidden=!set;
+ metricEls.forEach(([,f,m,r],i)=>{
+  m.hidden=r.hidden=!set;
+  if(set){let n=remember.values[i];m.style.left=n+'%';txt(r,'記録 '+n)}
+ });
+ if(set)txt($('conditions'),'記録時　光 '+remember.light+' ／ 水分 '+remember.supply+' ／ ABA添加'+(remember.aba?'あり':'なし'));
+ $('compare').setAttribute('aria-label',set?'記録を更新':'今の値を記録して比較');
+ $('compare').innerHTML='<svg aria-hidden="true"><use href="#ipin"/></svg>'+(set?'記録を更新':'<span class="hideTiny">今の</span>値を記録<span class="hideSmall">して比較</span>');
+ refreshMetrics();dirty=true
+}
+function setScene(i){
+ view=i;
+ all('[data-scene]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+ const keys=[['g','p'],['k','cl','w'],['k','cl','w'],['co2','vapor']][i];
+ const names={k:'カリウムイオン',cl:'塩化物イオン',w:'H₂O',co2:'葉の中へ',vapor:'外気へ'};
+ $('legend').innerHTML=keys.map(k=>{
+    const [base,edge,str]=colors[k];
+    return '<span><i class="'+(i===3?'gas':'')+'" style="--dot:'+base+';--edge:'+edge+'"></i>'+str+(names[k]?'<span class="long">'+names[k]+'</span>':'')+'</span>';
+ }).join('');
+ txt($('lensTitle'),sceneText[i][0]);draw.setAttribute('aria-label',sceneText[i][1]);
+ $('overview').hidden=i!==1||!wide;
+ dirty=true;refreshMetrics();
+}
+function restart(){
+ let init=targets().final>=.5?0:1;
+ M.ions=M.water=M.pressure=M.aperture=init;M.lit=M.light;M.t=0;
+ setPlaying(true);refreshMetrics();
+}
+function setSpeed(n){
+ speed=Number(n);for(let b of speeds)b.value=[...b.options].find(x=>Number(x.value)===speed).value;
+}
+function reset(){
+ M.light=M.supply=1;M.aba=false;setSpeed(1);refreshConditions();setScene(1);restart();record(false);
+ if(reduce)setPlaying(false)
+}
+for(let id of sliders)$(id).oninput=()=>{M[id]=Number($(id).value)/100;refreshConditions()};
+all('[data-end]').forEach(b=>b.onclick=()=>{M[b.dataset.end]=Number(b.dataset.val)/100;refreshConditions()});
+$('aba').onclick=()=>{M.aba=!M.aba;refreshConditions()};
+all('[data-scene]').forEach(b=>b.onclick=()=>setScene(Number(b.dataset.scene)));
+$('overview').onclick=()=>setScene(0);
+playerButtons.forEach(b=>b.onclick=()=>setPlaying(!playing));
+speeds.forEach(b=>b.onchange=()=>setSpeed(b.value));
+all('.replay').forEach(b=>b.onclick=restart);
+all('.reset').forEach(b=>b.onclick=reset);
+$('compare').onclick=()=>record(true);$('clear').onclick=()=>record(false);
+all('[data-open]').forEach(b=>b.onclick=()=>$(b.dataset.open).showModal());
+all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+all('dialog').forEach(d=>d.onclick=e=>{
+ const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
+});
+const zoom={level:1,x:0,y:0,available:1,drag:new Map(),pinch:0};
+function clampZoom(){
+ const mx=max(0,(W*zoom.available*zoom.level-big.clientWidth)/2),my=max(0,(H*zoom.available*zoom.level-big.clientHeight)/2);
+ zoom.x=clamp(zoom.x,-mx,mx);zoom.y=clamp(zoom.y,-my,my)
+}
+function magnify(n,x=0,y=0){
+ let old=zoom.level;
+ zoom.level=clamp(n,1,4);
+ zoom.x=x+(zoom.x-x)*zoom.level/old;zoom.y=y+(zoom.y-y)*zoom.level/old;
+ clampZoom();dirty=true;txt($('fit'),Math.round(zoom.level*100)+'%');
+ $('less').disabled=zoom.level<=1;$('more').disabled=zoom.level>=4;
+}
+$('zoom').onclick=()=>{
+ lens.showModal();zoom.x=zoom.y=0;zoom.drag.clear();resize();
+ magnify(!wide&&view===1?1.06:1);
+ clampZoom();dirty=true
+};
+lens.addEventListener('close',()=>{zoom.drag.clear();dirty=true});
+$('more').onclick=()=>magnify(zoom.level+.25);
+$('less').onclick=()=>magnify(zoom.level-.25);
+$('fit').onclick=()=>magnify(1);
+big.addEventListener('pointerdown',e=>{
+ big.setPointerCapture(e.pointerId);zoom.drag.set(e.pointerId,[e.clientX,e.clientY]);zoom.pinch=0
+});
+big.addEventListener('pointermove',e=>{
+ let point=zoom.drag.get(e.pointerId);if(!point)return;
+ zoom.drag.set(e.pointerId,[e.clientX,e.clientY]);
+ if(zoom.drag.size===1){zoom.x+=e.clientX-point[0];zoom.y+=e.clientY-point[1];clampZoom();dirty=true}
+ else if(zoom.drag.size===2){
+  let [[a,b],[x,y]]=[...zoom.drag.values()],d=Math.hypot(a-x,b-y);
+  if(zoom.pinch>0){
+   const r=big.getBoundingClientRect();
+   magnify(zoom.level*d/zoom.pinch,(a+x)/2-r.left-r.width/2,(b+y)/2-r.top-r.height/2);
+  }
+  zoom.pinch=d
+ }
+});
+for(let type of ['pointerup','pointercancel','lostpointercapture'])big.addEventListener(type,e=>{zoom.drag.delete(e.pointerId);zoom.pinch=0});
+big.addEventListener('wheel',e=>{
+ e.preventDefault();let r=big.getBoundingClientRect();magnify(zoom.level*Math.exp(-e.deltaY*.0013),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+},{passive:false});
+big.onkeydown=e=>{
+ let d={ArrowUp:[0,32],ArrowDown:[0,-32],ArrowLeft:[32,0],ArrowRight:[-32,0]}[e.key];
+ if(!d)return;e.preventDefault();zoom.x+=d[0];zoom.y+=d[1];clampZoom();dirty=true
+};
+function resize(){
+ wide=!matchMedia('(max-width:680px)').matches;
+ W=wide?820:548;H=424;
+ $('overview').hidden=view!==1||!wide;
+ for(let cv of lens.open?[draw,big]:[draw]){
+  let factor=min(3,max(cv===big?1.5:1.75,window.devicePixelRatio||1),3300/max(1,cv.clientWidth));
+  let w=Math.round(cv.clientWidth*factor),h=Math.round(cv.clientHeight*factor);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ }
+ if(lens.open){zoom.available=min(big.clientWidth/W,big.clientHeight/H);clampZoom()}
+ dirty=true
+}
+function render(cv){
+ const enlarged=cv===big;
+ c=cv.getContext('2d',{alpha:false});c.setTransform(1,0,0,1,0,0);
+ c.fillStyle='white';c.fillRect(0,0,cv.width,cv.height);
+ const r=cv.width/cv.clientWidth;
+ let k=enlarged?r*zoom.available*zoom.level:min(cv.width/W,cv.height/H);
+ c.setTransform(k,0,0,k,(cv.width-W*k)/2+(enlarged?zoom.x*r:0),(cv.height-H*k)/2+(enlarged?zoom.y*r:0));
+ c.lineCap=c.lineJoin='round';
+ [leafScene,guardScene,membraneScene,gasScene][view]();
+}
+let last=0,painted=-1;
+function frame(now){
+ let dt=last?min(.18,(now-last)/1000):0;
+ if(document.hidden)last=0;
+ else if(dirty||playing&&now-painted>=1000/46){
+   if(playing&&!$('help').open&&!$('refs').open)advance(dt*speed);
+   refreshMetrics();render(lens.open?big:draw);
+   painted=last=now;dirty=false
+ }else if(!playing)last=now;
+ requestAnimationFrame(frame);
+}
+new ResizeObserver(resize).observe(draw);
+new ResizeObserver(resize).observe($('viewport'));
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{last=0;dirty=true});
+resize();setScene(1);setPlaying(!reduce);refreshConditions();refreshMetrics();render(draw);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

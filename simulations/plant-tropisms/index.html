@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+<title>見える植物の屈性｜光屈性と重力屈性｜見える生物学</title>
+<meta name="description" content="幼葉鞘に光を当てる向きや先端の処理を変え、光屈性・重力屈性とオーキシンの働きを調べる。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/plant-tropisms/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える植物の屈性｜光屈性と重力屈性｜見える生物学">
+<meta property="og:description" content="幼葉鞘に光を当てる向きや先端の処理を変え、光屈性・重力屈性とオーキシンの働きを調べる。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/plant-tropisms/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-plant-tropisms.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える植物の屈性　光屈性と重力屈性">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える植物の屈性","url":"https://mieru-biology.github.io/simulations/plant-tropisms/","description":"幼葉鞘に光を当てる向きや先端の処理を変え、光屈性・重力屈性とオーキシンの働きを調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-plant-tropisms.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="plant-tropisms"></script>
+<style>
+:root{color-scheme:light;--ink:#153e38;--deep:#00685e;--muted:#4d6b64;--line:#d4e3de;--soft:#edf8f3;--a:#007e70;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif;color:var(--ink);background:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p,figure{margin:0}
+button,input,select,a,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button,select,input{font:inherit;color:inherit}
+button,select{background:none;border:0;padding:0}
+button,nav a,.brand,.icons,.toggle,.field,.key,.group,.choose,.choose b,.tabtitle{display:inline-flex;align-items:center;justify-content:center;gap:.45em;line-height:1.35;font-weight:650;white-space:nowrap}
+button{border-radius:10px;min-height:42px;padding:5px 13px}
+button:active{transform:translateY(1px)}
+a{color:var(--deep);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+:focus-visible,.toggle:has(input:focus-visible){outline:3px solid #c78313;outline-offset:2px}
+svg.ic{display:block;flex:none;width:1.35em;height:1.35em;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9;fill:none}
+nav,main,footer{width:min(1120px,94%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+nav,.intro,.bar,.player,.legend,.caption,.question,.answer,.choices,footer{display:flex;align-items:center}
+nav{gap:26px;height:60px}
+nav a{font-size:14px;color:#355d54}
+.brand{font-size:19px;letter-spacing:.02em;margin-right:auto;color:#1c5143;gap:6px}
+.brand svg{width:45px;height:38px}
+.intro,footer,.bar{justify-content:space-between}
+.intro{gap:14px;padding:clamp(14px,2.2vh,24px) 0}
+h1{font-size:clamp(25px,3vw,35px);line-height:1.38;letter-spacing:.03em;font-weight:770}
+.intro p{color:var(--muted);margin-top:3px;font-weight:500;letter-spacing:.015em}
+.group{background:#eaf2ee;padding:4px;border-radius:13px;gap:3px;font-size:15px;color:#385e53}
+.group button{flex:1;font-size:inherit}
+#mode{border:1px solid #dce8e1}
+#mode svg{width:30px;height:29px}
+.group button[aria-pressed=true],#play{background:var(--deep);color:white;box-shadow:0 1px 4px #143e3421}
+.viewer{background:#fff;border:1px solid #ccdfd9;border-radius:21px;box-shadow:0 5px 22px #0f4a3c09;position:relative;isolation:isolate}
+.bar{padding:12px 18px 10px 22px;gap:12px;font-size:14px;color:#335d5a}
+.opts,.tools,.legend{display:flex;align-items:center;gap:14px}
+.tools{gap:18px;margin-left:auto}
+.group.small{font-size:14px;padding:3px;gap:2px;border-radius:10px}
+.small button{min-height:34px;padding:4px 13px;border-radius:8px}
+.small button[aria-pressed=true]{color:#005e52;background:white;box-shadow:0 1px 4px #174a3630}
+.key{gap:7px}
+.key i{display:inline-block;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 30% 26%,#fff7d6,#ffac47 43%,#e16d14);border:1px solid #a75319}
+.toggle{min-height:41px;gap:9px}
+.toggle input{margin:0;appearance:none;-webkit-appearance:none;width:36px;height:22px;border-radius:20px;padding:3px;background:#81938f}
+.toggle input:checked{background:var(--a)}
+.toggle input::before{content:"";display:block;background:#fff;border-radius:50%;width:16px;height:16px;transition:transform .16s;box-shadow:0 1px 2px #102a2b30}
+.toggle input:checked::before{transform:translateX(14px)}
+#zoom,#reset{width:42px;padding:0;color:#345f59}
+.stage{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);--scene:clamp(286px,min(30vw,39vh),370px);padding:0 12px 5px}
+.stage>div{position:relative;min-width:0}
+.stage>div+div{border-left:1px dashed #bdd7cc}
+.stage canvas{width:100%;display:block;height:var(--scene)}
+.choices{align-items:center;justify-content:space-around;min-height:48px;font-size:15px}
+.choices .group{font-size:14px}
+.choose{gap:9px}
+.choose b,.token{width:27px;height:27px;background:#e1f4eb;color:#006658;border-radius:50%;font-size:16px;flex:none}
+.choose.b b,.token.b{background:#e6effc;color:#326193}
+.field{position:relative}
+.field svg{position:absolute;right:9px;pointer-events:none;width:18px}
+.field select{font-size:15px;border:1px solid #bdd5ce;border-radius:10px;background:#fff;min-height:39px;appearance:none;-webkit-appearance:none;padding:5px 30px 5px 13px;line-height:1.4}
+.choose select{min-width:146px}
+#focus{gap:14px;justify-content:center}
+#focus button{padding-inline:16px}
+.tabtitle{color:#235e55}
+#mobileTabs{display:none}
+.caption,.question{background:var(--soft);padding:10px 22px;border-block:1px solid #d5eae1;gap:18px;min-height:68px;font-weight:520;line-height:1.6}
+.caption h2,.question h2{font-size:16px;color:var(--deep);letter-spacing:.02em;white-space:nowrap}
+.caption p{padding-left:18px;border-left:1px solid #bbd9cc;flex:1;font-size:15px}
+.caption b{color:#006459;font-weight:750}
+.question{justify-content:space-evenly;gap:12px;flex-wrap:wrap}
+.answer{gap:10px;font-weight:700;font-size:15px}
+.answer .group{background:none;padding:0;gap:5px}
+.answer button{background:white;border:1px solid #bfded0;min-height:38px;color:#355f55;font-size:14px;border-radius:9px;padding:4px 14px}
+.answer button[aria-pressed=true]{border-color:var(--deep)}
+#feedback{font-size:14px;color:#315f51;display:block}
+.player{gap:12px;padding:13px 22px 15px}
+#play{min-width:118px;height:44px}
+#play svg{width:18px;height:18px}
+#reset svg{width:23px;height:23px}
+.scrub{position:relative;flex:1;min-width:20px;display:flex;align-items:center;height:42px;--pct:0%}
+.scrub:before{content:"";position:absolute;inset:calc(50% - 3px) 9px;height:6px;border-radius:12px;background:linear-gradient(to right,var(--a) var(--pct),#dceae5 var(--pct))}
+input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;width:100%;margin:0;height:40px;position:relative;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--a);border-radius:50%;height:19px;width:19px;box-shadow:0 1px 4px #01493730}
+input[type=range]::-moz-range-thumb{background:var(--a);border-radius:50%;border:0;height:19px;width:19px}
+.clock{font:550 14px/1.4 system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{color:var(--ink)}
+#doseBox{flex:1;max-width:570px}
+#doseBox .scrub{min-width:135px}
+#doseBox .scrub:before{background:linear-gradient(to right,#fce6c6,#db7830)}
+#doseBox input::-webkit-slider-thumb{background:#ad5410}
+#doseBox input::-moz-range-thumb{background:#ad5410}
+#doseBox output{width:5em;font-weight:700;color:#9e4b10;text-align:center}
+#lensWrap{position:relative}
+.legend{justify-content:center;gap:20px;font-weight:650;font-size:15px;color:#315d56}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:22px;border-top:4px solid #058563}
+.legend span+span i{border-color:#8053b7;border-top-style:dashed}
+#gravityLabel,#doseLabel{font-weight:650;font-size:14px}
+#experiments,.note,details{margin-top:18px}
+.note{font-size:15px;color:var(--muted);margin-inline:5px}
+.note b{color:var(--ink)}
+details{border:1px solid var(--line);border-radius:15px;padding:0 20px}
+summary{padding-block:15px;cursor:pointer;font-weight:700;color:var(--deep)}
+.detail{padding-bottom:20px}
+.detail p+ p,.detail ol,li+li{margin-top:9px}
+.detail p,.detail li{line-height:1.9;font-size:15px}
+.detail h3{margin:13px 0 4px;font-size:16px;color:#235d51}
+.detail a{text-decoration:underline}
+ol{padding-left:1.4em;margin:0}
+#experiments h2{font-size:17px}
+#experiments .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row strong{margin-right:auto}
+.row button,#clear{border:1px solid #bfded0;min-height:36px;font-size:14px}
+#clear{margin-left:auto}
+#experiments .line{display:flex;align-items:center;justify-content:space-between}
+footer{font-size:13px;color:var(--muted);padding:22px 0 34px}
+body.expanded{overflow:hidden}
+.expanded .viewer{position:fixed;inset:0;border-radius:0;z-index:20;overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column}
+.expanded .stage{flex:1;--scene:clamp(295px,calc(100dvh - 273px),1200px);align-items:center}
+.expanded .bar{padding-top:10px}
+@media(hover:hover){button:hover, .answer button:hover{background:#e1f2eb;color:#07574e}
+.group button[aria-pressed=true]:hover,#play:hover{background:#00564d;color:white}
+.small button[aria-pressed=true]:hover{background:#fff;color:var(--deep)}}
+@media(max-width:1020px){
+ .question{gap:8px;padding:9px 10px}
+ .answer{gap:7px}.answer button{padding:4px 10px}
+ #mode button{font-size:14px;padding-inline:9px}
+ .stage{--scene:29vw}
+ #focus{gap:7px}
+ .opts,.tools{gap:9px}
+ .bar{padding-inline:13px}
+ .small button{padding-inline:10px}
+ .intro p{font-size:14px}
+}
+@media(max-width:900px){
+ .intro{flex-direction:column;align-items:flex-start;gap:11px}
+ #mode{width:100%;font-size:15px}
+ .caption p{font-size:14px}
+ .answer button{padding-inline:7px}
+ .question h2{font-size:14px}
+ .small button{padding-inline:9px}
+ .choose select{min-width:0}
+ #focus button{padding-inline:10px}
+ .bar{font-size:13px}
+ .field select{font-size:14px}
+}
+@media(max-width:800px){
+ nav,main,footer{width:96%}
+ nav{height:50px;gap:15px;padding:0 6px}
+ .brand{font-size:17px}.brand svg{width:39px;height:33px}
+ .intro{padding:12px 3px}
+ .viewer{border-radius:16px}
+ .bar{padding:7px 9px 5px;flex-wrap:wrap;gap:0 8px}
+ .opts,.tools{gap:9px}
+ .bar .group{font-size:13px}
+ .stage{display:block;--scene:clamp(230px,min(58vw,39vh),355px);padding:0 4px 4px}
+ .stage>div+div{border:0}
+ .stage:not(.inspect) #lensWrap,.inspect #wholeWrap{display:none}
+ #focus{display:none}
+ .stage canvas#detail{height:calc(var(--scene) + 48px)}
+ .stage.dosing canvas#detail{height:var(--scene)}
+ .expanded .stage{--scene:max(250px,calc(100dvh - 365px));display:grid;grid-template-columns:100%}
+ .expanded .stage.inspect{--scene:max(250px,calc(100dvh - 365px))}
+ #mobileTabs{display:flex;justify-content:center;gap:6px;margin:0 9px 9px}
+ #mobileTabs button{flex:1;min-height:38px;padding:3px 5px;background:#f5f9f7;color:#46675f;font-size:14px;border:1px solid #e1ebe6}
+ #mobileTabs button[aria-pressed=true]{color:#005d52;border-color:#74b9a7;background:#e2f5ed;box-shadow:inset 0 0 0 .5px #74b9a7}
+ .caption,.question{min-height:81px;padding:8px 14px;gap:11px}
+ .question h2{text-align:center;width:100%}
+ .answer{flex:1;justify-content:center}
+ .answer button{padding-inline:10px}
+ .caption p{padding-left:12px}
+ .player{gap:8px;padding:10px 13px}
+ #play{min-width:102px}
+ .note{font-size:14px}
+ #gravityLabel{display:none}
+ #doseLabel{display:none}
+}
+@media(max-width:660px){
+ .tools{gap:11px}
+ .bar{padding:4px 10px}
+ .opts{flex:1 0 100%;justify-content:space-between}
+ .opts .group{flex:1}
+ .bar .tools{justify-content:space-between;flex:1}
+ .bar .small button{padding:3px 6px}
+ .toggle{min-height:38px;gap:7px}
+ #zoom{min-height:40px;width:38px;margin-left:0}
+ #zoom svg{width:20px;height:20px}
+ #doseBox{max-width:none;gap:6px;flex-basis:80%}
+ #doseBox .scrub{min-width:70px}
+ #doseBox output{width:4em}
+ #doseBox~.tools:has(.toggle[hidden]){flex:0}
+ .question{gap:7px;display:grid;grid-template-columns:auto 1fr;padding:10px 12px}
+ .question h2{width:78px;white-space:normal;text-align:left;grid-row:span 2;line-height:1.55}
+ .answer{justify-content:flex-end;gap:9px}
+ .answer .group{flex:1}
+ .answer button{padding-inline:7px;font-size:14px;min-height:36px}
+ .caption{flex-wrap:wrap;gap:1px;min-height:99px;align-content:center;align-items:center;padding:9px 14px}
+ .caption p{border:0;flex-basis:100%;padding:0}
+ .caption h2{font-size:15px}
+ .intro p{font-size:14px}
+ .player{display:grid;grid-template-columns:auto auto 1fr auto;gap:2px 8px;padding:4px 12px 12px}
+ .player .scrub{grid-row:1;grid-column:1/-1;height:32px}
+ #play{min-width:96px;font-size:15px;height:42px}
+ .clock{text-align:right;font-size:13px}
+ .player .field select{min-height:41px;padding-left:9px}
+ .intro{gap:9px;padding:10px 4px}
+ #mode{padding:3px;gap:2px}
+ #mode button{font-size:14px;padding:3px 6px;gap:4px}
+ #mode svg{width:23px;height:23px}
+ .choose b{width:22px;height:22px;font-size:14px}
+ .choose{gap:5px}
+ .choose select{font-size:14px;padding-left:8px;padding-right:22px}
+ .choose .field svg{right:5px;width:15px}
+ .stage{--scene:clamp(219px,60vw,330px)}
+ nav a{font-size:13px}
+ #experiments .row{gap:6px 12px}.row span{width:100%;order:3}
+ .detail p,.detail li{font-size:14px}
+ details{padding:0 14px}
+ #doseBox{font-size:12px}
+ #mobileTabs button{font-size:13px}
+}
+@media(max-width:410px){
+ #mode button{font-size:13px;padding-inline:4px}
+ #mode svg{width:21px}
+ .choose select{font-size:13px}
+ .brand{font-size:16px}
+ nav{gap:11px}
+ .player{gap:3px}
+ .question h2{width:65px}
+ .answer button{padding-inline:4px;font-size:13px}
+ .answer{gap:5px}
+ .answer .group{gap:3px}
+ .tools{gap:8px}
+ .bar{padding-inline:7px}
+ .toggle{font-size:13px}
+ .intro p{font-size:13px}
+}
+@media(max-width:360px){
+ #mode svg,nav a svg.ic{display:none}
+ .choose b{width:19px;height:19px}.choose{gap:2px}
+ .choose select{padding-inline:5px 18px;font-size:12px}
+ .answer button{font-size:12px}
+ .bar .small button{font-size:12px;padding-inline:5px}
+ .question{padding-inline:8px;gap:4px}
+ .question h2{font-size:13px;width:56px}
+ .clock{font-size:12px}
+ #play{min-width:80px;padding-inline:7px}
+ .player .field select{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#zoomTools{display:none}
+.expanded #zoomTools{display:flex;justify-content:center;align-items:center;gap:13px;font-size:14px;color:var(--muted);padding-bottom:6px}
+.expanded .stage{--scene:max(260px,calc(100dvh - 313px))}
+.plot{width:100%;height:var(--scene);overflow:hidden;position:relative}
+.enlarged .plot{overflow:auto;overscroll-behavior:contain;cursor:grab;scrollbar-width:thin;scrollbar-color:#88b6ab #edf5f2;touch-action:pan-x pan-y pinch-zoom}
+.enlarged .plot:active{cursor:grabbing}
+.plot canvas{display:block;touch-action:inherit}
+@media(max-width:800px){
+ .expanded .stage,.expanded .stage.inspect{--scene:max(206px,calc(100dvh - 419px))}
+ .inspect:not(.dosing) .plot{height:calc(var(--scene) + 48px)}
+ .expanded #zoomTools{padding:0 4px 7px;gap:7px;font-size:12px}
+ #zoomTools .small button{min-height:31px;padding:4px 8px;font-size:13px}
+ .legend{gap:12px;font-size:14px}
+}
+@media(max-width:660px){
+ .question h2{width:5.5em;text-wrap:balance}
+ .expanded .stage,.expanded .stage.inspect{--scene:max(196px,calc(100dvh - 442px))}
+ #mobileTabs{margin-bottom:7px}
+ .intro p{text-wrap:balance}
+}
+@media(max-width:410px){
+ .question h2{width:4.5em}
+ .question h2 span{display:block}
+ .answer button{min-height:38px}
+}
+@media(max-width:360px){
+ .tools{gap:5px}.toggle{font-size:12px;gap:4px}
+ .tools .key{gap:4px}.key i{width:12px;height:12px}
+ .bar .tools #zoom{width:33px}
+ #zoomTools .small button{padding:4px 6px}
+ .question h2{width:4em}
+}
+@media(max-width:800px){
+ #feedback{white-space:pre-line;font-size:13px}
+}
+@media(max-width:360px){
+ #feedback{font-size:12px}
+}
+#insight{color:#365e55;font-size:15px;padding:9px 0 6px}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="enter" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.5 4.8Q5.5 2.7 7.4 3.8L21 11q1.5 1 0 2L7.4 20.2q-1.9 1.1-1.9-1Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.3"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M3.5 4.3v6h6M4 10a8.2 8.2 0 1 1 1.4 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="M16 16l5 5M7 10Q7.3 7.5 10 7"/></symbol>
+<symbol id="sun" viewBox="0 0 32 32"><g stroke="#d18a16" stroke-width="2"><circle fill="#ffd35a" cx="16" cy="16" r="8.5"/><path d="M16 1v3m0 24v3M1 16h3m24 0h3M5 5l2 2m18 18 2 2M5 27l2-2M25 7l2-2"/></g><path stroke="#fff5b5" d="M11 14q1-3 5-4"/></symbol>
+<symbol id="sprout" viewBox="0 0 32 32"><path d="M3 19Q14 18 17 14T21 7M3 19Q9 23 9 28M6 20l0 4" fill="none" stroke="#dbab63" stroke-width="2.7"/><g stroke="#477f50" stroke-width="1.4"><path d="M19 10Q8 12 9 2q9-1 10 8Z" fill="#bbeb85"/><path d="M20 10q0-8 10-8 1 10-10 8Z" fill="#8ad778"/><path d="M13 6l6 4 7-5M19 10q-1 7-8 7"/></g><path d="M26 15v14m-4-4 4 4 4-4" stroke="currentColor"/></symbol>
+<symbol id="chart" viewBox="0 0 32 32"><path d="M3 4v23h26" stroke="currentColor"/><path d="M6 19C19 19 15 2 23 6Q27 7 29 17" stroke="#67be7a" stroke-width="2.8"/><path d="M6 17Q12 3 16 17T29 23" stroke="#b28ade" stroke-width="2.8"/></symbol>
+</defs></svg>
+<header><nav aria-label="教材メニュー"><a class="brand" href="../../" style="text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a><a href="#help"><svg class="ic" aria-hidden="true"><use href="#info"/></svg>使い方</a><a href="#refs"><svg class="ic" aria-hidden="true"><use href="#book"/></svg>参考資料</a></nav></header>
+<main>
+<div class="intro"><div><h1>見える植物の屈性</h1><p id="lead">光を当てると、幼葉鞘はどちらに曲がる？</p></div>
+<div class="group" role="group" id="mode" aria-label="場面を選択"><button aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#sun"/></svg>光屈性</button><button aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#sprout"/></svg>重力屈性</button><button aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#chart"/></svg>濃度と伸長</button></div></div>
+<section class="viewer" id="viewer" aria-label="屈性のシミュレーション">
+<div class="bar">
+<div class="opts" id="lightBox"><b>青色光</b><div class="group small" id="light" role="group" aria-label="光を当てる方向"><button>左から</button><button>右から</button><button>両側から</button><button>消灯</button></div></div>
+<div class="opts" id="gravityBox" hidden><b>向き</b><div class="group small" id="gravity" role="group" aria-label="幼植物の向き"><button>茎が右</button><button>茎が左</button><button>直立</button></div></div>
+<div class="opts" id="doseBox" hidden><b>添加濃度</b><span>低</span><label class="scrub"><input type="range" id="dose" min="0" max="100" value="58" aria-label="添加するオーキシンの濃度"></label><span>高</span><output id="doseValue" for="dose"></output></div>
+<div class="tools"><label class="toggle" id="auxBox"><span class="key"><i></i>オーキシン分布</span><input role="switch" type="checkbox" id="aux" checked></label>
+<label class="toggle" id="namesBox">名称表示<input type="checkbox" role="switch" id="names" checked></label>
+<button id="zoom" aria-pressed="false" title="拡大表示" aria-label="拡大表示"><svg class="ic" aria-hidden="true"><use href="#enter"/></svg></button></div>
+</div>
+<div id="zoomTools"><div class="group small" id="mag" role="group" aria-label="図の倍率を選ぶ"><button>全体</button><button>1.5倍</button><button>2倍</button></div><span id="panHint">図の表示倍率</span></div>
+<div class="stage" id="stage">
+<div id="wholeWrap">
+<div class="choices" id="samples"><label class="choose "><b>A</b><span class="field"><select id="cap0" aria-label="Aの処理条件"><option>処理なし</option><option >先端を遮光</option><option>透明キャップ</option><option>基部を遮光</option></select><svg class="ic" aria-hidden="true"><use href="#down"/></svg></span></label><label class="choose b"><b>B</b><span class="field"><select id="cap1" aria-label="Bの処理条件"><option>処理なし</option><option selected>先端を遮光</option><option>透明キャップ</option><option>基部を遮光</option></select><svg class="ic" aria-hidden="true"><use href="#down"/></svg></span></label></div>
+<div class="choices" id="posture" hidden><span class="tabtitle">幼植物の全体図</span><span id="gravityLabel">暗所で重力だけに注目</span></div>
+<div class="choices legend" id="curveLegend" hidden><span><i></i>茎</span><span><i></i>根</span><b>オーキシンと伸長の関係</b></div>
+<div class="plot"><canvas id="whole" role="img" aria-label="幼葉鞘の比較図"></canvas></div></div>
+<div id="lensWrap">
+<div id="focus" class="choices"><span class="tabtitle"><svg class="ic" aria-hidden="true"><use href="#lens"/></svg>伸長帯の細胞</span><div id="focusTabs" class="group small" role="group" aria-label="拡大する部分"><button>A</button><button>B</button></div></div>
+<div class="choices" id="cellHead" hidden><span class="tabtitle"><svg class="ic" aria-hidden="true"><use href="#lens"/></svg>同じ時間での細胞の伸び</span></div>
+<div class="plot"><canvas id="detail" role="img" aria-label="伸長帯の細胞の拡大図"></canvas></div>
+</div></div>
+<div id="mobileTabs" role="group" aria-label="表示する図を選択"><button>全体図</button><button>Aの細胞</button><button>Bの細胞</button></div>
+<div id="prediction" class="question"><h2><span>曲がる</span><span>向きを予測</span></h2>
+<div class="answer"><span>A</span><div class="group" role="group" id="guess0" aria-label="Aの予測"><button>左へ</button><button>まっすぐ</button><button>右へ</button></div></div><div class="answer"><span>B</span><div class="group" role="group" id="guess1" aria-label="Bの予測"><button>左へ</button><button>まっすぐ</button><button>右へ</button></div></div></div>
+<div class="caption" id="caption" role="status" aria-atomic="true" hidden><h2 id="phase"></h2><p><span id="explain"></span><span id="feedback"></span></p></div>
+<div class="player"><button id="play"><svg class="ic" aria-hidden="true"><use href="#go"/></svg><span>再生</span></button><button id="reset" aria-label="最初に戻す" title="最初に戻す"><svg class="ic" aria-hidden="true"><use href="#back"/></svg></button>
+<label class="scrub" id="track"><input aria-label="再生位置" id="time" min="0" max="12000" step="10" value="0" type="range"></label>
+<div class="clock"><b id="elapsed">0:00</b> / 0:12</div>
+<label class="field"><select aria-label="再生速度" id="speed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option></select><svg class="ic" aria-hidden="true"><use href="#down"/></svg></label>
+</div></section>
+<noscript>この教材を動かすには、ブラウザーのJavaScriptを有効にしてください。</noscript>
+<p class="note" id="guide"></p>
+<section id="experiments" hidden><div class="line"><h2>光屈性の観察記録</h2><button id="clear">記録を消す</button></div><p id="insight"></p><div id="rows"></div></section>
+<details id="help"><summary>使い方と対照実験のヒント</summary><div class="detail">
+<p>場面を選び、条件を決めて「再生」を押します。途中で止めたり、再生位置を動かしたりできます。伸長帯とは、細胞が盛んに伸びる部分です。拡大図で細胞の列に沿う矢印の長さと、カーブの内側・外側の細胞の長さを見比べてください。</p>
+<h3>光を感じるのはどこだろう？</h3>
+<ol><li>片側から同じ強さの青色光を当てます。Aは処理なし、Bは先端を遮光。曲がる向きを予測してから、2本を同時に観察しましょう。</li>
+<li>Aの先端に透明なキャップをかぶせ、Bは先端を遮光したままにします。キャップをかぶせること自体の影響を調べる対照です。次に、Bの遮光部分を基部だけに変えてみましょう。</li>
+<li>両方とも処理なしにして、光を「両側から」または「消灯」に切り替えます。伸びることと、曲がることを区別してみましょう。</li></ol>
+<p>予測は任意です。光屈性を最後まで見ると、直近6回の記録をこのページ内だけに残します。同じ条件・予測で連続して再生した場合は1回として記録します。「同じ条件」で観察をやり直せます。条件を変えると時間と予測がリセットされます。</p>
+<h3>2つの器官を比べよう</h3><p>重力屈性では、暗所の幼植物を横にしたときの茎と根を見比べます。「直立」との違いも確かめましょう。「濃度と伸長」では、オーキシンの添加濃度を動かして、無添加の場合と比べた伸びを観察できます。</p>
+<p>図を拡大するには右上の拡大ボタンを押します。「1.5倍」「2倍」を選ぶと図だけをさらに拡大でき、指やマウスで図を動かせます。拡大ボタンをもう一度押すか、Escキーで元に戻せます。スマートフォンでは図の下のボタンで全体図と細胞を切り替えます。「濃度と伸長」のグラフから再生を始めると、細胞の図に切り替わります。</p></div></details>
+<details id="study"><summary>なぜ曲がる？　オーキシンと細胞の伸長</summary><div class="detail">
+<p><b>屈性</b>は、光や重力などの刺激の方向に応じて、植物の器官が成長しながら曲がる性質です。刺激の方向へ曲がるときは正の屈性、逆向きなら負の屈性です。器官の両側の細胞はつながっているので、より長く伸びた側がカーブの外側になります。</p>
+<h3>光屈性と幼葉鞘（ようようしょう）</h3>
+<p>幼葉鞘はイネ科の芽生えで若い葉を包むさやです。トウモロコシの例では、先端付近でフォトトロピンという受容体が青色光を受けます。片側から照らすと、植物ホルモンのオーキシン（主にIAA）の輸送が変わり、光の当たらない側に多く分布します。</p>
+<p>分布の偏りは先端に続く伸長帯に及び、光の当たらない側の細胞がより伸びます。幼葉鞘は光の方向に曲がります（正の光屈性）。この実験条件では、先端を遮光すると左右差が生じにくくなります。遮光してもオーキシンがなくなるわけではなく、伸長は続きます。</p>
+<h3>重力屈性と茎・根</h3>
+<p>横向きになると、茎の内皮や根の先端にある根冠などの細胞内で、デンプンを蓄えたアミロプラストが重力の方向に沈みます。これが重力の感知に関わり、オーキシンの輸送が変わって、茎でも根でも下側の濃度が高くなります。</p>
+<p>この濃度範囲では、茎では下側の細胞がより伸びて上向きに曲がります（負の重力屈性）。根では下側の伸長が抑えられるため、上側がより伸びて下向きに曲がります（正の重力屈性）。</p>
+<h3>濃度と伸長の関係</h3><p>オーキシンの作用は濃度や器官によって変わります。一般に根は茎よりも低濃度で反応します。ごく低い濃度の添加で根の伸長が促進される例もあります。茎をよく伸ばす濃度でも根の伸長は抑えられることがあり、過剰な濃度では茎の伸長も抑えられます。</p>
+</div></details>
+<details id="refs"><summary>模式モデルの限界と参考資料</summary><div class="detail">
+<p>光屈性はイネ科の幼葉鞘、重力屈性は双子葉植物の若い茎と主根を想定しました。刺激の効果を別々に取り出し、ほかの刺激との相互作用、輸送体の配置、他のホルモン、伸長帯の移動、曲がったあとの姿勢の調節などは省略しています。遮光具は成長を物理的に妨げないものとします。</p>
+<p>橙色の粒はオーキシンの相対的な分布を表す記号です。細胞内での位置を表すものではありません。粒の数と動きは分子数や実際の経路を示しません。細胞は両側の違いを強調して2列にまとめました。図の縮尺、伸び、角度、再生時間は実測値ではありません。光の強さや暗所による全体の成長速度の違いも省略しました。</p>
+<p>濃度のグラフは外から加えたオーキシンに対する応答の一例です。無添加でも植物自身がオーキシンをつくります。体内での局所濃度と添加濃度は直接対応しません。曲線の形は種、組織、発育段階、測定時間などによって変わります。</p>
+<h3>参考資料</h3>
+<ol><li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3130171/">トウモロコシの幼葉鞘における青色光の受容とオーキシンの偏り</a>（Journal of Experimental Botany）</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3875795/">光屈性の実験とその歴史</a>（Plant Physiology）</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5826749/">成長による植物の運動と重力感知</a>（Current Opinion in Plant Biology）</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.sciencedirect.com/science/article/pii/S1360138521003125">茎と根で異なる屈性応答</a>（Trends in Plant Science）</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/jipb.13225">オーキシンの濃度と応答</a>（Journal of Integrative Plant Biology）</li></ol>
+<p>ロゴは「見える生物学」のサイトロゴを使用しています。教材の再生に通信は不要です。参考資料のリンク先は外部サイトです。</p></div></details>
+</main>
+<footer><span>見える生物学</span></footer>
+<script>
+'use strict';
+
+
+const $=id=>document.getElementById(id),all=id=>Array.from($(id).querySelectorAll('button'));
+const pi=Math.PI, T=12000, ink='#16483d',green='#006b5a',blue='#216397',brown='#90602a',purple='#734dab';
+const state={mode:0,light:0,gravity:0,focus:0,mobile:0,guess:[-1,-1],time:0,playing:false,dose:58};
+let ctx,compact=false,phone=false,ratio=1;
+const names=()=>$('names').checked,aux=()=>$('aux').checked,cap=i=>$('cap'+i).selectedIndex,dir=()=>[-1,1,0,0][state.light];
+const cl=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,x)=>{let u=cl((x-a)/(b-a));return u*u*(3-2*u)};
+function group(x,y,r,s,fn){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(s,s);fn();ctx.restore()}
+function paint(p,f,l,w=1){if(f){ctx.fillStyle=f;ctx.fill(p)}if(l){ctx.lineWidth=w;ctx.strokeStyle=l;ctx.stroke(p)}}
+function path(d,...args){paint(new Path2D(d),...args)}
+function line(points,l,w=1,dash=[]){let p=new Path2D();points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));ctx.setLineDash(dash);paint(p,null,l,w);ctx.setLineDash([])}
+function ellipse(x,y,a,b,f,l,w,r=0){let p=new Path2D();p.ellipse(x,y,a,b,r,0,pi*2);paint(p,f,l,w)}
+function grad(x,y,u,v,...colors){let g=ctx.createLinearGradient(x,y,u,v);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g}
+function box(x,y,w,h,r,f,l,b){let p=new Path2D();p.roundRect(x,y,w,h,r);paint(p,f,l,b)}
+function txt(s,x,y,size=17,color=ink,align='center',halo=4,weight=680){
+ ctx.font=weight+' '+size+'px system-ui, "Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';
+ if(halo){ctx.lineWidth=halo;ctx.strokeStyle='#fff';ctx.strokeText(s,x,y)}
+ ctx.fillStyle=color;ctx.fillText(s,x,y)
+}
+function arrow(x,y,u,v,c,w=2.3,tip=8){
+ let a=Math.atan2(v-y,u-x);line([[x,y],[u-.65*tip*Math.cos(a),v-.65*tip*Math.sin(a)]],c,w);
+ group(u,v,a,1,()=>path('M0 0L-'+tip+' '+(-tip*.56)+'V'+(tip*.56)+'Z',c,c,1))
+}
+function bead(x,y,r,opacity=1){
+ if(opacity<=0)return;
+ let g=ctx.createRadialGradient(x-r*.36,y-r*.42,0,x,y,r);
+ g.addColorStop(0,'#fffbda');g.addColorStop(.35,'#ffcb5c');g.addColorStop(.76,'#f99a2c');g.addColorStop(1,'#db6715');
+ ctx.save();ctx.globalAlpha*=opacity;ellipse(x,y,r,r,g,'#ae5417',Math.max(.6,r*.15));ctx.restore()
+}
+function pseudo(seed){return ()=>((seed=seed*16807%2147483647)/2147483647)}
+function scene(id,w,h,fn){
+ const el=$(id),width=el.clientWidth,height=el.clientHeight;
+ if(!width||!height)return;
+ const dpr=Math.min(3,window.devicePixelRatio||1);
+ if(el.width!==Math.round(width*dpr)||el.height!==Math.round(height*dpr)){el.width=Math.round(width*dpr);el.height=Math.round(height*dpr)}
+ ctx=el.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,el.width,el.height);
+ ratio=Math.min(width/w,height/h);
+ ctx.setTransform(dpr*ratio,0,0,dpr*ratio,(el.width-w*ratio*dpr)/2,(el.height-h*ratio*dpr)/2);
+ ctx.lineCap='round';ctx.lineJoin='round';fn()
+}
+// A circular midline with perpendicular cross sections. At fixed angle, the outer edge is longer.
+function rail(L,a){
+ return (q,u)=>{
+  if(Math.abs(a)<.000001)return [q,-L*u];
+  let c=Math.cos(a*u),s=Math.sin(a*u);
+  return [(L/a)*(1-c)+q*c,-(L/a-q)*s]
+ }
+}
+function edge(f,q,l=0,h=1,n=16){
+ let ar=[];for(let i=0;i<=n;i++)ar.push(f(typeof q==='function'?q(i/n):q,l+(h-l)*i/n));return ar
+}
+function surface(f,q,z,l,h,fill,stroke,width=1.65){
+ const p=new Path2D();[...edge(f,q,l,h),...edge(f,z,h,l)].forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();paint(p,fill,stroke,width)
+}
+function response(i){
+ const t=state.time/T,photo=state.mode===0,base=photo?(cap(i)===1?0:-dir()):[1,-1,0][state.gravity]*(i?-1:1);
+ // base is +1 when auxin is enriched on the local right flank. Root tissue responds in the opposite direction.
+ const early=smooth(.055,.29,t),bias=smooth(.16,.46,t),g=smooth(.045,1.13,t)/smooth(.045,1.13,1),d=smooth(.28,1.13,t)/smooth(.28,1.13,1);
+ const diff=base*((!photo&&i)?-1:1)*d;
+ return {t,base,early,bias,g,d,diff,a:-(photo?.90:.96)*diff,L:(photo?91:88)+(39)*g,phi:photo?0:state.gravity===2?(i?pi:0):(i?-1:1)*(state.gravity? -1:1)*pi/2}
+}
+function soil(){
+ const silhouette='M-124 0Q-124-8-110-10C-98-17-76-8-62-13Q-43-18-24-12C12-6 34-19 59-12C78-7 88-15 105-11Q123-9 124 0C122 42 76 55 0 56C-57 56-119 49-124 0Z';
+ path(silhouette,grad(0,-12,0,52,'#e9c895','#f7e2bd','#fff1da'),'#d6b586',1.4);
+ ctx.save();ctx.clip(new Path2D(silhouette));
+ path('M-135-15H130V1Q100-5 88 2T38 1Q2-5-31 2Q-51 6-74 2Q-100-2-135 5Z','#cda7736b');
+ const rnd=pseudo(732);
+ for(let j=0;j<122;j++){let x=rnd()*245-123,y=rnd()*66-12,r=1+4*rnd()**3;ellipse(x,y,r*1.38,r,['#e8c995','#fff4da','#d4ae78','#c5a171','#fff2d5'][j%5],null,0,rnd()-.5)}
+ for(let [d,w] of [['M5 0Q-6 13 -1 22C8 38 -13 37 -12 54',6],['M-3 6C-32-4-45 27-76 19Q-89 17-106 28',3.4],['M-5 15C-18 17-20 35-42 33Q-59 32-62 48',3],['M4 6Q34 4 52 19T103 28',4],['M0 13C19 17 19 36 35 36Q55 36 58 52',3],['M48 16Q68 20 77 14L98 11',1.65],['M-52 18Q-62 21-67 32',1.5],['M-22 27L-24 41',1.7],['M25 31Q30 43 22 50',1.7]]){
+  path(d,null,'#bc8b4c',w+1.9);path(d,null,'#fff8d9',w)
+ }
+ ctx.restore()
+}
+function kernel(){
+ group(-6,1,-.26,1,()=>{
+  path('M4-10Q-9-18-27-11Q-36-6-29 5Q-24 14-9 12L5 8Q11 2 4-10Z',grad(-17,-13,-9,13,'#fbe690','#f5bb4b','#d88928'),'#ae742c',1.7);
+  path('M-5-4Q-25-9-24-1Q-22 6-11 8Q-2 8 1 1Z','#fff2b3','#cd8837',1.1);
+  path('M-26-8Q-17-12-10-9',null,'#fff2b6',2.3)
+ })
+}
+function pulses(f,w,m,l=.05,h=.98){
+ if(!aux())return;
+ for(let sign of [-1,1]){
+  let power=sign*m.base;
+  for(let k=0;k<8;k++){
+   const u=((k/8+(1-m.t*1.5)%1)+1)%1;
+   const s=l+(h-l)*u;
+   let bias=smooth(.095+.17*(1-s),.33+.18*(1-s),m.t);
+   let delta=bias*power,opacity=(k%2?Math.max(0,delta):1+Math.min(0,delta)*(k===2?.20:.96));
+   let [x,y]=f(sign*w*(.51+.12*Math.sin(2*k+1)),s);
+   bead(x,y,w*.20,opacity*smooth(0,.07,u)*smooth(0,.07,1-u))
+  }
+ }
+}
+function tissue(f,w,m,isRoot=false){
+ let border=isRoot?'#ac793f':'#4a8650',light=isRoot?'#fff9cd':'#edf9a5',mid=isRoot?'#ffe9aa':'#b4df72',shadow=isRoot?'#e9b979':'#73b954';
+ surface(f,-w,w,0,1,mid);
+ surface(f,-w,-w*.72,0,1,shadow);surface(f,w*.75,w,0,1,shadow);
+ surface(f,-w*.51,w*.29,0,1,light);
+ for(let j of [-.79,-.48,-.1,.36,.76])line(edge(f,w*j),isRoot?'#c08e4e77':'#679f4b88',1.1);
+ for(let j of [-.6,.59])line(edge(f,w*j),isRoot?'#fff9ef':'#f3ffb8',1.9);
+ for(let j of [-1,1])line(edge(f,j*w),border,1.9);
+ for(let j=1;j<5;j++)line([f(-w,j/5),f(w,j/5)],isRoot?'#b6844d70':'#5a983976',1.2);
+ pulses(f,w,m)
+}
+function hood(transparent){
+ let c=transparent?'#4298b0':'#2e4657';
+ path('M-23 6V-33C-23-67 23-67 23-33V6Q0 10-23 6Z',transparent?grad(-23,-20,23,-20,'#63cdec66','#dafaff2b','#7acbe562'):grad(-23,-20,23,-20,'#304257','#577085','#3c526a','#2b4051'),c,2);
+ path('M-15-17V-32Q-15-43-5-46',null,transparent?'#ffffffdf':'#88a0b1',3.6);
+ path('M-22 0Q0 4 22 0',null,transparent?'#61b3ca':'#8095a6',2.5)
+}
+function photoTip(m,c){
+ path('M-16 1C-16-20-9-40-2-46Q0-48 3-45C12-36 16-18 16 1',grad(-16,0,16,0,'#87c951','#daf195','#e7f397','#a5d962','#74b959'),'#4a8650',2);
+ path('M-9 0Q-6-19-1-39M8 0Q10-15 4-31M-1 0Q4-13 2-39',null,'#78ab4d',1.35);
+ path('M-10-14Q-9-24-4-33',null,'#fbffce',2.9);
+ if(c!==1&&state.light!==3){
+  const glow=smooth(0,.055,m.t)*(1-smooth(.11,.26,m.t));
+  if(glow>.005)for(let s of [-1,1]){
+   if(dir()&&s!==dir())continue;
+   ctx.save();ctx.globalAlpha=glow;
+   let halo=ctx.createRadialGradient(8*s,-31,1,8*s,-31,25);
+   halo.addColorStop(0,'#ffffffee');halo.addColorStop(.42,'#70dafaad');halo.addColorStop(1,'#65bdff00');
+   ellipse(8*s,-31,25,25,halo);
+   ctx.restore()
+  }
+ }
+ if(aux()&&c!==1){
+  for(let s of [-1,1])for(let i=0;i<3;i++){
+   let shift=m.base*m.early;
+   bead(s*(8-i*1.8)+(s*shift<0?13:1)*shift,-8-9*i+(s===1?1:-2)+m.t*3,2.9)
+  }
+ }
+ if(c===1||c===2)hood(c===2)
+}
+function lamp(side){
+ group(side*136,89,0,1,()=>{
+  ctx.scale(-side,1);
+  path('M-21-12H-8L11-23Q17-23 17-18V18Q17 23 11 23L-8 12H-21Q-25 12-25 8V-8Q-25-12-21-12Z',grad(-15,-15,6,15,'#e8f5ff','#92bfe0','#5889b3'),'#487c9d',1.7);
+  path('M-16-11V11M-9-11V11',null,'#577fa4',1.8);
+  ellipse(14,0,6.4,22,'#c6ecff','#377faf',1.7);ellipse(15,0,3.5,17,'#f3fdff');
+  for(let j of [-1,0,1]){let y=j*14;
+   arrow(28,y,45,y*1.36,'#3b99d3',2.3,7)
+  }
+ })
+}
+function rays(side,m){
+ let s=-side;
+ group(0,0,0,1,()=>{
+  ctx.scale(s,1);
+  path('M-120 70L12 20V154L-120 109Z',grad(-120,0,17,0,'#8bdcff98','#cfedff66','#f7fcff22'));
+  for(let k of [-1,0,1]){
+   let u=18+((m.t*470+k*17+60)%60);
+   line([[-113,89+k*15],[-7,89+k*45]],'#8acdf066',1.5);
+   line([[-113+u,89+k*(15+u*.28)],[-103+u,89+k*(18+u*.28)]],'#68bdec9e',2)
+  }
+ })
+ lamp(side)
+}
+function lightPlant(i,m){
+ const c=cap(i),f=rail(m.L,m.a),top=f(0,1),dirLight=dir(),bx=165;
+ group(bx+330*i,0,0,1,()=>{
+  if(dirLight||state.light===2)for(let s of [-1,1])if(!dirLight||s===dirLight)rays(s,m);
+  if(state.light===3&&names())txt('暗所',-100,72,compact?23:18,'#647284');
+  soilAt(0,270);
+  group(0,195,0,1,()=>{
+   path('M-16 0C-15 23-17 56-11 81Q0 90 11 81C16 67 15 23 16 0Z',grad(-16,0,16,0,'#7cb358','#c6e689','#e4f4a7','#a4d46c','#75ae49'),'#4a8650',1.85);
+   path('M-9 0Q-10 39-6 66M5 0Q9 44 5 65M12 0Q11 44 9 66',null,'#75a84c',1.45);
+   if(c===3){
+    path('M-22 12Q0 16 22 12V64Q0 69-22 64Z',grad(-22,0,22,0,'#324756','#63798c','#293d4e'),'#30495a',1.9);
+    path('M-14 20V56',null,'#93adbd',3)
+   }
+   tissue(f,16,m);
+   group(...top,m.a,1,()=>photoTip(m,c));
+   if(state.focus===i&&names()){
+    for(let sign of [-1,1])line(edge(f,sign*24,.035,.965),'#007462',1.9,[5,5]);
+    for(let j of [.035,.965])line([f(-24,j),f(24,j)],'#007462',1.8,[5,5])
+   }
+   if(names()){
+    let side= -dirLight||1;
+    if(!compact||i===state.focus){
+     const lblSize=compact?24:17;
+     let [xx,yy]=f(24*side,.37);
+     line([[xx,yy],[side*70,-22],[side*75,-22]],'#528f74',1.65);
+     txt('伸長帯',side*105,-22,lblSize,green);
+     const tipX=top[0]+Math.sin(m.a)*26,tipY=top[1]-Math.cos(m.a)*26;
+     if(state.light!==2){
+      const labY=Math.min(-103,Math.max(-153,tipY-10));
+      line([[tipX+side*16,tipY],[side*56,labY],[side*70,labY]],'#5c8c78',1.6);
+      txt('先端',side*93,labY,lblSize,green)
+     }
+    }
+   }
+  });
+  kernelAt(0,270);
+  if(magnification){ellipse(-137,23,17,17,i?'#e6effc':'#e1f4eb');txt(i?'B':'A',-137,23,19,i?blue:green,'center',0)}
+ })
+}
+function soilAt(x,y){group(x,y,0,1,soil)}
+function kernelAt(x,y){group(x,y,0,1,kernel)}
+function wholePhoto(){
+ line([[330,22],[330,296]],'#d9e7e1',1.55,[3,7]);
+ [0,1].forEach(i=>lightPlant(i,response(i)))
+}
+
+
+function leaf(x,y,angle,s,young){
+ group(x,y,angle,s,()=>{
+  const d='M0 0Q-29-20-25-45C-22-63-8-68 0-83C8-69 24-63 26-44Q30-21 0 0Z';
+  path(d,young?grad(-22,-30,21,-44,'#8ac553','#cbec80','#eff9b4'):grad(-22,-30,24,-44,'#429e64','#88d56e','#c9ee91'),'#377c4f',1.8);
+  path('M0 0Q2-40 0-76M0-20Q-8-34-18-37M1-35Q-8-47-18-51M1-51L-8-60M1-18Q11-34 20-34M1-35Q9-47 18-50M1-49Q7-58 12-60',null,'#498953',1.65);
+  path('M13-54Q22-43 18-35',null,'#effdc299',3.6)
+ })
+}
+function shootBud(){
+ path('M-14 .3C-12-8-6-26 0-33Q11-25 14 0',grad(-14,0,14,0,'#83c462','#e3f497','#84be52'),'#488450',1.8);
+ path('M0-5Q-10-23-17-28M0-9Q11-19 20-23',null,'#639851',3.6);
+ leaf(-13,-25,-.8,.81,false);leaf(14,-21,.98,.75,true);
+ leaf(-2,-14,-.21,.51,true);leaf(4,-13,.29,.37,false)
+}
+function rootCap(){
+ path('M-12 1Q-12-19-5-33Q0-42 5-33Q12-20 12 1',grad(-12,0,12,0,'#f1cb7a','#fff7cd','#f6d691'),'#ad7c3d',1.7);
+ path('M-10-17Q-2-26 10-17Q7-36 0-38Q-7-36-10-17Z','#e9b672','#ac7135',1.5);
+ path('M-7-20Q0-25 7-20M-4-27Q0-31 4-27',null,'#ffebaf',2);
+ for(let j of [0,1])for(let q of [-6,0,6])ellipse(q,-4-j*7,2,2,'#d5a165')
+}
+function gravityPlant(i,m){
+ let f=rail(m.L,m.a),w=i?12:14;
+ const offset=93;
+ group(0,0,m.phi,1,()=>{
+  if(i){
+   const rand=pseudo(134);
+   for(let sign of [-1,1])for(let n=0;n<6;n++){
+    let start=-13-12*n,len=(55+rand()*40)*(1-n*.115);
+    group(0,start,0,1,()=>{
+     ctx.scale(sign,1);
+     let dx=len*.65,dy=-len*.82;
+     const d='M0 0 C23 -3 '+dx+' '+(dy+24)+' '+dx+' '+dy;
+     path(d,null,'#b8894a',Math.max(1.8,5-n*.65));path(d,null,'#fff5d4',Math.max(.7,3-n*.45));
+     if(n<4)path('M'+(dx-3)+' '+(dy+12)+'q7 -22 18 -28',null,'#d4a564',1.45)
+    })
+   }
+   for(let s of [-1,1]){
+    for(let j=0;j<21;j++){
+     let pos=-53-j*2;
+     line([[s*10,pos],[s*(14+rand()*5),pos+2],[s*(22+rand()*5),pos-2]],'#dfb46d',1.25)
+    }
+   }
+   path('M-12-94Q-13-38-12 4Q0 12 12 4Q12-28 12-94Z',grad(-12,0,12,0,'#edc784','#fff3c3','#fff8da','#f2cd87'),'#a87537',1.8);
+   path('M-3-92Q-5-25-1 0M6-90Q4-58 5-7',null,'#e8b966',1.4)
+  }else{
+   path('M-14-94Q-13-61-13 0Q3 11 13 0Q13-52 14-94Z',grad(-14,0,14,0,'#6eac4d','#aad665','#e4f7a0','#afd772','#79b85b'),'#49854e',1.8);
+   path('M-6-91L-5-7M7-93L6-9',null,'#7db152',1.5)
+  }
+  group(0,-offset,0,1,()=>{
+   tissue(f,w,m,!!i);
+   group(...f(0,1),m.a,1,i?rootCap:shootBud);
+   if(state.focus===i&&names()){
+    for(let q of [-1,1])line(edge(f,q*(w+8),.03,.96),green,2,[5,5]);
+    for(let u of [.03,.96])line([f(-w-8,u),f(w+8,u)],green,2,[5,5])
+   }
+  })
+ })
+}
+function gravityWhole(){
+ const vertical=state.gravity===2,sgn=state.gravity===1?-1:1;
+ group(330,vertical?178:165,0,vertical?.53:1,()=>{
+  if(!vertical)line([[-292,0],[292,0]],'#afc4bd',1.65,[5,6]);
+  for(let i of [0,1])gravityPlant(i,response(i));
+  group(0,0,vertical?0:sgn*pi/2,.96,()=>{
+   path('M-1-24Q-20-37-28-15C-33 6-11 22-4 16Q6 5-1-24Z',grad(-30,-16,0,4,'#81bb48','#daed83','#acdb6d'),'#638c42',1.65);
+   path('M0-26C13-41 36-29 29-7Q25 13 9 17Q-4 18 0-26Z',grad(0,-26,29,3,'#e8f7a9','#b8dd70','#82b959'),'#5a9241',1.65);
+   path('M-10 7Q-23-2-20-15M11-24Q21-26 22-15',null,'#f4fbba',3)
+  })
+ });
+ let big=compact?29:20;
+ if(vertical){
+  if(names()){txt('茎',413,102,big,green);line([[401,114],[357,119],[340,122]],'#5a9872',1.7);txt('根',260,238,big,brown);line([[275,248],[302,250],[320,246]],'#b9874e',1.7)}
+  arrow(144,112,144,219,'#486f95',4.4,14);txt('重力',144,83,big,blue)
+ }else{
+  arrow(330,40,330,109,'#486f95',4.7,14);txt('重力',330,20,big,blue);
+  if(names()){
+   for(let i of [0,1]){
+    const sign=sgn*(i?-1:1),y=i?76:248,x=330+sign*125;
+    txt(i?'根':'茎',x,y,big+4,i?brown:green);
+    line([[x,y+(i?17:-17)],[x,165+(i?-30:30)],[330+sign*111,165+(i?-14:14)]],i?'#ac804d':'#5c9272',1.7)
+   }
+   if(!compact){
+    const m=response(1),p=rail(m.L,m.a)(0,1);
+    let xx=330-sgn*(93-p[1]+Math.cos(m.a)*29),yy=165-sgn*(p[0]+Math.sin(m.a)*29);
+    line([[xx,yy+7],[xx-sgn*15,yy+26],[xx-sgn*33,yy+26]],'#a3743d',1.4);
+    txt('根冠',xx-sgn*54,yy+26,16,brown)
+   }
+  }
+ }
+}
+
+
+// Each representative cell is a patch of the same curved strip, with its own wall, vacuole and nucleus.
+function cell(f,qa,qb,u,v,bias,t,idx,root=false,show=true){
+ const x=(qa+qb)/2,dy=(v-u),sgn=x<0?-1:1;
+ const sample=(X,Y)=>f(qa+(qb-qa)*X,u+dy*Y);
+ function rounded(a,b,r,s,rx,ry,fill,l,w){
+  const p=new Path2D();
+  p.moveTo(...sample(a+rx,b));p.lineTo(...sample(r-rx,b));
+  p.quadraticCurveTo(...sample(r,b),...sample(r,b+ry));
+  for(let k=1;k<=9;k++)p.lineTo(...sample(r,b+ry+(s-b-2*ry)*k/9));
+  p.quadraticCurveTo(...sample(r,s),...sample(r-rx,s));
+  p.lineTo(...sample(a+rx,s));p.quadraticCurveTo(...sample(a,s),...sample(a,s-ry));
+  for(let k=1;k<=9;k++)p.lineTo(...sample(a,s-ry-(s-b-2*ry)*k/9));
+  p.quadraticCurveTo(...sample(a,b),...sample(a+rx,b));p.closePath();paint(p,fill,l,w)
+ }
+ const a=sample(0,0),b=sample(1,1);
+ rounded(0,0,1,1,.11,.11,grad(...a,...b,...root?['#dfb677','#fff1be','#e5ae63']:['#8bc477','#d5ef9a','#a6d885']),root?'#aa7d48':'#4a8f64',1.7);
+ rounded(.059,.05,.941,.95,.10,.13,grad(...a,...b,...root?['#fff0c0','#fff8df','#fff2c5']:['#cef0d4','#effbdd','#d7f5d4']),root?'#ca9956':'#65ad7c',1.25);
+ rounded(.21,.15,.81,.84,.16,.16,grad(...a,...b,'#b5e9e9','#ecfaf7','#bde5e2'),'#7dbab6',1.1);
+ line([sample(.31,.64),sample(.32,.71),sample(.45,.76)],'#fff',2.4);
+ const [nx,ny]=sample(sgn===1?.78:.22,.27);
+ const nr=Math.min((qb-qa)*.128,Math.hypot(...sample(.2,1).map((v,i)=>v-sample(.2,0)[i]))*.15);
+ ellipse(nx,ny,nr,nr,grad(nx-nr,ny-nr,nx+nr,ny+nr,'#ecd9ff','#c8ace4','#a87dce'),'#8f67ae',1.1);
+ ellipse(nx+nr*.19,ny-.7,nr*.4,nr*.4,'#9876bc');
+ if(!show)return;
+ const positions=[[.33,.51],[.68,.72],[.61,.38],[.25,.74],[.75,.55]];
+ positions.forEach(([xp,yp],j)=>{
+  let alpha=j===0?1:j<=2?1+Math.min(0,bias):Math.max(0,bias);
+  let [px,py]=sample(sgn===1?xp:1-xp,yp+.045*Math.sin(t*15+j*5+idx*8));
+  bead(px,py,Math.min(4.05,(qb-qa)*.088),alpha)
+ })
+}
+function measure(f,sign,color){
+ let pts=edge(f,59*sign,.01,.945);line(pts,color,2.7);
+ line([f(55*sign,.012),f(63*sign,.012)],color,2.4);
+ arrow(...f(59*sign,.925),...f(59*sign,.995),color,2.5,8)
+}
+function cellsView(){
+ const photo=state.mode===0,i=state.focus,m=response(i),root=!photo&&i===1;
+ const vertical=photo||state.gravity===2,theta=vertical?0:m.phi;
+ const L=144+57*m.g,a=-.69*m.diff,f=rail(L,a);
+ const sign=vertical?1:Math.sign(theta),cols=vertical?['左側','右側']:['上側','下側'];
+ const eColor=root?'#9a662f':'#128063';
+ const P=(x,y)=>[x*Math.cos(theta)-y*Math.sin(theta),x*Math.sin(theta)+y*Math.cos(theta)];
+ let pos=vertical?[206+24*m.diff,227]:[206-sign*102,119+sign*34*m.diff];
+ if(vertical&&root){pos[1]=14}
+ const phi=vertical&&root?pi:theta;
+ group(...pos,phi,1,()=>{
+  const g=vertical&&root?(q,u)=>f(-q,u):f;
+  for(let s of [-1,1]){
+   let k=s*m.base*m.bias;
+   for(let j=0;j<3;j++)cell(g,s===1?0:-47,s===1?47:0,j/3,(j+1)/3,k,m.t,j,root,aux());
+   measure(g,s,eColor)
+  }
+ });
+ if(vertical){
+  for(let j of [0,1]){
+   const s=j?1:-1;
+   let x=206+s*137;
+   txt(cols[j],x,132,19,ink);
+   let p=f(s*60,.35);
+   let xx=pos[0]+p[0],yy=pos[1]+(root?-p[1]:p[1]);
+   line([[x-s*23,135],[xx+s*15,yy],[xx+s*5,yy]],'#608c7f',1.4)
+  }
+ }else{
+  for(let j of [0,1]){
+   let y=j?185:54,x=206-145*sign;
+   txt(cols[j],x,y,19,ink);
+   const [dx,dy]=P(...f((j?1:-1)*sign*60,.13));
+   line([[x+23*sign,y],[pos[0]+dx-10*sign,pos[1]+dy],[pos[0]+dx-3*sign,pos[1]+dy]],'#608c7f',1.5)
+  }
+ }
+ if(names()&&!vertical)txt('先端へ',206+sign*165,119,15,green);
+ const cellX=[102,309];
+ function bar(y,label,v,c,max){
+  txt(label,206,y,15,ink);
+  for(let j=0;j<2;j++){
+   const x=cellX[j]-64;
+   box(x,y-5,128,10,5,'#e6efec');
+   const w=128*cl(v[j]/max);
+   if(w>.15)box(x,y-5,w,10,Math.min(w/2,5),c)
+  }
+ }
+ line([[26,241],[386,241]],'#d2e5de',1.5);
+ cellX.forEach((x,j)=>{
+  let suffix=photo&&dir()&&cap(i)!==1?((j?1:-1)===dir()?'（光側）':'（陰側）'):'';
+  txt(cols[j]+suffix,x,259,16,ink)
+ });
+ if(aux())bar(284,'濃度',[1-sign*m.base*m.bias*.58,1+sign*m.base*m.bias*.58],'#ed922a',1.65);
+ bar(aux()?311:295,'伸び',[57*m.g+sign*a*23.5,57*m.g-sign*a*23.5],eColor,75)
+}
+function doseResponse(d,root){
+ let x=d/100;
+ return root?.42*smooth(0,.19,x)-1.25*smooth(.19,.63,x):.94*smooth(.22,.63,x)-1.58*smooth(.63,1,x)
+}
+function doseValue(x){return x>0.008?'促進':x<-.008?'抑制':'ほぼ同じ'}
+function graph(){
+ const x=v=>98+v*5.12,y=v=>158-v*115,k=x(state.dose),fs=compact?23:18;
+ box(98,31,512,127,3,'#f0faf4');box(98,158,512,112,3,'#f8f5fc');
+ for(let j of [20,40,60,80])line([[x(j),30],[x(j),270]],'#d5e6df',1.1,[4,6]);
+ line([[98,158],[610,158]],'#6a827b',1.65,[6,5]);
+ arrow(98,272,98,19,'#37675f',2.1,9);arrow(96,271,627,271,'#37675f',2.1,9);
+ txt('促進',54,61,fs,green);txt('抑制',54,236,fs,purple);txt('無添加',50,145,fs-2);txt('と同じ',50,170,fs-2);
+ txt('低い',111,300,fs);txt('高い',598,300,fs);
+ txt('添加濃度（対数目盛の模式図）',349,300,fs-1);
+ line([[k,23],[k,271]],'#d27b16',2.45,[5,5]);
+ path('M'+(k-6)+' 20h12l-6 10Z','#d27b16');
+ for(let i of [0,1]){
+  let pts=Array.from({length:201},(_,j)=>[x(j/2),y(doseResponse(j/2,i))]);
+  let c=i?purple:'#058563';line(pts,c,4,i?[9,7]:[]);
+  txt(i?'根':'茎',x(i?16:63),y(doseResponse(i?16:63,i))-19,fs+1,c);
+  ellipse(k,y(doseResponse(state.dose,i)),i?6:8.5,i?6:8.5,c,'#fff',2.5)
+ }
+}
+function doseCells(){
+ const d=state.dose,g=smooth(0,1.13,state.time/T)/smooth(0,1.13,1);
+ for(let i of [0,1]){
+  let v=doseResponse(d,i),x=i?306:106,c=i?purple:'#058563';
+  txt(i?'根':'茎',x,18,20,c);
+  group(x,249,0,1,()=>{
+   const L=105+53*(1+v)*g,fb=rail(L,0),baseline=-105-53*g;
+   for(let j=0;j<2;j++)cell(fb,-31,31,j*.5,(j+1)*.5,0,0,j,!!i,false);
+   line([[-63,-105],[-36,-105]],'#81a19b',1.7);
+   if(g>.065)arrow(-48,-105,-48,-L,c,2.5,Math.min(8,(L-105)*.5));
+   line([[-77,baseline],[77,baseline]],'#324c59',1.85,[5,5]);
+   txt(doseValue(v),0,24,19,c)
+  })
+ }
+ line([[59,309],[95,309]],'#324c59',2,[5,5]);txt('無添加の細胞の先端位置',222,309,17)
+}
+
+
+const results=[],directions=['左へ','まっすぐ','右へ'],legends=['左から','右から','両側から','消灯'];
+const explanations=[
+ 'イネ科の芽生えで、若い葉を包む部分が<b>幼葉鞘（ようようしょう）</b>です。橙色の粒はオーキシンの分布を、緑の破線は拡大する部分を示しています。2本を比べるときは、光を当てる向きをそろえます。',
+ '重力の方向はいつも下向きです。横にしたとき、茎と根の伸長帯で、上側と下側の細胞がどう伸びるかを比べましょう。光の影響を避けるために暗所を想定しています。',
+ '縦軸は<b>無添加と比較した伸長の促進・抑制</b>を表します。添加濃度は低い側から高い側へ対数目盛で示した模式図です。外から加える濃度と、屈性で生じる体内の局所濃度とは区別してください。'
+];
+const outcome=i=>1+(cap(i)===1?0:dir());
+function feedback(i){
+ let result=outcome(i),guess=state.guess[i];
+ return (i?'B':'A')+'　'+(guess<0?'結果 '+directions[result]:'予測 '+directions[guess]+' ／ 結果 '+directions[result]+(guess===result?'（一致）':'（再考）'))
+}
+function resultText(){
+ if(!dir())return state.light===3?'消灯すると、光による左右差は生じません。2本ともまっすぐ伸びました。':'両側から同じ強さの光を当てたので、2本とも左右が同じように伸びました。';
+ let dark=[0,1].filter(i=>cap(i)===1),way=dir()<0?'左':'右',shade=dir()<0?'右':'左';
+ if(dark.length===2)return 'どちらも先端を遮光したため、左右差が生じず、まっすぐ伸びました。';
+ if(dark.length===1){
+  let x=dark[0]?'A':'B',y=dark[0]?'B':'A';
+  return x+'は'+shade+'側がより伸び、光のある'+way+'へ曲がりました。先端を遮光した'+y+'はまっすぐ伸びました。'
+ }
+ return 'どちらも先端が光を受けました。光の当たらない'+shade+'側がより伸び、2本とも'+way+'に曲がりました。'
+}
+function describe(){
+ const t=state.time/T,photo=state.mode===0,i=state.focus,sgn=dir(),piece=i?'B':'A',way=sgn<0?'左':'右',shade=sgn<0?'右':'左';
+ const showPrediction=photo&&t===0&&!state.playing;
+ $('prediction').hidden=!showPrediction;$('caption').hidden=showPrediction;
+ let title='',message='',check='';
+ if(photo){
+  if(t>=1){
+   title='観察結果';message=resultText();
+   if(state.guess.some(x=>x>=0))check=[0,1].map(feedback).join(phone?'\n':'　｜　')
+  }else if(!sgn){
+   title=state.light===3?'消灯':'両側からの光';
+   message=state.light===3?'光を当てないときも、幼葉鞘は伸び続けます。左右の細胞の長さを比べましょう。':'同じ強さの青色光を両側から当てています。左右の細胞の伸びを比べましょう。'
+  }else if(t<.145){
+   title='片側からの光';message='青色光を'+way+'から当てます。先端に光が届くかどうか、AとBの違いを確かめましょう。'
+  }else if(cap(i)===1){
+   title=piece+'の先端を遮光';message=t<.48?'先端に光が届きません。先端の下にある伸長帯では、左右の差がどうなるでしょう。':'先端を遮光した'+piece+'では左右の細胞が同じように伸びています。遮光しても伸長は続きます。'
+  }else if(t<.435){
+   title=piece+'の伸長帯';
+   message=aux()?'先端で光を受けるとオーキシンの輸送が変わり、光の当たらない'+shade+'側の濃度が高くなります。':'光の当たる'+way+'側と当たらない'+shade+'側で、伸び方に違いは現れるでしょうか。'
+  }else{
+   title=piece+'の細胞の伸び';message=aux()?shade+'側ではオーキシンの濃度が高く、細胞がより伸びます。長く伸びた側がカーブの外側になります。':shade+'側の細胞がより伸び、幼葉鞘が光のある'+way+'側に曲がっていきます。'
+  }
+ }else if(state.mode===1){
+  const v=state.gravity===2;
+  if(v){
+   title='直立した幼植物';message='茎は上、根は下を向いています。重力による左右差は生じず、両側の細胞が同じように伸びます。'
+  }else if(t<.15){
+   title='重力の方向';message='横向きにした幼植物です。茎と根はそれぞれ、上と下のどちらに曲がるでしょう。'
+  }else if(t<.43){
+   title='重力を感知';message=aux()?'重力を感知するとオーキシンの輸送が変わり、茎でも根でも下側の濃度が高くなります。':'茎の内皮や根の先端にある根冠が、重力の感知に関わります。上側と下側で伸びの差が出るでしょうか。'
+  }else if(t<1){
+   title=i?'根の伸長帯':'茎の伸長帯';
+   message=aux()?(i?'根では下側のオーキシン濃度の上昇が伸長を抑えます。上側がより伸び、根は下に曲がります。':'茎では下側のオーキシン濃度の上昇が伸長を促します。下側がより伸び、茎は上に曲がります。'):(i?'根は上側の細胞がより伸びて、下に曲がります。':'茎は下側の細胞がより伸びて、上に曲がります。')
+  }else{
+   title='重力屈性';message=(aux()?'どちらも下側のオーキシン濃度が高くなりました。':'')+'茎は下側がより伸びて上へ、根は上側がより伸びて下へ曲がりました。'
+  }
+ }else{
+  let v=doseResponse(state.dose,0),q=doseResponse(state.dose,1);
+  title='濃度による違い';
+  if(v<-.008)message='この高濃度では、茎でも根でも伸長が抑えられます。伸長の抑制は、細胞が縮むことを意味しません。';
+  else if(v>.008&&q<-.008)message='この濃度では茎の伸長は促進され、根の伸長は抑制されます。同じ濃度に対する反応が器官によって異なります。';
+  else if(q>.008)message='この低濃度では根の伸長が促進されます。根は一般に、茎より低い濃度から反応します。';
+  else message='無添加に比べた伸長は、茎では「'+doseValue(v)+'」、根では「'+doseValue(q)+'」です。濃度を変えてみましょう。'
+ }
+ for(let [id,s] of [['phase',title],['explain',message],['feedback',check]]){
+  if($(id).textContent!==s)$(id).textContent=s
+ }
+ $('feedback').hidden=!check;
+ const label=photo?'幼葉鞘の光屈性。Aは'+$('cap0').selectedOptions[0].text+'、Bは'+$('cap1').selectedOptions[0].text+'。':state.mode===1?'茎と根の重力屈性。':'添加濃度と伸長の関係。';
+ $('whole').setAttribute('aria-label',label+(t?message:''));
+ $('detail').setAttribute('aria-label',state.mode===2?'無添加の細胞の先端位置と比較する図':(photo?piece:i?'根':'茎')+'の伸長帯の細胞。'+(t?message:'観察前。'))
+}
+function saveResult(){
+ const entry={light:state.light,caps:[cap(0),cap(1)],guess:[...state.guess],lines:[0,1].map(feedback)};
+ if(JSON.stringify(entry)!==JSON.stringify(results[0])){results.unshift(entry);if(results.length>6)results.pop();table()}
+}
+function insight(r){
+ if(r.light>1)return '左右の差がない条件でも幼葉鞘は伸びます。片側から光を当てたときと、伸びた向きはどう違うでしょう。';
+ const [a,b]=r.caps.slice().sort();
+ if(a===b)return '次は2本のうち片方だけ処理を変えて、光を受ける部分を調べてみましょう。';
+ if(a===1&&b===2)return '透明なキャップでは曲がり、不透明なキャップでは曲がりませんでした。キャップをかぶせる操作をそろえると、先端に光が届くかどうかの影響を確かめられます。';
+ if(a===1&&b===3)return '基部を遮光しても、先端に光が当たれば曲がります。光を感じる場所と、細胞がよく伸びる場所が違うことに注目しましょう。';
+ if(a===0&&b===1)return '曲がり方の違いは、キャップをかぶせたこと自体が原因でしょうか。次は「処理なし」を「透明キャップ」に変えて比べましょう。';
+ return 'どちらも先端に光が届く条件です。片方だけ「先端を遮光」にして比べてみましょう。'
+}
+function table(){
+ $('insight').textContent=results.length?insight(results[0]):'';
+ $('experiments').hidden=!results.length||state.mode!==0;
+ $('rows').replaceChildren();
+ for(let r of results){
+  let row=document.createElement('div'),head=document.createElement('strong'),button=document.createElement('button');row.className='row';
+  head.textContent=legends[r.light]+'　A '+$('cap0').options[r.caps[0]].text+' ／ B '+$('cap1').options[r.caps[1]].text;
+  row.append(head);
+  for(let p of r.lines){let txt=document.createElement('span');txt.textContent=p;row.append(txt)}
+  button.textContent='同じ条件';button.addEventListener('click',()=>{
+   state.light=r.light;$('cap0').selectedIndex=r.caps[0];$('cap1').selectedIndex=r.caps[1];state.mobile=state.focus=0;
+   reset(true);$('viewer').scrollIntoView({block:'nearest'});$('play').focus({preventScroll:true})
+  });
+  row.append(button);$('rows').append(row)
+ }
+}
+function select(id,index){all(id).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))}
+function bind(id,fn){all(id).forEach((b,i)=>b.addEventListener('click',()=>fn(i)))}
+const narrow=window.matchMedia('(max-width:800px)');
+function layout(){
+ const {mode,light,gravity,focus,mobile,guess}=state,photo=mode===0,dose=mode===2;
+ phone=narrow.matches;
+ $('lead').textContent=['光を当てると、幼葉鞘はどちらに曲がる？','横にした幼植物の茎と根は、同じ向きに曲がる？','同じ濃度のオーキシンでも、細胞の伸び方は違う？'][mode];
+ $('guide').innerHTML=explanations[mode]+(dose?'':' <b>拡大図の棒グラフ</b>は、同じ伸長帯の両側を比べるための目安です。');
+ for(let id of ['lightBox','samples'])$(id).hidden=!photo;
+ for(let id of ['gravityBox','posture'])$(id).hidden=mode!==1;
+ for(let id of ['doseBox','curveLegend','cellHead'])$(id).hidden=!dose;
+ for(let id of ['focus','namesBox','auxBox'])$(id).hidden=dose;
+ $('stage').classList.toggle('inspect',mobile>0);
+ $('stage').classList.toggle('dosing',dose);
+ ['mode','light','gravity','focusTabs','mobileTabs','guess0','guess1'].forEach((id,j)=>select(id,[mode,light,gravity,focus,mobile,...guess][j]));
+ all('focusTabs').forEach((b,i)=>b.textContent=(photo?['A','B']:['茎','根'])[i]);
+ all('mobileTabs').forEach((b,i)=>{b.hidden=dose&&i===2;b.textContent=[['全体図','Aの細胞','Bの細胞'],['全体図','茎の細胞','根の細胞'],['濃度と伸長','細胞の伸び','']][mode][i]});
+ $('dose').value=state.dose;
+ let v=state.dose<10?'ごく低い':state.dose<33?'低い':state.dose<72?'中程度':state.dose<89?'高い':'非常に高い';
+ $('doseValue').textContent=v;$('dose').setAttribute('aria-valuetext',v);
+ $('experiments').hidden=!results.length||!photo;
+ $('play').querySelector('span').textContent=state.playing?'一時停止':state.time===T?'もう一度':'再生';
+ $('play').querySelector('use').setAttribute('href',state.playing?'#pause':'#go')
+}
+let magnification=0,centerPlots=false;
+function magnify(index){
+ magnification=index;centerPlots=true;select('mag',index);
+ $('stage').classList.toggle('enlarged',!!index);
+ $('panHint').textContent=index?'図をドラッグで移動':'図の表示倍率';
+ fitPlots()
+}
+function fitPlots(){
+ const plots=document.querySelectorAll('.plot');
+ for(let frame of plots){
+  const cv=frame.firstElementChild,w=frame.clientWidth,h=frame.clientHeight,logicalWidth=cv.id==='whole'?660:412;
+  if(!w||!h)continue;
+  const factor=Math.min(w/logicalWidth,h/330)*[1,1.5,2][magnification];
+  cv.style.width=magnification?Math.round(Math.max(w,logicalWidth*factor))+'px':'';
+  cv.style.height=magnification?Math.round(Math.max(h,330*factor))+'px':'';
+  frame.tabIndex=magnification?0:-1;
+  if(centerPlots){
+   let center=cv.id==='whole'&&state.mode===0?.25+state.focus*.5:.5;
+   frame.scrollLeft=cv.clientWidth*center-w/2;frame.scrollTop=(cv.clientHeight-h)/2
+  }
+ }
+ centerPlots=false
+}
+bind('mag',i=>{magnify(i);draw()});
+for(const p of document.querySelectorAll('.plot')){
+ let origin;
+ p.addEventListener('pointerdown',e=>{
+  if(!magnification||e.pointerType!=='mouse'||e.button!==0)return;
+  p.setPointerCapture(e.pointerId);origin=[p.scrollLeft+e.clientX,p.scrollTop+e.clientY]
+ });
+ p.addEventListener('pointermove',e=>{if(origin&&e.pointerType==='mouse'&&p.hasPointerCapture(e.pointerId)){p.scrollLeft=origin[0]-e.clientX;p.scrollTop=origin[1]-e.clientY}});
+ p.addEventListener('lostpointercapture',()=>origin=null)
+}
+function draw(){
+ const {time,mode}=state;
+ $('time').value=time;$('track').style.setProperty('--pct',100*time/T+'%');
+ $('elapsed').textContent='0:'+String(Math.floor(time/1000)).padStart(2,'0');
+ $('time').setAttribute('aria-valuetext',(time/1000).toFixed(1)+'秒 / 12秒');
+ describe();
+ compact=$('whole').clientWidth<493;
+ scene('whole',660,330,[wholePhoto,gravityWhole,graph][mode]);
+ scene('detail',412,330,mode===2?doseCells:cellsView)
+}
+function render(){layout();fitPlots();draw()}
+let frame=0,last=0;
+function stop(){state.playing=false;cancelAnimationFrame(frame)}
+function seek(v){
+ const prev=state.time;
+ state.time=cl(v/T)*T;
+ if(state.time===T){
+  stop();
+  if(state.mode===0&&prev!==T)saveResult();
+  layout()
+ }
+ draw()
+}
+function frameStep(now){
+ if(!state.playing)return;
+ const dt=Math.max(0,Math.min(125,now-last));last=now;
+ seek(state.time+dt*Number($('speed').value));
+ if(state.playing)frame=requestAnimationFrame(frameStep)
+}
+function play(){
+ if(state.playing){stop();render();return}
+ if(state.time===T)state.time=0;
+ if(state.mode===2&&phone&&state.mobile===0&&state.time===0){state.mobile=1;centerPlots=true}
+ state.playing=true;last=performance.now();render();frame=requestAnimationFrame(frameStep)
+}
+function reset(clear=false){
+ if(magnification)centerPlots=true;
+ stop();state.time=0;
+ if(clear)state.guess=[-1,-1];
+ render()
+}
+bind('mode',i=>{if(state.mode!==i){state.mode=i;state.mobile=state.focus=0;reset(true)}});
+bind('light',i=>{if(state.light!==i){state.light=i;state.mobile=state.focus=0;reset(true)}});
+bind('gravity',i=>{if(state.gravity!==i){state.gravity=i;state.mobile=state.focus=0;reset(true)}});
+bind('focusTabs',i=>{state.focus=i;state.mobile=0;render()});
+bind('mobileTabs',i=>{centerPlots=true;state.mobile=i;if(i)state.focus=i-1;render()});
+for(let i of [0,1]){
+ $('cap'+i).addEventListener('change',()=>{state.focus=i;centerPlots=true;state.mobile=0;reset(true)});
+ bind('guess'+i,j=>{state.guess[i]=state.guess[i]===j?-1:j;select('guess'+i,state.guess[i])})
+}
+$('dose').addEventListener('input',e=>{state.dose=+e.target.value;render()});
+$('clear').addEventListener('click',()=>{results.length=0;table()});
+for(let id of ['aux','names'])$(id).addEventListener('change',draw);
+$('reset').addEventListener('click',()=>reset(true));
+$('play').addEventListener('click',play);
+$('time').addEventListener('pointerdown',()=>{stop();layout()});
+$('time').addEventListener('input',e=>{stop();seek(+e.target.value);layout()});
+function expand(flag){
+ document.body.classList.toggle('expanded',flag);magnify(0);
+ $('zoom').setAttribute('aria-pressed',String(flag));$('zoom').setAttribute('aria-label',flag?'元の大きさに戻す':'拡大表示');
+ $('zoom').title=$('zoom').getAttribute('aria-label');$('zoom').querySelector('use').setAttribute('href',flag?'#exit':'#enter');
+ for(let el of document.querySelectorAll('header,main>:not(#viewer),footer'))el.inert=flag;
+ $('viewer').scrollTop=0;render()
+}
+$('zoom').addEventListener('click',()=>expand(!document.body.classList.contains('expanded')));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.body.classList.contains('expanded')){expand(false);$('zoom').focus()}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();play()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.playing){stop();render()}});
+for(let a of document.querySelectorAll('nav a'))a.addEventListener('click',()=>{$(a.hash.slice(1)).open=true});
+narrow.addEventListener('change',()=>{state.mobile=0;render()});
+new ResizeObserver(()=>{fitPlots();draw()}).observe($('stage'));
+window.addEventListener('resize',()=>{fitPlots();draw()});
+render();
+</script></body></html>

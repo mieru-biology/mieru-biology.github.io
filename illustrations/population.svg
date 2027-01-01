@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="池の2種の魚と個体群の成長曲線">
+<title>見える個体群</title>
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<ellipse cx="60" cy="55" rx="52" ry="34" fill="#dbf2ed" transform="rotate(0 60 55)"/><g transform="translate(38 49) scale(.88)"><path d="M-12 0L-21 -8V8L-12 0Q0 -16 17 0Q0 16 -12 0Z" fill="#9dcde6" /><circle cx="9" cy="-1" r="1.5" fill="#4d7968"/><path d="M-6 -5L-6 5M0 -6V6" fill="none" /></g><g transform="translate(66 73) scale(-.92 .92)"><path d="M-12 0L-21 -8V8L-12 0Q0 -16 17 0Q0 16 -12 0Z" fill="#9dcde6" /><circle cx="9" cy="-1" r="1.5" fill="#4d7968"/><path d="M-6 -5L-6 5M0 -6V6" fill="none" /></g><g transform="translate(78 43) scale(.87)"><path d="M-12 0L-21 -8V8L-12 0Q0 -16 17 0Q0 16 -12 0Z" fill="#ffd087" /><circle cx="9" cy="-1" r="1.5" fill="#4d7968"/><path d="M-6 -5L-6 5M0 -6V6" fill="none" /></g><path d="M12 35V9M12 35H53M17 30C34 30 24 13 48 13" fill="none" stroke-width="2.6"/><path d="M100 75Q93 62 106 47Q104 59 111 59Z" fill="#94cc8e" />
+</g>
+</svg>

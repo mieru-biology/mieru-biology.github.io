@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="神経細胞と髄鞘、活動電位の波形">
+<title>見える神経伝導</title>
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M9 58L25 49 11 32M15 47L5 44M19 42L22 30M27 47L33 25 47 13M34 24L30 13M43 33L57 20M14 73L29 63 33 85M27 71L19 86M40 64L55 72 61 86M50 69L62 64M98 46L110 35 109 23M108 37L117 40M98 47L112 56 115 66M109 55L104 67" fill="none" /><path d="M9 59Q21 55 26 48L15 36Q27 44 32 39L34 22Q32 41 42 34L51 27Q41 40 45 44C57 52 80 45 101 44L102 49Q54 53 45 56L53 71Q41 57 35 64L33 77Q30 55 19 70L24 60Z" fill="#bce8da" /><circle cx="35" cy="50" r="7" fill="#c3b4e6"/><circle cx="33" cy="49" r="2" fill="#796b95"/><rect x="51" y="42" width="13" height="13" rx="5" fill="#ffd087"/><rect x="68" y="42" width="13" height="13" rx="5" fill="#ffd087"/><rect x="85" y="42" width="13" height="13" rx="5" fill="#ffd087"/><path d="M62 29H71L77 8L83 34L87 28H98" fill="none" stroke="#ce744f" stroke-width="2.7"/>
+</g>
+</svg>

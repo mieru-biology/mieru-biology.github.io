@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="no-referrer">
+<title>見える神経伝導｜神経の興奮と伝導｜見える生物学</title>
+<meta name="description" content="膜電位とNa⁺・K⁺の動きを同時に観察。軸索の太さや髄鞘の有無で伝導速度を比べる。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/nerve-conduction/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える神経伝導｜神経の興奮と伝導｜見える生物学">
+<meta property="og:description" content="膜電位とNa⁺・K⁺の動きを同時に観察。軸索の太さや髄鞘の有無で伝導速度を比べる。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/nerve-conduction/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-nerve-conduction.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える神経伝導　神経の興奮と伝導">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える神経伝導","url":"https://mieru-biology.github.io/simulations/nerve-conduction/","description":"膜電位とNa⁺・K⁺の動きを同時に観察。軸索の太さや髄鞘の有無で伝導速度を比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-nerve-conduction.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="nerve-conduction"></script>
+<style>
+:root{--ink:#163e32;--green:#14664f;--muted:#536d64;--line:#d4e3da;--tint:#eaf6ef;--navy:#204870;--blue:#206ca0;--amber:#a35718;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:white;color:var(--ink);font:15px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;min-width:0;accent-color:var(--green)}
+button,select{background:white;border:1px solid #c9dad1;border-radius:10px;min-height:42px;padding:7px 13px;color:var(--ink);font-size:14px;font-weight:650;cursor:pointer;touch-action:manipulation}
+button{display:inline-flex;gap:7px;justify-content:center;align-items:center;line-height:1.45}
+button[aria-pressed=true]{background:var(--tint);border-color:var(--green);color:#0a5942;box-shadow:inset 0 0 0 .6px var(--green)}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+a{color:var(--green);text-underline-offset:4px}
+:focus-visible{outline:3px solid #df8c25;outline-offset:3px}
+@media(hover:hover){button:hover,select:hover{border-color:#327358;background-color:#f3fbf6}button.primary:hover{background:#0d523f}a:hover{text-decoration:underline}}
+button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header{border-bottom:1px solid var(--line)}
+nav,main{max-width:1280px;margin:auto;padding:0 28px}
+nav,.brand,.intro,.toolbar,.speed,.row,.timeline,.charthead,.legend,.title,.caption,.result,.segments,.stat{display:flex;align-items:center;gap:10px}
+nav{min-height:60px;gap:24px}
+nav a{text-decoration:none;font-weight:650;font-size:14px}
+.brand{margin-right:auto;font-size:19px;letter-spacing:.025em;gap:8px}
+.brand svg{width:46px;height:39px}
+.intro{margin:19px 0 16px;gap:16px;justify-content:space-between}
+h1{font-size:clamp(27px,2.65vw,36px);line-height:1.35;letter-spacing:.025em}
+h2{font-size:17px;line-height:1.55}
+.intro p{color:var(--muted);font-size:15px;margin-top:3px}
+#scenes{display:flex;background:#e5f0e9;border-radius:13px;gap:3px;padding:4px;flex-shrink:0}
+#scenes button{background:transparent;border:0;box-shadow:none;color:#3b604e;padding:8px clamp(10px,1.1vw,18px);font-size:15px}
+#scenes button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 4px #22594212}
+#scenes button[aria-pressed=false]:hover{background:#f7fbf8}
+#settings{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px;margin:0 0 13px;min-height:39px}
+.row{gap:9px;color:var(--muted);font-size:14px;font-weight:600}
+.segments{gap:5px}
+.segments button,#zoom{min-height:37px;padding:5px 13px;font-size:14px}
+#zoom{margin-left:auto}
+#experiment{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(375px,1fr);gap:15px}
+.viewer,.panel,.guide{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 3px 11px #183c2e05;min-width:0}
+.viewer,.panel{display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:clamp(320px,25.8vw,352px)}
+canvas{display:block;width:100%}
+#world{position:absolute;inset:0;height:100%}
+.caption{justify-content:space-around;border-top:1px solid var(--line);font-size:14px;gap:0;text-align:center;padding:9px 0;line-height:1.55}
+.caption>div{flex:1}
+.caption>div+div{border-left:1px solid var(--line)}
+.caption b{display:block;color:var(--navy);font-size:15px}
+.caption div:first-child b{color:#5a4286}
+.caption span{color:var(--muted)}
+.legend{flex-wrap:wrap;font-size:13px;color:var(--muted);gap:7px 18px}
+.legend span,.key span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:13px;height:13px;border:1px solid #0002;display:inline-block;border-radius:4px}
+#axonKey{padding:9px 12px;justify-content:center;border-top:1px solid var(--line)}
+.timeline{padding:9px 16px 2px;border-top:1px solid var(--line);gap:14px;color:var(--muted);font-size:13px}
+.timeline output{min-width:76px;text-align:right;color:var(--ink);font-size:15px;font-weight:650}
+input[type=range]{margin:0;flex:1;cursor:pointer;height:32px}
+.toolbar{padding:6px 16px 14px}
+#play{min-width:112px}
+.speed{margin-left:auto;color:var(--muted);font-size:13px}
+.speed select{padding:6px 7px}
+.charthead{padding:14px 18px 7px;justify-content:space-between}
+.modelMark{font-size:12px;color:var(--muted);margin-right:auto;white-space:nowrap}#reading{font-size:23px;font-weight:730;line-height:1.2;color:var(--green)}
+#graph{height:224px;cursor:crosshair;touch-action:pan-y}
+#key{padding:0 15px 9px;justify-content:center}
+#key span:before{content:"";display:inline-block;width:17px;height:3px;background:var(--col)}
+#key span:nth-child(2):before{background:repeating-linear-gradient(90deg,var(--col) 0 6px,transparent 6px 9px)}
+#result{padding:0 16px 12px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:5px 2px;border-bottom:1px solid var(--line);font-weight:620}
+thead th{font-size:12px;color:var(--muted)}
+th:first-child{text-align:left}
+td.pending{color:#63796e;font-weight:400}
+#result p{font-size:12px;color:var(--muted);margin-top:4px}
+#observe{padding:15px 18px;border-top:1px solid var(--line);background:#f3faf6;flex:1}
+.title{justify-content:space-between;flex-wrap:wrap;gap:5px}
+#phase{font-size:18px;color:#105e49}
+#period{color:#654883;font-weight:650;font-size:13px}
+#explain{font-size:15px;margin-top:5px;line-height:1.7}
+#modeNote{font-size:13px;color:var(--muted);margin-top:7px}
+.model{font-size:13px;color:var(--muted);margin:12px 1px}
+.guide{padding:0 17px;margin-bottom:16px;box-shadow:none}
+summary{padding:12px 0;cursor:pointer;font-weight:650}
+.guide p,.guide ul{font-size:14px;line-height:1.8;margin:0 0 12px}
+ul{padding-left:1.4em}
+li+li{margin-top:6px}
+footer{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 26px}
+body.expanded header,body.expanded .intro>div:first-child,body.expanded footer,body.expanded .guide{display:none}
+.expanded main{max-width:none;padding:0 2vw}
+.expanded .intro{margin:10px 0}
+.expanded #experiment{grid-template-columns:minmax(0,1.95fr) minmax(340px,1fr)}
+.expanded .stage{min-height:max(450px,calc(100dvh - 325px))}
+.expanded #graph{height:clamp(245px,38dvh,440px)}
+@media(max-width:1030px){
+ nav,main{padding:0 16px}
+ .intro{flex-wrap:wrap;margin:14px 0;gap:11px}
+ #scenes{flex:1;min-width:min(550px,100%)}
+ #scenes button{flex:1 0 auto;padding:6px 8px}
+ #experiment{gap:10px;grid-template-columns:minmax(0,1.43fr) minmax(335px,1fr)}
+ #settings{gap:8px 10px}.segments button{padding:5px 10px}
+ #explain{font-size:14px}.speed span{display:none}
+}
+@media(max-width:800px){
+ nav{min-height:50px;gap:15px}.brand{font-size:17px;gap:3px}.brand svg{width:37px;height:32px}nav a{font-size:13px}
+ #experiment,.expanded #experiment{grid-template-columns:minmax(0,1fr)}
+ .stage{min-height:clamp(250px,45vw,325px)}
+ #graph{height:197px}
+ .charthead{padding:10px 14px 0}#observe{padding:11px 15px}
+ .intro p{font-size:14px}.intro{margin:11px 0}
+ .model{margin:10px 0}
+ .expanded .stage{min-height:396px}
+ .expanded .fibers .stage{overflow-x:auto;overscroll-behavior-x:contain}
+ .expanded .fibers #world{width:max(100%,560px)}
+ @media(max-width:570px){.expanded .fibers .stage:after{content:"左右にスクロール";position:sticky;left:calc(100% - 118px);display:inline-block;margin:2px 0 0 2px;padding:0 6px;color:#44675d;font-size:11px;background:#ffffffdc;border-radius:4px;pointer-events:none}}
+}
+@media(max-width:600px){
+ nav,main{padding:0 10px}
+ nav a:not(.brand){font-size:12px}
+ nav a:nth-child(2){display:none}
+ #scenes{display:grid;grid-template-columns:.92fr .92fr 1.1fr 1.1fr;min-width:100%;gap:2px;padding:3px}
+ #scenes button{font-size:clamp(12px,3.48vw,15px);min-height:40px;padding:5px 0}
+ .intro{gap:9px}.intro p{font-size:13px}
+ .row{font-size:13px;gap:6px}
+ #settings{gap:7px 6px;margin-bottom:9px}
+ #settings .row:nth-child(5){order:2}
+ .segments button,#zoom{font-size:13px;min-height:37px;padding:5px 9px}
+ #zoom{gap:4px}
+ .viewer,.panel,.guide{border-radius:13px}
+ .caption{padding:6px 0;font-size:13px}.caption b{font-size:clamp(11px,3.4vw,14px)}
+ .timeline{padding:4px 10px 0;font-size:12px;gap:8px}
+ .timeline output{font-size:14px;min-width:66px}
+ .toolbar{padding:4px 10px 9px;gap:7px}
+ .toolbar button,.speed select{font-size:13px;padding:6px 9px;gap:5px}
+ #play{min-width:99px}
+ #axonKey{gap:4px 11px;font-size:12px;padding:6px}
+ #graph{height:190px}.charthead h2{font-size:16px}#reading{font-size:20px}
+ #explain{line-height:1.65}
+ #observe{padding:11px 13px}
+ #settings.compare .row:first-child{width:100%}
+ #settings.compare .segments{flex:1}#settings.compare .segments button{flex:1}
+ #settings.compare .row:nth-child(2){order:0}
+ #settings.compare .row{font-size:12px}
+ #settings.compare .segments button{padding:5px 7px}
+}
+@media(max-width:374px){
+ .charthead{padding:9px 10px 0;gap:6px}.modelMark{font-size:10px}.charthead h2{font-size:14px}#reading{font-size:17px}
+ .toolbar button,.speed select{font-size:12px;padding:5px 7px}
+ #play{min-width:87px}.toolbar svg{width:15px}
+ #zoom span{display:none}.segments button{padding:4px 6px}
+ #settings .row{font-size:12px}
+ #settings.compare .row:nth-child(2){flex:1}
+ #settings.compare .segments button{font-size:12px}
+ #result{padding:0 9px 9px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="関連教材">
+<a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-hidden="true"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<a href="../membrane/2d.html">流動モザイクモデル</a>
+<a href="../selective-permeability/">選択的透過性</a>
+</nav></header>
+<main>
+<div class="intro">
+<div><h1>見える神経伝導</h1><p id="question"></p></div>
+<div id="scenes" role="group" aria-label="場面を選ぶ">
+<button data-scene="rest">静止電位</button><button data-scene="spike">活動電位</button><button data-scene="axon">興奮の伝導</button><button data-scene="compare">速度の比較</button>
+</div>
+</div>
+<div id="settings"><div id="options" style="display:contents"></div>
+<button id="zoom" aria-label="図を拡大" aria-pressed="false"></button></div>
+<div id="experiment">
+<section class="viewer" aria-label="観察画面">
+<div class="stage"><canvas id="world" role="img"></canvas></div>
+<div class="caption" id="channels">
+<div><b id="leftName"></b><span id="leftState"></span></div>
+<div><b id="rightName"></b><span id="rightState"></span></div>
+</div>
+<div class="legend" id="axonKey" hidden>
+<span><i style="background:#ffbc46"></i>活動電位の立ち上がり</span><span><i style="background:#8ddac9"></i>受動的な変化</span><span><i style="background:#b8a6de"></i>不応期</span>
+</div>
+<div class="timeline"><label for="seek">時間</label><input id="seek" type="range" min="0" max="5" value="0" step=".001" aria-label="観察時刻を移動"><output id="time" for="seek"></output></div>
+<div class="toolbar">
+<button id="play" class="primary"></button>
+<button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .9 7"/></svg>やり直す</button>
+<label class="speed"><span>再生速度</span><select id="speed" aria-label="再生速度"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select></label>
+</div>
+</section>
+<section class="panel" aria-label="膜電位の記録と観察のポイント">
+<div class="charthead"><h2 id="chartName">膜電位</h2><span class="modelMark">模式モデル</span><output id="reading"></output></div>
+<canvas id="graph" role="img" aria-label="膜電位の時間変化。グラフを押すと、その時刻に移動します。"></canvas>
+<div class="legend" id="key" hidden><span style="--col:#136c58">① 2 mm 地点</span><span style="--col:#315dae">② 6 mm 地点</span></div>
+<div id="result" hidden><table aria-label="閾値に達する時刻と2地点間の所要時間、単位はミリ秒"><thead><tr><th>軸索</th><th>① 到達</th><th>② 到達</th><th>① → ②</th></tr></thead><tbody id="rows"></tbody></table>
+<p>単位は ms。各点で閾値に達する時刻を示します。</p></div>
+<div id="observe"><div class="title"><h2 id="phase"></h2><span id="period"></span></div><p id="explain"></p><p id="modeNote"></p></div>
+</section>
+</div>
+<p class="model">動き・大きさ・数値はしくみを示す模式モデルで、実測値ではありません。時間バーやグラフで観察時刻を変えられます。</p>
+<details class="guide"><summary>観察のポイントとモデルのしくみ</summary>
+<ul>
+<li>膜電位は、細胞外を基準にした細胞内の電位です。静止時は主にK⁺が通りやすく、膜のすぐ近くのわずかな電荷の偏りで内側が負になります。図では主な陽イオンだけを描いています。粒子の数や通過の頻度は濃度や電流の実際の比率を表しません。</li>
+<li>Na⁺/K⁺ポンプはATPを使い、Na⁺を3個外へ、K⁺を2個内へ運び、長期的に濃度勾配を維持します。活動電位の直後に起こる再分極は、主にNa⁺チャネルの不活性化とK⁺の流出によります。1回の活動電位で移動するイオンは全体のごく一部です。</li>
+<li>最初は脱分極の途中で一時停止しています。「やり直す」で0 msに戻せます。「活動電位」では刺激を変えて、閾値（この例では −55 mV）に届くか比べてください。薄い波形はその後の変化です。チャネルは集団の状態を代表する模式図です。不応期の境界には幅があり、絶対不応期には次の活動電位を起こせず、相対不応期には通常より強い刺激が必要です。</li>
+<li>「興奮の伝導」は表示範囲の左端で活動電位が始まったときを0 msとします。軸索内では局所電流が両側に広がります。図では進行方向の成分を示し、細胞外の戻りの電流を省略しました。後方は不応期にあるため、すぐに再興奮しません。</li>
+<li>有髄線維では髄鞘が膜を通る電流の漏れを減らし、膜の電気容量を小さくします。髄鞘下の電位は受動的に変化し、ランビエ絞輪で活動電位が再生されます。図では絞輪と太さを見やすく拡大しました。小胞を運ぶ軸索輸送とは別の現象です。</li>
+<li>「速度の比較」では表示する軸索の長さを8 mm、観測点を2 mmと6 mmに固定しました。有髄では両点とも絞輪です。太さの効果を見るときの直径は髄鞘を含まない軸索の直径です。直径の数値を d（μm）とし、速さを無髄で √d、有髄で 2d（mm/ms）と仮定しています。係数は比較のために設定したもので、生体の速度を予測する式ではありません。</li>
+</ul>
+<p>図やグラフは時間バーと連動します。再生中に時間バーを動かすと一時停止します。拡大表示は「元に戻す」または Esc キーで解除できます。</p>
+</details>
+<details class="guide"><summary>参考資料</summary>
+<p>脳科学辞典　<a href="https://bsd.neuroinf.jp/wiki/軸索" target="_blank" rel="noopener noreferrer">軸索</a> ・ <a href="https://bsd.neuroinf.jp/wiki/ランビエ絞輪" target="_blank" rel="noopener noreferrer">ランヴィエ絞輪</a></p>
+<p>Purves ほか編『Neuroscience』第2版（NCBI Bookshelf）<br><a href="https://www.ncbi.nlm.nih.gov/books/NBK10844/" rel="noopener noreferrer" target="_blank">静止電位と活動電位</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK11003/" rel="noopener noreferrer" target="_blank">電位依存性の膜透過性</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK11146/" rel="noopener noreferrer" target="_blank">不応期</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK10857/" rel="noopener noreferrer" target="_blank">Na⁺/K⁺ポンプ</a> ・ <a href="https://www.ncbi.nlm.nih.gov/books/NBK10921/" rel="noopener noreferrer" target="_blank">髄鞘と伝導速度</a></p>
+<p>作図には「見える生物学」の「見える選択的透過性」「見えるモータータンパク質」の描画を利用しています。</p>
+</details>
+<footer>見える生物学　伊藤 輝</footer>
+<noscript>観察にはJavaScriptが必要です。</noscript>
+</main>
+<script>
+'use strict';
+
+// 見える生物学「見える選択的透過性」illustration.js と proteins.js の描画を使用。
+'use strict';
+function disk(c,x,y,r,fill,edge,width=1){
+  c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=fill;c.fill();
+  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke()}
+}
+function strand(c,points,color,w){
+  c.beginPath();
+  points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.lineWidth=w;c.strokeStyle=color;c.stroke();
+}
+function bead(c,x,y,r,tones){
+  const grad=c.createRadialGradient(x-r*.36,y-r*.45,r*.04,x-r*.08,y-r*.1,r*1.08);
+  grad.addColorStop(0,tones[0]);grad.addColorStop(.47,tones[1]);grad.addColorStop(1,tones[2]);
+  disk(c,x,y,r,grad,tones[3],Math.max(.55,r*.098));
+  disk(c,x-r*.35,y-r*.45,r*.18,'#ffffff80');
+}
+const colors={
+  O:['#ffc9b6','#f26354','#c33437','#973039'],
+  C:['#bbc9d5','#53697e','#273b51','#24344b'],
+  H:['#ffffff','#ffffff','#c4e0ec','#7595a5'],
+  na:['#d6ffb8','#67dc80','#21ac62','#12633e'],
+  k:['#ffb9a5','#ff7863','#db3f32','#9b302a'],
+  head:['#e7fffc','#71cec9','#369895','#227474'],
+  linker:['#fff6cb','#ffda8d','#d8a04e','#ad7834']
+};
+function molecule(c,id,angle=0){
+  c.save();c.lineJoin=c.lineCap='round';
+  if(id==='na'||id==='k'){
+    if(id==='na'){
+      bead(c,0,0,9.1,colors.na);
+      c.strokeStyle='#103e28';
+    }else{
+      const g=c.createLinearGradient(-4,-10,4,9);
+      colors.k.slice(0,3).forEach((col,i)=>g.addColorStop(i/2,col));
+      c.beginPath();c.moveTo(0,-11.1);c.lineTo(10.5,8.7);c.lineTo(-10.5,8.7);c.closePath();
+      c.fillStyle=g;c.fill();c.strokeStyle=colors.k[3];c.lineWidth=1.3;c.stroke();
+      c.translate(0,1.3);c.strokeStyle='white';
+    }
+    c.lineWidth=1.9;
+    c.beginPath();c.moveTo(-3.3,0);c.lineTo(3.3,0);c.moveTo(0,-3.3);c.lineTo(0,3.3);c.stroke();
+  }else{
+    c.rotate(angle);
+    if(id==='water'){
+      // Two O-H bonds enclose an angle of roughly 104.5 degrees.
+      bead(c,0,-1.5,6.1,colors.O);
+      for(const s of [-1,1])bead(c,s*5.6,2.85,3.75,colors.H);
+    }else if(id==='o2'){
+      bead(c,-4.8,0,6.3,colors.O);bead(c,4.8,0,6.3,colors.O);
+    }else if(id==='co2'){
+      bead(c,0,0,5.2,colors.C);
+      for(const s of [-1,1])bead(c,s*8.1,0,5.2,colors.O);
+    }else if(id==='glucose'){
+      // Simplified glucopyranose skeleton, hydrogens omitted.
+      const ring=[[6.6,0],[3.3,5.8],[-3.3,5.8],[-6.6,0],[-3.3,-5.8],[3.3,-5.8]];
+      const branches=[[11.3,-2.3],[6.1,10.4],[-6.3,10.3],[-11.7,1.5],[-7.7,-9]];
+      strand(c,[...ring,ring[0]],'#405366',3.5);
+      for(let i=0;i<5;i++)strand(c,[ring[i],branches[i]],'#606f7a',2.7);
+      strand(c,[branches[4],[-3.3,-12]],'#606f7a',2.4);
+      branches.forEach(([x,y],i)=>bead(c,x,y,i===4?3:2.6,i===4?colors.C:colors.O));
+      bead(c,-3.3,-12,2.6,colors.O);
+      ring.forEach(([x,y],i)=>bead(c,x,y,3.35,i===5?colors.O:colors.C));
+    }
+  }
+  c.restore();
+}
+function sprite(w,h,scale,fn){
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  const c=canvas.getContext('2d');c.scale(scale,scale);c.translate(w/2,h/2);
+  fn(c);return canvas;
+}
+const particlesArt=Object.fromEntries(['na','k'].map(id=>[id,sprite(34,34,4,c=>molecule(c,id))]));
+function drawParticle(c,id,x,y,angle,scale=1){
+  c.save();c.translate(x,y);
+  if(id!=='na'&&id!=='k')c.rotate(angle);
+  const r=17*scale;
+  c.drawImage(particlesArt[id],-r,-r,2*r,2*r);
+  c.restore();
+}
+// Head at y=0. The glycerol region connects two hydrocarbon chains.
+// One chain is kinked to represent a cis-unsaturated fatty acid.
+function lipid(c,bend=0){
+  c.save();c.lineJoin=c.lineCap='round';
+  for(const sign of [-1,1]){
+    const pts=[[0,4],[sign*3.6,9]];
+    for(let j=0;j<=10;j++){
+      const t=j/10;
+      const kink=sign>0?Math.max(0,t-.47)*7:0;
+      pts.push([sign*3.8+(j%2?1.02:-1.02)+bend*t*t-kink,12+3.02*j+(sign<0?1.4:0)]);
+    }
+    strand(c,pts,'#b67e38',4.45);strand(c,pts,'#f1b95a',3.23);
+    strand(c,pts.map(([x,y])=>[x-.38,y-.45]),'#ffdf93',1.35);
+    if(sign>0)strand(c,[[5.6,26.7],[3.4,30.2]],'#b87521',.95);
+    bead(c,sign*3.55,9.7,2.35,colors.linker);
+  }
+  bead(c,0,5.4,3.4,colors.linker);
+  bead(c,0,0,8.55,colors.head);
+  c.restore();
+}
+const lipidSprites=Array.from({length:5},(_,i)=>sprite(32,60,3,c=>{c.translate(0,-18);lipid(c,i-1)}));
+
+// Schematic cross-section. Local origin is the center of the membrane.
+// gate: ion-channel opening 0..1, or GLUT access -1 (outside)..1 (inside).
+function drawProtein(ctx, kind, gate, time = 0) {
+  const carrier = kind === 'glut', water = kind === 'aqp', potassium = kind === 'k';
+  const [ink, dark, base, light, gleam] = ({
+    aqp:  ['#10506e','#106b8d','#1799ad','#59cccd','#c2f9f5'],
+    na:   ['#503979','#66469e','#9266c8','#bf99e3','#f0d9ff'],
+    k:    ['#2d407e','#3c539d','#5571cf','#96b7f4','#d9eeff'],
+    glut: ['#983d2a','#c44f36','#e6754b','#f9ac74','#ffe2ac']
+  })[kind];
+  const g = Math.min(1, Math.max(carrier ? -1 : 0, gate));
+  const gradient = (x,y,X,Y,stops) => {
+    const grad = ctx.createLinearGradient(x,y,X,Y);
+    for (let i=0; i<stops.length; i++) grad.addColorStop(i/(stops.length-1),stops[i]);
+    return grad;
+  };
+  const fill = (p, paint, edge, width = 1) => {
+    ctx.fillStyle = paint;
+    ctx.fill(p);
+    if (edge) line(p,edge,width);
+  };
+  const line = (p, edge, width) => {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = width;
+    ctx.stroke(p);
+  };
+  // Follow the path of a transmembrane helix with alternating front/back turns.
+  function helix(x,y,u,v,bend,width,turns) {
+    const point = (t,s) => [x+(u-x)*t+bend*Math.sin(Math.PI*t)+s*width, y+(v-y)*t];
+    const p = new Path2D();
+    p.moveTo(...point(0,0));
+    for (let i=1;i<=turns;i++) p.lineTo(...point(i/turns,0));
+    line(p, ink+'59', width*2.3);
+    line(p, dark, width*1.9);
+    const paint=gradient(0,y,0,v,[gleam,light,light,base,light]);
+    for(let i=0;i<turns;i++){
+      const t=i/turns, dt=1/turns;
+      const turn=new Path2D();
+      turn.moveTo(...point(t,0.79));
+      turn.bezierCurveTo(...point(t+dt*.45,1.46), ...point(t+dt*.35,-1.38), ...point(t+dt,-.83));
+      line(turn,ink+'6b',width*1.23);
+      line(turn,paint,width*.93);
+      line(turn,'#ffffff4a',width*.23);
+    }
+  }
+  ctx.save();
+  ctx.lineJoin=ctx.lineCap='round';
+  for(const side of [-1,1]) {
+    ctx.save();
+    ctx.scale(side,1);
+    const wave = Math.sin(time*1.6+side)*.85;
+    const head = wave + side*1.6, foot = wave - side*1.3;
+    const w = carrier ? 51 : 40;
+    const outer = carrier ? Math.max(-g,0) : 0;
+    const inner = carrier ? Math.max(g,0) : 0;
+    const low = (g-1)*10;
+    const skew = (outer-inner)*5;
+    // One continuous solvent-facing boundary per half, from outside to inside.
+    const face=new Path2D();
+    if(carrier){
+      face.moveTo(12+16*outer,-62+head);
+      face.bezierCurveTo(8+16*outer,-55, -1+19*outer,-48, -.8+16*outer,-30);
+      face.bezierCurveTo(-.8+16*outer,-18, 14,-20, 14,0);
+      face.bezierCurveTo(14,20, -.8+16*inner,18, -.8+16*inner,30);
+      face.bezierCurveTo(-1+19*inner,48, 8+16*inner,55, 12+16*inner,62+foot);
+    }else if(water){
+      face.moveTo(21,-61+head);
+      face.bezierCurveTo(12,-51,16,-29,11,-19);
+      face.bezierCurveTo(7,-10,8,3+side*4,11,16);
+      face.bezierCurveTo(15,31,11,46,20,62+foot);
+    }else{
+      face.moveTo(potassium?27:19,-62+head);
+      face.bezierCurveTo(18,-57,11,-42,10,-34);
+      face.bezierCurveTo(8,-27,8,-23,11,-18);
+      face.bezierCurveTo(18,-9,15,6,12,12);
+      face.bezierCurveTo(10+low,19,9.5+low,23,9.5+low,30);
+      face.bezierCurveTo(9.5+low,46,16+low,52,22+low,61+foot);
+    }
+    const body = new Path2D(face);
+    body.bezierCurveTo(w-10,73+foot,w+6,62,w+2,48);
+    body.bezierCurveTo(w+10,35,w-2,26,w+1,15);
+    body.bezierCurveTo(w+5,4,w-2,-6,w,-19);
+    body.bezierCurveTo(w+4,-31,w-2,-36,w+3,-45);
+    body.bezierCurveTo(w+10,-63,w-5,-73+head,carrier?12+16*outer:water?21:potassium?27:19,-62+head);
+    body.closePath();
+    fill(body,gradient(0,-65,0,65,[light,base,dark,dark,base,base]),ink,1.4);
+    ctx.save();
+    ctx.clip(body);
+    // Neighboring domains have slightly different tilt and movement.
+    const tilt = side*2 + wave;
+    helix(w-4,-46, w-9+tilt,43, -1.6, 5, 11);
+    if(carrier){
+      helix(32+skew,-51,31-skew,52,tilt,6.5,12);
+      helix(13+outer*10,-45,21,0, -1, 5.5,6);
+      helix(21,0,13+inner*10,45, -1, 5.5,6);
+    }else if(water){
+      helix(26,-52,19,48,3,5.8,12);
+      helix(14,-43,12,0,2,4.4,6);
+      helix(12,3,27,48,-.2,4.5,6);
+    }else{
+      helix(25+tilt,-48,22+low,45,-1,5.5,12);
+      helix(16,-38,15,-13,-1.5,4.8,4);
+    }
+    // Sculpted rim of the pore and its flexible gates.
+    line(face,ink+'95',18);
+    line(face,gradient(0,-60,0,60,[gleam,base,light,base,light]),15);
+    line(face,gradient(0,-60,0,60,[light,dark,base,dark,base]),8);
+    line(face,gleam,3.1);
+    if(!water&&!carrier){
+      // Pore-loops turn into the selectivity filter.
+      for(const y of (potassium?[-33,-27,-21]:[-29,-23])){
+        const loop=new Path2D();
+        loop.moveTo(16,y-2);
+        loop.quadraticCurveTo(14,y+1,10,y);
+        line(loop,ink,4.4);
+        line(loop,gleam,2.7);
+      }
+    }
+    // Extramembrane loops cap the bundles of helices on both surfaces.
+    for (const end of [-1,1]){
+      ctx.save();
+      ctx.scale(1,end);
+      const dy=end<0?-head:foot;
+      const x=carrier? 10+16*(end<0?outer:inner) : water?19 : end<0?(potassium?25:18):21+low;
+      const cap=new Path2D();
+      cap.moveTo(x-4,51+dy);
+      cap.bezierCurveTo(x+4,43+dy,w-11,54+dy,w-8,40);
+      cap.bezierCurveTo(w-1,33,w+10,44,w+9,52+dy);
+      cap.bezierCurveTo(w+8,61+dy,w+2,62+dy,w-3,62+dy);
+      cap.bezierCurveTo(w-10,72+dy,x-8,69+dy,x-4,51+dy);
+      const shine=ctx.createRadialGradient(w-14,55+dy,2,w-15,52+dy,27);
+      shine.addColorStop(0,light);
+      shine.addColorStop(.55,base);
+      shine.addColorStop(1,dark);
+      fill(cap,shine,ink+'85',1.1);
+      const fold=new Path2D();
+      fold.moveTo(w-3,62+dy);
+      fold.quadraticCurveTo(w,57+dy,w-5,52+dy);
+      line(fold,dark,1.7);
+      const highlight=new Path2D();
+      highlight.moveTo(w-21,62+dy);
+      highlight.quadraticCurveTo(w-15,66+dy,w-9,61+dy);
+      line(highlight,gleam+'ae',2.5);
+      ctx.restore();
+    }
+    ctx.restore();
+    line(body,ink,1.2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// 「見えるモータータンパク質」の神経細胞。輸送小胞は表示せず、軸索の位置のみを示す。
+const Detail=(()=>{
+ const {sin,cos,PI,abs,min,max,sqrt,hypot}=Math,tau=2*PI;
+ const clamp=(q,a=0,b=1)=>min(b,max(a,q)),mix=(a,b,q)=>a+(b-a)*q;
+ const ease=(p,a,b)=>{const q=clamp((p-a)/(b-a));return q*q*(3-2*q)};
+ const random=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const gold='#995000',coral='#b13d27',teal='#086b75',white='#15324a';
+ function art(c,w,h){
+  const f=clamp(min(w/35,h/25),12,20),rng=random(823);
+  c.lineJoin=c.lineCap='round';
+  const stops=(g,a)=>{a.forEach((v,i)=>g.addColorStop(i/(a.length-1),v));return g};
+  const grad=(x,y,r,...a)=>stops(c.createRadialGradient(x,y,0,x,y,r),a);
+  const lin=(x,y,X,Y,...a)=>stops(c.createLinearGradient(x,y,X,Y),a);
+  function path(d){return typeof d==='string'?new Path2D(d):d}
+  function fill(d,col){c.fillStyle=col;c.fill(path(d))}
+  function pen(d,l,col){c.lineWidth=l;c.strokeStyle=col;c.stroke(path(d))}
+  function line(x,y,X,Y,l,col){const p=new Path2D();p.moveTo(x,y);p.lineTo(X,Y);pen(p,l,col)}
+  function dot(x,y,r,col,b=r,a=0){c.beginPath();c.ellipse(x,y,r,b,a,0,tau);c.fillStyle=col;c.fill()}
+  function text(t,x,y,col=white,size=f,align='center'){
+   c.save(); c.textBaseline='middle';c.textAlign=align;
+   c.font='bold '+size+'px "Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif';
+   c.lineWidth=3.6;c.strokeStyle='#ffffffef';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y);c.restore()
+  }
+  function arrow(x,y,X,Y,col,l=2,r=6){
+   const a=Math.atan2(Y-y,X-x);
+   line(x,y,X-.7*r*cos(a),Y-.7*r*sin(a),l,col);
+   c.save();c.translate(X,Y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.lineTo(-1.35*r,-.68*r);c.lineTo(-r,0);c.lineTo(-1.35*r,.68*r);c.closePath();c.fillStyle=col;c.fill();c.restore()
+  }
+  function background(){c.fillStyle='#fff';c.fillRect(0,0,w,h)}
+  function nucleus(x,y,r){
+   dot(x,y,r*1.08,grad(x,y,r*1.08,'#15183488','#8fd1ffbd','#352456','#c8c9ff'));
+   dot(x,y,r,grad(x-r*.26,y-r*.32,r*1.45,'#a5b7ea','#6f7bc0','#43437d','#282d5d','#909bc5'));
+   for(let i=0;i<175;i++){
+    let a=tau*rng(),d=.92*r*sqrt(rng());dot(x+cos(a)*d,y+sin(a)*d,r*(.006+.042*rng()),i%2?'#1f114b52':'#eedaff3a')
+   }
+   dot(x+r*.12,y-r*.15,r*.29,grad(x,y-r*.26,r*.49,'#e0bef6','#7865ad','#35205a'));
+   for(let i=0;i<32;i++){let a=i*tau/32;dot(x+cos(a)*r*1.03,y+sin(a)*r*1.03,r*.031,'#c4e2ff')}
+  }
+  return {f,rng,grad,lin,fill,pen,line,dot,text,arrow,background,nucleus}
+ }
+ return {tau,sin,cos,PI,abs,min,max,sqrt,hypot,clamp,mix,ease,random,gold,coral,teal,white,art}
+})();
+
+
+const neuronArt=(()=>{
+const {tau,PI,sin,cos,clamp,min,max,mix,ease,gold,coral,white,teal,art,random}=Detail;
+ let cache;
+ function layout(w,h){
+  const x=.229*w,y=.211*h,r=min(.067*w,.086*h),b=min(.0178*w,.0205*h);
+  const start=x+1.57*r,end=.811*w;
+  function shaft(q){
+   return [mix(start,end,q),y+h*(.009+.018*sin(6.5*q-.42)+.006*sin(14*q))]
+  }
+  return {x,y,r,b,start,end,shaft}
+ }
+ function tree(c,w,h,g,ratio){
+  const {grad,lin,pen,line,dot,nucleus}=g;
+  const {x,y,r,b,start,end,shaft}=layout(w,h),rng=random(7568);
+  // A height field joins the tapered neurites seamlessly to the cell body.
+  // Shade once, retaining translucency over the microtubules inside the axon.
+  const W=c.canvas.width,H=c.canvas.height,z=new Float32Array(W*H);
+  const image=c.createImageData(W,H),rgba=image.data;
+  function sweep(p,q){
+   const a=p[0]*ratio,u=p[1]*ratio,l=max(.76,p[2]*ratio),
+    dx=q[0]*ratio-a,dy=q[1]*ratio-u,dr=max(.76,q[2]*ratio)-l;
+   const x0=max(0,Math.floor(a+min(-l,dx-l-dr))),x1=min(W-1,Math.ceil(a+max(l,dx+l+dr)));
+   const y0=max(0,Math.floor(u+min(-l,dy-l-dr))),y1=min(H-1,Math.ceil(u+max(l,dy+l+dr)));
+   const len=dx*dx+dy*dy-dr*dr;
+   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+    const U=i-a,V=j-u,t=len>0?min(1,max(0,(U*dx+V*dy+l*dr)/len)):dr>0?1:0;
+    const v=(l+t*dr)**2-(U-dx*t)**2-(V-dy*t)**2;
+    const k=j*W+i;if(v>z[k])z[k]=v
+   }
+  }
+  function branch(pts,spines=false){
+   let p=pts[0];
+   for(let j=1;j<pts.length;j++){
+    const a=pts[max(0,j-2)],b0=pts[j-1],d=pts[j],e=pts[min(j+1,pts.length-1)];
+    const n=max(4,Math.ceil(Math.hypot(d[0]-b0[0],d[1]-b0[1])*ratio/4));
+    for(let k=1;k<=n;k++){
+     const t=k/n,t2=t*t,t3=t2*t;
+     const q=b0.map((v,i)=>v+.5*((d[i]-a[i])*t+(2*a[i]-5*v+4*d[i]-e[i])*t2+(3*v-a[i]-3*d[i]+e[i])*t3));
+     sweep(p,q);
+     if(spines&&q[2]<.09*r&&rng()<.12){
+      const angle=Math.atan2(q[1]-p[1],q[0]-p[0])+(rng()<.5?-1:1)*(1+rng()*.8);
+      const u=r*(.023+.052*rng())+q[2];
+      sweep([q[0],q[1],.009*r],[q[0]+u*cos(angle),q[1]+u*sin(angle),.022*r])
+     }
+     p=q
+    }
+   }
+  }
+  // Nonuniform basal and apical branches, with spines confined to the finer processes.
+  const dend=(...pts)=>branch(pts.map(([u,v,s])=>[w*(u+.08*min(u,425-u))/1000,h*v/1000,r*s*(s>=60?.0102:s>=30?.0064:.0069)]),true);
+  dend([210,210,86],[174,178,28],[146,146,21],[112,128,15],[80,91,9],[44,85,5],[14,54,1]);
+  dend([146,146,20],[135,104,12],[116,66,7],[110,32,1]);
+  dend([116,66,7],[95,68,5],[82,36,3],[49,21,1]);
+  dend([80,91,9],[54,58,5],[48,41,1]);
+  dend([112,128,13],[83,135,7],[58,118,5],[23,130,1]);
+  dend([58,118,5],[34,107,3],[12,109,1]);
+  dend([137,113,10],[159,82,7],[151,41,3],[173,18,1]);
+  dend([210,211,83],[158,212,47],[115,195,28],[85,195,14],[42,170,4],[13,172,1]);
+  dend([85,195,10],[62,208,5],[38,208,3],[14,228,1]);
+  dend([158,212,19],[126,224,11],[101,222,7],[85,242,1]);
+  dend([158,212,29],[147,249,22],[110,271,15],[67,259,10],[39,270,4],[12,259,1]);
+  dend([67,259,10],[50,241,6],[28,245,1]);
+  dend([110,271,11],[95,303,10],[57,304,5],[23,334,1]);
+  dend([95,303,8],[87,326,5],[73,341,1]);
+  dend([147,249,16],[154,289,12],[134,321,6],[131,348,1]);
+  dend([209,209,74],[221,151,24],[209,103,14],[216,79,11],[207,38,5],[213,14,1]);
+  dend([209,103,15],[189,84,7],[184,58,5],[168,45,1]);
+  dend([221,151,18],[260,127,16],[271,100,9],[303,86,1]);
+  dend([260,127,12],[302,131,8],[320,111,4],[358,111,1]);
+  dend([210,212,74],[206,268,34],[191,310,17],[194,357,8],[171,399,1]);
+  dend([191,310,14],[172,322,7],[158,358,2]);
+  dend([206,268,21],[232,295,13],[270,322,9],[298,316,1]);
+  dend([232,295,15],[240,336,10],[229,371,5],[236,407,1]);
+  dend([240,336,10],[266,375,4],[290,390,1]);
+  dend([216,79,7],[242,53,4],[246,26,1]);
+  dend([159,82,5],[140,52,3],[142,20,1]);
+  dend([184,58,4],[187,34,2],[186,20,1]);
+  dend([80,91,7],[65,102,3],[43,98,1]);
+  dend([85,195,6],[58,162,4],[33,152,2],[23,139,1]);
+  dend([38,208,4],[24,190,1]);
+  dend([110,271,8],[69,286,4],[44,284,2],[19,302,1]);
+  dend([134,321,4],[123,308,3],[102,337,1]);
+  dend([194,357,4],[202,387,2],[197,413,1]);
+  dend([270,322,7],[276,341,4],[294,355,1]);
+  dend([240,336,8],[219,350,3],[213,367,1]);
+  dend([260,127,7],[243,97,4],[237,84,1]);
+  dend([209,103,6],[182,101,4],[164,97,1]);
+  // Smooth convergence of the axon hillock into the slimmer initial segment.
+  const shaftPoints=[[x,y,.9*r],[x+.58*r,y+.08*r,.46*r],[x+1.12*r,y,.26*r]];
+  for(let j=0;j<=90;j++){
+   const q=j/90,[X,Y]=shaft(q);shaftPoints.push([X,Y,b*(1+.063*cos(q*14)-.29*ease(q,.87,1))])
+  }
+  branch(shaftPoints);
+  // Divergent telodendria with bouton-shaped presynaptic endings.
+  const boutons=[],[tx,ty]=shaft(1);
+  const terminal=(tip,...ps)=>{
+   const pts=ps.map(([u,v,s])=>[u*w/1000,v*h/1000,b*s*(s>=55?.0115:.009)]);
+   if(tip){
+    const [X,Y]=pts.at(-1),[A,B]=pts.at(-2),a=Math.atan2(Y-B,X-A),l=b*tip;
+    pts.splice(-1,0,[X-.83*l*cos(a),Y-.83*l*sin(a),l*.74]);
+    boutons.push([X,Y,a,l])
+   }
+   branch(pts)
+  };
+  const base=[811,ty*1000/h,72];
+  terminal(.68,base,[837,194,43],[845,161,29],[868,144,21],[874,109,68]);
+  terminal(.75,[845,161,29],[893,154,21],[919,116,17],[963,102,75]);
+  terminal(.58,[893,154,21],[917,171,15],[946,179,58]);
+  terminal(.84,base,[861,224,44],[901,237,26],[933,219,22],[976,230,84]);
+  terminal(.55,[901,237,25],[918,266,17],[951,285,55]);
+  terminal(.66,base,[834,254,48],[839,304,28],[872,320,20],[885,364,66]);
+  terminal(.81,[839,304,30],[873,289,18],[911,311,17],[952,335,81]);
+  terminal(.57,[911,311,18],[926,361,14],[969,385,57]);
+  for(let k=0;k<z.length;k++)z[k]=Math.sqrt(z[k]);
+  const sr=r*ratio;
+  for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
+   const k=j*W+i,Z=z[k];if(!Z)continue;
+   const nx=.5*(z[k-1]-z[k+1]),ny=.5*(z[k-W]-z[k+W]);
+   const inv=1/Math.sqrt(1+nx*nx+ny*ny);
+   const light=(.65-.32*nx-.68*ny)*inv;
+   const shine=Math.pow(max(0,(.91-.22*nx-.34*ny)*inv),18);
+   const disp=Z/sr;
+   const d=clamp(.37+.57*light+.18*disp+.069*(rng()-.5),.075,1);
+   const glint=shine*66,lum=152*d*d+glint;
+   rgba[k*4]=16+lum*.77;
+   rgba[k*4+1]=71+126*d+glint*.75;
+   rgba[k*4+2]=98+104*d+glint*.64;
+   rgba[k*4+3]=min(255,92+Z*110)
+  }
+  c.putImageData(image,0,0);
+  for(const [X,Y,a,l] of boutons){
+   c.save();c.translate(X,Y);c.rotate(a);
+   dot(-.16*l,0,l*.96,lin(-l,0,l,0,'#5ac9c700','#1e8795a4','#147088bd'),l*.77);
+   for(let i=0;i<11;i++){
+    const t=i*2.4,m=.68*l*Math.sqrt(i/11);dot(m*cos(t)+.07*l,m*sin(t),.145*l,i%2?'#ffd67f':'#ffe7b4')
+   }
+   dot(-l*.42,-.39*l,.45*l,'#ffffff72',.12*l,-.35);c.restore()
+  }
+  for(let i=0;i<350;i++){
+   const theta=rng()*tau,d=(.422+.412*rng())*r;
+   dot(x+d*cos(theta),y+d*sin(theta),r*(.008+.022*rng()**2),i%2?'#0d435e65':'#efffef88')
+  }
+  // Nissl substance and mitochondria in the perikaryon.
+  for(const a of [.94,1.27,1.98,3.14,4.27,4.52,5.53]){
+   const px=x+(.61+.13*rng())*r*cos(a),py=y+(.55+.21*rng())*r*sin(a);
+   c.save();c.translate(px,py);c.rotate(a);
+   for(let i=-1;i<=1;i++){
+    const l=i*r*.052;
+    dot(l,0,r*.11,'#194374b9',r*.023,1.55);
+    for(let j=0;j<4;j++)dot(l+.024*r,(rng()-.5)*r*.21,r*.012,'#1b4864')
+   }
+   c.restore()
+  }
+  for(const a of [1.63,2.42,3.68,4.94]){
+   const X=x+(.56+rng()*.19)*r*cos(a),Y=y+(.62+rng()*.18)*r*sin(a);
+   c.save();c.translate(X,Y);c.rotate(a+1.25+rng()*1.05);
+   dot(0,0,.143*r,lin(0,-.057*r,0,.057*r,'#9f5e4c','#ffcc93','#b95634'),.061*r);
+   for(let i=-2;i<=2;i++)line(i*.04*r,-.032*r,(i-.4)*.04*r,.03*r,.014*r,'#9c684c');
+   c.restore()
+  }
+  nucleus(x-.051*r,y-.031*r,.459*r);
+  for(let j=-1;j<=1;j++){
+   const p=new Path2D();p.moveTo(x+.52*r,y+j*.38*r);
+   for(let i=0;i<=120;i++){
+    const [X,Y]=shaft(i/120);p.lineTo(X,Y+j*.392*b)
+   }
+   pen(p,max(.7,b*.118),j?'#126983bf':'#46a9b3d1')
+  }
+  for(let i=0;i<165;i++){
+   const q=rng(),[X,Y]=shaft(q);dot(X,Y+(rng()-.5)*1.22*b,b*(.022+.035*rng()),i%2?'#2d7b9277':'#dbfffc9c')
+  }
+ }
+
+return {tree,layout}
+})();
+
+// 全ての図と数値は同じ時刻 t（ms）から計算する。係数は観察用。
+const $=id=>document.getElementById(id),clamp=(n,a=0,b=1)=>Math.max(a,Math.min(n,b));
+function smooth(x,a=0,b=1){const p=clamp((x-a)/(b-a));return p*p*(3-2*p)}
+const lerp=(a,b,f)=>a+(b-a)*f;
+const state={scene:'spike',stim:'normal',kind:'my',change:'sheath',diam:2,common:'no',playing:false,t:1.30,expanded:false};
+const questions={rest:'静止時、なぜ細胞内の電位は外より低いのだろう？',spike:'イオンの動きと膜電位の変化は、どう対応するだろう？',axon:'興奮は、軸索の次の部位へどう伝わるのだろう？',compare:'太さや髄鞘の有無で伝導速度はどう変わるだろう？'};
+const isFiber=()=>['axon','compare'].includes(state.scene);
+const isCompare=()=>state.scene==='compare';
+const weak=()=>state.scene==='spike'&&state.stim==='weak';
+const onset=()=>state.stim==='strong'?.73:1;
+const periodEnd=3.65;
+function fiber(d,my){
+ const v=my?2*d:Math.sqrt(d);
+ return {d,my,v,arrival:x=>x/v};
+}
+function fibers(){
+ if(state.scene==='axon')return [fiber(1,state.kind==='my')];
+ if(state.change==='sheath')return [fiber(state.diam,false),fiber(state.diam,true)];
+ return [fiber(1,state.common==='my'),fiber(4,state.common==='my')];
+}
+function duration(){return isFiber()?Math.ceil(fibers()[0].arrival(8)+periodEnd):5}
+function voltage(u){
+ if(u<0)return -70+15*smooth(u,-.53,0);
+ if(u<.60)return -55+85*smooth(u,0,.60);
+ if(u<1.63)return 30-100*(1-Math.cos(Math.PI*(u-.6)/1.27))/(1-Math.cos(Math.PI*1.03/1.27));
+ if(u<2.05)return -70-10*(1-((2.05-u)/.42)**2);
+ return -80+10*smooth(u,2.05,periodEnd);
+}
+function membraneV(t){
+ if(state.scene==='rest')return -70;
+ if(weak())return -70+10*smooth(t,.47,1)*(1-smooth(t,1,1.96));
+ if(t<onset())return -70+15*smooth(t,.47,onset());
+ return voltage(t-onset());
+}
+function atPoint(f,x,t){
+ const u=t-f.arrival(x);
+ return u<0?-70+15*smooth(u,-Math.min(.53,.95/f.v),0):voltage(u);
+}
+function channels(u){
+ const na=smooth(u,0,.09)*(1-smooth(u,1.02,1.4));
+ const block=smooth(u,.44,.67)*(1-smooth(u,1.36,2.15));
+ const k=smooth(u,.31,.69)*(1-smooth(u,1.68,2.94));
+ return {na,block,k};
+}
+function setText(id,v){const n=$(id);if(n.textContent!==v)n.textContent=v}
+function group(label,key,values){
+ return '<div class="row"><span>'+label+'</span><div role="group" class="segments" aria-label="'+label+'">'+values.map(([v,txt])=>'<button data-option="'+key+'" data-value="'+v+'" aria-pressed="'+(state[key]==v)+'">'+txt+'</button>').join('')+'</div></div>';
+}
+function options(){
+ const {scene:s,change}=state;
+ $('options').innerHTML=s==='rest'?'<div class="row">濃度差とK⁺の漏れチャネル</div>':
+ s==='spike'?group('刺激','stim',[['weak','弱い'],['normal','標準'],['strong','強い']]):
+ s==='axon'?group('神経線維','kind',[['no','無髄'],['my','有髄・跳躍伝導']]):
+ group('変える条件','change',[['sheath','髄鞘の有無'],['diameter','軸索の直径']])+
+ (change==='sheath'?group('共通の直径','diam',[[1,'1 μm'],[2,'2 μm'],[4,'4 μm']]):group('共通の条件','common',[['no','無髄'],['my','有髄']]));
+ $('settings').classList.toggle('compare',isCompare());
+ $('experiment').classList.toggle('fibers',isFiber());
+ setText('question',questions[s]);
+ document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===s));
+ $('channels').hidden=isFiber();$('axonKey').hidden=!isFiber();
+ $('key').hidden=$('result').hidden=!isFiber();
+ $('reading').hidden=isFiber();
+ setText('chartName',isFiber()?'2地点の膜電位（mV）':'膜電位（mV）');
+ setText('leftName',s==='rest'?'Na⁺/K⁺ポンプ':'電位依存性Na⁺チャネル');
+ setText('rightName',s==='rest'?'K⁺漏れチャネル':'電位依存性K⁺チャネル');
+ $('seek').max=duration();
+ $('world').setAttribute('aria-label',({rest:'細胞外にはNa⁺、内にはK⁺が多い。K⁺が漏れチャネルから出る。',spike:'上が細胞外、下が細胞内。紫のNa⁺チャネルと青のK⁺チャネルの開閉を膜電位と同期して表示。',axon:'細胞体から伸びる軸索の拡大図。電流の矢印が次の部位への脱分極を示す。',compare:'全長8 mmの軸索を上下に並べた比較。観測点は左端から2 mmと6 mm。'})[s]);
+ if(isFiber()){
+  $('rows').innerHTML=fibers().map((f,i)=>'<tr><th scope="row">'+(isCompare()?(i?'B　':'A　'):'')+(f.my?'有髄':'無髄')+(isCompare()?' '+f.d+' μm':'')+'</th>'+[2,6,4].map((x,j)=>'<td data-at="'+f.arrival(j===0?2:6)+'">'+f.arrival(x).toFixed(2)+'</td>').join('')+'</tr>').join('');
+ }
+}
+function describe(){
+ const {scene:s,t}=state;let title='',msg='',per='',note='';
+ if(!isFiber()){
+  const r=s==='rest',u=weak()||r?-1:t-onset(),V=Math.round(membraneV(t));
+  setText('reading',(V>0?'+':'')+String(V).replace('-','−')+' mV');
+  setText('leftState',r?'Na⁺を外へ、K⁺を内へ':u<0?'閉じている':u<.08?'開き始める':u<.48?'開く・Na⁺が流入':u<.66?'不活性化が進む':u<1.42?'不活性化':u<2.16?'不活性化から回復中':'閉じている');
+  setText('rightState',r?'開く・K⁺が流出':u<.31?'閉じている':u<.67?'遅れて開く':u<1.68?'開く・K⁺が流出':u<2.94?'徐々に閉じる':'閉じている');
+  if(r){
+   title='静止電位';msg='細胞内に多いK⁺が漏れチャネルを通って外へ出ると、内側が負になります。K⁺を引き戻す電気的な力も働き、膜電位はほぼ一定に保たれます。';
+   note='Na⁺/K⁺ポンプはATPを使って濃度差を長期的に維持します。ここでは輸送方向だけを示します。';
+  }else{
+   note='Na⁺/K⁺ポンプの役割は、濃度差を長期的に保つことです。';
+   if(weak()){
+    title=t<.47?'静止電位':'閾値に届かない';
+    msg='弱い刺激では膜電位が −60 mVまでしか上がりません。閾値の −55 mVに届かず、活動電位は生じません。';
+   }else if(t<.47){title='静止電位';msg='細胞外を0 mVとしたとき、細胞内は約 −70 mVです。刺激を加えて閾値に達すると、活動電位が始まります。'}
+   else if(u<0){title='刺激による脱分極';msg='刺激で膜電位が上がります。この例では −55 mVが活動電位を生じる閾値です。'}
+   else if(u<.1){title='閾値に到達';msg='電位依存性Na⁺チャネルが次々に開き始めます。閾値を超えると、刺激を強くしても活動電位の大きさはほぼ一定です。'}
+   else if(u<.6){title='脱分極';msg=u<.42?'Na⁺が細胞内に流入し、膜電位が急に上がります。K⁺チャネルはNa⁺チャネルより遅れて開きます。':'Na⁺チャネルが不活性化し始め、遅れてK⁺チャネルが開きます。膜電位はまもなく頂点に達します。'}
+   else if(u<1.63){title='再分極';msg='Na⁺チャネルの不活性化でNa⁺の流入が止まり、K⁺が外へ流れます。これが膜電位を負の側に戻す主なしくみです。'}
+   else if(u<periodEnd){title='過分極';msg='K⁺チャネルはすぐには閉じず、膜電位が静止電位を一時的に下回ります。K⁺の通りやすさが元に戻るにつれて、静止電位に近づきます。'}
+   else{title='静止電位に戻る';msg='Na⁺チャネルは再び開ける状態に戻りました。再分極をもたらしたのは、主にNa⁺チャネルの不活性化とK⁺の流出です。'}
+   if(u>=0&&u<periodEnd){per=u<1.42?'絶対不応期':'相対不応期';note=u<1.42?(u<.6?'この間は強い刺激を加えても、次の活動電位を起こせません。':'紫の突起がNa⁺チャネルの内側をふさいでいます。この間は再び刺激しても活動電位を起こせません。'):'この間にもう一度活動電位を起こすには、ふだんより強い刺激が必要です。'}
+  }
+ }else{
+  document.querySelectorAll('[data-at]').forEach(td=>td.classList.toggle('pending',t+1e-7<Number(td.dataset.at)));
+  if(isCompare()){
+   const my=state.change==='sheath';title=my?'直径が同じとき':'髄鞘の条件が同じとき';
+   msg=my?'有髄のBでは、髄鞘の下を局所電流が広がり、絞輪ごとに活動電位が再生されます。①から②までの時間を比べましょう。':'太いBでは軸索内部の電気抵抗が小さくなり、次の部位が早く脱分極します。①と②の波形の間隔に注目しましょう。';
+   note='表示区間はともに8 mm。到達前の値は薄い色で示します。';
+  }else{
+   const my=state.kind==='my';title=my?'跳躍伝導':'連続伝導';
+   msg=my?'髄鞘の下では局所電流で電位が受動的に変化します。次のランビエ絞輪が閾値に達すると、そこで新たに活動電位が生じます。':'興奮した部位からの局所電流が隣の膜を脱分極させます。閾値に達した場所でNa⁺が流入し、活動電位が次々と生じます。';
+   note='縦の矢印はその場のNa⁺流入、横の矢印は軸索内の局所電流です。後方は不応期で、すぐには再興奮しません。';
+  }
+ }
+ setText('phase',title);setText('period',per);setText('explain',msg);setText('modeNote',note);
+}
+
+
+function canvas(id){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,r=Math.min(devicePixelRatio||1,2.5);
+ if(el.width!==Math.round(w*r)||el.height!==Math.round(h*r)){el.width=Math.round(w*r);el.height=Math.round(h*r)}
+ const c=el.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.lineCap=c.lineJoin='round';
+ return [c,w,h,Detail.art(c,w,h)];
+}
+function label(c,s,x,y,size,color='#244a42',align='center',weight=650,halo=0){
+ c.save();c.font=weight+' '+size+'px system-ui,"Hiragino Sans","Noto Sans CJK JP",sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';
+ if(halo){c.strokeStyle='#ffffffea';c.lineWidth=halo;c.strokeText(s,x,y)}
+ c.fillText(s,x,y);c.restore();
+}
+function pill(c,x,y,w,h,r,fill,stroke){
+ c.beginPath();c.roundRect(x,y,w,h,Math.min(w/2,h/2,r));c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}
+}
+function pump(c){
+ const {lin,grad,pen,dot,arrow}=Detail.art(c,120,170);
+ for(let j of [-1,1]){
+  c.save();c.scale(j,1);
+  const p=new Path2D('M -4 -57 Q 8 -75 31 -65 Q 54 -60 43 -32 C 37 -12 53 8 39 37 C 64 64 16 90 -4 59 Q 8 38 -4 16 Z');
+  c.fillStyle=lin(0,-70,0,70,'#f1c3e7','#c179b5','#935591','#c57bb3','#f1d2ea');c.fill(p);pen(p,1.5,'#76416f');
+  for(let i=0;i<4;i++){
+   c.save();c.translate(i*8+8,0);c.rotate(-.045+i*.03);pill(c,-3,-48,7,96,3,lin(0,-45,0,45,'#ffe1f4','#d19fc9','#bb84bc','#fcd9f4'),'#a46895');
+   for(let k=-40;k<45;k+=7){c.strokeStyle='#9f5281';c.beginPath();c.moveTo(-3,k);c.lineTo(3,k+3);c.stroke()}
+   c.restore()
+  }
+  dot(18,54,18,grad(13,49,22,'#ffdeee','#ca8ebd','#944c92'),14);
+  c.restore()
+ }
+ for(const [x,dy,col] of [[-16,-1,'#116841'],[16,1,'#a1342b']]){
+  arrow(x,-dy*81,x,dy*81,'#fffc',8,12);
+  arrow(x,-dy*81,x,dy*81,col,3.5,9)
+ }
+}
+function showMembrane(c,w,h,g){
+ const {lin,grad,arrow,pen,dot}=g,r=state.scene==='rest',t=state.t,u=weak()||r?-2:t-onset(),z=channels(u);
+ const k=Math.min(h/316,w/(state.expanded?347:425),state.expanded?1.66:1.13),W=w/k,H=h/k;
+ const T=t*2.3,half=H/2,naX=W/4,kX=W*.75;
+ c.save();c.scale(k,k);c.translate(0,half);
+ c.fillStyle=lin(0,-half,0,half,'#eff9ff','#daf0fc','#d4edfc','#dff6eb','#effbf3');c.fillRect(0,-half,W,H);
+ // 双層を構成する脂質は同一のものが小さく揺らぐ。
+ for(const [a,b] of [[-8,naX-39],[naX+39,kX-39],[kX+39,W+8]]){
+  c.fillStyle=lin(0,-46,0,46,'#e2c277','#f9d991','#ffedbb','#f9d991','#e2c277');c.fillRect(a,-46,b-a,92);
+  const n=Math.max(1,Math.round((b-a)/18.4)),s=(b-a)/n;
+  for(let i=0;i<n;i++)for(const d of [-1,1]){
+   const x=a+(i+.5)*s+.54*Math.sin(T+i*1.8),y=d*(46+Math.cos(i*1.85+T)*.8)+Math.sin(x*.025+T)*1.25;
+   c.save();c.translate(x,y);c.scale(-d,-d);c.transform(s/18.4,0,.035*Math.sin(T+x*.2),1,0,0);
+   c.drawImage(lipidSprites[(i+2*d+5)%5],-16,-12,32,60);c.restore();
+  }
+ }
+ c.save();c.translate(naX,0);
+ if(r)pump(c);
+ else{
+  drawProtein(c,'na',z.na,T);
+  // テザーにつながる不活性化ゲートを、活性化ゲートと分けて描く。
+  const x=-36*(1-z.block),y=78-z.block*29;
+  const arm=new Path2D();arm.moveTo(-36,55);arm.quadraticCurveTo(-59+12*z.block,94,x,y);
+  pen(arm,5,'#563576');pen(arm,2.4,'#d3aee8');
+  dot(x,y,12,grad(x-3,y-4,16,'#ffe6fa','#b881c9','#592d72'),9);
+ }
+ c.restore();c.save();c.translate(kX,0);drawProtein(c,'k',r?1:z.k,T);c.restore();
+ const cross=(x,id,start,dur,i,count)=>{
+  const rel=weak()?-1:t-start,q=clamp(rel/dur),f=q*2-1,s=id==='na'?1:-1;
+  const offset=(i-(count-1)/2)*31;
+  const lead=id==='na'?.106:.17;
+  const outside=1-smooth(rel,-lead,.033)+smooth(rel,dur-.033,dur+lead);
+  const X=x+outside*(offset+3*Math.sin(i+T*1.3));
+  const Y=s*(f*88+Math.sign(f)*outside*(13+i%2*8+3*Math.cos(T*1.6+i*2)));
+  drawParticle(c,id,X,Y,0,.86+.15*outside);
+ };
+ // 常に同じ粒子を描く。通過後も反対側の溶液にとどめる。
+ if(!r)for(let i=0;i<3;i++)cross(naX,'na',onset()+.055+i*.106,.25,i,3);
+ if(r)for(let i=0;i<3;i++)cross(kX,'k',.36+1.48*i,1.08,i,3);
+ else for(let i=0;i<4;i++)cross(kX,'k',onset()+.55+i*.472,.51,i,4);
+ for(const d of [-1,1]){
+  const n=Math.max(9,Math.floor(W/34)),rnd=Detail.random(d===1?82:36);
+  // Jitter within fixed rows. Positions do not depend on the channel states.
+  let count=0;
+  const rows=half>184?3:2;
+  for(let row=0;row<rows;row++)for(let i=0;i<n;i++){
+   const x=(i+.49+(rnd()-.5)*.29)*W/n;
+   const delta=Math.min(Math.abs(x-naX),Math.abs(x-kX));
+   if(row<2&&delta<(row?70:57))continue;
+   const y=row===0?75+10*rnd() : row===1?105+7*rnd():half-51+4*rnd();
+   const a=rnd()*6.28,id=(count++%9===1?d>0:d<0)?'na':'k';
+   drawParticle(c,id,x+3.4*Math.sin(T+a),d*(y+3*Math.cos(T*1.1+a)),0,.91)
+  }
+ }
+ if(!r){
+  for(const [x,gate,dir,col] of [[naX,z.na*(1-z.block),1,'#0f7045'],[kX,z.k,-1,'#a13c30']]){
+   if(gate<.002)continue;
+   c.save();c.globalAlpha=gate;
+   const X=x+62;
+   arrow(X,-dir*60,X,dir*63,'#ffffffdb',8,12);arrow(X,-dir*60,X,dir*63,col,4,10);
+   c.restore()
+  }
+ }
+ c.restore();
+ const fs=w<465?13:15;
+ for(const [d,txt,col] of [[0,'細胞外','#1c638d'],[1,'細胞内','#14735b']]){
+  const y=d?h-19:19;
+  label(c,txt,14,y,fs,col,'left',700,3);
+  if(r)label(c,d?'K⁺が多い':'Na⁺が多い',18+fs*3,y,fs-1,col,'left',600,3);
+ }
+ for(const [i,id] of ['na','k'].entries()){
+  const x=w-(i?49:111);
+  drawParticle(c,id,x,19,0,.86);label(c,i?'K⁺':'Na⁺',x+13,19,14,'#254839','left',650,3);
+ }
+ if(r){
+  label(c,'3 Na⁺ ↑　↓ 2 K⁺',naX*k,h*.5-77*k,Math.min(14,13*k+1),'#64396a','center',700,4);
+  label(c,'ATP',naX*k,h*.5+85*k,14,'#744075','center',700,4);
+ }
+}
+
+
+let cachedNeuron;
+function overview(c,w,h,my){
+ const W=860,H=440,q=1.7;
+ if(!cachedNeuron){
+  const a=document.createElement('canvas');a.width=Math.ceil(W*q);a.height=Math.ceil(H*.438*q);
+  const d=a.getContext('2d');d.scale(q,q);
+  neuronArt.tree(d,W,H,Detail.art(d,W,H),q);
+  cachedNeuron=a;
+ }
+ const layout=neuronArt.layout(W,H),p=layout.shaft;
+ const xScale=Math.min(w/W,h/185),yScale=xScale,x0=.5*(w-W*xScale),y0=.5*(h-H*.438*yScale);
+ c.save();c.translate(x0,y0);c.scale(xScale,yScale);
+ c.drawImage(cachedNeuron,0,0,W,H*.438);
+ const {lin,line}=Detail.art(c,W,H);
+ const X=a=>p(.085+.814*a/8);
+ for(let i=0;i<8;i++){
+  const [x,y]=X(i),[u,v]=X(i+1);
+  if(my){
+   c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));
+   const r=14,L=Math.hypot(v-y,u-x);pill(c,3,-r,L-6,2*r,8,lin(0,-r,0,r,'#b17637','#ffe5a6','#fff5d8','#e5b46b','#ae7339'),'#ab7841');
+   for(let j=0;j<3;j++)line(8,-r+5*j+4,L-8,-r+5*j+4,1,'#fff4c788');
+   c.restore()
+  }
+ }
+ const [a,b]=X(0),[u,v]=X(8);
+ c.setLineDash([5,5]);c.strokeStyle='#167986';c.lineWidth=1.6/xScale;
+ c.strokeRect(a,H*.124,u-a,H*.188);c.setLineDash([]);
+ const left=x0+a*xScale,right=x0+u*xScale,bottom=y0+H*.312*yScale;
+ c.restore();label(c,'軸索',(left+right)/2,Math.max(13,y0+H*.062*yScale),w<500?13:15,'#225972');
+ return [left,right,bottom]
+}
+function drawFiber(c,w,h,g,F,cy,left,right,idx){
+ const {lin,arrow,line}=g,cmp=isCompare(),t=state.t,small=w<480;
+ const R=(cmp?Math.min(h/16,w/23):Math.min(h/11,w/18))*(cmp?(.68+.13*F.d):1);
+ const L=right-left,X=i=>left+i*L/8,dx=L/8,node=Math.min(dx*.28,cmp?13:20),fs=small?12:14;
+ const y=cy,r=R,coat=F.my?Math.max(6,R*.5):0;
+ const m=F.my,tip=r+coat;
+ if(cmp){
+  const id=idx?'B':'A',col=idx?'#594388':'#14664f';
+  label(c,id+'　'+(m?'有髄':'無髄')+'　'+F.d+' μm',left,cy-tip-22,fs,col,'left');
+ }
+ pill(c,left-5,y-r,L+10,2*r,4,lin(0,y-r,0,y+r,'#76bfc4','#bde9eb','#ecfafa','#b9e5e7','#7cb9c4'),'#458494');
+ // 下地はその場所の受動的な変化。物体を移動させず、各膜区画の状態を求める。
+ const n=Math.round(L);
+ for(let i=0;i<n;i++){
+  const a=8*(i+.5)/n,f=a%1,age=t-F.arrival(a),x=X(i*8/n);
+  const since=t-F.arrival(Math.floor(a));
+  const ahead=m?smooth(since,.03*f/F.v,.94*f/F.v+.012)*(1-smooth(age,.03,.74))*(1-.3*f):smooth(age,-Math.min(.53,.95/F.v),0)*(1-smooth(age,0,.25));
+  if(ahead>.001){c.fillStyle='rgba(26,187,156,'+(.75*ahead)+')';c.fillRect(Math.round(x),y-r+1,1,r*2-2)}
+  if(!m){
+   const amp=smooth(age,-.01,.09)*(1-smooth(age,.47,.72));
+   const back=smooth(age,.48,.73)*(1-smooth(age,1.8,periodEnd));
+   if(back>.001){c.fillStyle='rgba(126,88,175,'+(.52*back)+')';c.fillRect(Math.round(x),y-r+1,1,r*2-2)}
+   if(amp>.001){c.fillStyle='rgba(255,177,35,'+(.86*amp)+')';c.fillRect(Math.round(x),y-r+1,1,r*2-2)}
+  }
+ }
+ for(const d of [-1,1]){
+  line(left-4,y+d*r,right+4,y+d*r,2.3,'#2b7684');line(left-4,y+d*(r-2),right+4,y+d*(r-2),1.3,'#f8ffdd');
+ }
+ if(m){
+  for(let i=0;i<8;i++){
+   const a=X(i)+node/2,b=X(i+1)-node/2;
+   for(const d of [-1,1]){
+    const py=y+d*r,cy2=py+d*coat*.45;
+    pill(c,a,cy2-coat*.66,b-a,coat*1.32,coat*.52,lin(0,cy2-coat*.68,0,cy2+coat*.68,'#c58e4c','#f4ca87','#fff0c8','#ebbb78','#b4773c'),'#ac783a');
+    for(const j of [-.36,.29])line(a+coat*.43,cy2+j*coat,b-coat*.43,cy2+j*coat,1,'#9c672c8c');
+   }
+  }
+ }
+ for(let i=0;i<=8;i++){
+  const x=X(i),age=t-F.arrival(i);
+  const amp=smooth(age,0,.06)*(1-smooth(age,.44,.67)),back=smooth(age,.5,.69)*(1-smooth(age,1.8,periodEnd));
+  if(m){
+   if(back>0)pill(c,x-node*.5,y-r,node,2*r,3,'rgba(133,90,191,'+back*.76+')');
+   if(amp>0)pill(c,x-node*.5,y-r,node,2*r,3,'rgba(255,169,23,'+amp+')');
+   for(const d of [-1,1]){
+    line(x-node*.34,y+d*r,x+node*.34,y+d*r,4,'#86589e');
+    if(amp>.005)line(x-node*.34,y+d*r,x+node*.34,y+d*r,5,'rgba(255,176,36,'+amp+')');
+   }
+  }
+  // 縦は局所のNa流入、横は進行方向に注目した電流。点を飛ばさない。
+  if(!cmp&&m&&amp>.003){
+   c.save();c.globalAlpha=amp;
+   arrow(x,y+r+19,x,y+r-9,'#fff',6,9);arrow(x,y+r+19,x,y+r-9,'#15583b',3.1,6);
+   c.restore()
+  }
+  if(i<8&&m){
+   const strength=smooth(age,0,.08)*(1-smooth(age,.65/F.v,1/F.v+.14));
+   const len=dx*(m?.72:.64),mid=x+dx*.50;
+   if(strength>.001){c.save();c.globalAlpha=strength;
+    arrow(mid-len*.5,y,mid+len*.5,y,'#ffffffdb',5,Math.min(9,r*.71));
+    arrow(mid-len*.5,y,mid+len*.5,y,'#155970',2.7,Math.min(7,r*.57));c.restore()
+   }
+  }
+ }
+ const markerTop=cy-tip-(cmp?19:29);
+ for(const i of [2,6]){
+  const x=X(i),hit=t>=F.arrival(i),color=i===2?'#136c58':'#315dae';
+  if(!cmp){
+   line(x,markerTop+10,x,cy-r-4,1.25,color);
+   label(c,i===2?'① 2 mm':'② 6 mm',x,markerTop,fs,color,'center',hit?760:570,3)
+  }
+  if(cmp){
+   line(x,cy-tip-8,x,cy+tip+7,1.1,color);
+   label(c,i===2?'①':'②',x,cy+tip+17,fs+2,color,'center',710,3)
+  }
+  disk(c,x,cy-r-3,4.3,hit?color:'#fff',color,1.5);
+ }
+ if(!m){
+  // Unmyelinated membrane is excitable along its length, with no fixed nodes.
+  for(let i=0;i<=24;i++){
+   const x=X(i/3),age=t-F.arrival(i/3),amp=smooth(age,0,.095)*(1-smooth(age,.4,.62));
+   if(!cmp&&amp>.001){
+    c.save();c.globalAlpha=amp;
+    arrow(x,y+r+18,x,y+r-9,'#fff',5,7);arrow(x,y+r+18,x,y+r-9,'#15583b',2.9,5.5);
+    c.restore()
+   }
+   if(i%2===0&&i<24){
+    const power=smooth(age,0,.16)*(1-smooth(age,.48/F.v,.93/F.v+.18));
+    if(power>.002){
+     c.save();c.globalAlpha=power;
+     arrow(x+.05*dx,y,x+.64*dx,y,'#ffffffe6',5,Math.min(8,r*.65));arrow(x+.05*dx,y,x+.64*dx,y,'#155970',2.6,Math.min(6,r*.55));c.restore()
+    }
+   }
+  }
+ }
+ if(!cmp){
+  const y1=cy+tip+39;
+  for(const [i,txt,s] of m?[[3,'ランビエ絞輪',-1],[5.52,'髄鞘',1]]:[[4,'軸索の膜',0]]){
+   const dest=y+r+(s===1?coat:0);
+   line(X(i),dest+5,X(i)+s*9,y1-11,1.15,'#537277');
+   label(c,txt,X(i)+s*10,y1,fs,'#304e58','center',620,4);
+  }
+ }
+}
+function showAxon(c,w,h,g){
+ const F=fibers(),cmp=isCompare(),small=w<480,left=small?21:37,right=w-left;
+ if(!cmp){
+  const top=h*.39,[a,b,y]=overview(c,w,top,F[0].my);
+  const yy=h*.635;
+  c.beginPath();c.moveTo(a,y);c.lineTo(b,y);c.lineTo(right+14,yy-20);c.lineTo(left-14,yy-20);c.closePath();
+  c.fillStyle=g.lin(0,y,0,yy,'#d5eeed98','#f2fbfa44');c.fill();
+  g.line(a,y,left-14,yy-20,1,'#bddbdc');g.line(b,y,right+14,yy-20,1,'#bddbdc');
+  drawFiber(c,w,h,g,F[0],yy,left,right,0);
+ }else{
+  const yy=h*.48;
+  g.line(15,yy,w-15,yy,1,'#dceae3');
+  for(let i=0;i<2;i++)drawFiber(c,w,h,g,F[i],h*(i?.716:.247),left,right,i);
+  const base=h-18;
+  g.line(left,base,right,base,1,'#8fa89e');
+  for(let i=0;i<=8;i++)g.line(left+i*(right-left)/8,base-4,left+i*(right-left)/8,base+4,1,'#62897d');
+  label(c,'8 mm',w*.5,base,13,'#415e58','center',600,7)
+ }
+}
+
+
+let graphZone;
+function graph(){
+ const [c,w,h,g]=canvas('graph'),{line,dot}=g,t=state.t,end=duration(),fiberMode=isFiber(),pair=isCompare(),sp=state.scene==='spike'&&!weak();
+ const a=pair?52:47,b=w-34,X=q=>a+(b-a)*q/end;
+ graphZone={a,b,end};
+ const rows=pair?2:1,top=sp?39:19,low=h-32,box=(low-top-(rows-1)*20)/rows;
+ const axis='#657d74',col1='#136c58',col2='#315dae',stroke='#d9e6de',cursor=X(t);
+ if(sp){
+  for(const [p,q,txt,bg,fg] of [[0,1.42,'絶対不応期','#e8e1f6','#563986'],[1.42,periodEnd,'相対不応期','#f2edf8','#704c91']]){
+   const x=X(onset()+p),u=X(onset()+q);c.fillStyle=bg;c.fillRect(x,5,u-x,23);
+   label(c,txt,(x+u)/2,16,Math.min(12,(u-x-4)/5),fg);
+   line(x,28,x,low,1,bg)
+  }
+ }
+ for(let j=0;j<rows;j++){
+  const y=top+(box+20)*j,Y=v=>y+(42-v)*box/135;
+  if(pair)label(c,j?'B':'A',13,y+box/2,15,j?'#594388':'#14664f');
+  for(const v of pair?[30,-70]:[30,0,-70]){
+   line(a,Y(v),b,Y(v),1,stroke);
+   label(c,v>0?'+'+v:String(v).replace('-','−'),a-8,Y(v),12,axis,'right',550)
+  }
+  line(a,y,a,y+box,1,'#8ba099');line(a,y+box,b,y+box,1,'#8ba099');
+  if(state.scene==='spike'){
+   c.setLineDash([4,4]);line(a,Y(-55),b,Y(-55),1.3,'#bc663d');c.setLineDash([]);
+   label(c,'閾値 −55',b-1,Y(-55)-10,12,'#9c4723','right',630,4);
+  }
+  const f=fiberMode?fibers()[j]:null;
+  const paths=f?[{fn:x=>atPoint(f,2,x),color:col1,at:f.arrival(2)},{fn:x=>atPoint(f,6,x),color:col2,at:f.arrival(6)}]:[{fn:membraneV,color:col1,at:sp?onset():null}];
+  line(cursor,y,cursor,y+box,1.3,'#6d8c7f');
+  for(let i=0;i<paths.length;i++){
+   const {fn,color,at}=paths[i];
+   const draw=(from,to,alpha)=>{
+    const n=Math.ceil((to-from)*90);if(!n)return;
+    c.save();c.beginPath();c.globalAlpha=alpha;
+    for(let k=0;k<=n;k++){const s=lerp(from,to,k/n);c.lineTo(X(s),Y(fn(s)))}
+    c.lineWidth=i?2.2:2.55;c.strokeStyle=color;if(i)c.setLineDash([5,4]);c.stroke();c.restore()
+   };
+   draw(t,end,.29);draw(0,t,1);
+   if(at!==null){disk(c,X(at),Y(-55),3.5,t>=at?color:'#fff',color,1.4)}
+  }
+  paths.forEach(({fn,color},i)=>disk(c,cursor,Y(fn(t)),i?3.1:5.15,color,'#fff',1.25));
+ }
+ const step=end<=6?1:2;
+ for(let k=0;k<=end;k+=step){
+  const x=X(k);line(x,low,x,low+4,1,axis);label(c,String(k),x,low+15,12,axis,'center',520)
+ }
+ label(c,'ms',w-3,low+15,11,axis,'right',560);
+ $('graph').setAttribute('aria-label',fiberMode?fibers().map((f,i)=>(i?'B':'A')+'の膜電位 ① '+Math.round(atPoint(f,2,t))+' mV、② '+Math.round(atPoint(f,6,t))+' mV').join('。'):'膜電位 '+Math.round(membraneV(t))+' mV');
+}
+function paint(){
+ // Hidden or detached panels may briefly report a zero size. Redraw on the next resize.
+ if(!$('world').clientWidth||!$('world').clientHeight||!$('graph').clientWidth||!$('graph').clientHeight)return;
+ const t=state.t;
+ $('seek').value=t;setText('time',t.toFixed(2)+' ms');
+ $('seek').setAttribute('aria-valuetext',t.toFixed(2)+' ミリ秒');
+ describe();
+ const args=canvas('world');
+ if(isFiber())showAxon(...args);else showMembrane(...args);
+ graph();
+}
+let prev=0,frame=0;
+function tick(now){
+ if(!state.playing)return;
+ const dt=Math.max(0,Math.min((now-prev)/1000,.08));prev=now;
+ state.t=Math.min(duration(),state.t+dt*Number($('speed').value)*(isFiber()?.64:.4));
+ if(state.t>=duration())play(false);
+ paint();
+ if(state.playing)frame=requestAnimationFrame(tick);
+}
+function play(on){
+ cancelAnimationFrame(frame);
+ if(on&&state.t>=duration()-.00001)state.t=0;
+ state.playing=on;prev=performance.now();
+ $('play').innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>一時停止':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg>再生';
+ if(on)frame=requestAnimationFrame(tick);
+}
+function zoom(on){
+ state.expanded=on;
+ document.body.classList.toggle('expanded',on);
+ const name=on?'元に戻す':'拡大';
+ $('zoom').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6'+(on?'':'m-3-3v6')+'"/></svg><span>'+name+'</span>';
+ $('zoom').setAttribute('aria-label',on?'元に戻す':'図を拡大');$('zoom').setAttribute('aria-pressed',on);
+ paint();window.scrollTo(0,0)
+}
+$('play').onclick=()=>play(!state.playing);
+$('reset').onclick=()=>{play(false);state.t=0;paint()};
+$('seek').addEventListener('input',e=>{play(false);state.t=Number(e.target.value);paint()});
+$('graph').addEventListener('click',e=>{
+ const {a,b,end}=graphZone;play(false);state.t=clamp((e.clientX-$('graph').getBoundingClientRect().left-a)/(b-a))*end;paint()
+});
+$('scenes').onclick=e=>{
+ const b=e.target.closest('button');if(!b||state.scene===b.dataset.scene)return;
+ state.scene=b.dataset.scene;
+ state.t=state.playing?0:({rest:0,spike:weak()?1:onset()+.3,axon:state.kind==='my'?1.68:3.27,compare:1.55})[state.scene];
+ options();paint()
+};
+$('options').onclick=e=>{
+ const btn=e.target.closest('[data-option]');if(!btn)return;
+ const {option:k,value:v}=btn.dataset;if(state[k]==v)return;
+ state[k]=k==='diam'?Number(v):v;state.t=0;
+ options();$('options').querySelector('[data-option="'+k+'"][data-value="'+v+'"]').focus({preventScroll:true});paint()
+};
+$('zoom').onclick=()=>zoom(!state.expanded);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.expanded)zoom(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
+const resize=new ResizeObserver(paint);
+resize.observe($('world'));resize.observe($('graph'));
+options();play(false);zoom(false);
+</script>
+</body>
+</html>

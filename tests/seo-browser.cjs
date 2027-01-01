@@ -9,8 +9,11 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.goto(root.href);
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
-  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),44);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),85);
+  assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),56);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),97);
+  for(const id of ["nerve-conduction", "synapse", "gene-regulation", "genetic-recombination", "kidney", "plant-tropisms", "blood-glucose", "eye", "stomata", "flowering", "natural-selection", "population"]){
+    assert.equal(await bare.locator('#cards [data-id="'+id+'"] .actions a').getAttribute('href'),'simulations/'+id+'/');
+  }
   assert.deepEqual(await bare.locator('#cards [data-id="human-body"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
    ['simulations/human-body/','simulations/human-body/#cycle','simulations/human-body/#lymph']);
   assert.equal(await bare.locator('#cards [data-id="cell-division"] .actions a').getAttribute('href'),'simulations/cell-division/');

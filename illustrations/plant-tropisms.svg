@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="光の方向に曲がって成長する植物">
+<title>見える植物の屈性</title>
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<circle cx="93" cy="20" r="11" fill="#ffdb7d"/><path d="M93 4V1M93 39V35M75 20H70M109 20H114M80 8L77 5M106 8L109 5M81 32L77 36M105 32L109 36" fill="none" /><path d="M40 84Q32 34 69 17L72 22Q42 34 47 85Z" fill="#bce8da" /><g transform="translate(41 53) rotate(10)"><path d="M0 0Q-3 -20 -30 -21Q-28 -1 0 0Z" fill="#94cc8e" /><path d="M0 0L-20 -14" fill="none" /></g><g transform="translate(47 40) scale(-.82 .82) rotate(-26)"><path d="M0 0Q-3 -20 -30 -21Q-28 -1 0 0Z" fill="#94cc8e" /><path d="M0 0L-20 -14" fill="none" /></g><g transform="translate(53 31) rotate(20) scale(.8)"><path d="M0 0Q-3 -20 -30 -21Q-28 -1 0 0Z" fill="#94cc8e" /><path d="M0 0L-20 -14" fill="none" /></g><path d="M22 70H67L61 91H28Z" fill="#ffcebd" /><rect x="19" y="66" width="51" height="8" rx="3" fill="#ffd087"/><path d="M67 62Q71 50 85 45L77 43M85 45L82 53" fill="none" />
+</g>
+</svg>

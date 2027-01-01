@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="膵臓と血液中のグルコース">
+<title>見える血糖調節</title>
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M15 20Q40 31 66 19T107 19L107 42Q90 39 66 46T15 44Z" fill="#ffcebd" /><ellipse cx="24" cy="33" rx="8" ry="5" fill="#f4a391" transform="rotate(-15 24 33)"/><ellipse cx="56" cy="36" rx="8" ry="5" fill="#f4a391" transform="rotate(-15 56 36)"/><ellipse cx="93" cy="26" rx="8" ry="5" fill="#f4a391" transform="rotate(-15 93 26)"/><circle cx="39" cy="32" r="3" fill="#ffd087"/><circle cx="49" cy="26" r="3" fill="#ffd087"/><circle cx="72" cy="29" r="3" fill="#ffd087"/><circle cx="81" cy="39" r="3" fill="#ffd087"/><circle cx="101" cy="35" r="3" fill="#ffd087"/><path d="M12 74C12 48 37 54 50 61Q75 57 106 66Q112 78 83 78C64 84 46 73 36 87Q10 96 12 74Z" fill="#fff3cb" /><path d="M18 78C29 59 35 76 50 70Q66 65 94 72" fill="none" /><circle cx="27" cy="66" r="4" fill="#bce8da"/><circle cx="35" cy="62" r="4" fill="#bce8da"/><circle cx="46" cy="70" r="4" fill="#bce8da"/><circle cx="74" cy="67" r="4" fill="#bce8da"/><circle cx="68" cy="75" r="4" fill="#bce8da"/><circle cx="87" cy="70" r="4" fill="#bce8da"/><path d="M55 61V49L50 54M55 49L60 54" fill="none" />
+</g>
+</svg>

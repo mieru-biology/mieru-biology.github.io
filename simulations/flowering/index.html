@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="no-referrer">
+<title>見える花芽形成｜光周性とフロリゲン｜見える生物学</title>
+<meta name="description" content="日長と暗期の途中に当てる光を変え、花芽ができる条件と葉から茎頂へ伝わる信号を調べる。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/flowering/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える花芽形成｜光周性とフロリゲン｜見える生物学">
+<meta property="og:description" content="日長と暗期の途中に当てる光を変え、花芽ができる条件と葉から茎頂へ伝わる信号を調べる。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/flowering/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-flowering.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える花芽形成　光周性とフロリゲン">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える花芽形成","url":"https://mieru-biology.github.io/simulations/flowering/","description":"日長と暗期の途中に当てる光を変え、花芽ができる条件と葉から茎頂へ伝わる信号を調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-flowering.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="flowering"></script>
+<style>
+:root{color-scheme:light;--deep:#00685e;--teal:#007e70;--ink:#153e38;--mute:#486860;--line:#d4e3de;--soft:#edf8f3;--gold:#ffcf61;--night:#354768;--pct:0%;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif;color:var(--ink);background:white}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,figure{margin:0}
+h1{font-size:clamp(26px,3vw,35px);letter-spacing:.025em;line-height:1.35}
+h2{font-size:20px;letter-spacing:.015em}
+button,input,select,a,summary,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit;margin:0;accent-color:var(--teal)}
+button,select{border:0;background:transparent;min-height:42px;border-radius:10px;font-size:14px;font-weight:680;line-height:1.4;padding:5px 10px}
+button,.flex,.brand,.wrap,nav,.intro,.modes,.legend,.player,.scenes,.caption,.controls,.row,.pair,.stats,.toolbar,footer{display:flex;align-items:center;gap:8px}
+button{justify-content:center;white-space:nowrap}
+button:active{transform:translateY(1px)}
+:focus-visible,label:has(input:focus-visible){outline:3px solid #cc8517;outline-offset:2px}
+[hidden]{display:none!important}
+.ic{width:1.35em;height:1.35em;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;flex:none}
+svg{display:block}
+a{color:var(--deep);text-underline-offset:4px}
+header{border-bottom:1px solid var(--line)}
+nav,main,footer{width:min(1120px,94%);margin:auto}
+nav{min-height:58px;font-size:14px;gap:20px;font-weight:600;color:var(--mute)}
+.brand{font-size:19px;font-weight:750;letter-spacing:.02em;color:#1c5143;margin-right:auto}
+.brand svg{width:45px;height:38px}
+nav button{color:var(--deep);padding-right:0;gap:6px}
+.intro,.row,.toolbar,footer{justify-content:space-between}
+.intro{padding:clamp(14px,2.4vh,25px) 0;gap:12px}
+.intro p{margin-top:3px;color:var(--mute);font-weight:500;letter-spacing:.01em}
+.modes{border:1px solid #dce8e1;background:#e9f0ec;padding:4px;border-radius:14px;gap:3px}
+.modes button{font-size:15px;gap:8px;flex:1;color:#395c55;padding:5px 14px}
+.modes button[aria-pressed=true],.primary{background:var(--deep);color:white;box-shadow:0 1px 4px #143e3421}
+.modes svg{width:28px;height:28px}
+.viewer{border:1px solid #ccdfd9;background:white;border-radius:21px;box-shadow:0 5px 22px #0f4a3c09;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:1.5fr 1fr;grid-template-areas:"art panel" "caption caption" "player player" "scenes scenes"}
+.art{grid-area:art;min-width:0;display:flex;flex-direction:column;position:relative}
+.toolbar{padding:5px 14px 0 19px;color:#305e54;font-size:14px;font-weight:650}
+.wrap{gap:13px}
+.toolbar button{padding:3px 5px;min-width:36px;gap:4px}
+.short{display:none}.legend{gap:7px;font-size:13px}
+.protein{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 33% 24%,#fff0fc,#d86dab 45%,#98366e);border:1.5px solid #943363;box-shadow:0 0 0 1.5px white,0 0 0 3px #f3b333;margin-inline:3px}
+#phase{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--deep);font-size:15px;font-variant-numeric:tabular-nums}
+#phase .ic{width:21px;height:21px}
+.switch{display:flex;align-items:center;gap:0;white-space:nowrap;min-height:40px}
+.switch input{margin-left:6px;appearance:none;-webkit-appearance:none;background:#718f87;width:34px;height:20px;border-radius:20px;padding:3px}
+.switch input:checked{background:var(--teal)}
+.switch input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white;transition:transform .15s}
+.switch input:checked:before{transform:translateX(14px)}
+.stage{flex:1;min-height:330px;position:relative;overflow:hidden}
+#botany{position:absolute;inset:0;width:100%;height:100%;user-select:none}
+#botany text{font-family:inherit;font-weight:710;fill:#184c3e;font-size:18px;paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}
+#botany .sm{font-size:16px}
+#botany .anno line,#botany .anno path{fill:none;stroke:#397566;stroke-width:1.65;stroke-linecap:round}
+#botany .anno circle{fill:#397566}
+.nolabels .anno{display:none}
+#zoomBar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;display:flex;border:1px solid #b5cfc5;border-radius:10px;background:#fffffff5;box-shadow:0 2px 10px #153e3811}
+#zoomBar button{min-height:36px;padding:4px 13px;font-size:14px}
+#zoomBar button[aria-pressed=true]{background:var(--soft);color:var(--deep)}
+#botany.zoomed{touch-action:none;cursor:grab;height:calc(100% - 46px)}
+#botany.zoomed:active{cursor:grabbing}
+.panel{grid-area:panel;min-width:0;padding:10px 21px 15px 20px;font-size:14px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.panel h2{font-size:17px}
+.link{color:var(--deep);font-size:13px;min-height:33px;gap:4px;padding:4px 5px}
+.link .ic{width:16px}
+#conditions{margin-right:-5px}#watch{display:none}@media(max-width:970px){#watch{display:flex;margin-left:auto;margin-right:8px}}@media(max-width:399px){#watch{font-size:12px;margin-right:0;padding-inline:0} .panelTitle{gap:4px}.panelTitle h2{font-size:15px}#conditions{font-size:12px}}
+.split{display:flex;justify-content:space-between;align-items:center}
+.split b{font-size:15px;display:flex;align-items:center;gap:6px}
+.split small{font-size:12px;color:var(--mute)}
+#dayLabel{color:#8c5604}
+#nightLabel{color:var(--night)}
+.timeline{position:relative;height:66px;margin:0 6px;touch-action:pan-y}
+#band{position:absolute;top:10px;width:100%;height:26px;border-radius:8px;background:linear-gradient(to right,#ffe79d,#ffd366 var(--day),#495f86 var(--day),#314367);overflow:hidden;cursor:ew-resize}
+#band:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / 24 - 1px),#ffffff47 calc(100% / 24 - 1px),#ffffff47 calc(100% / 24))}
+#marker{position:absolute;height:32px;top:7px;background:#204b42;width:2px;box-shadow:0 0 0 1px white;z-index:2;pointer-events:none}
+#marker:before{content:"";position:absolute;top:-5px;left:-4px;border-top:6px solid #204b42;border-left:5px solid transparent;border-right:5px solid transparent}
+#pulse{position:absolute;top:5px;width:6px;height:36px;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 1.5px white,0 1px 5px #20375b70;cursor:ew-resize;touch-action:pan-y;z-index:4}
+#pulse:before{content:"";position:absolute;inset:-5px -6px}
+#pulse:after{content:"";position:absolute;height:6px;width:6px;background:#fff;transform:rotate(45deg);border:1px solid #78859e;top:14px;left:-1px}
+#pulse.active{box-shadow:0 0 0 2px #fff,0 0 0 4px #007e70}
+#dusk{position:absolute;left:calc(25% - 12px);width:calc(50% + 24px);height:44px;top:1px;appearance:none;-webkit-appearance:none;background:transparent;touch-action:pan-y;z-index:3;cursor:ew-resize}
+#dusk::-webkit-slider-thumb{height:34px;width:24px;-webkit-appearance:none;border-radius:8px;border:2px solid #007267;box-shadow:0 1px 5px #173d3840;background:linear-gradient(90deg,white 31%,#15766e 31% 40%,white 40% 60%,#15766e 60% 69%,white 69%)}
+#dusk::-moz-range-thumb{height:30px;width:20px;border-radius:8px;border:2px solid #007267;background:linear-gradient(90deg,white 31%,#15766e 31% 40%,white 40% 60%,#15766e 60% 69%,white 69%)}
+.hours{position:absolute;top:42px;width:100%;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.hours span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.hours span:first-child{transform:translateX(-6px)}
+.hours span:last-child{transform:translateX(calc(-100% + 6px))}
+.lightRow{min-height:29px;gap:3px}
+.lightRow label{font-size:13px;font-weight:620;display:flex;align-items:center;gap:4px}
+select,.choice button,.prediction button,.step{border:1px solid #c3d8cf;border-radius:9px;background:#fff}
+#response{font-size:13px;min-height:33px;padding:4px 6px;color:var(--deep)}
+.choice{display:grid;grid-template-columns:.78fr 1fr 1fr 1.44fr;gap:5px;margin-top:6px}
+.choice button,.prediction button{font-size:13px;padding:4px 5px;min-height:38px;gap:5px}
+.choice button[aria-pressed=true],.prediction button[aria-pressed=true],.scenes button[aria-current=true],#zoom[aria-pressed=true]{color:#005d52;border-color:#5da795;background:#e2f5ed;box-shadow:inset 0 0 0 .5px #5da795}
+.swatch{display:block;width:11px;height:11px;border-radius:50%;border:1px solid #ab4850;background:#ed5a58}
+.white{background:white;border-color:#61728e;box-shadow:0 0 0 2px #edf2f6}
+.both{background:linear-gradient(90deg,#ed5a58 48%,#aa4e9c 49%);border-color:#a8456b}
+.timing{display:flex;align-items:center;gap:9px;min-height:39px;font-size:13px;white-space:nowrap}
+.timing input{flex:1;width:40px;height:36px;touch-action:pan-y}
+#timingHint{color:var(--mute);font-size:13px;line-height:1.6;padding:6px 0;min-height:38px}
+#at{font-variant-numeric:tabular-nums;color:var(--deep)}
+.stats{border-block:1px solid var(--line);padding:8px 0;align-items:stretch;gap:0}
+.stats>div{text-align:center;flex:1;font-size:13px;font-weight:560;color:var(--mute);white-space:nowrap}
+.stats>div+div{border-left:1px solid var(--line)}
+.stats strong{font-size:17px;color:var(--deep);font-variant-numeric:tabular-nums;line-height:34px}
+.pair{gap:6px;justify-content:center}
+.step{padding:0;min-width:30px;min-height:31px;font-size:18px}
+.step:disabled{opacity:.4;cursor:default}
+#status{min-height:2.9em;color:var(--mute);font-size:13px;line-height:1.55}
+.prediction{gap:6px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.prediction button{flex:1}
+.prediction button.primary,#play{background:var(--deep);color:white;border-color:var(--deep)}
+.prediction .ic{width:14px}
+#predictionResult{flex:1;font-size:14px;color:var(--deep);text-align:center}
+.caption{grid-area:caption;background:var(--soft);padding:10px 23px;gap:18px;min-height:63px;border-block:1px solid #d5eae1;font-weight:540}
+.caption h2{color:var(--deep);font-size:17px;white-space:nowrap}
+.caption p{padding-left:18px;border-left:1px solid #bbd9cc}
+.player{grid-area:player;padding:13px 22px 10px;gap:12px}
+#play{min-width:120px;height:44px;font-size:16px;font-weight:700}
+#reset{width:42px;color:#345f59;font-size:18px}
+#seek{flex:1;min-width:30px;width:40px;height:38px;appearance:none;-webkit-appearance:none;touch-action:pan-y;background:transparent}
+#seek::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(to right,var(--teal) var(--pct),#dceae5 var(--pct))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;margin-top:-6px;border-radius:100%;background:var(--teal);height:18px;width:18px;box-shadow:0 1px 4px #01493730}
+#seek::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(to right,var(--teal) var(--pct),#dceae5 var(--pct))}
+#seek::-moz-range-thumb{height:18px;width:18px;border:0;background:var(--teal);border-radius:50%}
+.clock{color:var(--mute);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{color:var(--ink)}
+#speed{font-size:15px;padding:5px 10px}
+.scenes{grid-area:scenes;padding:0 22px 17px;gap:7px}
+.scenes button{flex:1;background:#f5f9f7;color:#46675f;border:1px solid #e1ebe6;font-size:14px;padding:6px}
+.scenes svg{width:28px;height:26px}
+
+.modelnote{color:var(--mute);font-size:14px;line-height:1.75;margin:15px 4px 25px}
+.modelnote b,.guide b{color:var(--deep)}
+.compare,.phy{margin:16px 3px 28px}
+.compare h2,.phy h2{font-size:20px}
+.compare p,.phy p{color:var(--mute);font-size:15px;margin:4px 0 9px}
+#showTable{border:1px solid #9ac4b7;color:var(--deep);min-height:38px;padding:6px 14px}
+table{width:100%;border-spacing:0;border-collapse:separate;text-align:center;border-radius:13px;border:1px solid #c9ddd5;font-size:15px;overflow:hidden}
+th{font-weight:650}
+th,td{padding:9px 6px}
+thead{background:#f0f7f3}
+tbody tr+tr>*{border-top:1px solid #deebe6}
+tbody tr.current{background:#f4fbf8}
+td svg{width:29px;height:27px}
+td span{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;font-size:14px;font-weight:650;color:#416458}
+td .bud{color:#97355b}
+tr[aria-current=true] th{border-left:4px solid var(--teal);padding-left:2px}
+tr[aria-current=true] th button{font-weight:760}
+tbody th button{margin:auto;color:var(--deep);text-decoration:underline;text-underline-offset:4px;min-height:36px}
+#tableHint{font-size:14px;color:var(--mute);margin-top:8px}
+.phy{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:30px;padding:22px 0;margin-bottom:0}
+.phy figure{padding:5px 10px;text-align:center;border:1px solid #d2e3de;border-radius:15px}
+.phy figure svg{width:min(100%,420px);margin:auto}
+.phy figcaption{font-weight:660;min-height:44px;font-size:14px;margin:3px 0;display:flex;align-items:center;justify-content:center}
+.phy button{border:1px solid currentColor;flex:1}
+#red{color:#ac3d38;background:#fff3ed}
+#far{color:#853775;background:#fcf1fa}
+details{border-bottom:1px solid var(--line)}
+summary{font-size:17px;font-weight:680;list-style:none;padding:16px 3px;color:var(--ink);display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";margin-left:auto;color:var(--deep);font-weight:600}
+details[open] summary::after{content:"−"}
+.guide{font-size:15px;line-height:1.85;padding:0 15px 17px 5px;color:#31544c}
+.guide p+p{margin-top:10px}
+.guide ul{padding:0 0 0 1.3em}
+.guide li{margin:6px 0}
+footer{color:var(--mute);font-size:14px;padding:20px 0 35px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:18px;width:min(520px,92vw);padding:15px 22px 4px;color:var(--ink)}
+dialog::backdrop{background:#0a342d55}
+dialog h2{color:var(--deep)}
+dialog .row{margin-bottom:10px}
+body.focus{overflow:hidden}
+.focus .viewer{display:flex;flex-direction:column;position:fixed;inset:0;z-index:20;border-radius:0;border:none;overflow-y:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.focus .art{flex:1;min-height:260px}
+.focus .panel{display:none}
+.focus .stage{min-height:190px}
+.focus .player,.focus .scenes,.focus .caption{width:min(100%,1300px);margin-inline:auto}
+@media(hover:hover){
+button:enabled:hover,summary:hover{background:#edf7f3;color:#005449}
+#play:hover,.prediction .primary:hover,.primary:hover,.modes button[aria-pressed=true]:hover{background:#00554b;color:white}
+}
+@media(min-width:971px) and (max-height:790px){
+ nav{min-height:49px}
+ .intro{padding:11px 0}
+ h1{font-size:31px}
+ .player{padding-block:8px}
+ .scenes{padding-bottom:10px}
+ .panel{gap:5px;padding-block:6px 10px}
+ .caption{min-height:56px;padding-block:7px}
+}
+@media(max-width:1100px){
+ .viewer{grid-template-columns:minmax(0,1.4fr) minmax(390px,1fr)}
+ .panel{padding-inline:15px}
+ .intro p{font-size:14px}
+ .modes button{font-size:14px;padding:5px 9px;gap:5px}
+ .toolbar{padding-inline:13px 8px}
+ .wrap{gap:8px}
+ .scenes button{font-size:13px;gap:4px}
+ .scenes svg{width:24px}
+ .scenes{padding-inline:13px;gap:6px}
+ .caption{font-size:15px}
+}
+@media(max-width:970px){
+ nav,main,footer{width:min(820px,96%)}
+ .viewer{grid-template-columns:100%;grid-template-areas:"art" "caption" "player" "scenes" "panel"}
+ .intro{flex-wrap:wrap;padding:13px 1px}
+ .intro p{font-size:13px}
+ .modes button{padding:4px 7px}
+ .modes svg{width:22px}
+ .stage{min-height:clamp(280px,56vw,390px)}
+ .panel{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:9px 20px;padding:10px 16px 15px;align-items:center}
+ .panelTitle{grid-column:1/-1}
+ .panel .schedule{grid-column:1;grid-row:2}
+ .panel .breaks{grid-column:1;grid-row:3/5}
+ .stats{grid-column:2;grid-row:2}
+ .prediction{grid-column:2;grid-row:4}
+ #status{grid-column:2;grid-row:3}
+ .player{padding:9px 14px 8px}
+ .scenes{padding-bottom:12px}
+ .scenes button{padding:4px 2px}
+ .caption{min-height:72px;padding:8px 14px;gap:12px}
+ .caption p{padding-left:13px}
+ .caption h2{font-size:15px}
+ .phy{gap:15px}
+ .phy button{font-size:13px}
+}
+@media(max-width:760px){
+ nav,main,footer{width:calc(100% - 24px)}
+ nav{gap:12px;min-height:49px;font-size:12px}
+ .brand{font-size:17px;gap:4px}
+ .brand svg{width:38px;height:33px}
+ nav button{font-size:13px;padding:5px 0}
+ .intro{flex-direction:column;align-items:stretch;gap:10px;padding:12px 1px}
+ .intro p{font-size:14px}
+ .modes{align-self:flex-start;min-width:min(100%,420px)}
+ .modes button{min-height:37px;font-size:14px;padding:4px 7px}
+ .panel{display:flex;align-items:stretch;padding:8px 14px 14px;gap:6px}
+ .stage{min-height:clamp(225px,58vw,360px)}
+ .toolbar{font-size:13px;padding:3px 9px 0 12px}
+ .wrap{gap:10px}
+ #phase{font-size:14px}
+ .toolbar button{font-size:13px;min-width:30px;padding:0 3px}
+ .player{gap:7px}
+ #play{min-width:96px;font-size:15px;height:41px}
+ .scenes{gap:4px;padding:0 10px 10px}
+ .scenes button{font-size:12px;gap:3px;white-space:normal;line-height:1.3}
+ .scenes svg{width:22px;height:22px}
+ .clock{font-size:13px}
+ #speed{font-size:14px;padding:5px}
+ .caption{font-size:14px;min-height:76px}
+ .modelnote{font-size:13px;margin:12px 1px 22px}
+ .compare,.phy{margin-inline:0}
+ .compare h2,.phy h2{font-size:18px}
+ .compare p,.phy p,.guide,.phy figcaption{font-size:14px}
+ table{font-size:13px}
+ th,td{padding:7px 2px}
+ td span{font-size:12px;display:flex;flex-direction:column;gap:0}
+ tbody th button{font-size:13px;padding:3px 4px}
+ #showTable{font-size:13px;padding:5px 8px}
+ .phy{grid-template-columns:1fr;gap:5px}
+ summary{font-size:15px}
+ .guide{padding-right:4px}
+ footer{font-size:12px}
+}
+@media(max-width:540px){
+ .viewer{border-radius:16px}
+ .toolbar{font-size:12px;padding-inline:9px 6px}
+ .legend{font-size:12px}
+ .wrap{gap:8px}
+ .long{display:none}.short{display:inline}
+ #phase{font-size:13px;gap:4px}
+ #phase .ic{width:18px}.legend{gap:4px}
+ .protein{width:12px;height:12px}
+ .switch{gap:0}.switch input{margin-left:4px}
+ .switch input{width:30px;height:18px}
+ .switch input:before{width:12px;height:12px}
+ .switch input:checked:before{transform:translateX(12px)}
+ .player{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"seek seek seek seek" "play reset clock speed";padding:0 10px 9px;gap:1px 8px}
+ #play{grid-area:play;min-width:94px}
+ #reset{grid-area:reset;width:35px;min-width:30px;justify-self:start}
+ #seek{grid-area:seek;width:100%;height:31px}
+ .clock{grid-area:clock}
+ #speed{grid-area:speed}
+ .scenes{padding-inline:8px}
+ .scenes button{flex-direction:column;min-height:52px;font-size:12px;gap:4px}
+ .caption{display:block;padding:8px 12px;min-height:100px;line-height:1.55}
+ .caption p{border:none;padding:0;font-size:14px}
+ .caption h2{margin-bottom:2px}
+ .stats{padding:6px 0}
+ .stats>div{font-size:12px}
+ .stats strong{font-size:15px}
+ .pair{gap:3px}
+ .step{min-width:28px}
+ #status{font-size:13px}
+ .prediction button,.choice button{min-height:40px}
+ .intro p{font-size:13px}
+ .choice button{font-size:13px}
+ .prediction{font-size:13px}
+ #tableHint{font-size:13px}
+ table{font-size:12px}
+ thead th{line-height:1.6}
+ th .sub{display:block}
+ td svg{width:25px;height:24px}
+ .compare .row{gap:4px}
+ .compare h2{font-size:17px}
+ #botany text{font-size:21px}
+ #botany .sm{font-size:19px}
+}
+@media(max-width:399px){
+ nav{gap:7px;font-size:11px}
+ nav button{gap:3px}
+ .modes button{font-size:13px;padding:3px 4px;gap:3px}
+ .modes svg{width:20px}
+ .modes{gap:1px;padding:3px}
+ .stage{min-height:211px}
+ .toolbar,.legend{font-size:11px}
+ .wrap{gap:5px}
+ .toolbar button{font-size:12px;min-width:26px}
+ #phase{font-size:12px}
+ .caption{min-height:102px}
+ .caption p{font-size:13px}
+ .player{padding-inline:8px;gap:0 5px}
+ #play{min-width:83px;font-size:14px}
+ #speed{font-size:13px;padding-inline:2px}
+ .clock{font-size:12px}
+ .scenes button{font-size:11px}
+ .panel{padding-inline:10px}
+ .stats strong{font-size:14px}
+ .step{min-width:24px}
+ .stats>div{font-size:11px}
+ .choice{gap:4px}
+ .choice button,.prediction button{font-size:12px;gap:3px;padding-inline:3px}
+ .prediction{font-size:12px;gap:4px}
+ .swatch{width:9px;height:9px}
+ #predictionResult{font-size:12px}
+ .compare h2{font-size:16px}
+ tbody th button,td span,table{font-size:11px}
+}
+@media(max-width:350px){
+ .private,.choice .swatch,.modes svg{display:none}.intro p{font-size:12px;letter-spacing:-.03em}.wrap{gap:4px}.legend{gap:3px}
+ .scenes{gap:2px;padding-inline:4px}
+ .pair{gap:1px}
+ .step{min-width:22px}
+ .stats strong{font-size:13px}
+ .panel{padding-inline:8px}
+ .timing,#timingHint{font-size:12px}
+ .prediction .ic{display:none}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .focus .scenes{display:none}
+ .focus .art{min-height:198px}
+ .focus .stage{min-height:153px}
+ .focus .caption{min-height:45px;padding:5px 12px;font-size:13px}
+ .focus .player{padding:3px 12px;display:flex;gap:8px}
+ .focus .player #seek{width:40px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="enter" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.5 4.8Q5.5 2.7 7.4 3.8L21 11q1.5 1 0 2L7.4 20.2q-1.9 1.1-1.9-1Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.3"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M3.5 4.3v6h6M4 10a8.2 8.2 0 1 1 1.4 7"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="M16 16l5 5M6.5 10.5h8M10.5 6.5v8"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.3"/><path d="M16 16l5 5M6.5 10.5h8"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.7" fill="#ffdb79" stroke="#c8872a"/><path stroke="#c8872a" d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+<symbol id="night" viewBox="0 0 24 24"><path d="M17 17A10 10 0 0 1 7 3a10 10 0 1 0 14 13Z" fill="#aec6e6" stroke="#506997"/><path d="M16 2v6M13 5h6M20 10v2m-1-1h2" stroke="#738fbc"/></symbol>
+<symbol id="equal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="#ffe29c" stroke="#b28a50"/><path d="M12 2.8a9.2 9.2 0 1 1 0 18.4z" fill="#7a97be" stroke="#506997"/></symbol>
+<symbol id="leafIcon" viewBox="0 0 32 30"><g stroke="#41815b" stroke-linejoin="round" stroke-width="1.6"><path fill="#9acf7b" d="M16 20Q1 20 2 4Q17 4 16 20Z"/><path fill="#c1e896" d="M16 17Q16 2 30 2Q30 17 16 17Z"/><path fill="none" d="M6 8l10 12v9M26 6L16 17"/></g></symbol>
+<symbol id="ftIcon" viewBox="0 0 32 30"><g stroke-width="1.4"><circle cx="9" cy="10" r="7" fill="#fff" stroke="#da971b"/><circle cx="9" cy="10" r="4.8" fill="#e38db7" stroke="#a04473"/><circle cx="20" cy="20" r="8" fill="#fff" stroke="#da971b"/><circle cx="20" cy="20" r="5.5" fill="#e38db7" stroke="#a04473"/><circle cx="25" cy="5" r="3" fill="#f1bad2" stroke="#a04473"/></g></symbol>
+<symbol id="pipeIcon" viewBox="0 0 32 30"><g stroke-width="1.4"><rect x="5" y="1" width="13" height="28" rx="4" stroke="#508158" fill="#cae99b"/><path d="M5 15h13" stroke="#508158" stroke-dasharray="2 1"/><g fill="#e38db7" stroke="#a04473"><circle cx="12" cy="7" r="3"/><circle cx="11" cy="21" r="3"/></g><path d="M25 25V5l-4 5m4-5 4 5" stroke="#168579" fill="none" stroke-width="2"/></g></symbol>
+<symbol id="budIcon" viewBox="0 0 32 32"><g stroke-width="1.45" stroke-linejoin="round"><path d="M16 22Q3 17 10 7L16 1Q27 9 24 16Q23 21 16 22Z" fill="#fab9c6" stroke="#b6667e"/><path d="M12 6Q21 13 16 22Q8 18 12 6Z" fill="#ef95a8" stroke="#b6667e"/><path d="M16 24Q6 22 4 11Q14 14 16 21Q20 13 28 12Q25 24 16 24V31Z" fill="#9fd47b" stroke="#41815b"/></g></symbol>
+</defs></svg>
+<header><nav><a class="brand" href="../../" style="text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true" aria-label="マクロファージが細菌を仮足で包み込む"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a><button id="help"><svg class="ic"><use href="#book"/></svg>使い方</button></nav></header>
+<main>
+<div class="intro"><div><h1>見える花芽形成</h1><p>夜の長さが同じでも、途中で光を当てるとどうなる？</p></div>
+<div class="modes" role="group" aria-label="植物のタイプ">
+<button data-type="0" aria-pressed="true"><svg class="ic"><use href="#night"/></svg>短日植物</button>
+<button data-type="1" aria-pressed="false"><svg class="ic"><use href="#day"/></svg>長日植物</button>
+<button data-type="2" aria-pressed="false"><svg class="ic"><use href="#equal"/></svg>中性植物</button>
+</div></div>
+<section class="viewer" aria-label="花芽形成のシミュレーション">
+<div class="art">
+<div class="toolbar">
+<div id="phase"><svg class="ic"><use href="#day"/></svg><span>明期 06:00</span></div>
+<div class="wrap">
+<div class="legend"><i class="protein"></i><span><span class="long">フロリゲン</span><span class="short">FT</span></span></div>
+<label class="switch">名称<span class="long">表示</span><input type="checkbox" id="labels" checked role="switch" aria-label="名称表示"></label>
+<button id="zoom" aria-pressed="false"><svg class="ic"><use href="#lens"/></svg><span>拡大</span></button>
+<button id="full" aria-label="全画面表示" title="全画面表示"><svg class="ic"><use href="#enter"/></svg></button>
+</div>
+</div>
+<div class="stage">
+<svg id="botany" viewBox="0 0 650 375" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="葉が光を受ける植物と茎頂の拡大断面図">
+<defs>
+<linearGradient id="leafTop" x1=".2" y1="0" x2=".3" y2="1"><stop stop-color="#dff8a9"/><stop offset=".45" stop-color="#a8df79"/><stop offset="1" stop-color="#69b766"/></linearGradient>
+<linearGradient id="leafBottom" x1="0" y1=".2" x2=".8" y2=".9"><stop stop-color="#c5ed88"/><stop offset="1" stop-color="#5eae65"/></linearGradient>
+<linearGradient id="stem" x1="0" y1="0" x2="1" y2=".1"><stop stop-color="#66aa5c"/><stop offset=".27" stop-color="#b1e27a"/><stop offset=".48" stop-color="#d0ee96"/><stop offset="1" stop-color="#71b562"/></linearGradient>
+<linearGradient id="soil" x1=".5" y1="0" x2=".5" y2="1"><stop stop-color="#debd8a"/><stop offset=".24" stop-color="#f0d2a4"/><stop offset="1" stop-color="#fff4dc"/></linearGradient>
+<linearGradient id="cells" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6be"/><stop offset=".52" stop-color="#ceeba2"/><stop offset="1" stop-color="#95cd8a"/></linearGradient>
+<linearGradient id="petal" x1=".3" y1="0" x2=".7" y2="1"><stop stop-color="#ffe4e3"/><stop offset=".5" stop-color="#ffa6b8"/><stop offset="1" stop-color="#e7719e"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffec96" stop-opacity=".95"/><stop offset="1" stop-color="#ffeb75" stop-opacity="0"/></radialGradient>
+<radialGradient id="pinkHalo"><stop stop-color="#fc92cb" stop-opacity=".8"/><stop offset="1" stop-color="#ffc3de" stop-opacity="0"/></radialGradient>
+<radialGradient id="moonHalo"><stop stop-color="#cfdef3"/><stop offset="1" stop-color="#d1e0f9" stop-opacity="0"/></radialGradient>
+<radialGradient id="sunlight" cx=".3" cy=".2" r=".8"><stop stop-color="#fff6bd"/><stop offset=".6" stop-color="#ffd65e"/><stop offset="1" stop-color="#ffbb3f"/></radialGradient>
+<radialGradient id="protein" cx=".27" cy=".21" r=".8"><stop stop-color="#fff6fa"/><stop offset=".38" stop-color="#ee98bc"/><stop offset="1" stop-color="#c4518d"/></radialGradient>
+<radialGradient id="inset" cx=".4" cy=".4" r=".7"><stop stop-color="#fff"/><stop offset=".85" stop-color="#eff9ef"/><stop offset="1" stop-color="#d6f0e2"/></radialGradient>
+<g id="ftOrb" stroke-width="1.4"><circle r="7" fill="#fff9dc" stroke="#e9a022"/><circle r="5" fill="url(#protein)" stroke="#9b3d6a"/></g>
+<g id="leaf" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 0C8 -34 37 -57 76 -55Q108 -53 138 -40Q145 -37 153 -38C131 -25 124 -5 100 6Q72 20 36 14Q14 11 0 0Z" stroke="#3c8256" stroke-width="2.4" fill="url(#leafTop)"/>
+<path d="M2 0Q42 -35 105 -37Q128 -38 150 -38C131 -25 123 -5 99 5Q69 20 36 13Q14 10 2 0Z" fill="url(#leafBottom)"/>
+<g fill="none" stroke="#4e9354" stroke-width="1.65">
+<path d="M0 0Q55 -43 151 -38" stroke-width="2.5"/>
+<path d="M24 -15Q31 -36 50 -47M46 -25Q56 -45 75 -50M70 -32Q81 -46 97 -48M92 -35Q103 -43 116 -44M20 -13Q42 6 58 9M44 -24Q63 -2 86 3M70 -32Q83 -16 107 -12M96 -36Q110 -26 125 -25"/>
+<g opacity=".47" stroke-width="1.1"><path d="M37 -22L42 -32M62 -32L70 -40M80 -23L92 -20M60 -10L75 -6M39 0L51 1M40 -40L49 -42M103 -30L113 -29"/></g>
+</g>
+<path d="M10 -7Q57 -44 134 -39M28 -36Q51 -55 84 -52" stroke="#f2ffd4" stroke-width="2.7" fill="none" opacity=".74"/>
+<ellipse cx="55" cy="-43" rx="7" ry="2.5" fill="#f5ffcf" transform="rotate(-15 55 -43)" opacity=".9"/>
+<circle cx="68" cy="-46" r="1.8" fill="#f8ffd7"/>
+</g>
+<g id="fold" stroke="#48815b" stroke-width="2" stroke-linejoin="round"><path fill="url(#leafTop)" d="M0 0Q-21 -3 -27 -30Q-7 -24 0 0Z"/><path stroke-width="1.3" fill="none" d="M-23 -25L0 0"/></g>
+<g id="floralBud" stroke-linejoin="round" stroke-width="1.9">
+<path fill="url(#petal)" stroke="#b55b77" d="M0 0C-23 -8 -20 -26 -9 -40L0 -47Q18 -29 16 -19Q15 -6 0 0Z"/>
+<path fill="url(#petal)" stroke="#b55b77" d="M0 0Q-7 -29 10 -37Q23 -11 0 0ZM0 0Q-25 -13 -12 -33Q2 -25 0 0Z"/>
+<path d="M-9 -27Q-14 -20 -10 -14M4 -35L1 -40" fill="none" stroke="#fff2ef" stroke-width="3" stroke-linecap="round"/>
+<path fill="url(#leafTop)" stroke="#438559" d="M0 4Q-18 0 -20 -19Q-5 -13 0 0Q4 -13 20 -19Q16 2 0 4Z"/>
+</g>
+<path id="course" d="M81 176 Q124 179 179 211 C202 224 218 239 227 237 Q235 236 235 213 C234 157 228 118 236 69"/>
+<path id="sprout" d="M234 335C240 287 239 231 234 175Q229 115 237 63"/>
+<path id="petioles" d="M236 250Q277 218 305 216M235 151Q270 135 288 113M234 161Q215 137 187 126M239 297Q211 272 170 266M236 245Q211 229 174 208"/>
+<clipPath id="tipCircle"><circle cx="513" cy="142" r="110"/></clipPath>
+<clipPath id="domeClip"><path id="domeShape"/></clipPath>
+<path id="young" d="M-36 110C-51 66 -94 40 -98 -41Q-95 -58 -82 -44C-53 -15 -54 34 -33 67Z"/>
+<clipPath id="youngClip"><use href="#young"/></clipPath>
+<g id="prim">
+<use href="#young" fill="url(#leafTop)" stroke="#4a865a" stroke-width="2.1"/>
+<g clip-path="url(#youngClip)" fill="none" stroke="#5a9f63" stroke-width="1.45">
+<path d="M-97 -52Q-89 13 -38 92M-89 -52Q-71 22 -37 81M-80 -45Q-66 6 -52 26M-102 -31L-71 -35M-99 -14L-64 -22M-96 3L-59 -6M-88 19L-55 10M-80 38L-48 23M-73 52L-43 39M-62 68L-39 55M-52 80L-33 69"/>
+</g>
+<g fill="#68ad58" opacity=".7"><circle cx="-90" cy="-37" r="2.8"/><circle cx="-83" cy="-22" r="3"/><circle cx="-74" cy="-13" r="2.5"/><circle cx="-79" cy="8" r="3.6"/><circle cx="-67" cy="22" r="3.4"/><circle cx="-56" cy="48" r="2.9"/></g>
+</g>
+</defs>
+<g id="sky">
+<g id="sun" transform="translate(60 51)">
+<circle fill="url(#halo)" r="55"/><circle r="22" fill="url(#sunlight)" stroke="#de992a" stroke-width="2"/>
+<g stroke="#eda833" stroke-width="3.3" stroke-linecap="round"><path d="M0 -29v-9M0 29v9M-29 0h-9M29 0h9M-20 -20l-6 -6M20 -20l6 -6M20 20l6 6M-20 20l-6 6"/></g>
+<path d="M-15 -6Q-11 -16 0 -16" fill="none" stroke="#fff6c2" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="moon" transform="translate(60 51)" opacity="0"><circle r="56" fill="url(#moonHalo)"/>
+<path d="M-6 -27A28 28 0 1 0 26 8A24 24 0 0 1 -6 -27Z" stroke="#526e9f" stroke-width="2" fill="#a5bfe8"/>
+<path d="M13 -30L15 -21L23 -19L15 -17L13 -8L11 -17L3 -19L11 -21Z M32 -8l1 5 5 1 -5 1 -1 5 -1 -5 -5 -1 5 -1Z" fill="#ffdc70" stroke="#c69139" stroke-width="1.2"/>
+</g>
+<g id="lamp" opacity="0" transform="translate(62 64) rotate(-15)" stroke-linejoin="round">
+<path d="M0 -31V-18" stroke="#496877" stroke-width="4" stroke-linecap="round"/>
+<rect x="-9" y="-18" width="18" height="14" rx="4" stroke="#476673" stroke-width="2" fill="#91b5bf"/>
+<circle id="bulb" cx="0" cy="10" r="12" fill="#fa656b" stroke="#9b7070" stroke-width="1.6"/>
+<path fill="#abcbd1" stroke="#496877" stroke-width="2" d="M-9 -10H9Q25 -1 27 12H-27Q-22 -4 -9 -10Z"/>
+<path d="M-8 -5Q-15 -1 -18 6" fill="none" stroke="#e1f6f8" stroke-width="4" stroke-linecap="round"/>
+<rect id="strip" x="-27" y="8" width="54" height="5" fill="#fa656b" rx="2.5" stroke="#496877" stroke-width="1.5"/>
+</g>
+<g id="beams" fill="none" stroke="#edb03b" stroke-width="3.4" stroke-linecap="round"><path d="M46 93L63 153M69 94L89 150M89 87L119 169" stroke-dasharray="11 11"/></g>
+</g>
+<path d="M264 24L482 32M271 78L421 207" fill="none" stroke="#83b9a5" stroke-width="1.9" stroke-dasharray="6 6"/><g id="soilPatch">
+<path fill="url(#soil)" stroke="#d5b17d" stroke-width="1.65" d="M57 340Q78 329 102 331L120 327Q142 321 163 325L198 320Q230 316 261 322Q287 318 313 327Q335 325 359 331L387 339Q404 349 353 354Q268 367 130 359Q42 354 57 340Z"/>
+<path d="M84 341Q151 334 169 338Q220 330 258 336Q345 335 363 347" stroke="#f9e6c4" stroke-linecap="round" stroke-width="7" fill="none"/>
+<g id="grains"></g>
+<path d="M230 336Q230 350 205 352M230 344L250 356M231 337Q243 345 268 344" fill="none" stroke="#bf9560" stroke-width="5.4" stroke-linecap="round"/>
+<path d="M230 336Q230 350 205 352M230 344L250 356M231 337Q243 345 268 344" fill="none" stroke="#fff5cd" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+<g stroke-linecap="round" fill="none">
+<use href="#petioles" stroke="#3e8051" stroke-width="11"/>
+<use href="#petioles" stroke="#9dd676" stroke-width="7"/>
+<use href="#sprout" stroke="#428058" stroke-width="22"/>
+<use href="#sprout" stroke="url(#stem)" stroke-width="18"/>
+<use href="#sprout" stroke="#e7f3b9" stroke-width="3" transform="translate(-5 0)"/>
+</g>
+<use href="#leaf" transform="translate(180 269) scale(-.91 .85) rotate(9)"/>
+<use href="#leaf" transform="translate(291 220) rotate(22) scale(.82 .91)"/>
+<use href="#leaf" transform="translate(193 131) scale(-.69 .74) rotate(-14)"/>
+<use href="#leaf" transform="translate(280 120) rotate(-10) scale(.65 .7)"/>
+<use href="#leaf" transform="translate(180 212) scale(-1 1.05) rotate(0)"/>
+<ellipse id="sense" cx="109" cy="182" rx="99" ry="50" fill="url(#halo)" transform="rotate(15 109 182)"/>
+<g id="lightPoints" fill="#ffcf5c" stroke="#d69f36" stroke-width="1"></g>
+<g id="vein" fill="none" stroke-linecap="round">
+<use href="#course" stroke="#438252" stroke-width="9" opacity=".9"/>
+<use href="#course" stroke="#f8f5c6" stroke-width="6.5"/>
+<use href="#course" stroke="#d4ca72" stroke-width="1.5" stroke-dasharray="2 10"/>
+</g>
+<g fill="none" stroke="#73955e" stroke-width="1.2"><path d="M232 204h6M232 182h6M230 160h6M229 138h6M229 116h6M230 94h6" stroke-dasharray="1.8 1.8"/></g>
+<g id="crown" transform="translate(236 69)">
+<use href="#fold" transform="scale(1.18 1.05) rotate(-9)"/>
+<use href="#fold" transform="scale(-1.05 1.04) rotate(-6)"/>
+<path d="M0 0Q-14 -15 -2 -31Q12 -14 0 0Z" fill="url(#leafTop)" stroke="#438258" stroke-width="2"/>
+<path d="M0 -3L-2 -24" stroke="#6baf59" stroke-width="1.6"/>
+<g id="mainBud" transform="scale(0)"><use href="#floralBud"/></g>
+</g>
+<g id="cargo"></g>
+<circle id="target" cx="236" cy="55" r="42" stroke="#3b917a" stroke-width="2" fill="none"/>
+
+
+<circle cx="513" cy="142" r="114" fill="white" stroke="#69aa94" stroke-width="2.2"/>
+<g clip-path="url(#tipCircle)">
+<circle cx="513" cy="142" r="110" fill="url(#inset)"/>
+<g transform="translate(513 142)">
+<use href="#prim"/><use href="#prim" transform="scale(-1 1)"/>
+<g id="innerLeaf">
+<use href="#prim" transform="translate(11 48) scale(.76 .76) rotate(12)"/>
+<use href="#prim" transform="translate(-11 48) scale(-.76 .76) rotate(12)"/>
+</g>
+<use href="#domeShape" fill="url(#cells)" stroke="#5b9b61" stroke-width="2.3"/>
+<g clip-path="url(#domeClip)">
+<ellipse id="tipGlow" cy="-14" rx="74" ry="73" fill="url(#pinkHalo)" opacity="0"/>
+<g id="cellWalls" fill="none" stroke="#76af65" stroke-width="1.6"/>
+<g id="nuclei" fill="#699768"/>
+<path d="M-14 120Q-10 78 -14 55M-4 120Q0 78 -4 55M6 120Q10 78 6 55M16 120Q20 78 16 55" fill="none" stroke="#639a63" stroke-width="2"/>
+</g>
+<g id="receiving"></g>
+<g id="florets">
+<g id="petalPair">
+<path fill="url(#petal)" stroke="#b86983" stroke-width="2" d="M-29 4C-47 -11 -61 -56 -44 -60C-25 -66 -23 -17 -29 4Z"/>
+<path d="M-32 -5Q-33 -35 -43 -59M-44 -16L-28 -22M-49 -33L-32 -38M-48 -47L-34 -50" fill="none" stroke="#c5788b" stroke-width="1.3"/>
+</g>
+<use href="#petalPair" transform="scale(-1 1)"/>
+<path d="M-14 -17Q-27 -33 -21 -52Q-14 -64 -9 -50Q-5 -30 -14 -17ZM14 -17Q27 -33 21 -52Q14 -64 9 -50Q5 -30 14 -17Z" fill="#ffe1a3" stroke="#d2955a" stroke-width="2"/>
+</g>
+</g></g>
+<g class="anno">
+<text x="512" y="20" text-anchor="middle">茎頂の拡大図</text>
+<path id="tipLine" d="M505 105L505 64"/>
+<circle cx="505" cy="105" r="3" id="tipDot"/>
+<text id="tipText" x="513" y="66" text-anchor="middle" class="sm">茎頂分裂組織</text>
+<path d="M123 188L90 225H63"/><circle cx="123" cy="188" r="3.1"/>
+<text x="53" y="231" text-anchor="end">葉</text>
+<path d="M235 170H281"/><circle cx="235" cy="170" r="3.1"/>
+<text x="288" y="177">師管</text>
+<path d="M236 53H301"/><circle cx="236" cy="53" r="3"/>
+<text x="307" y="59" id="mainLabel">茎頂</text>
+<text id="tissueState" x="514" y="281" text-anchor="middle" style="fill:#216452">葉のもとをつくる</text>
+<g id="ftLabel" opacity="0"><path d="M192 219L150 298H107"/><circle cx="192" cy="219" r="3.1"/><text x="113" y="317" text-anchor="middle" style="fill:#983968">フロリゲン</text></g>
+</g>
+<g id="phyMini" transform="translate(508 317)" opacity="0">
+<rect x="-108" y="-21" width="216" height="53" rx="14" fill="#f6faf7" stroke="#c5ddd2"/>
+<text x="0" y="-1" text-anchor="middle" class="sm" id="miniLabel">フィトクロム</text>
+<text x="0" y="23" text-anchor="middle" id="miniLight">Pr → Pfr</text>
+</g>
+</svg>
+<div id="zoomBar" hidden role="group" aria-label="拡大位置"><button data-focus="0">葉</button><button data-focus="1">師管</button><button data-focus="2">茎頂</button><button data-focus="3">断面</button></div>
+</div>
+</div>
+<div class="panel">
+<div class="row panelTitle"><h2>明暗の条件</h2><button class="link" id="watch"><svg class="ic"><use href="#go"/></svg>再生して確認</button><button id="conditions" class="link"><svg class="ic"><use href="#back"/></svg>条件を戻す</button></div>
+<div class="schedule">
+<div class="split">
+<b id="dayLabel"><svg class="ic"><use href="#day"/></svg><span id="lightTime">明期 10時間</span></b>
+<small id="sunset">消灯 16:00</small>
+<b id="nightLabel"><svg class="ic"><use href="#night"/></svg><span id="darkTime">暗期 14時間</span></b>
+</div>
+<div class="timeline">
+<div id="band"></div><span id="pulse" title="ドラッグで照射時刻を変更" aria-hidden="true" hidden></span><i id="marker"></i>
+<input id="dusk" type="range" min="6" max="18" value="10" step="1" aria-label="明期の長さ（時間）" title="明暗の境目を動かす">
+<div class="hours" aria-hidden="true"><span style="left:0">6時</span><span style="left:25%">12時</span><span style="left:50%">18時</span><span style="left:75%">0時</span><span style="left:100%">翌6時</span></div>
+</div>
+</div>
+<div class="breaks">
+<div class="row lightRow"><b>夜間の光中断</b><label title="赤色光の直後に遠赤色光を当てたときの光中断の効果">系統<select id="response" aria-label="光中断に対する応答の例"><option value="A">A（中断が弱まる）</option><option value="B">B（中断が残る）</option></select></label></div>
+<div class="choice" role="group" aria-label="夜間に短く当てる光">
+<button data-light="0" aria-pressed="true">なし</button>
+<button data-light="1" aria-pressed="false"><i class="swatch white"></i>白色光</button>
+<button data-light="2" aria-pressed="false"><i class="swatch"></i>赤色光</button>
+<button data-light="3" aria-pressed="false" aria-label="赤色光の直後に遠赤色光"><i class="swatch both"></i>赤→遠赤</button>
+</div>
+<div id="timingHint">明暗の境目を動かして、夜の長さを変えよう。</div>
+<div class="timing" id="timing" hidden>
+<label for="offset">照射 <b id="at">23:00</b></label><input type="range" id="offset" min="1" max="13" step=".5" value="7" aria-label="消灯から光中断までの時間"><button id="middle" class="link">夜の中央</button>
+</div>
+</div>
+<div class="stats">
+<div><div>最長の連続暗期</div><strong id="darkMax">14時間</strong></div>
+<div><div>判定に使う暗期</div><strong id="effective">14時間</strong></div>
+<div><div>臨界暗期</div><div class="pair"><button id="less" class="step" aria-label="臨界暗期を1時間短く">−</button><strong id="limit">10時間</strong><button id="more" class="step" aria-label="臨界暗期を1時間長く">＋</button></div></div>
+</div>
+<p id="status"></p>
+<div class="prediction" role="group" aria-label="花芽形成の予測">
+<span id="question">花芽は？</span>
+<button data-guess="1" aria-pressed="false">できる</button><button data-guess="0" aria-pressed="false">できない</button>
+<span id="predictionResult" role="status" hidden></span>
+<button id="result" class="primary">結果を見る<svg class="ic"><use href="#go"/></svg></button>
+</div>
+</div>
+<div class="caption" aria-live="polite" aria-atomic="true"><h2 id="sceneTitle">葉が光を感知</h2><p id="explanation">明暗のリズムを葉が感じ取ります。</p></div>
+<div class="player">
+<button id="play" class="primary"><svg class="ic"><use href="#go"/></svg><span>再生</span></button>
+<button id="reset" title="最初に戻す" aria-label="最初に戻す"><svg class="ic"><use href="#back"/></svg></button>
+<input id="seek" type="range" min="0" max="30" step=".01" value="0" aria-label="再生位置">
+<span class="clock"><b id="elapsed">0:00</b> / 0:30</span>
+<select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option></select>
+</div>
+<div class="scenes" role="group" aria-label="場面選択">
+<button data-scene="0"><svg><use href="#leafIcon"/></svg><span>葉の感知</span></button>
+<button data-scene="1"><svg class="ic"><use href="#night"/></svg><span>夜の光</span></button>
+<button data-scene="2"><svg><use href="#ftIcon"/></svg><span>葉で合成</span></button>
+<button data-scene="3"><svg><use href="#pipeIcon"/></svg><span>師管<span class="long">を移動</span></span></button>
+<button data-scene="4"><svg><use href="#budIcon"/></svg><span>茎頂<span class="long">の変化</span></span></button>
+</div>
+<noscript>ブラウザーで JavaScript を有効にすると、明暗の条件を変えて再生できます。</noscript>
+</section>
+<p class="modelnote"><b>学習用の模式モデルです。</b> 臨界暗期・照射時刻・数値は比較用に設定したものです。花芽形成には体内時計や成長段階、温度なども関わり、光中断の効果は植物の種・系統や光の当て方によって異なります。</p>
+<section class="compare" aria-labelledby="compareTitle">
+<div class="row"><h2 id="compareTitle">3タイプの反応を比べる</h2><button id="showTable" aria-pressed="false">結果を表示</button></div>
+<p id="tableInfo"></p>
+<table aria-label="同じ明期と暗期での光中断と花芽形成の比較">
+<thead><tr><th scope="col">夜間の光</th><th scope="col">最長の<span class="sub">連続暗期</span></th><th scope="col">判定用<span class="sub">の暗期</span></th><th scope="col">短日<span class="sub">植物</span></th><th scope="col">長日<span class="sub">植物</span></th><th scope="col">中性<span class="sub">植物</span></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="tableHint">左の光の名前を押すと、その条件で観察できます。光を当てる時間はごく短いとし、時間の計算では省いています。</p>
+</section>
+<section class="phy" aria-label="フィトクロムの光変換">
+<div><h2>フィトクロムは光でどう変わる？</h2>
+<p>光受容体のフィトクロムには、赤色光をよく吸収する <b>Pr 型</b>と、遠赤色光をよく吸収する <b>Pfr 型</b>があります。赤色光で Pfr 型の割合が増え、遠赤色光で Pr 型の割合が増えます。</p>
+<p>光を続けて当てて、分子の型の割合がどちらに傾くかを観察しよう。ここでは光変換だけを取り出しています。<b>この割合だけでは、花芽ができるかどうかは決まりません。</b></p>
+</div>
+<figure>
+<svg viewBox="0 0 420 116" role="img" aria-label="赤色光はPr型からPfr型へ、遠赤色光はPfr型からPr型への変換を促す">
+<g font-size="16" font-weight="670" text-anchor="middle">
+<text x="53" y="23" fill="#365f9a">Pr 型</text><text x="367" y="23" fill="#913164">Pfr 型</text>
+<text x="210" y="26" fill="#ad4037">赤色光</text><text x="210" y="100" fill="#843875">遠赤色光</text>
+<path d="M102 40H314l-10 -7m10 7 -10 7" stroke="#d9534c" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M318 71H106l10 -7m-10 7 10 7" stroke="#a94d92" stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="molecules"></g></svg>
+<div class="flex"><button id="red">赤色光を当てる</button><button id="far">遠赤色光を当てる</button></div>
+<figcaption id="phyResult" aria-live="polite">青い丸が Pr 型、紫のひし形が Pfr 型です。</figcaption>
+</figure></section>
+<details>
+<summary>臨界暗期と光中断の判定方法</summary>
+<div class="guide">
+<p>昼と夜の長さに応じた生物の反応を<b>光周性</b>といいます。花芽形成の反応が変わる境目となる暗期の長さが<b>臨界暗期</b>です。短日植物にはキク、長日植物にはホウレンソウなどがあります。中性植物は日長による影響が小さい植物です。</p>
+<p>ここでは、短日植物は判定に使う暗期が臨界暗期<b>以上</b>、長日植物は臨界暗期<b>未満</b>で花芽ができるとします。同じ値を使って比較し、境目の扱いも便宜上決めています。中性植物はほかの条件が整っているため、どの日長でも花芽をつくります。実際には臨界暗期が異なるもの、反応が緩やかなもの、花芽をつくる時期が早まったり遅れたりするものがあります。</p>
+<p>暗期の途中で短く光を当てることが<b>光中断</b>です。光を当てた場合、前後に分かれた暗期のうち長い方を「最長の連続暗期」と表示します。光中断が有効なときはこの長さを判定に使います。効果が十分弱まったときは、照射しなかった場合と同じ長さを判定に使います。実際の暗闇がつながるわけではありません。</p>
+<p><b>系統 A・B は架空の比較例です。</b> 白色光と赤色光はどちらの系統でも中断に有効と仮定します。赤色光の直後に遠赤色光を当てると、A では中断の効果が十分弱まり、B では効果が残るとします。フィトクロムの光変換が同じ方向でも、その後の反応は同じとは限りません。</p>
+<p>たとえば、明期10時間・暗期14時間で、夜の中央と消灯直後に近い時刻にそれぞれ赤色光を当ててみましょう。このモデルでの違いは、前後の暗期の長さから説明できます。実際には体内時計によって光に敏感な時間帯も変わり、最長の暗期だけで説明できない応答があります。</p>
+</div></details>
+<details><summary>葉での感知から、茎頂での花芽形成まで</summary>
+<div class="guide">
+<p>植物は葉で受け取った光の情報と、約24時間周期の体内時計の情報を組み合わせて日長に応答します。フィトクロムのほかに青色光の受容体なども関わります。</p>
+<p>花芽形成に適した条件では、葉の維管束の伴細胞などで、<b>フロリゲン</b>として働くタンパク質が作られます。シロイヌナズナではその一つが FT タンパク質です。FT は<b>師管（篩管）</b>を通って茎頂に届き、FD などのタンパク質とともに遺伝子の発現を変え、花芽形成を促します。植物によっては花芽形成を抑える信号も重要です。</p>
+<p>茎頂分裂組織の周りで葉のもとが生じる状態と、花の器官のもとが生じる状態を描き分けています。花芽ができてから、花が開くまでにはさらに成長が必要です。</p>
+<p>アニメーションは、同じ明暗が必要な日数だけ繰り返されると仮定し、代表的な1日と、その後の変化を続けて表します。合成・移動の時刻や長さ、粒の数・色、組織の大きさは実測値を示しません。花芽ができない場合も、実際のフロリゲン量がゼロとは限りません。</p>
+</div></details>
+<details><summary>参考資料と関連教材</summary><div class="guide">
+<p>リンク先の閲覧にはインターネット接続が必要です。</p>
+<ul>
+<li><a href="https://www.c.u-tokyo.ac.jp/info/news/topics/20250708040000.html" target="_blank" rel="noopener noreferrer">東京大学　フロリゲンの輸送と茎頂での働き</a></li>
+<li><a href="https://content.ces.ncsu.edu/extension-gardener-handbook/3-botany" target="_blank" rel="noopener noreferrer">ノースカロライナ州立大学　日長と花芽形成</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3801008/" target="_blank" rel="noopener noreferrer">Higuchi ほか（2013）キクの光中断と花成抑制のしくみ</a></li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2954054/" target="_blank" rel="noopener noreferrer">Phytochromes　フィトクロムの光変換</a></li>
+<li><a href="../photosynthesis/" target="_blank" rel="noopener noreferrer">見える生物学　見える光合成</a></li>
+</ul></div></details>
+</main>
+<footer><b>見える生物学</b><span>高校生物　植物の環境応答</span></footer>
+<dialog id="manual" aria-labelledby="how"><div class="row"><h2 id="how">使い方</h2><form method="dialog"><button class="link">閉じる　×</button></form></div>
+<div class="guide">
+<p><b>条件を決める</b><br>植物のタイプを選び、黄色と紺色の境目を動かします。夜に光を当てる場合は、光の種類を選び、暗期の中の縦線か照射時刻のスライダーを動かします。系統 A と B では遠赤色光の効果が違います。</p>
+<p><b>予測して観察する</b><br>「できる」「できない」を選んで再生します。「結果を見る」で結末へ移れます。下の表は、同じ条件で3タイプと4通りの照射を比べます。予測なしでもすべて操作できます。</p>
+<p><b>動きを追う</b><br>再生バーや場面ボタンで移動できます。「拡大」中は場所を選ぶか、図をドラッグします。全画面表示は右上のボタンまたは Esc キーで戻せます。</p>
+<p>キーボードでは、図の外の空白を押してから、スペースキーで再生・一時停止、左右キーで1秒ずつ移動できます。</p>
+</div></dialog>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const setText=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+function att(el,vals){for(const [k,v] of Object.entries(vals))if(el.getAttribute(k)!==String(v))el.setAttribute(k,v)}
+const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(x,hi)), ease=x=>(x=clamp(x),x*x*(3-2*x));
+const fade=(id,x)=>att($(id),{opacity:clamp(x).toFixed(3)});
+const ramp=(t,a,b)=>ease((t-a)/(b-a)), fmt=h=>h+'時間';
+function hm(h){const m=(Math.floor(h*60+.00001)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function node(parent,tag,values){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);att(e,values);parent.append(e);return e}
+function use(id,href){$(id).querySelector('use').setAttribute('href','#'+href)}
+function pressed(nodes,v,field){nodes.forEach(el=>att(el,{'aria-pressed':+el.dataset[field]===v}))}
+const types=['短日植物','長日植物','中性植物'], lightNames=['なし','白色光','赤色光','赤→遠赤'];
+const defaults=()=>({day:10,offset:7,light:0,limit:10,profile:'A'});
+let env=defaults(), type=0, guess=null, position=0, playing=false, reveal=false, didAnswer=false, prevTime=0, raf=0;
+const duration=30, observation=14;
+function predict(c,illumination=c.light){
+ const dark=24-c.day;
+ const before=c.offset,after=dark-before;
+ const longest=illumination===0?dark:Math.max(before,after);
+ const interrupted=illumination===1||illumination===2||(illumination===3&&c.profile==='B');
+ const effective=interrupted?longest:dark;
+ return {dark,before,after,longest,effective,interrupted,formed:[effective>=c.limit,effective<c.limit,true]};
+}
+let model=predict(env);
+function schedule(){
+ const hold=env.light===0?0:env.light===3?3.4:2.1;
+ const scale=(observation-hold)/24;
+ const onset=(env.day+env.offset)*scale;
+ return {hold,scale,onset,after:onset+hold,dusk:env.day*scale};
+}
+function theDay(t){
+ const s=schedule(), dayTime=Math.min(t,observation), hours=clamp((dayTime-clamp(dayTime-s.onset,0,s.hold))/s.scale,0,24);
+ const pulseNow=t>=s.onset&&t<s.after;
+ const color=pulseNow?(env.light===3? (t<s.onset+s.hold/2?'R':'FR'):env.light===2?'R':'W'):'';
+ return {hours,color,lit:t>=observation||t<s.dusk,clock:hm(6+hours),...s};
+}
+function table(){
+ const when=hm(6+env.day+env.offset);
+ $('tableInfo').textContent='明期'+fmt(env.day)+'・暗期'+fmt(model.dark)+'　照射する場合は '+when+'　臨界暗期'+fmt(env.limit)+'　系統'+env.profile;
+ $('rows').innerHTML=lightNames.map((name,i)=>{
+  const m=predict(env,i);
+  return '<tr aria-current="'+(i===env.light)+'"><th scope="row"><button data-row="'+i+'">'+(i?name:'中断なし')+'</button></th><td>'+fmt(m.longest)+'</td><td>'+fmt(m.effective)+'</td>'+
+  m.formed.map(y=>'<td>'+(reveal?'<span class="'+(y?'bud':'vegetative')+'"><svg aria-hidden="true"><use href="#'+(y?'budIcon':'leafIcon')+'"/></svg>'+(y?'できる':'できない')+'</span>':'？')+'</td>').join('')+'</tr>';
+ }).join('');
+ att($('showTable'),{'aria-pressed':reveal});
+ setText($('showTable'),reveal?'結果を隠す':'結果を表示');
+}
+function syncConditions(){
+ model=predict(env);
+ const d=model.dark;
+ pressed(all('[data-type]'),type,'type'); pressed(all('[data-light]'),env.light,'light');
+ $('dusk').value=env.day;
+ att($('dusk'),{'aria-valuetext':'明期'+fmt(env.day)+'、暗期'+fmt(d)});
+ $('band').style.setProperty('--day',env.day/24*100+'%');
+ setText($('lightTime'),'明期 '+fmt(env.day)); setText($('darkTime'),'暗期 '+fmt(d));
+ setText($('sunset'),'消灯 '+hm(6+env.day));
+ $('pulse').hidden=!env.light;
+ $('pulse').style.left=(env.day+env.offset)/24*100+'%';
+ $('pulse').style.background=['none','#f7fcff','#ff5953','linear-gradient(#ff5953 50%,#cc71b4 50%)'][env.light];
+ $('timing').hidden=!env.light; $('timingHint').hidden=!!env.light;
+ $('offset').max=d-1; $('offset').value=env.offset; $('response').value=env.profile;
+ setText($('at'),hm(6+env.day+env.offset));
+ att($('offset'),{'aria-valuetext':'消灯から'+fmt(env.offset)+'後の'+$('at').textContent});
+ setText($('darkMax'),fmt(model.longest));
+ setText($('effective'),type===2?'使わない':fmt(model.effective));
+ setText($('limit'),fmt(env.limit));
+ $('less').disabled=env.limit<=8;
+ $('more').disabled=env.limit>=14;
+ const split=env.light?'照射の前後は'+model.before+'時間と'+model.after+'時間。':'暗期は'+fmt(d)+'続きます。';
+ const msg=type===2?'中性植物は臨界暗期で判定しません。':env.light===3?
+  (model.interrupted?'系統Bでは赤色光の効果が残ります。':'系統Aでは赤色光の効果が弱まり、夜全体を判定に使います。'):
+  (type===0?'短日植物は判定用の暗期が'+fmt(env.limit)+'以上で花芽をつくります。':'長日植物は判定用の暗期が'+fmt(env.limit)+'未満で花芽をつくります。');
+ setText($('status'),split+msg);
+ table();
+}
+function feedback(){
+ const y=model.formed[type];
+ $('question').hidden=didAnswer;
+ $('predictionResult').hidden=!didAnswer;
+ for(const el of all('[data-guess]')){el.hidden=didAnswer;att(el,{'aria-pressed':guess===+el.dataset.guess})}
+ if(didAnswer)setText($('predictionResult'),(guess===null?'':(!!guess===y?'予測どおり　':'予測と違う　'))+(y?'花芽ができる':'花芽はできない'));
+ const label=didAnswer?'もう一度予測':'結果を見る';
+ $('result').innerHTML=label+'<svg class="ic"><use href="#'+(didAnswer?'back':'go')+'"/></svg>';
+}
+function finish(){
+ didAnswer=true; reveal=true; feedback(); table();
+}
+function pause(){
+ playing=false;cancelAnimationFrame(raf);use('play','go');
+ setText($('play').querySelector('span'),position>=duration?'もう一度':'再生');
+}
+function resetExperiment(clearTable=true){
+ position=0; pause();guess=null;didAnswer=false;
+ if(clearTable)reveal=false;
+ syncConditions();feedback();render();
+}
+function scrollToArt(){
+ if(document.body.classList.contains('focus'))return;
+ const section=document.querySelector('.viewer'),r=section.getBoundingClientRect();
+ if(r.top<-12||r.top>innerHeight*.45||document.querySelector('.player').getBoundingClientRect().bottom>innerHeight)section.scrollIntoView({block:'start',behavior:'instant'});
+}
+$('dusk').oninput=()=>{
+ const newDay=+$('dusk').value;
+ const fraction=env.offset/(24-env.day);
+ env.day=newDay;
+ env.offset=clamp(Math.round((24-newDay)*fraction*2)/2,1,23-newDay);
+ resetExperiment();
+};
+$('band').onclick=e=>{
+ const r=e.currentTarget.getBoundingClientRect();
+ $('dusk').value=clamp(Math.round(24*(e.clientX-r.left)/r.width),6,18);$('dusk').oninput();
+};
+$('pulse').onpointerdown=e=>{
+ e.currentTarget.setPointerCapture(e.pointerId);
+ e.currentTarget.classList.add('active');
+};
+$('pulse').onpointermove=e=>{
+ const el=e.currentTarget;if(!el.hasPointerCapture(e.pointerId))return;
+ const r=$('band').getBoundingClientRect();
+ const next=clamp(Math.round((24*(e.clientX-r.left)/r.width-env.day)*2)/2,1,23-env.day);
+ if(next!==env.offset){env.offset=next;resetExperiment()}
+};
+$('pulse').onlostpointercapture=()=>$('pulse').classList.remove('active');
+$('offset').oninput=()=>{env.offset=+$('offset').value;resetExperiment()};
+$('middle').onclick=()=>{env.offset=(24-env.day)/2;resetExperiment()};
+$('conditions').onclick=()=>{env=defaults();resetExperiment()};
+$('response').onchange=()=>{env.profile=$('response').value;resetExperiment()};
+$('less').onclick=()=>{env.limit=Math.max(8,env.limit-1);resetExperiment()};
+$('more').onclick=()=>{env.limit=Math.min(14,env.limit+1);resetExperiment()};
+for(const el of all('[data-light]'))el.onclick=()=>{env.light=+el.dataset.light;resetExperiment()};
+for(const el of all('[data-type]'))el.onclick=()=>{
+ const next=+el.dataset.type;
+ if(next===type)return;
+ type=next;guess=null;syncConditions();feedback();render();
+};
+for(const el of all('[data-guess]'))el.onclick=()=>{
+ guess=guess===+el.dataset.guess?null:+el.dataset.guess;feedback();
+};
+$('showTable').onclick=()=>{reveal=!reveal;table()};
+$('rows').onclick=e=>{
+ const el=e.target.closest('[data-row]');if(!el)return;
+ env.light=+el.dataset.row;resetExperiment(false);scrollToArt();
+};
+$('result').onclick=()=>{
+ if(didAnswer){resetExperiment();return}
+ position=duration;pause();finish();render();scrollToArt();
+};
+function jump(t){
+ position=clamp(t,0,duration);
+ if(position===duration){pause();if(!didAnswer)finish()}
+ else if(!playing)pause();
+ render();
+}
+function animate(now){
+ if(!playing)return;
+ const dt=clamp((now-prevTime)/1000,0,.1);prevTime=now;
+ jump(position+dt*+$('speed').value);
+ if(playing)raf=requestAnimationFrame(animate);
+}
+function playPause(){
+ if(playing){pause();return}
+ if(position>=duration)position=0;
+ playing=true;prevTime=performance.now();
+ use('play','pause');setText($('play').querySelector('span'),'一時停止');
+ render();raf=requestAnimationFrame(animate);
+}
+$('watch').onclick=()=>{if(!playing)playPause();scrollToArt()};
+$('play').onclick=()=>{playPause();if(playing)scrollToArt()};
+$('reset').onclick=()=>{pause();position=0;didAnswer=false;guess=null;reveal=false;table();feedback();jump(0)};
+$('seek').oninput=()=>{pause();jump(+$('seek').value)};
+for(const el of all('[data-scene]'))el.onclick=()=>{
+ const s=schedule();
+ jump([0,s.hold?s.onset+.75:(s.dusk+observation)/2,16.5,20.5,27.8][+el.dataset.scene]);scrollToArt();
+};
+$('help').onclick=()=>{pause();$('manual').showModal()};
+$('labels').onchange=()=>$('botany').classList.toggle('nolabels',!$('labels').checked);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+const P=Math.PI;
+let seed=257;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+for(let i=0;i<78;i++){
+ const theta=rnd()*P*2,r=Math.sqrt(rnd()),x=226+158*r*Math.cos(theta),y=342+15*r*Math.sin(theta);
+ if(Math.abs(x-232)<20)continue;
+ node($('grains'),'ellipse',{cx:x,cy:y,rx:1+rnd()*3.9,ry:1+rnd()*2.3,fill:['#c7995f','#fff4d2','#dbb47d','#efcf98'][i%4],opacity:.85,transform:'rotate('+(20*rnd()-10)+' '+x+' '+y+')'});
+}
+const photons=Array.from({length:8},(_,i)=>node($('lightPoints'),'circle',{r:i%2?3:4}));
+const particles=Array.from({length:11},()=>node($('cargo'),'use',{href:'#ftOrb'}));
+const arrived=Array.from({length:6},()=>node($('receiving'),'use',{href:'#ftOrb'}));
+const pathLength=$('course').getTotalLength();
+const walls=[],nuc=[];
+for(let j=0;j<=8;j++){
+ walls.push(node($('cellWalls'),'path',{}));
+ if(j<8)for(let i=0;i<7;i++){
+   if(i>0)walls.push(node($('cellWalls'),'path',{}));
+   nuc.push(node($('nuclei'),'ellipse',{rx:2.8+rnd(),ry:2+rnd(),opacity:.44+rnd()*.28}));
+ }
+}
+let lastGrowth=-1;
+function drawDome(growth){
+ const g=Math.round(growth*450)/450;
+ if(lastGrowth===g)return;
+ lastGrowth=g;
+ const w=39+8*g,top=-24-17*g;
+ const shape='M-41 123 Q-32 65 '+(-w)+' 21 C'+(-w-4)+' '+(top+10)+' '+(-w*.55)+' '+top+' 0 '+top+' C'+(w*.55)+' '+top+' '+(w+4)+' '+(top+10)+' '+w+' 21 Q32 65 41 123Z';
+ att($('domeShape'),{d:shape});
+ let k=0,l=0,grid=[];
+ for(let j=0;j<=8;j++){
+  grid[j]=[];
+  for(let i=0;i<=7;i++){
+   const a=i/7*2-1;
+   const x=a*(w+5-7*j/8)+(j%2?2.6:-1.8)+Math.sin(i*4+j*2);
+   const y=top+j*(124-top)/8+Math.pow(a,2)*(23-2*j)+Math.sin(i*2+j)*1.55;
+   grid[j][i]=[x,y];
+  }
+ }
+ for(let j=0;j<=8;j++){
+  att(walls[k++],{d:'M'+grid[j].join(' L')});
+  if(j===8)break;
+  for(let i=0;i<7;i++){
+   const a=grid[j][i],b=grid[j+1][i],c=grid[j+1][i+1],d=grid[j][i+1];
+   if(i>0)att(walls[k++],{d:'M'+a+' L'+b});
+   att(nuc[l++],{cx:(a[0]+b[0]+c[0]+d[0])/4,cy:(a[1]+b[1]+c[1]+d[1])/4});
+  }
+ }
+ att($('tipLine'),{d:'M505 72V'+(149+top)});
+ att($('tipDot'),{cy:149+top});
+}
+function updatePlant(t,d,y){
+ const twilight=d.scale*.7, light=1-ramp(t,d.dusk-twilight,d.dusk+twilight)+ramp(t,observation-.4,observation+.36);
+ const flash=d.color?(d.color==='FR'?'#b75899':d.color==='R'?'#f35d4d':'#8cafe5'):'#edb03b';
+ const feel=d.color?1:light;
+ const lamp=env.light?ramp(t,d.onset-.34,d.onset)*(1-ramp(t,d.after,d.after+.3)):0;
+ fade('lamp',lamp);
+ att($('moon'),{transform:'translate('+(60-lamp*34)+' '+(51-lamp*23)+') scale('+(1-lamp*.5)+')'});
+ for(const part of ['bulb','strip'])att($(part),{fill:d.color==='W'?'#fcffff':flash});
+ fade('sun',light);fade('moon',1-light);
+ fade('sky',1-.72*ramp(t,14.3,16));
+ att($('beams'),{stroke:flash,'stroke-dashoffset':-((t*38)%22),opacity:feel*.88});
+ fade('sense',(.53+Math.sin(t*3)*.16)*feel*(1-ramp(t,14.5,16)));
+ photons.forEach((el,i)=>{
+  const u=(t*.93+i*.119)%1;
+  att(el,{cx:56+i*7+17*u,cy:154+i*2+u*18,fill:flash,stroke:d.color?flash:'#e2a035',opacity:feel*(1-ramp(t,14.5,16))*Math.sin(u*P)});
+ });
+ const grow=y?ramp(t,23.2,29.65):0,veget=y?0:ramp(t,18.5,29);
+ drawDome(grow);
+ att($('innerLeaf'),{transform:'translate(0 '+(-16*veget+5*grow)+')'});
+ att($('florets'),{transform:'translate(0 '+(10*(1-grow))+') scale('+(0.58+.42*grow)+' '+grow+')',opacity:Math.min(1,grow*3)});
+ att($('crown'),{transform:'translate(236 69) scale('+(1+veget*.28)+' '+(1+veget*.27)+')'});
+ att($('mainBud'),{transform:'scale('+grow+')'});
+ fade('tipGlow',grow*.92);
+ const apexLabel=grow>.5?'花芽':'茎頂';
+ setText($('mainLabel'),apexLabel);
+ setText($('tipText'),grow>.5?'花の器官のもと':'茎頂分裂組織');
+ setText($('tissueState'),grow>.72?'花芽ができる':grow>.1?'花芽形成が始まる':t>22&&!y?'葉をつくり続ける':'葉のもとをつくる');
+ $('tissueState').style.fill=grow>.4?'#983968':'#216452';
+ fade('ftLabel',y?ramp(t,17.5,18.6)*(1-ramp(t,24,25.6)):0);
+ const targetP=$('course').getPointAtLength(pathLength*.425);
+ if(y&&t>17.5&&t<26){
+  att($('ftLabel').querySelector('path'),{d:'M'+targetP.x+' '+targetP.y+'L154 300H107'});
+  att($('ftLabel').querySelector('circle'),{cx:targetP.x,cy:targetP.y});
+ }
+ particles.forEach((el,i)=>{
+  const start=14.08+.55*i;
+  const begin=16.8+.53*i;
+  const slide=clamp((t-begin)/6.3);
+  const a=ramp(t,start,start+.72)*(1-ramp(slide,.95,1))*(y?1:(i===0||i===6 ? .86:0));
+  const base=clamp((t-start)/2.25);
+  const q=(.025+i%4*.038)*(1-slide)+slide;
+  const point=$('course').getPointAtLength(q*pathLength);
+  const dx=Math.sin(i*7+.2)*12*(1-base),dy=Math.cos(i*2+1)*15*(1-base);
+  att(el,{opacity:a,transform:'translate('+(point.x+dx)+' '+(point.y+dy)+') scale('+(a*(.88+.12*Math.sin(i))+.12)+')'});
+ });
+ arrived.forEach((el,i)=>{
+  const u=clamp((t-22.55-i*.57)/3.8);
+  const a=ramp(u,0,.18)*(1-ramp(u,.78,1));
+  const x=513+(i%2?-1:1)*(5+3*i)*ease(u);
+  att(el,{opacity:y?a:(i===0?a*.72:0),transform:'translate('+x+' '+(239-116*u)+') scale(.81)'});
+ });
+ const pulseStart=d.onset;
+ fade('phyMini',env.light?ramp(t,pulseStart-.18,pulseStart+.08)*(1-ramp(t,d.after+.22,d.after+.78)):0);
+ if(env.light){
+  setText($('miniLabel'),env.light===1?'白色光を感知':env.light===3&&t>pulseStart+d.hold/2?'遠赤色光':'赤色光');
+  setText($('miniLight'),env.light===1?'光受容体が応答':env.light===3&&t>pulseStart+d.hold/2?'Pfr → Pr':'Pr → Pfr');
+ }
+}
+let lastScene=-1;
+const sceneButtons=all('[data-scene]');
+function describe(t,d,y){
+ let s=0,title='',line='';
+ if(t<observation){
+  if(t<d.dusk){
+    title='葉が光を感知';
+    line='植物は葉で光を感じ、体内時計の働きで昼と夜の長さに応答します。この反応を光周性といいます。';
+  }else{
+   s=1;
+   if(d.color==='R'){
+     title='赤色光を照射';line='葉のフィトクロムで Pr 型から Pfr 型への変換が進みます。光中断の効果は種や系統、時刻によって異なります。';
+   }else if(d.color==='FR'){
+     title='続けて遠赤色光';line='Pfr 型から Pr 型への変換が進みます。系統'+env.profile+'の例では、赤色光による中断の効果が'+(model.interrupted?'残ります。':'十分に弱まります。');
+   }else if(d.color==='W'){
+     title='白色光を照射';line='暗期の途中で、葉が短い光を受けます。このモデルでは光中断が有効に働くとします。';
+   }else if(env.light&&t>=d.after){
+     title='照射後の暗期';line='光の前は'+fmt(model.before)+'、後は'+fmt(model.after)+'の暗期です。'+(model.interrupted?'判定には長い方の'+fmt(model.longest)+'を使います。':'この例では中断の効果が弱く、判定には夜全体の'+fmt(model.dark)+'を使います。');
+   }else{
+     title='暗期が続く';line=env.light?'消灯後、'+fmt(model.before)+'で光を当てます。短い照射の様子を、時間を引き伸ばして示します。':'途中で光を当てないので、暗期が'+fmt(model.dark)+'連続します。臨界暗期と比べてみましょう。';
+   }
+  }
+ }else if(t<17.7){
+  s=2;title='葉での合成';
+  const rationale=type===2?'中性植物は日長の影響が小さく、ここでは生育条件が整っています。':'判定用の暗期は'+fmt(model.effective)+'。臨界暗期の'+fmt(env.limit)+(model.effective>=env.limit?'以上':'未満')+'です。';
+  line=rationale+(y?'葉でフロリゲン（FT など）が作られます。':'葉で作られるフロリゲンの量は少ないままです。');
+ }else if(t<23.3){
+  s=3;title='師管での輸送';
+  line=y?'葉で作られたフロリゲンが師管を通り、茎の先端にある茎頂へ向かいます。金色の輪の粒を追ってみよう。':'葉から師管を通って茎頂に届くフロリゲンは少なく、花芽形成を促すには不十分です。';
+ }else{
+  s=4;title=t<28.6?'茎頂の変化':y?'花芽ができる':'花芽はできない';
+  if(t<28.6)line=y?'茎頂に届いた FT などがほかのタンパク質と働き、花の器官のもとができ始めます。':'茎頂分裂組織は葉のもとをつくり続けます。栄養成長が続く様子を拡大図で見てみよう。';
+  else if(type===2)line='中性植物は日長の影響が小さく、今回は成長段階や温度など、ほかの条件が整っているため花芽をつくります。';
+  else line=types[type]+'の例です。判定用の暗期が'+fmt(model.effective)+'で、臨界暗期の'+fmt(env.limit)+(model.effective>=env.limit?'以上':'未満')+'なので、'+(y?'花芽形成が進みます。':'葉をつくり続けます。');
+ }
+ if(t>=duration&&guess!==null)line=(!!guess===y?'予測どおりです。':'予測と違いました。')+line;
+ if(lastScene!==s){lastScene=s;sceneButtons.forEach((b,i)=>att(b,{'aria-current':s===i}))}
+ setText($('sceneTitle'),title);setText($('explanation'),line);
+ setText($('phase').querySelector('span'),t>=observation?'明暗を反復':(d.color?(d.color==='R'?'赤色光':d.color==='FR'?'遠赤色光':'白色光'):d.lit?'明期':'暗期')+' '+d.clock);
+ use('phase',d.lit?'day':'night');
+ att($('botany'),{'aria-label':types[type]+'。'+title+'。'+line});
+}
+function render(){
+ const t=position,d=theDay(t),y=model.formed[type];
+ $('seek').value=t;
+ $('seek').style.setProperty('--pct',t/duration*100+'%');
+ setText($('elapsed'),'0:'+String(Math.floor(t)).padStart(2,'0'));
+ $('marker').style.left=clamp(d.hours/24)*100+'%';
+ $('marker').hidden=t>=observation||!!d.color;
+ updatePlant(t,d,y);describe(t,d,y);
+ att($('seek'),{'aria-valuetext':t.toFixed(1)+'秒　'+$('sceneTitle').textContent});
+}
+
+// 拡大図は同じ SVG の座標系で切り取る。
+let zoom=false,zoomPart=0,panX=0,panY=0,drag=null,scrollBack=0;
+const svg=$('botany'),view=document.querySelector('.viewer');
+const targets=[[144,192],[243,181],[236,75],[513,142]];
+function frame(){
+ if(!zoom){att(svg,{viewBox:'0 0 650 375'});return}
+ const bounds=svg.getBoundingClientRect(),aspect=bounds.width/Math.max(1,bounds.height);
+ const w=clamp(aspect*210,zoomPart===3?278:222,387),h=w/aspect;
+ if(zoomPart>=0)[panX,panY]=targets[zoomPart];
+ const x=clamp(panX-w/2,0,650-w),z=h>375?(375-h)/2:clamp(panY-h/2,0,375-h);
+ panX=x+w/2;panY=z+h/2;att(svg,{viewBox:[x,z,w,h].join(' ')});
+}
+function focusArea(i){
+ zoomPart=i;[panX,panY]=targets[i];pressed(all('[data-focus]'),i,'focus');frame();
+}
+$('zoom').onclick=()=>{
+ zoom=!zoom;att($('zoom'),{'aria-pressed':zoom});use('zoom',zoom?'minus':'lens');
+ setText($('zoom').querySelector('span'),zoom?'全体':'拡大');
+ $('zoomBar').hidden=!zoom;svg.classList.toggle('zoomed',zoom);
+ focusArea(position>=23?3:position>=17.7?1:0);
+};
+all('[data-focus]').forEach(el=>el.onclick=()=>focusArea(+el.dataset.focus));
+svg.onpointerdown=e=>{
+ if(!zoom)return;
+ svg.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:panX,cy:panY,id:e.pointerId};
+};
+svg.onpointermove=e=>{
+ if(!drag||!zoom||drag.id!==e.pointerId)return;
+ zoomPart=-1;
+ const ratio=svg.viewBox.baseVal.width/svg.getBoundingClientRect().width;
+ panX=drag.cx+(drag.x-e.clientX)*ratio;panY=drag.cy+(drag.y-e.clientY)*ratio;
+ pressed(all('[data-focus]'),-1,'focus');frame();
+};
+svg.onpointercancel=svg.onlostpointercapture=svg.onpointerup=()=>{drag=null};
+new ResizeObserver(frame).observe(svg);
+$('full').onclick=()=>{
+ const active=!document.body.classList.contains('focus');
+ if(active)scrollBack=scrollY;
+ document.body.classList.toggle('focus',active);
+ use('full',active?'exit':'enter');
+ const label=active?'全画面を閉じる':'全画面表示';
+ att($('full'),{'aria-label':label,title:label});
+ for(const n of all('header,footer,main > :not(.viewer)'))n.inert=active;
+ if(!active)scrollTo(0,scrollBack);
+ frame();
+};
+document.addEventListener('keydown',e=>{
+ if($('manual').open||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='Escape'){
+  if(document.body.classList.contains('focus'))$('full').click();else if(zoom)$('zoom').click();
+  return;
+ }
+ if(e.target.closest('input,select,button,a,summary'))return;
+ if(e.code==='Space'){e.preventDefault();playPause()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();pause();jump(position+(e.key==='ArrowLeft'?-1:1))}
+});
+// フィトクロムの変換だけを独立して試す模式図
+const molecules=Array.from({length:12},(_,i)=>{
+ const g=node($('molecules'),'g',{});
+ node(g,'circle',{r:8,fill:'#a4cff4',stroke:'#476d9e','stroke-width':1.8});
+ node(g,'path',{d:'M0 -10L10 0L0 10L-10 0Z',fill:'#e49dbd',stroke:'#a04876','stroke-width':1.8});
+ return g;
+});
+const fractions=molecules.map((_,i)=>i<6?0:1);
+function moleculeLayout(){
+ molecules.forEach((el,i)=>{
+  const u=fractions[i],x=24+i%3*28+u*315,z=35+Math.floor(i/3)*22-Math.sin(u*P)*12;
+  att(el,{transform:'translate('+x+' '+z+')'});
+  att(el.children[0],{opacity:1-u});att(el.children[1],{opacity:u});
+ });
+}
+let molFrame=0;
+function expose(red){
+ cancelAnimationFrame(molFrame);
+ const start=performance.now(),previous=fractions.slice();
+ const to=fractions.map((_,i)=>i<(red?2:10)?0:1);
+ setText($('phyResult'),red?'赤色光で Pfr 型の割合が増えます。':'遠赤色光で Pr 型の割合が増えます。');
+ function update(now){
+  const s=now-start;
+  to.forEach((u,i)=>{fractions[i]=previous[i]+(u-previous[i])*ease((s-i*43)/650)});
+  moleculeLayout();
+  if(s<1200)molFrame=requestAnimationFrame(update);
+ }
+ molFrame=requestAnimationFrame(update);
+}
+$('red').onclick=()=>expose(true);
+$('far').onclick=()=>expose(false);
+moleculeLayout();syncConditions();feedback();render();
+</script>
+</body>
+</html>

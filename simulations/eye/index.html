@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<title>見える眼の仕組み｜遠近調節と光受容｜見える生物学</title>
+<meta name="description" content="物体の距離や光の強さを変えて、水晶体の厚さ、瞳孔の反応、網膜での光の受容を観察する。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/eye/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える眼の仕組み｜遠近調節と光受容｜見える生物学">
+<meta property="og:description" content="物体の距離や光の強さを変えて、水晶体の厚さ、瞳孔の反応、網膜での光の受容を観察する。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/eye/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-eye.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える眼の仕組み　遠近調節と光受容">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える眼の仕組み","url":"https://mieru-biology.github.io/simulations/eye/","description":"物体の距離や光の強さを変えて、水晶体の厚さ、瞳孔の反応、網膜での光の受容を観察する。","image":"https://mieru-biology.github.io/assets/og/simulations-eye.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="eye"></script>
+<style>
+:root{color-scheme:light;--green:#00685e;--ink:#153e38;--muted:#4d6b64;--line:#d4e3de;--tint:#f2f8f5;--gold:#ac5904;font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif;color:var(--ink);background:white;accent-color:var(--green)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:var(--green);text-underline-offset:4px}
+button,input,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button{font:inherit;line-height:1.4;color:inherit;background:none;min-height:42px;border:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:660;white-space:nowrap;padding:4px 11px}
+button:hover{background:#edf5f2}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+:focus-visible{outline:3px solid #ca7b12;outline-offset:2px}
+strong{font-weight:760;color:var(--green)}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}
+.shell{width:min(1140px,94%);margin:auto}
+header{border-bottom:1px solid #dce8e3}
+nav,.brand,.intro,.tabs,.bar,.scene,.toolbar,.zoom,.condition,.range,.switch,.transport,.speeds,.status,.sideTitle,.row,footer,.helpTitle{display:flex;align-items:center}
+nav{height:60px;gap:8px;font-size:14px}
+.brand{font-size:19px;font-weight:750;letter-spacing:.035em;color:#1c5143;gap:7px;margin-right:auto}
+.brand svg{width:45px;height:38px}
+.private{font-size:12px;color:var(--muted);padding-right:14px;border-right:1px solid var(--line)}
+.intro{justify-content:space-between;gap:16px;padding:19px 0}
+h1{font-size:clamp(26px,3vw,34px);line-height:1.4;font-weight:760;letter-spacing:.02em}
+.tabs,.speeds{padding:4px;gap:2px;background:#eaf1ed;border-radius:14px}
+.tabs button{font-size:15px;min-height:40px;padding:5px 16px;letter-spacing:.01em;color:#415f57}
+.tabs button[aria-pressed=true],#play{background:var(--green);color:white;box-shadow:0 1px 4px #1342371c}
+.player{border:1px solid #cbdfd7;border-radius:20px;box-shadow:0 6px 24px #0f4a3c09;overflow:hidden}
+.bar{justify-content:space-between;gap:6px 20px;padding:7px 21px;min-height:57px;background:var(--tint);border-bottom:1px solid #e0eae4}
+.scene{gap:12px;flex-wrap:wrap}
+h2{font-size:17px;line-height:1.55;font-weight:700}
+.scene:before{display:block;content:"";width:4px;height:18px;background:#118976;border-radius:4px}
+.toolbar{gap:17px;font-size:14px;color:#385e54}
+.switch{-webkit-tap-highlight-color:transparent;gap:7px;cursor:pointer;font-weight:650;line-height:1.4;min-height:38px;white-space:nowrap;font-size:14px}
+.switch input{appearance:none;-webkit-appearance:none;background:#819a98;width:35px;height:21px;flex:none;border-radius:40px;padding:3px;margin:0}
+.switch input:before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #123f3640;transition:transform .15s}
+.switch input:checked{background:#00786b}
+.switch input:checked:before{transform:translateX(14px)}
+.switch:has(input:disabled){opacity:.5}
+.zoom{border:1px solid var(--line);border-radius:10px;background:white;overflow:hidden}
+.zoom button{min-height:35px;min-width:37px;padding:3px;font-size:13px;font-variant-numeric:tabular-nums}
+#fit{min-width:51px}
+.zoom .ico{width:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(276px,27%);align-items:stretch}
+#viewport{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#89aba2 #f3f8f5;align-self:center;aspect-ratio:818/456;min-width:0;width:100%;background:#fff}
+#viewport.pan{cursor:grab}
+#viewport.grabbing{cursor:grabbing}
+.art{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;overflow:visible}
+#diagram{overflow:hidden}
+.art text{font-family:inherit;fill:var(--ink);font-size:19px;font-weight:690;letter-spacing:.025em;paint-order:stroke;stroke:#fff;stroke-width:5;stroke-linejoin:round}
+.art .tiny{font-size:16px;font-weight:600}
+.art .light{fill:#a65400}
+.art .neural{fill:#6e4298}
+.art .blue{fill:#17688c}
+.art .mid{fill:#46665e}
+.art .lead{stroke:#62857d;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nolabel .labels{display:none}
+aside{border-left:1px solid #dfebe5;margin:20px 0;padding:2px 24px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.sideTitle{gap:7px;font-size:16px;font-weight:740;justify-content:center;line-height:1.45}
+.sideTitle .ico{color:var(--green);width:18px}
+.sub{color:var(--muted);font-size:13px;text-align:center;margin-top:3px}
+#inset{max-width:240px;margin:3px auto 10px}
+.row{font-size:15px;min-height:42px;gap:8px;justify-content:space-between;border-top:1px solid #dfebe5}
+.row dt,.status span{display:flex;align-items:center;gap:8px}
+.row dt{font-weight:560}
+.row i,.status i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--dot);border:1px solid #173b372e;flex:none}
+.row dd{font-weight:720;color:var(--green)}
+.status{font-size:13px;justify-content:center;gap:15px;color:#47655d}
+.condition{gap:24px;padding:11px 25px;border-block:1px solid #e0eae4;background:#f8fbf9;min-height:66px}
+.range{flex:auto;gap:13px}
+.range button,.choices button{border:1px solid #c9ddd6;background:white;border-radius:10px;font-size:15px;min-height:39px;color:#345e54;padding:4px 15px}
+.range button[aria-pressed=true],.choices button[aria-pressed=true],.range button:hover,.choices button:hover{color:#005e52;background:#def3e9;border-color:#288674}
+.range .ico{width:21px;color:var(--green)}
+.range input{flex:auto;min-width:30px;width:45%;height:36px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#008175 var(--pos,0%),#dce9e5 var(--pos,0%)) center/100% 6px no-repeat;touch-action:pan-y}
+.range input::-webkit-slider-thumb{appearance:none;background:#00756b;border:2px solid white;width:21px;height:21px;box-shadow:0 1px 5px #0b4a4444;border-radius:100%}
+.range input::-moz-range-thumb{background:#00756b;border:2px solid white;width:17px;height:17px;border-radius:100%}
+#parameter{font-size:14px;color:var(--muted);font-weight:630}
+.choices{display:flex;gap:7px;align-items:center;flex:1}
+.choices button{min-width:92px}
+#option{margin-left:auto}
+#caption{padding:12px 24px 0;min-height:53px;text-align:center;font-size:clamp(16px,1.6vw,18px);font-weight:540;line-height:1.65;text-wrap:pretty}
+.transport{padding:10px 24px 17px;gap:10px}
+#play{min-width:128px;min-height:44px}
+#play:hover{background:#004f49}
+#play .ico{width:18px;fill:currentColor}
+.speeds{background:#eff4f1;padding:4px;border-radius:11px;font-size:15px}
+.speeds button{min-width:60px;min-height:34px;font-variant-numeric:tabular-nums;color:#527169;border-radius:8px}
+.speeds button[aria-pressed=true]{background:#fff;color:#07554c;box-shadow:0 1px 4px #24433a23}
+#repeatHint{color:var(--muted);margin-left:auto;font-size:13px}
+#reset{font-size:14px}
+.notice{margin:10px 5px 0;font-size:13px;color:var(--muted)}
+#learn{padding:14px 1px 16px}
+#learn h2{font-size:19px;margin-bottom:10px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.notes>div{border-left:3px solid #93caba;padding:0 16px}
+.notes h3{font-size:16px;margin-bottom:4px}
+.notes p,details p{font-size:15px;color:#395c53;line-height:1.8}
+details{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+summary{font-weight:670;color:var(--green);padding:4px 0}
+details p{margin:8px 0}
+.refs{display:flex;gap:6px 22px;flex-wrap:wrap;margin-bottom:12px}
+footer{border-top:1px solid var(--line);justify-content:space-between;gap:10px;padding:15px 0 24px;color:#557169;font-size:13px;flex-wrap:wrap}
+dialog{width:min(500px,92vw);color:var(--ink);background:white;border:1px solid var(--line);border-radius:17px;padding:18px 24px;box-shadow:0 20px 70px #0c342d22}
+dialog::backdrop{background:#153d3850}
+.helpTitle{justify-content:space-between}
+dialog p{margin:12px auto;font-size:15px}
+body.wide{position:fixed;inset:0;background:white;overflow:auto}
+body.wide .shell,:fullscreen .shell{width:min(97%,151vh)}
+@media(max-width:1040px){
+.tabs button{padding:5px 10px;font-size:14px}
+.tabs .ico{display:none}
+aside{padding:0 16px;margin:14px 0}
+#inset{max-width:199px}
+.stage{grid-template-columns:minmax(0,1fr) 246px}
+#repeatHint{max-width:215px;text-align:right}
+.row{font-size:14px;min-height:38px}
+.transport,.condition{gap:10px}
+}
+@media(max-width:820px){
+.shell{width:95%}
+.intro{flex-direction:column;align-items:flex-start;gap:10px;padding:13px 0}
+.tabs{width:100%}
+.tabs button{flex:auto;padding:5px 8px}
+#repeatHint{display:none}
+#reset{margin-left:auto}
+.scene{gap:7px}
+.stage{display:contents}
+.player{display:flex;flex-direction:column}
+aside{order:5;border-top:1px solid var(--line);border-left:0;padding:13px 20px;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+.sideTitle{font-size:15px}
+#inset{max-width:206px;margin:0 auto}
+#viewport{max-width:655px}
+.condition,.bar{padding:7px 16px;gap:9px}
+.condition{min-height:55px;flex-wrap:wrap}
+.transport{padding:8px 16px 12px}
+.range{gap:10px}
+.range button{padding:5px 10px}
+#parameter{display:none}
+#caption{font-size:16px;padding:10px 18px 3px}
+#learn{padding:16px 7px}
+}
+@media(max-width:590px){
+nav{height:49px;gap:4px}
+.brand{font-size:16px;gap:4px}
+.brand svg{width:36px;height:32px}
+.private{display:none}
+nav button{padding:4px 8px;font-size:13px;gap:5px}
+.intro{gap:9px;padding:12px 0 10px}
+h1{font-size:24px;margin-left:5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:13px}
+.tabs button{min-height:38px}
+.tabs .ico{display:inline-block;width:18px}
+.player{border-radius:15px}
+.bar{padding:6px 10px;min-height:49px;justify-content:space-between}
+.scene h2{font-size:14px}
+.scene:before{display:none}
+.zoom button{min-width:32px;min-height:34px}
+#fit{min-width:40px;font-size:12px}
+.toolbar{gap:10px}
+.switch{font-size:13px;gap:5px}
+.switch input{width:31px;height:19px;padding:2px}
+.switch input:checked:before{transform:translateX(12px)}
+.art text{font-size:24px;stroke-width:6px}
+.art .tiny{font-size:20px}
+#inset text{font-size:16px;stroke-width:3px}
+.condition{padding:7px 12px;gap:4px}
+.condition:has(#option:not([hidden])){padding-bottom:4px}
+.range{width:100%;flex:1 0 100%;gap:11px}
+.range button,.choices button{font-size:14px;padding:4px 11px;min-width:unset}
+.choices{width:100%;flex:1 0 100%}
+.choices button{flex:1}
+#option{margin:0 auto;min-height:34px}
+#caption{font-size:15px;text-align:left;padding:9px 14px 6px;min-height:67px}
+.transport{padding:6px 11px 12px;gap:5px;justify-content:space-between}
+#play{min-width:90px;font-size:14px;padding:4px 9px;gap:5px}
+.speeds{padding:3px;font-size:13px}
+.speeds button{min-width:39px;min-height:36px;padding:4px 6px}
+#reset{padding:0 6px;margin:0}
+#reset span,.sideTitle .ico{display:none}
+aside{padding:12px 10px;gap:10px;grid-template-columns:43% minmax(0,1fr)}
+.sideTitle{font-size:14px}
+.sub{font-size:12px}
+.row{font-size:13px;gap:3px}
+.row dt{gap:4px}
+.row i{width:9px;height:9px}
+.notes{grid-template-columns:1fr;gap:16px}
+#learn h2{font-size:17px}
+.notes>div{padding:0 12px}
+footer{padding:10px 6px 24px}
+}
+@media(max-width:380px){
+ .scene h2{white-space:nowrap}
+.tabs .ico,nav button span,.row i{display:none}
+.scene h2{font-size:13px;line-height:1.35;word-break:keep-all}
+ .scene{flex:1;min-width:0} .toolbar{flex:none}
+.toolbar{gap:6px}
+.bar{padding:6px}
+#play{min-width:76px;padding:4px;font-size:13px;gap:2px}
+.speeds button{min-width:34px;padding:3px}
+#reset{padding:0 3px}
+aside{padding:10px 6px;gap:5px}
+.row,.sideTitle{font-size:12px}
+}
+@media(min-width:821px) and (max-height:860px){
+ nav{height:48px}
+ .intro{padding:10px 0}
+ h1{font-size:29px}
+ .bar{padding:4px 17px;min-height:47px}
+ aside{margin:9px 0}
+ #viewport{max-width:calc((100vh - 328px)*1.79);justify-self:center}
+ .row{min-height:37px}
+ #inset{max-width:min(222px,26vh);margin:0 auto 6px}
+ .condition{min-height:54px;padding:6px 20px}
+ #caption{padding:8px 20px 1px;min-height:40px;font-size:16px}
+ .transport{padding:6px 20px 11px}
+}
+@media(min-width:821px) and (max-height:680px){
+ #viewport{max-width:620px}
+ #inset{max-width:170px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><nav class="shell" aria-label="表示と操作方法">
+<a class="brand" href="../../" style="text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true" aria-label="マクロファージが細菌を仮足で包み込む"><desc>見える生物学</desc><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<span class="private">説明用の模式モデル</span>
+<button id="help" aria-label="使い方" data-icon="help"><span>使い方</span></button>
+<button id="full" aria-label="全画面" data-icon="full"><span>全画面</span></button>
+</nav></header>
+<main class="shell">
+<div class="intro">
+<h1>見える眼の仕組み</h1>
+<div class="tabs" role="group" aria-label="場面選択">
+<button data-mode="0" data-icon="eye">遠近調節</button>
+<button data-mode="1" data-icon="ray">正視・近視・遠視</button>
+<button data-mode="2" data-icon="pupil">瞳孔の反応</button>
+<button data-mode="3" data-icon="retina">網膜と光受容</button>
+</div>
+</div>
+<section class="player" aria-label="眼のシミュレーション">
+<div class="bar">
+<div class="scene"><h2 id="now"></h2></div>
+<div class="toolbar">
+<label class="switch"><input id="labels" type="checkbox" checked>名称</label>
+<div class="zoom" role="group" aria-label="図の拡大縮小">
+<button id="minus" aria-label="縮小" data-icon="minus"></button>
+<button id="fit" aria-label="元の大きさに戻す">100%</button>
+<button id="plus" aria-label="拡大" data-icon="plus"></button>
+</div>
+</div></div>
+<div class="stage">
+<div id="viewport" tabindex="0" aria-label="観察図。拡大時にドラッグで移動できます。">
+<svg id="diagram" role="img" class="art" viewBox="0 0 818 456" xmlns="http://www.w3.org/2000/svg">
+<defs id="defs"></defs><g id="paint"></g></svg>
+</div>
+<aside>
+<div>
+<h3 id="sideTitle" class="sideTitle"></h3>
+<div id="sideInfo" class="sub"></div>
+<svg id="inset" class="art" viewBox="0 0 240 190" role="img"><g id="mini"></g></svg>
+</div>
+<dl id="states"></dl>
+</aside>
+</div>
+<div class="condition">
+<span id="parameter"></span>
+<div class="range" id="range">
+<button id="low"></button><input id="slider" type="range" min="0" max="1000" value="0"><button id="high"></button>
+</div>
+<div class="choices" id="choices" role="group" aria-label="屈折の状態" hidden>
+<button data-type="0">正視</button><button data-type="1">近視</button><button data-type="2">遠視</button>
+</div>
+<label class="switch" id="option"><input id="toggle" type="checkbox"><span id="optText"></span></label>
+</div>
+<p id="caption"></p>
+<div class="transport">
+<button id="play"></button>
+<div class="speeds" role="group" aria-label="再生速度">
+<button data-speed=".25">0.25×</button><button data-speed=".5">0.5×</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2">2×</button>
+</div>
+<button id="reset" data-icon="reset" aria-label="この場面をリセット"><span>リセット</span></button>
+<span id="repeatHint"></span>
+</div>
+</section>
+<p class="notice">説明用の模式モデルです。視力検査や医学的診断には使えません。</p>
+<section id="learn"></section>
+<details><summary>模式図の見方と参考資料</summary>
+<p>ヒトの眼のしくみを説明するための模式モデルです。長さ・時間・色・細胞の数や配置は実際と異なります。図の中の光の動きは、進む方向を示しています。視力検査、医学的診断、眼鏡の度数の決定には使えません。</p>
+<p>光線は物体上の一点から来た光の一部です。角膜と水晶体での屈折をそれぞれ一か所にまとめ、焦点のずれを強調しました。網膜より後ろの破線は、網膜で光を受け止めなかったと仮定した延長線です。遠近調節では、瞳孔径と両眼の向きの変化を省略しています。</p>
+<div class="refs">
+<a href="https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work" target="_blank" rel="noreferrer">眼の構造と光の経路（NEI）</a>
+<a href="https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/refractive-errors/types-refractive-errors" target="_blank" rel="noreferrer">屈折異常（NEI）</a>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK482132/" target="_blank" rel="noreferrer">毛様体筋（NCBI）</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4919817/" target="_blank" rel="noreferrer">瞳孔の調節（PMC）</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10016624/" target="_blank" rel="noreferrer">網膜のON・OFF経路（PMC）</a>
+</div></details>
+<footer><span>見える生物学　｜　高校生物・動物の反応と行動</span><span>見える眼の仕組み</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="helpTitle"><h2 id="guideTitle">使い方</h2><button id="close" aria-label="閉じる" data-icon="close"></button></div>
+<p>上のボタンから、観察したい場面を自由に選べます。<strong>再生</strong>すると、その場面の変化を繰り返します。再生速度は0.25〜2倍です。</p>
+<p>スライダーや両端のボタンで条件を変えると、自動再生が止まり、その状態をゆっくり観察できます。遠くに調節を固定して、近くの花にピントが合うか比べてみましょう。</p>
+<p>「名称」で図のラベルを切り替えます。<strong>＋</strong>で拡大した図は指やマウスで動かせます。倍率を押すと全体に戻ります。</p>
+<p>この教材は説明用の模式モデルです。視力検査や診断には使えません。</p>
+</dialog>
+<noscript>この教材を操作するには、JavaScriptを有効にしてブラウザで開いてください。</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=s=>Array.from(document.querySelectorAll(s));
+const icons={
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.2 2.8c-1 .5-1.2 1-1.2 2.1M12 17h.01"/>',
+ full:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>',
+ close:'<path d="M5 5l14 14M5 19L19 5"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',
+ eye:'<path d="M1.5 12Q12-3 22.5 12 12 27 1.5 12Z"/><circle cx="12" cy="12" r="4"/>',
+ ray:'<path d="M2 5h8l12 13M2 19h8L22 6M2 12h20M10 2v20"/>',
+ pupil:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+ retina:'<path d="M5 15V7a2 2 0 1 1 4 0v8m0 0H5m2 0v5M14 15l2.5-12 2.5 12h-5zm2.5 0v5M5 20h4m5 0h5"/>',
+ reset:'<path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1 7"/>',
+ play:'<path d="M6 4l13 8-13 8Z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+ moon:'<path d="M20 15A9 9 0 0 1 9 4a9.1 9.1 0 1 0 11 11Z"/>',
+ sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
+ far:'<path d="M2 12h19m-6-6 6 6-6 6" transform="rotate(180 12 12)"/>',
+ near:'<path d="M2 12h19m-6-6 6 6-6 6"/>'
+};
+const icon=name=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''), round=x=>Math.round(x*100)/100,clamp=x=>Math.min(1,Math.max(0,x));
+const path=(d,fill='none',stroke='none',w=1,extra='')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const circle=(x,y,r,f,s='none',w=1,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}" ${extra}/>`;
+const ellipse=(x,y,rx,ry,f,s='none',w=1,extra='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${s}" stroke-width="${w}" ${extra}/>`;
+const group=(transform,content,attrs='')=>`<g transform="${transform}" ${attrs}>${content}</g>`;
+const label=(x,y,t,cls='',anchor='middle')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${t}</text>`;
+const lead=(x,y,X,Y,tx,ty,t,anchor='middle',cls='',color='#577c74')=>path(`M${x} ${y}L${X} ${Y}H${tx}`,'none',color,1.65)+circle(x,y,3.4,color,'white',1.3)+label(tx,ty,t,cls,anchor);
+const gradient=(id,colors,attr='',kind='linearGradient')=>`<${kind} id="${id}" ${attr}>${colors.map((c,i)=>`<stop offset="${100*i/(colors.length-1)}%" stop-color="${c}"/>`).join('')}</${kind}>`;
+const radial=(id,colors,attr='cx="35%" cy="26%" r="76%"')=>gradient(id,colors,attr,'radialGradient');
+const grad=name=>'url(#'+name+')',vertical='x1="0" x2="0" y1="0" y2="1"';
+const teal='#148675',aqua='#57bfc9',purple='#8463ab',red='#ce6266',gold='#df870b',green='#40886c',blue='#437cae';
+$('defs').innerHTML=[
+ radial('vitreous',['#ffffff','#f3fbff','#e7f7fa','#cde9f0'],'cx="45%" cy="40%" r="61%"'),
+ gradient('sclera',['#d0e8ed','#f0f6f7','#a5c2cd'],vertical),
+ gradient('retina',['#f19072','#ffb88a','#ffa481'],vertical),
+ gradient('choroid',['#ab5353','#7e394d','#b8645c'],vertical),
+ radial('lens',['#f5ffff','#d1f6fa','#8ad8e0','#57b5c0']),
+ gradient('cornea',['#8ad0df','#ecffff','#b8e7ec']),
+ gradient('nerve',['#f2bb65','#ffe6ae','#e7a35c'],vertical),
+ gradient('muscle',['#f0a098','#d96568','#ae4553'],vertical),
+ gradient('irisEdge',['#39877f','#18535a','#244151']),
+ radial('petal',['#ffb888','#fc7554','#dc4e44']),
+ radial('pollen',['#ffffb6','#ffdd59','#f49b22']),
+ gradient('leaf',['#93d89b','#318f72']),
+ gradient('glass',['#9cbfed','#e8f5ff','#a4ccef']),
+ radial('irides',['#805f39','#96bd94','#4c9e8b','#2b7979','#173d4a'],'cx="50%" cy="50%" r="50%"'),
+ radial('whiteEye',['#fff','#f8fcff','#dfedf4','#abc7d2'],'cx="53%" cy="48%" r="56%"'),
+ radial('nucleus',['#ebd8ff','#a679c9','#7b53a5']),
+ gradient('cone',['#f9b190','#e68161','#ffc4a5'],vertical),
+ gradient('rod',['#8f83cc','#cbc4f0','#9987d3'],vertical),
+ radial('bi',['#fffaf3','#ffd88b','#dfa656']),
+ radial('gang',['#d3fff5','#81cdb5','#48a390'])
+].join('');
+const arrow=(x,y,size,c,angle=0)=>group(`translate(${x} ${y}) rotate(${angle})`,path(`M${-size} ${-size*.6} L${size*.35} 0 L${-size} ${size*.6} L${-size*.7} 0Z`,c));
+const point=(x,y,r=4)=>circle(x,y,r,'#fff9c2','#d57800',1.6);
+let mode=0,type=1,value=0,check=false,playing=false,speed=1,zoom=1,phase=0,time=0,tween=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Optical sections. Positive x points from the cornea toward the retina.
+const flower=path('M0 0Q-8 39 3 96','none','#378463',4)
+ +path('M-3 56Q-30 58-34 31Q-7 28-3 56M-1 75Q26 78 34 48Q11 47-1 75',grad('leaf'),'#31815e',1.4)
+ +path('M-4 55L-26 38M0 74L26 55','none','#ade2a3',1.6)
+ +repeat(9,i=>group('rotate('+(i*40)+')',path('M0 0C-9-7-13-21-6-27Q0-32 6-27C13-21 9-7 0 0',grad('petal'),'#d64c3c',1.25)+path('M0 -7V-21','none','#ff9c75',1.6)))
+ +circle(0,0,11,grad('pollen'),'#cf7127',1.25)
+ +repeat(10,i=>circle(Math.cos(i*.628)*7.4,Math.sin(i*.628)*7.4,1.1,'#e58420'))+point(0,0,3.9);
+function shells(dx){
+ let g='';
+ // Four nested contours meet at the corneoscleral junction.
+ const wall=(rx,ry,start,top,fill,s,w)=>{
+  const x=455+rx+dx;
+  return path(`M${start} ${top} C315 ${228-ry+12} 388 ${228-ry} 455 ${228-ry} C${455+.56*(rx+dx)} ${228-ry} ${x} ${228-.57*ry} ${x} 228 S${455+.56*(rx+dx)} ${228+ry} 455 ${228+ry} C388 ${228+ry} 315 ${228+ry-12} ${start} ${456-top} Q188 228 ${start} ${top}Z`,fill,s,w);
+ };
+ g+=wall(214,200,262,114,grad('sclera'),'#6f929f',2.3);
+ g+=wall(203,190,268,123,grad('choroid'),'#8f4c51',1.6);
+ g+=wall(196,183,275,128,grad('retina'),'#ae5948',1.3);
+ g+=wall(187,174,284,135,grad('vitreous'),'#d57c60',1.45);
+ g+=path(`M364 80Q461 31 ${544+dx*.48} 85`,'none','#fff',6,'opacity=".66"');
+ // Nerve bundle emerges away from the optical axis at the optic disc.
+ let x=620+dx*.89;
+ let bundle=path('M6 -17 C47 4 65 25 110 20 Q122 28 116 63 C65 72 26 36-10 17',grad('nerve'),'#ae774d',2.2);
+ bundle+=repeat(6,i=>path(`M${4-2*i} ${-12+i*5} Q55 ${21+i*7} 113 ${26+i*6}`,'none',i%2?'#fdf0bb':'#df9854',2.4));
+ bundle+=path('M-12 14 Q-3 -2 4 -17L12 -12 0 19Z','#ffe3a0');
+ bundle+=path('M3 -11C-5 -19-11-19-14-26M-3 5C-29 1-31 25-47 27M-2 6C-15 2-37-4-45-19M-26 17Q-43 17-57 13M-33-9L-48-9','none','#db8e86',1.65);
+ bundle+=path('M-5 3Q25 21 47 32T114 41','none','#be6861',2.4);
+ bundle+=path('M-6 7Q26 27 46 36T114 46','none','#5f8fb2',2.2);
+ bundle+=ellipse(115,41,5,21,'#efb86d','#b6834d',1.4);
+ g+=group(`translate(${x} 309)`,bundle);
+ // Cornea and aqueous humor
+ g+=path('M263 114 C225 137 202 178 202 228 S225 319 263 342 Q280 316 295 289 L321 228 295 167 Q278 135 263 114Z','#e8fbff');
+ g+=path('M263 114 C224 137 202 178 202 228 S224 319 263 342 L273 331 C234 304 214 275 214 228 S234 152 273 125Z',grad('cornea'),'#598e9c',2.1);
+ g+=path('M210 202Q215 168 242 142','none','#fff',4);
+ return g;
+}
+const sectionCache=[0,57,-55].map(shells);
+function lensSection(a,gap=46){
+ const w=26+17*a,h=80-8*a, r=119-23*a;
+ const lens=`M0 ${-h} C${-w*1.25} ${-h*.88} ${-w*1.42} ${h*.74} 0 ${h} C${w*1.51} ${h*.84} ${w*1.51} ${-h*.84} 0 ${-h}Z`;
+ let g='';
+ for(const flip of [1,-1]){
+  let t=path(`M267 -107 Q272 -83 270 ${-gap-10} Q269 ${-gap+2} 277 ${-gap} Q284 ${-gap} 281 ${-gap-12} Q279 -89 289 -103Z`,grad('irisEdge'),'#285263',1.8)
+   +path(`M274 -92L275 ${-gap-9}`,'none','#6eb2a2',2.7);
+  // Ciliary processes advance medially and the suspensory fibers loosen.
+  t+=repeat(8,i=>{
+    const u=(i-3.5)/3.5,xx=322-6*a+u*29,yy=-r-5+3*Math.cos(i*2),X=324+w*.52*u,Y=-h+13*u*u;
+    return path(`M${xx} ${yy} Q${(xx+X)*.5+a*(i%2?10:-10)} ${(yy+Y)*.5} ${X} ${Y}`,'none',i%2?'#7860a2':'#a78ccc',2.15);
+  });
+  t+=path(`M262 -111 Q285 -147 371 -158 Q354 ${-r-22} 350 ${-r-2} Q344 ${-r+6} 339 ${-r-1} Q333 ${-r-9} 329 ${-r+1} Q324 ${-r+6} 316 ${-r-1} Q310 ${-r-7} 305 ${-r+1} Q298 ${-r+7} 289 ${-r+1} L279 -99Z`,grad('muscle'),'#963e52',2);
+  t+=repeat(5,i=>path(`M${279+3*i} ${-115+i*2.4}Q312 ${-139+7*i+4*a*i} ${357-i*4} ${-149+i*6+3.5*a*i}`,'none',i%2?'#ba4655':'#faad9d',2.1));
+  g+=group(`translate(0 228) scale(1 ${flip})`,t);
+ }
+ g+=group('translate(324 228)',path(lens,grad('lens'),'#258e9f',2.4)+group('scale(.69 .82)',path(lens,'#e9ffff67','#ffffff92',1.8))
+ +path(`M${-w*.62} ${-h*.6} Q${-w*1.08} ${-h*.13} ${-w*.69} ${h*.48}`,'none','#fff',3.5,'opacity=".85"'));
+ return g;
+}
+function frontRing(a){
+ let r=66-11*a,l=49-4*a;
+ let g=circle(120,95,84,'#feece4','#ba6159',1.6)+circle(120,95,(r+82)/2,'none','#d87271',82-r)+circle(120,95,r,'#f8ffff','#aa4d54',1.8);
+ g+=repeat(54,i=>group(`rotate(${i*360/54} 120 95)`,
+  path(`M118 ${95-r+2} Q117 ${95-r-7} 118 15 Q121 11 122 15 L122 ${95-r+2} Q120 ${95-r+5} 118 ${95-r+2}`,'#ee9987','#ab4551',.65)
+ +path(`M120 ${95-r+3} Q${120+4*a} ${95-(l+r)*.5} 120 ${95-l+.5}`,'none',purple,1.65)));
+ g+=circle(120,95,l,grad('lens'),'#218795',1.7)+circle(120,95,l*.79,'none','#fff9',1.6)+path(`M${120-l*.76} 86Q${120-l*.63} 67 111 60`,'none','white',4);
+ for(let i=0;i<4;i++){
+  const one=a>.5?95:85,two=a>.5?79:94;
+  g+=group(`rotate(${i*90} 120 95)`,path(`M${120+one} 95H${120+two}`,'none',teal,2.5)+arrow(120+two,95,7,teal,a>.5?180:0));
+ }
+ return g;
+}
+function ray(points,phase,color=gold,width=2.5,opacity=1){
+ let lines=[],sum=0;
+ for(let i=1;i<points.length;i++){
+  const [x,y]=points[i-1],[X,Y]=points[i],len=Math.hypot(X-x,Y-y);
+  lines.push({x,y,X,Y,len,dist:sum});sum+=len;
+ }
+ let g=path('M'+points.map(p=>p.join(' ')).join('L'),'none',color,width);
+ const count=Math.max(1,Math.round(sum/178));
+ for(let i=0;i<count;i++){
+   let d=sum*((phase+i)/count);
+   let seg=lines.find(s=>s.dist+s.len>=d)||lines.at(-1);
+   const {x,y,X,Y,len,dist}=seg,v=(d-dist)/len;
+   g+=arrow(x+(X-x)*v,y+(Y-y)*v,8,color,Math.atan2(Y-y,X-x)*180/Math.PI);
+ }
+ return `<g opacity="${opacity}">${g}</g>`;
+}
+function drawEye(){
+ const comp=mode===1,a=comp?0:value*(1-lock),near=comp?0:value;
+ // Paraxial tracing from the cornea. One strength term for accommodation,
+ // one for object vergence. The distance before the cornea is foreshortened.
+ const cornealPower=(38-32)/(121*38);
+ const restingLensPower=1/318-(38-32)/(121*32);
+ const dx=comp?[0,57,-55][type]:0,ret=642+dx,corr=comp&&type?value:0;
+ const focus=comp?642+dx*corr:324+1/(1/318+(a-near)*.00086);
+ const behind=focus-ret>.5,inFront=focus-ret<-.5;
+ const source=45+70*near,scale=.76+.44*near;
+ let g=sectionCache[comp?type:0]+lensSection(a);
+ if(comp){
+   if(corr>0){
+    const shape=type===1?'M-17 -78 Q8 0 -17 78 H17 Q-8 0 17 -78Z':'M0 -78 Q42 0 0 78 Q-42 0 0 -78Z';
+    g+=group(`translate(126 228) scale(${corr} 1)`,path(shape,grad('glass'),'#427eba',2.1),`opacity="${corr}"`);
+   }
+ }else{
+   g+=ellipse(source,229+97*scale,29*scale,4.8*scale,'#e1efe8')+group(`translate(${source} 228) scale(${scale})`,flower);
+ }
+ const rays=[];
+ for(let i=-2;i<=2;i++){
+   let f=i*.5;
+   const u=restingLensPower+.00086*a-1/(focus-324);
+   const incident=cornealPower+u/(1-121*u);
+   let y1=228+f*38,y2=228+f*38/(comp?1-77*incident:1);
+   let y3=228+(y2-228)/(1-121*u),y4=228+(y3-228)*(focus-ret)/(focus-324);
+   let pts=comp?[[20,y1],[126,y1],[203,y2],[324,y3],[ret,y4]]:
+    [[source+(1-near)*32,228+f*38*(1-near)],[203,y2],[324,y3],[ret,y4]];
+   rays.push(pts);
+   if(behind&&i%2===0)g+=path(`M${ret} ${y4} L${focus} 228`,'none','#bc6b13',2.1,'stroke-dasharray="5 5"');
+ }
+ g+=path('M'+rays[0].concat(rays[4].slice().reverse()).map(p=>p.join(' ')).join('L')+'Z','#ffd15f2e');
+ rays.forEach((pts,i)=>{g+=ray(pts,(.58+time*.86)%1,i===2?'#e39a24':gold,i===2?2:2.55)});
+ if(inFront||behind)g+=ellipse(ret,228,4,Math.abs(rays[0].at(-1)[1]-228)+3,'#e85f3d80','#c35136',1.5);
+ g+=circle(focus,228,10,'#ffc13750')+point(focus,228,6);
+ let l=lead(211,177,152,125,102,117,'角膜')
+ +lead(275,299,231,355,195,379,'虹彩')
+ +lead(268,244,207,284,187,307,'瞳孔')
+ +lead(302,102,236,52,190,43,'毛様体')
+ +lead(323,128+15*a,364,47,388,38,'チン小帯')
+ +lead(331+10*a,178,403,127,444,118,'水晶体')
+ +lead(455+(191+dx)*.756,228-178*.655,660+dx*.6,75,693+dx*.5,65,'網膜')
+ +label(464,302,'硝子体','mid')
+ +lead(620+dx*.89,309,588+dx*.42,399,575+dx*.4,422,'盲斑')
+ +lead(696+dx*.89,349,694+dx*.89,397,696+dx*.89,420,'視神経');
+ let fx=Math.min(766,focus+32);
+ l+=path(`M${focus} 217V183H${fx}`,'none','#ac650b',1.65)+label(fx,173,'焦点','light');
+ if(comp){
+   l+=label(70,169,'平行光','light');
+   if(type&&corr>.15)l+=label(104,344,type===1?'凹レンズ':'凸レンズ','blue');
+ }else if(near<.07)l+=label(81,169,'ほぼ平行','light');
+ else if(near>.82)l+=label(123,169,'広がる光','light');
+ if(behind)l+=label(738,272,'破線は延長','tiny light');
+ g+=`<g class="labels">${l}</g>`;
+ $('paint').innerHTML=g;
+ $('diagram').dataset.focus=round(focus);$('diagram').dataset.retina=ret;
+ $('diagram').dataset.accommodation=round(a);
+ if(comp){
+   const name=['正視','近視','遠視'][type],fixed=type&&!inFront&&!behind;
+   $('now').textContent=name+(type?(fixed?'・矯正あり':corr>.005?'・矯正中':'・矯正なし'):'・無調節');
+   $('mini').innerHTML=smallEyes(type);
+   showStats([['眼軸',type===0?'基準':type===1?'長い':'短い',teal],['矯正レンズ',!type?'不要':corr<.005?'なし':type===1?'凹レンズ':'凸レンズ',blue],['焦点の位置',behind?'網膜の後方':inFront?'網膜の手前':'網膜上',gold]]);
+   caption(!type?'正常な屈折状態（正視）では、調節を休めると遠くからの平行光が<strong>網膜上</strong>に集まります。':type===1?(fixed?'凹レンズで光を少し広げると、手前にあった焦点が<strong>網膜上</strong>に移ります。':'近視では、遠くからの光が<strong>網膜の手前</strong>に集まり、網膜上では広がります。'):(fixed?'凸レンズで光を少し集めると、後方にあった焦点が<strong>網膜上</strong>に移ります。':'遠視では、調節を休めると焦点が<strong>網膜の後方</strong>にずれます。'));
+ }else{
+   $('now').textContent=near<.08?'遠くの物体':near>.92?'近くの物体':'物体との距離';
+   $('mini').innerHTML=frontRing(a);
+   showStats([['毛様体筋',state(a,'弛緩','収縮','中間'),red],['チン小帯',state(a,'張る','ゆるむ','張力は中程度'),purple],['水晶体',state(a,'薄い','厚い','中間の厚さ'),aqua]]);
+   caption(check?(behind?'遠くに調節を固定したまま花を近づけると、焦点が<strong>網膜の後方</strong>にずれます。':'遠くに調節を固定しています。花を近づけて焦点の位置を見てみましょう。'):near<.08?'遠くを見るとき、毛様体筋がゆるみ、張ったチン小帯に引かれて<strong>水晶体が薄く</strong>なります。':near>.92?'近くを見るとき、毛様体筋が収縮し、チン小帯がゆるんで<strong>水晶体が厚く</strong>なります。':'花が近いほど水晶体は厚くなります。光を曲げる力が強まり、<strong>網膜上</strong>に焦点が合います。');
+ }
+}
+function smallEyes(selected){
+ return repeat(3,i=>{
+  const r=[0,15,-15][i],end=159+r;
+  let g=ellipse(115+r/2,0,48+r/2,27,'#ecf7fc','#7094a0',1.4)
+  +path(`M${end-28} -24 Q${end+28} 0 ${end-28} 24`,'none','#d87e6d',3)
+  +ellipse(85,0,6.5,17,grad('lens'),'#459eab',1.3);
+  for(let f of [-1,1]){
+   const h=f*14,Y=-h*r/74;
+   g+=path(`M35 ${h}H85L${end} ${Y}`,'none',gold,2);
+   if(i===2)g+=path(`M${end} ${Y}L159 0`,'none',gold,1.5,'stroke-dasharray="3 3"');
+  }
+  g+=point(159,0,3.5)+label(213,5,['正視','近視','遠視'][i],'tiny');
+  if(selected===i)g+=arrow(16,0,9,teal);
+  return group('translate(0 '+(32+i*63)+')',g)
+ });
+}
+
+const irisCenter=[407,223];
+const radialFiber=repeat(170,i=>{
+ const angle=round(i*360/170),n=(i*29%67)/67,k=(i*11%43)/43;
+ let ray1=path(`M${n*4} ${-35-38*k} Q${2+8*n} -95 0 ${-119-24*n}`,'none',['#eee3a0','#145256','#91d2b0','#25605c'][i%4],round(1.4+2*k),`opacity="${.36+.24*k}"`);
+ if(i%4===1)ray1+=path(`M0 -127 Q-3 -82 -4 ${-65-29*k}`,'none','#dddb94',1.2,'opacity=".55"');
+ return group(`rotate(${angle})`,ray1);
+});
+const eyeShape='M68 232 C144 112 292 57 406 60 C542 62 656 136 747 220 C660 320 540 375 404 372 Q216 370 68 232Z';
+const eyeBase=path('M75 204Q196 33 386 39 Q593 42 746 195 Q541 31 389 57 Q210 67 75 204Z','#fce4d8')
+ +path('M89 267Q380 536 727 256 Q405 513 89 267Z','#fdeadd')
+ +path(eyeShape,grad('whiteEye'),'#b78e7a',2.2)
+ +path('M68 232Q104 213 120 230Q111 247 128 271Q95 258 68 232Z','#eca197','#b77970',1.8)
+ +path('M112 234C145 222 145 229 180 221S216 220 234 210M175 221Q196 207 202 196M118 251Q170 291 206 270M157 274L185 296M715 223Q670 212 634 247T585 250M659 224Q631 224 607 209M666 228Q649 262 629 269','none','#dea39b',1.55,'opacity=".8"')
+ +group('translate(407 223)',circle(0,0,145,grad('irides'),'#1c4c4f',4)+radialFiber+circle(0,0,137,'none','#1b555c69',6));
+function drawPupil(){
+ const b=value,r=90-54*b;
+ let iris=repeat(62,i=>group(`rotate(${i*360/62})`,path(`M0 ${-r-3} Q6 ${-r-19} 1 ${-r-22-i*7%16}`,'none',i%2?'#aed19b':'#176350',2,'opacity=".76"')));
+ iris+=circle(0,0,r+8,'none','#616634',12)+circle(0,0,r+8,'none','#cfab64',7)
+ +circle(0,0,r,'#112a35','#284a43',3)+circle(0,0,r*.83,'#112531')
+ +ellipse(-40,-52,25,18,'#ffffffcf','none',0,'transform="rotate(-27 -40 -52)"')+circle(-12,-69,7,'#ffffffee')
+ +path('M45 102Q97 76 109 38','none','#ffffff4a',7);
+ let g=eyeBase+group('translate(407 223)',iris)
+ +path('M68 232 C144 112 292 57 406 60 C542 62 656 136 747 220','none','#735747',5)
+ +path('M75 237Q230 369 404 372Q608 375 744 225','none','#ae806a',2.2);
+ let t=lead(411,228,557,141,663,131,'瞳孔')
+ +lead(311,155,213,111,159,101,'虹彩')
+ +lead(230,263,187,325,137,348,'強膜')
+ +lead(407+r*.65,223+(r+9)*.76,558,345,662,370,'瞳孔括約筋')
+ +lead(335,310,284,383,239,410,'瞳孔散大筋');
+ g+=`<g class="labels">${t}</g>`;
+ $('paint').innerHTML=g;
+ $('diagram').dataset.diameter=round(r*2);
+ let R=r*.53;
+ let mini='';
+ for(const side of [1,-1]){
+  mini+=group(`translate(99 93) scale(1 ${side})`,path(`M-8 -76 L-6 ${-R-6} Q0 ${-R+5} 6 ${-R-6} L8 -76Z`,grad('irisEdge'),'#305952',1.6)
+    +circle(0,-R-6,4.5,'#dfb569'));
+ }
+ mini+=ellipse(149,93,24,67,grad('lens'),'#278e99',1.6);
+ for(let i=-4;i<=4;i++){
+  const h=i*15;
+  let stop=Math.abs(h)>R;
+  mini+=ray(stop?[[9,93+h],[92,93+h]]:[[9,93+h],[149,93+h],[226,93+h*.54]],(time*.8+.48)%1,gold,1.5+b*1.1,.42+b*.58);
+ }
+ mini+=label(56,182,'光','tiny light')+label(104,182,'虹彩','tiny')+label(178,182,'水晶体','tiny');
+ $('mini').innerHTML=mini;
+ $('now').textContent=state(b,'暗い場所','明るい場所','光の強さ');
+ showStats([['瞳孔',state(b,'大きい','小さい','中くらい'),'#28464b'],['瞳孔括約筋',state(b,'弛緩','収縮','中間'),'#cfab64'],['瞳孔散大筋',state(b,'収縮','弛緩','中間'),teal]]);
+ caption(b<.12?'暗いとき、虹彩の<strong>瞳孔散大筋</strong>が収縮して瞳孔が開き、より多くの光を取り込みます。':b>.88?'明るいとき、虹彩の<strong>瞳孔括約筋</strong>が収縮して瞳孔が小さくなり、入る光を制限します。':'虹彩にある筋肉のはたらきで<strong>瞳孔の大きさ</strong>が変わり、眼に入る光の量が調節されます。');
+}
+
+function receptor(y,cone){
+ const f=cone?grad('cone'):grad('rod'),s=cone?'#ba654d':'#7664b1';
+ let g=path(cone?'M592 -17Q619 -21 644 -11L718 -3Q723 0 718 3L644 11Q620 21 592 17Z':'M592 -12Q620 -15 644 -10L719 -10Q726 0 719 10L644 10Q620 15 592 12Z',f,s,1.85);
+ g+=repeat(16,i=>{let h=cone?10-.45*i:8;return path(`M${650+i*4} ${-h}v${2*h}`,'none',s,1.5)});
+ g+=path('M591 -5L580 -5 Q570 -5 564 -13 C548 -32 515 -18 509 -7 Q501 -4 488 -4 L477 -5 Q461 -17 454 -12 Q448 0 454 12 Q461 17 477 5 H492 Q505 4 510 9 C523 24 551 25 564 13 Q575 5 580 5 L591 5Z',f,s,1.9)
+ +ellipse(540,0,14,13,cone?'#da6c56':'#8870bf',s,1.3)
+ +ellipse(537,-4,5,3,'#ffffff75')
+ +repeat(5,i=>path(`M${600+7*i} -9q-4 10 0 18`,'none',s,1.5))
+ +path('M590 -11Q582 0 590 11','none',s,2.2);
+ return group(`translate(0 ${y})`,g);
+}
+function branchedCell(x,y,gang){
+ const f=gang?grad('gang'):grad('bi'),s=gang?'#338c7d':'#b3823e',r=gang?28:24;
+ let g='';
+ if(!gang)g+=path('M-17 0H-67Q-76 0 -78-10M-68 0L-79 10','none',s,10)+path('M-17 0H-67Q-76 0 -78-10M-68 0L-79 10','none','#f4c57d',6);
+ else g+=path('M-22 0Q-69 -6 -69 51V99Q-69 119 -94 119H-124','none',s,13)+path('M-22 0Q-69 -6 -69 51V99Q-69 119 -94 119H-124','none','#88d7bd',8);
+ for(const sign of [1,-1]){
+  let d=gang?'M18 0Q50 1 53 18T76 39M43 8Q54 11 66 4T85 6M61 28Q75 22 86 19':'M17 0H64Q74 0 84 12L98 12 M61 0H98M67 1Q79 9 83 23';
+  g+=group('scale(1 '+sign+')',path(d,'none',s,7)+path(d,'none',gang?'#84cfb8':'#fcd793',3.8));
+ }
+ g+=ellipse(0,0,r+5,r,f,s,2)+circle(0,0,r*.55,gang?'#45a18e':'#df994c',s,1.3)+circle(-4,-4,4,'#fff8');
+ return group(`translate(${x} ${y})`,g);
+}
+const retinaBase=(()=>{
+ let g=path('M36 113H743V367H36Q61 236 36 113Z','#f1faf8')
+ +path('M402 113H747V367H402Q425 230 402 113Z','#fbf6f0')
+ +repeat(8,i=>group(`translate(733 ${127+i*32})`,path('M-4 -12Q-16 -14-22 -10 M-6 10Q-17 12-27 9 M-3 0Q-11 -3-16 1','none','#96745b',4)+path('M0 -15L23 -16 21 15 0 15-5 5Z','#a17b65','#785347',1.5)+ellipse(10,0,5,9,'#735146')))
+ +receptor(144,false)+receptor(240,true)+receptor(312,false)+receptor(350,false);
+ // Neighboring neurons are shown in pale colors. Only one cone pathway is traced.
+ g+=' <g opacity=".32">'+branchedCell(166,161,true)+branchedCell(334,147,false)+branchedCell(330,322,false)+'</g>';
+ return g+branchedCell(157,240,true)+branchedCell(340,240,false);
+})();
+function synapse(b){
+ let f=1-b;
+ let g=path('M152 9H238V149H155C123 151 137 128 122 116 Q105 103 107 79 Q105 53 127 39Q146 25 152 9Z',grad('cone'),'#b86150',2)
+  +path('M2 35Q84 29 81 71Q91 144 2 133',grad('bi'),'#bc8942',2)
+  +repeat(3,i=>group(`translate(74 ${56+i*28})`,path('M0 -4L10 -7 14 0 10 7 0 4Z','#649f93','#387e72',1.5)));
+ for(let i=0;i<7;i++){
+  const x=131+(i%3)*34+(i>5?46:0),y=55+Math.floor(i/3)*32;
+  g+=circle(x,y,12,'#fff2de','#c47456',1.8)+repeat(4,j=>circle(x+Math.cos(j*1.57)*5,y+Math.sin(j*1.57)*5,2.65,'#824eac'));
+ }
+ g+=repeat(17,i=>{
+  const v=(time*.87+i*.267)%1;
+  return circle(114-v*29,51+(i*17%66),3.1,'#8d54b7','none',0,`opacity="${clamp(1.1+15*f-i)}"`);
+ });
+ return g+label(47,169,check?'OFF双極細胞':'ON双極細胞','tiny')+label(175,169,'錐体','tiny');
+}
+function drawRetina(){
+ let b=value,output=check?1-b:b;
+ let g=retinaBase;
+ // Two rays from one point reach the highlighted cone's outer segment.
+ g+=path('M26 181L688 240 26 299Z','#ffd567','none',0,'opacity="'+(.15*b)+'"');
+ g+=repeat(2,i=>ray([[26,181+i*118],[688,240]],(time*.95+.55)%1,gold,1.6+1.1*b,b*.94));
+ g+='<g opacity="'+b+'">'+circle(688,240,10,'#ffd15669')+point(688,240,4.8)+'</g>';
+ g+=repeat(10,i=>circle(448-9*((time*1.2+i/9)%1),228+(i*11%25),2,purple,'none',0,`opacity="${clamp(1+9*(1-b)-i)}"`));
+ g+=repeat(9,i=>circle(252-9*((time*1.05+i/9)%1),229+(i*11%24),2.1,purple,'none',0,`opacity="${clamp(.9+8*output-i)}"`));
+ // Action potentials are represented only on a ganglion cell axon.
+ g+=repeat(6,i=>{
+   let v=(time*.82+i/6)%1;
+   let x=88,y=260+v*146;
+   if(y>353){x-=y-353;y=359}
+   return circle(x,y,4.4,'#166495','#fff',1.2,`opacity="${clamp(.8+5*output-i)}"`);
+ });
+ g+=path('M42 37H754','none',gold,3.3)+arrow(755,37,13,gold)
+ +label(385,44,'光の進む向き','light')
+ +path('M752 422H40','none',purple,3.3)+arrow(41,422,13,purple,180)
+ +label(392,430,'信号の伝わる向き','neural');
+ let l=lead(157,214,118,100,117,89,'神経節細胞')
+ +lead(334,214,314,100,302,89,(check?'OFF':'ON')+'双極細胞')
+ +lead(575,145,550,100,509,89,'杆体')
+ +lead(682,240,670,103,653,89,'錐体')
+ +lead(738,327,715,386,688,397,'色素上皮')
+ +lead(443,258,413,365,365,390,'グルタミン酸','middle','neural',purple)
+ +label(90,393,'視神経へ','blue')
+ +label(53,139,'硝子体側','tiny mid','start')
+ +circle(445,240,25,'none',purple,2.4,'stroke-dasharray="4 4"');
+ g+=`<g class="labels">${l}</g>`;
+ $('paint').innerHTML=g;
+ $('now').textContent=state(b,'暗所','明所','中間')+'・'+(check?'OFF':'ON')+'経路';
+ $('mini').innerHTML=synapse(b);
+ $('diagram').dataset.release=round(1-b);$('diagram').dataset.output=round(output);
+ showStats([['錐体の膜電位',state(b,'脱分極','過分極','中間'),red],['グルタミン酸',state(b,'多い','少ない','中程度'),purple],[(check?'OFF':'ON')+'双極細胞',state(output,'過分極','脱分極','中間'),'#e7b65d'],['神経節細胞の発火',state(output,'少ない','多い','中程度'),blue]]);
+ caption(b<.08?'暗いとき、視細胞は<strong>グルタミン酸を多く放出</strong>し、'+(check?'OFF双極細胞は脱分極します。':'ON双極細胞は過分極します。'):b>.92?'光を受けた視細胞は<strong>過分極</strong>し、グルタミン酸の放出が減ります。'+(check?'OFF双極細胞は過分極します。':'ON双極細胞は脱分極します。'):'光が強いほど、視細胞からのグルタミン酸の放出は減り、'+(check?'OFF':'ON')+'経路の応答は<strong>'+(check?'弱く':'強く')+'</strong>なります。');
+}
+
+const settings=[
+ {name:'物体までの距離',low:'遠い',high:'近い',option:'遠くに調節を固定',side:'毛様体と水晶体',info:'虹彩の奥を正面から見る',hint:'再生すると花が近づいたり遠ざかったりします',alt:'眼の断面。花から来る光は角膜・瞳孔・水晶体・硝子体を通り網膜に届きます。',
+ notes:[['角膜と水晶体の分担','透明な角膜で光が大きく曲がり、水晶体の厚さが変わってピントが合います。花までの距離を縮めて描き、花の中心から来る光だけを示しました。物体全体の像は網膜上で上下左右が逆になります。'],['チン小帯を引く力','毛様体にある毛様体筋が収縮すると、筋の輪の内径が小さくなります。チン小帯の張力が弱まり、水晶体は自身の弾性で丸みを増します。正面図では水晶体の直径がわずかに小さくなります。'],['盲斑に像ができると','網膜で受け取った光の情報は、視神経を通って脳へ伝わります。視神経が眼球から出る部分を視神経乳頭といいます。ここには視細胞がないので、その位置に届いた光は感じられません。']]},
+ {name:'屈折の状態',option:'矯正レンズをつける',side:'焦点の位置を比較',info:'遠くを見るとき・矯正なし',hint:'再生すると矯正の前後を繰り返します',alt:'眼軸の長さの違いによる正視・近視・遠視の比較。遠くからの平行光を示します。',
+ notes:[['遠くの物体で比べる理由','毛様体筋がゆるんでいるとき、遠くからの平行光が網膜上に集まるのが正視です。ここでは眼自体の屈折力をそろえ、眼球の前後の長さ（眼軸）だけを変えました。実際には角膜などの屈折力も関係します。'],['凹レンズと凸レンズ','近視では凹レンズで光を広げ、遠視では凸レンズで光を集めて、焦点を網膜上に移します。遠視でも、水晶体を厚くする調節で遠くがはっきり見えることがあります。'],['焦点と網膜上の像','網膜で光が一点に集まらないと点の像が広がり、ぼやけて見えます。破線は光の進路を仮に延長した線です。']]},
+ {name:'周囲の明るさ',low:'暗い',high:'明るい',side:'瞳孔と光の通り道',info:'虹彩と水晶体の断面',hint:'再生すると周囲の明るさが変わります',alt:'正面から見た虹彩と瞳孔。周囲が明るくなると、瞳孔の直径が小さくなります。',
+ notes:[['瞳孔は虹彩の中央の穴','色のついた部分が虹彩です。瞳孔の縁を囲む輪状の瞳孔括約筋と、外側に向かって放射状に走る瞳孔散大筋が、瞳孔の大きさを変えます。'],['光に対する反射','網膜で受けた光の情報は中脳に伝わります。明るいと副交感神経を介して瞳孔括約筋が収縮します。暗いと交感神経を介した瞳孔散大筋の収縮などで瞳孔が開きます。'],['暗順応との違い','暗い場所に移った後、時間をかけて見えやすくなる暗順応には、視細胞の感度の変化なども関わります。']]},
+ {name:'網膜への光',low:'暗い',high:'明るい',option:'OFF経路に切り替え',side:'錐体のシナプス',info:'紫の粒はグルタミン酸',hint:'再生すると光の強さが変わります',alt:'網膜の断面。左の硝子体側から来た光が右の視細胞に達し、信号は双極細胞、神経節細胞の順に伝わります。',
+ notes:[['杆体（かんたい・桿体）','細長い棒状の外節をもつ視細胞です。弱い光に敏感で、薄暗い場所での明暗の識別に役立ちます。杆体だけでは色の違いを見分けられません。'],['錐体（すいたい）','先細りの外節をもち、明るい場所で細部や色を見分けるのに役立ちます。ヒトには、主に短波長・中波長・長波長の光に感度が高い3種類の錐体があります。'],['光と信号の向き','光は硝子体側から神経節細胞や双極細胞の層を通り、奥の視細胞の外節に達します。神経節細胞の軸索は網膜の内面を走り、束になって視神経をつくり、脳へ信号を送ります。盲斑には視細胞がありません。'],['視細胞の応答','暗いときは陽イオンが外節に流入し、視細胞は比較的高い膜電位を保ちます。光を受けると陽イオンの流入が減り、膜電位がより負になります（過分極）。視細胞と双極細胞では主に連続的な膜電位の変化で情報を伝え、神経節細胞では活動電位（軸索上の青い点）の頻度などで伝えます。'],['ON経路とOFF経路','図では神経節細胞の受容野の中心にある錐体への光刺激を想定して、明るくなると応答が強まるON経路と、暗くなると応答が強まるOFF経路を簡略化しました。杆体からの経路、水平細胞やアマクリン細胞、順応の時間経過は省略しています。']]},
+];
+function showStats(list){
+ const s=list.map(([k,v,c])=>`<div class="row"><dt><i style="--dot:${c}"></i>${k}</dt><dd>${v}</dd></div>`).join('');
+ if($('states').innerHTML!==s)$('states').innerHTML=s;
+}
+function state(v,low,high,mid){return v<.09?low:v>.91?high:mid}
+function caption(s){if($('caption').innerHTML!==s)$('caption').innerHTML=s}
+const pressed=(b,v)=>b.setAttribute('aria-pressed',String(v));
+let lock=0;
+function render(){
+ const s=settings[mode];
+ if(mode===1){
+  $('toggle').disabled=!type;$('toggle').checked=(tween?tween.to>=.5:value>=.5)&&!!type;
+  $('repeatHint').textContent=type?s.hint:'再生すると光の進む向きがわかります';
+  all('[data-type]').forEach(el=>pressed(el,+el.dataset.type===type));
+ }else{
+  $('toggle').disabled=false;$('toggle').checked=check;
+  $('slider').value=Math.round(value*1000);
+  $('slider').style.setProperty('--pos',value*100+'%');
+  $('slider').setAttribute('aria-valuetext',s.low+' → '+s.high+' '+Math.round(value*100)+'%');
+  pressed($('low'),value<=.001);pressed($('high'),value>=.999);
+ }
+ if(mode<2)drawEye();else if(mode===2)drawPupil();else drawRetina();
+}
+function configure(i){
+ stop();type=1;mode=i;value=i===2?1:0;time=0;phase=value*.5;check=false;lock=0;
+ const s=settings[mode];
+ all('[data-mode]').forEach(b=>pressed(b,+b.dataset.mode===mode));
+ $('parameter').textContent=s.name;
+ $('range').hidden=i===1;$('choices').hidden=i!==1;$('option').hidden=!s.option;
+ $('optText').textContent=s.option||'';
+ if(i!==1){
+  $('low').innerHTML=icon(i?'moon':'far')+s.low;$('high').innerHTML=s.high+icon(i?'sun':'near');
+  $('slider').setAttribute('aria-label',s.name);
+ }
+ $('sideTitle').innerHTML=icon(['pupil','ray','eye','retina'][i])+s.side;
+ $('sideInfo').textContent=s.info;
+ $('inset').setAttribute('aria-label',s.side+'。'+s.info);
+ $('diagram').setAttribute('aria-label',s.alt);
+ $('repeatHint').textContent=s.hint;
+ $('learn').innerHTML='<h2>観察のポイント</h2><div class="notes">'+s.notes.map(([n,p])=>`<div><h3>${n}</h3><p>${p}</p></div>`).join('')+'</div>';
+ setZoom(1);render();
+}
+function changePlay(run){
+ playing=run;$('play').innerHTML=run?icon('pause')+'一時停止':icon('play')+'再生';
+}
+function stop(){
+ if(tween&&tween.key==='lock')lock=check?1:0;
+ tween=null;changePlay(false);
+}
+function go(v,key='value'){
+ stop();if(reduced){if(key==='value')value=v;else lock=v;render();return}
+ tween={key,from:key==='value'?value:lock,to:v,t:0};
+}
+const cycle=t=>.5-.5*Math.cos(Math.PI*clamp(2.64*(t<=.5?t:1-t)-.16));
+function start(){
+ stop();
+ let f=Math.acos(1-2*value)/Math.PI;
+ phase=value>.999?.5:value<.001?0:phase>.5?1-(f+.16)/2.64:(f+.16)/2.64;
+ changePlay(true);
+}
+$('play').onclick=()=>playing?stop():start();
+$('reset').onclick=()=>{configure(mode);$('labels').checked=true;$('diagram').classList.remove('nolabel');setSpeed(1)};
+$('slider').oninput=e=>{stop();value=+e.target.value/1000;render()};
+$('low').onclick=()=>go(0);$('high').onclick=()=>go(1);
+$('toggle').onchange=e=>{
+ let on=e.target.checked;
+ if(mode===1)go(on?1:0);
+ else{stop();check=on;if(mode===0)go(on?1:0,'lock');else render()}
+};
+$('labels').onchange=e=>$('diagram').classList.toggle('nolabel',!e.target.checked);
+all('[data-type]').forEach(b=>b.onclick=()=>{stop();type=+b.dataset.type;value=0;phase=0;render()});
+all('[data-mode]').forEach(b=>b.onclick=()=>configure(+b.dataset.mode));
+function setSpeed(s){speed=s;all('[data-speed]').forEach(b=>pressed(b,+b.dataset.speed===speed))}
+all('[data-speed]').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.speed));
+let previous=0;
+function frame(stamp){
+ let dt=Math.min(.075,(stamp-previous)/1000);previous=stamp;
+ if(!document.hidden){
+  if(tween){
+   const t=tween;t.t=clamp(t.t+dt/.58);
+   const v=t.from+(t.to-t.from)*(.5-.5*Math.cos(Math.PI*t.t));
+   if(t.key==='lock')lock=v;else value=v;
+   if(t.t===1)tween=null;
+   render();
+  }else if(playing){
+   time+=dt*speed;phase=(phase+dt*speed/(mode===1?7:11))%1;
+   value=mode===1&&!type?0:cycle(phase);
+   render();
+  }
+ }
+ requestAnimationFrame(frame);
+}
+let drag=null;
+const viewport=$('viewport');
+function setZoom(z){
+ const x=(viewport.scrollLeft+viewport.clientWidth/2)/zoom,y=(viewport.scrollTop+viewport.clientHeight/2)/zoom;
+ zoom=Math.min(3,Math.max(1,z));$('diagram').style.width=zoom*100+'%';
+ $('fit').textContent=zoom*100+'%';
+ $('minus').disabled=zoom<=1;$('plus').disabled=zoom>=3;
+ viewport.classList.toggle('pan',zoom>1);
+ viewport.scrollLeft=x*zoom-viewport.clientWidth/2;viewport.scrollTop=y*zoom-viewport.clientHeight/2;
+}
+$('plus').onclick=()=>setZoom(zoom+.5);$('minus').onclick=()=>setZoom(zoom-.5);$('fit').onclick=()=>setZoom(1);
+viewport.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||zoom<=1||e.button!==0)return;
+ drag=[viewport.scrollLeft+e.clientX,viewport.scrollTop+e.clientY];viewport.setPointerCapture(e.pointerId);viewport.classList.add('grabbing')
+});
+viewport.addEventListener('pointermove',e=>{if(drag){viewport.scrollLeft=drag[0]-e.clientX;viewport.scrollTop=drag[1]-e.clientY}});
+viewport.addEventListener('lostpointercapture',()=>{drag=null;viewport.classList.remove('grabbing')});
+$('help').onclick=()=>{stop();$('guide').showModal()};$('close').onclick=()=>$('guide').close();
+function fullState(){
+ const open=document.fullscreenElement||document.body.classList.contains('wide'),name=open?'元に戻す':'全画面';
+ $('full').innerHTML=icon(open?'close':'full')+'<span>'+name+'</span>';$('full').setAttribute('aria-label',name);
+}
+$('full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(document.body.classList.contains('wide'))document.body.classList.remove('wide');
+  else await document.documentElement.requestFullscreen();
+ }catch{document.body.classList.toggle('wide')}
+ fullState();
+};
+document.addEventListener('fullscreenchange',fullState);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('guide').open){document.body.classList.remove('wide');fullState()}
+ if(e.code==='Space'&&e.target===document.body&&!$('guide').open){e.preventDefault();$('play').click()}
+});
+configure(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

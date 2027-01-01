@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="index, follow">
+<title>見える個体群｜個体群の成長と種間競争｜見える生物学</title>
+<meta name="description" content="池の資源や初期個体数を変え、指数成長・ロジスティック成長と2種の競争をグラフで比べる。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/population/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える個体群｜個体群の成長と種間競争｜見える生物学">
+<meta property="og:description" content="池の資源や初期個体数を変え、指数成長・ロジスティック成長と2種の競争をグラフで比べる。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/population/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-population.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える個体群　個体群の成長と種間競争">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える個体群","url":"https://mieru-biology.github.io/simulations/population/","description":"池の資源や初期個体数を変え、指数成長・ロジスティック成長と2種の競争をグラフで比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-population.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="population"></script>
+<style>
+:root{color-scheme:light;--ink:#102e46;--sub:#506c7d;--green:#007c76;--a:#007a76;--b:#b75614;--line:#d9e6ec;--pale:#e9f8f5;--num:Arial,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+html{background:white;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans CJK JP",Meiryo,sans-serif;letter-spacing:.02em;-webkit-font-smoothing:antialiased;font-feature-settings:"palt"}
+body,h1,h2,h3,p,dl,dd,figure{margin:0}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-width:0;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;padding:0;gap:7px;align-items:center;justify-content:center;line-height:1.35;white-space:nowrap;border:0;background:none;font-weight:650;border-radius:9px;transition:background .14s,border-color .14s,color .14s}
+button:hover{color:var(--green);background:#f0f7f8}button:active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #1492d2;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+h1{font-size:clamp(1.78rem,2.7vw,2.26rem);letter-spacing:.045em;line-height:1.3}
+h2{font-size:1.07rem;line-height:1.55;letter-spacing:.04em}
+h3{font-size:1rem}
+a{color:var(--green);text-underline-offset:3px}
+svg.ic{width:1.3em;height:1.3em;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.frame{width:min(94%,1224px);margin:auto}
+.flex,.between,.seg,.tick,.tiny,.speed,.head,.bar,.counts,.statline,.barrow,.choices,.tiphead,.subhead,.bottom{display:flex;align-items:center}
+.between,.head,.subhead,.barrow,.bottom{justify-content:space-between}
+.flex{gap:8px}
+header{border-bottom:1px solid var(--line)}
+header .frame{height:62px}
+.brand{gap:6px;font-size:1.12rem;font-weight:740;letter-spacing:.055em}.brand svg{width:48px;height:41px;margin-left:-4px}
+.tools{color:#435d71;gap:12px;font-size:.94rem}
+.tools button{height:42px;padding:0 6px}.tools i{height:18px;width:1px;background:var(--line)}
+.head{margin:clamp(14px,2.4vh,25px) 0 18px;gap:10px}
+.seg{background:#edf3f6;padding:4px;border-radius:13px;gap:3px}
+.seg button{padding:10px 17px;color:#506878;font-size:.94rem;min-height:40px}
+.seg button[aria-pressed=true]{background:white;color:var(--green);box-shadow:0 1px 5px #0d375423,0 0 0 1px #10395707}
+.sheet{border:1px solid #d4e2e9;background:white;border-radius:20px;box-shadow:0 5px 22px #18374f09,0 2px 4px #163f5804;overflow:hidden}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(338px,31%,390px)}
+.stage,.side{min-width:0}.stage{display:flex;flex-direction:column}
+.scene{position:relative;isolation:isolate;min-height:clamp(240px,32vh,340px);flex:1 0 auto;background:#e6faf9;overflow:hidden}
+#pond{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.counts{position:absolute;top:15px;left:18px;gap:8px}
+.badge{gap:6px;background:#ffffffed;box-shadow:0 2px 7px #234d6020;border-radius:12px;line-height:1;min-height:45px;padding:5px 13px 5px 8px;font-size:.95rem;font-weight:680}
+.badge canvas{width:48px;height:29px}.badge strong{font:700 1.48rem/1.15 var(--num);color:var(--species);letter-spacing:0}
+.badge small{font-size:.82rem;font-weight:550;color:var(--sub)}
+.a{--species:var(--a);--soft:#e9f8f5}.b{--species:var(--b);--soft:#fff0e2}
+#key,#zoom{position:absolute;bottom:13px;background:#fffffff2;color:#2b5062;border-radius:9px;box-shadow:0 1px 5px #173d5617}
+#key{left:18px;max-width:calc(100% - 88px);padding:5px 10px;font-weight:550;font-size:.8rem}
+#zoom{right:16px;height:38px;width:40px;font-size:1.05rem}
+#zoom:hover{color:var(--green);background:white}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.18fr;padding:12px 0 11px;border-bottom:1px solid var(--line)}
+.stat{text-align:center;padding:0 6px;position:relative}.stat+.stat{border-left:1px solid var(--line)}
+.stat dt,.stat dt button{font-weight:580;font-size:.84rem;line-height:1.4;color:var(--sub);gap:3px}
+.stat dt button svg{width:16px;height:16px}
+.stat dd{font:680 1.31rem/1.3 var(--num);letter-spacing:0;color:var(--ink);margin-top:3px}
+.stat dd small{font:500 .77rem/1.4 sans-serif;color:var(--sub);margin-left:4px}
+.statline{justify-content:center;gap:11px;flex-wrap:wrap}
+.val{color:var(--species);white-space:nowrap}
+.val i{font-size:.78rem;font-style:normal;margin-right:3px}
+#spaceRow .val{position:relative}
+.plots{padding:9px 20px 9px 18px;flex-shrink:0}
+.subhead{gap:5px;min-height:34px}
+.subhead h2{font-size:1rem}
+.legend{font-size:.82rem;font-weight:560;color:var(--sub);gap:12px}
+.legend span{gap:5px;white-space:nowrap}
+.legend i{width:17px;height:0;border-bottom:3px solid var(--species);border-radius:4px}
+.legend i.k{border-bottom:2px dashed #64798d}
+.legend i.past{border-bottom:2px dashed #82749d}
+#plot{display:block;width:100%;height:clamp(157px,20vh,224px);touch-action:pan-y;cursor:crosshair}
+.smallbtn{border:1px solid #d2e0e6;padding:0 10px;height:34px;color:#34576b;font-size:.84rem;gap:5px}
+#remember{color:var(--green);border-color:#abd3d3}
+#saved{font-size:.83rem;color:#64578a;border-radius:8px;background:#f6f4fb;padding:4px 10px;margin:5px 0;gap:6px}
+#saved button{height:30px;width:30px;flex:none}
+#graphNote{font-size:.78rem;color:var(--sub);margin-left:6px}
+
+.side{border-left:1px solid var(--line);padding:16px clamp(15px,1.75vw,25px);display:flex;flex-direction:column;gap:12px}
+.side h2 svg{color:#47768a}
+#defaults{height:32px;font-size:.83rem;color:var(--sub);padding:0 4px;gap:4px}
+#examples{display:flex;gap:5px;flex-wrap:wrap}
+#examples button{flex:auto;font-size:.84rem;padding:7px 6px;border:1px solid var(--line)}
+#examples button[aria-pressed=true]{background:#edfbf8;color:#006f6b;border-color:#8acbc2}
+#inputs{display:grid;row-gap:9px}
+.pair{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.param{min-width:0;display:block;cursor:pointer}
+.param .barrow{gap:3px;font-size:.91rem;font-weight:620;min-height:26px}
+.param b{font:700 1.15rem/1.3 var(--num);color:var(--species);letter-spacing:0}
+.param .barrow i{font-style:normal;font-family:var(--num);color:var(--sub)}
+.param .barrow small{font-size:.76rem;letter-spacing:.02em}
+input[type=range]{--species:var(--green);width:100%;height:29px;margin:0;padding:0;border-radius:20px;appearance:none;-webkit-appearance:none;display:block;background:transparent;touch-action:pan-y}
+.param input[type=range]{--species:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:10px;background:linear-gradient(to right,var(--species) 0 var(--frac),#e4edf1 var(--frac) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:10px;background:linear-gradient(to right,var(--species) 0 var(--frac),#e4edf1 var(--frac) 100%)}
+input[type=range]::-webkit-slider-thumb{width:18px;height:18px;border:2px solid white;border-radius:50%;margin-top:-6px;appearance:none;-webkit-appearance:none;background:var(--species);box-shadow:0 0 0 1px #43657529,0 1px 5px #1b324239}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid white;border-radius:50%;background:var(--species);box-shadow:0 0 0 1px #43657529,0 1px 5px #1b324239}
+.rangeends{font:500 .75rem/1 var(--num);color:var(--sub)}
+#swap{width:100%;height:31px;gap:6px;color:#365d70;font-size:.84rem;background:#f1f6f8}
+.col{font-size:.87rem;color:var(--species);font-weight:680}
+.col span{color:var(--sub);font-size:.77rem;font-weight:540}
+[data-mode=both] .param .barrow{font-size:.82rem}
+[data-mode=both] .param b{font-size:1.01rem}
+[data-mode=both] .side{gap:7px}
+[data-mode=both] #inputs{row-gap:4px}
+[data-mode=both] .rangeends{display:none}
+[data-mode=both] .param input{height:24px}
+#alphaHelp{color:var(--sub);font-size:.8rem;line-height:1.55}
+.noise{min-height:42px;border-top:1px solid var(--line);padding-top:8px}
+.switch{cursor:pointer;position:relative;color:var(--ink);font-weight:620;gap:8px;font-size:.91rem}
+.switch input{position:absolute;width:36px;height:28px;opacity:0}
+.switch i{display:inline-block;width:37px;height:22px;padding:3px;border-radius:18px;background:#b6c6d0;transition:.16s}
+.switch i:before{content:"";display:block;background:white;width:16px;height:16px;border-radius:50%;box-shadow:0 1px 3px #0e2f4833;transition:.16s}
+.switch input:checked+i{background:var(--green)}.switch input:checked+i:before{transform:translateX(15px)}
+.switch input:focus-visible+i{outline:2px solid #1492d2;outline-offset:3px}
+#noiseInfo{font-size:.79rem;color:var(--sub);margin-top:-3px}
+#reading{margin-top:auto;background:#edf9f7;border-radius:12px;padding:12px 15px;line-height:1.6;color:#214653}
+#reading h3{font-size:.96rem;color:#006c67;margin-bottom:4px}
+#reading p{font-size:.88rem}
+#reading p+p{margin-top:4px}
+#reading b{font-weight:710}
+.bar{gap:14px;min-height:72px;border-top:1px solid var(--line);padding:12px 20px}
+#play{height:45px;min-width:116px;background:#007c76;color:white;font-size:1rem;border-radius:11px}
+#play:hover{background:#006b65}#play svg{width:18px;fill:currentColor;stroke:none}
+#reset{width:38px;height:40px;font-size:1.12rem;color:#476579}
+.track{min-width:0;flex:1;gap:14px}
+#time{white-space:nowrap;font:600 .96rem/1.5 var(--num);font-variant-numeric:tabular-nums;width:90px;text-align:right;flex:none}
+#time small{color:var(--sub);font-size:.86rem}
+.speed{border:1px solid #d6e4e9;overflow:hidden;border-radius:10px;padding:3px;gap:2px}
+.speed button{font:600 .94rem/1 var(--num);width:50px;height:33px;color:#4d6474;border-radius:7px}
+.speed button[aria-pressed=true]{background:#dcf4ef;color:#006c68}
+.bottom{margin:16px 0;gap:18px;align-items:flex-start}
+.tip{font-size:.96rem;color:#34576b;align-items:flex-start;padding:4px 0;gap:10px}
+.tip svg{flex:none;color:var(--green);margin-top:3px}
+.tip strong{color:var(--ink);margin-right:8px}
+#theory{font-size:.9rem;padding:7px 12px;color:var(--green);flex:none}
+details{margin:15px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+summary{cursor:pointer;padding:14px 18px;font-weight:660;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";color:var(--green)}details[open] summary:after{content:"−"}
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px;border-top:1px solid var(--line);padding:18px 22px}
+.desk>div{min-width:0}
+.desk p,.bodycopy p{font-size:.94rem;color:#37556a;margin:5px 0 8px;line-height:1.8}
+.desk h3,.bodycopy h3{color:#006d66}
+.desk .eq{font:600 .98rem/1.68 var(--num);background:#f2f8fa;padding:8px 10px;border-radius:8px;letter-spacing:.01em;color:var(--ink)}
+.references{padding:12px 22px;font-size:.85rem;border-top:1px solid var(--line);color:var(--sub);display:flex;gap:6px 18px;flex-wrap:wrap}
+footer{display:flex;justify-content:space-between;font-size:.8rem;color:var(--sub);padding:4px 0 24px}
+dialog{border:none;border-radius:18px;background:white;color:inherit;max-width:min(92vw,565px);max-height:87dvh;padding:0;box-shadow:0 20px 80px #10334e42;overscroll-behavior:contain}
+dialog::backdrop{background:#102c4063}
+.dialoghead{padding:10px 18px 10px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white}
+.dialoghead button{height:40px;width:40px}
+.bodycopy{padding:18px 24px 22px}.bodycopy h3:not(:first-child){margin-top:15px}
+body.big .frame{width:97%;max-width:1760px}
+body.big .scene{min-height:clamp(335px,40vh,555px)}
+body.big #plot{height:clamp(185px,23vh,345px)}
+body.big .head{margin:10px 0}
+body.big header .frame{height:53px}
+body.big h1{font-size:1.55rem}
+body.zooming #sheet{position:fixed;inset:0;z-index:9;overflow:auto;border:none;border-radius:0;display:flex;flex-direction:column;overscroll-behavior:contain}
+body.zooming .layout,body.zooming .stage{display:flex;flex:1;flex-direction:column}
+body.zooming .side,body.zooming .plots{display:none}
+body.zooming .scene{flex:1;min-height:185px}
+body.zooming{overflow:hidden}
+body.zooming .bar{padding-bottom:max(13px,env(safe-area-inset-bottom))}
+
+@media(max-width:1060px){
+.layout{grid-template-columns:minmax(0,1fr) 322px}
+.head .seg button{padding:9px 11px;font-size:.89rem}
+.stat dt,.stat dt button{font-size:.78rem}
+.stat dd{font-size:1.12rem}
+.statline{gap:6px}
+.plots{padding:10px 12px}
+.legend{font-size:.77rem;gap:6px}.legend i{width:13px}
+#remember{padding:0 6px}
+.badge{font-size:.91rem;gap:5px;padding:5px 9px}
+.badge canvas{width:39px}
+.badge strong{font-size:1.25rem}
+}
+@media(max-width:860px){
+.frame{width:min(95%,780px)}
+.head{flex-wrap:wrap}
+.seg{width:100%}.seg button{flex:auto}
+.layout{display:flex;flex-direction:column}
+.side{border-left:none;border-top:1px solid var(--line);padding:14px 18px;gap:10px}
+.bar{padding:10px 16px;min-height:64px}
+.stage{display:contents}.scene{order:0}.stats{order:1}.plots{order:2}.side{order:4}.bar{order:3}
+.sheet{display:flex;flex-direction:column}.layout{display:contents}
+body.zooming .layout,body.zooming .stage{display:flex}
+.desk{grid-template-columns:1fr;gap:12px}
+.scene{min-height:clamp(238px,36vh,306px)}
+#plot{height:clamp(166px,23vh,212px)}
+.bar{gap:10px;flex-wrap:wrap}
+.bar #play{min-width:99px}
+.speed button{width:41px}
+#time{width:78px}
+.bottom{margin:13px 0;gap:6px}
+.tip{font-size:.9rem}
+.stat dd{font-size:1.24rem}
+}
+@media(max-width:620px){
+header .frame{height:51px}
+.brand{font-size:.98rem;white-space:nowrap;gap:2px}.brand svg{width:40px}
+.tools{font-size:.82rem;gap:4px}.tools button{gap:4px;padding:0 4px}
+.head{margin:13px 0 12px;gap:11px}
+.head h1{font-size:1.55rem;margin-left:4px}
+.head .seg{padding:3px;gap:1px;border-radius:10px}
+.head .seg button{font-size:clamp(.76rem,3.4vw,.9rem);padding:9px 3px;gap:4px;min-height:37px}
+.head .seg button svg{width:1.23em}
+.sheet{border-radius:15px}
+.scene{min-height:clamp(202px,29svh,260px)}
+.counts{top:10px;left:10px;gap:5px}
+.badge{min-height:35px;font-size:.81rem;gap:3px;padding:4px 7px;border-radius:9px}
+.badge strong{font-size:1.09rem}
+.badge small{font-size:.69rem}
+.badge canvas{width:32px;height:21px}
+#key{bottom:9px;left:10px;font-size:.7rem;padding:4px 6px;max-width:calc(100% - 65px)}
+#zoom{right:10px;bottom:8px;width:36px;height:34px}
+.stats{padding:10px 0 9px;grid-template-columns:1fr 1fr 1.16fr}
+.stat{padding:0 2px}
+.stat dt,.stat dt button{font-size:clamp(.69rem,3.05vw,.81rem);letter-spacing:0}
+.stat dt button svg{width:13px;height:13px}
+.stat dd{font-size:1.07rem}
+.stat dd small{font-size:.67rem;margin-left:2px}
+.statline{gap:2px 6px}
+[data-mode=both] .statline{flex-direction:column;gap:1px}
+[data-mode=both] .stat dd{font-size:.98rem}
+[data-mode=both] .stat dd small{font-size:.68rem}
+.plots{padding:8px 10px 6px}
+.subhead{flex-wrap:wrap;row-gap:2px}
+.subhead h2{font-size:.88rem}
+.subhead>.flex{gap:5px}
+#plot{height:clamp(141px,20svh,200px)}
+#graphNote{font-size:.71rem;line-height:1.5}
+.legend{gap:7px;font-size:.72rem}
+.legend i{width:11px}
+.smallbtn{font-size:.78rem;height:32px;padding:0 7px}
+.bar{display:grid;grid-template-columns:auto auto 1fr;gap:3px 6px;padding:6px 13px 11px}
+.track{grid-area:1/1/2/4;gap:8px}
+#time{font-size:.91rem;width:75px}
+#time small{font-size:.81rem}
+.bar #play{min-width:91px;height:41px;font-size:.91rem}
+.speed{justify-self:end;gap:1px}
+.speed button{width:clamp(33px,9.9vw,48px);font-size:.84rem;height:31px}
+#reset{width:35px}
+.side{padding:11px 14px}
+#inputs{row-gap:4px}
+#examples button{font-size:.81rem;min-height:36px}
+.bottom{display:block;padding:0 6px}
+#theory{padding-left:0}
+.desk{padding:14px 16px}
+.references{display:grid;padding:10px 16px}
+footer{padding:4px 6px 18px}
+}
+@media(max-width:374px){
+.head .seg button svg,.tools i,.subhead .smallbtn svg{display:none}
+.legend{gap:5px}
+.subhead h2{font-size:.81rem}
+[data-mode=both] .badge small{display:none}
+.brand svg{width:34px}
+.tools button{font-size:.78rem;padding:0 2px}
+#graphNote{margin-left:2px}
+.pair{gap:9px}
+}
+@media(max-height:560px) and (orientation:landscape){
+body.zooming .bar{display:flex;flex-wrap:nowrap;padding:5px 12px;min-height:49px}
+body.zooming .stats{padding:4px 0;min-height:44px}
+body.zooming .statline{flex-direction:row}
+body.zooming .scene{min-height:165px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#time{width:104px}
+.meter{position:relative;display:block;height:5px;max-width:88px;margin:3px auto 0;border-radius:5px;background:#e3edf1}
+.meter:before{content:"";position:absolute;top:-1px;left:50%;width:1px;height:7px;background:#7590a0;z-index:1}
+.meter span{position:absolute;left:50%;top:0;height:100%;border-radius:4px;transform:scaleX(.5);transform-origin:left;background:var(--species)}
+.meter.negative span{left:auto;right:50%;transform-origin:right}
+#spaceRow .val{min-width:80px}
+#reading .delta{font:700 1.25rem var(--num);color:#076a69}
+#reading p{line-height:1.55}
+#readingFoot{line-break:strict}
+#graphNote{margin-top:2px}
+.stats{padding-top:10px;padding-bottom:10px}
+#pond{image-rendering:auto}
+@media(min-width:861px) and (max-height:820px){
+ header .frame{height:50px}
+ .head{margin:10px 0 13px}
+ h1{font-size:1.94rem}
+ .head .seg button{min-height:35px;padding:7px 14px}
+ .scene{min-height:clamp(216px,30vh,247px)}
+ .side{gap:9px;padding:10px 18px}
+ #inputs{row-gap:5px}
+ .bar{min-height:60px;padding:8px 18px}
+ .plots{padding:7px 16px}
+ .stats{padding-top:8px;padding-bottom:7px}
+ .stat dd{font-size:1.17rem}
+ #plot{height:clamp(138px,19vh,156px)}
+ #reading{padding:10px 13px}
+ .noise{min-height:36px;padding-top:6px}
+ [data-mode=both] .side{gap:5px}
+ [data-mode=both] #inputs{row-gap:1px}
+ [data-mode=both] .param .barrow{min-height:23px}
+ [data-mode=both] .param input{height:22px}
+ [data-mode=both] #reading{padding:7px 12px}
+ [data-mode=both] #reading p{font-size:.84rem;line-height:1.48}
+ [data-mode=both] #reading h3{font-size:.9rem;margin-bottom:1px}
+ [data-mode=both] #examples button{padding:6px 4px}
+}
+@media(max-width:1060px){
+ #spaceRow .val{min-width:58px}
+}
+@media(max-width:620px){
+ #time{width:96px}
+ .meter{height:4px;max-width:70px}
+ [data-mode=both] .meter{display:none}
+ #graphNote{margin-top:1px}
+ [data-mode=both] .badge canvas{width:29px}
+ [data-mode=both] .badge{padding:4px 6px}
+}
+#toPond{display:none}
+@media(max-width:860px){#toPond{display:flex;width:100%;min-height:40px;color:var(--green);font-size:.92rem;border:1px solid var(--line)}}
+@media(min-width:861px) and (max-height:740px){
+ [data-mode=both] .head{margin:6px 0 7px}
+ [data-mode=both] header .frame{height:46px}
+ [data-mode=both] .side{gap:4px}
+}
+</style>
+</head>
+<body data-mode="log">
+<header><div class="frame between">
+<a class="brand flex" href="../../" style="text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true" aria-label="マクロファージが細菌を仮足で包み込む"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<div class="tools flex"><button id="help" data-ic="help">使い方</button><i></i><button id="full" data-ic="expand" aria-pressed="false">全画面</button></div>
+</div></header>
+<main class="frame">
+<div class="head">
+<h1>見える個体群</h1>
+<nav class="seg" aria-label="場面を選ぶ">
+<button data-mode="exp" data-ic="exp" aria-pressed="false">指数成長</button>
+<button data-mode="log" data-ic="log" aria-pressed="true">ロジスティック成長</button>
+<button data-mode="both" data-ic="species" aria-pressed="false">種間競争</button>
+</nav>
+</div>
+<section class="sheet" id="sheet" aria-label="個体群のシミュレーション">
+<div class="layout">
+<div class="stage">
+<figure class="scene">
+<canvas id="pond" role="img" aria-label="池の中の個体群の模式図"></canvas>
+<div class="counts">
+<div class="badge flex a"><canvas id="fishA" aria-hidden="true" width="150" height="90"></canvas>種A <strong id="numA"></strong><small>個体</small></div>
+<div class="badge flex b" id="badgeB" hidden><canvas id="fishB" aria-hidden="true" width="150" height="90"></canvas>種B <strong id="numB"></strong><small>個体</small></div>
+</div>
+<figcaption id="key"></figcaption>
+<button id="zoom" data-ic="plus" aria-label="池を拡大" title="池を拡大"></button>
+</figure>
+<dl class="stats">
+<div class="stat"><dt><button data-info="density">密度（個体/m²）</button></dt><dd id="densityRow" class="statline"></dd></div>
+<div class="stat"><dt><button data-info="space">資源の余裕</button></dt><dd id="spaceRow" class="statline"></dd></div>
+<div class="stat"><dt><button data-info="rate">1個体あたりの増加率</button></dt><dd id="rateRow" class="statline"></dd></div>
+</dl>
+<div class="plots">
+<div class="subhead">
+<div class="flex"><h2>個体数の変化</h2><div class="legend flex" id="legend"></div></div>
+<div class="flex"><button class="smallbtn" id="scale" hidden>対数目盛</button><button class="smallbtn" id="remember" data-ic="copy">曲線を残す</button></div>
+</div>
+<div id="saved" class="between" hidden><span id="savedText"></span><button id="clear" aria-label="残した曲線を消す" data-ic="close"></button></div>
+<canvas id="plot" role="img" aria-label="時間に対する個体数。押すとその時点に移動"></canvas>
+<p id="graphNote">薄い線はこの先の計算結果。グラフを押すと、その時点に移動します。</p>
+</div>
+</div>
+
+<aside class="side" aria-label="計算条件">
+<div class="between"><h2 class="flex" id="settingsTitle"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>条件を変える</h2><button id="defaults" data-ic="reset">初期設定</button></div>
+<div id="examples" aria-label="条件の例"></div>
+<div id="inputs"></div>
+<button id="swap" data-ic="swap" hidden>初期個体数を入れ替える</button>
+<div id="alphaHelp" hidden>α はBがAに、β はAがBに及ぼす競争の強さ。自種1個体の影響を1とします。</div>
+<div class="noise between">
+<label class="switch flex"><input id="noise" type="checkbox" role="switch"><i></i>環境の揺らぎ</label>
+<button id="resample" class="smallbtn" data-ic="dice" hidden>別の試行</button>
+<button id="noiseHelp" class="smallbtn" data-ic="info">仕組み</button>
+</div>
+<p id="noiseInfo" hidden></p>
+<div id="reading"><h3 id="readingTitle"></h3><p id="readingBody"></p><p id="readingFoot"></p></div>
+<button id="toPond">↑　池とグラフに戻る</button>
+</aside>
+</div>
+<div class="bar" role="group" aria-label="再生操作">
+<button id="play" data-ic="play">再生</button>
+<button id="reset" data-ic="reset" aria-label="最初に戻る" title="条件を保って最初に戻る"></button>
+<div class="track flex"><input type="range" id="seek" min="0" max="16" step="0.01" value="0" aria-label="経過時間"><div id="time">0.0 <small>/ 16</small></div></div>
+<div class="speed" role="group" aria-label="再生速度">
+<button data-speed="0.5" aria-pressed="false">0.5×</button><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2" aria-pressed="false">2×</button><button data-speed="4" aria-pressed="false">4×</button></div>
+</div>
+</section>
+<div class="bottom">
+<p class="tip flex"><svg class="ic" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8zM10 20h4m-3 2h2M10 9l2 2 2-2m-2 3v5"/></svg><span><strong>比べてみよう</strong><span id="prompt"></span></span></p>
+<button id="theory" data-ic="book">モデルの前提と式</button>
+</div>
+<details id="learn">
+<summary>個体群の成長と競争をどう計算する？</summary>
+<div class="desk">
+<div>
+<h3>個体群と密度</h3>
+<p>同じ場所にすむ同種の個体の集まりが個体群です。ここでは面積10 m²の池にすむ架空の魚を考え、個体群密度を各種の個体数 ÷ 10 m² で表します。魚の大きさや泳ぐ位置は計算に影響しません。</p>
+<p>移出入がなく、年齢や性別、場所による違いを区別しないモデルです。時間 t は任意の単位で、数値はすべて説明用です。r は低密度で競争がないときの1個体あたりの増加率（内的自然増加率）です。</p>
+</div>
+<div>
+<h3>指数成長とロジスティック成長</h3>
+<p class="eq">指数成長　dN/dt = rN<br>ロジスティック成長　dN/dt = rN(1 − N/K)</p>
+<p>dN/dt は、その瞬間の個体群全体の増加速度です。資源が十分なら、個体数 N は一定の割合で増えます。資源が限られると、密度の上昇に伴って同じ種の個体どうしが餌や場所をめぐって競争します（種内競争）。この密度効果を 1 − N/K で表します。</p>
+<p>環境収容力 K は単独で安定して維持できる個体数です。揺らぎがないとき、N が K を超えると減少し、N = K では全体の増加速度が0になります。増加速度が最大になるのは N = K/2 のときです。</p>
+</div>
+<div>
+<h3>種間競争（ロトカ・ヴォルテラの競争モデル）</h3>
+<p class="eq">dA/dt = r<sub>A</sub>A {1 − (A + αB)/K<sub>A</sub>}<br>dB/dt = r<sub>B</sub>B {1 − (B + βA)/K<sub>B</sub>}</p>
+<p>A、B は各種の個体数です。異なる種も資源をめぐって競争します。例えば α = 0.5 なら、種Bの2個体は種Aにとって、種Aの1個体と同じだけ増加を抑えます。α = β = 0 では種内競争だけが働きます。</p>
+<p>「資源の余裕」は式の波かっこ { } 内を百分率にした、密度による増加の抑制を読むための指標です。負なら負荷が収容力を超えています。餌の残量を直接計算した値ではありません。</p>
+</div>
+<div>
+<h3>少数のときに増えられるか</h3>
+<p>揺らぎがなく、両種が最初から存在するとします。種Bだけが K<sub>B</sub> に達した池で、まれな種Aは K<sub>A</sub> &gt; αK<sub>B</sub> なら増えられます。逆に、まれな種Bの条件は K<sub>B</sub> &gt; βK<sub>A</sub> です。</p>
+<p>両方が増えられれば安定に共存し、一方だけが増えられ、他方が減るなら競争排除が起こります。両方とも減る場合は、初期個体数などによって残る種が変わります。境界上では両種が不安定な平衡に向かう場合もあります。</p>
+<p>片方の判定が等号なら、その種が非常に少ないときの増加率の極限は0です。両方が等号なら、平衡の組み合わせが連続し、どの組み合わせに近づくかは初期条件などで変わります。</p>
+</div>
+<div>
+<h3>揺らぎと数値計算</h3>
+<p>通常は同じ条件で同じ結果になります。「環境の揺らぎ」を入れると、時間0.5ごとに各種の1個体あたりの増加率に、独立に同じ確率で +0.20 または −0.20 を加えます。例えばもとの増加率が +0.10 で補正が −0.20 なら、差し引き −0.10 となって個体数は減ります。各試行には決まった疑似乱数列を使います。巻き戻しても同じ結果になり、「別の試行」で乱数列が変わります。</p>
+<p>1種では各区間の方程式の解を使い、2種では4次のルンゲ・クッタ法を使います。計算は時間0.005刻みで、途中の値は前後の計算値を直線で結んで表示します。出生・死亡の個別の偶然や、少数個体の絶滅は扱いません。競争排除は長い時間をかけて一方が0に近づくことです。</p>
+</div>
+<div>
+<h3>魚の絵とグラフの読み方</h3>
+<p>個体数は連続量として扱い、表示用に丸めます。魚の絵の大きさは見やすさに合わせて変わります。魚の絵1匹で2個体を表し、最後の1匹の不透明度で端数を示します。各種60匹まで描き、120個体分を超える部分は数値で示します。とても少ないときは絵がほぼ見えなくても、数値は正の場合があります。</p>
+<p>グラフの薄い線は同じ試行の続きです。比較用に残せるのは1条件で、破線は残した条件の全期間の推移です。対数目盛では同じ縦の幅が同じ倍率を示します。とても小さい目盛の 1e−4 は 10⁻⁴（0.0001）の意味です。</p>
+</div>
+</div>
+<div class="references"><b>参考資料</b><a href="https://openstax.org/books/biology-2e/pages/45-3-environmental-limits-to-population-growth" target="_blank" rel="noopener noreferrer">OpenStax Biology 2e　45.3 個体群の成長</a>
+<a href="https://cbs.umn.edu/sites/cbs.umn.edu/files/migrated-files/downloads/PopulusHelp_e.pdf" target="_blank" rel="noopener noreferrer">ミネソタ大学 Populus　種間競争のモデル（PDF）</a></div>
+</details>
+<footer><span>見える生物学</span><span>個体群と生物群集　｜　高校生物</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialoghead between"><h2 id="dialogTitle"></h2><button id="close" data-ic="close" aria-label="閉じる"></button></div><div class="bodycopy" id="infoBody"></div></dialog>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
+const icons={
+ help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.85 2.85 0 1 1 4.2 2.6c-1 .6-1.4 1-1.4 2.3M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.5h.01" stroke-width="2.3"/>',
+ exp:'<path d="M3 3v18h18M6 17C15 17 18 14 19 4"/>',
+ log:'<path d="M3 3v18h18M6 17C16 17 10 5 21 5"/>',
+ species:'<path d="M3 4c4 0 7 8 18 3-9-7-14 0-18 5zM21 13c-4 0-8 8-18 3 9-7 14 0 18 5z"/>',
+ expand:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>',
+ shrink:'<path d="M3 8h5V3m8 0v5h5M3 16h5v5m8-5h5m-5 0v5"/>',
+ plus:'<circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7 10.5h7m-3.5-3.5v7"/>',
+ minus:'<circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5M7 10.5h7"/>',
+ close:'<path d="m5 5 14 14M5 19 19 5"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7q0 2 2 2M11 17l3-3 2 1 2-3"/>',
+ play:'<path d="M5 3Q5 1 7 2L22 11Q23.5 12 22 13L7 22Q5 23 5 21Z"/>',
+ pause:'<path d="M4 3h6v18H4zM14 3h6v18h-6z"/>',
+ reset:'<path d="M4.5 9a8.5 8.5 0 1 1 0 6M4.5 3.5V9h5.6"/>',
+ swap:'<path d="M3 7h18l-4-4M21 17H3l4 4"/>',
+ dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M12 12h.1M16 16h.1M16 8h.1M8 16h.1" stroke-width="2.7"/>',
+ book:'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>'
+};
+const icon=k=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
+all('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.ic)));
+all('[data-info]').forEach(el=>el.insertAdjacentHTML('beforeend',icon('info')));
+
+const end=16,hz=200,step=1/hz,chunk=hz/2,TAU=Math.PI*2;
+const base={a:16,b:26,r:.4,s:.4,k:80,l:80,alpha:.35,beta:.6};
+const titles={log:'ロジスティック成長',exp:'指数成長',both:'種間競争'};
+let mode='log',p={...base},time=0,speed=1,playing=false,noise=false,seed=1,data,saved=null,logarithm=false,zoom=false,big=false;
+let last=0,raf=0,method,drag=false;
+const isPair=()=>mode==='both';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const val=x=>Math.round(1e10*x)/1e10;
+const fixed=(x,n)=>Number(x).toFixed(n).replace('-','−');
+function number(x,n=1){
+ if(x===0)return '0';
+ if(Math.abs(x)<Math.pow(10,-n)*.5)return x>0?'&lt;'+Math.pow(10,-n).toFixed(n):'&gt;−'+Math.pow(10,-n).toFixed(n);
+ if(x>=10000)return Math.round(x).toLocaleString('ja-JP');
+ return fixed(x,n);
+}
+function nonnegativeLabel(x,n=1){return number(x,n).replace('&lt;','<')}
+function sign(x,n){
+ if(Math.abs(x)<1e-11)return fixed(0,n);
+ if(Math.abs(x)<Math.pow(10,-n)*.5)return 'ほぼ0';
+ return (x>0?'+':'')+fixed(x,n);
+}
+function generator(start){
+ let u=start|0;
+ return ()=>{u=(u+0x6D2B79F5)|0;let v=Math.imul(u^(u>>>15),1|u);v^=v+Math.imul(v^(v>>>7),61|v);return ((v^(v>>>14))>>>0)/4294967296};
+}
+function environment(trial){
+ const rand=generator(418193+trial);
+ return Array.from({length:end*2},()=>[rand()<.5?-.2:.2,rand()<.5?-.2:.2]);
+}
+function space(q,x,y){
+ return [q.mode==='exp'?1:1-(x+(q.mode==='both'?q.alpha*y:0))/q.k,1-(y+q.beta*x)/q.l];
+}
+function impact(q,x,y,e){
+ const z=space(q,x,y);return [q.r*z[0]+e[0],q.s*z[1]+e[1]];
+}
+function solve(q){
+ const N=end*hz,A=new Float64Array(N+1),B=new Float64Array(N+1);
+ const weather=environment(q.seed);
+ if(!q.noise)weather.forEach(v=>{v[0]=0;v[1]=0});
+ A[0]=q.a;B[0]=q.mode==='both'?q.b:0;
+ for(let i=0;i<N;i++){
+   const e=weather[Math.floor(i/chunk)],a=A[i],b=B[i];
+   if(q.mode!=='both'){
+     // dN/dt = cN - dN² on each interval with constant environment.
+     const c=q.r+e[0],d=q.mode==='exp'?0:q.r/q.k;
+     A[i+1]=a*Math.exp(c*step)/(1+d*a*(c===0?step:Math.expm1(c*step)/c));
+   }else{
+     const f=(x,y)=>{let v=impact(q,x,y,e);return [v[0]*x,v[1]*y]};
+     const u=f(a,b),v=f(a+step*u[0]/2,b+step*u[1]/2),w=f(a+step*v[0]/2,b+step*v[1]/2),z=f(a+step*w[0],b+step*w[1]);
+     A[i+1]=a+step*(u[0]+2*v[0]+2*w[0]+z[0])/6;
+     B[i+1]=b+step*(u[1]+2*v[1]+2*w[1]+z[1])/6;
+   }
+ }
+ return {q,A,B,weather};
+}
+function sample(d,t){
+ const m=clamp(t,0,end)*hz,i=Math.floor(m),j=Math.min(i+1,end*hz);
+ const a=d.A[i]+(d.A[j]-d.A[i])*(m-i),b=d.B[i]+(d.B[j]-d.B[i])*(m-i);
+ const e=d.weather[Math.min(Math.floor(m/chunk),d.weather.length-1)];
+ return {a,b,e,z:space(d.q,a,b),v:impact(d.q,a,b,e)};
+}
+function forecast(q){
+ const da=val(q.k-q.alpha*q.l),db=val(q.l-q.beta*q.k);
+ const compare=(k,e,d)=>k+(d>0?' &gt; ':d<0?' &lt; ':' = ')+val(e);
+ const test='A　'+compare(q.k,q.alpha*q.l,da)+'　／　B　'+compare(q.l,q.beta*q.k,db);
+ let title='',body='';
+ if(da>0&&db>0){
+   const w=1-q.alpha*q.beta;
+   title='安定な共存';
+   body='どちらも少数のときに増えられます。長い時間がたつと、A は約'+fixed(da/w,1)+'、B は約'+fixed(db/w,1)+' 個体に近づきます。';
+ }else if(da<0&&db<0){
+   title='初期条件に依存';
+   body='どちらも少数では増えられず、初期個体数などで残る種が変わります。境界上では不安定な共存も起こります。';
+ }else if(da===0&&db===0){
+   title='中立な共存の境界';
+   body='両方の増加率が0になる組み合わせが連続します。平衡時の比率は初期条件などで変わります。';
+ }else{
+   const win=da>db?'A':'B',lose=win==='A'?'B':'A';
+   title='競争排除・種'+win+'が残る';
+   body=da*db===0?'片方が等号となる境界です。両種がいると、長期的には種'+lose+'が0に近づきます。':'少数でも増えられるのは種'+win+'だけです。種'+lose+'は長期的に0に近づきます。';
+ }
+ return {title,body,test};
+}
+const presets={
+ log:[['低密度',()=>({a:Math.max(1,Math.round(.1*p.k))})],['K と同じ',()=>({a:p.k})],['K を超える',()=>({a:Math.min(120,Math.round(p.k*1.5))})]],
+ exp:[['ゆっくり',{r:.15}],['標準',{r:.4}],['速い',{r:.65}]],
+ both:[
+ ['共存',{...base}],['A が残る',{...base,alpha:.35,beta:1.55}],
+ ['B が残る',{...base,alpha:1.55,beta:.35}],['初期値で逆転',{...base,a:36,b:12,r:.55,s:.55,alpha:1.75,beta:1.75}]
+ ]
+};
+function fillRange(el){
+ const f=100*(el.valueAsNumber-Number(el.min))/(Number(el.max)-Number(el.min));
+ el.style.setProperty('--frac',f+'%');
+}
+function controls(){
+ const group=$('inputs'),pair=isPair();
+ document.body.dataset.mode=mode;
+ all('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('examples').innerHTML='';group.innerHTML='';
+ presets[mode].forEach(([name,setup],i)=>{
+   const btn=document.createElement('button');btn.textContent=name;
+   btn.onclick=()=>{pause();Object.assign(p,typeof setup==='function'?setup():setup);recompute()};
+   $('examples').append(btn);
+ });
+ const fields=[
+   [['a','初期個体数',1,120,1,0],['b','初期個体数',1,120,1,0]],
+   [['r','増殖率 r',.1,.7,.05,2],['s','増殖率 r',.1,.7,.05,2]],
+   [['k','環境収容力 K',10,100,5,0],['l','環境収容力 K',10,100,5,0]],
+   [['alpha','α（B → A）',0,2,.05,2],['beta','β（A → B）',0,2,.05,2]]
+ ];
+ if(pair)group.innerHTML='<div class="pair"><div class="col a">種A <span>（青緑・しま）</span></div><div class="col b">種B <span>（オレンジ・斑点）</span></div></div>';
+ for(const row of fields.slice(0,pair?4:mode==='log'?3:2)){
+   const rowel=document.createElement('div');if(pair)rowel.className='pair';
+   row.slice(0,pair?2:1).forEach(([k,label,min,max,inc,dp],i)=>{
+     let el=document.createElement('label');el.className='param '+(i?'b':'a');
+     const descr=(pair?(i?'種B ':'種A '):'')+(k==='alpha'||k==='beta'?'競争係数 ':'')+label;
+     el.innerHTML='<span class="barrow"><span>'+label+'</span><b id="out'+k+'"></b></span><input aria-label="'+descr+'" id="inp'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+inc+'" data-key="'+k+'" data-dp="'+dp+'"><span class="between rangeends"><span>'+min.toFixed(dp)+'</span><span>'+max.toFixed(dp)+'</span></span>';
+     rowel.append(el);
+     el.querySelector('input').oninput=e=>{pause();p[k]=e.target.valueAsNumber;recompute()};
+   });group.append(rowel);
+ }
+ $('badgeB').hidden=$('swap').hidden=$('alphaHelp').hidden=!pair;
+ $('prompt').textContent=pair?'「初期値で逆転」を選び、曲線を残してから初期個体数を入れ替えると、残る種はどう変わるでしょう。':mode==='log'?'環境収容力を半分にすると、個体数の増加はどこでゆるやかになるでしょう。':'曲線を残してロジスティック成長に切り替え、同じ初期個体数と増殖率で比べましょう。';
+}
+function recompute(){
+ all('#inputs input').forEach(el=>{
+   const n=p[el.dataset.key];el.value=n;fillRange(el);$('out'+el.dataset.key).textContent=fixed(n,Number(el.dataset.dp));
+ });
+ all('#examples button').forEach((el,i)=>{
+   const setup=presets[mode][i][1],fields=typeof setup==='function'?setup():setup;
+   el.setAttribute('aria-pressed',String(Object.keys(fields).every(k=>fields[k]===p[k])));
+ });
+ data=solve({...p,noise,mode,seed});method=forecast(p);
+ $('noise').checked=noise;
+ $('resample').hidden=$('noiseInfo').hidden=!noise;$('noiseHelp').hidden=noise;
+ configureChart();draw();
+}
+
+function replace(el,text){if(el.textContent!==text)el.textContent=text}
+function html(el,text){if(el.lastHTML!==text){el.innerHTML=text;el.lastHTML=text}}
+function values(id,a,b,meter){
+ const render=(i,s)=>'<span class="val '+(i?'b':'a')+'">'+(isPair()?'<i>'+(i?'B':'A')+'</i>':'')+s+
+ (meter?'<span class="meter '+(meter[i]<0?'negative':'')+'"><span style="width:'+clamp(Math.abs(meter[i])*100,0,100).toFixed(1)+'%"></span></span>':'')+'</span>';
+ html($(id),render(0,a)+(isPair()?render(1,b):''));
+}
+function describe(v){
+ const q=v.a,array=isPair()?[v.a,v.b]:[v.a];
+ replace($('numA'),nonnegativeLabel(q));replace($('numB'),nonnegativeLabel(v.b));
+ const remainder=array.map((n,i)=>n>120?(isPair()?(i?'B':'A')+' ':'')+'ほか '+nonnegativeLabel(n-120)+'個体':'').filter(Boolean).join('、');
+ replace($('key'),'絵1匹 ＝ 2個体'+(remainder?'　'+remainder:'　端数は濃淡で表示'));
+ $('pond').setAttribute('aria-label','面積10平方メートルの池の模式図。種A '+nonnegativeLabel(q)+' 個体'+(isPair()?'、種B '+nonnegativeLabel(v.b)+' 個体。':'。')+$('key').textContent);
+ values('densityRow',number(q/10,2),number(v.b/10,2));
+ const showPercent=z=>sign(z*100,1)+'<small>%</small>';
+ if(mode==='exp')html($('spaceRow'),'<span class="val a" style="font-size:.87em">制限なし</span>');
+ else values('spaceRow',showPercent(v.z[0]),showPercent(v.z[1]),v.z);
+ values('rateRow',sign(v.v[0],3),sign(v.v[1],3));
+ if(noise)replace($('noiseInfo'),'試行 '+seed+'　現在の増加率の補正　A '+sign(v.e[0],2)+(isPair()?' ／ B '+sign(v.e[1],2):'')+'（0.5ごとに抽選）');
+ let title,body,foot;
+ if(isPair()){
+   title=(noise?'揺らぎなしの予測　':'長期予測　')+method.title;
+   body=method.body;foot='少数のときに増える条件　K ＞ 相手の影響<br>'+method.test;
+   if(axis.overlap&&p.alpha>1&&p.beta>1&&!noise)body='いまは両種が同じ数で、不安定な平衡に向かいます。片方の初期個体数を少しだけ変えてみましょう。';
+ }else{
+   const total=sign(v.v[0]*q,2);
+   title='個体群全体の増加速度';
+   body='<b class="delta">'+total+'</b> 個体 / 単位時間';
+   if(mode==='exp')foot=noise?'密度による抑制はなく、1個体あたりの増加率は r に環境の補正を加えた値です。':'資源が十分なら、1個体あたりの増加率は一定です。個体数は時間 '+fixed(Math.log(2)/p.r,2)+' ごとに2倍になります。';
+   else if(noise)foot='種内競争による抑制に環境の影響が加わるため、K に達しても個体数は変動します。';
+   else if(Math.abs(q-p.k)<1e-9)foot='個体数が環境収容力 K と等しく、増加と減少がつり合っています。';
+   else if(q>p.k&&q-p.k<.05)foot='個体数は環境収容力 K に上から近づいています。表示で同じ値になっても、わずかに K を超えています。';
+   else if(q>p.k)foot='環境収容力 K を超えています。密度効果で1個体あたりの増加率が負になり、個体数が減ります。';
+   else if(q<p.k&&p.k-q<.05)foot='個体数は環境収容力 K に下から近づいています。表示で同じ値になっても、わずかに K を下回っています。';
+   else foot='密度が高いほど種内競争が強まり、1個体あたりの増加率が下がります。全体の増加速度は '+(p.k/2)+' 個体（K/2）で最大です。';
+ }
+ replace($('readingTitle'),title);html($('readingBody'),body);html($('readingFoot'),foot);
+ if(saved){
+   const prev=sample(saved,time);
+   html($('previous'),'<b style="color:#655898">A '+number(prev.a)+'</b>'+(saved.q.mode==='both'?'　<b style="color:#a64264">B '+number(prev.b)+'</b>':'')+' 個体（同じ時刻）');
+ }
+ const t=Number(time.toFixed(2));$('seek').value=t;fillRange($('seek'));
+ $('seek').setAttribute('aria-valuetext','時刻 '+t+'、種A '+nonnegativeLabel(v.a)+(isPair()?'、種B '+nonnegativeLabel(v.b):''));
+ html($('time'),'<small>t = </small>'+fixed(t,2)+' <small>/ '+end+'</small>');
+}
+function desc(q){
+ const cmp=q.mode==='both',duo=(a,b)=>cmp?a+'・'+b:a;
+ return titles[q.mode]+'　初期 '+duo(q.a,q.b)+' ／ r '+duo(q.r,q.s)+(q.mode==='exp'?'':' ／ K '+duo(q.k,q.l))+(cmp?' ／ α '+q.alpha+'、β '+q.beta:'')+(q.noise?' ／ 揺らぎ '+q.seed:'');
+}
+let axis=null,plotBounds;
+function configureChart(){
+ let max=1,min=1;
+ for(let d of [data,saved].filter(Boolean)){
+   if(d.q.mode!=='exp')max=Math.max(max,d.q.k);
+   if(d.q.mode==='both')max=Math.max(max,d.q.l);
+   for(const line of d.q.mode==='both'?[d.A,d.B]:[d.A]){
+     max=Math.max(max,...line);min=Math.min(min,...line);
+   }
+ }
+ const wide=mode==='exp'||saved?.q.mode==='exp';
+ $('scale').hidden=!wide;
+ $('scale').setAttribute('aria-pressed',String(wide&&logarithm));
+ $('scale').textContent=logarithm?'通常目盛':'対数目盛';
+ const ticks=[];
+ const overlap=isPair()&&data.A.every((n,i)=>Math.abs(n-data.B[i])<1e-8);
+ if(wide&&logarithm){
+   const hi=Math.ceil(Math.log10(max)+.012),lo=Math.floor(Math.log10(min)),s=Math.max(1,Math.ceil((hi-lo)/5));
+   for(let i=lo;i<=lo+s*Math.ceil((hi-lo)/s);i+=s)ticks.push(10**i);
+   axis={ticks,high:lo+s*Math.ceil((hi-lo)/s),low:lo,log:true};
+ }else{
+   const aim=max/4,pow=10**Math.floor(Math.log10(aim)),delta=([1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*pow>=aim)||10)*pow;
+   const top=Math.ceil(max/delta-1e-9)*delta;
+   for(let i=0;i<=top+.01;i+=delta)ticks.push(i);
+   axis={ticks,high:top,low:0,log:false};
+ }
+ axis.overlap=overlap;
+ $('saved').hidden=!saved;
+ $('remember').innerHTML=icon('copy')+(saved?'記録を更新':'曲線を残す');
+ if(saved)html($('savedText'),'<b>破線</b>　'+desc(saved.q)+'<br><span id="previous"></span>');
+ $('legend').innerHTML='<span class="flex a"><i></i>種A</span>'+(isPair()?'<span class="flex b"><i></i>種B</span>':'')+(mode!=='exp'?'<span class="flex"><i class="k"></i>K</span>':'');
+ $('graphNote').textContent=(axis.overlap?'AとBの曲線は重なっています。':'')+(axis.log?'縦軸は対数目盛。':'')+'薄い線はこの先の計算結果。グラフを押すと、その時点に移動します。';
+}
+function fit(el){
+ const ratio=Math.min(devicePixelRatio||1,2.5),w=el.clientWidth,h=el.clientHeight;
+ if(!w||!h)return null;
+ const W=Math.round(w*ratio),H=Math.round(h*ratio);
+ if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+ let c=el.getContext('2d');c.setTransform(W/w,0,0,H/h,0,0);return [c,w,h];
+}
+const teal='#007f7a',orange='#d46a1b';
+function graph(v){
+ const setup=fit($('plot'));if(!setup)return;
+ const [c,w,h]=setup,narrow=w<500,fs=narrow?11:12.5;
+ c.clearRect(0,0,w,h);
+ c.font='500 '+fs+'px Arial,"Noto Sans CJK JP",sans-serif';
+ const text=x=>x>=1e8?+(x/1e8).toPrecision(5)+'億':x>=1e4?+(x/1e4).toPrecision(5)+'万':x<.001&&x!==0?x.toExponential(0).replace('e-','e−'):String(+x.toPrecision(5));
+ const L=Math.max(30,...axis.ticks.map(x=>c.measureText(text(x)).width+10)),R=w-10,T=17,D=h-24;
+ const X=t=>L+(R-L)*t/end,Y=n=>D-(D-T)*((axis.log?Math.log10(n):n)-axis.low)/(axis.high-axis.low);
+ plotBounds=[L,R];
+ function line(x,y,a,b,color,width=1,dash=[]){
+   c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+ }
+ c.textBaseline='middle';c.textAlign='right';
+ for(let n of axis.ticks){
+   const y=Y(n);
+   line(L,y,R,y,'#e0eaef');c.fillStyle='#536d80';c.fillText(text(n),L-7,y);
+ }
+ for(let t=0;t<=end;t+=narrow?4:2){
+   const x=X(t);line(x,T,x,D,'#eef3f6');c.fillStyle='#526c7f';c.textAlign='center';c.fillText(t,x,D+13.5);
+ }
+ c.textAlign='right';c.fillText('時間',R-(narrow?22:21),D+13.5);
+ line(L,T,L,D,'#adc0cc',1.1);line(L,D,R,D,'#adc0cc',1.1);
+ function guide(n,color,label){
+   let y=Y(n);line(L,y,R,y,color,1.4,[6,4]);
+   c.fillStyle=color;c.textAlign='right';c.font='600 '+fs+'px Arial';
+   if(!isPair()||p.k===p.l)c.fillText(label,R-3,Math.max(8,y-8));else if(!narrow)c.fillText(label,label.startsWith('A')?R-4:R-94,Math.max(8,y-8));
+ }
+ if(mode==='log')guide(p.k,'#697c91','K = '+p.k);
+ if(isPair()){
+   if(p.k===p.l)guide(p.k,'#697c91','K = '+p.k);
+   else{guide(p.k,'#5f9796','A  K = '+p.k);guide(p.l,'#bc8256','B  K = '+p.l)}
+ }
+ function trace(row,color,limit,dash,alpha,width){
+   c.save();c.beginPath();c.rect(L-1,T-3,R-L+2,D-T+5);c.clip();c.beginPath();
+   for(let j=0;j<=Math.floor(limit*hz);j++)c.lineTo(X(j/hz),Y(row[j]));
+   const i=Math.floor(limit*hz);
+   if(i<end*hz)c.lineTo(X(limit),Y(row[i]+(row[i+1]-row[i])*(limit*hz-i)));
+   c.lineJoin='round';c.lineCap='round';c.lineWidth=width;c.strokeStyle=color;c.globalAlpha=alpha;c.setLineDash(dash);c.stroke();c.restore();
+ }
+ function series(current){
+   const width=current?2.9:2.6,opacity=current?1:.32,t=current?time:end;
+   trace(data.A,teal,t,[],opacity,width);
+   if(isPair())trace(data.B,orange,t,axis.overlap?[6,8]:[],opacity,width);
+ }
+ series(false);series(true);
+ if(saved){
+   trace(saved.A,'#655898',end,[5,5],.95,1.9);
+   if(saved.q.mode==='both')trace(saved.B,'#ab5376',end,[3,4],.95,1.9);
+ }
+ const cursor=X(time);line(cursor,T-3,cursor,D,'#334e6885',1.2,[3,3]);
+ function mark(n,color,r=5){
+   c.beginPath();c.arc(cursor,Y(n),r,0,TAU);c.fillStyle=color;c.fill();c.lineWidth=2;c.strokeStyle='white';c.stroke();
+ }
+ const close=isPair()&&Math.abs(Y(v.a)-Y(v.b))<5;
+ mark(v.a,teal,close?6.8:5.1);if(isPair())mark(v.b,orange,close?3.4:5.1);
+ $('plot').setAttribute('aria-label','横軸は時間、縦軸は個体数'+(axis.log?'（対数目盛）':'')+'。時刻'+fixed(time,2)+'で種A '+nonnegativeLabel(v.a)+(isPair()?'、種B '+nonnegativeLabel(v.b):'')+'。');
+}
+
+// Original vector illustrations. The swimming paths are independent of the growth equations.
+const {sin,cos,sqrt,abs,PI}=Math;
+function gradient(c,x,y,a,b,colors){
+ const grad=c.createLinearGradient(x,y,a,b);
+ colors.forEach((it,i)=>{let [at,color]=Array.isArray(it)?it:[i/(colors.length-1),it];grad.addColorStop(at,color)});
+ return grad;
+}
+function path(c,d,fill,stroke,width=1){
+ const p=new Path2D(d);
+ if(fill){c.fillStyle=fill;c.fill(p)}
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p)}
+ return p;
+}
+function ellipse(c,x,y,rx,ry,fill,stroke,width=1,r=0){
+ c.beginPath();c.ellipse(x,y,rx,ry,r,0,TAU);
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function fish(c,isB,beat){
+ c.save();c.lineCap='round';c.lineJoin='round';
+ const outline=isB?'#8d451b':'#125361',edge=isB?'#ab5623':'#176c70',dark=isB?'#8d4021':'#0a5261',light=isB?'#ffe9a3':'#bcf7e1';
+ const fin=gradient(c,-42,-20,-45,18,isB?['#ed7e1a','#ffe29b','#ff9f3d']:['#2b9795','#c1f3ca','#42ad9e']);
+ const high=isB?1.11:.94;
+ c.scale(1,high);
+ // Paired lobes and translucent rays of the caudal fin.
+ c.save();c.translate(-31,0);c.transform(.94+.115*cos(beat),.22*sin(beat),.085*sin(beat),1,0,0);
+ const tail=isB?'M4 -4Q-6 -12 -25 -15Q-31 -4 -26 15Q-12 14 4 4Z':
+ 'M4 -5Q-5 -13 -26 -20Q-26 -12 -18 0Q-26 12 -26 19Q-7 13 4 5Z';
+ path(c,tail,fin,edge,1.75);
+ for(let i=-3;i<=3;i++)path(c,'M2 '+i+' Q-10 '+(i*2.3)+' '+(-17-abs(i)*2.2)+' '+(i*4.6),null,edge+'93',.95);
+ c.restore();
+ path(c,'M-21 -8Q-13 -18 -7 -24Q2 -23 12 -16L17 -10Z',fin,edge,1.55);
+ for(let i=-15;i<=5;i+=4)path(c,'M'+i+' -10l6 '+(-9+abs(i+10)*.2),null,edge+'a2',1);
+ path(c,'M-22 8Q-23 16 -25 19Q-9 20 -1 14L4 7Z',fin,edge,1.4);
+ path(c,'M0 11Q-4 18 -6 22Q7 21 12 15L13 9Z',fin,edge,1.5);
+ const body=isB?'M-36 -5C-23 -5 -10 -20 12 -19C32 -19 47 -8 52 1Q52 5 48 6C41 15 25 20 9 18C-11 17 -22 5 -36 5Z':
+ 'M-36 -5C-19 -6 -9 -17 13 -17C36 -17 45 -7 53 -1Q53 4 47 7C28 21 8 20 -11 12Q-25 6 -36 5Z';
+ const bodyFill=gradient(c,6,-18,3,17,isB?
+ ['#a4441c',[.22,'#ef7b24'],[.52,'#ffa64b'],[.77,'#ffdb7f'],'#fffbde']:
+ ['#0d595f',[.19,'#087d82'],[.49,'#2ac2b4'],[.74,'#81e0bf'],'#f5fadb']);
+ const skin=path(c,body,bodyFill);
+ c.save();c.clip(skin);
+ path(c,'M-39 2Q14 8 52 -2L49 20L-15 24Z',gradient(c,0,2,0,18,['#fffffb00','#fffbe3c5']));
+ for(let i=0;i<8;i++){
+   const x=-25+7*i;
+   for(let j=0;j<3;j++){
+     const y=-6+6*j,px=x+(j%2)*3;
+     path(c,'M'+px+' '+(y-3)+'q-5 3 0 6',null,'#ffffff48',1);
+   }
+ }
+ if(isB){
+   [[-25,0,2.5],[-16,-5,2.4],[-10,3,3.2],[-4,-9,3.5],[3,0,3.1],[10,-10,2.8],[15,5,2.3],[20,-4,3.7]].forEach(([x,y,r])=>ellipse(c,x,y,r,r*.93,'#923d1de6','#ffdf8e',.7));
+ }else{
+   path(c,'M-37 -2Q1 -8 32 -4L32 1Q-3 -1 -37 2Z','#06485cd6');
+   path(c,'M-37 -3Q-4 -9 30 -5',null,'#b4f4c1',1.65);
+   path(c,'M-34 3Q-5 2 23 4',null,'#087681db',2.5);
+   path(c,'M-26 5Q4 8 20 7',null,'#cff0a9',1.5);
+ }
+ path(c,'M-10 -11Q14 -21 34 -10',null,'#ffffefa9',2);
+ path(c,'M31 -12Q20 0 31 13L59 9L54 -12Z',gradient(c,30,-14,37,12,isB?['#f87c23','#ffc155','#fff2bd']:['#218789','#55c8b8','#e7f5c9']));
+ c.restore();
+ c.strokeStyle=outline;c.lineWidth=2;c.stroke(skin);
+ path(c,'M30 -9Q22 1 31 10',null,edge,1.6);
+ path(c,'M28 -7Q23 0 29 8',null,'#ffffe9a5',1.1);
+ c.save();c.translate(22,4);c.rotate(sin(beat+.6)*.21);
+ path(c,'M1 -2C-7 -4 -12 1 -17 7Q-6 12 1 2Z',fin,edge,1.4);
+ path(c,'M0 0L-13 6M-1 2L-10 8',null,edge+'a8',.9);c.restore();
+ ellipse(c,38,-3.3,5.95,5.9,'#fff6db',outline,1.15);
+ ellipse(c,38.9,-3.2,4.32,4.4,'#153640');
+ ellipse(c,40,-5.1,1.63,1.53,'white');
+ path(c,'M52 2Q48 4 44 2',null,outline,1.4);
+ ellipse(c,32.4,4,2.3,1.2,light);c.restore();
+}
+function drawSample(id,b){
+ const c=$(id).getContext('2d');c.translate(78,45);c.scale(1.27,1.27);fish(c,b,0);
+}
+drawSample('fishA',false);drawSample('fishB',true);
+const sprites=[[],[]];
+function sprite(b,beat){
+ const n=Math.floor((beat/TAU%1+1)%1*32),idx=Number(b);
+ if(!sprites[idx][n]){
+   const el=document.createElement('canvas');el.width=360;el.height=180;
+   const c=el.getContext('2d');c.translate(186,90);c.scale(3,3);fish(c,b,n*TAU/32);sprites[idx][n]=el;
+ }
+ return sprites[idx][n];
+}
+function rock(c,x,y,w,h,tone){
+ c.save();c.translate(x,y);c.scale(w,h);
+ const colors=[['#b7d6c6','#8caf9f','#5c8581'],['#e8dcc0','#c5b99c','#91a293'],['#a9d4cc','#71a9a6','#478988'],['#e3e6d6','#bad1c4','#8daea4']][tone];
+ path(c,'M-1 0C-.9 -.5 -.59 -1.02 -.12 -1Q.79 -1.03 1 -.08C1.04 .19 .32 .35 -.57 .26Q-1 .21 -1 0Z',gradient(c,0,-1,.12,.25,colors));
+ path(c,'M-.94 -.2Q-.39 -1.48 .66 -.68Q-.29 -.99 -.94 -.2','#ffffff46');c.restore();
+}
+function plant(c,x,y,len,lean,seed,group,kind){
+ const rand=generator(seed),width=len*(.068+rand()*.05);
+ c.save();c.translate(x,y);c.rotate(lean);
+ const [dark,mid,light]=group;
+ const stemX=t=>len*.095*sin(t*3.8+seed*.42)*t;
+ c.beginPath();
+ for(let n=0;n<=20;n++)c.lineTo(stemX(n/20),-len*n/20);
+ c.lineWidth=Math.max(1.6,len*.025);c.lineCap='round';c.strokeStyle=dark;c.stroke();
+ const count=kind?6:9;
+ for(let n=0;n<=count;n++){
+   const t=.08+.83*n/count;
+   for(const dir of n===count?[1]:[-1,1]){
+     c.save();c.translate(stemX(t),-len*t);
+     c.rotate(n===count?.12:dir*(.82+rand()*.31-.43*t));
+     c.scale(dir,1);
+     const l=len*(.17+rand()*.09)*(1.2-t*.46),w=width*(.5+rand()*.5)*(kind?.86:.58);
+     c.scale(w,l);
+     path(c,'M0 0C-1.12 -.25 -.92 -.7 .3 -1C1.12 -.53 1 -.2 0 0Z',gradient(c,0,0,.1,-1,[dark,mid,light]));
+     path(c,'M0 0Q-.22 -.52 .3 -1C.9 -.6 1.12 -.2 0 0','#ffffff2f');
+     path(c,'M0 0Q-.22 -.58 .22 -.86L.03 -.6Z','#eaffcf7c');
+     c.restore();
+   }
+ }
+ c.restore();
+}
+
+function landscape(c,w,h){
+ const rand=generator(36921);
+ c.fillStyle=gradient(c,0,0,0,h,['#b4e7e9',[.18,'#ddf7f6'],[.55,'#c5f0f0'],[.86,'#93d9db'],'#70c6ca']);c.fillRect(0,0,w,h);
+ for(let i=0;i<15;i++){
+   let x=(rand()*1.5-.1)*w,d=rand()*.11*w;
+   path(c,'M'+x+' 0h'+d+'l'+(-h*.5)+' '+h+'h'+(-d*1.4)+'Z',gradient(c,x,0,x-h*.5,h,['#fffef541','#fffef500']));
+ }
+ for(let i=0;i<125;i++){
+   let x=rand()*w,y=rand()**2*h*.17,rx=rand()*w*.07;
+   ellipse(c,x,y,rx,rand()*h*.008,rand()>.3?'#ffffff70':'#8ddddc63',null,0,rand()*.07-.035);
+ }
+ const far=['#529b9e','#74bfb3','#95d8be'];
+ for(let i=0;i<24;i++){
+   let x=rand()*w,len=h*(.13+.23*rand())*(1.2-.67*sin(PI*x/w));
+   c.globalAlpha=.16+.19*rand();plant(c,x,h*.98,len,rand()*.9-.45,i+21,far,true);
+ }
+ c.globalAlpha=1;
+ path(c,'M0 '+(.87*h)+'Q'+(.24*w)+' '+(.8*h)+' '+(.46*w)+' '+(.92*h)+'T'+w+' '+(.84*h)+'V'+h+'H0Z',gradient(c,0,.85*h,0,h,['#cfdfc5a1','#b3cebc']));
+ for(let i=0;i<75;i++){
+   const x=rand()*w,y=(.92+.1*rand())*h,size=(.006+.045*rand())*h;
+   c.globalAlpha=.38+rand()*.46;rock(c,x,y,size*1.4,size*.63,i%4);
+ }
+ c.globalAlpha=1;
+ const leaves=[['#187d77','#38af93','#98d793'],['#388c70','#67b866','#c3e98b'],['#15695f','#1d977e','#6bc294']];
+ const side=Math.min(1,w/h/2.4);
+ for(let dir of [1,-1]){
+   c.save();c.translate(dir===1?0:w,h);c.scale(dir,1);
+   const options=dir===1?[[.13,.52,-.26,0],[.025,.66,.11,2],[.085,.36,.44,1],[.22,.2,.28,0],[.005,.26,.81,1]]:[[.025,.64,-.06,2],[.065,.53,.19,0],[.105,.37,.53,1],[.15,.31,-.22,1],[.005,.27,.68,2],[.24,.19,.5,2]];
+   for(let j=0;j<options.length;j++){
+     const [x,len,r,k]=options[j];
+     plant(c,x*h*side,0,len*h*(.68+.32*side),r,73+j+dir*2,leaves[k],j%2===0);
+   }
+   for(let i=0;i<8;i++){
+     const s=h*(.03+rand()*.064)*side;
+     rock(c,h*side*(rand()*.37),h*.016,s*1.42,s,i%4);
+   }
+   c.restore();
+ }
+ for(let i=0;i<210;i++){
+   const x=rand()*w,y=rand()*h,r=rand()*.95+.3;
+   ellipse(c,x,y,r,r,'#fffffca1');
+ }
+}
+let background=null;
+function pond(v){
+ const setup=fit($('pond'));if(!setup)return;
+ const [c,w,h]=setup;
+ if(!background||background.width!==c.canvas.width||background.height!==c.canvas.height){
+   const el=document.createElement('canvas');el.width=c.canvas.width;el.height=c.canvas.height;
+   const bg=el.getContext('2d');bg.scale(el.width/w,el.height/h);landscape(bg,w,h);background=el;
+ }
+ c.drawImage(background,0,0,w,h);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ const phase=time*(window.matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1);
+ for(let i=0;i<25;i++){
+   const s=i*83.733,y=h*(1-((i*.317+phase*(.052+.02*sin(s)))%1)),x=w*(.07+(i*.371%1)*.86)+sin(i+phase*1.4)*5,r=1.8+2.35*(1+sin(s));
+   c.globalAlpha=Math.min(.79,Math.max(0,Math.min(y,h-y)/28));
+   ellipse(c,x,y,r,r,'#f9ffff33','#ffffffac',1);
+   ellipse(c,x-r*.31,y-r*.45,r*.28,r*.17,'#ffffffca',null,1,-.5);
+ }
+ c.globalAlpha=1;
+ const nA=Math.min(60,v.a/2),nB=Math.min(60,v.b/2),count=nA+nB;
+ const small=w<540,maxLen=zoom?185:106;
+ const size=Math.min(maxLen,w*(zoom?.25:.132),h*(zoom?.42:.33),sqrt(w*h/Math.max(count,1))*.78);
+ const margin=(small?47:62),bottom=(small?33:42);
+ const top=margin+size*.17,H=Math.max(43,h-top-bottom-size*.37);
+ const rows=zoom?Math.max(2,Math.min(6,Math.round(H/115))):3;
+ const left=size*.62+Math.min(h*.12,w*.035),length=Math.max(60,w-2*left);
+ function reverse(n){
+   let v=0,b=.5;
+   while(n>0){if(n%2)v+=b;n=Math.floor(n/2);b*=.5}return v;
+ }
+ // Three staggered school paths. Each additional fish fills a gap on a path.
+ const fishList=[];
+ for(let species=0;species<2;species++){
+   const n=species?nB:nA;
+   for(let i=0;i<Math.ceil(n);i++){
+     const alive=Math.min(1,n-i);
+     if(alive<=0)continue;
+     const row=(i+species)%rows,k=Math.floor(i/rows),salt=(i+species*47)*2.47+row;
+     const travel=[.109,.684,.307,.773,.225,.593][row]+reverse(k)+(species?1/3:0);
+     const u=TAU*(travel+phase*(.028+.005*cos(row*3))+.006*sin(phase*1.57+salt));
+     const shape=.985;
+     const dx=Math.asin(shape*cos(u))/Math.asin(shape),turn=-Math.tanh(7*sin(u));
+     const x=left+length*(1+dx)*.5;
+     const y=top+H*(row+.5+.31*turn+.084*sin(phase*1.43+salt)+.045*sin(u*4))/rows;
+     const len=size*(.92+.08*sin(salt+2));
+     fishList.push({x,y,turn,len,alive,species,salt});
+   }
+ }
+ // Space crowded symbols without changing their number, opacity or the population model.
+ for(let round=0;round<5;round++){
+   for(let i=0;i<fishList.length;i++){
+     const f=fishList[i];
+     for(let j=i+1;j<fishList.length;j++){
+       const g=fishList[j],sx=.49*(f.len+g.len),sy=.43*sx;
+       const dx=(f.x-g.x)/sx,dy=(f.y-g.y)/sy,dd=dx*dx+dy*dy;
+       if(dd>=1||dd<.00001)continue;
+       const strength=.43*(1/sqrt(dd)-1);
+       f.x+=dx*sx*strength*g.alive;f.y+=dy*sy*strength*g.alive;
+       g.x-=dx*sx*strength*f.alive;g.y-=dy*sy*strength*f.alive;
+     }
+     f.x=clamp(f.x,f.len*.55,w-f.len*.55);
+     f.y=clamp(f.y,margin+.19*f.len,h-bottom-.2*f.len);
+   }
+ }
+ fishList.sort((a,b)=>a.y-b.y);
+ for(const f of fishList){
+   const {x,y,turn,len,alive,species,salt}=f;
+   c.save();c.translate(x,y);
+   c.globalAlpha=alive;
+   c.rotate(.071*sin(phase*2.5+salt)+.045*cos(phase*.59+salt));
+   const facing=clamp((.53-abs(turn))/.32,0,1);
+   c.scale(len/110,len/110);
+   if(facing<1){
+     c.save();c.globalAlpha*=1-facing;c.scale(turn,1);
+     c.drawImage(sprite(species,phase*8.4+salt),-62,-30,120,60);c.restore();
+   }
+   if(facing>0){
+     c.globalAlpha*=facing;
+     const dark=species?'#8d451b':'#125361',mid=species?'#ed8f2b':'#29b4a7';
+     path(c,'M-5 -1Q-16 1 -22 11Q-11 11 -4 7M5 -1Q16 1 22 11Q11 11 4 7',mid,dark,1.2);
+     ellipse(c,0,0,12,16,gradient(c,0,-17,0,17,[dark,mid,'#fff5d2']),dark,1.4);
+     for(let side of [-1,1])ellipse(c,side*9,-4,3.2,3.6,'#10304a','#fffdcb',1.6);
+     path(c,'M-4 3Q0 5 4 3',null,dark,1.4);
+   }
+   c.restore();
+ }
+}
+function draw(){
+ if(!data)return;
+ const v=sample(data,time);
+ describe(v);pond(v);if(!zoom)graph(v);
+}
+function renderPlay(){
+ const play=$('play');
+ play.innerHTML=playing?icon('pause')+'一時停止':icon('play')+(time>=end?'もう一度':'再生');
+}
+function pause(){
+ playing=false;cancelAnimationFrame(raf);last=0;renderPlay();
+}
+function frame(ms){
+ if(!playing)return;
+ if(last>0)time=Math.min(end,time+Math.min(.1,(ms-last)/1000)*speed*.72);
+ last=ms;draw();
+ if(time>=end)pause();else raf=requestAnimationFrame(frame);
+}
+function play(){
+ if(playing){pause();return}
+ if(time>=end)time=0;
+ playing=true;last=0;renderPlay();raf=requestAnimationFrame(frame);
+}
+$('play').onclick=play;
+$('reset').onclick=()=>{time=0;pause();draw()};
+$('seek').oninput=e=>{time=e.target.valueAsNumber;pause();draw()};
+all('[data-speed]').forEach(btn=>btn.onclick=()=>{
+ speed=Number(btn.dataset.speed);
+ all('[data-speed]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+});
+function seekAt(e){
+ if(!plotBounds)return;
+ const box=$('plot').getBoundingClientRect(),[l,r]=plotBounds;
+ time=Math.round(100*end*clamp((e.clientX-box.left-l)/(r-l),0,1))/100;pause();draw();
+}
+$('plot').onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;drag=true;$('plot').setPointerCapture(e.pointerId);seekAt(e)};
+$('plot').onpointermove=e=>{if(drag&&e.isPrimary)seekAt(e)};
+$('plot').onlostpointercapture=$('plot').onpointercancel=$('plot').onpointerup=()=>{drag=false};
+all('nav [data-mode]').forEach(btn=>btn.onclick=()=>{
+ if(mode===btn.dataset.mode)return;
+ mode=btn.dataset.mode;pause();
+ if((mode==='exp'||saved?.q.mode==='exp')&&saved&&saved.q.mode!==mode)logarithm=true;
+ controls();recompute();
+});
+$('defaults').onclick=()=>{
+ time=0;pause();p={...base};noise=false;seed=1;saved=null;logarithm=false;
+ all('[data-speed]').find(el=>el.dataset.speed==='1').click();
+ recompute();
+};
+$('noise').onchange=e=>{pause();noise=e.target.checked;recompute()};
+$('resample').onclick=()=>{pause();seed++;recompute()};
+$('swap').onclick=()=>{pause();[p.a,p.b]=[p.b,p.a];recompute()};
+$('scale').onclick=()=>{logarithm=!logarithm;configureChart();draw()};
+$('remember').onclick=()=>{pause();saved=data;configureChart();draw()};
+$('clear').onclick=()=>{saved=null;configureChart();draw()};
+
+function showZoom(show){
+ zoom=show;document.body.classList.toggle('zooming',show);
+ $('zoom').innerHTML=icon(show?'minus':'plus');
+ $('zoom').title=show?'元の表示に戻る':'池を拡大';$('zoom').setAttribute('aria-label',$('zoom').title);
+ all('header,.head,.bottom,#learn,footer').forEach(el=>el.inert=zoom);
+ background=null;draw();
+}
+$('zoom').onclick=()=>showZoom(!zoom);
+function wide(on){
+ big=on;document.body.classList.toggle('big',big);
+ $('full').innerHTML=icon(big?'shrink':'expand')+(big?'元に戻す':'全画面');
+ $('full').setAttribute('aria-pressed',String(big));
+ background=null;draw();
+}
+$('full').onclick=async()=>{
+ if(big){
+   if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}
+   wide(false);
+ }else{
+   wide(true);
+   try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch{}
+ }
+};
+document.addEventListener('fullscreenchange',()=>wide(Boolean(document.fullscreenElement)));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('dialog').open){
+   if(zoom)showZoom(false);else if(big&&!document.fullscreenElement)wide(false);
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+const notes={
+ help:['使い方','<h3>再生して時間を動かす</h3><p>場面を選んで再生します。時間のバーを動かすか、グラフを押すと、その時点で止まります。丸い矢印のボタンで条件を保ったまま時刻0に戻ります。池の虫眼鏡で魚を大きく観察できます。</p><h3>同じ時刻で比べる</h3><p>条件を変えるとその時刻で一時停止し、時刻0から計算し直します。「曲線を残す」で今の条件を破線にし、増殖率や競争係数を変えて比べられます。条件の例を選んでも、揺らぎの設定はそのままです。</p><h3>見分け方</h3><p>青緑のしま模様が種A、オレンジの斑点模様が種Bです。絵1匹で2個体を表し、端数は透明度で示します。各種120個体を超えた分は数値で表示します。「初期設定」で今の場面の条件・速度・比較の記録をリセットします。</p>'],
+ density:['個体群密度','<p>同種の個体が、単位面積または単位体積あたりに何個体いるかを表します。この池の面積はいつも10 m²です。例えば種Aが40個体なら、種Aの密度は4個体/m²です。</p><p>池を拡大しても計算上の面積や密度は変わりません。</p>'],
+ space:['資源の余裕と密度効果','<p>餌やすみ場所などの限りを、環境収容力 K を使って表します。資源の余裕は、競争の影響を受けた増加率が、もとの増殖率 r の何％かを示す計算上の目安です。環境の揺らぎを加える前の値です。</p><p>1種では (1 − N/K) × 100、2種の種Aでは {1 − (A + αB)/K<sub>A</sub>} × 100 です。種BではAとBを入れ替え、β と K<sub>B</sub> を使います。0%で増減がつり合い、負の値では減少する方向に働きます。</p><p>量そのものを測った値ではなく、棒の中央が0%で、右が正、左が負です。棒は±100%までを表します。−100%より小さい値は数字で確認できます。指数成長では資源の制限を考えません。</p>'],
+ rate:['1個体あたりの増加率','<p>単位時間あたりの個体数の増加速度を、その時点の個体数で割った値です。例えば40個体で増加率が +0.2 なら、その瞬間の個体群全体の増加速度は +8 個体 / 単位時間です。</p><p>モデルでは、増殖率 r に「資源の余裕」を割合に直した値をかけて求めます。揺らぎを有効にしたときは、さらに環境による補正を加えます。</p>'],
+ noise:['環境の揺らぎ','<p>通常は一定の環境を仮定しています。揺らぎを入れると、時間0.5ごとに各種で独立に、1個体あたりの増加率へ +0.20 か −0.20 を同じ確率で加えます。気象条件などの影響を単純化した例です。</p><p>同じ試行なら、条件を変えても環境の変化は同じです。「別の試行」で変化の組み合わせを変えられます。個々の魚の出生・死亡の偶然は扱いません。</p>']
+};
+function showInfo(k){
+ pause();const [title,txt]=notes[k];
+ replace($('dialogTitle'),title);$('infoBody').innerHTML=txt;$('dialog').showModal();$('dialog').scrollTop=0;
+}
+$('help').onclick=()=>showInfo('help');
+$('toPond').onclick=()=>$('sheet').scrollIntoView({block:'start'});
+$('noiseHelp').onclick=()=>showInfo('noise');
+all('[data-info]').forEach(el=>el.onclick=()=>showInfo(el.dataset.info));
+$('close').onclick=()=>$('dialog').close();
+$('dialog').addEventListener('click',e=>{
+ const r=$('dialog').getBoundingClientRect();
+ if(e.target===$('dialog')&&(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom))$('dialog').close();
+});
+$('theory').onclick=()=>{pause();$('learn').open=true;$('learn').scrollIntoView({block:'start'})};
+if('ResizeObserver' in window){
+ const observer=new ResizeObserver(()=>draw());
+ observer.observe($('pond'));observer.observe($('plot'));
+}
+window.addEventListener('resize',()=>draw());
+controls();recompute();
+})();
+</script>
+</body>
+</html>

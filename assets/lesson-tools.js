@@ -19,6 +19,18 @@ const frames=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(
 const valid=a=>Array.isArray(a)&&a.length<=160&&a.every(x=>x===null||typeof x==='boolean'||Number.isFinite(x)||typeof x==='string'&&x.length<=160);
 // Parameters in a link never supply a selector, destination, resource URL or arbitrary action.
 const fields={
+ 'nerve-conduction':["@button[data-scene]","@button[data-option=stim]","@button[data-option=kind]","@button[data-option=change]","@button[data-option=diam]","@button[data-option=common]","#speed","#seek"],
+ 'synapse':["@button[data-mode]","@button[data-pol]","#count","#interval","#lag","#speed","#seek"],
+ 'gene-regulation':["@button[data-mode]","@button[data-view]","@button[data-bit='0']","@button[data-bit='1']","#speed","#time"],
+ 'genetic-recombination':["@#linked,#independent","@button[data-cross]","#arrange","#distance","#region","#total","#speed","#seek"],
+ 'kidney':["@button[data-scene]","@button[data-hyd]","@button[data-focus]",".playControls select"],
+ 'plant-tropisms':["@#mode button","@#light button","@#gravity button","#cap0","#cap1","#dose","#aux","#names","#speed","#time"],
+ 'blood-glucose':["@button[data-k]","@button[data-s]","#against","#speed","#slide"],
+ 'eye':["@button[data-mode]","@button[data-type]","#slider","#toggle","@button[data-speed]"],
+ 'stomata':["@button[data-scene]","#light","#supply","!#aba",".toolbar select"],
+ 'flowering':["@button[data-type]","#dusk","@button[data-light]","#offset","#response","#speed","#seek"],
+ 'natural-selection':["@button[data-mode]","#factor","@button[data-env]","@button[data-sel]","#p","#n","#pb","#rep","#speed"],
+ 'population':["@button[data-mode]","#inpa","#inpb","#inpr","#inps","#inpk","#inpl","#inpalpha","#inpbeta","#noise","!#scale","@button[data-speed]","#seek"],
  'membrane-2d':['@nav button','select','input[type=range]'],
  'membrane-3d':['@nav button','#heat','#zoom','#speed','!#toggle','#movie'],
  'membrane-lipids':['!#focusOne'],
@@ -137,6 +149,18 @@ async function restore(){
 // Existing lesson controls supply their state, labels and permitted speeds.
 // Each entry maps playback, restart, speed, full-screen and reference controls.
 const presets={
+ 'nerve-conduction':["#play","#reset","#speed",null],
+ 'synapse':["#run","#rewind","#speed","#full","#help"],
+ 'gene-regulation':["#play","#reset","#speed","#full","#help"],
+ 'genetic-recombination':["#play","#start,#seek","#speed","#expand","#help"],
+ 'kidney':[".playControls .play",".playControls .reset",".playControls select",null,"#helpBtn"],
+ 'plant-tropisms':["#play","#reset","#speed",null,"#help"],
+ 'blood-glucose':["#play","#reset","#speed","#full","#help"],
+ 'eye':["#play","#reset","button[data-speed]","#full","#help"],
+ 'stomata':[".toolbar .play",".toolbar .replay",".toolbar select",null,"[data-open=refs]"],
+ 'flowering':["#play","#reset","#speed","#full","#help"],
+ 'natural-selection':["#play","#rewind","#speed",null,"#rules"],
+ 'population':["#play","#reset","button[data-speed]","#full","#theory"],
  'adaptive-immunity':['#run','#reset','#speed','#fullscreen','#help'],
  'animal-behavior':['#pause','#reset','#speed','#expand','#how'],
  'atp-synthesis':['#play','#reset','#speed','#full'],

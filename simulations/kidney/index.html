@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="no-referrer">
+<title>見える腎臓｜原尿から尿ができるまで｜見える生物学</title>
+<meta name="description" content="糸球体でのろ過、細尿管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。">
+<link rel="canonical" href="https://mieru-biology.github.io/simulations/kidney/">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<meta property="og:title" content="見える腎臓｜原尿から尿ができるまで｜見える生物学">
+<meta property="og:description" content="糸球体でのろ過、細尿管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。">
+<meta property="og:site_name" content="見える生物学">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mieru-biology.github.io/simulations/kidney/">
+<meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-kidney.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="見える腎臓　原尿から尿ができるまで">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える腎臓","url":"https://mieru-biology.github.io/simulations/kidney/","description":"糸球体でのろ過、細尿管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-kidney.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="kidney"></script>
+<style>
+:root{color-scheme:light;--ink:#153e38;--deep:#00685e;--muted:#4d6b64;--line:#d4e3de;--pale:#f2f8f5;
+font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans CJK JP",Meiryo,sans-serif;color:var(--ink);background:#fff;accent-color:var(--deep)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+[hidden]{display:none!important}
+a{color:var(--deep);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #b3671a;outline-offset:2px}
+button,a,select,summary,label,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,label,input,summary,select{cursor:pointer}
+button,select{font:inherit;line-height:1.35;font-weight:650;display:inline-flex;gap:7px;justify-content:center;align-items:center;padding:0;border:0;background:none;color:inherit;min-height:42px;border-radius:10px;white-space:nowrap}
+button,select,a{transition:background-color .15s,color .15s}
+button:disabled{opacity:.4;cursor:default}
+button:not(:disabled):hover,select:hover{background:#edf5f2}
+button:active{transform:translateY(1px)}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header{border-bottom:1px solid var(--line)}
+header nav,main,footer{width:min(1160px,94%);margin:auto}
+nav,.intro,.tabs,.options,.cond,.out,.out span,.panelHead,.tools,.toolset,.legend,.legend span,.brand,.toggle,.trace,.mobileNav,.zoomrow,.cap,.dialogHead,footer,.minor{display:flex;align-items:center}
+nav{height:57px;gap:24px}
+.brand{font-size:19px;letter-spacing:.02em;margin-right:auto;color:#1c5143;gap:6px;font-weight:bold}
+.brand svg{width:45px;height:38px}
+.minor{font-size:13px;color:var(--muted);gap:6px;font-weight:600}
+.minor .icon{width:16px}
+nav button{font-size:14px;color:var(--deep);padding:0 8px}
+.intro,footer,.tools,.panelHead,.options,.dialogHead,.zoomrow{justify-content:space-between}
+.intro{gap:14px;padding:clamp(13px,2vh,24px) 0}
+h1{font-size:clamp(27px,3vw,35px);line-height:1.4;letter-spacing:.025em;font-weight:760}
+.tabs{border:1px solid #dce8e1;background:#e9f0ec;padding:4px;border-radius:14px}
+.tabs button{min-height:39px;padding:6px 17px;font-size:15px;line-height:1.4;font-weight:700;color:#46675f}
+.tabs button[aria-pressed=true],.primary{background:var(--deep);color:#fff;box-shadow:0 1px 4px #143e3421}
+.tabs button[aria-pressed=true]:hover,.primary:not(:disabled):hover{background:#005449}
+.short,.mobileNav{display:none}
+.player{background:white;border:1px solid #ccdfd9;border-radius:21px;box-shadow:0 6px 24px #0f4a3c09;overflow:hidden}
+.options{padding:10px 21px;background:#f3f8f5;gap:14px;border-bottom:1px solid #deebe4;flex-wrap:wrap}
+.cond,.out{gap:6px;font-size:14px;font-weight:600;white-space:nowrap}
+.cond>.icon{color:#217cb0;margin-right:-2px}
+.cond>span{margin-right:6px}
+.cond button,.trace button{min-height:36px;border:1px solid #cadbd4;font-size:14px;padding:5px 13px;background:white;color:#42635a}
+.cond button[aria-pressed=true],.trace button[aria-pressed=true]{border-color:#288674;color:#006252;background:#def3e9}
+.out{gap:clamp(6px,1.3vw,17px);color:var(--muted)}
+.out span{gap:7px}
+.out b{color:var(--deep)}
+.out>.icon{width:16px;color:#6d9387}
+#vial{width:20px;height:32px;margin:0 -3px}
+.figures{display:grid;grid-template-columns:500fr 620fr;padding:0 13px}
+figure{position:relative;min-width:0;padding:4px 8px 7px}
+figure+figure:before{content:"";position:absolute;left:0;top:21px;bottom:22px;border-left:1px solid #dfebe6}
+.panelHead{padding:1px 0 0 6px;gap:5px}
+.panelHead h2{display:flex;align-items:center;gap:7px;font-size:16px;line-height:1.4;letter-spacing:.025em}
+.panelHead h2:before{content:"";height:16px;width:4px;border-radius:2px;background:#52a593}
+.expand{font-size:13px;color:var(--deep);padding:0 9px;gap:5px}
+.expand .icon{width:17px}
+.view{display:block;width:100%;height:auto;max-height:clamp(360px,52vh,451px);margin:auto;font-weight:650}
+.view text{user-select:none}
+.view .name{transition:opacity .15s}
+.noNames .view .name{opacity:0}
+.view .piece,.symbol{transition:opacity .18s}
+.view .piece.dim{opacity:.105}
+.view .piece.lit{filter:drop-shadow(0 0 2px white)}
+.tools{border-top:1px solid #e0ebe5;padding:11px 21px;gap:10px}
+.toolset{gap:8px;font-size:14px}
+.primary{min-width:118px;padding:0 13px;font-size:15px}
+.iconButton{width:42px}
+.rate{padding:0 10px;border:1px solid var(--line);background:white;font-size:14px;min-width:90px}
+.rateLabel{margin-left:5px;color:var(--muted);font-weight:600}
+.legend{gap:16px;justify-content:center;font-size:13px;font-weight:620}
+.legend span{gap:6px}
+.stroke{width:27px;height:10px;border-radius:7px;border:1.4px solid #b45f65;background:linear-gradient(90deg,#ff9e8d,#e6a8ba,#83bfe2)}
+.stroke.ur{background:#ffdf96;border-color:#b07e32}
+.stroke.in{background:#d3eddf;border-color:#88bca9;border-style:dashed}
+.toggle{font-size:14px;gap:7px;font-weight:600;white-space:nowrap;min-height:40px}
+.toggle input{margin:0;appearance:none;background:#819a98;width:36px;height:21px;border-radius:14px;padding:3px}
+.toggle input:before{content:"";display:block;width:15px;height:15px;background:white;border-radius:50%;transition:transform .15s}
+.toggle input:checked{background:var(--deep)}
+.toggle input:checked:before{transform:translateX(15px)}
+.cap{align-items:baseline;background:#f6faf8;padding:13px 23px;gap:14px;border-top:1px solid #deebe4;font-size:15px;color:#284e46}
+.cap b{color:var(--deep);white-space:nowrap;font-size:16px}
+.tracer{padding:22px 2px 17px}
+.trace{gap:7px;flex-wrap:wrap}
+.trace h2{font-size:16px;margin-right:8px}
+.trace button{gap:5px;padding:6px 12px;min-height:39px}
+.trace svg{width:21px;height:21px;overflow:visible}
+#fact{font-size:15px;margin:11px 0 2px;color:#355950}
+.note{font-size:13px;color:var(--muted);margin:0 0 15px}
+details{border-top:1px solid var(--line);padding:0 2px}
+summary{font-weight:650;padding:15px 0;color:var(--deep)}
+details .text{padding:0 12px 14px 0;max-width:980px;font-size:15px}
+.text p,.text h3{margin:0 0 12px}
+.text h3{font-size:16px;color:var(--deep);margin-top:15px}
+.text a{display:inline-block;text-decoration:underline;margin:0 1.2em 8px 0}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding:18px 0 28px;gap:15px}
+dialog{border:1px solid var(--line);padding:0;color:var(--ink);border-radius:20px;box-shadow:0 18px 62px #173f3830;width:min(570px,93vw);max-height:94vh;max-height:94dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#0e373369}
+body:has(dialog[open]){overflow:hidden}
+.dialogHead,.zoomrow{padding:8px 16px;border-bottom:1px solid var(--line);background:white;gap:6px}
+.dialogHead h2{font-size:18px}
+dialog .text{padding:4px 22px 20px;font-size:15px}
+#zoom{width:min(1160px,98vw);max-width:98vw;height:95vh;height:95dvh;max-height:98dvh}
+#zoom[open]{display:flex;flex-direction:column}
+#zoom .zoomrow{flex-wrap:wrap;padding:7px 15px;border-top:1px solid var(--line);border-bottom:0}
+#viewport{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex}
+#viewport .view{flex:none;max-height:none;max-width:none;margin:auto}
+.zoomrow .cond{gap:4px}
+.zoomrow .cond button{padding:4px 9px}
+#zoomLevel{font:600 14px/1.2 system-ui;width:60px;text-align:center}
+#fit{font-size:14px;padding:0 10px}
+#zoomText{font-size:14px;color:var(--muted)}
+#zoom .toolset{gap:4px}
+#zoom .rateLabel{display:none}
+#zoom .primary{min-width:105px}
+@media(max-width:1020px){
+.tabs button{padding:6px 11px;font-size:14px}
+.tools{padding:10px 14px}
+.options{padding:9px 14px}
+.legend{gap:10px}
+.rateLabel{display:none}
+.figures{padding:0 4px}
+figure{padding:4px 5px 8px}
+.out{gap:7px;font-size:13px}
+.out span{gap:4px}
+.cond button{padding:4px 10px}
+#zoomText{display:none}
+}
+@media(max-width:900px){
+.options{justify-content:center;gap:6px 20px}
+.legend{font-size:12px;gap:8px}
+.stroke{width:20px;height:8px}
+.tools .primary{min-width:100px}
+.tools .rate{min-width:78px}
+.tools .toolset{gap:3px}
+.tabs .long{display:none}
+.tabs .short{display:inline}
+.tabs button{padding:5px 15px}
+.cap{display:block;font-size:14px;padding:12px 16px}
+.cap b{display:block;margin-bottom:3px}
+#zoom .zoomrow{justify-content:center}
+}
+@media(max-width:760px){
+header nav,main,footer{width:min(96%,610px)}
+nav{height:46px;gap:10px}
+.brand{font-size:16px;gap:4px}
+.brand svg{width:36px;height:32px}
+.minor{font-size:11px;gap:4px}
+.minor .icon{width:14px}
+nav button{padding:0 5px;font-size:13px;gap:4px}
+.intro{flex-wrap:wrap;gap:9px;padding:10px 2px}
+h1{font-size:25px}
+.tabs{width:100%;display:grid;grid-template-columns:1fr .85fr 1.6fr 1.15fr;padding:3px}
+.tabs button{padding:4px 1px;min-height:36px;font-size:14px}
+.player{border-radius:15px}
+.options{gap:3px;padding:7px 5px 5px}
+.cond{justify-content:center;gap:5px;font-size:13px}
+.cond>span{margin-right:2px}
+.cond button{font-size:13px;min-height:36px;padding:3px 12px}
+.out{justify-content:center;width:100%;font-size:12px;gap:6px;min-height:27px}
+.out>.icon{width:13px}
+#vial{height:26px;width:16px}
+.out .wide{display:none}
+.mobileNav{display:flex;justify-content:center;border-bottom:1px solid var(--line);padding:0 3px}
+.mobileNav button{flex:1;min-width:0;min-height:42px;font-size:14px;border-radius:0;color:var(--muted);border-bottom:3px solid transparent;padding-top:3px}
+.mobileNav [aria-pressed=true]{color:var(--deep);border-bottom-color:var(--deep);background:#f7fbf9}
+.mobileNav .expand{flex:none;padding:0 9px;font-size:12px}
+.figures{display:block;padding:0 1px}
+figure{padding:4px 1px}
+figure+figure:before,figure.inactive,.panelHead{display:none}
+.view{max-height:45vh;max-height:max(285px,44svh)}
+.tools{flex-wrap:wrap;gap:5px;padding:7px 10px 9px}
+.tools .legend{order:3;width:100%;gap:15px}
+.toolset,.toggle{font-size:13px}
+.tools .iconButton{width:37px}
+.tools .primary{font-size:14px;min-width:96px;padding:0 9px}
+.tools .rate{font-size:13px;min-width:69px;padding:0 6px}
+.toggle{gap:5px}
+.toggle input{width:33px;height:20px}
+.toggle input:before{width:14px;height:14px}
+.toggle input:checked:before{transform:translateX(13px)}
+.cap{padding:10px 13px}
+.cap b{font-size:15px}
+.tracer{padding:16px 6px}
+.trace{gap:6px}
+.trace h2{width:100%;margin-bottom:2px}
+.trace button{font-size:13px;padding:5px 9px}
+#fact,.text,details .text{font-size:14px}
+.note,details,footer{padding-left:6px;padding-right:6px}
+#zoom .dialogHead{padding:5px 8px 5px 14px}
+#zoom .dialogHead h2{font-size:16px}
+#zoom .zoomrow{gap:4px 14px;padding:5px}
+#zoom .iconButton{width:34px}
+#zoom .toolset{gap:3px}
+#zoom .rate{min-width:70px;padding:0 5px}
+#zoom .cond{width:100%}
+#fit{padding:0 4px}
+}
+@media(max-width:390px){
+.brand{font-size:15px}.minor .icon{display:none}nav{gap:3px}
+.cond button{padding:3px 8px}.out{gap:4px}.out span{gap:3px}
+.mobileNav button{font-size:13px}.mobileNav .expand{padding:0 5px}
+.tabs button{font-size:13px}
+.tools{padding:6px 7px}.tools .legend{gap:10px}.tools .primary{min-width:91px}
+.tools .iconButton{width:33px}.toggle{gap:3px;font-size:12px}
+}
+@media(max-width:350px){
+.minor{font-size:10px}.brand svg{width:28px}
+.out{font-size:11px}.cond button{padding:3px 7px}.cond>.icon,#vial{display:none}
+.mobileNav button{font-size:12px}.mobileNav .expand{font-size:0;gap:0;min-width:35px}
+.tools .legend{gap:7px;font-size:11px}.tools .rate{min-width:60px;padding:0 3px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><nav aria-label="メインメニュー"><a class="brand" href="../../"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true" aria-label="マクロファージが細菌を仮足で包み込む"><desc>見える生物学</desc><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg>見える生物学</a>
+<button id="helpBtn"><i data-icon="book"></i>使い方</button></nav></header>
+<main>
+<div class="intro"><h1>見える腎臓</h1>
+<div class="tabs" role="group" aria-label="場面選択">
+<button data-scene="0"><span class="long">腎臓とネフロン</span><span class="short">全体図</span></button>
+<button data-scene="1"><span class="long">糸球体のろ過</span><span class="short">ろ過</span></button>
+<button data-scene="2"><span class="long">再吸収と分泌</span><span class="short">再吸収・分泌</span></button>
+<button data-scene="3"><span class="long">ADHと尿の濃縮</span><span class="short">ADHと尿</span></button>
+</div></div>
+<section class="player" aria-label="尿ができるしくみ">
+<div class="options"><div class="cond" role="group" aria-label="体の水分量"></div><div class="out" id="out" aria-live="polite"></div></div>
+<div class="mobileNav" role="group" aria-label="観察する図"><button data-panel="0"></button><button data-panel="1"></button><button class="expand" aria-label="表示中の図を拡大"><i data-icon="zoom"></i>拡大</button></div>
+<div class="figures">
+<figure><div class="panelHead"><h2></h2><button class="expand" data-zoom="0"><i data-icon="zoom"></i>拡大</button></div><div class="drawing"></div></figure>
+<figure><div class="panelHead"><h2></h2><button class="expand" data-zoom="1"><i data-icon="zoom"></i>拡大</button></div><div class="drawing"></div></figure>
+</div>
+<div class="tools">
+<div class="toolset playControls"></div>
+<div class="legend" aria-label="色の凡例"><span><i class="stroke"></i>血液</span><span><i class="stroke ur"></i>原尿から尿へ</span><span><i class="stroke in"></i>間質</span></div>
+<label class="toggle"><input type="checkbox" id="names" checked>名称を表示</label>
+</div>
+<div class="cap" aria-live="polite"><b></b><p></p></div>
+</section>
+<section class="tracer"><div class="trace" role="group" aria-label="物質の強調表示"><h2>物質を追う</h2></div><p id="fact" aria-live="polite"></p></section>
+<p class="note">高校生物の学習用の模式モデルです。粒の数・大きさ・速さ、尿量や濃さの表示は実測値ではなく、医学的な診断には使えません。</p>
+<details><summary>血液と尿はどこを通る？</summary><div class="text">
+<h3>血液の通り道</h3><p>腎動脈の枝 → 輸入細動脈 → 糸球体の毛細血管 → 輸出細動脈 → 尿細管の周りの毛細血管や髄質の直血管 → 静脈 → 腎静脈。糸球体でろ過されたあとも、血球を含む血液は血管の中を流れ続けます。</p>
+<h3>原尿から尿へ</h3><p>ボーマン嚢の内側の空間 → 近位尿細管 → ヘンレ係蹄（けいてい） → 遠位尿細管 → 接合尿細管 → 集合管 → 乳頭管 → 腎杯 → 腎盂（じんう） → 輸尿管 → 膀胱。ネフロンは腎小体（糸球体とボーマン嚢）と尿細管からなり、複数のネフロンからの液が集合管に集まります。</p>
+<h3>ろ過膜の構造</h3><p>糸球体の毛細血管の内皮には小さな穴があります。その外側には基底膜があり、さらに足細胞の突起の間には薄い膜が張られています。これらがろ過膜をつくります。粒の大きさなどによって通りやすさが異なります。</p><h3>間質の役割</h3><p>尿細管や血管を取り囲む組織が間質です。再吸収では、物質が管の中から上皮を通って間質へ出たあと、周囲の毛細血管に入ります。分泌では、血液側から尿細管の中へ物質が加わります。物質ごとに、尿への排出量は「ろ過量 − 再吸収量 ＋ 分泌量」となります。</p>
+</div></details>
+<details><summary>水が戻るしくみとADH</summary><div class="text">
+<h3>髄質の深いところほど、間質の浸透圧が高いのはなぜ？</h3><p>ヘンレ係蹄では下行脚と上行脚を液が逆向きに流れます。太い上行脚は水をほとんど通さず、Na⁺やCl⁻を間質側に能動的に輸送します。一方、水を通しやすい下行脚の部分からは、浸透によって水が出ていきます。こうした働きの積み重ねが、髄質の深さに沿った浸透圧の勾配を作ります。内側の髄質では尿素の再循環も関わります。直血管での水と溶質の交換は、この勾配を保つのに役立ちます。</p>
+<h3>水分不足のとき、なぜ尿が濃くなる？</h3><p>体内の水分が減って血しょうの浸透圧が上がると、視床下部でつくられた抗利尿ホルモン（ADH、バソプレシン）が脳下垂体後葉から血液中へ多く放出されます。ADHが集合管の主細胞の血液側の受容体に結合すると、管の内側に面した細胞膜に水チャネルのアクアポリン2（AQP2）が増えます。水は浸透圧の差に従って細胞へ入り、間質側の水チャネルを通って間質に出て、直血管などに回収されます。水を多く飲んで血しょうの浸透圧が下がると、この逆の変化が起きます。</p>
+</div></details>
+<details><summary>模式図の見方・参考資料</summary><div class="text">
+<p>ヒトの腎臓のうち、長いヘンレ係蹄をもつネフロンを例にしています。各図は縮尺が異なり、腎内の血管の枝分かれや合流、尿細管の立体的な配置、接合尿細管などを簡略化しました。血管と尿細管が交差して見えるところでも管はつながりません。矢印は主な流れ、点線の矢印は物質が移る向きです。</p>
+<p>粒は各部での移動の例です。同じ粒を全行程にわたって追跡したものではありません。血液中のタンパク質は大きなものを、イオンは主にNa⁺とCl⁻を示します。分泌の例のK⁺は別の色で示します。尿素は実際には一部が再吸収・分泌されますが、図では尿まで進む分だけを描いています。</p>
+<p>ほかの条件は一定として、水分量によるADHの変化と集合管への作用を比較します。条件を切り替えると、調節後の状態がすぐに表示されます。集合管の緑色の水チャネルはAQP2です。主細胞の中の点線の丸はAQP2を含む小胞で、管の内側の膜に組み込まれる前や回収されたあとの状態を示します。ADHのほかの作用や血圧・ほかのホルモンによる調節、尿素の再循環はアニメーションから省きました。容器の液面は同じ時間に出る尿の相対量、黄色の濃淡は尿の濃さを表す記号です。</p>
+<h3>参考資料（英語）</h3>
+<a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work" target="_blank" rel="noopener noreferrer">NIDDK｜腎臓の構造と働き</a>
+<a href="https://www.ncbi.nlm.nih.gov/books/NBK538339/" target="_blank" rel="noopener noreferrer">StatPearls｜腎生理学</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2709207/" target="_blank" rel="noopener noreferrer">Sands・Layton｜尿の濃縮</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3516049/" target="_blank" rel="noopener noreferrer">集合管と水チャネルの調節</a>
+</div></details>
+</main>
+<footer><span>見える生物学　／　生物基礎</span></footer>
+<dialog id="help" aria-labelledby="helpTitle"><div class="dialogHead"><h2 id="helpTitle">観察のしかた</h2><button class="iconButton close" aria-label="閉じる"><i data-icon="close"></i></button></div>
+<div class="text"><h3>図を選んで拡大する</h3><p>上のボタンで場面を自由に選べます。画面が狭いときは図のタイトルをタップして左右の図を切り替えます。各図の「拡大」を押すと、＋と−で倍率を調節できます。画面からはみ出た部分はスクロールして観察できます。</p>
+<h3>動きを止めて、物質を追う</h3><p>一時停止しても図や条件を切り替えられます。回転矢印は現在の場面の動きを最初に戻します。「物質を追う」で粒を選ぶと、その物質を扱う場面に切り替わって強調されます。「すべて」で元に戻ります。</p>
+<h3>尿の量と濃さを比べる</h3><p>「ADHと尿の濃縮」で体の水分を変え、集合管の内側の水チャネルと、間質へ出る水の量を見比べてください。名称を隠すと、図の構造を自分で確認できます。</p>
+</div></dialog>
+<dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialogHead"><h2 id="zoomTitle"></h2><span id="zoomText">拡大後はスクロールで移動できます</span><button class="iconButton close" aria-label="拡大を閉じる"><i data-icon="close"></i></button></div><div id="viewport" tabindex="0" aria-label="拡大図。スクロールで移動"></div>
+<div class="zoomrow"><div class="toolset playControls"></div><div class="toolset">
+<button id="minus" class="iconButton" aria-label="縮小"><i data-icon="minus"></i></button><span id="zoomLevel"></span><button id="plus" class="iconButton" aria-label="さらに拡大"><i data-icon="plus"></i></button><button id="fit">全体に戻す</button></div>
+<div class="cond" role="group" aria-label="拡大中の体の水分量"></div></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const icons={
+  book:'M12 6C8 3 5 4 2 5v14c3-1 6-2 10 1 4-3 7-2 10-1V5c-3-1-6-2-10 1v14',
+  lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
+  drop:'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2ZM8 15q0 2 2 3',
+  reset:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 8',
+  zoom:'M17 17l5 5M18 10A8 8 0 1 1 2 10a8 8 0 1 1 16 0M6.5 10h7M10 6.5v7',
+  arrow:'M3 12h17M14 6l6 6-6 6', close:'M6 6l12 12M6 18L18 6',
+  minus:'M4 12h16',plus:'M4 12h16M12 4v16',play:'M6 4v16l14-8Z',pause:'M8 5v14m8-14v14'
+};
+const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}" ${k==='play'?'fill="currentColor"':k==='pause'?'stroke-width="4"':''}/></svg>`;
+$$('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const ink='#244d47',red='#a93c49',blue='#245f98',brown='#915719',green='#087160',purple='#734ca6',water='#1274ae',orange='#ba501b';
+const temp=[{label:'多い',adh:'少ない',perm:'低い',amount:'多い',conc:'薄い',tone:'#fff2b4',shade:'#eac768',fill:78,gates:[2]},
+{label:'標準',adh:'中程度',perm:'中程度',amount:'中程度',conc:'中程度',tone:'#ffdf87',shade:'#e7a42e',fill:48,gates:[0,2,4]},
+{label:'少ない',adh:'多い',perm:'高い',amount:'少ない',conc:'濃い',tone:'#ffbc4c',shade:'#bd6e0e',fill:23,gates:[0,1,2,3,4]}];
+let scene=0,panel=0,hyd=1,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,rate=1,time=0,focusKey='all',enlarged=-1,scale=1;
+const model=()=>temp[hyd], all=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const species={
+  all:['すべて','',''],cell:['血球','#e25658','血球は通常、糸球体のろ過膜を通りません。赤血球を例に、血管の中を進む様子を示します。'],
+  protein:['大きなタンパク質','#6565b2','血しょう中の大きなタンパク質は、通常ほとんどろ過されずに血液中に残ります。'],
+  h2o:['水','#429eda','水は糸球体でろ過され、大部分が近位尿細管などで再吸収されます。集合管ではADHの量によって水の戻りやすさが変わります。'],
+  salt:['Na⁺・Cl⁻','#9168cb','Na⁺やCl⁻はろ過されたあと、近位尿細管やヘンレ係蹄の上行脚、遠位尿細管などで再吸収されます。上行脚では水はほとんどついていきません。'],
+  sugar:['グルコース','#51b77d','グルコースはろ過されますが、通常の血糖濃度では近位尿細管でほぼすべてが再吸収され、尿にはほとんど出ません。'],
+  k:['K⁺の分泌','#e87839','K⁺はろ過され、その多くが再吸収されます。図では、体内の状態に応じて遠位尿細管の後半などで血液側から管の中へ分泌される分を示します。'],
+  urea:['尿素','#dca32a','タンパク質の代謝で生じたアンモニアから、肝臓で尿素がつくられます。糸球体でろ過された尿素の一部は再吸収され、残りが尿に出ます。']
+};
+const symbol=k=>({
+  cell:'<ellipse rx="9.7" ry="6.9" fill="#ed6863" stroke="#aa373f" stroke-width="1.4"/><ellipse rx="5.7" ry="3.2" fill="#ba3847"/><path d="M-7 -2Q-2 -8 6 -3" stroke="#ffb19b" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  protein:'<path d="M-5-5Q-3-12 3-7Q11-8 8-1Q13 6 4 6Q1 13-4 7Q-12 7-8 0Q-12-5-5-5Z" fill="#8785cc" stroke="#534b9e" stroke-width="1.4"/><path d="M-6-1Q-1-5 0 0T6 1M-2-5L1-5" stroke="#ddd8ff" stroke-linecap="round" stroke-width="1.7" fill="none"/>',
+  h2o:'<circle r="5.5" fill="#65bff4" stroke="#1876b1" stroke-width="1.25"/><circle cx="-1.6" cy="-1.8" r="1.9" fill="#e4faff"/>',
+  salt:'<circle r="6.4" fill="#ab87e4" stroke="#6843a3" stroke-width="1.25"/><path d="M-3.2 0h6.4" stroke="white" stroke-width="1.6" stroke-linecap="round"/>',
+  sugar:'<path d="M0-7L6-3.5V3.5L0 7L-6 3.5V-3.5Z" fill="#66c991" stroke="#18734e" stroke-width="1.5"/><path d="M-3-2L0-4L3-2" stroke="#dbffe9" stroke-width="1.5" fill="none"/>',
+  k:'<circle r="6.4" fill="#f38942" stroke="#b54c16" stroke-width="1.2"/><path d="M-3 0h6M0-3v6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
+  urea:'<path d="M0-6.8L6.2 0 0 6.8-6.2 0Z" fill="#f6ad22" stroke="#a3610a" stroke-width="1.4"/><circle cy="-1" r="1.6" fill="#fff0b3"/>',
+  adh:'<path d="M-6 4L0-6L6 4Z" fill="#cc6299" stroke="#9a3466" stroke-width="1.4"/>',
+  flow:'<path d="M-4 -5L2 0 -4 5" fill="none" stroke="#a86314" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  urine:'<path d="M-4 -5L2 0 -4 5" fill="none" stroke="#9a5d13" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>'
+})[k];
+const path=(d,stroke='none',w=1,fill='none',attrs='')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${attrs}/>`;
+const rect=(x,y,w,h,r,fill,stroke='none',sw=1,attrs='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${attrs}/>`;
+const oval=(x,y,a,b,c,s='none',w=1,attrs='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="${s}" stroke-width="${w}" ${attrs}/>`;
+const group=(s,tr='',cls='')=>`<g transform="${tr}" class="${cls}">${s}</g>`;
+const txt=(x,y,t,size=18,col=ink,align='middle',cls='name',halo=4)=>`<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" fill="${col}" class="${cls}" stroke="#ffffff" stroke-opacity=".94" stroke-width="${halo}" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+const leader=(d,x,y)=>group(path(d,'#65867f',1.45)+oval(x,y,3.1,3.1,'#476b62','white',1.2),'','name');
+const arrow=(x,y,deg=0,c=brown,z=1)=>group(path('M-6-5L5 0-6 5Z',c,1,c),`translate(${x} ${y}) rotate(${deg}) scale(${z})`);
+const arrowLine=(x,y,ex,ey,c=water,w=2.3,dashed=true)=>path(`M${x} ${y}L${ex} ${ey}`,c,w,'none',dashed?'stroke-dasharray="5 5"':'')+arrow(ex,ey,Math.atan2(ey-y,ex-x)*180/Math.PI,c,.94);
+const mark=(x,y,key,z=1,a=0)=>group(symbol(key),`translate(${x} ${y}) rotate(${a}) scale(${z})`,'piece '+key);
+const grad=(k,colors,hor=false)=>`<linearGradient id="${ns+k}" x2="${hor?1:0}" y2="${hor?0:1}">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+let ns,seq=0;
+const fill=k=>`url(#${ns+k})`;
+const defs=()=>`<defs>
+${grad('cortex',['#ffe1c8','#ffb6a5','#ffdac6'])}
+${grad('pyramid',['#ffb2a2','#e17676','#c75361'])}
+${grad('blood',['#ff9688','#f79d99','#d6a9c3','#85bfe1'],true)}
+${grad('medulla',['#fbfdfb','#edf9f4','#d3ede3'])}
+${grad('tissue',['#f2fbf7','#d6f0e3','#c2e7d8'],true)}
+${grad('wall',['#e4f4dc','#abdabc','#d4edcc'],true)}
+${grad('epithelium',['#dbf3df','#b7e1ca'])}
+${grad('tubule',['#ffefba',model().tone])}
+${Object.keys(species).slice(1).concat(['adh','flow','urine']).map(k=>`<g id="${ns+k}">${symbol(k)}</g>`).join('')}
+</defs>`;
+const palette={artery:['#be5355','#ff9f8f','#ffc6b5'],vein:['#4e85b9','#9cd1ed','#c8eaff'],blood:['#af687b',null,'#ffe4d8'],tube:['#bf8942','#ffe4a9','#fff3ce'],duct:['#b18037',null,'#fff2bc'],thin:['#bf8051','#ffde9d','#fff1cd']};
+function pipe(d,key,w,part=0){
+ const [edge,col,high]=palette[key],inside=col||(key==='duct'?model().tone:fill('blood'));
+ return (!part||part===1?path(d,edge,w+3.5):'')+(!part||part===2?path(d,inside,w)+path(d,high,w*.64,'none','opacity=".45"'):'');
+}
+function stream(d,keys,count,speed,z=1,offset=0,spread=0,fade=0){
+ let id=ns+'p'+(++seq),ks=keys.split(' ');
+ return `<g class="route" data-speed="${speed}" data-offset="${offset}" data-spread="${spread}" data-fade="${fade}"><path d="${d}" fill="none" stroke="none" id="${id}"/>`+all(count,i=>{
+ let key=ks[i%ks.length];
+ return `<g class="piece ${key}" data-key="${key}"><use href="#${ns+key}" transform="scale(${z})"/>${key==='salt'&&i%3!==1?path(`M0 ${-3*z}v${6*z}`,'white',1.6*z):''}</g>`;
+ })+'</g>';
+}
+function exchange(x,y,ex,ey,k,col,n=1,speed=40,z=1){
+ return arrowLine(x,y,ex,ey,col,2)+stream(`M${x} ${y}L${ex} ${ey}`,k,n,speed,z,(x+y)*.073,0,.11);
+}
+const dots=(x,y,w,h,n=12)=>all(n,i=>oval(x+(i*43%101)/101*w,y+(i*77%103)/103*h,1.4+(i%4)*.3,1.4+(i%4)*.3,'#72b49b','none',0,'opacity=".35"'));
+function svg(w,title,desc,builder,index){
+ ns='s'+index+'_';seq=0;
+ return `<svg class="view" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 450" width="${w}" height="450" role="img" aria-label="${title}。${desc}"><title>${title}</title><desc>${desc}</desc>${defs()}${builder()}</svg>`;
+}
+function kidney(){
+ const body='M279 152C258 169 256 199 275 225C310 271 325 334 272 371C220 406 132 376 88 318C45 263 38 169 76 102C108 44 175 7 243 25C301 40 327 91 305 128C300 138 291 146 279 152Z';
+ const inner='M249 141C217 166 212 218 242 247C280 284 290 317 253 337C215 358 144 329 119 285C88 234 84 166 116 118C143 77 189 49 231 65C277 82 287 113 249 141Z';
+ let s=path(body,'#a95054',3.1,fill('cortex'))+group(path(body,'#ffefdc',4,'none','opacity=".83"'),'translate(5.6 6.2) scale(.97)')+path(inner,'#e78e7e',1.7,'#ffe8c4');
+ const cortexDots=[[95,122],[121,91],[155,68],[192,49],[211,44],[231,49],[82,155],[74,180],[72,207],[78,235],[87,261],[107,296],[125,319],[147,333],[175,351],[205,360],[228,366],[255,357],[273,335],[282,306]];
+ cortexDots.forEach(([cx,cy],i)=>{s+=all(7,j=>{let a=i*.33+j*.96,t=4+j*1.26;return oval(cx+Math.cos(a)*t,cy+Math.sin(a)*t,j%3===0?1.95:1.3,j%3===0?1.95:1.3,i%3===0?'#d77269':'#bd5d60','none',0,'opacity=".42"')})});
+ const pyramids=[[237,137,24,67,31],[202,148,-16,78,34],[178,178,-56,74,35],[170,211,-92,71,32],[184,240,-125,73,32],[212,261,-155,74,32],[238,263,-199,68,25]];
+ const pelvis='M246 179C289 198 320 241 326 295S330 389 359 414';
+ const cups=pyramids.map(([x,y,a])=>`M${x} ${y}Q${x+12} ${y<200?y+30:y-23} 240 204`);
+ s+=pipe(pelvis,'duct',24,1)+cups.map(d=>pipe(d,'tube',22,1)).join('')+path('M225 158Q234 136 250 160C261 184 266 189 285 206L273 224Q251 216 238 243Q215 257 208 230C205 207 208 193 225 158Z','#bf8942',3,'#ffedb0')+cups.map(d=>pipe(d,'tube',22,2)).join('')+pipe(pelvis,'duct',24,2)+oval(233,198,22,37,'#ffe7a4');
+ pyramids.forEach(([x,y,a,h,w],i)=>{
+  let p=path(`M-7 3Q-${w} ${-h*.76} -${w} ${-h+9}Q0 ${-h-11} ${w} ${-h+9}Q${w-1} ${-h*.71} 7 3Q0 12-7 3Z`,'#b95f65',1.9,fill('pyramid'));
+  p+=all(9,j=>{let nx=(j-4)/4;return path(`M${nx*5} 1Q${nx*w*.76} ${-h*.61} ${nx*(w-5)} ${-h+5+nx*nx*9}`,j%2?'#ffccac':'#a54656',j%2?2:1.4,'none','opacity=".74"')});
+  p+=path('M-15-2Q-11 17 0 16Q13 16 16-2','#bc8640',2.2)+path('M-13 1Q0 22 14 0','#ffecaa',4);
+  s+=group(p,`translate(${x} ${y}) rotate(${a})`);
+  s+=stream(cups[i],'flow',1,29,.7,i*.27,0,.19);
+ });
+ const art='M444 161C375 172 329 158 286 166Q244 172 218 160';
+ const vein='M197 218Q216 200 256 198C336 192 356 218 444 200';
+ const branches=[
+ ['M218 160C165 143 177 80 156 62','artery'],
+ ['M167 90Q170 65 195 58T231 56','artery'],
+ ['M170 103Q181 64 153 78T130 102','artery'],
+ ['M148 329Q179 297 178 261Q179 234 197 218','vein'],
+ ['M106 281Q120 308 156 316','vein'],
+ ['M262 65C242 48 201 55 192 66Q160 76 189 154','vein'],
+ ['M279 167Q258 158 262 124Q277 85 256 64','artery'],
+ ['M227 163C165 160 149 128 98 123','artery'],
+ ['M221 158C170 133 156 176 138 185Q113 205 73 193','artery'],
+ ['M251 169Q196 180 187 223T115 266','artery'],
+ ['M189 221Q196 254 230 284T220 357','artery'],
+ ['M173 240Q133 245 109 250T87 279','artery'],
+ ['M130 132Q104 123 89 164T87 192','artery'],
+ ['M103 195Q80 203 100 246T125 266','artery'],
+ ['M231 313Q225 349 259 333T274 310','artery'],
+ ['M82 207Q125 209 152 188T226 181Q251 186 260 198','vein'],
+ ['M91 277Q153 272 178 238','vein'],
+ ['M128 96Q164 102 189 154Q218 190 253 199','vein'],
+ ['M260 338Q258 285 218 259T190 225','vein']];
+ branches.forEach(([d,k],i)=>{let w=i===0||i===3?9:([1,2,4,5,11,12,13,14].includes(i)?3.2:5.1);s+=pipe(d,k,w)+stream(d,'cell',2,32,w*.053,.23*i,0,.08)});
+ s+=pipe(art,'artery',22)+stream(art,'cell',5,48,.74,.3,3,.09)+pipe(vein,'vein',23)+stream(vein,'cell',5,41,.74,.11,3,.08)+arrow(393,166,177,red,1.25)+arrow(396,206,-4,blue,1.25);
+ s+=stream('M292 226C309 246 322 263 326 295S330 389 359 414','urine',hyd===0?7:hyd===1?5:3,40,1.2,.43)+arrow(364,421,34,brown,1.1);
+ s+=leader('M24 57H74L109 84',109,84)+txt(25,49,'皮質',19,ink,'start')+
+ leader('M22 343H92L132 295',132,295)+txt(24,335,'髄質',19,ink,'start')+
+ txt(401,147,'腎動脈',19,red)+txt(408,235,'腎静脈',19,blue)+
+ leader('M232 218L292 261H373',232,218)+txt(379,269,'腎盂',19,brown,'start')+
+ leader('M198 246L253 287H372',198,246)+txt(379,294,'腎杯',18,brown,'start')+
+ leader('M332 345H371',332,345)+txt(377,351,'輸尿管',19,brown,'start')+
+ txt(382,431,'膀胱へ',17,brown,'start');
+ s+=oval(260,74,30,30,'#fffefa',green,2.5,'stroke-dasharray="5 4"')+oval(249,64,7,7,'#ffb1a3','#be5656',2)+path('M255 63Q266 54 267 66T259 71V88Q262 96 266 88V77Q267 70 276 69V88','#c78e41',3.6)+group(path('M290 74H337',green,1.9,'none','stroke-dasharray="5 5"')+arrow(341,74,0,green,.86)+txt(352,80,'ネフロン',19,green,'start'),'','name');
+ return s;
+}
+function tuft(x,y,z){
+ const d='M-49-14C-33-16-39-39-17-34C2-30-15 2 9-1C29-5 34-30 13-32C-10-34-2 9-25 9C-47 7-33-25-12-16C3-9-20 23 5 28C28 34 38 8 21 2C3-4 9 20-10 24Q-32 31-49 16';
+ let s=pipe(d,'artery',11)+stream(d,'cell',10,38,.51,.4);
+ return group(s,`translate(${x} ${y}) scale(${z})`);
+}
+function nephron(){
+ let s=rect(4,2,612,186,12,'#fffaf4')+rect(4,190,612,254,12,fill('medulla'))+path('M7 189H613','#a6c5b8',1.5,'none','stroke-dasharray="6 6"')+
+ dots(205,217,356,206,55);
+ const input='M20 78H89',eff='M90 107C52 109 45 150 95 150H175Q217 150 217 190V342C217 438 412 435 412 345V173Q412 145 441 145H597',
+ cap='M111 150Q136 124 162 140T200 131Q220 119 234 139T256 159Q299 181 339 157Q391 127 412 171',
+ pct='M178 92H198C226 92 206 49 233 49C259 49 238 111 263 111S266 52 296 61C319 68 270 125 270 155V208',
+ loop='M270 207V337C270 389 356 390 356 337V198',
+ dct='M356 199V90C356 52 387 46 389 82C390 120 425 120 425 86C425 51 460 49 460 75Q460 102 503 102',
+ duct='M503 102V394',join='M558 62C533 61 545 102 503 102';
+ s+=pipe(cap,'blood',8)+stream(cap,'cell',6,34,.43,.2)+pipe(eff,'blood',12)+stream(eff,'cell',16,48,.61,.35,1.1)+arrow(163,150,0,red,.9)+arrow(217,318,90,red,.9)+arrow(412,292,-90,blue,.9)+arrow(575,145,0,blue,.9);
+ s+=oval(137,91,57,54,'#fff1bf','#ba864b',2.6)+oval(137,91,51,48,'#ffefba','#ecd59d',1.6)+pipe(input,'artery',17)+tuft(138,91,1)+stream(input,'cell',2,42,.67)+arrow(52,78,0,red,.95);
+ s+=pipe(pct,'tube',23)+pipe(loop,'thin',15)+pipe(dct,'tube',21)+pipe(join,'tube',18)+pipe(duct,'duct',29)+path('M488 100Q516 111 523 95',model().tone,14);
+ s+=stream(pct,'h2o salt h2o urea',5,43,.79,.3)+stream('M181 92H198C226 92 206 49 233 49C259 49 238 111 263 111','sugar',2,43,.78,.26,0,.09)+stream(loop,'h2o salt h2o urea',7,42,.79,.19)+stream(dct,'h2o urea salt',5,42,.82,.25)+stream(duct,'h2o urea h2o k',6,39,.81,.4,5)+stream(join,'flow',2,35,.85)+stream('M503 342V396','urine',hyd===0?3:hyd===1?2:1,31,1.02);
+ s+=arrow(197,92,0,brown,1)+arrow(270,184,90,brown)+arrow(269,316,90,brown,.8)+arrow(356,273,-90,brown,.8)+arrow(356,127,-90,brown)+arrow(481,99,20,brown)+arrow(503,178,90,brown)+arrow(503,403,90,brown,1.2);
+ s+=exchange(163,86,181,88,'h2o',water,1,16,.79)+exchange(246,90,229,133,'sugar',green,1,30,.88)+exchange(267,109,248,151,'h2o',water,1,28,.83)+exchange(442,141,448,73,'k',orange,1,33,.85)+txt(461,130,'K⁺',14,orange);
+ s+=exchange(265,244,232,244,'h2o',water,1,27,.91)+exchange(265,288,232,288,'h2o',water,1,32,.91)+exchange(360,227,391,227,'salt',purple,1,25,.86)+exchange(360,258,391,258,'salt',purple,1,27,.86);
+ for(let row of model().gates)s+=exchange(493,211+row*34,418,211+row*34,'h2o',water,1,35,.91);
+ s+=txt(27,26,'皮質',17,'#976143')+txt(28,217,'髄質',17,'#347967')+
+ txt(22,61,'腎動脈から',15,red,'start')+txt(139,25,'糸球体',18,red)+leader('M139 30V59',139,59)+
+ txt(106,181,'ボーマン嚢',17,brown)+leader('M126 164L131 139',131,139)+
+ txt(256,25,'近位尿細管',18,brown)+txt(405,25,'遠位尿細管',18,brown)+
+ txt(606,129,'腎静脈へ',15,blue,'end')+
+ txt(510,31,'集合管',18,brown)+leader('M510 39L505 106',505,106)+
+ txt(312,210,'上行脚',15,brown)+leader('M334 216L351 220',351,220)+
+ txt(139,238,'下行脚',17,brown)+leader('M169 234L222 223H266',266,223)+
+ txt(243,274,'水',16,water)+txt(373,304,'Na⁺・Cl⁻',15,purple)+
+ txt(455,372,'水',16,water)+txt(503,430,'腎盂へ',17,brown)+
+ txt(310,437,'ヘンレ係蹄',18,brown)+leader('M310 417V377',310,377)+
+ txt(141,335,'直血管',17,blue)+leader('M171 330H216',216,330)+
+ txt(94,386,'髄質の間質',17,green)+txt(94,410,'深いほど高浸透圧',15,green)+
+ txt(133,286,'毛細血管',16,red)+leader('M168 282L188 269V154',188,154)+
+ txt(562,261,'集合管の',15,water)+txt(562,284,'水透過性',15,water)+txt(562,312,model().perm,18,green,'middle','');
+ return s;
+}
+function corpuscle(){
+ const neck='M360 209Q398 208 412 235T483 257';
+ let s=oval(257,207,158,158,'#fff0bd','#b98445',3)+oval(257,207,147,147,'#fff7d6','#e5bc75',2)+pipe(neck,'tube',46);
+ s+=all(22,i=>group(oval(0,-152,10,3.1,'#bd875a'),`translate(257 207) rotate(${i*360/22})`));
+ const aff='M23 143C64 139 101 143 146 163',eff='M146 243Q97 271 23 272';
+ s+=pipe(aff,'artery',41)+pipe(eff,'artery',31)+tuft(257,202,2.36)+stream(aff,'cell protein cell h2o salt',5,46,1.01,.3,7)+stream(eff,'protein cell',4,36,.96,.38,5)+arrow(73,142,6,red,1.3)+arrow(74,266,170,red,1.2);
+ s+=stream('M374 210Q398 210 412 235T483 257','h2o sugar salt urea h2o',5,40,.98,.2,9)+arrow(473,258,0,brown,1.2);
+ const rays=[[325,162,377,143,'sugar',green],[325,213,381,214,'h2o',water],[282,268,304,328,'salt',purple],[205,263,181,316,'urea',brown],[228,135,214,88,'h2o',water]];
+ for(let [x,y,u,v,k,c] of rays)s+=exchange(x,y,u,v,k,c,1,30,1);
+ s+=stream('M202 87A128 128 0 0 1 382 198','h2o urea h2o',4,44,.91,.17,3,.16)+stream('M172 304Q295 400 383 229','salt h2o sugar',5,49,.96,.4,4,.12);
+ s+=txt(255,26,'ボーマン嚢',20,brown)+leader('M256 34V57',256,57)+
+ txt(14,100,'輸入細動脈',17,red,'start')+txt(14,121,'血液が入る',15,red,'start')+
+ txt(14,316,'輸出細動脈',17,red,'start')+txt(14,339,'血液が出る',15,red,'start')+
+ txt(248,208,'糸球体',20,red)+txt(428,301,'原尿',20,brown)+txt(428,326,'近位尿細管へ',17,brown)+
+ leader('M337 96L385 67H452',337,96)+txt(421,58,'嚢の内腔',17,brown)+
+ txt(250,403,'血圧によって血しょうの一部が',18,ink,'middle','')+txt(250,431,'糸球体から嚢の内腔へろ過される',18,ink,'middle','');
+ return s;
+}
+function filtration(){
+ let s=rect(8,13,604,151,15,'#fff0eb')+rect(8,277,604,160,15,'#fff6d9');
+ const holes=[77,185,291,397,508];
+ let x=8;
+ for(let g of holes.concat(622)){
+  let w=g-x-11;
+  s+=rect(x,146,w,24,10,'#ffa79d','#bd6362',1.8)+oval(x+w*.45,158,Math.min(15,w*.19),6,'#c96670');
+  s+=group(path('M'+x+' 253Q'+(x+3)+' 238 '+(x+w*.32)+' 235V218H'+(x+w*.67)+'V235Q'+(x+w-5)+' 237 '+(x+w)+' 252V260Q'+(x+w-4)+' 269 '+(x+w*.55)+' 267H'+(x+10)+'Q'+x+' 267 '+x+' 258Z','#619e85',1.8,fill('epithelium')),'translate(0 476) scale(1 -1)');
+  x=g+11;
+ }
+ s+=rect(8,170,604,39,6,'#ded2f1','#9376b1',2)+all(3,j=>path('M12 '+(177+j*12)+all(30,i=>`q5 ${i%2?5:-5} 10 0t10 0`),'#a58bc6',1.15))+
+ all(5,i=>path(`M${holes[i]-11} 219h22`,'#428665',1.6,'none','stroke-dasharray="3 3"'));
+ s+=stream('M22 83C180 63 351 103 600 82','cell protein cell cell protein',8,41,1.45,.1,11)+stream('M15 122H602','h2o sugar salt urea h2o',11,44,1.02,.8,10)+arrowLine(481,44,579,44,red,2.6,false);
+ const keys=['h2o','salt','sugar','urea','h2o'];
+ holes.forEach((cx,i)=>{
+  let k=keys[i],c=[water,purple,green,brown,water][i];
+  s+=exchange(cx,119,cx,331,k,c,2,44,1.02)+txt(cx,360,['水','イオン','グルコース','尿素','水'][i],17,c);
+ });
+ s+=stream('M17 385H606','h2o salt urea sugar h2o',11,48,1.07,.4,6)+arrowLine(412,413,576,413,brown,2.6,false);
+ s+=txt(26,46,'糸球体の血管内',19,red,'start')+mark(215,39,'cell',1.13,-12)+txt(235,46,'血球',16,red,'start')+mark(299,39,'protein',1)+txt(315,46,'大きなタンパク質',16,'#5c4794','start')+
+ txt(570,165,'内皮',16,red)+txt(570,196,'基底膜',16,'#614385')+txt(568,237,'足突起',16,green)+
+ txt(26,421,'ボーマン嚢の内腔（原尿）',19,brown,'start');
+ return s;
+}
+function epithelial(x,y,w,h,n){
+ return all(n,i=>{
+ let u=x+i*w/n,ww=w/n;
+ return rect(u,y,ww-1,h,8,fill('epithelium'),'#70a58d',1.5)+oval(u+ww*.47,y+h*.61,ww*.18,h*.21,'#9dbec5','#67979f',1.25)+oval(u+ww*.45,y+h*.58,ww*.06,h*.065,'#e3f6f5');
+ });
+}
+function transfer(){
+ let s='';
+ for(let j=0;j<2;j++){
+ let y=j*222;
+ s+=txt(14,y+23,j?'遠位尿細管の後半':'近位尿細管',19,ink,'start')+
+ txt(486,y+23,j?'再吸収と分泌':'再吸収',17,green,'end')+
+ rect(12,y+35,476,175,10,'#eff9f3')+rect(12,y+35,476,43,9,'#fff1c8','#d4a35b',1.8)+
+ epithelial(12,y+78,476,35,7)+
+ (j?'':all(79,i=>path(`M${15+i*6} ${y+79}v-6`,'#609e7e',2.2)))+
+ rect(12,y+170,476,41,10,'#ffdfda','#ba6972',1.8)+
+ stream(`M24 ${y+56}H475`,j?'h2o salt urea h2o':'h2o salt h2o urea',10,48,.89,.26,6)+
+ stream(`M474 ${y+190}H22`,'cell cell protein',8,42,.94,.16,5)+
+ arrow(461,y+56,0,brown,1.2)+arrow(30,y+190,180,red,1.1)+
+ txt(28,y+62,'管の中',16,brown,'start')+txt(28,y+148,'間質',16,green,'start')+txt(49,y+197,'毛細血管',16,red,'start');
+ if(!j){
+ s+=stream('M31 55H377','sugar',3,48,.94,.55,4,.09)+exchange(147,54,147,190,'h2o',water,2,45,1)+exchange(241,54,241,190,'salt',purple,2,42,1)+exchange(377,54,377,190,'sugar',green,2,48,1)+txt(166,148,'水',16,water,'start')+txt(254,148,'Na⁺・Cl⁻',16,purple,'start')+txt(391,148,'グルコース',16,green,'start');
+ }else{
+ s+=exchange(153,y+54,153,y+190,'salt',purple,2,40,1)+exchange(344,y+190,344,y+54,'k',orange,2,43,1)+txt(171,y+148,'Na⁺・Cl⁻',16,purple,'start')+txt(358,y+148,'K⁺の分泌',16,orange,'start')+stream(`M344 ${y+56}H474`,'k',2,48,.94,.16,5,.1);
+ }
+ }
+ return s;
+}
+function henle(){
+ let s=rect(4,38,612,401,16,fill('medulla'))+dots(43,105,520,288,93)+
+ txt(181,25,'下行脚',20,brown)+txt(429,25,'上行脚',20,brown);
+ const tube='M181 52V300C181 422 429 422 429 300V52',thin='M181 52V300C181 422 429 422 429 300V241',thick='M429 241V52',
+ vasa='M68 49V318C68 457 556 457 556 318V49';
+ s+=pipe(vasa,'blood',21)+stream(vasa,'cell protein cell',22,44,.8,.4,2)+pipe(thin,'thin',28)+pipe(thick,'tube',39)+
+ stream(tube,'h2o urea salt h2o salt',17,45,1,.3,4)+
+ arrow(68,108,90,red)+arrow(68,316,90,red)+arrow(556,328,-90,blue)+arrow(556,106,-90,blue)+
+ arrow(181,99,90,brown,1.4)+arrow(181,300,90,brown,1.4)+arrow(302,391,0,brown,1.3)+arrow(429,286,-90,brown,1.4)+arrow(429,81,-90,brown,1.4);
+ s+=txt(305,77,'髄質の間質',19,green)+txt(300,108,'浸透圧',16,green)+txt(300,140,'低い',17,green)+arrowLine(300,157,300,289,'#569882',3,false)+txt(300,320,'高い',17,green)+
+ txt(110,75,'水',17,water)+txt(489,75,'Na⁺・Cl⁻',17,purple);
+ for(let y of [128,196,257]){
+ s+=exchange(174,y,110,y,'h2o',water,1,30,1)+exchange(425,y-20,491,y-20,'salt',purple,1,30,1);
+ }
+ s+=exchange(487,286,550,286,'h2o',water,1,26,.99);
+ for(let i=0;i<12;i++)s+=mark(i%2?350+(i*13%38):232+(i*11%29),160+Math.sqrt(i/12)*178,'salt',.65,.2);
+ s+=txt(29,191,'直',17,red)+txt(29,216,'血',17,red)+txt(29,241,'管',17,red)+txt(593,191,'直',17,blue)+txt(593,216,'血',17,blue)+txt(593,241,'管',17,blue)+
+ txt(145,357,'水が出る',17,water)+txt(490,357,'水は通りにくい',16,purple)+
+ txt(306,354,'ヘンレ係蹄',17,brown);
+ return s;
+}
+function channel(x,y,col){
+ let c=col?green:'#4a80a9';
+ return group(path('M-10-13Q-15-7-7-5L7-5Q15-7 10-13ZM-10 13Q-15 7-7 5L7 5Q15 7 10 13Z',c,1.7,col?'#69c8ae':'#93c6e5')+rect(-11,-4,22,8,2,'#e8fcff'),`translate(${x} ${y})`);
+}
+function adhView(){
+ let s=rect(11,57,478,319,16,fill('tissue'))+dots(278,107,121,240,41)+
+ rect(15,57,102,319,11,fill('tubule'),'#bb8949',2.2)+rect(409,57,76,319,14,'#ffdfdb','#b5616a',2.25)+
+ rect(113,57,147,319,18,fill('wall'),'#59997b',2.8)+
+ path('M120 75V357M253 75V357','#7ab48e',1.6)+
+ oval(194,186,29,20,'#b0b9d9','#747ba6',1.7)+oval(202,181,9,7,'#8f9ac1')+
+ txt(64,28,'集合管',19,brown)+txt(65,49,'管の中',15,brown)+txt(185,39,'主細胞',19,green)+txt(331,39,'髄質の間質',18,green)+txt(449,39,'直血管',18,red);
+ const streamB='M450 360V67';
+ s+=stream(streamB,'cell cell protein',7,42,1.17,.5,14)+arrow(448,83,-90,red,1.3)+
+ stream('M48 64V359','h2o salt h2o urea h2o k',10,44,1.02,.4,13)+stream('M81 67V341','h2o h2o urea',6,44,1,.3,8)+
+ arrow(50,354,90,brown,1.4);
+ const yy=[100,155,216,278,338];
+ for(let i=0;i<5;i++){
+ let y=yy[i];
+ s+=channel(260,y,false);
+ if(model().gates.includes(i)){
+ s+=channel(113,y,true)+exchange(79,y,428,y,'h2o',water,5,53,1.02);
+ }else{
+ s+=oval(164,y,18,16,'#e4f8ec','#65aa88',1.6,'stroke-dasharray="4 3"')+group(channel(0,0,true),`translate(164 ${y}) scale(.72)`);
+ }
+ }
+ s+=path('M260 239L273 239L284 249L273 259H260','#8a4e75',2.1,'#e9a8c4')+
+ path('M279 249H429','#9b4171',1.9,'none','stroke-dasharray="5 6"')+arrow(286,249,180,'#9b4171',.95)+stream('M432 249H284','adh',1+hyd,28,1.15,.2,0,.095)+
+ txt(338,239,'ADH',17,'#9b4171')+
+ txt(333,84,'水の再吸収',16,water)+txt(333,368,'浸透圧が高い',15,green);
+ s+=group(channel(24,404,true),'','name')+txt(47,411,'AQP2',18,green,'start')+txt(17,438,'管の内側の水チャネル',15,green,'start')+
+ group(channel(264,404,false),'','name')+txt(287,411,'AQP3・AQP4',17,blue,'start')+txt(254,438,'間質側の水チャネル',15,blue,'start');
+ return s;
+}
+function comparison(){
+ let s='';
+ for(let i=0;i<3;i++){
+ let c=temp[i],x=5+i*204,chosen=i===hyd;
+ s+=rect(x,6,198,437,14,chosen?'#f3fbf7':'#fff',chosen?'#248d76':'#dbe7e1',chosen?2.4:1.3);
+ s+=rect(x+3,9,192,42,11,chosen?'#067263':'#edf3ef')+txt(x+99,37,'水分が'+(i===1?'標準':c.label),18,chosen?'white':ink,'middle','',0);
+ s+=txt(x+99,80,'ADH　'+c.adh,17,'#91456c','middle','')+
+ rect(x+85,98,87,145,7,fill('medulla'))+
+ rect(x+28,98,58,145,9,c.tone,'#b68442',2)+
+ stream(`M${x+50} 107V238`,'h2o urea h2o',6,38,.92,.37,8)+arrow(x+58,230,90,brown)+
+ all(5,j=>{let y=117+26*j;return c.gates.includes(j)?group(channel(0,0,true),`translate(${x+86} ${y}) scale(.78)`)+exchange(x+69,y,x+161,y,'h2o',water,2,41,.87):''})+
+ txt(x+99,267,'水の再吸収　'+c.adh,16,green,'middle','')+
+ rect(x+47,284,104,93,13,'#fff','#72959d',2.3)+rect(x+52,373-c.fill,94,c.fill,8,c.tone)+
+ path(`M${x+52} ${373-c.fill}q22 -3 45 0t49 0`,c.shade,2.3)+
+ all(4,j=>path(`M${x+49} ${301+j*18}h13`,'#6a8e91',1.5))+
+ txt(x+99,403,'尿量　'+c.amount,17,brown,'middle','')+txt(x+99,428,'濃さ　'+c.conc,17,brown,'middle','');
+ }
+ return s;
+}
+const scenes=[
+ {titles:['腎臓の断面','ネフロンと集合管'],builders:[kidney,nephron],desc:['腎動脈から入った血液は腎静脈から出ます。尿は腎杯から腎盂に集まり、輸尿管へ進みます。','血液は糸球体から周囲の血管へ移ります。原尿は近位尿細管、ヘンレ係蹄、遠位尿細管から集合管へ流れます。'],title:'血液と尿の通り道',caption:'糸球体で血しょうの一部がろ過され、原尿ができます。黄色の管を流れる間に成分が変わり、できた尿は腎盂から輸尿管へ進みます。',tip:'粒を選んで、血液に残る物質と原尿に移る物質を見比べましょう。'},
+ {titles:['腎小体','ろ過膜の拡大'],builders:[corpuscle,filtration],desc:['糸球体からボーマン嚢の内腔に原尿が出ます。血液は輸出細動脈から出ます。','糸球体の血管内から、水、イオン、グルコース、尿素がろ過膜を通ります。血球と大きなタンパク質は血液に残ります。'],title:'何がろ過される？',caption:'血圧によって水・イオン・グルコース・尿素などがボーマン嚢の内腔へ移ります。血球は通らず、大きなタンパク質も通常ほとんど通りません。',tip:'血球とグルコースを交互に選び、ろ過膜を通るかどうかに注目しましょう。'},
+ {titles:['尿細管と毛細血管','ヘンレ係蹄'],builders:[transfer,henle],desc:['近位尿細管では水やイオン、グルコースが再吸収され、遠位尿細管の後半ではK⁺の分泌も起こります。','下行脚からは水が、上行脚からはNa⁺やCl⁻が間質へ移動します。髄質の深部ほど間質の浸透圧が高くなります。'],title:'移動の向きが違う',caption:'再吸収では管の中から間質を通って血液へ、分泌では血液側から管の中へ物質が移ります。ヘンレ係蹄では、下行脚から主に水が出て、上行脚からはNa⁺やCl⁻が出ます。',tip:'グルコースとK⁺の矢印は、それぞれどちらを向いているでしょうか。'},
+ {titles:['集合管の水チャネル','水分条件の比較'],builders:[adhView,comparison],desc:['ADHの分泌が多いと集合管の主細胞の管内側に水チャネルが増え、水が間質を通って血管へ多く戻ります。','体の水分が多いと薄い尿が多くでき、少ないと濃い尿が少しできます。'],title:'ADHと水の再吸収',caption:'',tip:'集合管の管内側にある緑色の水チャネルの数と、間質へ移る水を比べましょう。'}
+];
+const adhText=[
+ '水分が多いと抗利尿ホルモン（ADH）の分泌が減ります。集合管の水透過性が下がり、水の再吸収が減るため、薄い尿が多くできます。',
+ '抗利尿ホルモン（ADH）は、集合管の水の通りやすさを調節します。体の水分を切り替え、緑色の水チャネルと、同じ時間に出る尿の量・濃さを比べましょう。',
+ '水分が少ないと抗利尿ホルモン（ADH）の分泌が増えます。管内側の水チャネルが増え、浸透圧の高い間質へ水が多く戻るため、濃い尿が少量できます。'
+];
+let routes=[],prev=0;
+const narrow=matchMedia('(max-width:760px)');
+function register(){
+ routes=$$('.route').map(r=>{
+  const p=r.firstElementChild,len=p.getTotalLength(),n=Math.max(16,Math.ceil(len/2));
+  const pts=Array.from({length:n+1},(_,i)=>p.getPointAtLength(len*i/n));
+  return {len,pts,n,idx:+r.closest('.view').id.slice(-1),items:[...r.children].slice(1),...r.dataset};
+ });
+}
+function frame(){
+ for(const {len,pts,n,idx,items,speed,offset,spread,fade} of routes){
+ if(enlarged>=0?enlarged!==idx:narrow.matches&&idx!==panel)continue;
+ for(let i=0;i<items.length;i++){
+  let item=items[i],q=(time*speed/len+i/items.length+(+offset))%1,t=q*n,j=Math.min(n-1,t|0),p=pts[j],a=pts[j+1],dx=a.x-p.x,dy=a.y-p.y,
+  d=spread*Math.sin(3.4*i+q*5.1),angle=Math.atan2(dy,dx);
+  const x=p.x+(t-j)*dx-d*Math.sin(angle),y=p.y+(t-j)*dy+d*Math.cos(angle);
+  const rot=item.dataset.key==='cell'?angle*180/Math.PI+12*Math.sin(i+time*1.5):['urine','flow'].includes(item.dataset.key)?angle*180/Math.PI:0;
+  item.setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${rot.toFixed(1)})`);
+  if(+fade)item.setAttribute('opacity',Math.min(1,q/fade,(1-q)/fade).toFixed(2));
+ }
+ }
+}
+function loop(now){
+ if(run&&!document.hidden){if(prev)time+=Math.min((now-prev)/1000,.06)*rate;frame()}
+ prev=now;requestAnimationFrame(loop);
+}
+const press=(q,k,v)=>$$(q).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k])===String(v)));
+function notice(){
+ let c=model();
+ $('.out').innerHTML=`<span>ADH<span class="wide">分泌</span><b>${c.adh}</b></span>${icon('arrow')}<span><span class="wide">集合管の</span>水透過性<b>${c.perm}</b></span>${icon('arrow')}<span><svg id="vial" aria-hidden="true" viewBox="0 0 24 38">${rect(5,3,14,32,7,'white','#689497',1.8)}${rect(7,33-c.fill*.31,10,c.fill*.31,4,c.tone,c.shade,1)}${path('M3 4H21','#689497',2)}</svg>尿量<b>${c.amount}</b></span><span>濃さ<b>${c.conc}</b></span>`;
+ $('.cap b').textContent=scenes[scene].title;
+ $('.cap p').textContent=scene===3?adhText[hyd]:scenes[scene].caption;
+}
+function focusSpecies(){
+ press('[data-focus]','focus',focusKey);
+ $$('.view .piece').forEach(p=>{
+  p.classList.toggle('dim',focusKey!=='all'&&!p.classList.contains(focusKey));
+  p.classList.toggle('lit',focusKey!=='all'&&p.classList.contains(focusKey));
+ });
+ $('#fact').textContent=focusKey==='all'?scenes[scene].tip:species[focusKey][2];
+}
+function pickPanel(i){
+ panel=i;
+ press('[data-panel]','panel',panel);
+ $$('figure').forEach((f,j)=>f.classList.toggle('inactive',j!==panel));
+ frame();
+}
+function playState(){
+ $$('.play').forEach(btn=>{btn.innerHTML=icon(run?'pause':'play')+(run?'一時停止':'再生');btn.setAttribute('aria-label',run?'一時停止':'再生')});
+}
+function render(){
+ const sc=scenes[scene];
+ press('[data-scene]','scene',scene);
+ press('[data-hyd]','hyd',hyd);
+ $$('figure').forEach((f,i)=>{
+  f.querySelector('h2').textContent=sc.titles[i];
+  f.querySelector('.expand').setAttribute('aria-label',sc.titles[i]+'を拡大');
+  $$('[data-panel]')[i].textContent=sc.titles[i];
+  let box=enlarged===i?$('#viewport'):f.querySelector('.drawing');
+  box.innerHTML=svg(i?620:500,sc.titles[i],sc.desc[i],sc.builders[i],i);
+  box.firstElementChild.id='view'+i;
+ });
+ if(enlarged>=0)sizeZoom(false);
+ register();focusSpecies();notice();pickPanel(panel);
+}
+function waterState(i){
+ let box=$('#viewport'),sx=box.scrollLeft,sy=box.scrollTop;
+ hyd=i;
+ render();
+ if(enlarged>=0){box.scrollLeft=sx;box.scrollTop=sy}
+}
+function selectScene(i,which=0){
+ scene=i;panel=which;focusKey='all';render();
+}
+const zoom=$('#zoom'),vp=$('#viewport');
+function sizeZoom(center=true){
+ if(enlarged<0)return;
+ const w=enlarged?620:500,h=450,fig=vp.firstElementChild;
+ const ax=(vp.scrollLeft+vp.clientWidth*.5)/Math.max(1,vp.scrollWidth),ay=(vp.scrollTop+vp.clientHeight*.5)/Math.max(1,vp.scrollHeight);
+ let factor=Math.min((vp.clientWidth-6)/w,(vp.clientHeight-6)/h)*scale;
+ fig.style.width=w*factor+'px';fig.style.height=h*factor+'px';
+ if(center){vp.scrollLeft=vp.scrollWidth*ax-vp.clientWidth*.5;vp.scrollTop=vp.scrollHeight*ay-vp.clientHeight*.5}
+ $('#zoomLevel').textContent=Math.round(scale*100)+'%';
+ $('#minus').disabled=scale<=1;$('#plus').disabled=scale>=4;$('#fit').disabled=scale===1;
+}
+function openZoom(i){
+ enlarged=i;scale=narrow.matches?1.5:1;
+ $('#zoomTitle').textContent=scenes[scene].titles[i];
+ vp.append($('#view'+i));zoom.showModal();sizeZoom(false);
+ vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2;vp.scrollTop=(vp.scrollHeight-vp.clientHeight)/2;
+ frame();
+}
+zoom.addEventListener('close',()=>{
+ let fig=vp.firstElementChild;fig.removeAttribute('style');$$('.drawing')[enlarged].append(fig);enlarged=-1;frame();
+});
+$('#plus').onclick=()=>{scale=Math.min(4,scale+.5);sizeZoom()};
+$('#minus').onclick=()=>{scale=Math.max(1,scale-.5);sizeZoom()};
+$('#fit').onclick=()=>{scale=1;sizeZoom()};
+$('#helpBtn').onclick=()=>$('#help').showModal();
+$$('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$$('dialog').forEach(d=>d.addEventListener('click',ev=>{if(ev.target!==d)return;let r=d.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)d.close()}));
+$$('.cond').forEach(group=>group.innerHTML=icon('drop')+'<span>体の水分</span>'+temp.map((c,j)=>`<button data-hyd="${j}">${c.label}</button>`).join(''));
+$$('.playControls').forEach(group=>group.innerHTML=`<button class="primary play"></button><button class="iconButton reset" aria-label="動きを最初に戻す" title="動きを最初に戻す">${icon('reset')}</button><span class="rateLabel">再生速度</span><select class="rate" aria-label="再生速度"><option value=".25">0.25 倍</option><option value=".5">0.5 倍</option><option selected value="1">1 倍</option><option value="1.5">1.5 倍</option><option value="2">2 倍</option></select>`);
+for(let [k,v] of Object.entries(species)){
+ let b=document.createElement('button');b.dataset.focus=k;
+ b.innerHTML=(k==='all'?'':`<svg viewBox="-11 -11 22 22" aria-hidden="true">${symbol(k)}${k==='salt'?path('M0 -3V3','white',1.6):''}</svg>`)+v[0];$('.trace').append(b);
+ b.onclick=()=>{
+  focusKey=k===focusKey?'all':k;
+  if(focusKey==='all'){focusSpecies();return}
+  let i=scene,d=panel;
+  if(k==='k'){i=2;d=0}
+  else if(['cell','protein','sugar'].includes(k)&&scene===3){i=1;d=1}
+  else if(scene===0){i=['cell','protein','sugar'].includes(k)?1:0;d=1}
+  else if(scene===2&&['sugar','protein'].includes(k))d=0;
+  else if(scene===3)d=0;
+  if(i!==scene){scene=i;panel=d;render()}else{pickPanel(d);focusSpecies()}
+  if(narrow.matches||$('.player').getBoundingClientRect().top<0)$('.intro').scrollIntoView({block:'start'});
+ };
+}
+$$('[data-panel]').forEach(b=>b.onclick=()=>pickPanel(+b.dataset.panel));
+$$('[data-scene]').forEach(b=>b.onclick=()=>selectScene(+b.dataset.scene));
+$$('.expand').forEach(b=>b.onclick=()=>openZoom(+(b.dataset.zoom??panel)));
+$$('[data-hyd]').forEach(b=>b.onclick=()=>waterState(+b.dataset.hyd));
+$$('.play').forEach(b=>b.onclick=()=>{run=!run;prev=0;playState()});
+$$('.reset').forEach(b=>b.onclick=()=>{time=0;prev=0;frame()});
+$$('.rate').forEach(sel=>sel.onchange=()=>{rate=+sel.value;$$('.rate').forEach(s=>s.value=sel.value)});
+$('#names').onchange=e=>document.body.classList.toggle('noNames',!e.target.checked);
+window.addEventListener('resize',()=>{if(enlarged>=0)sizeZoom();frame()});
+document.addEventListener('visibilitychange',()=>prev=0);
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('button,summary,select,input,a,dialog')){e.preventDefault();$('.play').click()}
+});
+render();playState();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

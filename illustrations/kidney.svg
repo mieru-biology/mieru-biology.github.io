@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="腎臓の断面、腎動脈と腎静脈、輸尿管">
+<title>見える腎臓</title>
+<g stroke="#527b63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M65 41C43 49 51 64 64 65C73 79 53 91 37 86C15 81 9 46 22 25C42 1 83 18 65 41Z" fill="#f4a391" /><path d="M53 36C35 43 35 67 48 73C27 74 20 47 34 33Q46 22 55 28Z" fill="#ffcebd" /><path d="M37 44L51 49L41 64L57 59Q71 61 77 75V93H85V73Q83 56 58 52L52 34Z" fill="#ffd087" /><path d="M100 7V38Q100 49 62 48" fill="none" stroke="#517fa3" stroke-width="7"/><path d="M90 7V28Q90 40 57 43" fill="none" stroke="#c85d4f" stroke-width="6"/><path d="M25 34L34 41M27 62L37 59M39 22L42 32M55 77L52 68" fill="none" />
+</g>
+</svg>
