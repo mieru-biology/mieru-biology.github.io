@@ -5,7 +5,7 @@
  const query=$('#query')
  const filters=all('.material-filters button')
  const normalize=s=>s.normalize('NFKC').toLowerCase()
- const cards=all('.cut-grid article').map(node=>({
+ const cards=all('#cut-grid article').map(node=>({
    node, text:normalize(node.querySelector('.picture-detail span').textContent+' '+node.querySelector('h3').textContent+' '+node.dataset.keywords)
  }))
  let group='all',page=0
@@ -125,6 +125,7 @@
   })
  }
  wireCredit($('#copy-credit'),$('#credit'),$('#copied'))
+ wireCredit($('#copy-dna-credit'),$('#dna-credit'),$('#dna-copied'))
  wireCredit($('#copy-dev-credit'),$('#dev-credit'),$('#dev-copied'))
 
  // Each small ZIP works independently. For the full set, use its local records

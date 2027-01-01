@@ -99,7 +99,7 @@ body:has(#picture[open]){overflow:hidden}
 .classroom h1{font-size:clamp(24px,2.45vw,30px);margin:0 0 3px}
 .guide-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;text-underline-offset:4px;color:var(--pine)}
 .guide-link[aria-current]{text-decoration-thickness:2px}
-.material-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 20px;border-bottom:1px solid #b6cec0}
+.material-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 0 20px;border-bottom:1px solid #b6cec0}
 .material-links a{display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:none;margin-bottom:-1px;padding:11px 6px;min-height:51px;font-size:16px;line-height:1.45;font-weight:650;color:var(--quiet);text-decoration:none;white-space:nowrap}
 .material-links svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .material-links small{font-size:13px;font-weight:500}
@@ -137,16 +137,13 @@ body:has(#picture[open]){overflow:hidden}
 @media(max-width:1040px){
  .classroom main>section,.classroom main #use-title,.classroom main #fluid-mosaic{scroll-margin-top:214px}
  .material-links a{gap:6px;font-size:15px}
- .material-links small{font-size:12px}
+ .material-links small{display:none}
 }
 @media(min-width:881px) and (max-width:1020px){
  .sheet-grid,.cut-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
  .sheet-grid .sheet-preview{max-height:190px}
 }
 @media(min-width:991px) and (max-width:1120px){.film-options .jump{font-size:13px}.film-options .youtube-watch span{display:none}}
-@media(max-width:880px){
- .material-links small{display:none}
-}
 @media(max-width:740px){
  .classroom main{padding:14px 4% 23px}
  .classroom .intro{margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px}
@@ -234,10 +231,10 @@ body:has(#picture[open]){overflow:hidden}
 .dev-parts h4{margin:0;background:var(--pale);padding:5px 10px}
 .dev-parts a{display:flex;align-items:center;gap:10px;justify-content:space-between;text-decoration:none;border-bottom:1px solid var(--edge);line-height:1.6;padding:8px 10px;min-height:44px;font-weight:500}
 .dev-parts div{margin-bottom:14px}
-#dev-credit{user-select:all;flex:auto}
-.classroom #copy-dev-credit{border-radius:8px;padding:8px 16px;background:white;border:1px solid #bdd3c4;font-size:14px;line-height:1.65;font-weight:650;color:var(--pine);min-height:44px}
-#copy-dev-credit:hover{background:var(--pale)}
-#dev-copied:empty{display:none}
+#dev-credit,#dna-credit{user-select:all;flex:auto}
+.classroom :is(#copy-dev-credit,#copy-dna-credit){border-radius:8px;padding:8px 16px;background:white;border:1px solid #bdd3c4;font-size:14px;line-height:1.65;font-weight:650;color:var(--pine);min-height:44px}
+:is(#copy-dev-credit,#copy-dna-credit):hover{background:var(--pale)}
+#dev-copied:empty,#dna-copied:empty{display:none}
 .image-notice{font-size:13px;line-height:1.65;color:var(--quiet)}
 .image-notice a{color:var(--pine);font-weight:600;text-underline-offset:3px}
 .image-notice:empty{display:none}
@@ -286,3 +283,27 @@ body:has(#picture[open]){overflow:hidden}
 }
 
 .classroom main:not(.by-category)>section+section{margin-top:24px}
+
+/* Chromosome and DNA diagrams */
+.dna-sheets article{grid-template-columns:31% minmax(0,1fr)}
+.dna-sheets .sheet-preview{height:150px}
+.dna-sheets article+article{grid-template-columns:44% minmax(0,1fr)}
+.dna-parts{margin-top:20px}
+.dna-parts h3{font-size:18px}
+#dna .cut-grid h3 span{white-space:nowrap}
+#dna .dna-note{margin-top:14px;font-size:13px}
+@media(max-width:840px){
+ .dna-sheets .sheet-preview{height:120px}
+ .dna-sheets article,.dna-sheets article+article{grid-template-columns:32% minmax(0,1fr);gap:14px}
+}
+@media(max-width:570px){
+ .dna-sheets .sheet-preview{height:105px;aspect-ratio:auto}
+ .dna-sheets article,.dna-sheets article+article{grid-template-columns:27% minmax(0,1fr);gap:12px}
+ .dna-sheets article+article .sheet-preview{height:82px}
+ .dna-parts{margin-top:16px}
+ .dna-parts h3{font-size:16px}
+}
+@media(max-width:385px){
+ .material-links a{font-size:12px}
+ .dna-sheets .dev-info h3 small{display:block;margin:0}
+}
