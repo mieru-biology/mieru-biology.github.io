@@ -610,7 +610,10 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   }
   await p.goto(new URL('simulations/sea-urchin/',root).href);
   await p.locator('#startup').waitFor({state:'hidden'});
-  assert.equal(await p.locator('#chapters button').count(),14);
+  assert.equal(await p.locator('#chapters button').count(),21);
+  assert.deepEqual(await p.locator('#chapters button').evaluateAll(bs=>bs.slice(13).map(b=>b.getAttribute('aria-label'))),
+   ['プルテウス幼生Ⅰ','4腕プルテウス幼生','6腕プルテウス幼生','8腕プルテウス幼生','変態直前の幼生','着底・変態','稚ウニ','成体']);
+  assert.ok(await p.locator('#chapters img').evaluateAll(ims=>Promise.all(ims.map(im=>im.decode())).then(()=>ims.every(im=>im.naturalWidth>0))));
   await p.getByRole('button',{name:'16細胞期',exact:true}).click();
   assert.equal(await p.locator('#stageName').textContent(),'16細胞期');
   await p.getByRole('button',{name:'後期原腸胚',exact:true}).click();
@@ -618,6 +621,20 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await p.locator('#play').click();
   await p.waitForFunction(()=>Number(document.querySelector('#time').value)>11.01);
   await p.locator('#play').click();
+  await p.locator('#chapters button').last().click();
+  assert.equal(await p.locator('#stageName').textContent(),'成体');
+  assert.equal(await p.locator('#time').inputValue(),'20');
+  assert.ok(await p.locator('#next').isDisabled());
+  for(const [button,visible] of [['#metaZoom','#lifeLens'],['#compare','#lifeMature']]){
+   await p.locator(button).click();
+   await p.locator(visible).waitFor({state:'visible'});
+   await p.locator('#lifeClose').click();
+   assert.equal(await p.locator('#time').inputValue(),'20');
+  }
+  // Preserve the original four-arm destination of existing classroom links.
+  await p.goto(new URL('simulations/sea-urchin/?stage=13',root).href);
+  await p.locator('#startup').waitFor({state:'hidden'});
+  assert.equal(await p.locator('#stageName').textContent(),'4腕プルテウス幼生');
   await p.goto(new URL('topics/development/',root).href);
   await p.getByRole('button',{name:'胞胚',exact:true}).click();
   await p.locator('#frogLink').click();
