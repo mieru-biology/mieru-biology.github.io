@@ -2,6 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id),$$=s=>Array.from(document.querySelectorAll(s)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=v=>clamp(v,0,1)**2*(3-2*clamp(v,0,1));
 const paths={
+flip:'<path d="M12 2v3m0 4v6m0 4v3M8 5 2 17h6zM16 5l6 12h-6z"/><path d="M16 5l6 12h-6z" fill="currentColor" opacity=".4"/>',
 help:'<circle cx="12" cy="12" r="9.6"/><path d="M9.4 9a2.65 2.65 0 1 1 4.6 1.9C12.8 12 12 12.3 12 14m0 3h.01"/>',
 expand:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
 reduce:'<path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/>',
@@ -72,6 +73,15 @@ let crestRun=false,crestDone=false,crestHits=[],crestTap=null;
 let focus='',neuralRun=false,kidneyRun=false,gasRun=false,freeCut=false;
 const gastrulating=at=>at>=8&&at<=11;
 let autoPaint=false,paintChosen=false;
+let flipped=false,roll=0;
+function setFlip(on){
+ flipped=!!on;
+ $('flipX').setAttribute('aria-pressed',flipped);
+ document.querySelector('.lab').classList.toggle('mirrored',flipped);
+ $('gasCompare').href='?stage=10&view=blastopore'+(flipped?'&flip=1':'');
+ dirty=true;
+}
+$('flipX').onclick=()=>setFlip(!flipped);
 const neuralStage=at=>at>=11.65&&at<=15;
 const crestStage=()=>t>=11.65&&t<15.20;
 const crestVisible=()=>crestStage()&&$('crest').checked;
@@ -100,7 +110,7 @@ const models=[makeCleavage(),makeGastrula(),makeLarva()];
 for(let m of models)scene.add(m.root);
 const chapterEls=steps.map(i=>{
  const [short,cat,name]=chapterAt(i);
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i===11?'?v=arch202701':i===14.5?'?v=nephric2':i>=12&&i<=14?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i>=8&&i<=11?'?v=dorsal01':i===14.5?'?v=nephric2':i>=12&&i<=14?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
  b.dataset.step=i;b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
 const dots=steps.map(i=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
@@ -228,6 +238,7 @@ function showText(){
  }}
  for(let [i,btn] of $$('[data-cam]').entries()){
   let txt=t>11.2?['背側','側面','横断面'][i]:['動物極側','側面','植物極側'][i];
+  if(i===1&&gas&&t>=8.67&&mode==='cut')txt='背側が上';
   if(btn.textContent!==txt)btn.textContent=txt;
  }
 }
@@ -264,6 +275,7 @@ function turn(a,b){
  setRotate(false);autoCamera=false;viewTween={a:heading,b:tilt,x:Math.atan2(Math.sin(a-heading),Math.cos(a-heading)),y:b-tilt,start:performance.now()};dirty=true;
 }
 function focusCamera(i){
+ if(i===1&&gastrulating(t)&&mode==='cut'){midline();return}
  if(t>11.2){
   if(i===2){ setMode('cut',true);freeCut=false;turn(Math.PI/2,0); }
   else{if(mode==='cut')setMode('outer',true);turn(0,i===0?Math.PI/2-.0001:0)}
@@ -326,7 +338,13 @@ $('home').onclick=recenter;$('zoomIn').onclick=()=>magnify(1.19);$('zoomOut').on
 $$('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode,true));
 $$('[data-cam]').forEach(b=>b.onclick=()=>focusCamera(+b.dataset.cam));
 $$('.options input').forEach(el=>el.oninput=()=>{if(el.id==='color')paintChosen=true;dirty=true;showText()});
-function spin(x,y){viewTween=null;autoCamera=false;setRotate(false);heading-=x;tilt=clamp(tilt+y,-1.5707,1.5707);dirty=true}
+function spin(x,y){
+ viewTween=null;autoCamera=false;setRotate(false);
+ if(flipped)x=-x;
+ // Map screen motion back to the orbit controls after camera roll.
+ const c=Math.cos(roll),s=Math.sin(roll);
+ heading-=x*c-y*s;tilt=clamp(tilt+x*s+y*c,-1.5707,1.5707);dirty=true;
+}
 const fingers=new Map();
 // Treat a quick, stationary tap separately from rotation and pinch gestures.
 function hitsCrest(e){
@@ -376,7 +394,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='ArrowLeft')$('prev').click();else if(e.key==='ArrowRight')$('next').click();
 });
 function project(x,y,z){
- let p=new T.Vector3(x,y,z).project(camera);return [(1+p.x)*W/2,(1-p.y)*H/2];
+ let p=new T.Vector3(x,y,z).project(camera);return [(1+(flipped?-p.x:p.x))*W/2,(1-p.y)*H/2];
 }
 function drawCellMotion({paths,ventral}){
  const width=clamp(scale*.018,1.85,4.7);
@@ -414,6 +432,14 @@ function drawTracer(mark){
 function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
  const sectional=gastrulating(t)&&mode==='cut';
+ const right=(eye.z<0)!==flipped;
+ const hint=$('axisHint');
+ hint.hidden=!(sectional&&eye.z<-.99995&&Math.abs(plane.constant)<.001);
+ if(!hint.hidden){
+   const axis=t<9.65?'原口背唇':'原口',head=t>=10.85?'将来の頭側':'';
+   const text=t<8.67?'↑ 動物極　↓ 植物極':t<9.65?(flipped?'← 原口背唇　背側のくぼみ':'背側のくぼみ　原口背唇 →'):flipped?'← '+axis+'　背側 ↑'+(head?'　'+head+' →':''):(head?'← '+head+'　':'')+'↑ 背側　'+axis+' →';
+   if(hint.textContent!==text)hint.textContent=text;
+ }
  const median=sectional&&Math.abs(eye.z)>.99995&&Math.abs(plane.constant)<.001;
  $('cutMap').hidden=!sectional;$('flowRow').hidden=!sectional;
  let tracer=null;
@@ -421,12 +447,12 @@ function annotate(labs,opt){
    const guides=models[1].guides(),map=$('cutMap'),label=map.lastElementChild;
    const title=median?'正中断面':Math.abs(eye.z)>.99995?'縦断面':Math.abs(eye.y)>.99995?'水平断面':'断面の位置';
    if(label.textContent!==title)label.textContent=title;
-   const side=eye.z>0?'左が背側':'右が背側';
+   const side=t<8.67?'上が動物極':(t<9.65?'原口背唇が':'背側が上、原口が')+(right?'右':'左');
    const info=median?title+'・'+side:title;
    if(map.dataset.view!==info){
      map.dataset.view=info;map.setAttribute('aria-label',info+'。押すと標準の正中断面に戻ります');
    }
-   drawGastrulaLocator(map.querySelector('canvas'),plane,guides.lip,guides.lipReach,guides.fold,opt.color,guides.drift);
+   drawGastrulaLocator(map.querySelector('canvas'),plane,guides.lip,guides.lipReach,guides.fold,opt.color,guides.drift,models[1].dorsalRoll());
    if(median&&$('flow').checked){drawCellMotion(guides);tracer=guides.mark}
  }
  const section=t>11&&models[2].crossSection(playing);
@@ -440,6 +466,7 @@ function annotate(labs,opt){
  }
  $('sectionMap').hidden=!section;
  if(section){
+   if(flipped)section.labels=section.labels.map(([s,u,v,col,...meta])=>[s,u,v,-col,...meta]);
    drawSectionLocator($('sectionMap').querySelector('canvas'),section);
    if(opt.labels&&eye.x*section.sign>.25)drawSectionLabels(ctx,section,project,scale,W,H,focus,$('legend'),crestHits);
    return;
@@ -448,7 +475,7 @@ function annotate(labs,opt){
  if(opt.axes&&t<=11){
  let u=project(0,1.19,0),v=project(0,-1.19,0);
  ctx.setLineDash([4,5]);ctx.lineWidth=1.2;ctx.strokeStyle='#1e665eb3';ctx.beginPath();ctx.moveTo(...u);ctx.lineTo(...v);ctx.stroke();ctx.setLineDash([]);
- if(Math.abs(u[1]-v[1])>48){labs.push(['動物極',0,1.13,0],['植物極',0,-1.13,0])}
+ if(Math.hypot(u[0]-v[0],u[1]-v[1])>48){labs.push(['動物極',0,1.13,0],['植物極',0,-1.13,0])}
  else labs.push([eye.y>0?'動物極':'植物極',0,Math.sign(eye.y),0])
  }
  const legend=$('legend');
@@ -467,10 +494,38 @@ function annotate(labs,opt){
  if(sectional&&narrow){
    if(s==='動物極'||s==='植物極')side=-1;
  }
+ if(gastrulating(t)){
+   const toward=right?1:-1;
+   if(s==='原口'||s==='原口背唇'||s==='卵黄栓')side=toward;
+   if(s==='原腸')side=t<10.44?toward:-toward;
+   if(s==='胞胚腔'||s==='動物極')side=-toward;
+   if(s==='動物極側の細胞')side=toward;
+   if(s==='植物極')side=toward;
+   if(s==='卵黄に富む細胞')side=-toward;
+   if(s==='中胚葉')side=toward;
+ }
  let wd=ctx.measureText(s).width+(narrow?12:20);
  return {s,x,y,side,wd};
  }).filter(o=>o.x>0&&o.x<W&&o.y>0&&o.y<H).sort((a,b)=>a.y-b.y);
- for(let {s,x,y,side,wd} of labels){
+ // Pack the labels on each side in anatomical order. Keep the space
+ // between the two columns clear, even when the pupil flips the section.
+ const compact=sectional&&W<=650;
+ if(compact){
+   const mag=$('magnify'),map=$('cutMap');
+   const top=Math.max(mag.offsetTop+mag.offsetHeight,map.offsetTop+map.offsetHeight)+h/2+5;
+   const bottom=(legend.hidden?$('cameras').offsetTop:legend.offsetTop)-h/2-6;
+   for(const side of [-1,1]){
+     const line=labels.filter(q=>q.side===side);
+     const pitch=Math.min(h+7,(bottom-top)/Math.max(1,line.length-1));
+     let prev=top-pitch;
+     line.forEach((q,i)=>{
+       const goal=H/2+1.18*(q.y-H/2);
+       q.row=clamp(goal,prev+pitch,bottom-pitch*(line.length-i-1));
+       prev=q.row;
+     });
+   }
+ }
+ for(let {s,x,y,side,wd,row} of labels){
  let ly=clamp(H*.5+(y-H*.5)*1.24,small?69:87,H-(small?70:78));
 
  if(s==='神経堤細胞'){ly=H*.16;side=-1}
@@ -491,19 +546,19 @@ function annotate(labs,opt){
  if(s==='精子'&&W<580)ly=high;
  if(side<0&&legendBottom&&W/2-scale*1.14-wd-18<legend.offsetLeft+legend.offsetWidth+10)high=Math.max(high,legendBottom);
 
- if(!sectional&&s==='原口'&&t>9.7&&W<630){side=1;ly=H*.61;}
+ if(!sectional&&s==='原口'&&t>9.7&&W<630)ly=H*.61;
  if(sectional){
-   if(eye.z<-.99&&['原腸','原口','原口背唇','卵黄栓','胞胚腔'].includes(s))side*=-1;
-   if(s==='中胚葉')ly=H*.32;
+   if(s==='原腸'&&t<9.65)ly=H*.40;
+   if(s==='中胚葉')ly=H*.30;
    if(s==='動物極')ly=high;
    if(s==='植物極')ly=low;
-   if(s==='胞胚腔'&&t<9.58)ly=H*.408;
+   if(s==='胞胚腔')ly=H*(t<9.58?.408:t<10?.46:.64);
    if(s==='卵黄に富む細胞'&&narrow)ly=H*.74;
-   if(s==='原口'||s==='原口背唇')ly=(opt.axes&&narrow?.625:.765)*H;
-   if(s==='原腸')ly=clamp(ly,H*.49,H*.61);
+   if(s==='原口'||s==='原口背唇')ly=(opt.axes&&narrow?.585:.66)*H;
+   if(s==='原腸'&&t>=9.65)ly=H*(t<10.44?.422:.27);
    if(side===1)high=Math.max(high,$('cutMap').offsetTop+$('cutMap').offsetHeight+h*.5+3);
  }
- if(narrow&&s==='卵黄栓')ly=low;
+ if(s==='卵黄栓')ly=H*.82;
  if(narrow&&s==='小さな割球')ly=high;
  if(narrow&&s==='大きな割球')ly=low;
  if(!legend.hidden&&(W<=580||sectional&&legend.offsetTop>H*.5))low-=31;
@@ -519,6 +574,11 @@ function annotate(labs,opt){
  if(narrow&&side===1&&inside&&lx<x+8){
    let yy=ly<H/2?H/2-83:H/2+83;
    if(yy>=high&&yy<=low&&!avoid(yy)){ly=yy;lx=W-wd-10}
+ }
+ if(compact){
+   ly=row;
+   const gap=clamp((W*.5-scale-wd)*.36,5,20);
+   lx=side<0?gap:W-wd-gap;
  }
  const crest=s==='神経堤細胞';
  if(crest)crestHits.push([lx+wd/2,ly,wd/2,h/2]);
@@ -537,8 +597,9 @@ function draw(){
  const frame=Math.min((H-(W<590?114:143))/2.26,(W-(W<590?98:171))/2.26);
  scale=frame*zoom*(1-.18*smooth((t-14.5)/1.5)*(W/H<1.27?1:0)+.34*smooth((t-12)/2)*smooth((Math.abs(eye.x)-.73)/.23)*(mode==="cut"?1:0))*(.895+.105*smooth(t/.6))*(1-.078*(W<=580&&!$('legend').hidden));
  const gasCut=mode==='cut'&&t>=7.74&&t<=11;
+ field.classList.toggle('compactGas',gasCut&&W<=650);
  const raise=gasCut&&!$('legend').hidden&&(W<=580||$('legend').offsetTop>H*.5)?14:0;
- if(gasCut&&W<=580)scale=zoom*Math.max(63,Math.min((H-111-raise*2)*.485,(W-119)*.493));
+ if(gasCut&&W<=650)scale=zoom*Math.max(61,Math.min((H-118-raise*2)*.485,(W-128)*.49));
  else if(raise)scale*=.91;
  const fixed=mode==='cut'&&neuralStage(t)&&!freeCut;
  if(fixed){
@@ -560,17 +621,25 @@ function draw(){
  camera.top-=raise/scale;camera.bottom-=raise/scale;
  camera.updateProjectionMatrix();
 
- camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld();
- if(fixed)plane.normal.set(-1,0,0);
- else plane.normal.copy(eye).negate();
+ const orbit=eye.clone();
  plane.constant=+$('depth').value/100;
- if(focus&&(!fixed&&Math.abs(plane.normal.x)<.999995||mode!=='cut'))pickTissue('');
+ if(focus&&(!fixed&&Math.abs(eye.x)<.999995||mode!=='cut'))pickTissue('');
  let opt={mode,plane,eye,focus,color:$('color').checked&&t>=4,nuclei:$('nuclei').checked&&t>=1&&t<=11,axes:$('axes').checked,division:$('division').checked&&t>=1&&t<=7,labels:$('labels').checked};
  let m=t<=7?0:t<=11?1:2;
  let alpha=t>7&&t<7.15?smooth((t-7)/.15):t>11&&t<11.17?smooth((t-11)/.17):1;
  function render(i,tt){
   models.forEach((o,j)=>o.root.visible=j===i);
+  // View the sagittal section from the other side so the lip starts
+  // on the right. Use each model's own axes during a crossfade.
+  eye.copy(orbit);
+  if(i===1){eye.x=-eye.x;eye.z=-eye.z}
+  if(fixed)plane.normal.set(-1,0,0);
+  else plane.normal.copy(eye).negate();
   let names=models[i].update(tt,opt,clock);
+  roll=i===1?-eye.z*models[1].dorsalRoll():0;
+  camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);
+  if(roll)camera.rotateZ(-roll);
+  camera.updateMatrixWorld();
   if(i===2&&focus&&!models[2].hasFocus())pickTissue('');
   view.style.opacity=alpha;
   renderer.render(scene,camera);
@@ -626,13 +695,14 @@ function loop(now){
 }
 size();setMode(defaultMode(start));seek(start,true);
 const displayQuery=new URLSearchParams(location.search);
+setFlip(displayQuery.get('flip')==='1');
 let showBlastopore;
 function compareLips(){
  setPlay(false);setRotate(false);
  const panel=$('blastopore');
- if(!showBlastopore)showBlastopore=mountBlastopore(panel,makeGastrula().medianFrame);
+ if(!showBlastopore)showBlastopore=mountBlastopore(panel,makeGastrula().medianFrame,setFlip);
  panel.showModal();
- showBlastopore(t);
+ showBlastopore(t,flipped);
 }
 $('gasCompare').onclick=event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -668,13 +738,15 @@ view.addEventListener('webglcontextrestored',()=>{dirty=true});
 
 // Fixed oblique view from the dorsal and vegetal sides. The plane and its
 // intersection with the unit sphere follow the live cut in embryo coordinates.
-function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint,drift=0){
+function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint,drift=0,angle=0){
  const ctx=canvas.getContext('2d'),V=THREE.Vector3;
  const {sin,cos,acos,atan2,hypot,sqrt,min,max,abs,PI}=Math;
- const az=.94,el=.37,eye=new V(-sin(az)*cos(el),-sin(el),cos(az)*cos(el));
+ const az=-.94,el=.37,eye=new V(-sin(az)*cos(el),-sin(el),cos(az)*cos(el));
  const right=new V(cos(az),0,sin(az)),down=right.clone().cross(eye);
  const project=p=>[right.dot(p),down.dot(p)];
- const n=plane.normal,center=n.clone().multiplyScalar(-plane.constant);
+ const axis=new V(0,0,1);
+ const orient=p=>p.set(-p.x,p.y,-p.z).applyAxisAngle(axis,angle);
+ const n=orient(plane.normal.clone()),center=n.clone().multiplyScalar(-plane.constant);
  const u=n.clone().cross(abs(n.y)>.994?new V(0,0,1):new V(0,1,0)).normalize();
  const v=u.clone().cross(n),sheet=new Path2D();
  let extent=1.47;
@@ -715,7 +787,7 @@ function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint,drift=0){
    fill(sheet,'#53b9ff66');line(sheet,'#117cbd',.05);
  }
  plate();
- const vegetal=new V(sin(drift),-cos(drift),0);
+ const vegetal=orient(new V(sin(drift),-cos(drift),0));
  fill(disk,paint?'#80c6ea':'#9d7156');
  if(paint)fill(cap(vegetal,cos(lip+.56*(1-fold)+.16*max(0,min(1,(lip-.46)/.56)))).area,'#f28772');
  fill(cap(vegetal,cos(lip+(paint?0:.34*(1-fold)))).area,paint?'#ffc048':'#ffe2a1');
@@ -727,6 +799,7 @@ function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint,drift=0){
    let drawing=false;
    for(let i=-56;i<=56;i++){
      const f=arc*i/56,p=new V(-sin(lip)*cos(f),-cos(lip),sin(lip)*sin(f)).applyAxisAngle(zAxis,drift);
+     orient(p);
      if(eye.dot(p)<0){drawing=false;continue}
      if(drawing)groove.lineTo(...project(p));else groove.moveTo(...project(p));
      drawing=true;

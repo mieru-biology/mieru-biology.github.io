@@ -1,5 +1,6 @@
 // Both cutaways and the vegetal view share one median frame and one clock.
-function mountBlastopore(dialog,model){
+function mountBlastopore(dialog,model,onFlip){
+ let mirrored=false;
  const shadow=document.getElementById('blastoporeBody').attachShadow({mode:'open'});
  shadow.append(document.getElementById('blastoporeTemplate').content.cloneNode(true));
 function edges(f){
@@ -18,22 +19,23 @@ function overview(f,names){
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,620,620);c.translate(310,292);
  function circle(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}}
  const {dorsal,ventral,shift}=edges(f);
- const l=R*Math.sin(dorsal+shift),r=R*Math.sin(ventral+shift),l0=R*Math.sin(-.514),r0=R*Math.sin(.451);
- const g=c.createRadialGradient(-75,-90,10,0,0,R);
+ const sign=mirrored?-1:1;
+ const l=sign*R*Math.sin(dorsal+shift),r=sign*R*Math.sin(ventral+shift),l0=sign*R*Math.sin(-.514),r0=sign*R*Math.sin(.451);
+ const g=c.createRadialGradient(-75*sign,-90,10,0,0,R);
  g.addColorStop(0,'#c8edff');g.addColorStop(.8,'#84caec');g.addColorStop(1,'#5eacd5');
  circle(0,0,R,g);c.strokeStyle='#347da5';c.lineWidth=2;c.stroke();
  c.fillStyle='#15374d';c.font='600 31px "Noto Sans CJK JP",Arial,sans-serif';c.textAlign='center';
- c.fillText('背側',-233,-183);c.fillText('腹側',233,-183);
- c.lineWidth=3;c.setLineDash([10,8]);c.strokeStyle='#235973';circle((l0+r0)/2,0,(r0-l0)/2);c.stroke();c.setLineDash([]);
- const radius=(r-l)/2,center=(r+l)/2;
- const gold=c.createRadialGradient(center-radius*.24,-radius*.25,0,center,0,radius);
+ c.fillText('背側',-233*sign,-183);c.fillText('腹側',233*sign,-183);
+ c.lineWidth=3;c.setLineDash([10,8]);c.strokeStyle='#235973';circle((l0+r0)/2,0,Math.abs(r0-l0)/2);c.stroke();c.setLineDash([]);
+ const radius=Math.abs(r-l)/2,center=(r+l)/2;
+ const gold=c.createRadialGradient(center-sign*radius*.24,-radius*.25,0,center,0,radius);
  gold.addColorStop(0,'#ffde82');gold.addColorStop(1,'#f3ba44');
  circle(center,0,radius,gold);c.strokeStyle='#83572c';c.lineWidth=4;c.stroke();
  if(names){
     c.font='600 30px "Noto Sans CJK JP",Arial,sans-serif';
-    for(const [d,x,tx,word] of [[true,l,-205,'背唇'],[false,r,205,'腹唇']]){
+    for(const [d,x,tx,word] of [[true,l,-205*sign,'背唇'],[false,r,205*sign,'腹唇']]){
       c.fillStyle=c.strokeStyle=d?'#423794':'#006c5d';c.lineWidth=3;
-      c.fillText(word,tx,13);c.beginPath();c.moveTo(tx+(d?40:-40),0);c.lineTo(x,0);c.stroke();
+      c.fillText(word,tx,13);c.beginPath();c.moveTo(tx+sign*(d?40:-40),0);c.lineTo(x,0);c.stroke();
     }
     c.strokeStyle='#614e29';c.lineWidth=2.6;c.beginPath();c.moveTo(center,radius*.45);c.lineTo(0,241);c.stroke();
     circle(center,radius*.45,4.6,'#614e29');c.fillStyle='#705125';c.fillText('卵黄栓',0,279);
@@ -47,9 +49,11 @@ function paint(canvas,f,tilt,arrows,names,night){
  const ctx=canvas.getContext('2d'),cx=W*.5,cy=H*.483,scale=W*.385;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const {dorsal,ventral,shift}=edges(f),A=tilt?1.116+dorsal:shift,C=Math.cos(A),S=Math.sin(A);
- const project=(x,y)=>[cx+scale*((tilt?-x:x)*C-y*S),cy-scale*((tilt?-x:x)*S+y*C)];
+ // Mirror the geometry and projected points, but draw captions in untransformed space.
+ const sign=mirrored?-1:1;
+ const project=(x,y)=>[cx+sign*scale*((tilt?-x:x)*C-y*S),cy-scale*((tilt?-x:x)*S+y*C)];
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(cx,cy);
- ctx.rotate(-A);
+ ctx.scale(sign,1);ctx.rotate(-A);
  ctx.scale(tilt?-scale:scale,-scale);
  ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.clip();
  ctx.lineJoin=ctx.lineCap='round';
@@ -120,6 +124,7 @@ function paint(canvas,f,tilt,arrows,names,night){
  const foreground=night?'#e2f1f4':'#153647',wire=night?'#8acdd0':'#345e6a',halo=night?'#1f333d':'#ffffff';
  const mid=k=>f.roof[k].map((x,i)=>(x+f.floor[k][i])*.5);
  function label(text,point,right,fy){
+    if(mirrored)right=!right;
     const [x,y]=project(...point),w=ctx.measureText(text).width;
     const tx=right?W-3:3,ty=H*fy,dir=right?-1:1;
     const from=tx+dir*(w+4),knee=from+dir*Math.max(6,W*.027);
@@ -149,7 +154,7 @@ const root=shadow.getElementById('xenopus-section'),el=k=>root.querySelector('#x
  let running=false,slow=false,start=0,value=0,last=-1,request=0,cached=null;
  function locate(f){
    const c=el('plane').getContext('2d');c.clearRect(0,0,140,112);
-   c.save();c.translate(67,55);
+   c.save();c.translate(mirrored?73:67,55);if(mirrored)c.scale(-1,1);
    const plane=()=>{c.beginPath();c.moveTo(-27,-54);c.lineTo(29,-34);c.lineTo(29,54);c.lineTo(-27,34);c.closePath()};
    const g=c.createRadialGradient(-17,-24,0,-6,-7,51);g.addColorStop(0,'#c2e8f6');g.addColorStop(.75,'#7fbddf');g.addColorStop(1,'#5789a7');
    plane();c.fillStyle='rgba(58,167,210,.26)';c.fill();c.lineWidth=1.6;c.strokeStyle='#237ba8';c.stroke();
@@ -201,15 +206,35 @@ const root=shadow.getElementById('xenopus-section'),el=k=>root.querySelector('#x
  el('slow').onclick=()=>{slow=!slow;el('slow').setAttribute('aria-pressed',String(slow))};
  el('arrows').onchange=el('labels').onchange=draw;
  el('mid').onclick=()=>seek(0);el('late').onclick=()=>seek(750);el('final').onclick=()=>seek(1500);
- ['left','up','below'].forEach((name,index)=>{el(name).onclick=()=>{
-   ['left','up','below'].forEach((n,i)=>el(n).setAttribute('aria-pressed',String(index===i)));
-   ['a','b','vplant'].forEach((n,i)=>el(n).classList.toggle('current',index===i));
-   draw();
- }});
+ const views=[['up','b'],['left','a'],['below','vplant']];
+ function selectView(index){
+   views.forEach(([name,figure],i)=>{
+     el(name).setAttribute('aria-pressed',String(index===i));
+     el(figure).classList.toggle('current',index===i);
+   });
+ }
+ views.forEach(([name],index)=>{el(name).onclick=()=>{selectView(index);draw()}});
+ function setFlip(state){
+   mirrored=Boolean(state);
+   el('flip').setAttribute('aria-pressed',String(mirrored));
+   const dorsal=mirrored?'右':'左',lip=mirrored?'左':'右';
+   for(const node of root.querySelectorAll('[data-side]')){
+     node.textContent=node.dataset.side==='dorsal'?dorsal:lip;
+   }
+   el('c2').setAttribute('aria-label','原口背唇を'+lip+'下にそろえた正中断面。原腸が背側に沿って弓状に広がる');
+   el('c1').setAttribute('aria-label','背側が'+dorsal+'の正中断面。背唇が表面に沿って下へ回り込み、腹唇に近づく');
+   el('ring').setAttribute('aria-label','植物極側から見た原口。背側は'+dorsal+'。卵黄栓の周囲の輪が腹側に偏りながら小さくなる');
+ }
+ el('flip').onclick=()=>{setFlip(!mirrored);draw();onFlip?.(mirrored)};
  if('ResizeObserver' in window){let width=-1;new ResizeObserver(entries=>{let w=entries[0].contentRect.width;if(Math.abs(w-width)>.5){width=w;draw()}}).observe(root)}
  else window.addEventListener('resize',draw);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
  root.querySelector('.return').onclick=()=>dialog.close();
  dialog.addEventListener('close',pause);
- return initial=>{dialog.scrollTop=0;seek(Math.round(1500*(Math.max(10,Math.min(11,initial))-10)))};
+ return (initial,flipped=false)=>{
+   dialog.scrollTop=0;
+   selectView(0);
+   setFlip(flipped);
+   seek(Math.round(1500*(Math.max(10,Math.min(11,initial))-10)));
+ };
 }

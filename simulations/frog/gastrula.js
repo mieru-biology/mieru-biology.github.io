@@ -597,7 +597,7 @@ function makeGastrula(){
     }
    }
    if(t>9.53&&op.color){
-     const a=min(2.31,streamline(1,.025,0,1,flowState())[0]-.74);
+     const a=min(1.84,streamline(1,.025,0,1,flowState())[0]-.74);
      labels.push(['中胚葉',-.811*sin(a),-.811*cos(a),0]);
    }
   }else if(t<8.7){
@@ -680,5 +680,12 @@ function guides(local=false){
    return {cells,roof:[rim(a+.027),...roof],floor:[rim(a-.027),...floor],
       t,lip,bx,by,bw,bh,mark,guides:guides(true)};
  }
- return {root,update,guides,medianFrame};
+ // In the dorsal-up comparison the lip sits 1.116 rad from the
+ // lower vertical. Orient the camera, leaving all cell paths in embryo space.
+ function dorsalRoll(){
+   if(!tube.visible)return 0;
+   const rim=atan2(-path[0].x,-path[0].y)+.027+.026;
+   return fold*max(0,1.116-rim+drift);
+ }
+ return {root,update,guides,medianFrame,dorsalRoll};
 }

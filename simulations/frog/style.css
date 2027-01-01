@@ -243,3 +243,38 @@ body:has(#blastopore[open]){overflow:hidden}
 @media(max-width:680px){#blastopore{border:0;border-radius:0;height:100dvh;max-height:100dvh}}
 @media(min-width:761px){aside:has(#gasLinks:not([hidden])) #description{min-height:5lh}}
 @media(min-width:1200px){aside:has(#gasLinks:not([hidden])) #description{min-height:4lh}}
+
+@media(max-width:580px){
+ body:not(.theater) #field:has(#cutMap:not([hidden])){min-height:366px}
+}
+#field.compactGas #magnify{display:flex;left:10px;top:56px;right:auto;transform:none;padding:1px}
+#field.compactGas #magnify button{width:33px;min-width:32px;height:33px;min-height:32px}
+#field.compactGas #home:before{width:1px;height:auto;left:0;right:auto;top:5px;bottom:5px}
+#field.compactGas #legend{top:auto;bottom:56px;left:50%;width:max-content;transform:translateX(-50%);flex-direction:row;padding:4px 7px;gap:7px;font-size:11px}
+#field.compactGas #theaterTitle{display:none}
+@media(min-width:581px){
+ #field.compactGas #magnify{top:72px;left:14px}
+ #field.compactGas #legend{bottom:67px}
+}
+/* Mirror geometry, then project notes separately to keep type upright. */
+.lab.mirrored :is(#view,#dissolve,#cutMap canvas,#sectionMap canvas,#chapters img){transform:scaleX(-1)}
+.lab.mirrored #sectionMap{flex-direction:row-reverse}
+#axisHint{color:#11695b;line-height:1.5;font-size:14px;font-weight:650;margin-bottom:6px}
+#cameras #flipX{gap:5px;position:relative;margin-left:7px}
+#flipX:before{content:"";position:absolute;left:-6px;height:19px;width:1px;background:#bed8d0}
+#cameras #flipX[aria-pressed=true]{background:#116c56;color:#fff}
+#flipX svg{width:18px;height:18px}
+@media(max-width:1320px){#gesture{display:none}}
+@media(max-width:1000px){#cameras button{padding-inline:10px}}
+@media(max-width:580px){
+ #cameras button{padding-inline:8px;font-size:13px}
+ #cameras #flipX{padding-inline:8px;margin-left:5px;gap:3px}
+ #flipX:before{left:-4px}
+ #axisHint{font-size:13px}
+}
+@media(max-width:388px){
+ #cameras button,#cameras #flipX{font-size:12px;padding-inline:6px}
+ #flipX svg{width:15px}
+}
+@media(max-width:344px){#cameras button,#cameras #flipX{padding-inline:4px}#flipX svg{display:none}}
+@media(max-width:1100px){body.theater #theaterTitle{font-size:14px}}
