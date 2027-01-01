@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" role="img" aria-label="正面から見た胸部と腹部。気管から左右の肺に気管支が分かれ、肺の間に心臓、横隔膜の下に肝臓と胃がある">
+<title>見える人体</title>
+<defs>
+ <linearGradient id="body" x1="0" x2="1" y1="0" y2="0">
+  <stop stop-color="#a6dacf"/><stop offset=".27" stop-color="#e1f4e9"/><stop offset=".66" stop-color="#eff9ef"/><stop offset="1" stop-color="#9bcfc5"/>
+ </linearGradient>
+ <radialGradient id="lung" cx=".45" cy=".26" r=".79"><stop stop-color="#ffd0b8"/><stop offset=".6" stop-color="#ff9b93"/><stop offset="1" stop-color="#e26b78"/></radialGradient>
+ <radialGradient id="heart" cx=".34" cy=".32" r=".77"><stop stop-color="#ff8b76"/><stop offset=".47" stop-color="#ec4c4c"/><stop offset="1" stop-color="#ae2d46"/></radialGradient>
+ <linearGradient id="liver" x2=".25" y2="1"><stop stop-color="#db8861"/><stop offset="1" stop-color="#a94d4a"/></linearGradient>
+ <path id="air" d="M59.5 29Q58 36 52 40L40 49M60 30Q61 36 68 40L79 47"/>
+ <path id="twigs" d="M49 42L42 38L40 32M42 38L37 38M43 47L35 46L32 49M41 49L40 54L36 59M40 54L43 57M68 40L76 35L77 31M76 35L81 35M75 45L83 42L86 44M79 47L84 53L84 57"/>
+ <path id="venous" d="M52 6V18Q52 24 45 24H19M68 6V16C68 22 69 24 77 24H101M74 24Q65 27 56 28Q51 28 51 33V53"/>
+ <path id="aorta" d="M57 55C57 50 53 43 58 39C61 36 68 37 69 43Q70 50 64 56L64 83M58 39L55 28M62 37V29M66 39L70 32"/>
+ <path id="pulmonary" d="M61 58C62 49 67 45 74 45M66 49L54 45L49 45"/>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+ <path d="M47 5C48 14 45 16 37 18L20 21C10 22 6 30 6 41L3 72Q4 75 17 76L21 57Q24 65 25 78L25 94Q60 100 95 94L95 78Q96 65 99 57L103 76Q116 75 117 72L114 41C114 30 110 22 100 21L83 18C75 16 72 14 73 5" fill="url(#body)" stroke="#497e73" stroke-width="2"/>
+ <path d="M10 42Q9 28 21 26M99 26Q111 28 110 42" fill="none" stroke="#f6fffa" stroke-width="3"/>
+ <path d="M21 57L20 45M99 57L100 45M29 73L29 90M91 73L91 90" fill="none" stroke="#83b9ab" stroke-width="1.4"/>
+ <g fill="none">
+  <use href="#venous" stroke="#346484" stroke-width="4.8"/><use href="#venous" stroke="#6daae0" stroke-width="2.25"/>
+  <path d="M13 64Q14 44 18 37T40 27M107 64Q106 44 102 37T80 27" stroke="#5598bf" stroke-width="2.4"/>
+  <path d="M16 61Q18 35 27 35L49 30M104 61Q102 35 93 35L71 30" stroke="#dc6560" stroke-width="2"/>
+  <path d="M57 61V85" stroke="#4d8dbe" stroke-width="4.7"/>
+ </g>
+ <path d="M48 6V22Q48 30 55 30M71 31L73 26Q74 23 72 17L72 7" fill="none" stroke="#c35052" stroke-width="2.4"/>
+ <path d="M47 25C41 21 32 33 28 48C26 55 24 69 29 70C35 71 41 65 49 65Q54 65 55 61L55 43Q55 31 47 25Z" fill="url(#lung)" stroke="#9b5058" stroke-width="1.85"/>
+ <path d="M73 25C79 21 88 33 92 48C94 55 96 69 91 70C86 71 81 67 77 66Q82 54 70 51Q65 50 65 43Q65 31 73 25Z" fill="url(#lung)" stroke="#9b5058" stroke-width="1.85"/>
+ <path d="M29 48Q41 52 51 46M27 61Q41 57 51 46M93 61Q84 57 74 46" fill="none" stroke="#ad5560" stroke-width="1.35"/>
+ <path d="M32 44C34 37 39 30 43 29M77 29C81 30 86 37 88 44" fill="none" stroke="#ffe5d4" stroke-width="2.6"/>
+ <g fill="none">
+  <use href="#twigs" stroke="#497e84" stroke-width="2.6"/><use href="#twigs" stroke="#c6ecec" stroke-width="1.15"/>
+  <use href="#air" stroke="#3f767e" stroke-width="5.8"/><use href="#air" stroke="#a5d6da" stroke-width="3.4"/>
+  <path d="M59.7 6V32" stroke="#427780" stroke-width="9.7" stroke-linecap="butt"/>
+  <path d="M59.7 6V32" stroke="#afd7d8" stroke-width="6.5" stroke-linecap="butt"/>
+  <path d="M56 8H63.5M56 12.5H63.5M56 17H63.5M56 21.5H63.5M56 26H63.5M56 30.5H63.5" stroke="#4e858b" stroke-width="1.45"/>
+  <path d="M56.5 10V28" stroke="#e4ffff" stroke-width="1.2"/>
+  <path d="M55 30L48 28L43 29M70 32L73 29L80 29" stroke="#c35052" stroke-width="2.7"/>
+  <use href="#aorta" stroke="#95374a" stroke-width="5.8"/><use href="#aorta" stroke="#ee6666" stroke-width="3.1"/>
+  <path d="M51 28L51 55" stroke="#315b87" stroke-width="6"/><path d="M51 28L51 55" stroke="#639ed9" stroke-width="3.3"/>
+  <use href="#pulmonary" stroke="#27587f" stroke-width="5.5"/><use href="#pulmonary" stroke="#65a2dc" stroke-width="3.1"/>
+ </g>
+ <path d="M51 46Q47 47 47 54C46 63 59 69 71 71C76 71 80 61 75 54Q73 49 67 50Q64 50 62 54Q58 51 56 48Q54 45 51 46Z" fill="url(#heart)" stroke="#873648" stroke-width="1.9"/>
+ <path d="M50 54Q53 60 60 55Q64 54 68 55M60 55Q61 62 71 68M64 63L57 63M66 64L67 60" fill="none" stroke="#953044" stroke-width="1.4"/>
+ <path d="M51 49Q54 47 56 51M69 53Q74 55 74 60" stroke="#ffb498" stroke-width="2" fill="none"/>
+ <path d="M27 75C38 66 49 67 60 72Q72 76 78 73Q85 70 93 75" stroke="#9d5951" stroke-width="2.7" fill="none"/>
+ <path d="M72 76Q70 81 74 82C80 77 88 78 88 85C88 92 78 95 70 91Q65 87 60 93L56 91Q59 84 67 85L67 76Z" fill="#f9c18b" stroke="#ac6654" stroke-width="1.6"/>
+ <path d="M78 82Q83 80 85 84" fill="none" stroke="#fff0c9" stroke-width="1.75"/>
+ <path d="M29 79C38 70 48 72 54 74Q61 76 69 76C71 81 64 85 56 86Q46 87 40 91C30 95 27 91 29 79Z" fill="url(#liver)" stroke="#874b47" stroke-width="1.8"/>
+ <path d="M33 81Q39 75 49 76" stroke="#f3b398" stroke-width="2" fill="none"/>
+ <path d="M53 75Q53 80 50 86" stroke="#8f4844" stroke-width="1.2" fill="none"/>
+</g>
+</svg>
