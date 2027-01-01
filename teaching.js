@@ -87,8 +87,11 @@
 
  // Each small ZIP works independently. For the full set, use its local records
  // and the original central directory to restore the exact published archive.
- async function readFile(url,expected){
-   const res=await fetch(url)
+ async function readFile(url,expected,version=expected){
+   // A new ZIP directory can have the same length but different offsets.
+   const resource=new URL(url,document.baseURI)
+   resource.searchParams.set('v',version)
+   const res=await fetch(resource)
    if(!res.ok)throw new Error('Download failed')
    const data=await res.blob()
    if(data.size!==Number(expected))throw new Error('Incomplete file')
@@ -155,7 +158,7 @@
            const file=await readFile(link.href,link.dataset.size)
            parts.push(file.slice(0,Number(link.dataset.body)))
          }
-         parts.push(await readFile(button.dataset.index,button.dataset.indexSize))
+         parts.push(await readFile(button.dataset.index,button.dataset.indexSize,button.dataset.bytes))
          const archive=new Blob(parts,{type:'application/zip'})
          if(archive.size!==Number(button.dataset.bytes))throw new Error('Invalid size')
          const url=URL.createObjectURL(archive)
