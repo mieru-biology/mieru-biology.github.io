@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="見えるカエルの発生　動物極側の小さな割球と植物極側の大きな割球が見える8細胞期の胚">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"見えるカエルの発生","url":"https://mieru-biology.github.io/simulations/frog/","image":"https://mieru-biology.github.io/assets/og/simulations-frog.jpg","inLanguage":"ja","description":"アフリカツメガエルの受精から卵割、原腸胚、神経胚、オタマジャクシまでを3Dで観察できる高校生物の無料教材です。3Dモデルを回転して第3卵割の位置を調べ、神経管の形成、神経堤細胞の移動、体節・腎節・側板の位置関係を横断面で確かめられます。","isAccessibleForFree":true,"educationalLevel":"高等学校","learningResourceType":"3Dシミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"}}</script>
-<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=d551cab102">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="stylesheet" href="style.css?v=e9e7cdfa6e">
 </head>
 <body>
 <header><div class="wrap">
@@ -55,6 +55,10 @@
 <div class="intro"><div id="kind"></div><button id="gasPlay" hidden><i data-i="play"></i>原腸形成を再生</button><button id="neuralPlay" hidden><i data-i="play"></i>神経胚を再生</button></div>
 <h2 id="stageName" aria-live="polite"></h2>
 <p id="description"></p>
+<div id="gasLinks" hidden>
+<a id="gasCompare" href="?stage=10&amp;view=blastopore" aria-haspopup="dialog">原口を見比べる</a>
+<a href="https://www.jstage.jst.go.jp/article/cytologia/84/4/84_D-19-00043/_pdf#page=3" target="_blank" rel="noopener noreferrer" aria-label="論文の図2を開く。植物極側から見た胚の連続写真、PDF 3ページ">論文の図2 ↗</a>
+</div>
 </div>
 <div id="crestPanel" hidden>
 <button id="crestPlay" type="button"><i data-i="play"></i>神経堤細胞の移動を再生</button>
@@ -103,6 +107,7 @@
 <h3>第3卵割の位置を調べる</h3><p>「4細胞」を選び、「側面」から0.5倍速で再生します。割球を上下に分ける溝は赤道のどちら側にできますか。8細胞期で止めて「割球の色分け」をオンにすると、上下の大きさを比べられます。</p>
 <h3>原口で折り返す細胞を追う</h3><p>「胞胚」から「後期原腸」までのどこかで「原腸形成を再生」を押します。白い丸は、予定中胚葉の細胞の一つです。原口背唇を回り込む前と後で、動く向きはどう変わるでしょうか。赤い矢印は細胞群が進む向きです。「細胞の動き」で丸と矢印を消せます。</p>
 <p>小図の青い面が切断面です。正中断面では上が動物極、下が植物極、左が背側、右が腹側です。断面を回したり、切る位置を変えたりすると、小図も変化します。小図を押すと正中断面に戻り、矢印と白い丸を見られます。</p>
+<h3>原口の両側を見比べる</h3><p>「原口を見比べる」を押すと、同じ正中断面を二つの向きで観察できます。紫の丸は原口背唇、緑のひし形は原口腹唇です。植物極側から見て、卵黄栓を囲む輪がどちらに向かって縮むか、論文の図2と比べてみましょう。</p>
 <h3>2つの空間を見分ける</h3><p>「胞胚」から「後期原腸」まで、断面で見てみましょう。青緑で示す胞胚腔と、紫で示す原腸の内腔がどう変化するかを追ってください。</p>
 <h3>神経板が管になるまで</h3><p>「神経板」を選んでから「神経胚を再生」を押すと、神経板から神経胚後期までが横断面で再生されます。「横断面」を押してから再生すると、正面から追えます。神経板の中央がくぼんで神経溝になり、左右の神経ひだが合わさって表皮の下に神経管ができます。溝の内側の面がどこに移るか、脊索を目印に追ってみましょう。</p>
 <h3>神経堤細胞を追う</h3><p>「神経板」から「尾芽胚」まで、観察画面上部の「神経堤細胞」をオンにできます。「神経胚を再生」で紫の細胞が集まる様子を、「神経堤細胞の移動を再生」で神経管の背側から離れる様子を追います。紫の細胞をタップすると由来と分化先がわかります。</p>
@@ -119,6 +124,13 @@
 <p>横断面の位置は、背側から見た小図の破線で示します。神経胚後期では腎節（中間中胚葉）と側板が連続しています。尾芽胚にかけて、胴の前方で腎節の一部が厚くなり、前腎原基として分かれる過程を示します。前腎原基の膨らみと周囲との境界、体腔の幅は観察しやすいように強調しました。内胚葉は腸管の上皮などになります。内胚葉が囲む原腸腔は、のちに腸管が形成される過程で一時的に狭くなります。</p>
 <p>神経胚の横断面は、3Dモデルの各組織を頭尾軸に垂直に切って表示します。切り口の凹凸は細胞の質感を示すためのもので、細胞の数や大きさは実測値ではありません。切る位置によって見える組織は変わります。</p>
 <p>紫は体幹の神経堤細胞を追うための色です。外観と透過では胚の内部にある細胞の位置を重ねて示します。横断面では、切った位置に対応する代表的な細胞を示します。体幹の前方で先に移動が始まり、後方が続きます。頭部では時期や経路が異なります。細胞の大きさ、数、移動経路や所要時間は模式的です。</p>
+<h3>原口と卵黄栓の観察</h3>
+<p>植物極側から胚を観察すると、卵黄栓が小さくなるにつれて、原口背唇が腹唇に近づきます。多くの胚では腹唇の位置の変化がわずかでした。ここではその一例を模式的に示しています。</p>
+<p class="paperCitation"><a href="https://doi.org/10.1508/cytologia.84.335" target="_blank" rel="noopener noreferrer">Nakamura &amp; Yamamoto（2019）</a><br><span lang="en">The Proximal End of the Gastrocoel is on the Gravity Axis of the Gastrula with a Closing Yolk Plug in <i>Xenopus laevis</i>. <i>Cytologia</i> 84(4), 335–341.</span></p>
+<ul>
+<li><a href="https://www.jstage.jst.go.jp/article/cytologia/84/4/84_D-19-00043/_pdf#page=3" target="_blank" rel="noopener noreferrer">図2　植物極側から見た原口の変化（PDF 3ページ）</a>。A〜Fの連続写真で、黄色の矢印とピンクの矢じりの間隔に注目しましょう。</li>
+<li><a href="https://www.jstage.jst.go.jp/article/cytologia/84/4/84_D-19-00043/_pdf#page=4" target="_blank" rel="noopener noreferrer">図3　原腸と胞胚腔の断面（PDF 4ページ）</a>。卵黄栓の大きさが異なる複数の胚を比べられます。</li>
+</ul>
 <h3>参考資料</h3><ul>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/7693414/" target="_blank" rel="noopener">Collazo ほか（1993）体幹の神経堤細胞の追跡と分化先</a></li>
 <li><a href="https://pubmed.ncbi.nlm.nih.gov/2452101/" target="_blank" rel="noopener">Krotoski ほか（1988）神経堤細胞が移動する経路</a></li>
@@ -136,6 +148,64 @@
 <li><a href="https://www.frontiersin.org/journals/neural-circuits/articles/10.3389/fncir.2017.00090/full" target="_blank" rel="noopener">アフリカツメガエルの神経管と脊髄の発生</a></li></ul>
 <p><a href="../dna-atlas/three-license.txt" target="_blank">Three.js ライセンス</a></p></div>
 </dialog>
-<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js?v=627e6dba8e"></script><script src="larva.js?v=ae600d57df"></script><script src="cell-detail.js?v=684604a279"></script><script src="transverse.js?v=61e675be68"></script><script src="neural-crest.js?v=45ed576562"></script><script src="app.js?v=0367ef882f"></script>
+<dialog id="blastopore" aria-label="原口の位置と卵黄栓の変化"><div id="blastoporeBody"></div></dialog>
+<template id="blastoporeTemplate">
+<style>
+:host{display:block;--sea:#00776d;--ink:#142f44;--blue:#423794;--pine:#006c5d;--line:#c9dddc;--paper:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif}
+*{box-sizing:border-box}#xenopus-section{max-width:1370px;margin:auto;padding:14px clamp(12px,3vw,40px) 18px}header,footer,.studio,.row,.signs,.controls,.mobile,.choices,.line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header{padding:0 0 10px;flex-wrap:nowrap;gap:9px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:clamp(20px,2.15vw,30px);line-height:1.45;letter-spacing:.015em}header small{font-size:13px;color:var(--sea);font-weight:650}header aside{margin-left:auto;text-align:right;color:var(--sea);font-weight:750}#xp-plane{width:70px;height:auto}p{line-height:1.65;margin:0}.studio{justify-content:space-between;gap:8px;margin:13px 0 16px}.studio p{font-size:15px;color:#445e69}.studio strong{font-size:18px;color:var(--sea)}
+.scenes{display:grid;grid-template-columns:1fr 1fr .78fr;column-gap:16px;align-items:start}figure{margin:0;text-align:center;min-width:0}figcaption{font-size:clamp(15px,1.47vw,19px);font-weight:700;line-height:1.45}figcaption small{display:block;font-size:13px;font-weight:500;color:#476373;line-height:1.6;margin-top:3px}figure canvas{width:100%;height:auto;display:block;aspect-ratio:100/93}figure.plant{border-left:1px solid var(--line);padding:0 0 0 14px}figure.plant canvas{aspect-ratio:1/1}figure.plant p{font-size:14px;text-align:center;line-break:strict}b.d{color:var(--blue)}b.v{color:var(--pine)}
+.signs{justify-content:center;gap:8px 17px;font-size:14px}i{width:12px;height:12px;background:var(--c);border-radius:50%;display:inline-block;vertical-align:middle;margin-right:5px}i.trace{background:#ed7b62;outline:1px solid #7c2f32;border:2px solid white}.signs span{display:inline-flex;align-items:center}.signs #xp-motion{gap:5px 12px;flex-wrap:wrap;justify-content:center}#xp-motion b{color:#af1031;font-size:19px;margin-right:3px;line-height:1}.line{gap:0;flex-wrap:nowrap}button,input,label{font:inherit;cursor:pointer;accent-color:var(--sea)}button{box-shadow:none;border:1px solid #b7cece;background:white;color:var(--ink);border-radius:9px;min-height:41px;padding:7px 16px;font-weight:650;white-space:nowrap}button:hover{background:#eff8f6}button.primary,button[aria-pressed="true"]{color:white;background:var(--sea);border-color:var(--sea)}button:focus-visible,input:focus-visible{outline:3px solid #c07230;outline-offset:2px}
+.playback{margin:14px 0 16px;border-top:1px solid var(--line);padding:10px 0 0}.choices{justify-content:space-between;gap:1px}.choices button{border:none;background:none;min-height:32px;padding:2px 4px;font-size:15px;color:#395764}.choices button.active{color:var(--sea);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+input[type=range]{width:100%;margin:0;height:30px}.controls{justify-content:center;gap:9px 17px;margin-top:3px}.controls label{display:inline-flex;align-items:center;gap:5px;min-height:38px}.controls input{width:17px;height:17px}#xp-play{min-width:111px}.note{border-top:1px solid var(--line);padding:11px 0 0;color:#345464;font-size:14px}footer{font-size:13px;justify-content:space-between;margin:7px 0 0;color:#4f6772;gap:6px 15px}a{color:var(--sea);text-underline-offset:3px}a:visited{color:#355885}.mobile,[hidden]{display:none!important}
+@media(max-width:940px){.scenes{grid-template-columns:1fr 1fr}.scenes figure.plant{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:14px;padding:0;border:0;border-top:1px solid var(--line);margin-bottom:8px}.plant canvas{width:163px}.plant p{max-width:235px}header aside{font-size:14px}#xp-plane{width:58px}.studio{margin:9px 0}}
+@media(max-width:680px){
+#xenopus-section{padding:9px 12px 15px;max-width:540px}header{gap:6px;padding-bottom:7px}header aside span{display:none}header small{font-size:12px}#xp-plane{width:49px}h1{font-size:20px}.studio{display:block;margin:10px 0}.studio p{font-size:13px;margin-top:3px}.studio strong{font-size:16px}
+.mobile{display:flex!important;gap:5px;flex-wrap:nowrap;margin:8px 0 10px}.mobile button{padding:7px 1px;font-size:14px;flex:1}.scenes{display:block}.scenes figure#xp-vplant{display:block;border:0}.scenes figure#xp-vplant canvas{width:90%;margin:auto}.scenes figure#xp-vplant p{margin:auto;max-width:100%;font-size:13px}.scenes figure:not(.current){display:none!important}figcaption{font-size:15px}figcaption small{font-size:12px;margin-top:0}.signs{font-size:12px;gap:6px 8px}i{margin-right:3px;width:10px;height:10px}.controls{gap:5px 6px;font-size:14px}.controls button{padding:6px 12px;min-height:43px}.controls label{gap:2px;font-size:13px}.controls input{width:15px;height:15px;margin:0 2px}#xp-play{min-width:82px}.playback{margin:10px 0;padding-top:5px}.choices button{font-size:14px}.note{font-size:13px}footer{font-size:12px}}
+@media(max-width:350px){.studio strong{font-size:14px}.controls{gap:4px}.controls button{font-size:13px;padding-inline:7px}.controls label{font-size:12px}#xp-play{min-width:72px}}
+.return{display:block;font-size:14px;white-space:nowrap;line-height:2.1;font-weight:600}
+.paper{border-top:1px solid var(--line);margin-top:18px;padding:18px 0}
+.paper h2{font-size:18px;margin:0 0 10px}
+.paper p{font-size:14px;color:#345464}
+.paper .figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}
+.figures a{display:inline-block;font-weight:650;margin:0 0 4px;line-height:1.6}
+.paper .citation{font-size:13px;margin-top:16px;color:#4f6772;overflow-wrap:anywhere;line-height:1.7}
+.citation a{display:inline-block}
+@media(max-width:680px){
+ .return{font-size:13px}
+ .paper .figures{grid-template-columns:1fr;gap:12px}
+ .paper h2{font-size:17px}
+ .paper p{font-size:13px}
+ .paper .citation{font-size:12px}
+}
+button.return{padding:0 14px;min-height:38px;line-height:1.4;color:var(--sea)}
+header aside{display:flex;gap:16px;align-items:center}
+@media(max-width:380px){h1{font-size:17px}header small{font-size:10px}button.return{padding:0 9px}}
+</style>
+<section id="xenopus-section">
+<header><canvas id="xp-plane" width="140" height="112" role="img" aria-label="胚の中央を通り、背側と腹側を結ぶ正中断面"></canvas><div><small>アフリカツメガエル　原腸形成</small><h1>原口はどこへ動く？</h1></div><aside><span>見える生物学</span><button class="return" type="button" aria-label="比較を閉じて発生の観察に戻る">閉じる</button></aside></header>
+<div class="studio"><strong id="xp-moment" aria-live="polite">中期原腸胚</strong><p><b class="d">● 背唇</b>と<b class="v"> ◆ 腹唇</b>は、卵黄栓を囲む原口の縁です。</p></div>
+<nav class="mobile" aria-label="見る方向"><button id="xp-left" aria-pressed="true">背側が左</button><button id="xp-up" aria-pressed="false">背側が上</button><button id="xp-below" aria-pressed="false">植物極から</button></nav>
+<div class="scenes">
+ <figure class="current" id="xp-a"><figcaption>背側が左の正中断面<small>腹唇があまり動かない例</small></figcaption><canvas id="xp-c1" role="img" aria-label="背唇が胚の表面に沿って下へ回り込み、腹唇に近づく"></canvas></figure>
+ <figure id="xp-b"><figcaption>背側が上の正中断面<small>同じ断面を反対側から見て、背唇を右下に固定</small></figcaption><canvas id="xp-c2" role="img" aria-label="背唇をそろえて見ると、原腸が背側に沿って弓状に広がる"></canvas></figure>
+ <figure class="plant" id="xp-vplant"><figcaption>植物極側から見た表面<small>破線は中期の原口の縁</small></figcaption><canvas id="xp-ring" width="620" height="620" role="img" aria-label="植物極側から見た原口。卵黄栓の周囲の輪が腹側に偏りながら小さくなる"></canvas><p>原口の輪が縮むにつれ、<br>黄色い卵黄栓の見える部分が<br>小さくなります。</p></figure>
+</div>
+<div class="signs"><span><i style="--c:#59b1e1"></i>外胚葉</span><span><i style="--c:#ec7967"></i>中胚葉</span><span><i style="--c:#f5bd4a"></i>内胚葉</span><span><i style="--c:#603762"></i>原腸</span><span><i style="--c:#356b7b"></i>胞胚腔</span><span id="xp-motion"><span><i class="trace"></i>追跡する中胚葉の細胞</span><span><b class="xp-vector">→</b>細胞の移動方向</span></span></div>
+<div class="playback"><div class="choices"><button id="xp-mid">中期</button><button id="xp-late">中期から後期へ</button><button id="xp-final">後期</button></div>
+<div class="line"><input id="xp-progress" type="range" aria-label="発生の進行" min="0" max="1500" step="1" value="0"></div>
+<div class="controls"><button class="primary" id="xp-play">再生</button><button id="xp-slow" aria-pressed="false">0.5倍速</button><label><input id="xp-arrows" type="checkbox" checked>矢印と追跡</label><label><input id="xp-labels" type="checkbox" checked>名称</label></div></div>
+<p class="note"><strong>見比べるポイント　</strong>背側が左の図では、紫の丸が下へ回り込みます。背側が上の図では、紫の丸を右下に固定して同じ動きを示しています。どちらの断面でも、背唇と腹唇の間隔は狭まります。後期には小さな胞胚腔が残っています。</p>
+<footer>細胞の動きと原口の位置は模式的です。色は各胚葉になる予定の領域も含みます。</footer>
+<section class="paper" id="paper" aria-labelledby="paper-title">
+<h2 id="paper-title">論文の写真と見比べる</h2>
+<div class="figures">
+ <p><a href="https://www.jstage.jst.go.jp/article/cytologia/84/4/84_D-19-00043/_pdf#page=3" target="_blank" rel="noopener noreferrer">図2　植物極側から見た原口の変化（PDF 3ページ）</a><br>図2A〜Fは、生きた胚を植物極側から撮影した連続写真です。黄色い矢印が示す背唇と、ピンクの矢じりが示す腹唇の位置を追ってみましょう。</p>
+ <p><a href="https://www.jstage.jst.go.jp/article/cytologia/84/4/84_D-19-00043/_pdf#page=4" target="_blank" rel="noopener noreferrer">図3　原腸と胞胚腔の断面（PDF 4ページ）</a><br>図3A〜Dは、卵黄栓の大きさに着目して異なる胚の断面を比べたものです。原腸の広がりと、胞胚腔の大きさに注目しましょう。</p>
+</div>
+<p class="citation"><span lang="en">Yoriko T. Nakamura &amp; Yukimune Yamamoto (2019). The Proximal End of the Gastrocoel is on the Gravity Axis of the Gastrula with a Closing Yolk Plug in <em>Xenopus laevis</em>. <em>Cytologia</em> 84(4), 335–341.</span> <a href="https://doi.org/10.1508/cytologia.84.335" target="_blank" rel="noopener noreferrer">DOI 10.1508/cytologia.84.335</a></p>
+</section>
+</section>
+</template>
+<script src="../dna-atlas/three.min.js"></script><script src="software.js"></script><script src="cleavage.js"></script><script src="gastrula.js?v=82ca9031b6"></script><script src="larva.js?v=ae600d57df"></script><script src="cell-detail.js?v=684604a279"></script><script src="transverse.js?v=61e675be68"></script><script src="neural-crest.js?v=45ed576562"></script><script src="blastopore.js?v=4fe48b9cc1"></script><script src="app.js?v=6b31e4ddcc"></script>
 <script defer src="/assets/lesson-tools.js?v=c23c834bda" data-mieru="frog"></script>
 </body></html>

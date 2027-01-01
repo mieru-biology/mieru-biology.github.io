@@ -28,14 +28,42 @@ function makeGastrula(){
  // At each point along the dorsal meridian the archenteron has an elliptical section.
  const nt=58,nr=40,channelGeo=new T.PlaneGeometry(1,1,nr,nt),tube=add(new T.Mesh(channelGeo,invagination));
  let time,p,early,mid,late,lip,lipReach,tip,bx,by,bw,bh,bd,fold,wave;
- const path=[];
+ // Paired roof and floor landmarks in a dorsal-up section. Transform them
+ // once to the embryo frame. They describe a schematic late gastrula, not
+ // measured trajectories. The blind end is shared by both walls.
+ const A=57*pi/180,ca=cos(A),sa=sin(A);
+ const back=(X,Y)=>[-X*ca-Y*sa,-X*sa+Y*ca];
+ const walls=[[.862,-.354,.836,-.428],[.748,-.175,.636,-.256],[.735,.056,.531,-.111],[.692,.312,.418,.010],[.565,.506,.306,.095],[.379,.655,.181,.158],[.155,.732,.045,.196],[-.079,.711,-.106,.206],[-.27,.628,-.245,.19],[-.464,.495,-.387,.159],[-.59,.351,-.523,.132],[-.649,.232,-.617,.118],[-.664,.154,-.664,.154]].map(([x,y,a,b])=>[...back(x,y),...back(a,b)]);
+ walls[0]=[-.175,-.92,-.097,-.933];
+ function wallAt(u){
+   const end=walls.length-1,i=min(end-1,Math.floor(end*u)),v=end*u-i;
+   function knot(k,n){
+     let a=walls[max(0,min(end,k))][n];const c=1-S(0,3,k);
+     if(n%2===0)a+=c*(.133-lip);
+     if(n===1)a+=c*(lip-.133)*.31;return a;
+   }
+   return walls[i].map((_,j)=>{
+     const a=knot(i-1,j),b=knot(i,j),c=knot(i+1,j),d=knot(i+2,j);
+     return b+.5*v*((c-a)+v*((2*a-5*b+4*c-d)+v*(3*(b-c)+d-a)));
+   });
+ }
+
+ const path=[],roof=[],floor=[],profiles=new Map();
+ const zAxis=new V(0,0,1);
+ let drift=0;
+ function toWorld([x,y,z]){return [x*cos(drift)-y*sin(drift),x*sin(drift)+y*cos(drift),z]}
+
  function state(t){
    time=t;p=S(7,7.88,t);early=S(8.13,9,t);mid=S(9,10,t);late=S(10,11,t);
    lip=1.14-.12*early-.56*mid-.327*late;
    lipReach=mix(-.06,1.35,S(8.38,9,t))+1.93*S(9,9.97,t);
    fold=S(8.45,9.08,t);tip=lip+fold*(.51+1.19*mid+1.22*late);
-   bx=.028*early+.207*mid+.205*late;by=.31+.055*p-.013*mid-.118*late;
-   bw=.22+.439*p-.056*early-.13*mid-.31*late;bh=.119+.275*p-.04*early-.07*mid-.183*late;bd=bw*.965;
+   // Offset the contracting ring toward the ventral side from mid-gastrula.
+   // Coordinates are local to the ring. Keep the original poles fixed in the viewer.
+   drift=.97*(.327+.02)*late;
+   root.rotation.z=drift;
+   bx=.028*early+.207*mid+.272*late;by=.31+.055*p-.013*mid-.216*late;
+   bw=(.22+.439*p-.056*early-.13*mid-.31*late)*(1-.24*sin(pi*late));bh=.119+.275*p-.04*early-.07*mid-.183*late;bd=bw*.965;
    blast.position.set(bx,by,0);blast.scale.set(bw,bh,bd);
    wave=S(8.4,10.98,t);
    tube.visible=fold>.001;
@@ -45,12 +73,22 @@ function makeGastrula(){
      let u=k/nt,theta=mix(lip,tip,u);tract(u);
      path[k]={x:-core*sin(theta),y:-core*cos(theta),a:amp,b:spread};
     }
+    profiles.clear();
+    const inflation=S(9.9,11,t);
     for(let k=0;k<=nt;k++){
-     let f=path[k],l=path[max(0,k-1)],h=path[min(nt,k+1)],
-       den=hypot(h.y-l.y,h.x-l.x),nx=(l.y-h.y)/den,ny=(h.x-l.x)/den;
+     const f=path[k],l=path[max(0,k-1)],h=path[min(nt,k+1)],
+       den=hypot(h.y-l.y,h.x-l.x)||1,nx=(l.y-h.y)/den,ny=(h.x-l.x)/den;
+     const [rx,ry,fx,fy]=wallAt(k/nt);
+     roof[k]=[mix(f.x+nx*f.a,rx,inflation),mix(f.y+ny*f.a,ry,inflation)];
+     floor[k]=[mix(f.x-nx*f.a,fx,inflation),mix(f.y-ny*f.a,fy,inflation)];
+    }
+    for(let k=0;k<=nt;k++){
+     const f=path[k],r=roof[k],d=floor[k];
+     f.x=(r[0]+d[0])/2;f.y=(r[1]+d[1])/2;
+     f.dx=(r[0]-d[0])/2;f.dy=(r[1]-d[1])/2;
      for(let j=0;j<=nr;j++){
-      let v=j*tau/nr,r=f.a*cos(v);
-      a.setXYZ(k*(nr+1)+j,f.x+r*nx,f.y+r*ny,f.b*sin(v));
+      const v=j*tau/nr;
+      a.setXYZ(k*(nr+1)+j,f.x+f.dx*cos(v),f.y+f.dy*cos(v),f.b*sin(v));
      }
     }
     a.needsUpdate=true;channelGeo.computeVertexNormals();
@@ -184,6 +222,31 @@ function makeGastrula(){
   cc=new T.BufferAttribute(new Float32Array(30000*3),3),ci=new T.BufferAttribute(new Uint16Array(30000*9),1);
  sectionGeo.setAttribute('position',cp);sectionGeo.setAttribute('color',cc);sectionGeo.setIndex(ci);
  const section=add(new T.Mesh(sectionGeo,cellMat)),e1=new V(),e2=new V(),center=new V();
+ // Section the same elliptical rings as the 3D wall. A changing lumen
+ // width cannot be represented by a fixed-radius tube. Cache profiles at
+ // subcell spacing for oblique cuts; the median slice uses the exact walls.
+ function lumenDistance(x,y,z){
+  const key=Math.round(abs(z)*500);
+  let poly=profiles.get(key);
+  if(!poly){
+    const front=[],back=[],depth=key/500;
+    for(const f of path){
+      if(depth>f.b)continue;
+      const u=f.b?sqrt(max(0,1-(depth/f.b)**2)):0;
+      front.push([f.x+u*f.dx,f.y+u*f.dy]);
+      back.push([f.x-u*f.dx,f.y-u*f.dy]);
+    }
+    poly=front.concat(back.reverse());profiles.set(key,poly);
+  }
+  let inside=false,dist=.04;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[j],b=poly[i],dx=b[0]-a[0],dy=b[1]-a[1],px=x-a[0],py=y-a[1];
+    if((a[1]>y)!==(b[1]>y)&&px<dx*py/dy)inside=!inside;
+    const u=sat((px*dx+py*dy)/(dx*dx+dy*dy||1));
+    dist=min(dist,(px-u*dx)**2+(py-u*dy)**2);
+  }
+  return (inside?-1:1)*sqrt(dist);
+ }
  function value(x,y,z){
   let r=sqrt(x*x+y*y+z*z);
   let bl=(hypot((x-bx)/bw,(y-by)/bh,z/bd)-1)*bh;
@@ -193,16 +256,7 @@ function makeGastrula(){
     lipDepth=age(a)*.070*exp(-(((th-lip)/.067)**2));
   }
   let d=min(.996-r-lipDepth,bl);
-  if(fold>.001&&x<.30&&abs(z)<.49){
-   let q=1;
-   for(let i=0;i<nt;i++){
-    let f=path[i],dx=x-f.x,dy=y-f.y;
-    if(abs(dx)>f.a+.05||abs(dy)>f.a+.05)continue;
-    let v=(dx*dx+dy*dy)/(f.a*f.a)+(z*z)/(f.b*f.b);
-    q=min(q,(sqrt(v)-.946+.27*S(.67,.93,i/nt))*f.a);
-   }
-   d=min(d,q);
-  }
+  if(fold>.001&&x<.49&&abs(z)<.49)d=min(d,lumenDistance(x,y,z));
   return d;
  }
  // Material coordinates are assigned once. Each moving site carries its own
@@ -293,9 +347,18 @@ function makeGastrula(){
        }
        // Tilt the whole latitude as dorsal and ventral involution diverge.
        // The advancing sheet then crosses the pole without collapsing there.
-       const theta=(back+belly)*.5,tilt=(back-belly)*.5;
+       let theta=(back+belly)*.5,tilt=(back-belly)*.5;
+       if(layer===1){
+         const rad=max(0,pi-theta),strain=S(9.8,10.99,time);
+         theta=mix(theta,pi-sqrt(rad*rad+.234*rad+.0013),strain*S(1.3,2.35,theta));
+       }
        const x=-r*sin(theta)*cs,y=-r*cos(theta);
        q.x=x*cos(tilt)+y*sin(tilt);q.y=y*cos(tilt)-x*sin(tilt);q.z=r*sin(theta)*sn;
+       if(layer===1){
+         const spread=S(9.95,10.9,time)*S(.55,.05,pi-theta);
+         const z=q.z*(1+spread*2.25),length=hypot(q.x,q.y,z);
+         q.x*=r/length;q.y*=r/length;q.z=z*r/length;
+       }
      }else{
        const {baseX:x,baseY:y,baseZ:z,r,theta}=q;
        const free=1-S(.32,.755,r);
@@ -305,10 +368,14 @@ function makeGastrula(){
        const plug=S(.65,.97,r)*S(1.2,.92,theta);
        const margin=S(.61,.88,r)*S(1.2,1.13,theta);
        const roll=margin*(1.14-lip);
-       const contraction=1-roll*(.46+.32*S(.87,.34,theta));
+       const contraction=1-roll*(.444+.264*S(.87,.34,theta));
        q.x=x*contraction*chamber+h*(.46+.2*y);
        q.z=z*contraction*chamber;
        q.y=y*chamber+h*(1-.26*y)+roll*(.10+.07*S(.4,1,theta))-.073*plug*S(.7,.25,lip)*S(.34,.04,theta);
+       const swept=S(9.14,9.98,time)*S(.01,-.39,x)*S(.4,.17,y+.27*(1-late))*S(.22,.11,abs(z));
+       const floorShift=S(9.95,10.99,time)*S(.57,.17,abs(z))*S(.53,.17,r);
+       q.x+=.105*swept-.059*floorShift;
+       q.y+=.036*floorShift;
      }
    }
  }
@@ -316,7 +383,7 @@ function makeGastrula(){
  const neighbours=[0];
  for(let r=1;r<=2;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)
    if(max(abs(i),abs(j))===r)neighbours.push(i+j*gridSize);
- function livingSection(op){
+ function livingSection(op,cells=null){
    const normal=op.plane.normal,offset=op.plane.constant,near=[];
    mark=null;
    for(const cell of grid)cell.length=0;
@@ -364,6 +431,11 @@ function makeGastrula(){
        if(!poly.length)break;
      }
      if(poly.length<3)continue;
+     if(cells){
+       cells.push({poly:poly.map(([a,b])=>[u+a,v+b]),layer:q.layer,noise:q.noise,x:q.x,y:q.y});
+       if(q===tracer)mark=[q.x,q.y,0];
+       continue;
+     }
      const corners=poly.map(([a,b])=>vertex(u+a,v+b));
      const first=num;
      sectionCell(corners,q.layer===2?.093:.069,q.noise,op,q.layer);
@@ -478,6 +550,13 @@ function makeGastrula(){
   const key=t+'-'+!!op.color,cut=op.mode==='cut',xray=op.mode==='xray',clip=cut?[op.plane]:null;
   if(key!==cached){state(t);outer(op);cached=key}
   for(let m of [skin,cavity,invagination,envelope.material])m.clippingPlanes=clip;
+  // Three clips in world coordinates. Site and cavity calculations use
+  // the corresponding local plane, including its unchanged signed offset.
+  if(cut&&drift){
+    const local=op.plane.clone();
+    local.normal.applyAxisAngle(zAxis,-drift);
+    op={...op,plane:local};
+  }
   const alpha=xray?.18:op.nuclei&&!cut?.49:1;
   if(skin.transparent!==(alpha<1)){skin.transparent=alpha<1;skin.needsUpdate=true}
   skin.opacity=alpha;skin.depthWrite=alpha===1;
@@ -525,18 +604,18 @@ function makeGastrula(){
    labels.push(['動物極側の細胞',-.29,.64,.7],['植物極側の細胞',.365,-.658,.625]);
   }
   if(t>=8.67){
-    labels.push([t<9.65?'原口背唇':'原口',-.944*sin(lip+.028),-.944*cos(lip+.028),0]);
+    labels.push([t<9.65?'原口背唇':'原口',-.946*sin(lip+.028),-.946*cos(lip+.028),0]);
     if(t>=9.66)labels.push(['卵黄栓',.013,-.987,0]);
   }
-  if(cut)return labels.filter(([name,x,y,z])=>{
+  const placed=cut?labels.filter(([name,x,y,z])=>{
    if(name==='原腸'||name==='胞胚腔')return true;
    const d=op.plane.distanceToPoint(new V(x,y,z));
    if(name==='原口'||name==='原口背唇'||name==='卵黄栓')return abs(d)<.13;
    return abs(d)<.17;
-  }).slice(0,5);
-  return labels.slice(0,5);
+  }):labels;
+  return placed.slice(0,5).map(([name,...p])=>[name,...toWorld(p)]);
  }
- function guides(){
+function guides(local=false){
    const f=flowState(),paths=[];
    // Arrows use the same meridian and moving lip as the sites. Positions
    // are in embryo coordinates: zoom, projection and reversal stay in sync.
@@ -547,25 +626,59 @@ function makeGastrula(){
      });
    }
    const edge=marginEdge(f.ventral);
-   paths.push(arc(1,.94,edge+.98,edge+.51));
+   if(time<10.97)paths.push(arc(1,.948,edge+1.06,edge+.66));
+   let ventral=null;
+   if(time>=9.78&&time<10.98){
+     const grow=S(9.78,10.10,time),wane=1-S(10.63,10.99,time);
+     const a=lip+.19-.055*S(10.22,10.62,time),edgeTurn=.084-.038*S(10.24,10.65,time),base=.879,reach=(.17+.194*grow)*(.73+.27*wane),span=.184-.118*S(10.13,10.61,time);
+     ventral=arc(1,.944,a+span,a);
+     for(let j=1;j<=22;j++){
+       const v=pi*j/22,angle=a-edgeTurn*sin(v)+(.079+.068*S(10.18,10.82,time))*S(1.24,3.15,v),r=base+.065*cos(v);
+       ventral.push([r*sin(angle),-r*cos(angle),0]);
+     }
+     ventral.push(...arc(1,.814,a+.079+.068*S(10.18,10.82,time),a+.079+.068*S(10.18,10.82,time)+reach,14).slice(1));
+     ventral=ventral.slice(Math.floor(41*S(10.44,10.76,time)+4*S(10.78,10.99,time)));
+     paths.push(ventral);
+   }
    const advance=.09*f.a+.14*f.b+.11*f.d;
    const x=.022+.4*advance,y=-.54+.51*advance;
-   paths.push([[x,y,0],[x+.029,y+.128,0],[x+.072,y+.248,0],[x+.135,y+.356,0]]);
+   if(time<10.78)paths.push([[x,y,0],[x+.029,y+.128,0],[x+.072,y+.248,0],[x+.135,y+.356,0]]);
    if(time<8.55){
      paths.push(arc(-1,.925,lip+.69,lip+.24));
    }else{
-     const a=lip+.294,ring=arc(-1,.944,a+.30,a);
+     const a=lip+.177,ring=arc(-1,.939,a+.04,a);
      for(let i=1;i<=18;i++){
-       const b=pi*i/18,theta=a-.102*sin(b),r=.872+.072*cos(b);
+       const b=pi*i/18,theta=a-.052*sin(b)+.1*S(.9,2.91,b),r=.88+.059*cos(b);
        ring.push([-r*sin(theta),-r*cos(theta),0]);
      }
-     ring.push(...arc(-1,.8,a,a+.18+.16*fold));
-     if(f.dorsal<.995)paths.push(ring);
+     ring.push(...arc(-1,.821,a+.1,a+.25+.18*fold));
+     if(time<10.72)paths.push(ring.slice(Math.floor(39*S(10.02,10.45,time))));
      const front=streamline(1,.022,0,1,f)[0];
      if(front>lip+1.41)paths.push(arc(-1,.804,front-.59,front-.083));
-     if(f.dorsal>=.995)paths.push(arc(-1,.812,lip+.28,lip+.81));
+     if(time>=10.72)paths.push(arc(-1,.808,lip+.42,lip+.81));
    }
-   return {paths,mark,lip,lipReach,fold};
+   if(time>=10.98){
+     paths.length=0;
+     paths.push(arc(-1,.814,1.01,1.53));
+   }
+   if(!local&&drift){
+     for(const curve of paths)for(let i=0;i<curve.length;i++)curve[i]=toWorld(curve[i]);
+   }
+   return {paths,mark:!local&&mark?toWorld(mark):mark,lip,lipReach,fold,ventral,drift};
+
  }
- return {root,update,guides};
+ // The comparison uses the same sites, cavities and flow at two angles.
+ // Supply the local, unrotated median slice for both views.
+ function medianFrame(at){
+   const t=min(11,max(10,at)),cells=[];
+   cached=capkey='';
+   state(t);moveCells(flowState());
+   e1.set(1,0,0);e2.set(0,1,0);
+   livingSection({plane:new T.Plane(zAxis,0)},cells);
+   const a=atan2(-path[0].x,-path[0].y);
+   const rim=v=>[-sin(v)*1.012,-cos(v)*1.012];
+   return {cells,roof:[rim(a+.027),...roof],floor:[rim(a-.027),...floor],
+      t,lip,bx,by,bw,bh,mark,guides:guides(true)};
+ }
+ return {root,update,guides,medianFrame};
 }

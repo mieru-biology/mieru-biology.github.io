@@ -230,3 +230,16 @@ body.theater #crestRow{right:128px}
  aside:has(#crestPanel:not([hidden])):has(#organPanel:not([hidden])){gap:8px;padding-block:18px}
  aside:has(#crestPanel:not([hidden])):has(#organPanel:not([hidden])) #description{line-height:1.65}
 }
+
+/* Link the 3D view to the paired sagittal views and the original photographs. */
+#gasLinks{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px;font-size:14px;font-weight:650}
+#gasLinks a{min-height:32px;display:inline-flex;align-items:center;text-underline-offset:3px}
+#gasLinks[hidden]{display:none}
+#gasCompare{border-radius:8px;padding:3px 10px;background:#e5f4ed;text-decoration:none}
+#gasCompare:hover{background:#ceecdd}
+#blastopore{width:min(100%,1370px);max-width:100vw;max-height:96vh;max-height:96dvh;padding:0;overscroll-behavior:contain}
+body:has(#blastopore[open]){overflow:hidden}
+#sources .paperCitation{overflow-wrap:anywhere}
+@media(max-width:680px){#blastopore{border:0;border-radius:0;height:100dvh;max-height:100dvh}}
+@media(min-width:761px){aside:has(#gasLinks:not([hidden])) #description{min-height:5lh}}
+@media(min-width:1200px){aside:has(#gasLinks:not([hidden])) #description{min-height:4lh}}

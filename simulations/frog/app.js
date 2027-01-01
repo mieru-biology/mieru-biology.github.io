@@ -31,8 +31,8 @@ const stages=[
  ['桑実胚','卵割の進行','桑実胚','小さな割球が集まり、桑の実のように見えます。卵黄の多い植物極側では、動物極側よりも分裂が遅れがちです。'],
  ['胞胚','胞胚の形成','胞胚','<strong>胞胚腔</strong>が動物極側に偏って広がります。多くの卵黄を含む大きな細胞が、胞胚腔の底をつくっています。'],
  ['初期原腸','原腸形成','初期原腸胚','背側に三日月形のくぼみが現れます。細胞は<strong>原口背唇</strong>を回り込み、胚の内側へ移動します。'],
- ['中期原腸','原腸形成','中期原腸胚','<strong>原腸</strong>が広がり、胞胚腔は小さくなります。原口に見える卵黄の多い細胞の塊が<strong>卵黄栓</strong>です。植物極側からも見てみましょう。'],
- ['後期原腸','原腸形成','後期原腸胚','卵黄栓が小さくなり、原口が狭まります。外側の<strong>外胚葉</strong>、原腸を囲む<strong>内胚葉</strong>、その間の<strong>中胚葉</strong>を色分けして確認できます。'],
+ ['中期原腸','原腸形成','中期原腸胚','<strong>原腸</strong>が広がり、腹側でも細胞が原口の縁を回り込みます。原口から見える卵黄の多い細胞の塊を<strong>卵黄栓</strong>といいます。'],
+ ['後期原腸','原腸形成','後期原腸胚','<strong>中胚葉</strong>が外胚葉の内側に広がり、<strong>原腸</strong>が背側に沿って伸びます。原口が狭まり、腹側には小さな胞胚腔が残っています。'],
  ['神経板','神経胚初期','神経板の形成','背側の外胚葉の一部が厚くなり、平らな<strong>神経板</strong>ができます。横断面は上が背側です。直下の中胚葉にある<strong>脊索</strong>を探しましょう。'],
  ['神経溝','神経胚中期','神経溝の形成','神経板の左右が盛り上がって<strong>神経ひだ</strong>となり、中央に<strong>神経溝</strong>ができます。溝の内側の面は、ひだが閉じたあと、どこにくるでしょうか。'],
  ['神経管','神経胚','神経管の形成','左右の神経ひだが合わさり、表皮の下に<strong>神経管</strong>ができます。溝の内側が管の内面になります。神経管はのちに脳と脊髄に分化します。'],
@@ -50,7 +50,7 @@ const motion=[
  ['胞胚腔の拡大','卵割がさらに進み、内部の液体で満たされた空間が動物極側で広がっていきます。'],
  ['原口の形成','植物半球の背側がくぼみ、<strong>原口</strong>ができます。縁に近づく細胞を追いましょう。'],
  ['原腸の拡大','<strong>原口背唇</strong>を回り込んだ細胞は、外側の細胞層に沿って動物極側へ進みます。外側の層は植物極側へ広がります。'],
- ['原口の縮小','卵黄の多い細胞が胚の中に取り込まれます。原腸と胞胚腔の大きさを比べてみましょう。'],
+ ['原口の縮小','<strong>原口背唇</strong>が腹側の縁（原口腹唇）に近づき、卵黄栓の見える部分が小さくなります。'],
  ['神経板の広がり','ここからは背側に注目します。脊索などからの働きかけで、外胚葉の一部が神経組織になります。'],
  ['神経板の折れ曲がり','神経板の中央がくぼみ、<strong>神経溝</strong>が深くなります。左右で盛り上がる<strong>神経ひだ</strong>に注目しましょう。'],
  ['神経ひだの接近','左右の<strong>神経ひだ</strong>が内側に曲がり、背側の中央に近づきます。溝の内側の面を目で追ってみましょう。'],
@@ -100,7 +100,7 @@ const models=[makeCleavage(),makeGastrula(),makeLarva()];
 for(let m of models)scene.add(m.root);
 const chapterEls=steps.map(i=>{
  const [short,cat,name]=chapterAt(i);
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i===14.5?'?v=nephric2':i>=12&&i<=14?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png'+(i===11?'?v=arch202701':i===14.5?'?v=nephric2':i>=12&&i<=14?'?v=neurula3':'')+'"><span>'+short+'</span>';const title=i===14.5?short+'（'+name+'）':name;b.setAttribute('aria-label',title);b.title=title;
  b.dataset.step=i;b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
 const dots=steps.map(i=>{let d=document.createElement('b');d.style.left=100*i/limit+'%';document.querySelector('.bar').append(d);return d});
@@ -145,6 +145,7 @@ function showText(){
  const detailed=renalStage(t);
  const gas=gastrulating(t);
  $('gasPlay').hidden=!gas;
+ $('gasLinks').hidden=!gas;
  const gasText=gasRun?(playing?'一時停止':'続きから'):'原腸形成を再生';
  if($('gasPlay').textContent!==gasText)$('gasPlay').innerHTML=icon(gasRun&&playing?'pause':'play')+gasText;
  if(!paintChosen){
@@ -366,7 +367,7 @@ function theater(){
 }
 $('expand').onclick=theater;
 document.addEventListener('keydown',e=>{
- if($('modal').open)return;
+ if($('modal').open||$('blastopore').open)return;
  if(e.key==='Escape'&&document.body.classList.contains('theater')){theater();return}
  if(e.target.matches('select,input,button,a'))return;
  if(e.code==='Space'){e.preventDefault();setPlay(!playing);return}
@@ -377,10 +378,11 @@ document.addEventListener('keydown',e=>{
 function project(x,y,z){
  let p=new T.Vector3(x,y,z).project(camera);return [(1+p.x)*W/2,(1-p.y)*H/2];
 }
-function drawCellMotion({paths}){
- const w=clamp(scale*.018,2.3,4.7);
+function drawCellMotion({paths,ventral}){
+ const width=clamp(scale*.018,1.85,4.7);
  ctx.save();ctx.lineJoin=ctx.lineCap='round';
  for(const route of paths){
+   const w=route===ventral?width*1.23:width;
    const points=route.map(p=>project(...p)),[x,y]=points.pop();
    const length=w*3.3;
    while(points.length>1&&Math.hypot(x-points.at(-1)[0],y-points.at(-1)[1])<length*.84)points.pop();
@@ -393,7 +395,7 @@ function drawCellMotion({paths}){
    tip.closePath();
    ctx.strokeStyle='#fff9ee';ctx.lineWidth=w+2.6;ctx.stroke(line);
    ctx.lineWidth=2.5;ctx.stroke(tip);
-   ctx.fillStyle=ctx.strokeStyle='#c31532';ctx.lineWidth=w;ctx.stroke(line);ctx.fill(tip);
+   ctx.fillStyle=ctx.strokeStyle=route===ventral?'#a4072b':'#c31532';ctx.lineWidth=w;ctx.stroke(line);ctx.fill(tip);
  }
  ctx.restore();
 }
@@ -424,7 +426,7 @@ function annotate(labs,opt){
    if(map.dataset.view!==info){
      map.dataset.view=info;map.setAttribute('aria-label',info+'。押すと標準の正中断面に戻ります');
    }
-   drawGastrulaLocator(map.querySelector('canvas'),plane,guides.lip,guides.lipReach,guides.fold,opt.color);
+   drawGastrulaLocator(map.querySelector('canvas'),plane,guides.lip,guides.lipReach,guides.fold,opt.color,guides.drift);
    if(median&&$('flow').checked){drawCellMotion(guides);tracer=guides.mark}
  }
  const section=t>11&&models[2].crossSection(playing);
@@ -624,6 +626,26 @@ function loop(now){
 }
 size();setMode(defaultMode(start));seek(start,true);
 const displayQuery=new URLSearchParams(location.search);
+let showBlastopore;
+function compareLips(){
+ setPlay(false);setRotate(false);
+ const panel=$('blastopore');
+ if(!showBlastopore)showBlastopore=mountBlastopore(panel,makeGastrula().medianFrame);
+ panel.showModal();
+ showBlastopore(t);
+}
+$('gasCompare').onclick=event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();compareLips();
+};
+$('blastopore').onclose=()=>{
+ const url=new URL(location.href);
+ if(url.searchParams.get('view')==='blastopore'){
+   url.searchParams.delete('view');
+   history.replaceState(history.state,'',url);
+ }
+};
+if(displayQuery.get('view')==='blastopore')compareLips();
 if((t===5&&displayQuery.get('view')==='vegetal')||(gastrulating(t)&&displayQuery.get('paint')==='1')){
  autoPaint=false;paintChosen=true;$('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
 }
@@ -646,7 +668,7 @@ view.addEventListener('webglcontextrestored',()=>{dirty=true});
 
 // Fixed oblique view from the dorsal and vegetal sides. The plane and its
 // intersection with the unit sphere follow the live cut in embryo coordinates.
-function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint){
+function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint,drift=0){
  const ctx=canvas.getContext('2d'),V=THREE.Vector3;
  const {sin,cos,acos,atan2,hypot,sqrt,min,max,abs,PI}=Math;
  const az=.94,el=.37,eye=new V(-sin(az)*cos(el),-sin(el),cos(az)*cos(el));
@@ -693,7 +715,7 @@ function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint){
    fill(sheet,'#53b9ff66');line(sheet,'#117cbd',.05);
  }
  plate();
- const vegetal=new V(0,-1,0);
+ const vegetal=new V(sin(drift),-cos(drift),0);
  fill(disk,paint?'#80c6ea':'#9d7156');
  if(paint)fill(cap(vegetal,cos(lip+.56*(1-fold)+.16*max(0,min(1,(lip-.46)/.56)))).area,'#f28772');
  fill(cap(vegetal,cos(lip+(paint?0:.34*(1-fold)))).area,paint?'#ffc048':'#ffe2a1');
@@ -701,10 +723,10 @@ function drawGastrulaLocator(canvas,plane,lip,lipReach,fold,paint){
  light.addColorStop(0,'#ffffff86');light.addColorStop(.56,'#ffffff09');light.addColorStop(1,'#4226145e');
  fill(disk,light);line(disk,'#624738',.045);
  if(fold>0&&lipReach>0){
-   const groove=new Path2D(),arc=min(PI,lipReach);
+   const groove=new Path2D(),arc=min(PI,lipReach),zAxis=new V(0,0,1);
    let drawing=false;
    for(let i=-56;i<=56;i++){
-     const f=arc*i/56,p=new V(-sin(lip)*cos(f),-cos(lip),sin(lip)*sin(f));
+     const f=arc*i/56,p=new V(-sin(lip)*cos(f),-cos(lip),sin(lip)*sin(f)).applyAxisAngle(zAxis,drift);
      if(eye.dot(p)<0){drawing=false;continue}
      if(drawing)groove.lineTo(...project(p));else groove.moveTo(...project(p));
      drawing=true;
