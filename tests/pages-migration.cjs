@@ -388,7 +388,11 @@ async function run(){
     await page.locator('#toggle').click()
    }
    if(path.endsWith('dna-atlas/index.html')){
-    await page.locator('nav button').nth(5).click()
+    await page.locator('#blender #rail button').nth(1).click()
+    await page.locator('#blender[data-stage="dense"] #heading').waitFor()
+    assert.equal(await page.locator('#blender #heading').innerText(),'クロマチン繊維')
+    await page.locator('#showClassic').click()
+    await page.locator('#classic nav button').nth(5).click()
     await page.locator('#atoms').waitFor({state:'visible'})
     await page.selectOption('#whichPair','1')
     assert.match(await page.locator('#pairinfo').innerText(),/水素結合/)
