@@ -10,7 +10,9 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   const cardCount=await bare.locator('#cards .item').count();
   assert.equal(await bare.locator('#cards .item[data-planned]').count(),2);
   assert.equal(await bare.locator('#cards .item:not([data-planned])').count(),56);
-  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),97);
+  assert.equal(await bare.locator('#cards .item:not([data-planned]) .actions a[href]').count(),98);
+  assert.deepEqual(await bare.locator('#cards [data-id="chromatin"] .actions a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+   ['simulations/dna-atlas/','teacher-videos.html#dna']);
   for(const id of ["nerve-conduction", "synapse", "gene-regulation", "genetic-recombination", "kidney", "plant-tropisms", "blood-glucose", "eye", "stomata", "flowering", "natural-selection", "population"]){
     assert.equal(await bare.locator('#cards [data-id="'+id+'"] .actions a').getAttribute('href'),'simulations/'+id+'/');
   }
@@ -54,6 +56,12 @@ const root=new URL(process.argv[2]||'http://127.0.0.1:8766/');
   await bare.getByRole('link',{name:'酵母の出芽と核分裂',exact:true}).click();
   await bare.waitForURL('**/simulations/yeast-budding/');
   assert.ok(await bare.getByText('観察・考察：',{exact:false}).count());
+  await bare.goto(new URL('teacher-videos.html#dna',root).href);
+  const dnaFiles=await bare.locator('#dna a[download]').evaluateAll(links=>links.map(a=>a.getAttribute('href')).sort());
+  assert.deepEqual(dnaFiles,[
+   'chromosome-dna-poster','chromosome-to-dna','chromosome','chromatin-fiber','nucleosome-chain',
+   'nucleosome','histone-octamer','nucleosome-h1','double-helix','dna-atomic','base-pair-at','base-pair-gc'
+  ].map(name=>'assets/teaching/dna/'+name+'.png').sort());
   await bare.goto(new URL('simulations/membrane/3d.html#videos',root).href);
   const films = bare.locator('#videos figure');
   assert.equal(await films.count(),2);
