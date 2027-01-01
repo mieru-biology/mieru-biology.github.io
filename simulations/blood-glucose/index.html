@@ -1,16 +1,17 @@
 <!doctype html>
 <html lang="ja">
 <head>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#ffffff">
-<title>見える血糖調節｜ホルモンと血糖値の変化｜見える生物学</title>
-<meta name="description" content="食事や運動の条件を変え、血糖値の推移とインスリン・グルカゴンの働きを比べる。">
+<title>見える血糖調節｜自律神経とホルモンの働き｜見える生物学</title>
+<meta name="description" content="血糖濃度が高いときと低いときの自律神経とホルモンの働きを、動く図と食後のグラフで比べる高校生物基礎の教材。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/blood-glucose/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<meta property="og:title" content="見える血糖調節｜ホルモンと血糖値の変化｜見える生物学">
-<meta property="og:description" content="食事や運動の条件を変え、血糖値の推移とインスリン・グルカゴンの働きを比べる。">
+<meta property="og:title" content="見える血糖調節｜自律神経とホルモンの働き｜見える生物学">
+<meta property="og:description" content="血糖濃度が高いときと低いときの自律神経とホルモンの働きを、動く図と食後のグラフで比べる高校生物基礎の教材。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -18,860 +19,843 @@
 <meta property="og:image" content="https://mieru-biology.github.io/assets/og/simulations-blood-glucose.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="見える血糖調節　ホルモンと血糖値の変化">
+<meta property="og:image:alt" content="見える血糖調節　自律神経とホルモンの働き">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える血糖調節","url":"https://mieru-biology.github.io/simulations/blood-glucose/","description":"食事や運動の条件を変え、血糖値の推移とインスリン・グルカゴンの働きを比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-blood-glucose.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える血糖調節","url":"https://mieru-biology.github.io/simulations/blood-glucose/","description":"血糖濃度が高いときと低いときの自律神経とホルモンの働きを、動く図と食後のグラフで比べる高校生物基礎の教材。","image":"https://mieru-biology.github.io/assets/og/simulations-blood-glucose.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="blood-glucose"></script>
+
 <style>
-:root{color-scheme:light;--ink:#163e32;--green:#14664f;--muted:#516b60;--line:#d4e3da;--tint:#edf6f1;--blue:#16689f;--berry:#a63a70;--gold:#995309;accent-color:var(--green)}
+:root{--ink:#183f39;--accent:#076b55;--muted:#506e66;--line:#d7e6df;--pale:#f0f7f3;--red:#ad4c2c;--blue:#176797;color-scheme:light;accent-color:var(--accent);font:16px/1.63 system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif}
 *{box-sizing:border-box} [hidden]{display:none!important}
-body{margin:0;color:var(--ink);background:#fff;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif}
-main,nav,footer{width:min(1200px,100% - 52px);margin:auto}
-header{border-bottom:1px solid var(--line)}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.4vw,40px);line-height:1.35;letter-spacing:.025em}h2{font-size:21px}h3{font-size:17px}
-button,input,select{font:inherit;color:inherit}button,select,label,summary,input{touch-action:manipulation;cursor:pointer}
-button,select{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:650;font-size:15px;min-height:42px;border-radius:10px;border:1px solid #bfd4c8;background:white;color:var(--green);padding:6px 12px;white-space:nowrap}
-button svg,.top svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #d88b16;outline-offset:2px}
-@media(hover:hover){button:hover,select:hover{border-color:#438473;background-color:#f2faf6}.primary:hover{background:#0c533e}}
-nav,.brand,.intro,.conditions,.row,.tabs,.key,.toolbar,.time,.compare,.toolbar label,.key span,.value,.book,.top{display:flex;align-items:center}
-nav{height:61px;gap:8px}.brand{margin-right:auto;gap:8px;font-size:19px;letter-spacing:.025em;color:var(--green);font-weight:700}.brand svg{width:45px;height:38px}
-nav button{padding:4px 10px;min-height:38px;font-size:14px}#help{border-color:transparent}
-.intro,.row,.top{justify-content:space-between;gap:12px}.intro{margin:18px 0}.intro p{color:var(--muted);margin-top:4px}
-.conditions{gap:6px;flex-wrap:wrap}.conditions button{padding:6px 13px;gap:7px}.conditions svg{width:24px;height:24px;stroke-width:1.6}
-.conditions button[aria-pressed=true],.primary{background:var(--green);border-color:var(--green);color:white}
-.player{position:relative;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 4px 16px #234b3306}
-.tabs{gap:4px;padding:7px 9px 0;border-bottom:1px solid var(--line)}.tabs button{padding:8px 18px 10px;font-size:16px;min-height:45px;border:0;border-radius:9px 9px 0 0;color:var(--muted)}
-.tabs button[aria-pressed=true]{background:#ebf5ef;color:var(--green);box-shadow:inset 0 -3px var(--green)}
-.tabs #full{margin-left:auto;font-size:14px;color:var(--green);padding-inline:10px}
-.sim{display:grid;grid-template-columns:minmax(0,2.13fr) minmax(340px,1fr);grid-template-areas:"diagram graphs" "toolbar toolbar" "caption caption"}
-.diagram{grid-area:diagram;min-width:0;padding:8px 14px 0;align-self:center}
-canvas{width:100%;display:block}#fig{aspect-ratio:784/448}#fig[data-all=true]{cursor:zoom-in}
-.key{font-size:14px;color:var(--muted);font-weight:600;gap:24px;justify-content:center;padding:7px 0 9px}
-.key span{gap:6px;white-space:nowrap}.dot{display:inline-block;width:13px;height:13px;vertical-align:middle;flex:none}
-.hex{background:#eda519;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
-.ins{background:#2986c6;border-radius:50%;border:1px solid #125b98}
-.glu{background:#c74c87;clip-path:polygon(50% 0,100% 94%,0 94%)}
-.graphs{grid-area:graphs;min-width:0;margin:16px 0 12px;padding:0 18px 0 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
-.value{gap:6px;font-weight:700;line-height:1.4}.value strong{margin-left:auto;color:var(--gold);font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.value small,.unit{font-size:13px;color:var(--muted);font-weight:500}
-#plot{height:clamp(290px,25.8vw,340px);touch-action:pan-y;cursor:crosshair}
-.compare{border-top:1px solid var(--line);font-size:14px;font-weight:600;padding-top:9px;gap:8px;flex-wrap:wrap}.compare select{padding:3px 8px;min-height:37px;font-size:14px;min-width:0;flex:1}
-#diff{font-size:14px;font-weight:600;line-height:1.3;color:var(--gold);min-width:3.5em;text-align:right}
-.toolbar{grid-area:toolbar;gap:12px;margin:0 17px;padding:12px 0;border-top:1px solid var(--line)}
-.primary{width:118px;flex:none}.icon{width:43px;padding:0;flex:none}
-.time{flex:1;min-width:0;gap:13px}.time output,.toolbar label{font-size:14px;font-weight:600;gap:7px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.time output{width:94px;text-align:right}.time output b{font-size:17px}
-.time input{width:100%;min-width:30px;height:32px;margin:0;flex:1;touch-action:pan-y}
-.caption{grid-area:caption;display:flex;align-items:center;background:#f0f7f3;padding:13px 19px;gap:18px;border-radius:0 0 17px 17px;min-height:79px}
-.caption strong{color:var(--green);font-size:17px;min-width:9em}.caption p{line-height:1.6;flex:1}
-.note{font-size:14px;color:var(--muted);margin:10px 0 23px;display:flex;justify-content:space-between;gap:5px 1em;flex-wrap:wrap}
-.book{align-items:stretch;gap:26px;margin:13px 0 20px}.book article{flex:1;border-top:2px solid var(--line);padding-top:12px}
-.book h3{display:flex;align-items:center;gap:8px;margin-bottom:5px}.blue{color:var(--blue)}.pink{color:var(--berry)}
-.book p,details p{color:#345447;font-size:15px}
-details{border-top:1px solid var(--line);padding:13px 0}summary{font-weight:700;color:var(--green)}details p{margin:8px 0}
-a{color:var(--green);text-underline-offset:3px}
-footer{border-top:1px solid var(--line);padding:15px 0 30px;color:var(--muted);font-size:13px}
-dialog{width:min(500px,94vw);border-radius:16px;border:1px solid var(--line);padding:19px;color:var(--ink)}
-dialog::backdrop{background:#122d2660}dialog p{margin:15px 0 3px}dialog button{margin-left:auto}
-#toast{position:fixed;z-index:8;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;background:#163e32;color:white;padding:10px 17px;border-radius:10px;font-size:14px}
-body.expand{overflow:hidden}.expand .player{position:fixed;inset:0;border:0;z-index:5;border-radius:0;overflow:auto;padding:0 clamp(0px,1.3vw,20px);overscroll-behavior:contain}
-.expand .sim{max-width:1650px;margin:auto}.expand .tabs{position:sticky;top:0;background:white;z-index:2}.expand #plot{height:clamp(296px,31vw,480px)}
-.expand .diagram{width:100%;max-width:calc((100dvh - 265px)*1.75);justify-self:center}
-@media(max-width:1090px){.intro{flex-wrap:wrap;gap:9px;margin:14px 0}.intro p{margin-top:2px}.tabs button{padding-inline:14px}
- .key{gap:13px;font-size:13px}.graphs{padding-inline:13px}.diagram{padding-inline:9px}.sim{grid-template-columns:minmax(0,2fr) minmax(310px,1fr)}.toolbar{gap:9px}.caption{font-size:15px}}
-@media(max-width:930px){
- main,nav,footer{width:calc(100% - 28px)}.tabs button{padding-inline:9px;font-size:15px}
- .sim{grid-template-columns:100%;grid-template-areas:"diagram" "toolbar" "caption" "graphs"}
- .graphs{margin:10px 14px;padding:0 0 3px;border-left:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5px 10px}.graphs .value{grid-area:1/1}.graphs .compare{grid-area:1/2;border:0;padding:0}#plot,.expand #plot{height:290px;grid-column:1/-1}
- .diagram{padding:7px 10px 0}.caption{border-radius:0;min-height:0}.toolbar{position:sticky;top:0;z-index:1;background:white;margin:0;padding:9px 13px;box-shadow:0 2px 7px #153c2b06}
- .expand .toolbar{top:53px}.expand .diagram{max-width:none}.book{gap:16px}.conditions{width:100%;display:grid;grid-template-columns:1fr 1.2fr 1.3fr 1fr}
+body,h1,h2,h3,p{margin:0}body{color:var(--ink);background:#fff}button,input,select{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button,select{background:white;border:1px solid var(--line);border-radius:10px;font-weight:650;min-height:38px;padding:6px 11px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.45;transition:background-color .15s,border-color .15s}
+button:disabled{opacity:.45;cursor:default}a{color:var(--accent);text-underline-offset:3px}
+@media(hover:hover){button:enabled:hover{background:#edf6f0;border-color:#90b6a9}}
+:focus-visible{outline:3px solid #ec9b2d;outline-offset:2px}
+.glyph{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main,header nav{width:min(1100px,100% - 48px);margin:auto}header{border-bottom:1px solid var(--line)}
+header nav,.brand,.headtools,.titleRow,.titleRow>div,#topline,#choices,.legend,.legend span,.steptop,#bar,.buttons,.timeline,.pace,.questionline,#answers,.reply,#other,dialog>div,.extraZoom{display:flex;align-items:center;gap:10px}
+header nav,.titleRow,.steptop,#other,dialog>div,.reply{justify-content:space-between}
+header nav{height:56px}.brand{color:var(--accent);font-size:18px;letter-spacing:.025em;font-weight:800;gap:8px}.brand svg{width:41px;height:36px}.headtools{gap:6px}.headtools button{font-size:14px;min-height:33px;border-color:transparent;padding:4px 7px}.headtools .glyph{width:17px}
+.titleRow{padding:16px 0;gap:12px}.titleRow>div{gap:13px}h1{font-size:clamp(26px,3vw,34px);line-height:1.3;letter-spacing:.025em}.grade{font-size:13px;white-space:nowrap;background:#e9f5ed;color:var(--accent);font-weight:700;padding:3px 10px;border-radius:7px}
+.titleRow p{font-size:16px;color:#46675f}
+#player{border:1px solid #cedfd7;border-radius:18px;overflow:hidden;box-shadow:0 5px 22px #104a3608}
+#modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#f0f6f2;padding:6px}
+#modes button{background:transparent;border:1px solid transparent;padding:8px 5px;gap:9px;color:#335a50;font-size:17px;min-height:44px}
+#modes button .glyph{height:22px;width:22px}
+#modes button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:0 1px 4px #1135241f}
+#modes button[data-m="0"][aria-pressed=true]{background:#b14b2b}
+#modes button[data-m="1"][aria-pressed=true]{background:#166798}
+#modes button:not([aria-pressed=true]):hover{background:#e0eee6}
+#topline{padding:8px 16px;border-bottom:1px solid var(--line);min-height:54px;gap:10px}
+#lead{font-size:15px;font-weight:650}#full{border:0;width:34px;min-height:33px;padding:3px;margin-left:auto}
+#choices{gap:5px;flex-wrap:wrap}#choices button{padding:4px 12px;font-size:14px;min-height:34px;border-radius:9px}
+#choices button[aria-pressed=true]{background:#e8f5ef;border-color:#77ad98;color:#075a48}
+#player[data-mode="1"] #choices button[aria-pressed=true]{background:#eaf5fc;border-color:#7aa9c7;color:#115e92}
+.workspace{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(325px,1fr);grid-template-areas:"pic text" "bar bar"}
+.picture{grid-area:pic;min-width:0;display:grid;align-items:center;justify-items:center;background:linear-gradient(180deg,#fff 0%,#fcfdfb 100%)}
+#diagram{width:100%;max-width:640px;min-width:0;padding:4px 12px 8px}
+.legend{font-size:13px;gap:16px;padding:2px 9px 0;font-weight:650;min-height:34px;color:#3c5e55}
+.legend span{gap:4px}.legend svg{width:16px;height:16px}.signal,.horm{width:24px;height:0;border-top:3px dashed #286dab;position:relative}
+.horm{border-top:2px solid #178263}.horm:before,.horm:after{position:absolute;content:"";width:7px;height:7px;top:-4.5px;left:3px;border-radius:50%;background:#168465}.horm:after{left:14px}
+#mask{margin-left:auto;font-size:12px;min-height:29px;padding:2px 8px;border-radius:7px}
+#mask[aria-pressed=true]{background:var(--pale);color:var(--accent)}
+#map{width:100%;display:block;max-height:495px;font-family:inherit;overflow:visible}
+#map text{font-weight:680;text-anchor:middle;fill:var(--ink)}
+#map .label{paint-order:stroke;stroke:white;stroke-width:5px;stroke-linejoin:round}
+#map .quizWord{cursor:pointer;outline-offset:0}
+#notes{grid-area:text;border-left:1px solid var(--line);background:#f7faf8;min-width:0}
+#walkthrough,#graphGuide{padding:20px 22px}
+h2{font-size:19px}.steptop{gap:6px;line-height:1.5;margin-bottom:14px}
+#byStep{border:0;min-height:28px;background:transparent;color:#49665d;padding:0;gap:6px;font-size:13px;white-space:nowrap}
+#byStep i{display:inline-block;width:29px;height:17px;border-radius:12px;background:#a1b5ad;padding:3px}
+#byStep i:before{display:block;content:"";width:11px;height:11px;border-radius:50%;background:white}
+#byStep[aria-pressed=true] i{background:var(--accent)}#byStep[aria-pressed=true] i:before{margin-left:auto}
+#steps{display:grid;gap:4px;position:relative}
+#steps:before{content:"";position:absolute;top:21px;bottom:22px;width:2px;left:24px;background:#dce7e1}
+#steps button{position:relative;display:grid;grid-template-columns:28px 1fr;align-items:center;column-gap:10px;row-gap:6px;text-align:left;justify-content:start;border:1px solid transparent;padding:11px 10px;border-radius:13px;background:transparent;font-size:16px}
+#steps button[aria-pressed=true]{background:white;border-color:#91bdaa;box-shadow:0 3px 8px #24674309}
+.num{display:grid;place-items:center;border-radius:50%;height:28px;font-size:14px;color:#516b63;background:#e3ece7;font-variant-numeric:tabular-nums}
+.complete .num{background:#dcf0e5;color:var(--accent)}#steps [aria-pressed=true] .num{background:var(--accent);color:white}
+.detail{display:none}#steps [aria-pressed=true] .detail{display:block;grid-column:2;font-size:15px;line-height:1.78;font-weight:450}
+h3{font-size:16px;line-height:1.55}
+.take,#graphRead{padding:13px 16px;margin-top:18px;border-radius:12px;background:#e9f3ed;font-size:15px;line-height:1.68}
+.take b,#graphRead b{display:block;margin-bottom:4px;color:var(--accent);font-size:14px}
+#bar{grid-area:bar;border-top:1px solid var(--line);padding:12px 20px;gap:20px}
+.buttons{gap:6px}.buttons button{min-width:39px;min-height:41px;padding:5px 9px}
+.buttons #play,button.jump{color:white;background:var(--accent);border-color:var(--accent);min-width:125px}#play:hover,button.jump:hover{background:#045743}
+.timeline{flex:1;min-width:0;gap:14px}.timeline input,.extraZoom input{min-width:0;width:100%;margin:0;height:30px;touch-action:pan-y}
+output{font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pace{font-size:14px;font-weight:650}
+.pace select{padding:4px 8px}
+#columns{width:100%;align-self:stretch;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.compareCol{border:1px solid var(--border);border-radius:14px;overflow:hidden;--tint:#fff4ec;--color:#9a4526;--border:#f0d6c7;background:linear-gradient(180deg,var(--tint),white)}
+.compareCol:nth-of-type(2){--tint:#edf7ff;--color:#105d91;--border:#cddfeb}
+.compareCol h3,.compareCol .endcap{background:var(--tint);color:var(--color);font-weight:bold;text-align:center;padding:11px 2px}
+.compareCol h3{font-size:18px;border-bottom:1px solid var(--border)}
+.compareCol .stage{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;font-size:14px;line-height:1.55;min-height:103px;padding:8px;transition:opacity .2s}
+.stage strong{font-size:16px;color:var(--color)}.stage svg{width:55px;height:41px;vertical-align:middle}.compareCol .stage+.stage:before{content:"↓";font-size:20px;color:var(--color);line-height:1;margin:-4px 0 6px}
+.stage:not(.shown){opacity:.26}.compareCol .endcap{min-height:60px;font-size:16px;border-top:1px solid var(--border)}
+#graph{width:100%;min-width:0;padding:12px}#moment{font-weight:700;color:#165f52;font-size:15px}
+#other{font-size:15px;font-weight:650;padding:18px 0 8px}#other select{max-width:62%;font-size:14px}
+#graphGuide p{font-size:14px;line-height:1.7;color:#45675d}.jump{font-size:14px;margin:15px 0 0;width:100%}
+#graphRead{min-height:155px;margin-top:8px;background:white;border:1px solid var(--line)}#graphRead b{font-size:17px}
+.extraZoom{font-size:14px;border-top:1px solid var(--line);padding:6px 18px;justify-content:center}.extraZoom input{width:min(48%,350px)}
+body.focused header,body.focused .titleRow,body.focused #after,body.focused #notes{display:none}body.focused main{width:min(100%,1450px)}
+body.focused .workspace{display:flex;flex-direction:column}body.focused .picture{display:block;max-height:calc(100dvh - 224px);overflow:auto}body.focused #diagram,body.focused #columns,body.focused #graph{margin:auto;width:var(--zoom,100%);max-width:none}
+body.focused #graph{min-width:320px}body.focused #map{max-height:calc((100dvh - 275px) * var(--scale,1));min-height:280px}
+body.focused .buttons{flex:none}body.focused #full{background:var(--pale)}body.focused #player{border-radius:0}
+#after{padding-top:22px}.recall{padding:18px 22px;border:1px solid var(--line);border-radius:14px;margin-bottom:20px}
+.questionline{margin-bottom:12px}.questionline h2{font-size:17px}#quizNum{color:var(--accent);font-size:13px;font-weight:750;white-space:nowrap;background:var(--pale);padding:3px 8px;border-radius:8px}
+#answers{flex-wrap:wrap;gap:7px}#answers button{font-size:14px}
+#answers button[data-answer=yes]{border-color:#6aa992;background:#e1f3e9}#answers button[data-answer=no]{border-color:#d59673;background:#fff2e9}
+#feedback{font-size:15px;flex:1}#feedback:not(:empty){margin-top:11px}#more{margin-top:8px;border:0;white-space:nowrap;color:var(--accent)}
+details{border-top:1px solid var(--line);padding:15px 5px}summary{cursor:pointer;font-weight:700;color:#29584e}details p,dialog p{margin-top:10px;font-size:15px;line-height:1.8;max-width:55em}details li{margin:7px 0;font-size:15px}.types{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.types article{background:#f2f7f4;padding:15px;border-radius:12px}.types p{margin-top:4px}footer{font-size:13px;color:var(--muted);padding:20px 0 34px;border-top:1px solid var(--line)}
+dialog{max-width:min(485px,94%);border:0;border-radius:16px;padding:20px 25px;color:var(--ink)}dialog::backdrop{background:#11332b70}#close{font-size:22px;border:0}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:40;color:#fff;background:#164e44;padding:10px 18px;border-radius:12px;font-size:15px;width:max-content;max-width:92%}
+@media(max-width:945px){main,header nav{width:calc(100% - 24px)}.workspace{grid-template-columns:minmax(0,1fr) 315px}#diagram{padding:0 6px 6px}.titleRow p{font-size:14px}.legend{gap:11px}#walkthrough,#graphGuide{padding:14px}#steps button{padding:9px 6px;column-gap:7px}#steps:before{left:20px}#steps [aria-pressed=true] .detail{font-size:14px;line-height:1.65}.take{padding:10px 12px;font-size:14px;margin-top:10px}#lead{font-size:14px}.steptop{margin-bottom:9px}#choices button{font-size:13px;padding:5px 8px}}
+@media(max-width:780px){
+main,header nav{width:min(100% - 18px,610px)}header nav{height:45px}.brand{font-size:15px;gap:4px}.brand svg{width:32px}.headtools{gap:3px}.headtools button{font-size:12px;padding:3px 5px;gap:4px}
+.titleRow{display:block;padding:11px 2px 10px}.titleRow p{font-size:13px;margin-top:2px}.titleRow>div{gap:9px}.grade{font-size:11px}.titleRow h1{font-size:24px}
+#player{border-radius:12px}#modes{gap:2px;padding:4px;grid-template-columns:1fr 1fr .9fr 1.17fr}#modes button{font-size:14px;min-height:37px;padding:5px 0;gap:4px;border-radius:8px;white-space:nowrap}
+#modes button .glyph{width:17px;height:17px}#topline{min-height:38px;padding:3px 8px;gap:2px}#lead{font-size:13px}#choices{flex:1;flex-wrap:nowrap;gap:3px}
+#choices:empty{display:none}#choices:not(:empty) button{flex:1;min-height:32px;padding:4px 2px;font-size:12px;white-space:nowrap}#player:is([data-mode="1"],[data-mode="3"]) #lead{display:none}
+#full{width:28px;min-height:29px}.workspace{grid-template-columns:100%;grid-template-areas:"pic" "bar" "text"}#diagram{padding:3px 1px 4px}.legend{font-size:12px;gap:9px;padding:0 7px;min-height:28px}.legend span{gap:3px}.legend svg{width:13px;height:13px}.horm,.signal{width:19px}.horm:after{left:11px}.horm:before{left:1px}#mask{font-size:11px;min-height:25px;padding:2px 6px}
+#bar{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:5px 10px 9px}.timeline{grid-row:1;grid-column:span 2;gap:8px}.timeline input{height:22px}output{font-size:13px}.buttons{gap:4px}.buttons button{padding:4px;min-height:36px;min-width:32px}.buttons #play{font-size:14px;min-width:92px;flex:1}.buttons .glyph{width:17px}.pace span{display:none}.pace select{font-size:13px;padding:3px;min-height:35px}
+#notes{border:0;border-top:1px solid var(--line)}#walkthrough,#graphGuide{padding:9px 11px 12px}
+.steptop{margin-bottom:5px}.steptop h2{font-size:15px}#byStep{font-size:12px}
+#steps{grid-template-columns:repeat(4,1fr);position:relative;gap:3px}#steps:before{display:none}
+#steps button{position:static;display:flex;justify-content:center;font-size:13px;padding:5px 1px;border-radius:7px;gap:4px;min-height:34px}
+.num{width:19px;height:19px;font-size:12px}.stepsmall{display:inline!important}.stepbig{display:none}.detail{display:none!important}
+#mobileExplain{display:block!important;margin:8px 1px 0;font-size:14px;line-height:1.64}
+#mobileExplain b{margin-right:5px;color:var(--accent)}.take{margin-top:9px;font-size:13px;padding:8px 10px}.take b{display:inline;padding-right:6px;font-size:13px}
+#columns{padding:6px;gap:5px}.compareCol{border-radius:8px}.compareCol h3{font-size:15px;padding:8px 0}.compareCol .stage{font-size:12px;padding:6px 1px;min-height:90px}.stage strong,.compareCol .endcap{font-size:14px}.stage svg{width:45px;height:34px}
+#graph{padding:5px 3px}#graphRead{font-size:14px;min-height:10px;margin:6px 0;padding:10px}#graphRead b{font-size:15px}#other{padding:10px 0 7px}.hint{font-size:13px!important}
+#after{padding-top:12px}.recall{padding:12px}.questionline{display:block}.questionline h2{font-size:15px;line-height:1.65;margin-top:6px}#answers{gap:5px}#answers button{font-size:13px;padding:5px 8px}.reply{gap:0}.reply>div{font-size:14px}#more{font-size:13px}
+.types{grid-template-columns:1fr}details,details p,details li{font-size:14px}body.focused .picture{max-height:calc(100dvh - 212px)}body.focused #map{max-height:none;min-height:0}
 }
-@media(max-width:690px){
- main,nav,footer{width:calc(100% - 20px)}nav{height:49px;gap:3px}nav button{font-size:13px;gap:4px;padding:4px 7px;min-height:36px}.brand{font-size:16px;gap:3px;letter-spacing:0}.brand svg{width:34px;height:30px}nav .long{display:none}nav button svg{width:16px}
- .intro{margin:11px 1px 9px;gap:9px}h1{font-size:27px}.intro p{font-size:14px}.conditions{gap:4px;grid-template-columns:1fr 1.3fr 1.5fr 1fr}.conditions button{flex-direction:column;font-size:13px;gap:1px;padding:4px 1px;min-height:52px}.conditions svg{height:21px}
- .player{border-radius:13px}.tabs{gap:0;padding:3px 2px 0}.tabs button,.tabs #full{padding:5px 4px 7px;flex:1;font-size:14px;min-height:42px}.tabs button:last-child{flex:0 0 34px}.tabs .long{display:none}
- .diagram{padding:4px 5px 0}.key{gap:10px;font-size:12px;padding:4px 0 7px}.key .dot{width:11px;height:11px}.key span{gap:4px}
- .toolbar{display:grid;grid-template-columns:1fr 42px auto;gap:3px 9px;padding:3px 10px 8px}.time{grid-column:1/-1;grid-row:1;gap:7px}.toolbar select{padding:4px 8px}
- .primary{width:auto}.expand .toolbar{top:46px}.caption{display:block;padding:8px 12px;font-size:14px}.caption strong{font-size:15px}.caption p{min-height:3.2em}
- .graphs{display:flex;align-items:stretch;margin:10px 10px 7px}.graphs .compare{border-top:1px solid var(--line);padding:7px 0 0}#plot,.expand #plot{height:300px}.value strong{font-size:23px}
- .note{font-size:13px;margin:8px 3px 17px}.book{display:block}.book article{margin:10px 0}h2{font-size:19px}.expand .player{padding:0}
+.stepsmall,#mobileExplain{display:none}
+@media(max-width:480px){#modes button .glyph{display:none}#modes button{font-size:13px}.headtools .glyph{display:none}}
+@media(max-width:370px){main,header nav{width:calc(100% - 10px)}#modes button,#steps button{font-size:12px}.legend{gap:6px;font-size:11px}#choices:not(:empty) button{font-size:10.8px}.buttons #play{min-width:79px}.buttons button{min-width:29px}#bar{padding:5px 6px}.brand{font-size:13px}.brand svg{width:24px}.headtools button{font-size:11px}#lead{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(min-width:781px) and (max-height:880px){
+header nav{height:43px}.titleRow{padding:10px 0}.titleRow h1{font-size:28px}
+#modes button{min-height:38px;padding-block:5px}#topline{min-height:43px;padding-block:4px}
+#walkthrough,#graphGuide{padding:12px 16px}.steptop{margin-bottom:8px}
+#steps button{padding-block:8px}#steps [aria-pressed=true] .detail{font-size:14px;line-height:1.65}.take{margin-top:10px;font-size:14px;padding:10px 12px}
+#map{max-height:clamp(380px,calc(100dvh - 357px),485px)}#bar{padding-block:8px}
 }
-@media(max-width:400px){#save svg,#help svg{display:none}.tabs button,.tabs #full{font-size:13px;padding-inline:2px}.key{font-size:11px;gap:7px}.key span{gap:3px}.conditions button{font-size:12px}.intro p{font-size:13px}.toolbar{gap:3px 6px}.toolbar label{gap:4px}.toolbar select{font-size:14px}.primary{font-size:14px;padding-inline:6px}}
-@media(max-width:355px){.brand{font-size:14px}.brand svg{width:28px}nav button{padding-inline:5px;font-size:12px}.time output{font-size:13px}.tabs button,.tabs #full{font-size:12px}.key{gap:5px}.key span:last-child{display:none}.toolbar .long{display:none}.conditions button{font-size:11px}}
-@media(max-height:530px) and (orientation:landscape){.expand .diagram{max-width:690px}.expand .tabs{position:relative}.expand .toolbar{top:0}}
-.viewport{overflow:auto;overscroll-behavior-x:contain}
-.key b{display:none}.key span:last-child{display:inline-flex}
-#zoomstrip{display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;padding:4px 10px;color:var(--green);border-bottom:1px solid var(--line)}
-#zoomstrip strong{margin-right:auto}#zoomstrip output{font-variant-numeric:tabular-nums;width:46px;text-align:right}
-#mag{width:clamp(80px,27vw,330px);margin:0;height:31px}
-.expand .viewport{max-height:max(270px,100dvh - 290px)}
-.expand .diagram{max-width:none}
-#trend{color:var(--green);margin-left:2px;font-weight:650}
-@media(min-width:931px) and (max-height:830px){
- main,nav,footer{width:min(1100px,100% - 32px)}
- nav{height:49px}h1{font-size:30px}.intro{margin:9px 0;gap:8px}.intro p{margin:0;font-size:14px}
- .tabs{padding-top:4px}.tabs button{min-height:40px;padding-block:6px}
- .diagram{padding-top:4px}.key{padding:5px 0 7px}
- .graphs{margin-block:8px}#plot,.expand #plot{height:295px}.toolbar{padding-block:8px}
- .caption{min-height:64px;padding-block:9px;font-size:15px}
-}
-@media(max-width:930px){
- .key{gap:0;justify-content:space-evenly;font-size:13px}
- .key b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
- .key span{display:grid;grid-template-columns:min-content auto;gap:0 5px;place-items:center;line-height:1.45}
- .key span:last-child{display:grid}.key span b{grid-column:1/-1}
- #nowG{color:var(--gold)}#nowI{color:var(--blue)}#nowA{color:var(--berry)}
- .expand .viewport{max-height:max(275px,100dvh - 355px)}
-}
-@media(max-width:450px){.key{font-size:12px}.key b{font-size:13px}.key span{column-gap:3px}#zoomstrip{gap:6px;font-size:13px}#trend{font-size:12px}}
-@media(max-width:355px){.key{font-size:11px}.key b{font-size:12px}#zoomstrip{font-size:12px}#trend{display:none}}
-@media(min-width:620px) and (max-height:540px) and (orientation:landscape){
- .expand .player{padding:0}
- .expand .tabs{padding:2px 225px 0 5px;position:sticky;top:0}
- .expand .tabs button,.expand .tabs #full{font-size:14px;flex:1;min-height:39px;padding:4px 3px}
- .expand .tabs .long{display:none}
- .expand #zoomstrip{position:absolute;right:5px;top:2px;gap:6px;z-index:3;border:0;width:211px;padding:3px 0;font-size:12px}
- .expand #zoomstrip label{position:absolute;clip-path:inset(50%)}.expand #mag{width:94px}.expand #level{width:36px}
- .expand .sim{grid-template-columns:minmax(0,1fr) 292px;grid-template-areas:"diagram graphs" "toolbar toolbar" "caption caption"}
- .expand .diagram{max-width:calc((100dvh - 139px)*1.75);padding:3px 6px 0}
- .expand .viewport{max-height:max(175px,100dvh - 144px)}
- .expand .key,.expand .key span{display:flex;font-size:11px;gap:4px;line-height:1.35}
- .expand .key b{display:none}
- .expand .graphs{margin:4px 6px 2px 0;display:flex;align-items:stretch;gap:3px;padding:0 0 0 7px;border-left:1px solid var(--line)}
- .expand .value{font-size:14px}.expand .value strong{font-size:19px}.expand .compare{font-size:12px;gap:5px}
- .expand .compare select{min-height:33px;font-size:13px}.expand #diff{font-size:12px}
- .expand #plot{height:clamp(163px,100dvh - 191px,315px)}
- .expand .toolbar{display:flex;gap:8px;padding:6px 10px;top:42px}.expand .toolbar button,.expand .toolbar select{min-height:38px}.expand .primary{width:108px}
-}
-.tabs [data-s="5"]{gap:0}
-@media(max-width:760px){.tabs [data-s="5"] .long{display:none}.tabs button,.tabs #full{min-width:0;padding-inline:3px;white-space:nowrap}}
-@media(max-width:420px){.tabs button,.tabs #full{font-size:clamp(11.5px,3.35vw,14px);padding-inline:1px}.tabs [data-s="4"]{flex:1.45}.tabs [data-s="2"],.tabs [data-s="3"]{flex:1.16}.tabs #full{flex:0 0 29px}}
+@media(min-width:781px) and (max-width:890px){#player:is([data-mode="1"],[data-mode="3"]) #lead{display:none}}
+@media(max-width:360px){.compareCol .stage{font-size:11px}.compareCol h3{font-size:13px}.stage strong{font-size:13px}}
+#player[data-mode="3"] .picture{background:#fff}
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+<defs xmlns="http://www.w3.org/2000/svg">
+  <linearGradient id="go-cerebrum" x2=".34" y2="1"><stop stop-color="#ffe8d7"/><stop offset=".5" stop-color="#f6b999"/><stop offset="1" stop-color="#da8776"/></linearGradient>
+  <linearGradient id="go-brainstem" x2=".8" y2="1"><stop stop-color="#f6dfb5"/><stop offset=".56" stop-color="#e3ae85"/><stop offset="1" stop-color="#bf7f69"/></linearGradient>
+  <linearGradient id="go-pancreas" x2=".25" y2="1"><stop stop-color="#fff2bc"/><stop offset=".47" stop-color="#f9ca7c"/><stop offset="1" stop-color="#e09051"/></linearGradient>
+  <radialGradient id="go-lobule" cx=".32" cy=".22" r=".8"><stop stop-color="#ffebaa"/><stop offset=".6" stop-color="#f9c16e"/><stop offset="1" stop-color="#df934d"/></radialGradient>
+  <linearGradient id="go-cortex" x2=".42" y2="1"><stop stop-color="#fff2ad"/><stop offset=".49" stop-color="#ffc751"/><stop offset="1" stop-color="#e9902a"/></linearGradient>
+  <radialGradient id="go-medulla" cx=".35" cy=".28" r=".85"><stop stop-color="#ffcece"/><stop offset=".6" stop-color="#ff8b9c"/><stop offset="1" stop-color="#c95370"/></radialGradient>
+  <linearGradient id="go-liverR" x1=".25" y1="0" x2=".61" y2="1"><stop stop-color="#d27762"/><stop offset=".42" stop-color="#b64845"/><stop offset=".77" stop-color="#903039"/><stop offset="1" stop-color="#702639"/></linearGradient>
+  <linearGradient id="go-liverL" x2=".4" y2="1"><stop stop-color="#f5987b"/><stop offset=".48" stop-color="#cd564f"/><stop offset="1" stop-color="#93303c"/></linearGradient>
+  <linearGradient id="go-fascicle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a43744"/><stop offset=".25" stop-color="#ff9b85"/><stop offset=".5" stop-color="#ea665c"/><stop offset=".8" stop-color="#c64447"/><stop offset="1" stop-color="#892e3a"/></linearGradient>
+  <linearGradient id="go-tendon" x2="0" y2="1"><stop stop-color="#e9dcd3"/><stop offset=".4" stop-color="#fffaf1"/><stop offset="1" stop-color="#baada7"/></linearGradient>
+  <radialGradient id="go-anterior" cx=".32" cy=".25" r=".84"><stop stop-color="#ffc2ae"/><stop offset=".47" stop-color="#eb7e74"/><stop offset=".85" stop-color="#c9445a"/><stop offset="1" stop-color="#982947"/></radialGradient>
+  <linearGradient id="go-posterior" x2=".65" y2="1"><stop stop-color="#ffecc0"/><stop offset=".64" stop-color="#efd0ae"/><stop offset="1" stop-color="#c88a7a"/></linearGradient>
+
+  <symbol id="organ-brain" viewBox="0 0 120 90">
+    <g stroke="#a25d4e" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 42Q82 39 94 50C108 61 99 76 86 75L73 70 66 59Z" fill="#d68168"/>
+      <path d="M66 53Q81 42 95 52C100 56 104 57 102 62Q104 66 99 68Q98 73 93 72C88 77 75 69 71 67Z" fill="url(#go-cerebrum)"/>
+      <path d="M72 56Q83 49 97 55M74 59Q88 53 101 60M75 62Q88 59 101 64M78 65Q89 63 98 68M84 69L93 70" fill="none" stroke="#be7462" stroke-width="1.1"/>
+      <path d="M51 46Q62 46 68 54L72 64Q73 70 78 82L67 84Q66 76 60 71C52 69 52 61 57 59L51 53Z" fill="url(#go-brainstem)"/>
+      <path d="M59 62Q65 64 69 61M61 68Q68 68 71 65M64 72L72 69" fill="none" stroke="#bc7d61" stroke-width="1.1"/>
+      <path d="M10 48C4 42 7 33 12 30Q12 22 20 20C22 14 29 12 34 13Q41 7 49 9C56 4 66 7 69 10Q80 7 86 14C96 13 102 20 103 25Q111 27 111 37C117 47 108 55 100 53Q88 50 81 53L74 51Q66 43 58 46L47 53Q42 62 32 58L25 56Q14 59 10 48Z" fill="url(#go-cerebrum)"/>
+      <path d="M13 30Q22 25 25 32T35 32M20 20Q28 18 31 25T43 27M34 13Q38 14 39 19T49 21M49 9Q54 10 52 16M69 10Q64 14 65 20M86 14Q79 14 77 22M103 25Q97 23 93 29T86 30M111 37Q105 34 100 39M97 51Q94 43 88 43M10 48Q13 41 21 42T29 38M25 56Q23 50 30 48M38 57Q39 53 34 51M60 13L58 23M91 19Q87 23 87 26M16 37Q19 35 20 37M72 21L71 24M83 33Q91 35 95 40" stroke="#c7836d" stroke-width="1.65" fill="none"/>
+      <path d="M15 27Q15 23 20 22M28 16L34 15M45 12Q51 12 50 16M54 9Q61 7 67 12M71 12Q77 10 82 14M97 19Q102 22 100 24M104 29Q109 32 108 35" fill="none" stroke="#fff1dc" stroke-width="1.8"/>
+      <path d="M33 44C28 35 43 25 58 25C72 25 83 31 85 42C87 50 82 55 75 54L68 50Q82 46 74 39C65 30 48 31 41 39Q37 44 44 46L43 51Q35 51 33 44Z" fill="#fff0d5" stroke="#be8066"/>
+      <path d="M44 44Q49 36 60 36C71 36 75 45 68 49Q63 52 55 51L48 55 41 50Z" fill="#e4a990"/>
+      <path d="M45 54Q42 57 42 61" fill="none" stroke="#8c604d" stroke-width="3.3"/>
+      <ellipse cx="41.8" cy="63.4" rx="5.2" ry="3.65" fill="#df6571" stroke="#963c51"/>
+      <circle cx="49" cy="52" r="5.65" fill="#008779" stroke="#fffff6" stroke-width="2"/>
+      <circle cx="47.5" cy="50.5" r="1.3" fill="#9ff1df" stroke="none"/>
+    </g>
+  </symbol>
+
+  <symbol id="organ-pancreas" viewBox="0 0 120 90">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23 33C10 31 5 38 7 50S9 74 22 76Q41 78 44 64" fill="none" stroke="#d5a68d" stroke-width="10"/>
+      <path d="M23 31C9 29 6 38 8 50S10 72 23 74Q38 76 44 64" fill="none" stroke="#ffe1be" stroke-width="7"/>
+      <path d="M25 33C16 35 14 42 16 50Q12 60 22 67C27 73 36 70 38 65Q42 65 43 57L50 53Q55 56 61 51Q67 54 73 49Q82 50 86 44Q93 46 98 41Q105 41 107 35C116 31 117 21 109 18Q103 14 98 19Q90 16 85 22Q79 20 75 25Q68 23 63 29Q54 27 50 33Q44 31 40 36Q34 30 25 33Z" fill="url(#go-pancreas)" stroke="#b66f38" stroke-width="1.7"/>
+      <g fill="url(#go-lobule)" stroke="#d9904c" stroke-width=".96">
+        <path d="M22 36Q29 30 35 36Q38 43 31 46Q24 48 20 43Q18 40 22 36Z"/>
+        <path d="M33 44Q36 39 40 37Q46 33 50 37Q55 45 43 49Q38 49 33 44Z"/>
+        <path d="M50 36Q52 31 61 31Q65 32 64 38Q61 44 53 42Q50 40 50 36Z"/>
+        <path d="M64 33Q67 25 75 28Q78 30 76 34Q72 39 65 39Z"/>
+        <path d="M77 28Q82 21 90 24Q94 32 81 34Q77 33 77 28Z"/>
+        <path d="M91 24Q96 18 102 22Q105 28 98 31Q93 32 91 24Z"/>
+        <path d="M103 21Q110 16 113 25Q112 32 104 31L103 21Z"/>
+        <path d="M21 46Q26 43 32 48L33 56Q24 61 18 56Q15 51 21 46Z"/>
+        <path d="M23 60Q26 56 34 57L36 64Q32 69 24 65Z"/>
+        <path d="M34 50L43 47Q48 51 41 58Q34 61 34 50Z"/>
+        <path d="M46 47Q54 40 60 43L61 49Q54 56 46 50Z"/>
+        <path d="M63 41L73 37Q78 42 72 48Q61 53 63 41Z"/>
+        <path d="M77 37L86 34Q91 41 84 45Q76 48 77 37Z"/>
+        <path d="M89 35L98 31Q104 40 94 41Q88 41 89 35Z"/>
+      </g>
+      <path d="M15 55C30 54 32 42 47 45S76 38 92 33L107 28" fill="none" stroke="#b97642" stroke-width="3.6"/>
+      <path d="M15 55C30 54 32 42 47 45S76 38 92 33L107 28M36 47L30 39M53 45L58 37M70 39L69 33M91 33L87 27M37 46L37 55M82 36L82 41" fill="none" stroke="#fff6d5" stroke-width="1.9"/>
+      <g fill="#d95058" stroke="#fff6e8" stroke-width="1.4">
+        <circle cx="26" cy="59" r="4.4"/><circle cx="55" cy="36" r="3"/><circle cx="70" cy="45.5" r="3.6"/><circle cx="91" cy="26" r="4.45"/><circle cx="102" cy="34" r="3.25"/>
+      </g>
+      <path d="M24.5 58L26 57.7M89 25L91 24.6M68.5 44.6L70 44" stroke="#ffb7a5" stroke-width="1.4"/>
+    </g>
+  </symbol>
+
+  <symbol id="organ-adrenal" viewBox="0 0 120 90">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M61 61Q60 72 66 84L72 82Q67 72 70 58" fill="#698eba" stroke="#456693" stroke-width="1.5"/>
+      <path d="M22 73Q14 76 11 68C10 59 23 43 31 34C42 20 52 8 62 9C72 8 77 18 85 31Q95 45 106 57C114 65 107 77 96 74Q74 63 63 65Q45 64 22 73Z" fill="#d48221" stroke="#9c5421" stroke-width="1.8"/>
+      <path d="M19 69C8 69 22 49 33 36Q51 12 61 12Q70 11 80 29Q90 46 103 58Q113 72 99 70Q81 62 65 61Q45 60 19 69Z" fill="url(#go-cortex)" stroke="#ffe6a2" stroke-width="2"/>
+      <path d="M23 56L35 57M27 48L42 51M34 39L46 45M40 31L50 38M46 24L55 34M54 18L59 29M62 16V26M69 20L65 30M75 27L70 33M80 35L74 39M87 45L79 46M93 53L85 53M101 62L93 61M35 64L40 59M46 61L49 55M56 60L57 53M68 60L67 54M80 62L77 55" fill="none" stroke="#d98a23" stroke-width="1.55"/>
+      <path d="M30 60C34 54 42 47 47 42Q57 26 62 28C70 30 72 39 79 46Q84 51 91 58Q84 60 76 55Q66 53 60 51Q53 54 47 53Q38 59 30 60Z" fill="url(#go-medulla)" stroke="#ba455b" stroke-width="1.7"/>
+      <path d="M44 51Q51 48 55 40Q61 30 66 37M69 45Q74 49 76 50" fill="none" stroke="#ffbabb" stroke-width="2.6"/>
+      <path d="M53 45Q60 41 66 46L73 50" fill="none" stroke="#b54b60" stroke-width="1.35"/>
+    </g>
+  </symbol>
+
+  <symbol id="organ-liver" viewBox="0 0 120 90">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M66 8L67 32M65 48L63 80" stroke="#3f6489" stroke-width="11"/>
+      <path d="M65 8L66 32M64 48L62 80" stroke="#7dacc8" stroke-width="7"/>
+      <path d="M65 9L66 23M64 55L62 79" stroke="#bbd9eb" stroke-width="2"/>
+      <path d="M40 48Q44 66 38 72Q31 75 28 68Q26 57 36 49Z" fill="#85944b" stroke="#5c7739" stroke-width="1.6"/>
+      <path d="M52 58Q49 68 54 81M52 68L43 76" fill="none" stroke="#447499" stroke-width="6"/>
+      <path d="M52 58Q49 68 54 81M52 68L43 76" fill="none" stroke="#91c2d7" stroke-width="3"/>
+      <path d="M58 56Q55 65 58 74L65 79M58 72L55 77" stroke="#bb4250" stroke-width="3.8" fill="none"/>
+      <path d="M26 67C20 72 9 79 8 66Q4 42 14 29Q28 10 57 15Q74 17 89 25C95 28 110 27 113 32Q117 39 105 47C92 57 86 65 73 60L60 54Q45 55 26 67Z" fill="url(#go-liverR)" stroke="#712d39" stroke-width="1.8"/>
+      <path d="M52 15Q72 15 87 24Q94 27 108 29C120 32 111 44 104 48C91 55 88 65 73 60L60 54Q65 30 52 15Z" fill="url(#go-liverL)" stroke="#833844" stroke-width="1.45"/>
+      <path d="M51 16C59 23 62 41 59 53L63 58" fill="none" stroke="#f0b493" stroke-width="2.65"/>
+      <path d="M16 36C19 25 38 16 50 19Q23 24 21 39Q17 44 16 36Z" fill="#ffc0a4" opacity=".53"/>
+      <path d="M67 22Q82 30 95 31T104 36Q80 33 67 22Z" fill="#f8a38a" opacity=".74"/>
+      <path d="M12 68Q32 49 55 51M69 55Q82 61 98 49" stroke="#712f3a" stroke-width="2.5" fill="none" opacity=".74"/>
+      <path d="M61 56Q66 60 69 53" fill="none" stroke="#f9d3aa" stroke-width="2.2"/>
+    </g>
+  </symbol>
+
+  <symbol id="organ-muscle" viewBox="0 0 120 90">
+    <g transform="rotate(-23 60 45)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 41L22 35V55L3 51Q1 46 3 41ZM92 35L117 40V51L92 55Z" fill="url(#go-tendon)" stroke="#a48c82" stroke-width="1.4"/>
+      <path d="M9 45Q20 32 33 28Q65 17 93 31Q101 36 111 44L109 49Q89 66 57 66Q30 65 11 51Z" fill="url(#go-fascicle)" stroke="#9b3441" stroke-width="1.6"/>
+      <path d="M9 45Q31 28 59 29Q91 30 108 44M11 47Q47 29 84 38Q98 40 109 46M12 49Q55 35 106 48M14 50Q49 49 64 51Q90 52 106 49M18 53Q56 64 102 52M30 59Q62 67 92 57" fill="none" stroke="#ffb092" stroke-width="1.35"/>
+      <path d="M17 45Q62 20 103 44M21 48Q56 41 94 46M20 52Q66 56 99 50M33 59Q55 64 84 59" fill="none" stroke="#ab3442" stroke-width=".95"/>
+      <path d="M28 32Q22 43 28 58M34 29Q29 43 34 60M40 28Q36 43 40 61M46 26Q43 43 46 63M52 25Q50 45 52 64M58 25Q57 45 58 64M64 25Q66 45 64 65M70 25Q73 45 70 64M76 26Q80 45 76 63M82 28Q87 45 82 61M88 30Q94 45 88 59M94 33Q100 45 94 56" fill="none" stroke="#7f2433" stroke-width="1.35" opacity=".54"/>
+      <path d="M29 31Q24 44 29 58M41 28Q37 43 41 61M53 25Q51 45 53 64M65 25Q67 45 65 65M77 26Q81 45 77 63M89 30Q95 45 89 59" fill="none" stroke="#ffdac0" stroke-width="1.05" opacity=".66"/>
+      <path d="M5 43L25 36M5 46L22 44M5 49L26 54M114 42L96 37M115 45L102 45M114 49L98 54" stroke="#fff6e5" fill="none" stroke-width="1.9" opacity=".88"/>
+    </g>
+  </symbol>
+
+  <symbol id="organ-pituitary" viewBox="0 0 120 90">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 11C29 5 43 9 54 7Q73 5 92 11Q100 15 99 22Q92 26 80 25Q68 25 69 36L71 42C91 43 100 55 92 69Q86 80 67 79L45 58Q45 47 57 40C59 33 55 29 47 27Q25 28 19 21Q15 16 19 11Z" fill="url(#go-posterior)" stroke="#ae7667" stroke-width="1.75"/>
+      <path d="M45 16Q53 13 57 19Q65 30 64 41Q64 53 76 57M72 13Q62 19 65 31Q67 44 77 48Q86 53 83 66M61 13Q58 17 61 23Q66 33 66 43Q68 53 71 63" fill="none" stroke="#c18b77" stroke-width="1.4"/>
+      <path d="M70 45C81 43 93 53 89 65Q86 75 74 75Q68 65 65 60Z" fill="#f6d9b3" stroke="#c79477" stroke-width="1.1"/>
+      <path d="M58 37Q58 43 49 43C33 43 20 51 23 67Q27 81 48 83Q65 86 75 78C64 71 64 59 69 49Q69 43 61 42L61 34Z" fill="url(#go-anterior)" stroke="#922e4a" stroke-width="1.8"/>
+      <path d="M29 60Q34 50 46 49M37 75Q45 79 55 77M54 47Q66 42 63 33" stroke="#ffd6b8" stroke-width="2.6" fill="none"/>
+      <path d="M51 25Q55 29 55 35Q54 47 44 53L35 64M45 53Q52 60 53 69M57 44Q59 49 59 57L62 69M46 55L43 70" fill="none" stroke="#b73b52" stroke-width="1.6"/>
+      <path d="M31 68Q43 72 55 69L62 70M73 70Q82 72 86 65" fill="none" stroke="#923047" stroke-width="1.1" opacity=".55"/>
+      <path d="M27 13Q39 9 46 12M52 11Q64 9 75 12" fill="none" stroke="#fff4d6" stroke-width="2.3"/>
+    </g>
+  </symbol>
+</defs>
+
+<defs>
+<g id="hex"><path d="M-6 -3.6L0 -7 6 -3.6V3.6L0 7 -6 3.6Z" fill="#ffbd49" stroke="#9a5410" stroke-width="1.35"/><path d="M-3 -2L0 -4 3 -2" fill="none" stroke="#fff4d6" stroke-width="1.5"/></g>
+<g id="rbc"><ellipse rx="14" ry="8" fill="#f08e84" stroke="#c86158" stroke-width="1.4"/><ellipse rx="8" ry="4.1" fill="#db6a64"/><ellipse rx="6" ry="2.5" fill="#ef9489"/></g>
+<linearGradient id="vessel" x2="0" y2="1"><stop stop-color="#ffcdc3"/><stop offset=".28" stop-color="#ffebe2"/><stop offset=".64" stop-color="#ffefe8"/><stop offset="1" stop-color="#ffc8bb"/></linearGradient>
+<linearGradient id="hb" x2="1" y2=".85"><stop stop-color="#85debb"/><stop offset="1" stop-color="#058161"/></linearGradient>
+</defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="i-play"><path fill="currentColor" stroke="none" d="M5 3.5q0-2 1.8-1l14 8.5q1.8 1 0 2l-14 8.5Q5 22.5 5 20.5Z"/></g><g id="i-pause"><path stroke="none" fill="currentColor" d="M5 3h5v18H5zm9 0h5v18h-5z"/></g><g id="i-reset"><path d="M4 10a8.25 8.25 0 1 1 1.4 7M4 4v6h6"/></g><g id="i-full"><path d="M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5"/></g><g id="i-exit"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></g><g id="i-meal"><path d="M2 10q2.5 9 10 9t10-9ZM8 19v2h8v-2M4 10q-1-4 3-4 1-3 4-2t5 1q4-1 4 5"/></g><g id="i-big"><path d="M2 11q2 8 10 8t10-8ZM8 19v2h8v-2M4 11q-1-4 3-4 0-4 4-4t5 3q5 0 4 5M16 3h6m-3-3v6"/></g><g id="i-walk"><path d="m4 10 4-3 5 1 3 4 4-1M13 8l-3 6 5 2 1 6M10 14l-3 5-5 1"/><circle cx="15" cy="3.6" r="2"/></g><g id="i-fast"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></g><g id="i-help"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1"/></g><g id="i-save"><path d="M6 3h12v18l-6-4-6 4Z"/></g></defs></svg>
 <header><nav aria-label="教材の操作"><a class="brand" href="../../" style="text-decoration:none"><svg viewBox="0 0 120 100" aria-hidden="true"><g stroke="#527b63" stroke-width="2.6" stroke-linecap="round"><path fill="#c3e6db" d="M25 22C37 8 62 20 77 16Q102 12 106 40Q106 57 83 62C67 68 71 92 50 87C31 76 23 87 13 69Q5 55 16 43Q20 38 25 22Z"/><circle cx="47" cy="48" r="16" fill="#c7b3e4"/><circle cx="50" cy="46" r="6" fill="#a788cb"/><rect x="71" y="33" width="21" height="10" rx="5" fill="#f5897b" transform="rotate(-22 82 38)"/><rect x="76" y="73" width="18" height="8" rx="4" fill="#f5897b" transform="rotate(16 85 77)"/><circle cx="27" cy="32" r="4" fill="#ffd38a"/><circle cx="58" cy="68" r="4" fill="#ffd38a"/></g></svg>見える生物学</a>
-<button id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg>見方</button>
-<button id="restore" hidden>復元</button><button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg>場面を記録</button></nav></header>
+<div class="headtools"><button id="restore" hidden>復元</button><button id="save"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-save"/></svg>場面を記録</button><button id="help"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg>見方</button></div></nav></header>
 <main>
-<div class="intro"><div><h1>見える血糖調節</h1><p>食後に上がった血糖値は、なぜ元に戻る？</p></div>
-<div class="conditions" role="group" aria-label="条件を選ぶ">
-<button data-k="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-meal"/></svg>食後</button>
-<button data-k="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-big"/></svg>糖質多め</button>
-<button data-k="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-walk"/></svg>食後＋運動</button>
-<button data-k="3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fast"/></svg>絶食時</button>
-</div></div>
-<section class="player" id="player" aria-label="血糖調節のシミュレーション">
-<div class="tabs" role="group" aria-label="場面を選ぶ">
-<button data-s="0" aria-pressed="true">全体</button><button data-s="1" aria-pressed="false">膵島</button><button data-s="2" aria-pressed="false">肝細胞</button><button data-s="3" aria-pressed="false">筋細胞</button><button data-s="4" aria-pressed="false">脂肪細胞</button>
-<button data-s="5" aria-label="筋細胞と脂肪細胞を同時に比較"><span class="long">筋・脂肪の</span>比較</button>
-<button id="full" title="画面を拡大" aria-label="画面を拡大" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span class="long">拡大</span></button></div>
-<div id="zoomstrip" hidden><strong id="focusCondition"></strong><label for="mag">図の倍率</label><input type="range" min="100" max="250" value="100" step="10" id="mag"><output id="level" for="mag">100%</output></div>
-<div class="sim"><div class="diagram"><div class="viewport" id="viewport">
-<canvas id="fig" role="img" aria-label="膵島と肝細胞、筋細胞、脂肪細胞が血液を介して糖濃度を調節する様子" aria-describedby="caption"></canvas></div>
-<div class="key"><span><i class="dot hex"></i>グルコース<b id="nowG"></b></span><span><i class="dot ins"></i>インスリン<b id="nowI"></b></span><span><i class="dot glu"></i>グルカゴン<b id="nowA"></b></span></div></div>
-<aside class="graphs" aria-label="血糖濃度と血中ホルモン濃度の時間変化">
-<div class="value"><i class="dot hex"></i>血糖濃度<small id="trend"></small><strong id="amount">90</strong><small>mg/dL</small></div>
-<canvas id="plot" role="img" aria-label="血糖濃度とホルモン濃度の推移。時間を選んで移動できます"></canvas>
-<div class="compare"><label for="against">破線で比較</label><select id="against" aria-label="比較する条件"><option value="-1">なし</option><option value="0">食後</option><option value="1">糖質多め</option><option value="2">食後＋運動</option><option value="3">絶食時</option></select><output id="diff" hidden></output></div></aside>
-<div class="toolbar">
-<button id="play" class="primary" aria-controls="fig plot"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg><span>一時停止</span></button>
-<button id="reset" class="icon" title="最初に戻す" aria-label="最初に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg></button>
-<div class="time"><input type="range" min="0" max="240" step="0.1" value="0" id="slide" aria-label="経過時間（分）"><output id="elapsed" for="slide"><b>0</b> / 240 分</output></div>
-<label><span class="long">速度</span><select id="speed" aria-label="再生速度"><option value="0.25" >0.25倍</option><option value="0.5" >0.5倍</option><option value="1" selected>1倍</option><option value="1.5" >1.5倍</option><option value="2" >2倍</option><option value="4" >4倍</option></select></label>
+<div class="titleRow"><div><h1>見える血糖調節</h1><span class="grade">生物基礎</span></div><p>血糖濃度は、どのように元に戻るのだろう？</p></div>
+<section id="player" aria-label="血糖濃度の調節">
+<nav id="modes" aria-label="観察する場面"></nav>
+<div id="topline"><span class="lead" id="lead"></span><div id="choices" role="group" aria-label="条件"></div><button id="full" title="図を拡大" aria-label="図を拡大"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg></button></div>
+<div class="workspace">
+<section class="picture" aria-label="動く模式図">
+<div id="diagram">
+<div class="legend"><span><svg viewBox="0 0 18 18"><use href="#hex" x="9" y="9"/></svg>グルコース</span><span><i class="signal"></i>神経</span><span><i class="horm"></i>ホルモン</span><button id="mask" aria-pressed="false">名称を隠す</button></div>
+<svg id="map" viewBox="0 0 560 482" role="img" aria-labelledby="mapTitle mapDesc"></svg>
 </div>
-<div class="caption" id="caption"><strong id="summary"></strong><p id="reason"></p></div></div>
+<div id="columns" hidden></div>
+<div id="graph" hidden></div>
 </section>
-<noscript>JavaScript を有効にしてブラウザーで開いてください。</noscript>
-<p class="note"><span id="cond"></span><span>血糖値の推移は学習用の模式モデルです。医療判断には使えません。</span></p>
-<section aria-labelledby="fb"><h2 id="fb">負のフィードバック</h2>
-<div class="book"><article><h3 class="blue"><i class="dot ins"></i>血糖濃度が上がると</h3><p>膵島のβ細胞がインスリンの分泌を増やします。肝臓でグリコーゲンの合成が進み、筋肉や脂肪組織がグルコースをより多く取り込みます。血糖濃度が下がると、分泌を促す刺激も弱まります。</p></article>
-<article><h3 class="pink"><i class="dot glu"></i>血糖濃度が下がると</h3><p>膵島のα細胞がグルカゴンの分泌を増やし、β細胞のインスリン分泌は減ります。肝臓でグリコーゲンの分解と糖新生が進みます。血中にグルコースが放出され、血糖濃度が戻るとグルカゴン分泌を促す刺激も弱まります。</p></article></div></section>
-<details><summary>GLUT2とGLUT4はどう違う？</summary>
-<p><b>肝細胞のGLUT2</b> は細胞膜にあり、グルコースの濃度差に応じてどちら向きにも輸送できます。インスリンは肝細胞の受容体に結合し、細胞内の代謝を変えてグリコーゲン合成を促します。グルカゴンは別の受容体に結合し、貯蔵したグリコーゲンの分解や、乳酸などからグルコースをつくる糖新生を促します。</p>
-<p><b>筋細胞・脂肪細胞のGLUT4</b> は、細胞内では小胞の膜にあります。インスリンが細胞膜の受容体に結合すると、その情報が細胞内に伝わり、小胞と細胞膜の融合が増えます。膜上のGLUT4が増えると、グルコースを取り込みやすくなります。刺激が弱まると、GLUT4は細胞内に回収されます。</p>
-<p>運動中の骨格筋では、筋収縮もインスリンとは別の経路でGLUT4の移行を促します。筋肉に蓄えたグリコーゲンは主に筋肉自身が使います。</p></details>
-<details><summary>モデルの条件と参考資料</summary>
-<p>0分の血糖値を共通にし、糖質を中心とする食事からの吸収量、肝臓での取り込み・放出量、全身が消費する量の差から、血糖濃度の変化を計算します。血糖濃度の変化がホルモンの分泌に影響し、その作用が少し遅れて次の血糖濃度に反映されます。絶食時は食べずに過ごす4時間を表し、長期の飢餓は対象外です。</p>
-<p>ホルモンの濃度はそれぞれの相対値です。異なるホルモンの量は直接比較できません。粒の数と大きさ、血流、膜タンパク質、細胞の配置や反応速度は模式的です。血管壁と組織液、関係する酵素や中間体、他のホルモンや神経の作用の多くを省略しています。茶色の矢印はグルコースの正味の移動、緑の矢印は膵島が血糖濃度の変化を感知すること、細胞内の点線は信号の伝達を表します。</p>
-<p>このモデルは個人の血糖値や運動の効果を予測するものではありません。診断や治療、食事・運動の判断には使えません。</p>
-<p>参考資料（英語）　<a href="https://www.ncbi.nlm.nih.gov/books/NBK545201/" target="_blank" rel="noopener noreferrer">血糖調節の生理学</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7462924/" target="_blank" rel="noopener noreferrer">組織ごとのグルコース輸送体</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/23899560/" target="_blank" rel="noopener noreferrer">運動と骨格筋のGLUT4</a></p>
-</details></main>
-<footer>見える生物学　／　生物基礎・生物</footer>
-<dialog id="guide"><div class="top"><h2>見方</h2><form method="dialog"><button>閉じる</button></form></div>
-<p><b>時間を動かす</b><br>グラフを押すか、再生バーを動かすと、その時刻の細胞が見られます。1倍速で1秒が約5分です。再生中は図とグラフが一緒に進みます。</p>
-<p><b>細胞を詳しく見る</b><br>場面の名前か、全体図の見たい細胞を押してください。「比較」では同じ時刻の筋細胞と脂肪細胞を並べます。「食後＋運動」で15〜60分の変化に注目しましょう。拡大中は図の倍率を変え、スクロールして観察できます。</p>
-<p>グルコースの数値は血糖濃度（mg/dL）、ホルモンの数値はそれぞれの相対値です。グラフの縦線は今の時刻、薄い線はこの先の推移を示します。</p><p><b>条件を比べる</b><br>上の条件を変えても経過時間は同じです。「破線で比較」で別の条件を重ねると、血糖値とホルモン濃度の違いが見られます。細胞の図は実線の条件です。</p>
-<p><b>場面を記録</b><br>今の条件・場面・時刻・速度をこのブラウザーに1件記録します。「復元」で同じ場面に戻れます。</p></dialog>
+<aside class="explain" id="notes">
+<div id="walkthrough">
+<div class="steptop"><h2 id="chapter">調節の流れ</h2><button id="byStep" aria-pressed="false"><i></i>段階ごとに停止</button></div>
+<div id="steps" role="group" aria-label="段階を選ぶ"></div>
+<div class="take" id="take"></div>
+</div>
+<div id="graphGuide" hidden>
+<div class="steptop"><h2>グラフを読む</h2><span id="moment"></span></div>
+<div id="graphRead"></div>
+<div id="other"><label for="against">破線で比較</label><select id="against"></select></div>
+<p class="hint">縦線を動かすと、同じ時刻の3つの値を比べられます。グラフの値は授業用の模式例です。</p>
+<button class="jump" id="jump"></button>
+</div>
+</aside>
+<div id="bar">
+<div class="buttons"><button id="reset" aria-label="最初に戻る" title="最初に戻る"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg></button><button id="prev" aria-label="前の段階" title="前の段階"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" class="primary">再生</button><button id="next" aria-label="次の段階" title="次の段階"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="timeline"><input id="slide" type="range" min="0" step=".01" max="4" value="0" aria-label="再生位置"><output for="slide" id="where"></output></div>
+<label class="pace"><span>速度</span><select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option></select></label>
+</div></div>
+<div class="extraZoom" hidden><label for="mag">図の倍率</label><input id="mag" type="range" min="100" max="220" value="100" step="10"><output id="magnification">100%</output></div>
+</section>
+<div id="after">
+<div class="recall"><div class="questionline"><span id="quizNum"></span><h2 id="question"></h2></div><div id="answers"></div><div class="reply"><div id="feedback" role="status"></div><button hidden id="more">次の問題 →</button></div></div>
+<details><summary>血糖濃度とグリコーゲン</summary>
+<p>血液中のグルコース（ブドウ糖）を血糖といい、血液の一定の体積に含まれるグルコースの量を血糖濃度といいます。教科書では、目安として血液100 mLあたり約100 mg（約0.1％）と示されます。食事や運動によって変動します。</p>
+<p>多数のグルコースがつながったものがグリコーゲンです。肝臓はグリコーゲンを分解して血液にグルコースを送り出せます。筋肉のグリコーゲンは主に筋肉自身が使います。</p></details>
+<details><summary>血糖濃度が下がりにくいとき　糖尿病とインスリン</summary><p>インスリンが十分に働かず、血糖濃度が高い状態が続く病気を糖尿病といいます。食後の一時的な上昇とは区別します。</p>
+<div class="types"><article><h3>1型糖尿病</h3><p>主に免疫の異常によって、すい臓のB細胞が壊れます。インスリンの分泌が著しく少なくなります。</p></article><article><h3>2型糖尿病</h3><p>インスリンが十分に出なかったり、出ても効きにくかったりします。体質や年齢、生活習慣など、複数の要因が関係します。</p></article></div></details>
+<details><summary>図の見方と参考資料</summary>
+<p>高校の生物基礎で扱う代表的な経路を示しています。すい臓のランゲルハンス島のA細胞とB細胞は、それぞれα細胞とβ細胞とも呼ばれます。図では、血液で運ばれるホルモンを緑の丸、自律神経を伝わる信号を青の線で表しています。</p>
+<p>複数の経路は並行して働きますが、観察しやすいように段階を分けました。実際の分泌量や作用の速さは異なります。体内のグルコースの数、所要時間やグラフの数値は理解を助けるための模式例です。医療上の判断には使えません。</p>
+<ul><li><a href="https://www.pharm.kyoto-u.ac.jp/biochem/pdf/Jul12.pdf#page=8" target="_blank" rel="noopener">京都大学薬学部　内分泌系と自律神経系による恒常性調節</a></li><li><a href="https://dmic.jihs.go.jp/general/about-dm/010/010/01.html" target="_blank" rel="noopener">糖尿病情報センター　糖尿病とは</a></li><li><a href="https://www.mext.go.jp/content/20250410-mxt_syogai02-mext_000038763_09.pdf#page=12" target="_blank" rel="noopener">文部科学省　高等学校卒業程度認定試験「生物基礎」令和6年度第2回</a></li></ul>
+</details>
+<footer>見える生物学　／　生物基礎　／　ヒトの体の調節</footer>
+</div>
+</main>
+<dialog id="guide"><div><h2>観察のしかた</h2><button id="close" aria-label="閉じる">×</button></div>
+<p>血糖濃度が「高いとき」か「低いとき」を選び、再生します。矢印に沿って、どこからどこへ何が伝わるかを見てください。</p>
+<p>「段階ごとに停止」をオンにすると、一つの段階の終わりで止まります。番号や矢印を押すと段階を移動できます。「名称を隠す」で用語を思い出し、？を押して答えを確認できます。</p>
+<p>「低いとき」はホルモン名を押して経路を切り替えます。「食後のグラフ」では、食事の前後で血糖濃度とホルモンの量がどう変わるかを比べられます。</p>
+<p>「場面を記録」で、今の画面を一つ保存できます。この教材の「復元」から呼び戻せます。</p></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-'use strict';
-// 比較のための無次元の調節モデル。時間は分、血糖値のみ mg/dL の模式値。
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const ease=x=>(x=clamp(x),x*x*(3-2*x));
-const END=240,DT=.1;
-function simulate(k){
- const frames=[];
- let g=90,i=.18,a=.26,r=.18,f=.18,m=.18,store=.62,by=0,ba=0,hp=0,hm=0,mp=0,fp=0,ap=0;
- const dose=[1,1.48,1,0][k];
- for(let j=0;j<=END/DT;j++){
-  const t=j*DT,d=g-90;
-  const gut=dose*3.42*(t/22)*Math.exp(1-t/22);
-  const ex=k===2?ease((t-15)/5)*ease((60-t)/5):0;
-  const beta=clamp(.18+(d>0?.018:.011)*d-.045*ex,.042,.98);
-  const alpha=clamp(.26-(d>0?.012:.035)*d+.15*ex,.055,.95);
-  // 肝臓から血中への正味の供給。貯蔵分の分解と糖新生、取り込みをまとめて表す。
-  // 放出時は一部を糖新生による供給とする。
-  const liver=.39+1.12*(a-.26)-1.59*(r-.18)-.011*d+.16*ex;
-  const use=.89+.010*d+.92*(m-.18)+.32*(f-.18)+.72*ex;
-  const rate=gut+liver-use;
-  frames.push({t,g,i,a,r,f,m,store,gut,ex,beta,alpha,liver,rate,by,ba,hp,hm,mp,fp,ap});
-  g+=DT*rate;
-  i+=DT*(beta-i)/8; a+=DT*(alpha-a)/9; r+=DT*(i-r)/4;
-  f+=DT*(r-f)/7; m+=DT*(clamp(r+.60*ex)-m)/5;
-  store=clamp(store+DT*(-liver*(liver>0?.64:1))/345,.03,.97);
-  by+=DT*beta*.38; ba+=DT*alpha*.38;
-  hp+=DT*Math.max(0,liver)*.24; hm+=DT*Math.max(0,-liver)*.24;
-  mp+=DT*m*.42*g/90; fp+=DT*f*.42*g/90; ap+=DT*gut*.064;
- }
- return frames;
-}
-const series=[0,1,2,3].map(simulate);
-function sample(k,t){
- const a=series[k],u=clamp(t,0,END)/DT,n=Math.floor(u),lo=a[n],hi=a[n+1]||lo,z={};
- for(const key in lo)z[key]=lo[key]+(hi[key]-lo[key])*(u-n);
- return z;
-}
-
-const $=id=>document.getElementById(id),$$=sel=>Array.from(document.querySelectorAll(sel));
-const ink='#163e32',muted='#516b60',teal='#14664f',blue='#1468a3',pink='#aa376f',gold='#a15a04',violet='#694aa7',brick='#a44340';
-const font='system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif';
-const TAU=Math.PI*2,{sin,cos,PI}=Math;
-let c,t=0,k=0,scene=0,compare=-1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,compact=false,W,H,chartW,chartH,st,saved;
-const frac=n=>n-Math.floor(n),mix=(a,b,x)=>a+(b-a)*x;
-function group(x,y,scale,draw,angle=0,alpha=1){
- c.save();c.translate(x,y);c.scale(scale,scale);c.rotate(angle);c.globalAlpha*=clamp(alpha);draw();c.restore()
-}
-function grad(x,y,a,b,...colors){const g=c.createLinearGradient(x,y,a,b);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
-function radial(x,y,r,...colors){const g=c.createRadialGradient(x-r*.32,y-r*.34,.04*r,x,y,r);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
-function drawShape(shape,fill,line,w=1.6){
- if(fill){c.fillStyle=fill;c.fill(shape)}if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke(shape)}
-}
-function path(d,fill,line,w){drawShape(new Path2D(d),fill,line,w)}
-function ellipse(x,y,rx,ry,fill,line,w,angle=0){const p=new Path2D();p.ellipse(x,y,rx,ry,angle,0,TAU);drawShape(p,fill,line,w)}
-function dot(x,y,r,fill,line,w){ellipse(x,y,r,r,fill,line,w)}
-function box(x,y,w,h,r,fill,line,sw){const p=new Path2D();p.roundRect(x,y,w,h,r);drawShape(p,fill,line,sw)}
-function line(x,y,a,b,col,w=1.55,dash=[]){
- c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([])
-}
-function arrow(x,y,a,b,col,w=2.25,size=7,dashed=false){
- const r=Math.atan2(b-y,a-x);line(x,y,a-cos(r)*size*.65,b-sin(r)*size*.65,col,w,dashed?[4,5]:[]);
- group(a,b,size,()=>path('M0 0L-1.2 -.61Q-.91 0 -1.2 .61Z',col),r)
-}
-function txt(s,x,y,size=16,color=ink,align='center',weight=650,outline=0){
- c.font=weight+' '+size+'px '+font;c.textAlign=align;c.textBaseline='middle';if(outline){c.lineWidth=outline;c.strokeStyle='rgba(255,255,255,.93)';c.strokeText(s,x,y)}
- c.fillStyle=color;c.fillText(s,x,y)
-}
-function marker(type,x,y,r=6,opacity=1){if(opacity<=.005)return;
- group(x,y,r,()=>{
-  if(type==='g')path('M1 0L.5 .87H-.5L-1 0L-.5 -.87H.5Z',grad(0,-1,0,1,'#ffea89','#ffc23b','#f39a18'),'#af6107',.16);
-  if(type==='i')dot(0,0,.94,radial(0,0,1,'#9ae3fb','#3e9edc','#2376bc'),'#145484',.15);
-  if(type==='a')path('M0 -1.1L1 .75H-1Z',grad(0,-1,0,1,'#ffbadb','#da629d','#c34483'),'#9e315f',.16);
-  ellipse(-.16,-.32,.26,.13,'#ffffff9e',null,0,-.3);
- },0,opacity)
-}
-function mito(x,y,r,angle=0){
- group(x,y,r,()=>{
- path('M-16 1Q-15-9 -3-7Q1-6 7-7C18-9 20 5 10 7Q6 9-6 7Q-16 7-16 1Z','#f4ab8f','#ad6550',1.6);
- path('M-12 1Q-10-7-7 1T-2 0T3 0T8 0Q10 5 12 0',null,'#ba6048',1.6)
- },angle)
-}
-function nucleus(x,y,r){
- dot(x,y,r,radial(x,y,r,'#ede5ff','#c4b1dd','#a990c5'),'#856d9f',1.6);
- dot(x+2,y-1,r*.42,'#9573b7','#7b5a9d',1);dot(x-3,y-4,r*.14,'#f2eafa')
-}
-function pancreas(){
- const d='M7 57C-2 47 7 34 16 29Q25 18 42 24Q54 16 67 18Q75 11 90 12Q102 4 114 9Q124 3 131 11Q140 22 130 29L118 36Q107 52 90 48Q77 56 59 49Q52 58 39 55Q40 69 27 71C14 78 4 70 7 57Z';
- path(d,grad(0,5,0,73,'#fff0b9','#ffca78','#ed9550'),'#ad632f',2.1);
- c.save();c.clip(new Path2D(d));
- for(let j=0;j<5;j++)for(let i=0;i<9;i++){
-  const x=9+i*15+6*sin(j*2+i),y=j*13+14-i*2+3*sin(i*5+j);
-  ellipse(x,y,9,8,radial(x,y,10,'#fff0b4','#ffd486','#f6b16a'),'#cd8547',.85)
- }
- c.restore();path('M10 47C23 50 28 37 47 37Q78 40 121 19M44 37L37 30M67 36L72 28M93 30L105 32M26 43L25 58',null,'#ac663e',3);
- path('M10 47C23 50 28 37 47 37Q78 40 121 19M44 37L37 30M67 36L72 28M93 30L105 32M26 43L25 58',null,'#ffebb1',1.55)
-}
-function liverIcon(){
- path('M6 66C0 53 4 23 20 12Q35 0 62 8Q79 13 99 12C113 12 121 20 113 30C105 39 92 45 76 45Q63 46 54 55Q32 75 17 78Q7 79 6 66Z',grad(30,3,65,74,'#f3a28a','#d36c59','#a54a46'),'#8c4940',2);
- path('M71 10Q67 22 68 33Q71 43 54 55M68 34Q82 39 90 40',null,'#9b463f',2);
- path('M56 53Q60 38 67 37Q67 48 60 55Q56 57 56 53Z','#8aab74','#466d4b',1.4)
- path('M16 33Q19 16 40 14M45 14L51 15',null,'#ffcfb5b5',3.5)
-}
-function rbc(x,y,s,angle){
- group(x,y,s,()=>{
- ellipse(0,0,15,9,radial(0,0,14,'#df645d','#ee7c71','#d95252'),'#bf4c4a',1.25);
- ellipse(0,.2,8,4,grad(0,-4,0,4,'#bd3b42','#ea675e','#fca298'),'#d05655',.9);
- path('M-12-3Q-6-10 5-6',null,'#ffb7a8',1.6)
- },angle,.84)
-}
-function vessel(w,y,h,label='血液'){
- const center=y+h/2;
- box(0,y,w,h,5,grad(0,y,0,y+h,'#ffd0c8','#fff0ee','#ffe2dd','#ffcec8'));
- for(const yy of [y,y+h]){
-  line(1,yy,w-1,yy,'#cf7772',1.7);line(1,yy+(yy===y?4:-4),w-1,yy+(yy===y?4:-4),'#efa8a0',2);
-  for(let x=12;x<w-10;x+=87)ellipse(x,yy,9,2.7,'#d67f79')
- }
- c.save();c.beginPath();c.rect(0,y+3,w,h-6);c.clip();
- for(let j=0;j<Math.floor(w/145);j++){
-  const x=frac(.023*t+j*.219+.06)*w;
-  rbc(x,center+sin(j*7.71+1)*h*.22,.93+.14*cos(j),.48*sin(.37*t+j))
- }
- const drawParticles=(ty,val,n,speed,off,r)=>{
-  for(let j=0;j<n;j++){
-   const x=frac(j*.61803+t*speed+off)*w,y=center+(h-22)*.48*sin(j*2.28+off*20+sin(.4*t+j)*.32);
-   marker(ty,x,y,r,clamp(val-j)*clamp(x/23)*clamp((w-x)/23))
-  }
+/* Three aligned, interactive teaching curves. Illustrative values only.
+   In every scenario t=0 is the same observation, before any food is taken.
+   The walking scenario shares the regular-meal curve up to t=15 min. */
+(() => {
+ 'use strict';
+ const title={meal:'食後',carbs:'糖質多め',walk:'食後＋運動',fast:'食事なし'};
+ const time=[-60,0,15,30,42,50,60,75,90,120,150,180,210,240];
+ const series={
+  meal:{
+   g:[100,100,112,129,135,134,130,121,112,102,98,99,100,100],
+   i:[1,1,1.38,2.47,3.08,3.2,3.04,2.65,2.05,1.31,1.01,.95,1,1],
+   a:[1,1,.94,.82,.76,.75,.765,.81,.87,.96,1.02,1.03,1,1]},
+  carbs:{
+   g:[100,100,117,140,152,154,152,145,134,114,103,98,99,100],
+   i:[1,1,1.54,3.06,4.05,4.49,4.65,4.3,3.56,2.13,1.38,1.04,.96,1],
+   a:[1,1,.92,.76,.685,.66,.655,.68,.75,.87,.98,1.03,1.02,1]},
+  walk:{
+   g:[100,100,112,122,120,116,111,108,105,100,99,100,100,100],
+   i:[1,1,1.38,2.16,2.36,2.24,2.04,1.72,1.46,1.14,1,1,1,1],
+   a:[1,1,.94,.88,.89,.91,.93,.94,.96,1,1.01,1,1,1]},
+  fast:{
+   g:[100,100,99,97.5,96.2,95.6,95,94,93,91,90,90,90.5,91],
+   i:[1,1,.96,.89,.85,.82,.79,.76,.73,.7,.68,.68,.69,.7],
+   a:[1,1,1.02,1.06,1.09,1.11,1.14,1.17,1.2,1.25,1.29,1.3,1.29,1.28]}
  };
- drawParticles('g',w/46*st.g/100,Math.ceil(w/24),.031,.21,6.6);
- drawParticles('i',w/76*st.i+.7,Math.ceil(w/63),.036,.59,5.8);
- drawParticles('a',w/63*st.a+.4,Math.ceil(w/52),.026,.12,6.3);
- c.restore();
- if(label){box(5,center-14,70,28,12,'#fffafaec');txt(label,28,center,15,brick);arrow(48,center,66,center,brick,2,6)}
-}
-// 脂質二重層と膜タンパク質
-function lipid(x,y,a=0,s=1){
- group(x,y,s,()=>{
-  line(-1.3,4,-1.8,-.6,'#ba934d',1.35);line(1.3,4,1.8,-.6,'#ba934d',1.35);
-  dot(0,5.5,2.75,'#83d2c3','#337f74',.85);dot(-.7,4.7,.95,'#defbf2')
- },a)
-}
-function membrane(x1,x2,y,holes=[]){
- box(x1,y-6,x2-x1,12,5,'#f9e3a2');
- const n=Math.round((x2-x1)/6.25);
- for(let j=0;j<=n;j++){
-  const x=mix(x1,x2,j/n);
-  if(holes.some(p=>Math.abs(x-p)<10))continue;
-  lipid(x,y);lipid(x,y,PI)
- }
-}
-function receptor(x,y,type,up=false,s=1){
- const ins=type==='i',col=ins?'#135d95':'#a2346b',fill=ins?'#7dc1e8':'#f5a5c9',val=ins?st.i:st.a;
- group(x,y,s,()=>{
-  if(ins){
-   for(let j of [-1,1]){c.save();c.scale(j,1);
-    path('M1 18Q-1 14 2 9L2-10L8-18Q13-26 17-20Q19-16 10-10L7-6V8Q14 16 8 20Q5 23 1 18Z',grad(0,0,15,0,fill,'#3991cd',fill),col,1.4);c.restore()}
-   line(-4,-8,4,-8,col,3)
-  }else{
-   path('M-12-10Q-12-20-6-15Q-2-10 5-15Q13-22 12-10L10 8Q6 13 11 18C11 23 0 20-2 13Q-12 16-11 6Z',fill,col);
-   for(let j=-7;j<=7;j+=5)line(j,-8,j+1,9,col,2.4)
-  }
-  const q=frac(t*.108+.12);
-  const binding=clamp(val*2.8);
-  marker(type,0,-(19+31*clamp(1-q*3)),6.6,binding*ease(q*9)*ease((1-q)*8));
- },up?PI:0)
-}
-function carrier(x,y,kind,phase,s=1){
- const v=kind===4,edge=v?'#644095':'#106e67',a=v?'#d9c0f6':'#afe9d6',b=v?'#8863c4':'#299c88';
- group(x,y,s,()=>{
-  box(-10,-9,20,18,4,'#f9ffff',edge,1);
-  for(const j of [-1,1]){
-   c.save();c.scale(j,1);c.rotate(.15*sin(TAU*phase));
-   path('M3-6C2-16 12-17 13-10Q17 0 13 10C12 17 2 15 3 8Q7 0 3-6Z',grad(3,0,15,0,b,a,b),edge,1.35);c.restore()
-  }
- })
-}
-function pulse(x,y,ax,ay,phase,col,a=1){
- const p=frac(phase);
- group(0,0,1,()=>{arrow(x,y,ax,ay,col,1.8,5,true);dot(mix(x,ax,p),mix(y,ay,p),3.3,col,'white',1)},0,a)
-}
-function progress4(n,val){return n===0?1:ease((val-[0,.18,.39,.62][n])/.25)}
-function gate4(x,y,n,val,phase,detail=false,fat=false){
- // 小胞はGLUT4を膜に保持したまま接近し、融合後に平らになる。
- const progress=progress4(n,val);
- const fusion=ease((progress-.64)/.36),radius=detail?21:16;
- const center=mix(detail?66:51,radius+3,ease(progress/.65))*(1-fusion);
- const ry=radius*(1-fusion),rx=radius*(1+fusion*.4);
- if(fusion<.96){
-  group(x,y+center,1,()=>{
-   ellipse(0,0,rx,ry,'#e4f5f0','#478978',4.7);
-   ellipse(0,0,rx,ry,null,'#ffdf90',2);
-   for(let i=0;i<21;i++){let a=TAU*i/21;
-    if(fusion>.15&&sin(a)<-.32)continue;
-    dot(cos(a)*(rx+2.3),sin(a)*(ry+2.3),2,'#80cdbc','#39887a',.85)
-   }
-  },0,1-ease((fusion-.68)/.3));
-  const up=sample(k,Math.min(END,t+1))[fat?'f':'m']>=val;
-  if(progress>.03&&progress<.94){
-   const a=up?-1:1;
-   arrow(x-rx-9,y+center-a*11,x-rx-9,y+center+a*11,violet,1.8,5)
+ const rows=[
+  {key:'g',name:'血糖濃度',unit:'mg/100 mL',col:'#bb5b24',min:80,max:160,ticks:[80,100,120,140,160],base:100},
+  {key:'i',name:'インスリン',unit:'相対値',col:'#066da3',min:0,max:5,ticks:[0,1,2,3,4,5],base:1},
+  {key:'a',name:'グルカゴン',unit:'相対値',col:'#16785c',min:.6,max:1.4,ticks:[.6,.8,1,1.2,1.4],base:1}
+ ];
+ const limit=t=>Math.min(240,Math.max(-60,Number(t)||0));
+ const has=c=>Object.prototype.hasOwnProperty.call(series,c);
+ const valid=c=>has(c)?c:'meal';
+ // Monotone Hermite interpolation avoids artificial peaks between samples.
+ const slopes={};
+ for(const [name,s] of Object.entries(series)){
+  slopes[name]={};
+  for(const {key} of rows){
+   const y=s[key];
+   const d=time.slice(1).map((t,j)=>(y[j+1]-y[j])/(t-time[j]));
+   const m=slopes[name][key]=time.map((t,j)=>{
+    if(!j||j===time.length-1||d[j-1]*d[j]<=0)return 0;
+    const left=t-time[j-1],right=time[j+1]-t;
+    return 3*(left+right)/((2*right+left)/d[j-1]+(2*left+right)/d[j]);
+   });
+   if(name==='walk')m[2]=slopes.meal[key][2];
   }
  }
- const p=frac(phase+n*.363),active=ease((fusion-.73)/.27);
- carrier(x,y+center+ry,4,p,.77+fusion*.23);
- if(active>0){
-  group(x,y,1,()=>{arrow(12,16,12,detail?55:33,gold,1.9,5);
-   const d=mix(detail?-61:-43,detail?100:76,p);
-   marker('g',0,d,6.5,ease(p*6)*ease((1-p)*5));
-  },0,active*(n?1:clamp(val*2.5+.32)))
- }
-}
-// All hepatic labels, transport arrows and captions use the same net flux.
-function liverFlow(){return st.liver<-.07?-1:st.liver>.07?1:0}
-function gate2(x,y,detail=false){
- const release=liverFlow()>0,phase=release?st.hp:st.hm,p=frac(phase);
- carrier(x,y,2,p);
- const v=liverFlow()?clamp(.45+(Math.abs(st.liver)-.07)*7.5):0;
- group(x,y,1,()=>{
-  const inside=detail?(compact?-67:-89):-51,outer=detail?66:60;
-  const start=release?inside:outer,end=release?outer:inside;
-  arrow(-13,release?16:-16,-13,end*.83,gold,2.3,7);
-  marker('g',0,mix(start,end,p),6.7,ease(p*8)*ease((1-p)*6));
- },0,v)
-}
-function glycogen(x,y,s){
- // 分枝の先端から単位が増減する模式図
- const tree=[[0,0,-1],[-1,0,0],[1,0,0],[0,-1,0],[2,0,2],[-2,0,1],[0,-2,3],[-1,1,1],[1,-1,2],[-2,-1,5],[2,1,4],[3,0,4],[-3,0,5],[-1,-2,6],[-1,2,7],[2,-1,8],[-2,1,7],[3,1,10],[0,-3,6],[0,2,14],[-3,-1,9],[4,0,11],[-1,-3,13],[2,2,10],[-4,0,12],[1,-3,18],[3,-1,15],[-2,2,16],[-3,1,16],[4,1,17],[3,2,23],[-4,-1,20],[4,-1,21],[-3,2,27],[4,-2,32]];
- const units=clamp((st.store-.28)*1.35)*tree.length+4;
- group(x,y,s,()=>{
-  for(let j=0;j<tree.length;j++){
-   const [a,b,l]=tree[j],f=clamp(units-j);if(!f)break;
-   if(l>=0){let [h,v]=tree[l];line(a*11,b*10,h*11,v*10,'#b9781f',2)}
-   marker('g',a*11,b*10,5.65,f)
+ function read(t,cond){
+  t=limit(t);cond=valid(cond);
+  let j=0;
+  while(j<time.length-2&&t>time[j+1])j++;
+  const h=time[j+1]-time[j],u=(t-time[j])/h,v=1-u,values={};
+  for(const {key} of rows){
+   const y=series[cond][key],m=slopes[cond][key];
+   values[key]=v*v*(1+2*u)*y[j]+u*u*(1+2*v)*y[j+1]+u*v*h*(v*m[j]-u*m[j+1]);
   }
- })
-}
-function islet(){
- const cells=[[-70,-24,25,1],[-35,-34,25,0],[0,-37,27,0],[34,-32,25,1],[68,-23,23,0],[-88,7,20,0],[-80,32,18,0],[86,6,20,1],[76,35,21,0],[0,11,21,0],[-37,14,40,0],[36,15,37,1]];
- ellipse(0,1,108,65,'#fff3d9','#e9b676',1.45);
- for(let [x,y,r,a] of cells){
-  const color=a?pink:blue;
-  dot(x,y,r,radial(x,y,r,a?'#fff1f5':'#f0faff',a?'#ffd4e3':'#c1e4f8',a?'#eda1c0':'#92c8e8'),a?'#b6527b':'#3578a6',1.45);
-  nucleus(x-4,y-r*.25,r*.34);
-  for(let j=0;j<8;j++){let q=j*TAU/8+.28;marker(a?'a':'i',x+r*.73*cos(q),y+r*.72*sin(q),r*.09,.85)}
-  if(r>30)txt(a?'α細胞':'β細胞',x,y+6,16,color,'center',700,4)
+  return values;
  }
-}
-function secrete(x,y,a,amt=1,scale=1){
- const phase=a?st.ba:st.by,val=a?st.alpha:st.beta;
- group(x,y,scale,()=>{
-  arrow(-14,7,-14,47,a?pink:blue,2,6);
-  for(let j=0;j<3;j++){
-   const p=frac(phase+j/3);
-   marker(a?'a':'i',sin(p*3.4)*3,-11+p*72,6.4,clamp(val*4+.25-j*.26)*ease(p*6)*ease((1-p)*4))
-  }
- },0,clamp(.38+val*1.95)*amt)
-}
-function stateL(){
- return liverFlow()<0?'合成':liverFlow()>0?'分解':'ほぼ均衡'
-}
-function fibers(x,y,w,h,ex){
- group(x,y,1,()=>{
-  const n=7-ex*1.4*sin(t*1.8),step=w/n;
-  for(let i=0;i<3;i++){
-   const v=(h/3)*i;
-   box(0,v,w,h/3-2,4,grad(0,v,0,v+h/3,'#ed9687','#ffd2bc','#f09c8b'),'#da8d7e',.85);
-   for(let j=step*.45;j<w-4;j+=step){
-    line(j,v+1,j,v+h/3-3,'#b65d58',1.4);
-    for(let l of [-1,1])line(j+6*l,v+1,j+6*l,v+h/3-3,'#fbe6dc',2)
-   }
-  }
- },0,.65)
-}
-function droplet(x,y,r){
- dot(x,y,r,radial(x,y,r,'#fffef2','#ffefa9','#f9d173'),'#ce9c38',1.75);
- path('M'+(x-r*.7)+' '+(y-r*.36)+' q'+r*.16+' '+(-.31*r)+' '+r*.46+' '+(-.34*r),null,'#fffef2',3)
-}
-function lowerCell(fat){
- const v=fat?st.f:st.m,phase=fat?st.fp:st.mp;
- const shape='M20 0H333Q364 2 363 37L362 83Q361 120 325 122L47 121Q4 122 2 84L1 29Q1 6 20 0Z';
- path(shape,grad(0,0,0,120,fat?'#fff9e7':'#fff4ef',fat?'#ffedb2':'#ffdfd4'),fat?'#c59b4e':'#d88a7c',2);
- if(fat){droplet(317,70,39);droplet(285,99,14);nucleus(33,83,16);mito(69,92,.76,.35)}
- else {fibers(26,84,300,27,st.ex);nucleus(343,70,12);mito(45,73,.68,-.6);mito(114,74,.67,.15)}
- membrane(16,345,0,[52]);receptor(52,0,'i');
- if(!compact){pulse(67,19,98,22,t*.2,blue,st.r);txt('インスリン',53,38,13.5,blue,'center',650,4);txt('受容体',53,55,13.5,blue,'center',650,4)}
- const xs=fat?[130,180,230,280]:[127,185,244,302];
- xs.forEach((x,n)=>gate4(x,0,n,v,phase,false,fat));
- if(!compact){
-  txt('GLUT4',xs[0]-9,55,15,violet,'center',700,4);
-  if(fat)txt('脂肪滴',323,69,14,'#855a0a','center',650,4)
-  else if(st.ex>.04)txt('筋収縮',171,98,15,brick,'center',700,4);
+ const H=468,ink='#173f39',muted='#49685e',ns='http://www.w3.org/2000/svg';
+ const fmt=(key,n)=>key==='g'?String(Math.round(n)):n.toFixed(2);
+ const when=(t,c)=>{const n=Math.round(t);return !n?'0分':c==='fast'?(n<0?'−':'')+Math.abs(n)+'分':(n<0?'食前':'食後')+Math.abs(n)+'分'};
+ const px=v=>Math.round(v*100)/100;
+ let root,svg,watch,main='meal',versus='',now=0,layout,seek,id=0;
+ function node(parent,name,attrs={},content){
+  const el=document.createElementNS(ns,name);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(content!==undefined)el.textContent=content;
+  parent.appendChild(el);
+  return el;
  }
-}
-function sense(x,y,small=false){
- const d=Math.min(1,Math.abs(st.g-90)/(st.g>=90?26:6));
- const r=small?33:45;
- arrow(x,y,x,y-r,teal,1.8,6);
- dot(x,y-r*frac(t*.13),2.6+d*1.9,teal,'white',1);
- txt('感知',x-(small?19:23),y-r*.66,small?12:14,teal,'center',700,4)
-}
-function overview(){
- if(compact)return smallOverview();
- vessel(784,188,67);
- txt('膵臓',76,21,19);txt('膵島',264,21,19);
- group(6,62,1.05,pancreas);
- dot(103,90,9,'#fff7',teal,1.6);line(110,83,180,54,muted,1.3,[3,4]);line(111,96,180,148,muted,1.3,[3,4]);
- group(264,103,1,islet);
- sense(194,201);secrete(227,153,false);secrete(300,153,true);
- txt('肝臓',459,21,19);txt('肝細胞',561,21,19);
- txt('グリコーゲン'+stateL(),696,21,15,gold);
- group(393,56,1.07,liverIcon);
- dot(486,86,8,'#fff8',teal,1.6);line(493,80,537,51,muted,1.3,[3,4]);line(492,91,540,152,muted,1.3,[3,4]);
- path('M528 86Q528 42 572 41L725 41Q769 42 771 86V127Q769 162 731 162H563Q528 162 528 128Z',grad(0,38,0,162,'#ffebdd','#fff5e9'),'#c88962',2);
- nucleus(565,85,22);mito(608,60,.71,-.12);mito(601,100,.64,.51);mito(745,73,.67,.9);
- membrane(549,750,162,[574,623,690]);receptor(574,162,'i',true);receptor(623,162,'a',true);
- pulse(582,134,645,93,t*.24,blue,clamp(st.i*1.7));pulse(625,133,654,100,t*.22,pink,clamp(st.a*2));
- glycogen(680,82,.99);gate2(690,162);txt('GLUT2',736,133,15,teal,'center',700,4);
- if(st.gut>.1){
-  group(0,0,1,()=>{txt('小腸から吸収',62,164,14,gold);arrow(113,163,127,196,gold,2.2);marker('g',118+13*frac(st.ap),148+58*frac(st.ap),6.5)},0,clamp(st.gut*1.7))
- }
- group(10,282,1,()=>lowerCell(false));group(410,282,1,()=>lowerCell(true));
- txt('筋細胞',19,429,19,ink,'left');txt('脂肪細胞',420,429,19,ink,'left');
- for(const [x,m] of [[367,st.m],[766,st.f]])txt(m>.46?'取り込みが増加':'グルコースの取り込み',x,429,15,muted,'right',550)
-}
-function smallOverview(){
- vessel(420,146,55);
- txt('膵臓の膵島',107,16,17);txt('肝細胞',319,16,17);
- group(108,81,.79,islet);
- sense(43,154,true);secrete(78,119,false,1,.88);secrete(137,119,true,1,.88);
- box(222,36,190,88,27,'#fff1df','#c88962',1.6);nucleus(251,67,15);
- membrane(238,396,124,[251,285,344]);receptor(251,124,'i',true,.73);receptor(285,124,'a',true,.73);
- glycogen(317,68,.67);gate2(344,124);txt('GLUT2',380,97,14,teal,'center',700,4);txt('グリコーゲン'+stateL(),320,41,13,gold,'center',650,4);
- for(let j=0;j<2;j++){
-  const x=j*210;
-  group(x+5,225,.55,()=>lowerCell(!!j));
-  txt(j?'脂肪細胞':'筋細胞',x+104,321,18);
-  txt('GLUT4',x+60,256,13,violet,'center',700,3)
- }
- txt(st.ex>.04?'筋収縮＋インスリン':'インスリンに応答',105,343,14,muted);
- txt('インスリンに応答',315,343,14,muted)
-}
-function isletScene(){
- const baseline=H-118;
- vessel(W,H-78,70);
- txt('膵島（ランゲルハンス島）',W/2,22,compact?18:22);
- const s=compact?55:85;
- box(W/2-s-8,baseline+6,2*s+16,31,12,'#edf7f1');
- txt('血糖の変化を感知',W/2,baseline+21,compact?13:16,teal);
- for(let j of [-1,1]){
-  const x=W/2+(s+5)*j;
-  arrow(x,baseline+46,x,baseline+10,teal,2,6);
-  dot(x,baseline+46-36*frac(.13*t),3.5,teal,'white',1);
- }
- for(let j=0;j<2;j++){
-  const type=j?'a':'i',col=j?pink:blue,x=(j+.5)*W/2,w=W/2-(compact?13:38);
-  const v=j?st.alpha:st.beta,phase=j?st.ba:st.by;
-  box(x-w/2,51,w,baseline-51,[64,64,26,26],grad(0,51,0,baseline,j?'#ffd9e7':'#cfeafb',j?'#fff2f7':'#effaff'),j?'#c35b88':'#538cb9',2);
-  txt(j?'α細胞':'β細胞',x,81,22,col);
-  const state=v>(j?.30:.21)?'多い':v<(j?.22:.15)?'少ない':'基礎分泌';
-  txt((j?'グルカゴン':'インスリン')+'の分泌',x,111,compact?15:17,col);
-  const length=w*.63;
-  box(x-length/2,133,length,10,5,'#fff');box(x-length/2,133,length*v,10,5,col);
-  txt(state==='基礎分泌'?state:'分泌が'+state,x,158,14,col);
-  nucleus(x-w*.25,baseline-65,compact?22:33);
-  mito(x+w*.28,baseline-80,.84,-.45);
-  for(const [xx,yy] of [[.22,38],[.33,49],[.19,63],[-.23,21],[-.36,40],[.33,19]]){
-   const gx=x+w*xx,gy=baseline-yy;dot(gx,gy,10,'#fff',col,1.25);marker(type,gx,gy,5.6)
-  }
-  const p=frac(phase),q=ease((p-.34)/.1)*ease((.91-p)/.14),gy=baseline-(11+62*(1-ease(p/.41)));
-  membrane(x-w/2+13,x+w/2-13,baseline,[x]);
-  if(q>.03){
-   path('M'+(x-13)+' '+baseline+'c0 -31 26 -31 26 0','#ffe6de',col,4.2);
-   path('M'+(x-13)+' '+baseline+'c0 -31 26 -31 26 0',null,'#f7edae',2)
-  }else{membrane(x-7,x+7,baseline)}
-  if(p<.42)group(x,gy,1,()=>{dot(0,0,13,'#fff',col,1.8)},0,ease(p*10)*ease((.42-p)*16));
-  for(let n=0;n<3;n++){
-   const z=clamp((p-.38-n*.03)/.55);
-   marker(type,x+(n-1)*(6+15*z),mix(gy-(n%2)*6,baseline+96,z),4.3+3.2*z,ease(p*9)*ease((1-p)*9))
-  }
-  arrow(x+34,baseline+12,x+34,baseline+57,col,2.4,7);
-  if(!compact)txt('分泌小胞',x+w*.26,baseline-115,15,col)
- }
-}
-function liverScene(){
- const y=H-144,u=W*.15,v=W*.38,g=W*.74;
- box(8,48,W-16,y-48,[64,64,32,32],grad(0,48,0,y,'#ffeadc','#fff8e9'),'#c68360',2);
- txt('肝細胞',W/2,21,21);
- vessel(W,y+57,78);
- nucleus(W*.111,105,compact?25:38);mito(W*.25,80,.9,-.42);mito(W*.925,120,.92,.86);
- membrane(30,W-30,y,[u,v,g]);
- group(u,y,1.55,()=>receptor(0,0,'i',true));
- group(v,y,1.55,()=>receptor(0,0,'a',true));
- pulse(u+26,y-26,W*.55,108,t*.18,blue,clamp(st.i*2.3+.07));
- pulse(v+18,y-27,W*.57,136,t*.2,pink,clamp(st.a*2.6+.06));
- txt('インスリン',u,y-68,compact?14:17,blue,'center',700,4);txt('受容体',u,y-48,compact?14:17,blue,'center',700,4);
- txt('グルカゴン',v,y-68,compact?14:17,pink,'center',700,4);txt('受容体',v,y-48,compact?14:17,pink,'center',700,4);
- const a=compact?1.1:1.6;glycogen(g,139,a);
- const active=liverFlow()<0?blue:liverFlow()>0?pink:muted;
- txt(liverFlow()<0?'合成を促進':liverFlow()>0?'分解を促進':'',W*.41,compact?125:141,compact?14:17,active,'center',650,4);
- if(!compact)txt('グルコース',g+27,210,16,gold,'left',600);
- txt('グリコーゲンの'+stateL(),W*.665,74,compact?16:19,gold,'center',700,3);
- group(g,y,1.64,()=>gate2(0,0,true));
- txt('GLUT2',W*.88,y-41,compact?16:19,teal,'center',700,4);
- txt(liverFlow()<0?'取り込み':liverFlow()>0?'放出':'ほぼ均衡',W*.88,y+32,compact?15:18,gold,'center',700,3)
-}
-function tissueScene(fat){
- const a=compact?1.1:1.52,y=compact?131:142,x=compact?66:102;
- const v=fat?st.f:st.m,phase=fat?st.fp:st.mp;
- vessel(W,6,76);
- const col=fat?'#d3a04c':'#cf7a6f';
- box(6,y,W-12,H-y-10,[42,42,65,65],grad(0,y,0,H,fat?'#fffaed':'#fff6ef',fat?'#fff0c3':'#ffe1d5'),col,2);
- if(fat){droplet(W*.86,H-88,compact?45:60);droplet(W*.7,H-60,22);mito(W*.28,H-60,.82,.7)}
- else {fibers(38,H-104,W-76,70,st.ex)}
- const xs=[.39,.56,.73,.90].map(q=>W*q);
- membrane(31,W-31,y,[x]);
- group(x,y,a,()=>receptor(0,0,'i'));
- const m=compact?14:17;
- txt('インスリン',x,y+51,m,blue,'center',700,4);txt('受容体',x,y+72,m,blue,'center',700,4);
- pulse(x+16,y+31,x+36,y+121,t*.2,blue,clamp(st.r*2.4+.1));
- const target=22+74*(1-progress4(1,v));
- pulse(x+40,y+123,xs[1]-a*24,y+target,t*.2,blue,clamp(st.r*2.4+.1));
- txt('細胞内の信号',x+4,y+110,m,blue,'center',650,4);
- for(let n=0;n<4;n++)group(xs[n],y,a,()=>gate4(0,0,n,v,phase,true,fat));
- line(xs[0]-a*18,y-22,xs[0]-a*9,y-11,violet,1.5);txt('GLUT4',xs[0]-a*36,y-28,m+1,violet,'center',750,4);
- const rising=sample(k,t+1)[fat?'f':'m']>v;
- const note=v>.79?'膜上のGLUT4が多い':v<.23?'GLUT4の多くは小胞の膜にある':rising?'GLUT4をもつ小胞が膜へ移動':'GLUT4が細胞内へ戻る';
- txt(note,W*.64,y+(compact?142:170),compact?14:18,violet,'center',700,4);
- txt(fat?'脂肪細胞':'骨格筋の筋細胞',W*.29,H-64,compact?19:21,ink,'center',700,5);
- if(!fat&&st.ex>.04){
-  txt('筋収縮からも信号',W*.72,H-64,compact?15:18,brick,'center',700,5);
-  pulse(W*.84,H-81,xs[3],y+23+74*(1-progress4(3,v)),t*.18,brick,st.ex)
- }
- if(fat)txt('脂肪滴',W*.86,H-73,15,'#8f630d','center',700,4)
-}
-function compareTissues(){
- const mid=W*.5,z=(mid-18)/365,m=compact?15:18,y=compact?148:168;
- const work=st.ex>.04;
- // A common vessel and clock make the two membrane responses directly comparable.
- txt('筋細胞',mid*.5,24,m+3,ink);txt('脂肪細胞',mid*1.5,24,m+3,ink);
- vessel(W,41,compact?64:67);
- line(mid,110,mid,H-26,'#c1d6ca',1.45,[4,5]);
- for(let j=0;j<2;j++){
-  const x=(j+.5)*mid,v=j?st.f:st.m;
-  group(9+j*mid,y,z,()=>lowerCell(!!j));
-  const stimulation=!j&&work?'インスリン＋筋収縮':'インスリン';
-  txt(stimulation,x,compact?124:131,m-1,!j&&work?brick:blue,'center',640,4);
-  const base=compact?250:326;
-  txt('膜上のGLUT4',x,base,m,violet);
-  const width=mid*.73;
-  box(x-width/2,base+14,width,11,5,'#eee9f5');
-  box(x-width/2,base+14,Math.max(9,width*clamp(v)),11,5,violet);
-  const note=v>.73?'多い':v<.225?'少ない':sample(k,t+1)[j?'f':'m']>v?'増加中':sample(k,t+1)[j?'f':'m']<v?'減少中':'ほぼ一定';
-  txt(note,x,base+52,m,ink);
- }
- txt('紫の棒は膜上のGLUT4の相対量（模式値）',mid,H-19,compact?14:16,muted,'center',530)
-}
-function scaleCanvas(el,w,h){
- const ctx=el.getContext('2d'),ratio=Math.min(3,Math.max(1,devicePixelRatio||1));
- const aw=Math.round(el.clientWidth*ratio),ah=Math.round(el.clientHeight*ratio);
- if(el.width!==aw||el.height!==ah){el.width=aw;el.height=ah}
- ctx.setTransform(aw/w,0,0,ah/h,0,0);ctx.lineJoin='round';ctx.lineCap='round';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);return ctx;
-}
-function diagram(){
- const fig=$('fig');
- compact=$('viewport').clientWidth<575&&!(document.body.classList.contains('expand')&&matchMedia('(min-width:620px) and (max-height:540px) and (orientation:landscape)').matches);W=compact?420:784;H=compact?(scene===0?358:392):448;
- const ratio=W+' / '+H;
- if(fig.style.aspectRatio!==ratio)fig.style.aspectRatio=ratio;
- c=scaleCanvas(fig,W,H);
- [overview,isletScene,liverScene,()=>tissueScene(false),()=>tissueScene(true),compareTissues][scene]()
-}
-const left=33,right=18;
-function plot(){
- const el=$('plot'),w=chartW=el.clientWidth,h=chartH=el.clientHeight;
- c=scaleCanvas(el,w,h);
- const a=12,b=Math.round(h*.385),d=Math.round(h*.625),e=h-30,r=w-right;
- const X=u=>mix(left,r,u/END);
- const Y=(key,v)=>key==='g'?mix(b,a,(v-70)/100):mix(e,d,v);
- const exercise=k===2||compare===2;
- for(const [u,v] of [[a,b],[d,e]]){
-  if(exercise){box(X(15),u,X(60)-X(15),v-u,0,'#ebf6ef')}
-  for(let j=0;j<=240;j+=60)line(X(j),u,X(j),v,'#e7efeb',1);
-  for(let j of (u===a?[80,120,160]:[0,.5,1])){
-   const yy=Y(u===a?'g':'i',j);
-   line(left,yy,r,yy,'#dce8e1',1);
-   txt(j.toString(),left-8,yy,12,muted,'right',500);
-  }
-  line(left,v,r,v,'#a4bbae',1);line(left,u,left,v,'#a4bbae',1);
- }
- if(exercise)txt('運動',X(37.5),a+9,11,teal,'center',700,2);
- for(let j=0;j<=240;j+=60)txt(j===240?'240分':j.toString(),X(j)-(j===240?3:0),e+17,12,muted,'center',500);
- const stroke=(s,key,color,secondary)=>{
-  const ys=series[s];
-  const trace=(end,opacity,width,dash)=>{
-   c.save();c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=opacity;c.setLineDash(dash);
-   c.moveTo(left,Y(key,ys[0][key]));
-   for(let i=5;i*DT<end;i+=5)c.lineTo(X(i*DT),Y(key,ys[i][key]));
-   c.lineTo(X(end),Y(key,sample(s,end)[key]));c.stroke();c.restore()
+ function render(){
+  if(!svg||!svg.isConnected||!svg.clientWidth){layout=null;return}
+  const W=svg.clientWidth,small=W<410,L=small?34:40,R=W-(small?15:21),cw=R-L;
+  const x=t=>L+cw*(t+60)/300;
+  const f=small?12:13,mark='mealCurveCut'+id;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.replaceChildren();
+  const text=(x,y,s,size=f,color=ink,anchor='start',weight=500)=>node(svg,'text',{x,y,'font-size':size,fill:color,'text-anchor':anchor,'font-weight':weight},s);
+  const line=(x1,y1,x2,y2,color,w=1,dash='none')=>node(svg,'line',{x1,y1,x2,y2,stroke:color,'stroke-width':w,'stroke-dasharray':dash});
+  const defs=node(svg,'defs');
+  const cut=node(node(defs,'clipPath',{id:mark,clipPathUnits:'userSpaceOnUse'}),'rect',{x:0,y:0,width:0,height:H});
+  const legend=(start,cond,dash)=>{
+   line(start,15,start+19,15,ink,2.2,dash?'5 3':'none');
+   node(svg,'circle',{cx:start+9,cy:15,r:3.1,fill:dash?'white':ink,stroke:ink,'stroke-width':1.5});
+   text(start+24,19,title[cond],f,ink,'start',650);
+   return start+24+title[cond].length*f+14;
   };
-  if(secondary)trace(END,.66,1.8,[4,4]);else{trace(END,.45,2.3,[]);trace(t,1,2.9,[])}
- };
- const lines=[['g','#bb6906'],['i',blue],['a',pink]];
- if(compare>=0)for(let [key,col] of lines)stroke(compare,key,col,true);
- for(let [key,col] of lines)stroke(k,key,col,false);
- for(const [u,v] of [[a,b],[d,e]])line(X(t),u,X(t),v,teal,1.5,[3,3]);
- for(let [key,col] of lines){
-  if(compare>=0)dot(X(t),Y(key,sample(compare,t)[key]),3.45,'#fff',col,1.6);
-  dot(X(t),Y(key,st[key]),4.7,col,'white',1.45)
+  const after=legend(5,main,false);
+  if(versus)legend(after,versus,true);
+  const clock=text(W-6,20,'',small?13:15,ink,'end',700);
+  line(3,30,W-3,30,'#d1e3dc');
+  const entries=[];
+  rows.forEach(({key,name,unit,col,min,max,ticks,base},j)=>{
+   const top=73+j*123,bottom=top+82;
+   const y=v=>bottom-(v-min)/(max-min)*82;
+   const head=top-19;
+   text(4,head,name,small?14:16,ink,'start',700);
+   text(7+name.length*(small?14:16),head,unit,small?11:12,muted);
+   function stat(end,other){
+    if(versus){
+     const right=end-(small?37:42);
+     line(right-17,head-5,right,head-5,col,1.8,other?'4 2':'none');
+     node(svg,'circle',{cx:right-8.5,cy:head-5,r:3.1,fill:other?'white':col,stroke:col,'stroke-width':1.5});
+    }
+    return text(end,head,'',small?15:17,col,'end',other?550:750);
+   }
+   const value=stat(W-6-(versus?(small?67:80):0),false),other=versus?stat(W-6,true):null;
+   node(svg,'rect',{x:L,y:top,width:x(0)-L,height:bottom-top,fill:'#f2f8f5'});
+   for(const t of [-60,0,60,120,180,240]){
+    const xx=x(t);
+    line(xx,top,xx,bottom,'#dfeae6');
+    if(j===2)text(xx,bottom+18,t<0?'−60':t,small?11:12,muted,'middle');
+   }
+   ticks.forEach(n=>{
+    const yy=y(n);
+    line(L,yy,R,yy,n===base?'#acc7bb':'#e1ede7',n===base?1.2:1);
+    text(L-6,yy+4,n,small?11:12,n===base?ink:muted,'end',n===base?650:500);
+   });
+   line(L,top,L,bottom,'#87a89a');
+   line(L,bottom,R,bottom,'#87a89a');
+   line(x(0),top-5,x(0),bottom,muted,1.4,'3 3');
+   if(!j){
+    const label=main==='fast'?'0分':'食事';
+    const tx=x(0)-7,ty=top+13;
+    text(tx,ty,label,small?11:12,muted,'end',650);
+   }
+   const curve=(c,compare)=>{
+    const coords=time.map((_,i)=>[x(time[i]),y(series[c][key][i])]);
+    let d='M'+coords[0].map(px).join(' ');
+    for(let i=1;i<time.length;i++){
+     const [a,b]=coords[i-1],[p,q]=coords[i],dy=(time[i]-time[i-1])/3;
+     const slope=slopes[c][key],k=82/(max-min);
+     d+=' C'+[a+(p-a)/3,b-dy*slope[i-1]*k,p-(p-a)/3,q+dy*slope[i]*k,p,q].map(px).join(' ');
+    }
+    const attrs={d,fill:'none',stroke:col,'stroke-linecap':'round','stroke-linejoin':'round'};
+    if(compare)attrs['stroke-dasharray']='5 5';
+    node(svg,'path',{...attrs,'stroke-width':compare?1.75:2.3,opacity:compare?.33:.30});
+    node(svg,'path',{...attrs,'stroke-width':compare?2.2:3,'clip-path':'url(#'+mark+')',opacity:compare?.87:1});
+   };
+   if(versus)curve(versus,true);
+   curve(main,false);
+   const cursor=line(0,top-3,0,bottom+3,'#234d43',1.35);
+   const marker=compare=>node(svg,'circle',{r:compare?4.7:4.6,fill:compare?'white':col,stroke:compare?col:'white','stroke-width':compare?1.9:1.65});
+   const ghost=versus?marker(true):null,dot=marker(false);
+   entries.push({key,value,other,y,cursor,dot,ghost});
+  });
+  text((L+R)/2,438,'時間（分）',f,ink,'middle',650);
+  text(W/2,460,'ホルモンの量は、それぞれ0分を1とした相対値',small?11:12,muted,'middle');
+  layout={W,L,R,x,entries,cut,clock};
+  paint();
  }
- const y=b+(d-b)*.31,z=b+(d-b)*.7;
- txt('血中ホルモン濃度',0,y,15,ink,'left',700);txt('相対値',w-1,y,12,muted,'right',500);
- const fs=w<305?12:13;
- for(let i=0;i<2;i++){
-  const x=w*.5*i+(i?7:0),key=i?'a':'i',col=i?pink:blue;
-  marker(key,x+6,z,6);txt(i?'グルカゴン':'インスリン',x+17,z,fs,col,'left');
-  txt(st[key].toFixed(2),w*.5*(i+1)-(i?1:9),z,fs+1,col,'right',700)
+ function paint(){
+  if(!layout)return;
+  const {x,entries,cut,clock}=layout,primary=read(now,main),second=versus?read(now,versus):null,pos=x(now);
+  const clockLabel=when(now,main);
+  clock.textContent=clockLabel;
+  cut.setAttribute('width',pos);
+  const description=[];
+  entries.forEach(({key,value,other,y,cursor,dot,ghost},j)=>{
+   const n=fmt(key,primary[key]);
+   value.textContent=n;
+   cursor.setAttribute('x1',pos);cursor.setAttribute('x2',pos);
+   dot.setAttribute('cx',pos);dot.setAttribute('cy',y(primary[key]));
+   if(ghost){
+    other.textContent=fmt(key,second[key]);
+    ghost.setAttribute('cx',pos);ghost.setAttribute('cy',y(second[key]));
+   }
+   description.push(rows[j].name+n+(key==='g'?' mg/100 mL':'')+(ghost?'、'+title[versus]+'では'+other.textContent:''));
+  });
+  svg.setAttribute('aria-valuenow',Math.round(now));
+  svg.setAttribute('aria-valuetext',title[main]+'、'+clockLabel+'、'+description.join('、'));
  }
+ function update(t,cond,vs=''){
+  const c=valid(cond),v=has(vs)&&vs!==c?vs:'';
+  const rebuild=main!==c||versus!==v||!layout;
+  now=limit(t);main=c;versus=v;
+  if(!svg)return;
+  if(rebuild||svg.clientWidth!==layout.W)render();else paint();
+ }
+ function mount(el,onSeek){
+  if(watch)watch.disconnect();
+  if(svg)svg.remove();
+  root=el;id++;layout=null;
+  seek=typeof onSeek==='function'?onSeek:()=>{};
+  svg=document.createElementNS(ns,'svg');
+  svg.style.cssText='display:block;width:100%;max-width:100%;height:'+H+'px;max-height:none;overflow:hidden;background:white;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;stroke:none';
+  const props={role:'slider',tabindex:0,'aria-label':'グラフの時刻を移動','aria-valuemin':-60,'aria-valuemax':240,'aria-orientation':'horizontal'};
+  for(const [k,v] of Object.entries(props))svg.setAttribute(k,v);
+  root.replaceChildren(svg);
+  let pointer=null,last=null;
+  const move=e=>{
+   if(!layout)return;
+   const box=svg.getBoundingClientRect(),{W,L,R}=layout;
+   if(!box.width)return;
+   const t=limit(Math.round(((e.clientX-box.left)*W/box.width-L)/(R-L)*300-60));
+   if(t!==last){last=t;seek(t)}
+  };
+  svg.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||!layout)return;
+   const box=svg.getBoundingClientRect(),dy=(e.clientY-box.top)*H/box.height;
+   if(dy<61||dy>429)return;
+   pointer=e.pointerId;last=null;
+   svg.setPointerCapture(pointer);move(e);
+  };
+  svg.onpointermove=e=>{if(pointer===e.pointerId)move(e)};
+  svg.onpointerup=e=>{if(pointer===e.pointerId){move(e);pointer=null}};
+  svg.onpointercancel=svg.onlostpointercapture=()=>{pointer=null};
+  svg.onkeydown=e=>{
+   const step=e.shiftKey?10:1,t=Math.round(now);
+   const map={ArrowLeft:t-step,ArrowDown:t-step,ArrowRight:t+step,ArrowUp:t+step,Home:-60,End:240,PageUp:t+30,PageDown:t-30};
+   if(!Object.prototype.hasOwnProperty.call(map,e.key))return;
+   e.preventDefault();e.stopPropagation();seek(limit(map[e.key]));
+  };
+  render();
+  watch=new ResizeObserver(()=>{if(!layout||layout.W!==svg.clientWidth)render()});watch.observe(svg);
+ }
+ window.Meal={mount,update,read};
+})();
+
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+let m=0,r=0,t=0,cond='meal',vs='',running=false,stopping=false,mask=false,phase=-1,prevTime=0,raf=0,focus=false,stepStop=4;
+const modes=['高いとき','低いとき','両方を比較','食後のグラフ'];
+const menus=['meal','carbs','walk','fast'], menuNames=['食後','糖質多め','食後＋運動','食事なし'];
+const routes=['グルカゴン','アドレナリン','糖質コルチコイド'];
+
+const high=[
+ ['血糖濃度の上昇を感知','炭水化物を含む食事の後は、小腸からグルコースが吸収されます。血糖濃度の上昇を、視床下部とすい臓のB細胞が感知します。'],
+ ['インスリンの分泌が増える','視床下部から副交感神経を通して、すい臓のB細胞に信号が届きます。B細胞は血糖濃度の上昇も直接感知し、インスリンを多く分泌します。'],
+ ['糖を取り込み、蓄える','インスリンは血液で運ばれます。筋肉などがグルコースを取り込んで使い、肝臓や筋肉では、グルコースからグリコーゲンをつくる反応が進みます。'],
+ ['血糖濃度が下がる','血液中のグルコースが減り、血糖濃度が元の範囲に近づくと、B細胞への刺激が弱まり、インスリンの分泌量も減ります。']];
+const low=[
+ [['血糖濃度の低下を感知','食事をとらない間も、細胞はグルコースを使い続けます。血糖濃度が下がると、視床下部とすい臓のA細胞がその変化を感知します。'],
+ ['グルカゴンの分泌が増える','視床下部から交感神経を通して、すい臓のA細胞に信号が届きます。A細胞は血糖濃度の低下も直接感知し、グルカゴンを多く分泌します。'],
+ ['蓄えた糖を血液へ送る','血液で運ばれたグルカゴンが肝臓に働きます。グリコーゲンの分解が進み、グルコースが血液中に放出されます。']],
+ [['血糖濃度の低下を感知','血糖濃度が下がると、間脳の視床下部がその変化を感知します。次は、副腎につながる神経をたどりましょう。'],
+ ['副腎髄質から分泌','視床下部から交感神経を通して、副腎の内側にある髄質に信号が届きます。副腎髄質からアドレナリンが分泌されます。'],
+ ['蓄えた糖を血液へ送る','アドレナリンが肝臓に働き、グリコーゲンの分解が進みます。肝臓はグルコースを血液中に送り出します。']],
+ [['血糖濃度の低下を感知','血糖濃度の低下を視床下部が感知します。ここでは、低下が続くときに比較的ゆっくり働く経路を見ます。'],
+ ['下垂体前葉から副腎皮質へ','視床下部が放出ホルモンを分泌します。これを受けた下垂体前葉は副腎皮質刺激ホルモンを分泌し、副腎の外側にある皮質を刺激します。'],
+ ['材料から糖をつくる','副腎皮質から糖質コルチコイドが分泌されます。肝臓では、タンパク質が分解されてできたアミノ酸などからグルコースをつくる反応が進みます。']]
+];
+low.forEach(v=>v.push(['血糖濃度が上がる','肝臓から血液中にグルコースが供給されます。血糖濃度が元の範囲に近づくと、低下をきっかけとする刺激も弱まります。']));
+const both=[['何が変化した？','血液中のグルコースの濃度がいつもより高いか、低いかを、視床下部やすい臓の細胞が感知します。'],['どこから何が出る？','高いときは副交感神経、低いときは交感神経が働きます。低いときは、下垂体前葉を通るホルモンの経路もあります。'],['肝臓では何が起こる？','高いときはグリコーゲンを合成して蓄えます。低いときはグリコーゲンを分解したり、アミノ酸などからグルコースをつくったりします。'],['変化を打ち消す','高ければ下げ、低ければ上げる働きによって、血糖濃度は一定の範囲に保たれます。このように、体内の状態を一定の範囲に保つ性質を恒常性といいます。']];
+const lessons=()=>m===0?high:m===1?low[r]:both;
+const title=['感知','伝達','作用','回復'];
+const take=()=>{
+ if(phase===3)return ['負のフィードバック','起きた変化を打ち消すように働き、元に近づくと調節の刺激が弱まります。'];
+ if(m===2)return ['比べてみよう','血糖濃度を下げるホルモンと上げるホルモン。種類が多いのはどちらでしょう？'];
+ if(!m)return phase===0?['感知する場所は2つ','B細胞はすい臓のランゲルハンス島にあります。視床下部は間脳の一部です。']:phase===1?['情報を伝える2つの方法','神経は信号を伝え、ホルモンは血液で運ばれます。']:['グリコーゲンとは','多数のグルコースがつながったものです。肝臓や筋肉に蓄えられます。'];
+ return [['A細胞とB細胞','どちらもすい臓のランゲルハンス島にあります。A細胞はグルカゴン、B細胞はインスリンを分泌します。'],['副腎の内側と外側','副腎は腎臓の上にあります。内側の髄質と外側の皮質で、異なるホルモンを分泌します。'],['他の経路との違い','糖質コルチコイドは、糖以外の材料からグルコースをつくる働きを促します。']][r];
+};
+const glyph=(s)=>'<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">'+(s.startsWith('M')?'<path d="'+s+'"/>':'<use href="#i-'+s+'"/>')+'</svg>';
+const symbols=['M3 17l6-6 4 4 8-10M14 5h7v7','M3 7l6 6 4-4 8 10M14 19h7v-7','M12 3v18M4 16V6m-3 3 3-3 3 3M20 8v10m-3-3 3 3 3-3','M3 3v17h18M6 14l4-8 5 5 6-2'];
+const select=(s,i)=>all(s).forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
+const group=(node,array,key,cb)=>{node.innerHTML=array.map((v,i)=>'<button data-'+key+'="'+i+'">'+v+'</button>').join('');[...node.children].forEach((e,i)=>e.onclick=()=>cb(i))};
+group($('modes'),modes.map((v,i)=>glyph(symbols[i])+v),'m',i=>{if(m===i)return;stop();m=i;t=m===3?-60:0;layout()});
+$('steps').insertAdjacentHTML('afterend','<div id="mobileExplain"></div>');
+const green='#087b5a',blue='#156aa5',ochre='#ac641c',muted='#506e67';
+const text=(x,y,s,size=20,color='',cl='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" class="'+cl+'" style="'+(color?'fill:'+color:'')+'">'+s+'</text>';
+const rect=(x,y,w,h,fill,rad=14,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" stroke="'+stroke+'"/>';
+const use=(id,x,y,w,h)=>'<use href="#'+id+'" x="'+x+'" y="'+y+'"'+(w?' width="'+w+'" height="'+h+'"':'')+'/>';
+const org=(name,x,y,w=130)=>use('organ-'+name,x-w/2,y-w*.375,w,w*.75);
+const label=(x,y,s,color='',size=21)=>'<g class="term">'+text(x,y,s,size,color,'label')+'</g>';
+const chip=(x,y,s,w,color=green,bg='#e1f6ec',size=20)=>'<g class="term">'+rect(x-w/2,y-17,w,34,bg,13,color)+text(x,y+7,s,size,color)+'</g>';
+const link=(id,path,kind,delay,end,stage=0)=>{
+ const color=[ochre,blue,green,'#678179'][kind],dash=['6 6','9 6','','6 7'][kind];
+ return '<g class="stream" data-first="'+delay+'" data-last="'+end+'" data-kind="'+kind+'" data-stage="'+stage+'"><path id="p-'+id+'" d="'+path+'" stroke="'+color+'" stroke-width="'+(kind===3?2.6:3.6)+'" fill="none" stroke-dasharray="'+dash+'" stroke-linecap="round" marker-end="url(#arrow'+kind+')"/><g class="move">'+(kind===1?'<path d="M2 -9L-6 1H-1L-3 10L7-2H2L5-9Z" fill="#3c91dd" stroke="white" stroke-width="1"/>':kind===2?'<circle r="6" fill="url(#hb)" stroke="#056244" stroke-width="1.3"/>':kind===0?'<circle r="5" fill="#f5b444" stroke="#ad620f" />':'<circle r="5" fill="#689184"/>')+'</g></g>'
+};
+const section=(n,s,opacity=.17)=>'<g class="phaseItem" data-at="'+n+'" data-dim="'+opacity+'">'+s+'</g>';
+function molecule(x,y,s=.8){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+use('hex',0,0)+'</g>'}
+function bunch(x,y,scale=1){
+ return '<g transform="translate('+x+' '+y+') scale('+scale+')">'+[[0,0],[-12,0],[12,0],[24,0],[-24,0],[-6,-10.4],[6,-10.4],[18,-10.4],[-6,10.4],[6,10.4],[-18,10.4]].map(p=>molecule(...p,1)).join('')+'</g>'
 }
-function caption(){
- const ex=st.ex>.04,uptake=liverFlow()<0,out=liverFlow()>0;
- const insulin=st.beta>.215,glucagon=st.alpha>.29;
- const down=st.rate<-.085,up=st.rate>.085;
- let title,why;
- if(scene===1){
-  if(insulin){
-   title='β細胞とインスリン';
-   why=down?'血糖濃度が下がるにつれてβ細胞への刺激が弱まり、インスリンの分泌は減っていきます。':'血糖濃度が高くなると、β細胞ではインスリンを含む分泌小胞が細胞膜と融合し、インスリンが放出されます。'
-  }else if(glucagon){
-   title='α細胞とグルカゴン';why='血糖濃度が低くなると、α細胞のグルカゴン分泌が増えます。肝臓からの糖の放出が増え、血糖濃度の低下が抑えられます。'
-  }else{title='膵島の２種類の細胞';why='β細胞はインスリン、α細胞はグルカゴンを血中に分泌します。分泌の変化は、少し遅れて血中濃度に表れます。'}
- }else if(scene===2){
-  title=uptake?'グリコーゲンの合成':out?'グリコーゲンの分解':'肝臓の糖の出入り';
-  why=uptake?'インスリンの作用でグリコーゲンの合成が進みます。肝細胞の膜にあるGLUT2を通って、グルコースが取り込まれます。':out?'肝臓はグリコーゲンの分解や糖新生で生じたグルコースを、GLUT2を通して血中に放出します。':'膜にあるGLUT2は、濃度差に応じてグルコースをどちら向きにも運べます。今は出入りがほぼつり合っています。'
- }else if(scene===5){
-  title=ex?'運動中の２つの細胞':'GLUT4の移動を比べる';
-  why=ex?'どちらの細胞もインスリンに応答します。筋細胞には筋収縮からの信号も届き、GLUT4の膜への移動を促します。':
-   k!==2?'「食後＋運動」に切り替え、同じ血液に接する２つの細胞で膜上のGLUT4の量を比べましょう。':
-   t<15?'運動は食後15分からです。筋収縮が始まると、どちらの細胞でGLUT4の移動が促されるでしょうか。':'運動終了後、筋収縮の刺激は弱まります。膜上のGLUT4がどう変わるか追ってみましょう。';
- }else if(scene>2){
-  const fat=scene===4,v=fat?st.f:st.m;
-  if(!fat&&ex){title='筋収縮の作用';why='インスリンと筋収縮の両方がGLUT4の移動を促します。「比較」で同じ時刻の脂肪細胞を見てみましょう。'}
-  else if(fat&&ex){title='脂肪細胞の反応';why='脂肪細胞はインスリンの信号に応答します。「比較」で筋収縮の刺激も受ける筋細胞と見比べましょう。'}
-  else if(v>.23&&v>st.r+.05){title='GLUT4の回収';why='GLUT4が細胞内に戻り、グルコースの取り込みが減ります。'}
-  else if(v>.23||st.i>.24){title='GLUT4の膜への移行';why='インスリンの信号で小胞が細胞膜と融合します。膜上のGLUT4が増え、グルコースを取り込みやすくなります。'}
-  else{title='小胞の膜にあるGLUT4';why='インスリンの刺激が弱いと、GLUT4の多くは細胞内の小胞の膜にあります。細胞膜にも少量のGLUT4があり、グルコースを取り込みます。'}
+function blood(){
+ let s='<defs>'+[ochre,blue,green,'#678179'].map((v,i)=>'<marker id="arrow'+i+'" markerWidth="9" markerHeight="9" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="'+v+'"/></marker>').join('')+'<clipPath id="bloodClip"><rect x="21" y="7" width="518" height="51" rx="24"/></clipPath></defs>';
+ s+=rect(20,6,520,53,'url(#vessel)',26,'#dc8776')+'<g clip-path="url(#bloodClip)">';
+ for(let i=0;i<6;i++)s+='<g class="cell" data-j="'+i+'"><g transform="rotate('+(i%2?26:-20)+')">'+use('rbc',0,0)+'</g></g>';
+ for(let i=0;i<26;i++)s+='<g class="sugar" data-j="'+i+'">'+molecule(0,0,1)+'</g>';
+ return s+'</g>'+rect(157,14,246,37,'#fffefa',18)+text(280,40,'',22).replace('<text ','<text id="bloodLabel" ');
+}
+function buildMap(){
+ const hi=m===0, slow=!hi&&r===2, ad=!hi&&r===1,direct=hi||r===0;
+ const name=hi?'インスリン':routes[r], who=hi?'すい臓のB細胞':ad?'副腎髄質':slow?'下垂体前葉':'すい臓のA細胞';
+ const nerve=hi?'副交感神経':'交感神経';
+ let s='<title id="mapTitle">'+(hi?'血糖濃度が高いとき':'血糖濃度が低いとき')+'の調節</title><desc id="mapDesc">'+lessons().map(d=>d[1]).join('')+'</desc>'+blood();
+ s+=link('hypo','M423 61V97',0,0,.97)+text(464,86,'感知',18,ochre);
+ if(direct)s+=link('pan','M129 61V103',0,0,.97)+text(184,86,'直接感知',18,ochre);
+ s+=org('brain',421,144,137)+label(421,217,'視床下部');
+ s+=section(direct?0:1,org(ad?'adrenal':slow?'pituitary':'pancreas',129,146,ad||slow?115:158)+label(129,217,who),.45);
+ if(direct)s+='<g class="term"><circle cx="110" cy="151" r="21" fill="'+(hi?'#ffebeb':'#e7efff')+'" stroke="'+(hi?'#c06760':'#507daf')+'" stroke-width="2.4"/>'+text(110,159,hi?'B':'A',23,hi?'#963d39':'#275887')+'</g>';
+ if(ad)s+='<ellipse cx="126" cy="147" rx="17" ry="12" stroke="#a33d57" fill="none" stroke-width="2.5"/>';
+ s+=link('ctl','M364 145H209',slow?2:1,1,slow?1.47:2.12,1)+section(1,chip(283,116,slow?'放出ホルモン':nerve,slow?148:136,slow?green:blue,slow?'#e5f7ef':'#e4f2ff',20),.22);
+ if(slow){
+  s+=link('acth','M129 228V302',2,1.45,2.1,1)+section(1,chip(248,264,'副腎皮質刺激ホルモン',226,green,'#e4f6ed',20));
+  s+=section(1.6,org('adrenal',129,348,112)+label(129,414,'副腎皮質')+'<circle cx="131" cy="320" r="6" stroke="#b06800" stroke-width="2" fill="#ffe15d"/>',.45);
+  s+=link('cort','M187 346H350',2,2,3.1,2)+section(2,chip(268,314,name,200,green,'#e4f6ed',20));
+  s+=section(2,org('liver',423,342,119)+label(424,404,'肝臓')+text(413,428,'アミノ酸から糖を合成',19,'#6a501e'),.35);
+  s+=section(2.45,'<g id="conversion"></g>');
  }else{
-  const hepatic=out?'肝臓はグリコーゲンの分解などで生じた糖を血中に放出しています。':
-   uptake?'肝臓は血中の糖を取り込み、グリコーゲンの合成が進んでいます。':'肝臓での糖の取り込みと放出はほぼつり合っています。';
-  if(ex){title='運動中の筋細胞';why='筋収縮もGLUT4の膜への移動を促します。'+hepatic}
-  else if(k!==3&&t<12){title='小腸からの吸収';why='食事の糖質が消化され、小腸からグルコースが吸収されます。'+hepatic}
-  else if(up&&k!==3&&insulin){title='インスリンの分泌';why='血糖濃度の上昇に応じてβ細胞がインスリンの分泌を増やします。'+hepatic}
-  else if(st.g>102&&st.i>.4){title='インスリンの作用';why='筋細胞や脂肪細胞がグルコースを取り込みます。'+hepatic}
-  else if(st.i>.21&&st.g<103){title='負のフィードバック';why='血糖濃度が食前の値に近づくと、インスリンの分泌が減ります。'+hepatic}
-  else if(out&&(k===3||down)){title='血糖濃度を支える肝臓';why=hepatic+(glucagon?'グルカゴンの分泌が増え、血糖濃度の低下を抑えます。':'血中への供給と全身での消費の差が、血糖濃度の変化に表れます。')}
-  else{title='供給と消費';why=hepatic+(up?'糖の供給が消費を上回っています。':down?'糖の消費が供給を上回っています。':'糖の供給と消費はほぼつり合っています。')}
+  s+=link('h1','M129 228V304',2,1.52,3.12,1);
+  if(hi)s+=link('h2','M129 239H405Q422 239 422 256V303',2,1.65,3.1,1);
+  s+=section(1.3,chip(hi?270:226,hi?240:263,name,hi?154:172,green,'#e5f7ef',22),.19);
+  s+=section(2,org('liver',129,345,118)+label(129,409,'肝臓'),.45);
+  if(hi)s+=section(2,org('muscle',421,344,132)+label(421,409,'筋肉')+text(129,434,'グリコーゲンを合成',19)+text(421,434,'糖を消費・貯蔵',19),.45);
+  else s+=section(2,text(414,310,'グリコーゲン',21)+text(411,415,'グルコース',21)+text(129,433,'糖を血液へ放出',19,'#715128'),.35);
+  s+=section(2,'<g id="conversion"></g>',.12)
  }
- if($('summary').textContent!==title)$('summary').textContent=title;
- if($('reason').textContent!==why)$('reason').textContent=why;
+ s+=link('loop','M433 459H514Q548 459 548 425V77Q548 35 533 35',3,3,3.98,3);
+ s+=section(3,rect(111,442,326,36,hi?'#ffefe6':'#e8f3fd',17)+text(274,468,hi?'血糖濃度が下がる ↓':'血糖濃度が上がる ↑',22,hi?'#a44521':'#155d90'),.27);
+ $('map').innerHTML=s;
+ prepareMotion();
 }
-const names=['食後','糖質多め','食後＋運動','絶食時'];
-const conds=['食後　糖質を含む食事を0分にとった場合','糖質多め　食後よりも糖質の多い食事をとった場合','食後＋運動　食後15〜60分に運動する場合','絶食時　食事をとらずに過ごす4時間'];
-const subjects=['全体','膵島','肝細胞','筋細胞','脂肪細胞','筋細胞と脂肪細胞の比較'];
-let previous=0,toastTimer;
-function render(){
- st=sample(k,t);diagram();plot();caption();
- $('fig').dataset.liver=liverFlow()<0?'uptake':liverFlow()>0?'release':'balanced';
- const tt=Math.round(t),val=Math.round(st.g);
- $('slide').value=t;$('slide').setAttribute('aria-valuetext',tt+'分');
- $('elapsed').firstElementChild.textContent=tt;
- $('amount').textContent=val;
- $('nowG').textContent=val+' mg/dL';$('nowI').textContent=st.i.toFixed(2);$('nowA').textContent=st.a.toFixed(2);
- $('trend').textContent=st.rate>.085?'上昇中':st.rate<-.085?'低下中':'ほぼ一定';
- $('plot').setAttribute('aria-label',names[k]+' '+tt+'分、血糖値'+val+' mg/dL、インスリン相対値'+st.i.toFixed(2)+'、グルカゴン相対値'+st.a.toFixed(2));
- if(compare!==-1){
-  const second=Math.round(sample(compare,t).g);
-  $('diff').textContent=second+' mg/dL';$('diff').title=names[compare]+'の血糖濃度';
+let streams=[],items=[],dots=[],reds=[],termList=[];
+function prepareMotion(){
+ streams=all('.stream').map(el=>{const line=el.querySelector('path'),len=line.getTotalLength(),kind=+el.dataset.kind;
+ const count=[1,1,3,1][kind],head=el.querySelector('.move'),nodes=[head];
+ for(let i=1;i<count;i++){let dot=head.cloneNode(true);el.append(dot);nodes.push(dot)}
+ return {el,line,len,kind,nodes,start:+el.dataset.first,end:+el.dataset.last,stage:+el.dataset.stage}});
+ items=all('.phaseItem');dots=all('.sugar');reds=all('.cell');termList=all('.term');
+ termList.forEach(el=>{let box=el.getBBox();let g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','quizWord');g.setAttribute('role','button');g.setAttribute('aria-label','名称を確認');g.innerHTML=rect(box.x-2,box.y-2,box.width+4,box.height+4,'#edf4f1',9,'#9fbbae')+text(box.x+box.width/2,box.y+box.height/2+7,'？',20,green);el.append(g);
+  g.onclick=()=>{if(mask){g.style.display='none';el.dataset.open='1'}};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){g.onclick();e.preventDefault()}}});
+ resetMasks()
+}
+function resetMasks(){
+ termList.forEach(el=>{const g=el.lastElementChild;g.style.display=mask?'':'none';g.setAttribute('tabindex',mask?'0':'-1');el.dataset.open='0'});
+ $('mask').setAttribute('aria-pressed',mask);$('mask').textContent=mask?'名称を表示':'名称を隠す';
+}
+function draw(){
+ const hi=m===0,slow=!hi&&r===2,z=clamp((t-2.05)/1.47),index=clamp((t-2.05)/.94),tick=t*4;
+ const n=hi?24-10*z:5+9*z;
+ dots.forEach((dot,i)=>{const x=((i*161+tick*12)%534)+13,y=17+(i*17%31)+1.4*Math.sin(tick+i*3);dot.setAttribute('transform','translate('+x+' '+y+')');dot.style.opacity=clamp(n-i)});
+ reds.forEach((el,i)=>el.setAttribute('transform','translate('+(((i*89+tick*9)%545)+9)+' '+(i%2?39:25)+')'));
+ $('bloodLabel').textContent=t>=3.53?'元の濃度に近づく':t>=2.6?(hi?'血糖濃度が低下中':'血糖濃度が上昇中'):(hi?'血糖濃度が高い':'血糖濃度が低い');
+ $('bloodLabel').style.fill=t>=3.53?green:hi?'#9c3e22':'#14618d';
+ items.forEach(el=>{const a=+el.dataset.at; el.style.opacity=t>=a?1:Math.min(.7,+el.dataset.dim*1.24+.095)});
+ streams.forEach(({el,line,len,kind,nodes,start,end,stage})=>{
+   el.style.opacity=t>=start?(t>=3.6&&kind!==3?.6:1):.29;
+   nodes.forEach((d,i)=>{const p=(t-start)/(end-start),pos=p*(kind===2?2.6:kind===3?1:2.5)-i/nodes.length;d.style.opacity=p<0||p>1||pos<0?0:1;
+     if(pos>=0&&p<=1){let pt=line.getPointAtLength(len*(pos%1));d.setAttribute('transform','translate('+pt.x+' '+pt.y+')')}
+   })
+ });
+ let g='';
+ if(hi){
+  g+=text(274,301,'グルコース',19,ochre)+bunch(273,389,.88);
+  g+='<path d="M273 328V358m-6-7 6 7 6-7" stroke="'+ochre+'" stroke-width="2.5" fill="none"/>';
+  for(let i=0;i<5;i++){
+    let p=clamp(index*1.5-.125*i);g+=molecule(241+i*16,316,.79);if(p>0&&p<1)g+=molecule(241+i*16+(267+(i%3)*9-241-i*16)*p,316+p*67,.79)
+  }
+ }else if(!slow){
+   g+=bunch(411,332,.9)+'<path d="M407 350V368m-6-7 6 7 6-7" stroke="'+ochre+'" stroke-width="2.6" fill="none"/>';
+   for(let i=0;i<6;i++){const p=clamp(index*1.5-.1*i);g+=molecule(411+(i-2.5)*17*p,337+44*p,.85)}
+   g+=text(327,366,'分解',20,ochre);
+ }else{
+  for(let i=0;i<5;i++){const p=clamp(index*1.4-.1*i),x=385+i*18;g+=p<.42?'<circle cx="'+x+'" cy="'+(280+p*60)+'" r="5.5" fill="#ae90c7" stroke="#764d95"/>':molecule(x,280+p*58,.87)}
  }
+ $('conversion').innerHTML=g;
 }
-function controls(){
- $$('[data-k]').forEach((el,i)=>el.setAttribute('aria-pressed',k===i));
- $$('[data-s]').forEach((el,i)=>el.setAttribute('aria-pressed',scene===i));
- $('fig').dataset.all=scene===0;$('fig').setAttribute('aria-label',names[k]+'の'+subjects[scene]+'の模式図');
- $('focusCondition').textContent=names[k];$('against').value=compare;Array.from($('against').options).forEach(opt=>opt.disabled=+opt.value===k);
- $('diff').hidden=compare===-1;$('cond').textContent=conds[k];
- $('play').querySelector('use').setAttribute('href',playing?'#i-pause':'#i-play');
- $('play').querySelector('span').textContent=playing?'一時停止':'再生';
- previous=0;render();
+function compare(){
+ const mini=n=>'<svg viewBox="0 0 120 90" aria-hidden="true">'+use('organ-'+n,0,0,120,90)+'</svg>';
+ $('columns').innerHTML=[0,1].map(i=>'<div class="compareCol"><h3>血糖濃度が'+(i?'低い':'高い')+'とき</h3><div class="stage"><div>'+mini('brain')+mini('pancreas')+'</div>視床下部・すい臓の'+(i?'A':'B')+'細胞<br><strong>'+(i?'交感神経など':'副交感神経')+'</strong></div><div class="stage">'+(i?'すい臓のA細胞 → グルカゴン<br>副腎髄質 → アドレナリン<br>副腎皮質 → 糖質コルチコイド':'すい臓のB細胞<br><strong>インスリン</strong>')+'</div><div class="stage"><div>'+mini('liver')+(i?'':mini('muscle'))+'</div>'+(i?'肝臓でグリコーゲンを分解<br>または糖を新たにつくる':'肝臓・筋肉に糖を蓄える<br>筋肉などで糖を使う')+'</div><div class="stage endcap">血糖濃度が'+(i?'上がる ↑':'下がる ↓')+'</div></div>').join('')
 }
-function animate(now){
- if(playing&&!document.hidden){
-  if(previous>0)t=Math.min(END,t+Math.min(160,now-previous)*.005*Number($('speed').value));
-  previous=now;
-  if(t>=END){playing=false;controls()}else render()
- }else previous=0;
- requestAnimationFrame(animate)
+function graphRead(){
+ const k=menus.indexOf(cond),v=Meal.read(t,cond),a=k===3,b=k===2;
+ let heading,body;
+ if(t<0){heading='変化の前を確かめよう';body='0分を基準に、血糖濃度と2つのホルモンの量を見比べましょう。'+(a?'今回は0分に食事をとりません。':'0分に食事をとります。')}
+ else if(a){heading='食事をとらないと？';body='細胞はグルコースを使い続けます。血糖濃度が下がり始めると、グルカゴンの分泌が増え、肝臓から血液にグルコースが補われます。'}
+ else if(t<15){heading='食事をとる';body='炭水化物が消化され、グルコースが小腸から吸収されます。血糖濃度と一緒に増え始めるのは、どちらのホルモンでしょう？'}
+ else if(b&&t<=60){heading='筋肉もグルコースを使う';body='この例では15分から60分まで運動します。筋肉のグルコースの消費が増えます。破線に「食後」を選ぶと、運動の有無を比べられます。'}
+ else if(t<[42,50,30][k]){heading='血糖濃度が上がる';body='血糖濃度が上がると、すい臓のB細胞からのインスリンの分泌が増えます。一方、グルカゴンの分泌は抑えられます。'}
+ else if(v.g>102){heading='グラフの山を比べよう';body='インスリンの働きで、筋肉などがグルコースを取り込み、肝臓や筋肉ではグリコーゲンの合成が進みます。血糖濃度は次第に下がります。'}
+ else {heading='元の範囲に近づく';body='血糖濃度が元の範囲に近づくと、増えていたインスリンの分泌も減ります。これが負のフィードバックの例です。'}
+ $('moment').textContent=(t<0?'食事前 ':a?'開始から ':t===0?'食事 ':'食後 ')+Math.abs(Math.round(t))+'分';
+ const html='<b>'+heading+'</b>'+body;if($('graphRead').innerHTML!==html)$('graphRead').innerHTML=html;
 }
-function seek(u){t=clamp(u,0,END);playing=false;controls()}
-function chooseScene(i){scene=i;controls()}
-function toggle(){
- if(!playing&&t>=END)t=0;
- playing=!playing;controls()
-}
-function message(s){
- clearTimeout(toastTimer);$('toast').textContent=s;$('toast').hidden=false;
- toastTimer=setTimeout(()=>$('toast').hidden=true,2800);
-}
-function magnify(mag){
- const pane=$('viewport'),x=(pane.scrollLeft+pane.clientWidth/2)/pane.scrollWidth,y=(pane.scrollTop+pane.clientHeight/2)/pane.scrollHeight;
- $('fig').style.width=mag+'%';$('level').textContent=mag+'%';
- render();
- pane.scrollLeft=x*pane.scrollWidth-pane.clientWidth/2;
- pane.scrollTop=y*pane.scrollHeight-pane.clientHeight/2;
-}
-$('mag').oninput=e=>magnify(+e.target.value);
-function zoom(){
- const expanded=document.body.classList.toggle('expand');
- $('full').setAttribute('aria-pressed',expanded);
- const label=expanded?'元の大きさに戻す':'画面を拡大';
- $('full').setAttribute('aria-label',label);$('full').title=label;
- $('full').querySelector('use').setAttribute('href',expanded?'#i-exit':'#i-full');
- $('full').querySelector('span').textContent=expanded?'戻す':'拡大';
- $('player').scrollTop=0;$('zoomstrip').hidden=!expanded;$('mag').value=100;magnify(100);
- for(let node of $$('header,.intro,.note,main>section:not(.player),details,footer'))node.inert=expanded;
+function layout(){
+ phase=-1;const graph=m===3,comp=m===2,route=m===1;
+ $('player').dataset.mode=m;
+ select('#modes button',m);
+ $('lead').textContent=['食後に増えたグルコースは、どこへ行く？','働くホルモン','血糖濃度を上げる働きと下げる働き','食事の条件'][m];
+ group($('choices'),route?routes:graph?menuNames:[],'k',i=>{
+   stop();if(route){r=i;t=0}else {cond=menus[i];if(vs===cond)vs=''}layout()
+ });select('#choices button',route?r:menus.indexOf(cond));
+ $('graph').hidden=$('graphGuide').hidden=!graph;$('walkthrough').hidden=graph;
+ $('diagram').hidden=comp||graph;$('columns').hidden=!comp;
+ if(!comp&&!graph)buildMap();
+ if(comp)compare();
+ if(graph){
+  if(!$('graph').dataset.ready){Meal.mount($('graph'),n=>{stop();t=n;render()});$('graph').dataset.ready=1}
+  $('against').innerHTML='<option value="">なし</option>'+menus.map((x,i)=>x===cond?'':'<option value="'+x+'">'+menuNames[i]+'</option>').join('');$('against').value=vs;
+  $('jump').textContent=cond==='fast'?'低いときの経路を見る →':'高いときの経路を見る →';
+  $('slide').min=-60;$('slide').max=240;$('slide').step=1;
+ }else{
+  $('slide').min=0;$('slide').max=4;$('slide').step=.005;
+  $('chapter').textContent=comp?'2つの経路を比べる':'調節の流れ';
+  group($('steps'),lessons().map(([h,d],i)=>'<span class="num">'+(i+1)+'</span><span class="stepbig">'+h+'</span><span class="stepsmall">'+title[i]+'</span><span class="detail">'+d+'</span>'),'step',i=>seek(i+.83))
+ }
+ $('prev').title=graph?'30分戻る':'前の段階';$('next').title=graph?'30分進む':'次の段階';
+ for(const id of ['prev','next'])$(id).setAttribute('aria-label',$(id).title);
+ $('byStep').setAttribute('aria-pressed',stopping);
  render()
 }
-$('play').onclick=toggle;$('reset').onclick=()=>seek(0);$('slide').oninput=e=>seek(+e.target.value);
-$('full').onclick=zoom;
-$$('[data-s]').forEach((el,i)=>el.onclick=()=>chooseScene(i));
-$$('[data-k]').forEach((el,i)=>el.onclick=()=>{
- if(i===compare)compare=k;
- k=i;controls()
-});
-$('against').onchange=e=>{compare=+e.target.value;controls()};
-$('fig').onclick=e=>{
- if(scene!==0)return;
- const rect=$('fig').getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
- if(y>.43&&y<.57)return;chooseScene((y<.5?1:3)+(x>.5?1:0))
-};
-function seekPlot(e){
- const r=$('plot').getBoundingClientRect();
- seek((e.clientX-r.left-left)/(r.width-left-right)*END)
+const current=()=>Math.floor(clamp(t,0,3));
+function render(){
+ if(m===3){
+   Meal.update(t,cond,vs);graphRead();$('where').textContent=Math.round(t)+' 分';
+ }else{
+   if(phase!==current()){
+    phase=current();const item=lessons()[phase];select('#steps button',phase);
+    all('#steps button').forEach((e,i)=>e.classList.toggle('complete',i<phase));
+    $('mobileExplain').innerHTML='<b>'+item[0]+'</b>'+item[1];let [h,d]=take();$('take').innerHTML='<b>'+h+'</b>'+d;
+    $('where').textContent=(phase+1)+' / 4';
+    if(m===2)all('.compareCol').forEach(col=>[...col.querySelectorAll('.stage')].forEach((row,j)=>row.classList.toggle('shown',j<=phase)));
+   }
+   if(m!==2)draw()
+ }
+ $('slide').value=String(t);$('slide').setAttribute('aria-valuetext',m===3?Math.round(t)+'分':(phase+1)+'段階目 '+title[phase]);
+ $('prev').disabled=t<=(m===3?-60:0);$('next').disabled=t>=limit();
+ sync()
 }
-$('plot').onpointerdown=e=>{if(e.isPrimary){$('plot').setPointerCapture(e.pointerId);seekPlot(e)}};
-$('plot').onpointermove=e=>{if(e.isPrimary&&$('plot').hasPointerCapture(e.pointerId))seekPlot(e)};
-let resume=false;
-$('help').onclick=()=>{resume=playing;playing=false;controls();$('guide').showModal()};
-$('guide').onclose=()=>{playing=resume;controls()};
-window.addEventListener('keydown',e=>{
- if($('guide').open)return;
- if(e.key==='Escape'&&document.body.classList.contains('expand'))zoom();
- if(e.code==='Space'&&e.target===document.body){e.preventDefault();toggle()}
-});
-const id='mieru-biology-glucose-v1';
-try{const o=JSON.parse(localStorage.getItem(id));if(o&&Number.isInteger(o.k)&&names[o.k]&&Number.isInteger(o.scene)&&subjects[o.scene]&&Number.isFinite(o.t)&&o.t>=0&&o.t<=240&&[-1,0,1,2,3].includes(o.compare)&&[.25,.5,1,1.5,2,4].includes(+o.speed)){saved=o;$('restore').hidden=false}}catch{}
-$('save').onclick=()=>{
- saved={t,k,scene,compare,speed:$('speed').value};$('restore').hidden=false;
- let msg=names[k]+'・'+subjects[scene]+'の'+Math.round(t)+'分を記録しました';
- try{localStorage.setItem(id,JSON.stringify(saved))}catch{msg='この画面を開いている間だけ記録します'}
- message(msg);
+const limit=()=>m===3?240:4;
+function sync(){
+ const msg=running?'一時停止':t>=limit()?'もう一度':'再生';
+ if($('play').textContent!==msg||!$('play').querySelector('svg'))$('play').innerHTML=glyph(running?'pause':'play')+'<span>'+msg+'</span>';
+}
+function stop(){running=false;cancelAnimationFrame(raf);sync()}
+function seek(v){stop();t=clamp(v,m===3?-60:0,limit());render()}
+function advance(now){
+ if(!running)return;
+ const dt=clamp((now-prevTime)/1000,0,.12);prevTime=now;
+ const delta=dt*+$('speed').value*(m===3?12:m===2?1/4.5:1/5);
+ t=Math.min(limit(),t+delta);
+ if(m!==3&&stopping&&t>=stepStop){t=stepStop<4?stepStop-.001:4;stop()}
+ if(t>=limit())stop();
+ render();if(running)raf=requestAnimationFrame(advance)
+}
+function play(){
+ if(running){stop();return}
+ if(t>=limit())t=m===3?-60:0;
+ if(m!==3&&stopping&&t<3.999&&t%1>.99)t=Math.round(t);
+ stepStop=Math.floor(t)+1;running=true;prevTime=performance.now();render();raf=requestAnimationFrame(advance)
+}
+$('play').onclick=play;$('reset').onclick=()=>seek(m===3?-60:0);
+$('prev').onclick=()=>seek(m===3?t-30:phase?phase-.17:0);
+$('next').onclick=()=>seek(m===3?t+30:phase===3?4:phase+1.83);
+$('slide').oninput=e=>seek(+e.target.value);
+$('byStep').onclick=()=>{stopping=!stopping;stepStop=Math.floor(t)+1;$('byStep').setAttribute('aria-pressed',stopping)};
+$('mask').onclick=()=>{mask=!mask;resetMasks()};
+$('against').onchange=e=>{vs=e.target.value;render()};
+$('jump').onclick=()=>{stop();m=cond==='fast'?1:0;r=0;t=0;layout();$('player').scrollIntoView({block:'start'})};
+function zoom(){
+ const v=+$('mag').value;$('player').style.setProperty('--zoom',v+'%');$('player').style.setProperty('--scale',v/100);$('magnification').textContent=v+'%';
+}
+$('mag').oninput=zoom;
+$('full').onclick=()=>{
+ focus=!focus;document.body.classList.toggle('focused',focus);document.querySelector('.extraZoom').hidden=!focus;
+ $('full').setAttribute('aria-pressed',focus);$('full').title=focus?'元の表示に戻す':'図を拡大';$('full').setAttribute('aria-label',$('full').title);$('full').innerHTML=glyph(focus?'exit':'full');
+ $('mag').value=100;zoom();window.scrollTo(0,0);
 };
-$('restore').onclick=()=>{
- if(!saved)return;
- ({t,k,scene,compare}=saved);$('speed').value=saved.speed;playing=false;controls();message('記録した場面に戻りました')
-};
-document.addEventListener('visibilitychange',()=>previous=0);
-window.addEventListener('resize',render);
-new ResizeObserver(()=>render()).observe($('plot'));
-controls();requestAnimationFrame(animate);
+$('help').onclick=()=>{stop();$('guide').showModal()};$('close').onclick=()=>$('guide').close();
+document.addEventListener('keydown',e=>{if($('guide').open)return;if(e.key==='Escape'&&focus){$('full').click();return}if(e.target.closest('input,select,button,a,summary,[role=button],[role=slider]'))return;if(e.key===' '){e.preventDefault();play()}if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$(e.key==='ArrowRight'?'next':'prev').click()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+let memo=null,timer;
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2600)}
+const key='mieru.glucose.basic.v2';
+function capture(){return ['basic',m,r,+t.toFixed(3),cond,vs,$('speed').value,stopping,mask]}
+function restore(a){
+ if(!Array.isArray(a))return false;
+ if(a.length===5&&Number.isInteger(a[0])&&menus[a[0]]){
+  a=['basic',3,0,Number.isFinite(a[4])?clamp(a[4],0,240):0,menus[a[0]],menus[+a[2]]||'',a[3],false,false]
+ }
+ if(a[0]!=='basic'||a.length!==9||![0,1,2,3].includes(a[1])||![0,1,2].includes(a[2])||!Number.isFinite(a[3])||!menus.includes(a[4]))return false;
+ stop();m=a[1];r=a[2];t=clamp(a[3],m===3?-60:0,limit());cond=a[4];vs=menus.includes(a[5])&&a[5]!==cond?a[5]:'';
+ $('speed').value=[...$('speed').options].find(o=>+o.value===+a[6])?.value||'1';stopping=a[7]===true;mask=a[8]===true;
+ layout();return true
+}
+window.MieruLesson={capture,restore};
+try{
+ memo=JSON.parse(localStorage.getItem(key));
+ if(!memo){
+  const a=JSON.parse(localStorage.getItem('mieru-biology-glucose-v1'));
+  if(a&&Number.isInteger(a.k)&&menus[a.k]&&Number.isFinite(a.t))memo=[a.k,a.scene,a.compare,a.speed,a.t]
+ }
+}catch{}
+$('restore').hidden=!memo;
+$('save').onclick=()=>{memo=capture();$('restore').hidden=false;try{localStorage.setItem(key,JSON.stringify(memo));toast('この端末に場面を記録しました')}catch{toast('このページを開いている間、復元できます')}};
+$('restore').onclick=()=>toast(restore(memo)?'記録した場面に戻りました':'記録を読み込めませんでした');
+const questions=[
+ ['食後に血糖濃度が上がると、分泌が増えるのは？',['グルカゴン','インスリン','アドレナリン'],1,'すい臓のB細胞からインスリンが分泌されます。'],
+ ['血糖濃度が高いとき、視床下部からB細胞に信号を伝えるのは？',['副交感神経','交感神経'],0,'B細胞には、血糖濃度の上昇を直接感知する働きもあります。'],
+ ['すい臓から分泌され、血糖濃度を上げるのは？',['アドレナリン','糖質コルチコイド','グルカゴン'],2,'グルカゴンはA細胞から分泌されます。他の2つは副腎から分泌されます。'],
+ ['交感神経から信号を受けて、アドレナリンを分泌するのは？',['副腎皮質','副腎髄質','下垂体前葉'],1,'副腎の内側が髄質です。外側の皮質からは糖質コルチコイドなどが分泌されます。'],
+ ['糖質コルチコイドが働くと、肝臓で進む反応は？',['アミノ酸などから糖をつくる','糖をグリコーゲンにする'],0,'糖以外の材料からグルコースをつくり、血液中に供給します。'],
+ ['高かった血糖濃度が元の範囲に戻ると、インスリンの分泌量は？',['さらに増える','増えていた分が減る','完全にゼロになる'],1,'血糖濃度の上昇による刺激が弱くなります。負のフィードバックの一例です。']
+];
+let qi=0;
+function quiz(){
+ const [q,answers,a,why]=questions[qi];$('question').textContent=q;$('quizNum').textContent='確認 '+(qi+1)+' / '+questions.length;
+ $('feedback').textContent='';$('more').hidden=true;
+ group($('answers'),answers,'q',i=>{
+  const btn=$('answers').children[i];btn.dataset.answer=i===a?'yes':'no';
+  $('feedback').textContent=i===a?'正解。'+why:'もう一度、図で確かめてみよう。';
+  if(i===a){$('more').hidden=false;$('more').textContent=qi===questions.length-1?'最初の問題へ':'次の問題 →';all('#answers button').forEach(b=>b.disabled=true);btn.style.opacity=1}
+ })
+}
+$('more').onclick=()=>{qi=(qi+1)%questions.length;quiz()};
+quiz();layout();
+/*VIDEO*/
+})();
 </script>
 </body>
 </html>
