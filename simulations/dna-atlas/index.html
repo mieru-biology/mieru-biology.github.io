@@ -89,7 +89,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d59235;outline-offset:2p
 <button data-time="0">染色体</button><button data-time="4.5">クロマチン繊維</button><button data-time="8.9">二重らせんを拡大</button><button data-time="15.1">広げたクロマチン</button><button data-time="20.2">粒の連なり</button><button data-time="23.8">ヌクレオソーム</button><button data-time="32.6">DNA</button><button data-time="40.3">塩基対</button>
 </div></section>
 <section id="classic" aria-label="全体図とDNA原子モデル" hidden><nav aria-label="観察する構造"></nav>
-<div class="layout"><div><div id="field"><img id="map" src="chain.webp?v=5" alt="染色体の片方の染色分体から、クロマチン、ヌクレオソームを経てDNAの二重らせんまで連続した模式図"><img id="bp" hidden src="bases.svg" alt="5′-AGTC-3′と3′-TCAG-5′の糖・リン酸骨格と水素結合"><div id="molecule" hidden><canvas id="atoms" tabindex="0" aria-label="DNA原子模型。ドラッグまたは矢印キーで回転、ピンチで拡大"></canvas><div class="pdbid">1BNA　/　B-DNA</div><div id="tags"></div><div id="legend"></div><div id="nm"></div></div><button hidden id="spot">⑥ 塩基対の図へ</button></div>
+<div class="layout"><div><div id="field"><img id="map" src="chain.webp?v=6" alt="右の染色分体に折り畳まれたクロマチンを徐々に拡大し、ヌクレオソームに巻き付くDNAから二重らせんまでをたどる模式図"><img id="bp" hidden src="bases.svg" alt="5′-AGTC-3′と3′-TCAG-5′の糖・リン酸骨格と水素結合"><div id="molecule" hidden><canvas id="atoms" tabindex="0" aria-label="DNA原子模型。ドラッグまたは矢印キーで回転、ピンチで拡大"></canvas><div class="pdbid">1BNA　/　B-DNA</div><div id="tags"></div><div id="legend"></div><div id="nm"></div></div><button hidden id="spot">⑥ 塩基対の図へ</button></div>
 <div class="bar"><button id="minus" aria-label="縮小">−</button><input id="zoom" type="range" min="1" max="9" step=".05" value="1" aria-label="図の拡大"><button id="plus" aria-label="拡大">＋</button><button id="home">全体へ</button></div></div>
 <aside><div aria-live="polite"><div id="unit"></div><h2></h2><strong id="size"></strong><p id="desc"></p></div><div id="choices" hidden><button>4組の全体</button><button>A–T</button><button>G–C</button><button>T–A</button><button>C–G</button></div><section id="dnaTools" hidden>
 <div><button id="atomMode" aria-pressed="true">原子モデル</button> <button id="baseMode" aria-pressed="false">塩基を色分け</button></div>
@@ -102,13 +102,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #d59235;outline-offset:2p
 <div class="legend">図をドラッグして移動できます。②からはピンクと紫がDNAの2本の鎖、青緑がコアヒストンです。黄緑はリンカーヒストンで、②はH5、④はH1です。部位ごとに倍率を変え、複数の構造例をつないだ模式図です。</div>
 <details><summary>大きさの読み方と参考資料</summary><p>②のクロマチン繊維は <a href="https://www.rcsb.org/structure/8XJV" target="_blank" rel="noopener">PDB 8XJV</a> のヌクレオソームの並び方をもとに、繊維を長くしたモデルです。粒の構造は <a href="https://www.rcsb.org/structure/1KX5" target="_blank" rel="noopener">PDB 1KX5</a>、④のヒストンH1を含む粒は <a href="https://www.rcsb.org/structure/5NL0" target="_blank" rel="noopener">PDB 5NL0</a> を参考にしました。粒の間をつなぐDNAの長さや曲がり方は模式的に表しています。</p><p>1 µm ＝ 1,000 nm。染色体の幅は分裂中期の模式的な例です。塩基対の図は短いDNA断片の例を平面に展開したもので、塩基記号を環の中に示し、炭素に結合する水素の一部と立体配置を省略しています。糖の1′炭素は、A・GではN9、T・CではN1につながります。各目盛りは選択した構造の中央付近での概算で、隣の構造には使えません。巻き付きの説明ではヌクレオソーム全体の直径を基準にしています。</p><a href="https://www.genome.gov/Pages/Research/ENCODE/Tutorials/2016-03-17_SoT_Epigenome_overview_McCullough.pdf#page=10">NHGRI｜階層と寸法</a>　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1436021/">Robinson ほか｜DNAの巻き付き</a>　<a href="https://pubmed.ncbi.nlm.nih.gov/22825571/">Maeshima ほか｜30 nm繊維の再検討</a>　<a href="https://www.genome.gov/genetics-glossary/Base-Pair">NHGRI｜塩基対</a></details>
 </section>
-<div id="atlasSave"><a href="DNA-full.png?v=5" download>塩基対付きの図を保存 ↓</a></div>
+<div id="atlasSave"><a href="DNA-full.png?v=6" download>塩基対付きの図を保存 ↓</a></div>
 <section class="mieru-study" aria-label="学習のポイント"><h2>学習のポイント</h2><p>3D観察で「クロマチン」を選び、「二重らせんを拡大」してみましょう。「1粒に注目」で、DNAがヒストンの周りに巻きつく様子を観察できます。「全体図・原子モデル」では、DNAの塩基対を1組ずつ選んで水素結合を確認できます。</p><p class="mieru-question"><strong>観察・考察：</strong>長いDNAは、どのような構造によって真核細胞の核の中に収納されるだろうか。</p><h3>関連教材</h3><ul><li><a href="../protein-synthesis/">ペプチド結合とタンパク質合成</a></li><li><a href="../cell-3d/">細胞の構造を3Dで観察</a></li><li><a href="../../topics/genes/">遺伝情報とタンパク質の教材一覧</a></li></ul></section>
 <script src="three.min.js"></script><script src="atomic.js"></script><script src="model3d.js"></script><script>
 const $=q=>document.querySelector(q),f=$('#field'),pic=$('#map'),slider=$('#zoom');
 const data=[
-['全体',800,545,1,'1分子のDNAをたどる','約1,400 nm から 約2 nm へ','①の染色体のうち、右側の染色分体に注目しましょう。②からはピンクと紫の2本の鎖を目で追い、右端で折り返して⑤までたどってみましょう。'],
-['染色体',184,390,1.92,'分裂中期の染色体','幅 約1,400 nm（例）','複製後の染色体には姉妹染色分体が2本あります。それぞれに長い二本鎖DNAが1分子ずつ含まれます。右側の染色分体に注目しましょう。',300,1400,500],
+['全体',800,545,1,'1分子のDNAをたどる','約1,400 nm から 約2 nm へ','①で示した染色分体の中のクロマチンを、②に向かって少しずつ拡大しています。ピンクと紫の2本の鎖を、右端で折り返して⑤までたどってみましょう。'],
+['染色体',184,390,1.92,'分裂中期の染色体','幅 約1,400 nm（例）','複製後の染色体には姉妹染色分体が2本あります。それぞれに長い二本鎖DNAが1分子ずつ含まれます。右側の染色分体から続く繊維をたどると、DNAが巻き付いた粒が見えてきます。',300,1400,500],
 ['クロマチン',652,308,3.3,'クロマチン繊維','直径 約30 nm（古典モデル）','DNAとヒストンなどのタンパク質がつくる複合体をクロマチンといいます。ここでは規則的に折り畳んだモデルを示しています。実際の細胞内では不規則な配置も見られます。',133,30,10],
 ['ヌクレオソーム',1122,254,3.65,'ヌクレオソーム','直径 約11 nm','ヒストンの周りにDNAが巻き付いた粒が並んでいます。粒と粒の間をつなぐリンカーDNAも、同じDNA分子の一部です。',139,11,5],
 ['ヒストン',1257,608,3,'ヒストンに巻き付くDNA','約147塩基対で約1.7周','二重らせんを保ったまま、DNAが青緑の芯に巻き付いています。芯はH2A・H2B・H3・H4が各2分子、計8分子。黄緑のヒストンH1はこの8分子とは別に、DNAの出入り口付近に結合します。',244,11,2],
