@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える植物の屈性","url":"https://mieru-biology.github.io/simulations/plant-tropisms/","description":"幼葉鞘に光を当てる向きや先端の処理を変え、光屈性・重力屈性とオーキシンの働きを調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-plant-tropisms.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="plant-tropisms"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101b" data-mieru="plant-tropisms"></script>
 <style>
 :root{color-scheme:light;--ink:#153e38;--deep:#00685e;--muted:#4d6b64;--line:#d4e3de;--soft:#edf8f3;--a:#007e70;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif;color:var(--ink);background:#fff}
 *{box-sizing:border-box}
@@ -311,6 +311,15 @@ body.expanded{overflow:hidden}
  #feedback{font-size:12px}
 }
 #insight{color:#365e55;font-size:15px;padding:9px 0 6px}
+#prediction{border:0;border-block:1px solid #d5eae1;background:var(--soft);margin:0;padding:0 12px;border-radius:0}
+#prediction summary{font-size:14px;padding:10px 2px;text-align:center}
+#prediction .question{padding:2px 0 10px;display:flex;gap:6px 20px;min-height:0;border:0}
+#prediction .answer{max-width:350px}
+#focus{gap:6px}
+#focus button{padding-inline:11px}
+@media(max-width:950px){#focus .tabtitle{font-size:13px}#focus button{padding-inline:8px}}
+@media(max-width:660px){#prediction .answer{flex-basis:100%}#mobileTabs{gap:4px;margin-inline:6px}#mobileTabs button{font-size:13px;padding-inline:1px}}
+@media(max-width:365px){#mobileTabs button{font-size:12px}}
 </style>
 </head>
 <body>
@@ -349,13 +358,13 @@ body.expanded{overflow:hidden}
 <div class="choices legend" id="curveLegend" hidden><span><i></i>茎</span><span><i></i>根</span><b>オーキシンと伸長の関係</b></div>
 <div class="plot"><canvas id="whole" role="img" aria-label="幼葉鞘の比較図"></canvas></div></div>
 <div id="lensWrap">
-<div id="focus" class="choices"><span class="tabtitle"><svg class="ic" aria-hidden="true"><use href="#lens"/></svg>伸長帯の細胞</span><div id="focusTabs" class="group small" role="group" aria-label="拡大する部分"><button>A</button><button>B</button></div></div>
+<div id="focus" class="choices"><span class="tabtitle"><svg class="ic" aria-hidden="true"><use href="#lens"/></svg><span id="detailTitle">伸長帯の細胞</span></span><div id="focusTabs" class="group small" role="group" aria-label="拡大する部分"><button>A</button><button>B</button><button>AとB</button></div></div>
 <div class="choices" id="cellHead" hidden><span class="tabtitle"><svg class="ic" aria-hidden="true"><use href="#lens"/></svg>同じ時間での細胞の伸び</span></div>
 <div class="plot"><canvas id="detail" role="img" aria-label="伸長帯の細胞の拡大図"></canvas></div>
 </div></div>
-<div id="mobileTabs" role="group" aria-label="表示する図を選択"><button>全体図</button><button>Aの細胞</button><button>Bの細胞</button></div>
-<div id="prediction" class="question"><h2><span>曲がる</span><span>向きを予測</span></h2>
-<div class="answer"><span>A</span><div class="group" role="group" id="guess0" aria-label="Aの予測"><button>左へ</button><button>まっすぐ</button><button>右へ</button></div></div><div class="answer"><span>B</span><div class="group" role="group" id="guess1" aria-label="Bの予測"><button>左へ</button><button>まっすぐ</button><button>右へ</button></div></div></div>
+<div id="mobileTabs" role="group" aria-label="表示する図を選択"><button>全体図</button><button>Aの細胞</button><button>Bの細胞</button><button>AとB</button></div>
+<details id="prediction"><summary>曲がる向きを予測する（任意）</summary><div class="question">
+<div class="answer"><span>A</span><div class="group" role="group" id="guess0" aria-label="Aの予測"><button>左へ</button><button>まっすぐ</button><button>右へ</button></div></div><div class="answer"><span>B</span><div class="group" role="group" id="guess1" aria-label="Bの予測"><button>左へ</button><button>まっすぐ</button><button>右へ</button></div></div></div></details>
 <div class="caption" id="caption" role="status" aria-atomic="true" hidden><h2 id="phase"></h2><p><span id="explain"></span><span id="feedback"></span></p></div>
 <div class="player"><button id="play"><svg class="ic" aria-hidden="true"><use href="#go"/></svg><span>再生</span></button><button id="reset" aria-label="最初に戻す" title="最初に戻す"><svg class="ic" aria-hidden="true"><use href="#back"/></svg></button>
 <label class="scrub" id="track"><input aria-label="再生位置" id="time" min="0" max="12000" step="10" value="0" type="range"></label>
@@ -371,9 +380,9 @@ body.expanded{overflow:hidden}
 <ol><li>片側から同じ強さの青色光を当てます。Aは処理なし、Bは先端を遮光。曲がる向きを予測してから、2本を同時に観察しましょう。</li>
 <li>Aの先端に透明なキャップをかぶせ、Bは先端を遮光したままにします。キャップをかぶせること自体の影響を調べる対照です。次に、Bの遮光部分を基部だけに変えてみましょう。</li>
 <li>両方とも処理なしにして、光を「両側から」または「消灯」に切り替えます。伸びることと、曲がることを区別してみましょう。</li></ol>
-<p>予測は任意です。光屈性を最後まで見ると、直近6回の記録をこのページ内だけに残します。同じ条件・予測で連続して再生した場合は1回として記録します。「同じ条件」で観察をやり直せます。条件を変えると時間と予測がリセットされます。</p>
+<p>「曲がる向きを予測する」を開くと、AとBの予測を選べます。予測は任意です。光屈性を最後まで見ると、直近6回の記録をこのページ内だけに残します。同じ条件・予測で連続して再生した場合は1回として記録します。「同じ条件」で観察をやり直せます。条件を変えると時間と予測がリセットされます。</p>
 <h3>2つの器官を比べよう</h3><p>重力屈性では、暗所の幼植物を横にしたときの茎と根を見比べます。「直立」との違いも確かめましょう。「濃度と伸長」では、オーキシンの添加濃度を動かして、無添加の場合と比べた伸びを観察できます。</p>
-<p>図を拡大するには右上の拡大ボタンを押します。「1.5倍」「2倍」を選ぶと図だけをさらに拡大でき、指やマウスで図を動かせます。拡大ボタンをもう一度押すか、Escキーで元に戻せます。スマートフォンでは図の下のボタンで全体図と細胞を切り替えます。「濃度と伸長」のグラフから再生を始めると、細胞の図に切り替わります。</p></div></details>
+<p>図を拡大するには右上の拡大ボタンを押します。「1.5倍」「2倍」を選ぶと図だけをさらに拡大でき、指やマウスで図を動かせます。拡大ボタンをもう一度押すか、Escキーで元に戻せます。光屈性の「AとB」では両方の伸長帯を同じ倍率で比べられます。重力屈性の「重力感知」では、茎の内皮と根冠にある細胞を拡大します。スマートフォンでは図の下のボタンで切り替えます。「濃度と伸長」のグラフから再生を始めると、細胞の図に切り替わります。</p></div></details>
 <details id="study"><summary>なぜ曲がる？　オーキシンと細胞の伸長</summary><div class="detail">
 <p><b>屈性</b>は、光や重力などの刺激の方向に応じて、植物の器官が成長しながら曲がる性質です。刺激の方向へ曲がるときは正の屈性、逆向きなら負の屈性です。器官の両側の細胞はつながっているので、より長く伸びた側がカーブの外側になります。</p>
 <h3>光屈性と幼葉鞘（ようようしょう）</h3>
@@ -391,7 +400,7 @@ body.expanded{overflow:hidden}
 <h3>参考資料</h3>
 <ol><li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3130171/">トウモロコシの幼葉鞘における青色光の受容とオーキシンの偏り</a>（Journal of Experimental Botany）</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3875795/">光屈性の実験とその歴史</a>（Plant Physiology）</li>
-<li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5826749/">成長による植物の運動と重力感知</a>（Current Opinion in Plant Biology）</li>
+<li><a href="https://iss.jaxa.jp/kiboexp/theme/second/plantgravitysensing/overview.html" target="_blank" rel="noopener">重力を感受する細胞とアミロプラスト（JAXA）</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5826749/">成長による植物の運動と重力感知</a>（Current Opinion in Plant Biology）</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://www.sciencedirect.com/science/article/pii/S1360138521003125">茎と根で異なる屈性応答</a>（Trends in Plant Science）</li>
 <li><a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1111/jipb.13225">オーキシンの濃度と応答</a>（Journal of Integrative Plant Biology）</li></ol>
 <p>ロゴは「見える生物学」のサイトロゴを使用しています。教材の再生に通信は不要です。参考資料のリンク先は外部サイトです。</p></div></details>
@@ -573,13 +582,13 @@ function lightPlant(i,m){
    }
    tissue(f,16,m);
    group(...top,m.a,1,()=>photoTip(m,c));
-   if(state.focus===i&&names()){
+   if((state.focus===i||state.mode===0&&state.focus===2)&&names()){
     for(let sign of [-1,1])line(edge(f,sign*24,.035,.965),'#007462',1.9,[5,5]);
     for(let j of [.035,.965])line([f(-24,j),f(24,j)],'#007462',1.8,[5,5])
    }
    if(names()){
     let side= -dirLight||1;
-    if(!compact||i===state.focus){
+    if(!compact||i===state.focus||state.focus===2&&i===0){
      const lblSize=compact?24:17;
      let [xx,yy]=f(24*side,.37);
      line([[xx,yy],[side*70,-22],[side*75,-22]],'#528f74',1.65);
@@ -656,7 +665,7 @@ function gravityPlant(i,m){
   group(0,-offset,0,1,()=>{
    tissue(f,w,m,!!i);
    group(...f(0,1),m.a,1,i?rootCap:shootBud);
-   if(state.focus===i&&names()){
+   if((state.focus===i||state.mode===0&&state.focus===2)&&names()){
     for(let q of [-1,1])line(edge(f,q*(w+8),.03,.96),green,2,[5,5]);
     for(let u of [.03,.96])line([f(-w-8,u),f(w+8,u)],green,2,[5,5])
    }
@@ -733,7 +742,63 @@ function measure(f,sign,color){
  line([f(55*sign,.012),f(63*sign,.012)],color,2.4);
  arrow(...f(59*sign,.925),...f(59*sign,.995),color,2.5,8)
 }
+// Both specimens share one spatial and temporal scale, including their elongation bars.
+function compareGrowth(){
+ line([[206,12],[206,317]],'#c7dfd6',1.4,[4,6]);
+ for(let i=0;i<2;i++){
+  const x=103+i*206,m=response(i),L=144+57*m.g,a=-.69*m.diff,f=rail(L,a);
+  const tone=i?blue:green;
+  txt((i?'B  ':'A  ')+$('cap'+i).selectedOptions[0].text,x,20,17,tone);
+  group(x+25*m.diff,217,0,.80,()=>{
+   for(let sign of [-1,1]){
+    for(let j=0;j<3;j++)cell(f,sign===1?0:-47,sign===1?47:0,j/3,(j+1)/3,sign*m.base*m.bias,m.t,j,false,aux());
+    measure(f,sign,tone)
+   }
+  });
+  line([[x-86,222],[x+86,222]],'#abc7b9',1.3);
+  for(let sign of [-1,1]){
+   const col=x+sign*53,bar=82*cl((57*m.g-sign*a*23.5)/75);
+   txt(sign<0?'左側':'右側',col,245,16,ink);
+   box(col-41,261,82,9,4,'#e1eee8');
+   if(bar>.1)box(col-41,261,bar,9,4,tone)
+  }
+  txt('細胞の伸び',x,295,16,tone)
+ }
+}
+// Gravity-sensing cells, separate from the elongation-zone views. At the start of a
+// horizontal trial particles lie on the formerly lower side, then settle downwards.
+function gravisensing(){
+ const upright=state.gravity===2,dirS=state.gravity===1?1:-1,t=state.time/T;
+ for(let i=0;i<2;i++){
+  const x=i?306:106,edge=i?'#aa7744':'#427b4c',tint=i?'#f8deac':'#c1e5a8';
+  txt(i?'根冠の中心部':'茎の内皮',x,24,19,i?brown:green);
+  group(x,138,0,1,()=>{
+   box(-84,-84,168,168,32,grad(-81,-80,80,79,tint,'#fffdf0',tint),edge,2.3);
+   box(-78,-78,156,156,28,grad(-75,-77,70,74,'#fffffc',i?'#fff5d8':'#edfae4',tint),edge,1);
+   const rand=pseudo(394+i);
+   for(let j=0;j<54;j++)ellipse(127*(rand()-.5),127*(rand()-.5),rand()*1.5+.4,1.4,'#74654530');
+   const n=-dirS;
+   ellipse(n*36,-38,22,18,grad(-27,-58,30,-23,'#f4eafb','#bc99d3'),'#9876b1',1.7);
+   ellipse(n*33,-40,7,7,'#9976b9');
+   for(let j=0;j<5;j++){
+    const a=(j-2)*24,b=55+(j%2?6:1),u=upright?1:smooth(.014,.20,t);
+    const xx=(1-u)*(-n*b)-n*u*a, yy=(1-u)*a+u*b;
+    group(xx,yy,a*.012+.47*u,1,()=>{
+     ellipse(0,0,11.6,9.7,grad(-6,-9,5,11,'#e8fbff','#85c2d9','#4c8fab'),'#366584',1.45);
+     ellipse(-3,-1,5,6,'#f6faf8','#7e9faf',.75);
+     ellipse(5,1,3.5,5,'#eef8fc','#7e9faf',.7)
+    })
+   }
+  })
+ }
+ arrow(206,93,206,171,blue,3.3,10);
+ txt('重力',206,66,16,blue);
+ ellipse(96,256,10,8,'#8cbed4','#366584',1.4);ellipse(94,255,4,5,'#f2f8ff');
+ txt('アミロプラスト',117,256,18,blue,'left');
+ txt(upright?'直立した状態でも下側に集まる':t<.2?'重力の方向に沈む':'両方の細胞で下側に集まった',206,299,17,ink)
+}
 function cellsView(){
+ if(state.focus===2)return state.mode===0?compareGrowth():gravisensing();
  const photo=state.mode===0,i=state.focus,m=response(i),root=!photo&&i===1;
  const vertical=photo||state.gravity===2,theta=vertical?0:m.phi;
  const L=144+57*m.g,a=-.69*m.diff,f=rail(L,a);
@@ -863,6 +928,8 @@ function describe(){
    message=state.light===3?'光を当てないときも、幼葉鞘は伸び続けます。左右の細胞の長さを比べましょう。':'同じ強さの青色光を両側から当てています。左右の細胞の伸びを比べましょう。'
   }else if(t<.145){
    title='片側からの光';message='青色光を'+way+'から当てます。先端に光が届くかどうか、AとBの違いを確かめましょう。'
+  }else if(i===2){
+   title='伸長帯の比較';message=aux()?'橙色の粒の偏りと、左右の細胞の伸びをAとBで比べましょう。':'AとBで、それぞれ左右の細胞の伸びを比べましょう。'
   }else if(cap(i)===1){
    title=piece+'の先端を遮光';message=t<.48?'先端に光が届きません。先端の下にある伸長帯では、左右の差がどうなるでしょう。':'先端を遮光した'+piece+'では左右の細胞が同じように伸びています。遮光しても伸長は続きます。'
   }else if(t<.435){
@@ -875,10 +942,12 @@ function describe(){
   const v=state.gravity===2;
   if(v){
    title='直立した幼植物';message='茎は上、根は下を向いています。重力による左右差は生じず、両側の細胞が同じように伸びます。'
-  }else if(t<.15){
-   title='重力の方向';message='横向きにした幼植物です。茎と根はそれぞれ、上と下のどちらに曲がるでしょう。'
+  }else if(t<.2){
+   title='重力の感知';message='横にすると、茎の内皮と根冠の細胞内でアミロプラストが下に沈みます。'+(phone&&state.mobile!==3?'「重力感知」で見てみましょう。':'')
   }else if(t<.43){
    title='重力を感知';message=aux()?'重力を感知するとオーキシンの輸送が変わり、茎でも根でも下側の濃度が高くなります。':'茎の内皮や根の先端にある根冠が、重力の感知に関わります。上側と下側で伸びの差が出るでしょうか。'
+  }else if(t<1&&i===2){
+   title='伸び方の違い';message='下側のオーキシン濃度が高まると、茎では下側の伸長が促され、根では抑えられます。茎と根の伸長帯を比べましょう。'
   }else if(t<1){
    title=i?'根の伸長帯':'茎の伸長帯';
    message=aux()?(i?'根では下側のオーキシン濃度の上昇が伸長を抑えます。上側がより伸び、根は下に曲がります。':'茎では下側のオーキシン濃度の上昇が伸長を促します。下側がより伸び、茎は上に曲がります。'):(i?'根は上側の細胞がより伸びて、下に曲がります。':'茎は下側の細胞がより伸びて、上に曲がります。')
@@ -899,7 +968,7 @@ function describe(){
  $('feedback').hidden=!check;
  const label=photo?'幼葉鞘の光屈性。Aは'+$('cap0').selectedOptions[0].text+'、Bは'+$('cap1').selectedOptions[0].text+'。':state.mode===1?'茎と根の重力屈性。':'添加濃度と伸長の関係。';
  $('whole').setAttribute('aria-label',label+(t?message:''));
- $('detail').setAttribute('aria-label',state.mode===2?'無添加の細胞の先端位置と比較する図':(photo?piece:i?'根':'茎')+'の伸長帯の細胞。'+(t?message:'観察前。'))
+ $('detail').setAttribute('aria-label',state.mode===2?'無添加の細胞の先端位置と比較する図':i===2&&!photo?'茎の内皮と根冠にある細胞内のアミロプラストの沈降。'+message:(photo?(i===2?'AとB':piece):i?'根':'茎')+'の伸長帯の細胞。'+(t?message:'観察前。'))
 }
 function saveResult(){
  const entry={light:state.light,caps:[cap(0),cap(1)],guess:[...state.guess],lines:[0,1].map(feedback)};
@@ -945,8 +1014,9 @@ function layout(){
  $('stage').classList.toggle('inspect',mobile>0);
  $('stage').classList.toggle('dosing',dose);
  ['mode','light','gravity','focusTabs','mobileTabs','guess0','guess1'].forEach((id,j)=>select(id,[mode,light,gravity,focus,mobile,...guess][j]));
- all('focusTabs').forEach((b,i)=>b.textContent=(photo?['A','B']:['茎','根'])[i]);
- all('mobileTabs').forEach((b,i)=>{b.hidden=dose&&i===2;b.textContent=[['全体図','Aの細胞','Bの細胞'],['全体図','茎の細胞','根の細胞'],['濃度と伸長','細胞の伸び','']][mode][i]});
+ $('detailTitle').textContent=photo?'伸長帯の細胞':'細胞の拡大';
+ all('focusTabs').forEach((b,i)=>b.textContent=(photo?['A','B','AとB']:['茎','根','重力感知'])[i]);
+ all('mobileTabs').forEach((b,i)=>{b.hidden=dose&&i>=2;b.textContent=[['全体図','Aの細胞','Bの細胞','AとB'],['全体図','茎の細胞','根の細胞','重力感知'],['濃度と伸長','細胞の伸び','','']][mode][i]});
  $('dose').value=state.dose;
  let v=state.dose<10?'ごく低い':state.dose<33?'低い':state.dose<72?'中程度':state.dose<89?'高い':'非常に高い';
  $('doseValue').textContent=v;$('dose').setAttribute('aria-valuetext',v);
@@ -971,7 +1041,7 @@ function fitPlots(){
   cv.style.height=magnification?Math.round(Math.max(h,330*factor))+'px':'';
   frame.tabIndex=magnification?0:-1;
   if(centerPlots){
-   let center=cv.id==='whole'&&state.mode===0?.25+state.focus*.5:.5;
+   let center=cv.id==='whole'&&state.mode===0&&state.focus!==2?.25+state.focus*.5:.5;
    frame.scrollLeft=cv.clientWidth*center-w/2;frame.scrollTop=(cv.clientHeight-h)/2
   }
  }
@@ -1028,9 +1098,9 @@ function reset(clear=false){
  if(clear)state.guess=[-1,-1];
  render()
 }
-bind('mode',i=>{if(state.mode!==i){state.mode=i;state.mobile=state.focus=0;reset(true)}});
+bind('mode',i=>{if(state.mode!==i){state.mode=i;state.mobile=0;state.focus=i===2?0:2;reset(true)}});
 bind('light',i=>{if(state.light!==i){state.light=i;state.mobile=state.focus=0;reset(true)}});
-bind('gravity',i=>{if(state.gravity!==i){state.gravity=i;state.mobile=state.focus=0;reset(true)}});
+bind('gravity',i=>{if(state.gravity!==i){state.gravity=i;state.mobile=0;state.focus=2;reset(true)}});
 bind('focusTabs',i=>{state.focus=i;state.mobile=0;render()});
 bind('mobileTabs',i=>{centerPlots=true;state.mobile=i;if(i)state.focus=i-1;render()});
 for(let i of [0,1]){

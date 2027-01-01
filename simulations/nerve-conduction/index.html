@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える神経伝導","url":"https://mieru-biology.github.io/simulations/nerve-conduction/","description":"膜電位とNa⁺・K⁺の動きを同時に観察。軸索の太さや髄鞘の有無で伝導速度を比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-nerve-conduction.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="nerve-conduction"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101b" data-mieru="nerve-conduction"></script>
 <style>
 :root{--ink:#163e32;--green:#14664f;--muted:#536d64;--line:#d4e3da;--tint:#eaf6ef;--navy:#204870;--blue:#206ca0;--amber:#a35718;color-scheme:light}
 *{box-sizing:border-box}
@@ -174,6 +174,18 @@ body.expanded header,body.expanded .intro>div:first-child,body.expanded footer,b
  #settings.compare .segments button{font-size:12px}
  #result{padding:0 9px 9px}
 }
+#inspection{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px;font-size:13px;color:var(--muted)}
+#inspection button,#probeLocation{font-size:13px;padding:4px 8px;min-height:36px}#probeLocation{max-width:125px}
+#inspection output{font-weight:700;color:var(--navy);min-width:62px;text-align:center}
+#experiment.axon #world{cursor:pointer}
+#experiment.probe .stage{min-height:158px;flex:none;height:158px}
+#membrane{height:clamp(235px,21vw,306px)}
+.expanded #membrane{height:clamp(280px,38vh,482px)}
+#rows td:last-child{color:#166148}
+#modeNote:empty{display:none}
+@media(max-width:960px){#result{padding:0 8px 9px}#result table{font-size:12px}#result thead th{font-size:11px}}
+@media(max-width:440px){#inspection{font-size:12px;gap:4px}#inspection button{font-size:12px;padding:5px 6px}#inspection output{min-width:56px}}
+@media(max-width:350px){#result table{font-size:11px}#result thead th{font-size:10px}#inspection{gap:3px}}
 </style>
 </head>
 <body>
@@ -194,12 +206,16 @@ body.expanded header,body.expanded .intro>div:first-child,body.expanded footer,b
 <div id="experiment">
 <section class="viewer" aria-label="観察画面">
 <div class="stage"><canvas id="world" role="img"></canvas></div>
+<div class="legend" id="axonKey" hidden>
+<span><i style="background:#ffbc46"></i>活動電位の立ち上がり</span><span><i style="background:#8ddac9"></i>受動的な変化</span><span><i style="background:#b8a6de"></i>不応期</span>
+</div>
+<div id="inspection" role="group" aria-label="軸索の膜を拡大" hidden>
+<label id="inspectTitle" for="probeLocation">絞輪の拡大</label><select id="probeLocation"><option value="">位置を選ぶ</option></select><button id="closeProbe" hidden>閉じる</button><output id="localV" hidden></output>
+</div>
+<canvas id="membrane" role="img" hidden></canvas>
 <div class="caption" id="channels">
 <div><b id="leftName"></b><span id="leftState"></span></div>
 <div><b id="rightName"></b><span id="rightState"></span></div>
-</div>
-<div class="legend" id="axonKey" hidden>
-<span><i style="background:#ffbc46"></i>活動電位の立ち上がり</span><span><i style="background:#8ddac9"></i>受動的な変化</span><span><i style="background:#b8a6de"></i>不応期</span>
 </div>
 <div class="timeline"><label for="seek">時間</label><input id="seek" type="range" min="0" max="5" value="0" step=".001" aria-label="観察時刻を移動"><output id="time" for="seek"></output></div>
 <div class="toolbar">
@@ -211,9 +227,9 @@ body.expanded header,body.expanded .intro>div:first-child,body.expanded footer,b
 <section class="panel" aria-label="膜電位の記録と観察のポイント">
 <div class="charthead"><h2 id="chartName">膜電位</h2><span class="modelMark">模式モデル</span><output id="reading"></output></div>
 <canvas id="graph" role="img" aria-label="膜電位の時間変化。グラフを押すと、その時刻に移動します。"></canvas>
-<div class="legend" id="key" hidden><span style="--col:#136c58">① 2 mm 地点</span><span style="--col:#315dae">② 6 mm 地点</span></div>
-<div id="result" hidden><table aria-label="閾値に達する時刻と2地点間の所要時間、単位はミリ秒"><thead><tr><th>軸索</th><th>① 到達</th><th>② 到達</th><th>① → ②</th></tr></thead><tbody id="rows"></tbody></table>
-<p>単位は ms。各点で閾値に達する時刻を示します。</p></div>
+<div class="legend" id="key" hidden><span style="--col:#136c58">① 2 mm 地点</span><span style="--col:#315dae">② 6 mm 地点</span><span id="extraKey" style="--col:#a55310" hidden></span></div>
+<div id="result" hidden><table aria-label="閾値に達する時刻と所要時間（ms）、伝導速度（m/s）"><thead><tr><th>軸索</th><th>① 到達</th><th>② 到達</th><th>① → ②</th><th>速度 (m/s)</th></tr></thead><tbody id="rows"></tbody></table>
+<p>到達は閾値に達した時刻（ms）。速度は 4 mm ÷ 所要時間（ms）。</p></div>
 <div id="observe"><div class="title"><h2 id="phase"></h2><span id="period"></span></div><p id="explain"></p><p id="modeNote"></p></div>
 </section>
 </div>
@@ -223,7 +239,7 @@ body.expanded header,body.expanded .intro>div:first-child,body.expanded footer,b
 <li>膜電位は、細胞外を基準にした細胞内の電位です。静止時は主にK⁺が通りやすく、膜のすぐ近くのわずかな電荷の偏りで内側が負になります。図では主な陽イオンだけを描いています。粒子の数や通過の頻度は濃度や電流の実際の比率を表しません。</li>
 <li>Na⁺/K⁺ポンプはATPを使い、Na⁺を3個外へ、K⁺を2個内へ運び、長期的に濃度勾配を維持します。活動電位の直後に起こる再分極は、主にNa⁺チャネルの不活性化とK⁺の流出によります。1回の活動電位で移動するイオンは全体のごく一部です。</li>
 <li>最初は脱分極の途中で一時停止しています。「やり直す」で0 msに戻せます。「活動電位」では刺激を変えて、閾値（この例では −55 mV）に届くか比べてください。薄い波形はその後の変化です。チャネルは集団の状態を代表する模式図です。不応期の境界には幅があり、絶対不応期には次の活動電位を起こせず、相対不応期には通常より強い刺激が必要です。</li>
-<li>「興奮の伝導」は表示範囲の左端で活動電位が始まったときを0 msとします。軸索内では局所電流が両側に広がります。図では進行方向の成分を示し、細胞外の戻りの電流を省略しました。後方は不応期にあるため、すぐに再興奮しません。</li>
+<li>「興奮の伝導」で①・②や軸索上の絞輪を押すと、その場所の膜を同じ時刻で観察できます。①・②以外では選んだ地点の膜電位を橙色でグラフに重ねます。表示範囲の左端で活動電位が始まったときを0 msとします。軸索内では局所電流が両側に広がります。図では進行方向の成分を示し、細胞外の戻りの電流を省略しました。後方は不応期にあるため、すぐに再興奮しません。</li>
 <li>有髄線維では髄鞘が膜を通る電流の漏れを減らし、膜の電気容量を小さくします。髄鞘下の電位は受動的に変化し、ランビエ絞輪で活動電位が再生されます。図では絞輪と太さを見やすく拡大しました。小胞を運ぶ軸索輸送とは別の現象です。</li>
 <li>「速度の比較」では表示する軸索の長さを8 mm、観測点を2 mmと6 mmに固定しました。有髄では両点とも絞輪です。太さの効果を見るときの直径は髄鞘を含まない軸索の直径です。直径の数値を d（μm）とし、速さを無髄で √d、有髄で 2d（mm/ms）と仮定しています。係数は比較のために設定したもので、生体の速度を予測する式ではありません。</li>
 </ul>
@@ -718,9 +734,10 @@ return {tree,layout}
 const $=id=>document.getElementById(id),clamp=(n,a=0,b=1)=>Math.max(a,Math.min(n,b));
 function smooth(x,a=0,b=1){const p=clamp((x-a)/(b-a));return p*p*(3-2*p)}
 const lerp=(a,b,f)=>a+(b-a)*f;
-const state={scene:'spike',stim:'normal',kind:'my',change:'sheath',diam:2,common:'no',playing:false,t:1.30,expanded:false};
+const state={scene:'spike',stim:'normal',kind:'my',change:'sheath',diam:2,common:'no',probe:null,playing:false,t:1.30,expanded:false};
 const questions={rest:'静止時、なぜ細胞内の電位は外より低いのだろう？',spike:'イオンの動きと膜電位の変化は、どう対応するだろう？',axon:'興奮は、軸索の次の部位へどう伝わるのだろう？',compare:'太さや髄鞘の有無で伝導速度はどう変わるだろう？'};
 const isFiber=()=>['axon','compare'].includes(state.scene);
+const probing=()=>state.scene==='axon'&&state.probe!==null;
 const isCompare=()=>state.scene==='compare';
 const weak=()=>state.scene==='spike'&&state.stim==='weak';
 const onset=()=>state.stim==='strong'?.73:1;
@@ -773,33 +790,45 @@ function options(){
  $('experiment').classList.toggle('fibers',isFiber());
  setText('question',questions[s]);
  document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===s));
- $('channels').hidden=isFiber();$('axonKey').hidden=!isFiber();
+ $('experiment').classList.toggle('axon',s==='axon');
+ $('experiment').classList.toggle('probe',probing());
+ $('inspection').hidden=s!=='axon';
+ $('localV').hidden=$('membrane').hidden=$('closeProbe').hidden=!probing();
+ $('channels').hidden=isFiber()&&!probing();$('axonKey').hidden=!isFiber();
+ $('probeLocation').value=probing()?String(state.probe):'';
+ setText('inspectTitle',state.kind==='my'?'絞輪の拡大':'膜の拡大');
  $('key').hidden=$('result').hidden=!isFiber();
  $('reading').hidden=isFiber();
- setText('chartName',isFiber()?'2地点の膜電位（mV）':'膜電位（mV）');
+ const extra=probing()&&![2,6].includes(state.probe);
+ setText('chartName',isFiber()?(extra?'3地点':'2地点')+'の膜電位（mV）':'膜電位（mV）');
+ $('extraKey').hidden=!extra;
+ setText('extraKey',extra?state.probe+' mm 地点':'');
  setText('leftName',s==='rest'?'Na⁺/K⁺ポンプ':'電位依存性Na⁺チャネル');
  setText('rightName',s==='rest'?'K⁺漏れチャネル':'電位依存性K⁺チャネル');
  $('seek').max=duration();
  $('world').setAttribute('aria-label',({rest:'細胞外にはNa⁺、内にはK⁺が多い。K⁺が漏れチャネルから出る。',spike:'上が細胞外、下が細胞内。紫のNa⁺チャネルと青のK⁺チャネルの開閉を膜電位と同期して表示。',axon:'細胞体から伸びる軸索の拡大図。電流の矢印が次の部位への脱分極を示す。',compare:'全長8 mmの軸索を上下に並べた比較。観測点は左端から2 mmと6 mm。'})[s]);
  if(isFiber()){
-  $('rows').innerHTML=fibers().map((f,i)=>'<tr><th scope="row">'+(isCompare()?(i?'B　':'A　'):'')+(f.my?'有髄':'無髄')+(isCompare()?' '+f.d+' μm':'')+'</th>'+[2,6,4].map((x,j)=>'<td data-at="'+f.arrival(j===0?2:6)+'">'+f.arrival(x).toFixed(2)+'</td>').join('')+'</tr>').join('');
+  $('rows').innerHTML=fibers().map((f,i)=>'<tr><th scope="row">'+(isCompare()?(i?'B　':'A　'):'')+(f.my?'有髄':'無髄')+(isCompare()?' '+f.d+' μm':'')+'</th>'+[2,6,4].map((x,j)=>'<td data-at="'+f.arrival(j===0?2:6)+'">'+f.arrival(x).toFixed(2)+'</td>').join('')+'<td data-at="'+f.arrival(6)+'">'+f.v.toFixed(2)+'</td></tr>').join('');
  }
+}
+function showGates(u,r=false){
+ setText('leftState',r?'Na⁺を外へ、K⁺を内へ':u<0?'閉じている':u<.08?'開き始める':u<.48?'開いている':u<.66?'不活性化が進む':u<1.42?'不活性化':u<2.16?'不活性化から回復中':'閉じている');
+ setText('rightState',r?'開いている':u<.31?'閉じている':u<.67?'遅れて開く':u<1.68?'開いている':u<2.94?'徐々に閉じる':'閉じている');
 }
 function describe(){
  const {scene:s,t}=state;let title='',msg='',per='',note='';
  if(!isFiber()){
   const r=s==='rest',u=weak()||r?-1:t-onset(),V=Math.round(membraneV(t));
   setText('reading',(V>0?'+':'')+String(V).replace('-','−')+' mV');
-  setText('leftState',r?'Na⁺を外へ、K⁺を内へ':u<0?'閉じている':u<.08?'開き始める':u<.48?'開く・Na⁺が流入':u<.66?'不活性化が進む':u<1.42?'不活性化':u<2.16?'不活性化から回復中':'閉じている');
-  setText('rightState',r?'開く・K⁺が流出':u<.31?'閉じている':u<.67?'遅れて開く':u<1.68?'開く・K⁺が流出':u<2.94?'徐々に閉じる':'閉じている');
+  showGates(u,r);
   if(r){
    title='静止電位';msg='細胞内に多いK⁺が漏れチャネルを通って外へ出ると、内側が負になります。K⁺を引き戻す電気的な力も働き、膜電位はほぼ一定に保たれます。';
    note='Na⁺/K⁺ポンプはATPを使って濃度差を長期的に維持します。ここでは輸送方向だけを示します。';
   }else{
-   note='Na⁺/K⁺ポンプの役割は、濃度差を長期的に保つことです。';
+   note='';
    if(weak()){
     title=t<.47?'静止電位':'閾値に届かない';
-    msg='弱い刺激では膜電位が −60 mVまでしか上がりません。閾値の −55 mVに届かず、活動電位は生じません。';
+    msg='膜電位の最高値は −60 mV。閾値の −55 mVを下回るため、活動電位は生じません。';
    }else if(t<.47){title='静止電位';msg='細胞外を0 mVとしたとき、細胞内は約 −70 mVです。刺激を加えて閾値に達すると、活動電位が始まります。'}
    else if(u<0){title='刺激による脱分極';msg='刺激で膜電位が上がります。この例では −55 mVが活動電位を生じる閾値です。'}
    else if(u<.1){title='閾値に到達';msg='電位依存性Na⁺チャネルが次々に開き始めます。閾値を超えると、刺激を強くしても活動電位の大きさはほぼ一定です。'}
@@ -811,7 +840,17 @@ function describe(){
   }
  }else{
   document.querySelectorAll('[data-at]').forEach(td=>td.classList.toggle('pending',t+1e-7<Number(td.dataset.at)));
-  if(isCompare()){
+  if(probing()){
+   const f=fibers()[0],x=state.probe,u=t-f.arrival(x),v=Math.round(atPoint(f,x,t)),volts=(v>0?'+':'')+String(v).replace('-','−')+' mV';
+   const location=x+' mm'+(f.my?'の絞輪':'地点');
+   setText('localV',volts);
+   $('membrane').setAttribute('aria-label',location+'の膜電位 '+volts+'。左はNa⁺チャネル、右はK⁺チャネル。');
+   showGates(u);
+   title=location;
+   per=u<0?'閾値に達する前':u<1.42?'絶対不応期':u<periodEnd?'相対不応期':'静止電位';
+   msg=u<0?'局所電流で膜電位が閾値に達すると、ここで活動電位が生じます。':u<.6?'Na⁺が流入して膜電位が上がります。局所電流が次の部位を脱分極させます。':u<1.63?'Na⁺の流入が止まり、K⁺の流出で膜電位が下がります。':u<periodEnd?'K⁺チャネルがゆっくり閉じるため、一時的に静止電位を下回ります。':'膜電位は静止電位に戻っています。';
+   note='時間を止めたまま①と②を切り替え、開いているチャネルを比べましょう。';
+  }else if(isCompare()){
    const my=state.change==='sheath';title=my?'直径が同じとき':'髄鞘の条件が同じとき';
    msg=my?'有髄のBでは、髄鞘の下を局所電流が広がり、絞輪ごとに活動電位が再生されます。①から②までの時間を比べましょう。':'太いBでは軸索内部の電気抵抗が小さくなり、次の部位が早く脱分極します。①と②の波形の間隔に注目しましょう。';
    note='表示区間はともに8 mm。到達前の値は薄い色で示します。';
@@ -858,8 +897,8 @@ function pump(c){
   arrow(x,-dy*81,x,dy*81,col,3.5,9)
  }
 }
-function showMembrane(c,w,h,g){
- const {lin,grad,arrow,pen,dot}=g,r=state.scene==='rest',t=state.t,u=weak()||r?-2:t-onset(),z=channels(u);
+function showMembrane(c,w,h,g,trigger=onset()){
+ const {lin,grad,arrow,pen,dot}=g,r=state.scene==='rest',t=state.t,u=weak()||r?-2:t-trigger,z=channels(u);
  const k=Math.min(h/316,w/(state.expanded?347:425),state.expanded?1.66:1.13),W=w/k,H=h/k;
  const T=t*2.3,half=H/2,naX=W/4,kX=W*.75;
  c.save();c.scale(k,k);c.translate(0,half);
@@ -895,9 +934,9 @@ function showMembrane(c,w,h,g){
   drawParticle(c,id,X,Y,0,.86+.15*outside);
  };
  // 常に同じ粒子を描く。通過後も反対側の溶液にとどめる。
- if(!r)for(let i=0;i<3;i++)cross(naX,'na',onset()+.055+i*.106,.25,i,3);
+ if(!r)for(let i=0;i<3;i++)cross(naX,'na',trigger+.055+i*.106,.25,i,3);
  if(r)for(let i=0;i<3;i++)cross(kX,'k',.36+1.48*i,1.08,i,3);
- else for(let i=0;i<4;i++)cross(kX,'k',onset()+.55+i*.472,.51,i,4);
+ else for(let i=0;i<4;i++)cross(kX,'k',trigger+.55+i*.472,.51,i,4);
  for(const d of [-1,1]){
   const n=Math.max(9,Math.floor(W/34)),rnd=Detail.random(d===1?82:36);
   // Jitter within fixed rows. Positions do not depend on the channel states.
@@ -970,6 +1009,7 @@ function overview(c,w,h,my){
  c.restore();label(c,'軸索',(left+right)/2,Math.max(13,y0+H*.062*yScale),w<500?13:15,'#225972');
  return [left,right,bottom]
 }
+let shaftHit=null;
 function drawFiber(c,w,h,g,F,cy,left,right,idx){
  const {lin,arrow,line}=g,cmp=isCompare(),t=state.t,small=w<480;
  const R=(cmp?Math.min(h/16,w/23):Math.min(h/11,w/18))*(cmp?(.68+.13*F.d):1);
@@ -1034,6 +1074,15 @@ function drawFiber(c,w,h,g,F,cy,left,right,idx){
    }
   }
  }
+ if(!cmp){
+  shaftHit={left,dx,y,tip};
+  if(probing()){
+   const x=X(state.probe),color=state.probe===2?'#136c58':state.probe===6?'#315dae':'#a55310';
+   c.save();c.beginPath();c.roundRect(x-node*.58-3,y-tip-5,node*1.16+6,2*tip+10,5);
+   c.lineWidth=2.5;c.strokeStyle=color;c.stroke();
+   c.restore();
+  }
+ }
  const markerTop=cy-tip-(cmp?19:29);
  for(const i of [2,6]){
   const x=X(i),hit=t>=F.arrival(i),color=i===2?'#136c58':'#315dae';
@@ -1077,6 +1126,7 @@ function drawFiber(c,w,h,g,F,cy,left,right,idx){
 function showAxon(c,w,h,g){
  const F=fibers(),cmp=isCompare(),small=w<480,left=small?21:37,right=w-left;
  if(!cmp){
+  if(probing()){drawFiber(c,w,h,g,F[0],h*.46,left,right,0);return}
   const top=h*.39,[a,b,y]=overview(c,w,top,F[0].my);
   const yy=h*.635;
   c.beginPath();c.moveTo(a,y);c.lineTo(b,y);c.lineTo(right+14,yy-20);c.lineTo(left-14,yy-20);c.closePath();
@@ -1123,6 +1173,7 @@ function graph(){
   }
   const f=fiberMode?fibers()[j]:null;
   const paths=f?[{fn:x=>atPoint(f,2,x),color:col1,at:f.arrival(2)},{fn:x=>atPoint(f,6,x),color:col2,at:f.arrival(6)}]:[{fn:membraneV,color:col1,at:sp?onset():null}];
+  if(probing()&&![2,6].includes(state.probe))paths.push({fn:x=>atPoint(f,state.probe,x),color:'#a55310',at:f.arrival(state.probe)});
   line(cursor,y,cursor,y+box,1.3,'#6d8c7f');
   for(let i=0;i<paths.length;i++){
    const {fn,color,at}=paths[i];
@@ -1130,7 +1181,7 @@ function graph(){
     const n=Math.ceil((to-from)*90);if(!n)return;
     c.save();c.beginPath();c.globalAlpha=alpha;
     for(let k=0;k<=n;k++){const s=lerp(from,to,k/n);c.lineTo(X(s),Y(fn(s)))}
-    c.lineWidth=i?2.2:2.55;c.strokeStyle=color;if(i)c.setLineDash([5,4]);c.stroke();c.restore()
+    c.lineWidth=i?2.2:2.55;c.strokeStyle=color;if(i)c.setLineDash(i===1?[5,4]:[2,3]);c.stroke();c.restore()
    };
    draw(t,end,.29);draw(0,t,1);
    if(at!==null){disk(c,X(at),Y(-55),3.5,t>=at?color:'#fff',color,1.4)}
@@ -1153,6 +1204,7 @@ function paint(){
  describe();
  const args=canvas('world');
  if(isFiber())showAxon(...args);else showMembrane(...args);
+ if(probing())showMembrane(...canvas('membrane'),fibers()[0].arrival(state.probe));
  graph();
 }
 let prev=0,frame=0;
@@ -1187,16 +1239,33 @@ $('graph').addEventListener('click',e=>{
 });
 $('scenes').onclick=e=>{
  const b=e.target.closest('button');if(!b||state.scene===b.dataset.scene)return;
- state.scene=b.dataset.scene;
+ state.scene=b.dataset.scene;state.probe=null;
  state.t=state.playing?0:({rest:0,spike:weak()?1:onset()+.3,axon:state.kind==='my'?1.68:3.27,compare:1.55})[state.scene];
  options();paint()
 };
 $('options').onclick=e=>{
  const btn=e.target.closest('[data-option]');if(!btn)return;
  const {option:k,value:v}=btn.dataset;if(state[k]==v)return;
- state[k]=k==='diam'?Number(v):v;state.t=0;
+ state[k]=k==='diam'?Number(v):v;state.t=0;state.probe=null;
  options();$('options').querySelector('[data-option="'+k+'"][data-value="'+v+'"]').focus({preventScroll:true});paint()
 };
+function inspect(x){
+ if(state.scene!=='axon')return;
+ state.probe=x===state.probe?null:x;
+ options();paint();
+}
+for(let i=0;i<=8;i++)$('probeLocation').add(new Option((i===2?'① ':i===6?'② ':'')+i+' mm',String(i)));
+$('probeLocation').onchange=e=>inspect(e.target.value===''?null:Number(e.target.value));
+$('closeProbe').onclick=()=>inspect(null);
+$('world').addEventListener('click',e=>{
+ if(!shaftHit||state.scene!=='axon')return;
+ const {left,dx,y,tip}=shaftHit,rect=$('world').getBoundingClientRect();
+ const x=Math.round((e.clientX-rect.left-left)/dx);
+ if(x>=0&&x<=8&&Math.abs(e.clientY-rect.top-y)<=tip+42){
+  if(state.kind==='my'&&Math.abs(e.clientX-rect.left-left-x*dx)>Math.max(15,dx*.25))return;
+  inspect(x);
+ }
+});
 $('zoom').onclick=()=>zoom(!state.expanded);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.expanded)zoom(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});

@@ -6,11 +6,11 @@
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="no-referrer">
 <title>見える腎臓｜原尿から尿ができるまで｜見える生物学</title>
-<meta name="description" content="糸球体でのろ過、細尿管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。">
+<meta name="description" content="糸球体でのろ過、尿細管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/kidney/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:title" content="見える腎臓｜原尿から尿ができるまで｜見える生物学">
-<meta property="og:description" content="糸球体でのろ過、細尿管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。">
+<meta property="og:description" content="糸球体でのろ過、尿細管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -20,7 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="見える腎臓　原尿から尿ができるまで">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える腎臓","url":"https://mieru-biology.github.io/simulations/kidney/","description":"糸球体でのろ過、細尿管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-kidney.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える腎臓","url":"https://mieru-biology.github.io/simulations/kidney/","description":"糸球体でのろ過、尿細管での再吸収と分泌を追い、ADHの働きと尿の濃さの関係を調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-kidney.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="kidney"></script>
 <style>
@@ -233,6 +233,10 @@ figure+figure:before,figure.inactive,.panelHead{display:none}
 .tools .legend{gap:7px;font-size:11px}.tools .rate{min-width:60px;padding:0 3px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#waterTransport{border-top:1px solid #dfebe6;display:flex;align-items:center;gap:6px 12px;justify-content:space-between;flex-wrap:wrap;background:#f7fbfa;padding:6px 16px;font-size:14px;color:#155845}
+#waterStep{flex:1;min-width:210px;font-weight:600}
+#repeatAqp{color:#06685b;font-size:13px;min-height:35px;border-color:#cadfd9}
+@media(max-width:600px){#waterTransport{padding:6px 10px;font-size:13px}#waterStep{min-height:2.9em}#repeatAqp{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -253,6 +257,10 @@ figure+figure:before,figure.inactive,.panelHead{display:none}
 <figure><div class="panelHead"><h2></h2><button class="expand" data-zoom="0"><i data-icon="zoom"></i>拡大</button></div><div class="drawing"></div></figure>
 <figure><div class="panelHead"><h2></h2><button class="expand" data-zoom="1"><i data-icon="zoom"></i>拡大</button></div><div class="drawing"></div></figure>
 </div>
+<div id="waterTransport" hidden>
+ <span id="waterStep" aria-live="polite"></span>
+ <button id="repeatAqp" type="button"><i data-icon="reset"></i>小胞の動きを再生</button>
+</div>
 <div class="tools">
 <div class="toolset playControls"></div>
 <div class="legend" aria-label="色の凡例"><span><i class="stroke"></i>血液</span><span><i class="stroke ur"></i>原尿から尿へ</span><span><i class="stroke in"></i>間質</span></div>
@@ -269,24 +277,25 @@ figure+figure:before,figure.inactive,.panelHead{display:none}
 </div></details>
 <details><summary>水が戻るしくみとADH</summary><div class="text">
 <h3>髄質の深いところほど、間質の浸透圧が高いのはなぜ？</h3><p>ヘンレ係蹄では下行脚と上行脚を液が逆向きに流れます。太い上行脚は水をほとんど通さず、Na⁺やCl⁻を間質側に能動的に輸送します。一方、水を通しやすい下行脚の部分からは、浸透によって水が出ていきます。こうした働きの積み重ねが、髄質の深さに沿った浸透圧の勾配を作ります。内側の髄質では尿素の再循環も関わります。直血管での水と溶質の交換は、この勾配を保つのに役立ちます。</p>
-<h3>水分不足のとき、なぜ尿が濃くなる？</h3><p>体内の水分が減って血しょうの浸透圧が上がると、視床下部でつくられた抗利尿ホルモン（ADH、バソプレシン）が脳下垂体後葉から血液中へ多く放出されます。ADHが集合管の主細胞の血液側の受容体に結合すると、管の内側に面した細胞膜に水チャネルのアクアポリン2（AQP2）が増えます。水は浸透圧の差に従って細胞へ入り、間質側の水チャネルを通って間質に出て、直血管などに回収されます。水を多く飲んで血しょうの浸透圧が下がると、この逆の変化が起きます。</p>
+<h3>水分不足のとき、なぜ尿が濃くなる？</h3><p>体内の水分が減って血しょうの浸透圧が上がると、視床下部でつくられた抗利尿ホルモン（ADH、バソプレシン）が脳下垂体後葉から血液中へ多く放出されます。ADHが集合管の主細胞の血液側の受容体に結合すると、細胞内で信号が伝わります。アクアポリン2（AQP2）を含む小胞の膜が管腔側の細胞膜と融合し、膜上のAQP2が増えます。ADHが減ると、AQP2はエンドサイトーシスで細胞内に回収され、膜上の数が減ります。水は浸透圧の差に従って細胞へ入り、間質側の水チャネルを通って間質に出て、直血管などに回収されます。水を多く飲んで血しょうの浸透圧が下がると、この逆の変化が起きます。</p>
 </div></details>
 <details><summary>模式図の見方・参考資料</summary><div class="text">
 <p>ヒトの腎臓のうち、長いヘンレ係蹄をもつネフロンを例にしています。各図は縮尺が異なり、腎内の血管の枝分かれや合流、尿細管の立体的な配置、接合尿細管などを簡略化しました。血管と尿細管が交差して見えるところでも管はつながりません。矢印は主な流れ、点線の矢印は物質が移る向きです。</p>
 <p>粒は各部での移動の例です。同じ粒を全行程にわたって追跡したものではありません。血液中のタンパク質は大きなものを、イオンは主にNa⁺とCl⁻を示します。分泌の例のK⁺は別の色で示します。尿素は実際には一部が再吸収・分泌されますが、図では尿まで進む分だけを描いています。</p>
-<p>ほかの条件は一定として、水分量によるADHの変化と集合管への作用を比較します。条件を切り替えると、調節後の状態がすぐに表示されます。集合管の緑色の水チャネルはAQP2です。主細胞の中の点線の丸はAQP2を含む小胞で、管の内側の膜に組み込まれる前や回収されたあとの状態を示します。ADHのほかの作用や血圧・ほかのホルモンによる調節、尿素の再循環はアニメーションから省きました。容器の液面は同じ時間に出る尿の相対量、黄色の濃淡は尿の濃さを表す記号です。</p>
+<p>ほかの条件は一定として、水分量によるADHの変化と集合管への作用を比較します。上部の尿量・濃さと比較図は調節後の状態を示します。主細胞では、緑の水チャネル（AQP2）が小胞の膜と管腔側の細胞膜の間を移動します。図のチャネル数は相対量の目安です。ADHのほかの作用や血圧・ほかのホルモンによる調節、尿素の再循環はアニメーションから省きました。容器の液面は同じ時間に出る尿の相対量、黄色の濃淡は尿の濃さを表す記号です。</p>
 <h3>参考資料（英語）</h3>
 <a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work" target="_blank" rel="noopener noreferrer">NIDDK｜腎臓の構造と働き</a>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK538339/" target="_blank" rel="noopener noreferrer">StatPearls｜腎生理学</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2709207/" target="_blank" rel="noopener noreferrer">Sands・Layton｜尿の濃縮</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3516049/" target="_blank" rel="noopener noreferrer">集合管と水チャネルの調節</a>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6444926/" target="_blank" rel="noopener noreferrer">水バランスの調節とAQP2の輸送</a>
 </div></details>
 </main>
 <footer><span>見える生物学　／　生物基礎</span></footer>
 <dialog id="help" aria-labelledby="helpTitle"><div class="dialogHead"><h2 id="helpTitle">観察のしかた</h2><button class="iconButton close" aria-label="閉じる"><i data-icon="close"></i></button></div>
 <div class="text"><h3>図を選んで拡大する</h3><p>上のボタンで場面を自由に選べます。画面が狭いときは図のタイトルをタップして左右の図を切り替えます。各図の「拡大」を押すと、＋と−で倍率を調節できます。画面からはみ出た部分はスクロールして観察できます。</p>
-<h3>動きを止めて、物質を追う</h3><p>一時停止しても図や条件を切り替えられます。回転矢印は現在の場面の動きを最初に戻します。「物質を追う」で粒を選ぶと、その物質を扱う場面に切り替わって強調されます。「すべて」で元に戻ります。</p>
-<h3>尿の量と濃さを比べる</h3><p>「ADHと尿の濃縮」で体の水分を変え、集合管の内側の水チャネルと、間質へ出る水の量を見比べてください。名称を隠すと、図の構造を自分で確認できます。</p>
+<h3>動きを止めて、物質を追う</h3><p>一時停止しても図や条件を切り替えられます。回転矢印は現在の場面の動きを最初に戻します。「物質を追う」で粒を選ぶと、その物質を扱う場面に切り替わって強調されます。場面を変えても選択は続きます。「すべて」で強調を解除できます。</p>
+<h3>尿の量と濃さを比べる</h3><p>「ADHと尿の濃縮」で体の水分を変え、集合管の内側の水チャネルと、間質へ出る水の量を見比べてください。「小胞の動きを再生」で直前の条件からの変化をもう一度観察できます。名称を隠すと、図の構造を自分で確認できます。</p>
 </div></dialog>
 <dialog id="zoom" aria-labelledby="zoomTitle"><div class="dialogHead"><h2 id="zoomTitle"></h2><span id="zoomText">拡大後はスクロールで移動できます</span><button class="iconButton close" aria-label="拡大を閉じる"><i data-icon="close"></i></button></div><div id="viewport" tabindex="0" aria-label="拡大図。スクロールで移動"></div>
 <div class="zoomrow"><div class="toolset playControls"></div><div class="toolset">
@@ -562,6 +571,44 @@ function channel(x,y,col){
  let c=col?green:'#4a80a9';
  return group(path('M-10-13Q-15-7-7-5L7-5Q15-7 10-13ZM-10 13Q-15 7-7 5L7 5Q15 7 10 13Z',c,1.7,col?'#69c8ae':'#93c6e5')+rect(-11,-4,22,8,2,'#e8fcff'),`translate(${x} ${y})`);
 }
+// One AQP2 symbol represents a group of channels. The channel remains
+// on the vesicle membrane as it opens into the lumen and flattens.
+const steady=i=>Array.from({length:5},(_,j)=>Number(temp[i].gates.includes(j)));
+const smooth=z=>{z=Math.min(1,Math.max(0,z));return z*z*(3-2*z)};
+let lastWater=0,transition=null,aqpNodes=[],lastStage='';
+function progressAqp(){
+ const target=steady(hyd);
+ if(!transition)return target;
+ return target.map((b,i)=>{
+  const start=transition.from[i],lag=.33+[0,.32,0,.44,.16][i];
+  return start+(b-start)*smooth((time-transition.t-lag)/2.6)
+ })
+}
+function drawAqp(){
+ if(scene!==3)return;
+ const vals=progressAqp(),target=steady(hyd);
+ let pending=false;
+ for(const [i,v] of vals.entries()){
+  const {pore,ring,neck,flow}=aqpNodes[i];
+  const open=smooth((v-.55)/.45);
+  // Lumen is on the left. AQP2 sits at the rightmost point of the vesicle.
+  const cx=164-34*smooth(v/.55),x=cx+17-34*open;
+  ring.setAttribute('cx',cx);ring.setAttribute('opacity',v<.55?1:0);
+  if(v>=.55&&v<1){
+   const w=2+17*open,d=x-113;
+   neck.setAttribute('d',`M113 ${-w} C${113+d*.68} ${-w} ${x} ${-20*(1-open)-w*.5} ${x} 0 C${x} ${20*(1-open)+w*.5} ${113+d*.68} ${w} 113 ${w}`);
+   neck.style.display='';
+  }else neck.style.display='none';
+  const scale=.68+.32*open;
+  pore.setAttribute('transform',`translate(${x} 0) scale(${scale})`);
+  flow.setAttribute('opacity',smooth((v-.93)/.07));
+  if(Math.abs(v-target[i])>.0001)pending=true;
+ }
+ if(!pending)transition=null;
+ const increase=transition&&vals.some((v,i)=>v<target[i]);
+ const text=transition?(time-transition.t<.4?'ADHの変化が主細胞に伝わります。':increase?'小胞が管腔側の膜と融合し、膜上のAQP2が増えます。':'細胞膜がくぼみ、AQP2が小胞に回収されます。'):'管腔側の膜上にあるAQP2　'+['少ない','中程度','多い'][hyd]+'（調節後）';
+ if(text!==lastStage){$('#waterStep').textContent=text;lastStage=text}
+}
 function adhView(){
  let s=rect(11,57,478,319,16,fill('tissue'))+dots(278,107,121,240,41)+
  rect(15,57,102,319,11,fill('tubule'),'#bb8949',2.2)+rect(409,57,76,319,14,'#ffdfdb','#b5616a',2.25)+
@@ -577,11 +624,11 @@ function adhView(){
  for(let i=0;i<5;i++){
  let y=yy[i];
  s+=channel(260,y,false);
- if(model().gates.includes(i)){
- s+=channel(113,y,true)+exchange(79,y,428,y,'h2o',water,5,53,1.02);
- }else{
- s+=oval(164,y,18,16,'#e4f8ec','#65aa88',1.6,'stroke-dasharray="4 3"')+group(channel(0,0,true),`translate(164 ${y}) scale(.72)`);
- }
+ s+=group(exchange(79,y,428,y,'h2o',water,5,53,1.02),'','aqpFlow');
+ s+=group(
+   oval(164,0,17,17,'#fdf6d8','#558b75',2.8,'class="aqpRing"')+
+   path('M113 0','#558b75',3,model().tone,'class="aqpNeck"')+
+   group(channel(0,0,true),'','aqpPore'),`translate(0 ${y})`,'aqpUnit');
  }
  s+=path('M260 239L273 239L284 249L273 259H260','#8a4e75',2.1,'#e9a8c4')+
  path('M279 249H429','#9b4171',1.9,'none','stroke-dasharray="5 6"')+arrow(286,249,180,'#9b4171',.95)+stream('M432 249H284','adh',1+hyd,28,1.15,.2,0,.095)+
@@ -631,6 +678,7 @@ function register(){
  });
 }
 function frame(){
+ if(scene===3&&transition)drawAqp();
  for(const {len,pts,n,idx,items,speed,offset,spread,fade} of routes){
  if(enlarged>=0?enlarged!==idx:narrow.matches&&idx!==panel)continue;
  for(let i=0;i<items.length;i++){
@@ -656,11 +704,13 @@ function notice(){
 }
 function focusSpecies(){
  press('[data-focus]','focus',focusKey);
+ const tracked=focusKey!=='all'&&!!$('.view .piece.'+focusKey);
  $$('.view .piece').forEach(p=>{
-  p.classList.toggle('dim',focusKey!=='all'&&!p.classList.contains(focusKey));
+  p.classList.toggle('dim',tracked&&!p.classList.contains(focusKey));
   p.classList.toggle('lit',focusKey!=='all'&&p.classList.contains(focusKey));
  });
- $('#fact').textContent=focusKey==='all'?scenes[scene].tip:species[focusKey][2];
+ $('#fact').textContent=focusKey==='all'?scenes[scene].tip:
+  (!tracked?'この場面では選択した粒の移動を省略しています。':'')+species[focusKey][2];
 }
 function pickPanel(i){
  panel=i;
@@ -684,16 +734,27 @@ function render(){
   box.firstElementChild.id='view'+i;
  });
  if(enlarged>=0)sizeZoom(false);
+ $('#waterTransport').hidden=scene!==3;
+ if(scene===3){
+  aqpNodes=$$('.aqpUnit').map((el,i)=>({pore:el.querySelector('.aqpPore'),neck:el.querySelector('.aqpNeck'),ring:el.querySelector('.aqpRing'),flow:$$('.aqpFlow')[i]}));
+  drawAqp()
+ }
  register();focusSpecies();notice();pickPanel(panel);
 }
 function waterState(i){
  let box=$('#viewport'),sx=box.scrollLeft,sy=box.scrollTop;
- hyd=i;
+ if(i===hyd)return;
+ const previous=progressAqp();lastWater=hyd;hyd=i;
+ transition=scene===3&&run?{from:previous,t:time}:null;
  render();
  if(enlarged>=0){box.scrollLeft=sx;box.scrollTop=sy}
 }
 function selectScene(i,which=0){
- scene=i;panel=which;focusKey='all';render();
+ if(scene!==i)transition=null;
+ scene=i;panel=which;
+ if(focusKey!=='all'&&scene===0&&focusKey!=='cell')panel=1;
+ if(focusKey==='sugar'&&scene===1)panel=1;
+ render();
 }
 const zoom=$('#zoom'),vp=$('#viewport');
 function sizeZoom(center=true){
@@ -745,7 +806,12 @@ $$('[data-scene]').forEach(b=>b.onclick=()=>selectScene(+b.dataset.scene));
 $$('.expand').forEach(b=>b.onclick=()=>openZoom(+(b.dataset.zoom??panel)));
 $$('[data-hyd]').forEach(b=>b.onclick=()=>waterState(+b.dataset.hyd));
 $$('.play').forEach(b=>b.onclick=()=>{run=!run;prev=0;playState()});
-$$('.reset').forEach(b=>b.onclick=()=>{time=0;prev=0;frame()});
+$$('.reset').forEach(b=>b.onclick=()=>{time=0;prev=0;if(scene===3&&transition)transition.t=0;frame()});
+$('#repeatAqp').onclick=()=>{
+ if(enlarged<0)pickPanel(0);
+ transition={from:steady(lastWater===hyd?(hyd===0?2:0):lastWater),t:time};
+ run=true;prev=0;playState();frame()
+};
 $$('.rate').forEach(sel=>sel.onchange=()=>{rate=+sel.value;$$('.rate').forEach(s=>s.value=sel.value)});
 $('#names').onchange=e=>document.body.classList.toggle('noNames',!e.target.checked);
 window.addEventListener('resize',()=>{if(enlarged>=0)sizeZoom();frame()});
@@ -753,6 +819,21 @@ document.addEventListener('visibilitychange',()=>prev=0);
 document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&!e.repeat&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.target.closest('button,summary,select,input,a,dialog')){e.preventDefault();$('.play').click()}
 });
+// Restore the selected solute without redirecting to a different scene.
+window.MieruLesson={
+ capture:()=>[scene,hyd,Object.keys(species).indexOf(focusKey),String(rate),panel,$('#names').checked],
+ restore(a){
+  if(![4,6].includes(a.length))return false;
+  const valid=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
+  scene=valid(a[0],4)?a[0]:0;hyd=valid(a[1],3)?a[1]:1;
+  focusKey=valid(a[2],Object.keys(species).length)?Object.keys(species)[a[2]]:'all';panel=valid(a[4],2)?a[4]:0;
+  if(!Object.prototype.hasOwnProperty.call(species,focusKey))focusKey='all';
+  if([.25,.5,1,1.5,2].includes(+a[3]))rate=+a[3];
+  $$('.rate').forEach(e=>e.value=String(rate));
+  $('#names').checked=a[5]!==false;$('#names').onchange({target:$('#names')});
+  transition=null;render();return true
+ }
+};
 render();playState();requestAnimationFrame(loop);
 </script>
 </body>

@@ -144,6 +144,9 @@ body.expand{overflow:hidden}.expand .player{position:fixed;inset:0;border:0;z-in
  .expand #plot{height:clamp(163px,100dvh - 191px,315px)}
  .expand .toolbar{display:flex;gap:8px;padding:6px 10px;top:42px}.expand .toolbar button,.expand .toolbar select{min-height:38px}.expand .primary{width:108px}
 }
+.tabs [data-s="5"]{gap:0}
+@media(max-width:760px){.tabs [data-s="5"] .long{display:none}.tabs button,.tabs #full{min-width:0;padding-inline:3px;white-space:nowrap}}
+@media(max-width:420px){.tabs button,.tabs #full{font-size:clamp(11.5px,3.35vw,14px);padding-inline:1px}.tabs [data-s="4"]{flex:1.45}.tabs [data-s="2"],.tabs [data-s="3"]{flex:1.16}.tabs #full{flex:0 0 29px}}
 </style>
 </head>
 <body>
@@ -162,6 +165,7 @@ body.expand{overflow:hidden}.expand .player{position:fixed;inset:0;border:0;z-in
 <section class="player" id="player" aria-label="血糖調節のシミュレーション">
 <div class="tabs" role="group" aria-label="場面を選ぶ">
 <button data-s="0" aria-pressed="true">全体</button><button data-s="1" aria-pressed="false">膵島</button><button data-s="2" aria-pressed="false">肝細胞</button><button data-s="3" aria-pressed="false">筋細胞</button><button data-s="4" aria-pressed="false">脂肪細胞</button>
+<button data-s="5" aria-label="筋細胞と脂肪細胞を同時に比較"><span class="long">筋・脂肪の</span>比較</button>
 <button id="full" title="画面を拡大" aria-label="画面を拡大" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span class="long">拡大</span></button></div>
 <div id="zoomstrip" hidden><strong id="focusCondition"></strong><label for="mag">図の倍率</label><input type="range" min="100" max="250" value="100" step="10" id="mag"><output id="level" for="mag">100%</output></div>
 <div class="sim"><div class="diagram"><div class="viewport" id="viewport">
@@ -197,7 +201,7 @@ body.expand{overflow:hidden}.expand .player{position:fixed;inset:0;border:0;z-in
 <footer>見える生物学　／　生物基礎・生物</footer>
 <dialog id="guide"><div class="top"><h2>見方</h2><form method="dialog"><button>閉じる</button></form></div>
 <p><b>時間を動かす</b><br>グラフを押すか、再生バーを動かすと、その時刻の細胞が見られます。1倍速で1秒が約5分です。再生中は図とグラフが一緒に進みます。</p>
-<p><b>細胞を詳しく見る</b><br>場面の名前か、全体図の見たい細胞を押してください。拡大中は図の倍率を変え、スクロールして観察できます。</p>
+<p><b>細胞を詳しく見る</b><br>場面の名前か、全体図の見たい細胞を押してください。「比較」では同じ時刻の筋細胞と脂肪細胞を並べます。「食後＋運動」で15〜60分の変化に注目しましょう。拡大中は図の倍率を変え、スクロールして観察できます。</p>
 <p>グルコースの数値は血糖濃度（mg/dL）、ホルモンの数値はそれぞれの相対値です。グラフの縦線は今の時刻、薄い線はこの先の推移を示します。</p><p><b>条件を比べる</b><br>上の条件を変えても経過時間は同じです。「破線で比較」で別の条件を重ねると、血糖値とホルモン濃度の違いが見られます。細胞の図は実線の条件です。</p>
 <p><b>場面を記録</b><br>今の条件・場面・時刻・速度をこのブラウザーに1件記録します。「復元」で同じ場面に戻れます。</p></dialog>
 <div id="toast" role="status" hidden></div>
@@ -412,10 +416,12 @@ function gate4(x,y,n,val,phase,detail=false,fat=false){
   },0,active*(n?1:clamp(val*2.5+.32)))
  }
 }
+// All hepatic labels, transport arrows and captions use the same net flux.
+function liverFlow(){return st.liver<-.07?-1:st.liver>.07?1:0}
 function gate2(x,y,detail=false){
- const release=st.liver>0,phase=release?st.hp:st.hm,p=frac(phase);
+ const release=liverFlow()>0,phase=release?st.hp:st.hm,p=frac(phase);
  carrier(x,y,2,p);
- const v=clamp((Math.abs(st.liver)-.04)*7.5);
+ const v=liverFlow()?clamp(.45+(Math.abs(st.liver)-.07)*7.5):0;
  group(x,y,1,()=>{
   const inside=detail?(compact?-67:-89):-51,outer=detail?66:60;
   const start=release?inside:outer,end=release?outer:inside;
@@ -457,7 +463,7 @@ function secrete(x,y,a,amt=1,scale=1){
  },0,clamp(.38+val*1.95)*amt)
 }
 function stateL(){
- return st.liver<-.07?'合成':st.liver>.07?'分解':'ほぼ均衡'
+ return liverFlow()<0?'合成':liverFlow()>0?'分解':'ほぼ均衡'
 }
 function fibers(x,y,w,h,ex){
  group(x,y,1,()=>{
@@ -489,7 +495,7 @@ function lowerCell(fat){
  if(!compact){
   txt('GLUT4',xs[0]-9,55,15,violet,'center',700,4);
   if(fat)txt('脂肪滴',323,69,14,'#855a0a','center',650,4)
-  else if(st.ex>.05)txt('筋収縮',171,98,15,brick,'center',700,4);
+  else if(st.ex>.04)txt('筋収縮',171,98,15,brick,'center',700,4);
  }
 }
 function sense(x,y,small=false){
@@ -537,7 +543,7 @@ function smallOverview(){
   txt(j?'脂肪細胞':'筋細胞',x+104,321,18);
   txt('GLUT4',x+60,256,13,violet,'center',700,3)
  }
- txt(st.ex>.05?'筋収縮＋インスリン':'インスリンに応答',105,343,14,muted);
+ txt(st.ex>.04?'筋収縮＋インスリン':'インスリンに応答',105,343,14,muted);
  txt('インスリンに応答',315,343,14,muted)
 }
 function isletScene(){
@@ -596,13 +602,13 @@ function liverScene(){
  txt('インスリン',u,y-68,compact?14:17,blue,'center',700,4);txt('受容体',u,y-48,compact?14:17,blue,'center',700,4);
  txt('グルカゴン',v,y-68,compact?14:17,pink,'center',700,4);txt('受容体',v,y-48,compact?14:17,pink,'center',700,4);
  const a=compact?1.1:1.6;glycogen(g,139,a);
- const active=st.liver<-.07?blue:st.liver>.07?pink:muted;
- txt(st.liver<-.07?'合成を促進':st.liver>.07?'分解を促進':'',W*.41,compact?125:141,compact?14:17,active,'center',650,4);
+ const active=liverFlow()<0?blue:liverFlow()>0?pink:muted;
+ txt(liverFlow()<0?'合成を促進':liverFlow()>0?'分解を促進':'',W*.41,compact?125:141,compact?14:17,active,'center',650,4);
  if(!compact)txt('グルコース',g+27,210,16,gold,'left',600);
  txt('グリコーゲンの'+stateL(),W*.665,74,compact?16:19,gold,'center',700,3);
  group(g,y,1.64,()=>gate2(0,0,true));
  txt('GLUT2',W*.88,y-41,compact?16:19,teal,'center',700,4);
- txt(st.liver<-.07?'取り込み':st.liver>.07?'放出':'ほぼ均衡',W*.88,y+32,compact?15:18,gold,'center',700,3)
+ txt(liverFlow()<0?'取り込み':liverFlow()>0?'放出':'ほぼ均衡',W*.88,y+32,compact?15:18,gold,'center',700,3)
 }
 function tissueScene(fat){
  const a=compact?1.1:1.52,y=compact?131:142,x=compact?66:102;
@@ -627,11 +633,33 @@ function tissueScene(fat){
  const note=v>.79?'膜上のGLUT4が多い':v<.23?'GLUT4の多くは小胞の膜にある':rising?'GLUT4をもつ小胞が膜へ移動':'GLUT4が細胞内へ戻る';
  txt(note,W*.64,y+(compact?142:170),compact?14:18,violet,'center',700,4);
  txt(fat?'脂肪細胞':'骨格筋の筋細胞',W*.29,H-64,compact?19:21,ink,'center',700,5);
- if(!fat&&st.ex>.03){
+ if(!fat&&st.ex>.04){
   txt('筋収縮からも信号',W*.72,H-64,compact?15:18,brick,'center',700,5);
   pulse(W*.84,H-81,xs[3],y+23+74*(1-progress4(3,v)),t*.18,brick,st.ex)
  }
  if(fat)txt('脂肪滴',W*.86,H-73,15,'#8f630d','center',700,4)
+}
+function compareTissues(){
+ const mid=W*.5,z=(mid-18)/365,m=compact?15:18,y=compact?148:168;
+ const work=st.ex>.04;
+ // A common vessel and clock make the two membrane responses directly comparable.
+ txt('筋細胞',mid*.5,24,m+3,ink);txt('脂肪細胞',mid*1.5,24,m+3,ink);
+ vessel(W,41,compact?64:67);
+ line(mid,110,mid,H-26,'#c1d6ca',1.45,[4,5]);
+ for(let j=0;j<2;j++){
+  const x=(j+.5)*mid,v=j?st.f:st.m;
+  group(9+j*mid,y,z,()=>lowerCell(!!j));
+  const stimulation=!j&&work?'インスリン＋筋収縮':'インスリン';
+  txt(stimulation,x,compact?124:131,m-1,!j&&work?brick:blue,'center',640,4);
+  const base=compact?250:326;
+  txt('膜上のGLUT4',x,base,m,violet);
+  const width=mid*.73;
+  box(x-width/2,base+14,width,11,5,'#eee9f5');
+  box(x-width/2,base+14,Math.max(9,width*clamp(v)),11,5,violet);
+  const note=v>.73?'多い':v<.225?'少ない':sample(k,t+1)[j?'f':'m']>v?'増加中':sample(k,t+1)[j?'f':'m']<v?'減少中':'ほぼ一定';
+  txt(note,x,base+52,m,ink);
+ }
+ txt('紫の棒は膜上のGLUT4の相対量（模式値）',mid,H-19,compact?14:16,muted,'center',530)
 }
 function scaleCanvas(el,w,h){
  const ctx=el.getContext('2d'),ratio=Math.min(3,Math.max(1,devicePixelRatio||1));
@@ -645,7 +673,7 @@ function diagram(){
  const ratio=W+' / '+H;
  if(fig.style.aspectRatio!==ratio)fig.style.aspectRatio=ratio;
  c=scaleCanvas(fig,W,H);
- [overview,isletScene,liverScene,()=>tissueScene(false),()=>tissueScene(true)][scene]()
+ [overview,isletScene,liverScene,()=>tissueScene(false),()=>tissueScene(true),compareTissues][scene]()
 }
 const left=33,right=18;
 function plot(){
@@ -695,9 +723,9 @@ function plot(){
  }
 }
 function caption(){
- const ex=st.ex>.04,uptake=st.liver<-.07,out=st.liver>.07;
+ const ex=st.ex>.04,uptake=liverFlow()<0,out=liverFlow()>0;
  const insulin=st.beta>.215,glucagon=st.alpha>.29;
- const down=st.rate<-.1,up=st.rate>.1;
+ const down=st.rate<-.085,up=st.rate>.085;
  let title,why;
  if(scene===1){
   if(insulin){
@@ -709,29 +737,39 @@ function caption(){
  }else if(scene===2){
   title=uptake?'グリコーゲンの合成':out?'グリコーゲンの分解':'肝臓の糖の出入り';
   why=uptake?'インスリンの作用でグリコーゲンの合成が進みます。肝細胞の膜にあるGLUT2を通って、グルコースが取り込まれます。':out?'肝臓はグリコーゲンの分解や糖新生で生じたグルコースを、GLUT2を通して血中に放出します。':'膜にあるGLUT2は、濃度差に応じてグルコースをどちら向きにも運べます。今は出入りがほぼつり合っています。'
+ }else if(scene===5){
+  title=ex?'運動中の２つの細胞':'GLUT4の移動を比べる';
+  why=ex?'どちらの細胞もインスリンに応答します。筋細胞には筋収縮からの信号も届き、GLUT4の膜への移動を促します。':
+   k!==2?'「食後＋運動」に切り替え、同じ血液に接する２つの細胞で膜上のGLUT4の量を比べましょう。':
+   t<15?'運動は食後15分からです。筋収縮が始まると、どちらの細胞でGLUT4の移動が促されるでしょうか。':'運動終了後、筋収縮の刺激は弱まります。膜上のGLUT4がどう変わるか追ってみましょう。';
  }else if(scene>2){
   const fat=scene===4,v=fat?st.f:st.m;
-  if(!fat&&ex){title='筋収縮の作用';why='運動中は、筋収縮もインスリンとは別の経路でGLUT4の膜への移行を促します。同じ時刻の脂肪細胞と比べてみましょう。'}
-  else if(v>.23&&v>st.r+.05){title='GLUT4の回収';why='刺激が弱まり、GLUT4が細胞内に回収されていきます。膜上のGLUT4が減ると、グルコースの取り込みは少なくなります。'}
-  else if(v>.23||st.i>.24){title='GLUT4の膜への移行';why='インスリンが受容体に結合すると、細胞内に信号が伝わります。小胞が細胞膜と融合して膜上のGLUT4が増え、グルコースの取り込みが増えます。'}
+  if(!fat&&ex){title='筋収縮の作用';why='インスリンと筋収縮の両方がGLUT4の移動を促します。「比較」で同じ時刻の脂肪細胞を見てみましょう。'}
+  else if(fat&&ex){title='脂肪細胞の反応';why='脂肪細胞はインスリンの信号に応答します。「比較」で筋収縮の刺激も受ける筋細胞と見比べましょう。'}
+  else if(v>.23&&v>st.r+.05){title='GLUT4の回収';why='GLUT4が細胞内に戻り、グルコースの取り込みが減ります。'}
+  else if(v>.23||st.i>.24){title='GLUT4の膜への移行';why='インスリンの信号で小胞が細胞膜と融合します。膜上のGLUT4が増え、グルコースを取り込みやすくなります。'}
   else{title='小胞の膜にあるGLUT4';why='インスリンの刺激が弱いと、GLUT4の多くは細胞内の小胞の膜にあります。細胞膜にも少量のGLUT4があり、グルコースを取り込みます。'}
- }else if(ex){title='運動中の筋細胞';why='筋収縮の刺激でもGLUT4が細胞膜に移り、グルコースを取り込みます。運動をしない「食後」の曲線と比べましょう。'}
- else if(k!==3&&t<12){title='小腸からの吸収';why='食事に含まれる糖質が消化され、グルコースが小腸から血液中に吸収されます。血糖濃度が上がると、膵島のβ細胞が反応します。'}
- else if(up&&k!==3&&insulin){title='インスリンの分泌';why='血糖濃度が上がると、β細胞がインスリンの分泌を増やします。肝臓では糖の貯蔵が、筋肉や脂肪組織では糖の取り込みが進みます。'}
- else if(st.g>102&&st.i>.4){title='血糖濃度を下げる作用';why='肝臓ではグリコーゲンの合成が、筋細胞・脂肪細胞では糖の取り込みが進みます。全身の取り込みが吸収量を上回ると、血糖濃度は下がります。'}
- else if(st.i>.21&&st.g<103){title='負のフィードバック';why='血糖濃度が食前の値に近づくと、β細胞を刺激する作用が弱まります。インスリンの分泌が減り、血糖濃度の下がりすぎを防ぎます。'}
- else if((k===3&&t<30)||down&&out){title='血糖濃度を支える肝臓';why='小腸からの糖の供給が少ないと、血糖濃度は低下します。α細胞のグルカゴン分泌が増え、肝臓からのグルコースの放出を促します。'}
- else if(k===3&&t<58){title='負のフィードバック';why='肝臓から放出されたグルコースで血糖濃度が上向くと、グルカゴン分泌を促す刺激も弱まります。'}
- else {title='供給と消費のつり合い';why='肝臓からのグルコースの供給と全身の細胞による消費がほぼつり合い、血糖濃度は一定の範囲に保たれます。'}
+ }else{
+  const hepatic=out?'肝臓はグリコーゲンの分解などで生じた糖を血中に放出しています。':
+   uptake?'肝臓は血中の糖を取り込み、グリコーゲンの合成が進んでいます。':'肝臓での糖の取り込みと放出はほぼつり合っています。';
+  if(ex){title='運動中の筋細胞';why='筋収縮もGLUT4の膜への移動を促します。'+hepatic}
+  else if(k!==3&&t<12){title='小腸からの吸収';why='食事の糖質が消化され、小腸からグルコースが吸収されます。'+hepatic}
+  else if(up&&k!==3&&insulin){title='インスリンの分泌';why='血糖濃度の上昇に応じてβ細胞がインスリンの分泌を増やします。'+hepatic}
+  else if(st.g>102&&st.i>.4){title='インスリンの作用';why='筋細胞や脂肪細胞がグルコースを取り込みます。'+hepatic}
+  else if(st.i>.21&&st.g<103){title='負のフィードバック';why='血糖濃度が食前の値に近づくと、インスリンの分泌が減ります。'+hepatic}
+  else if(out&&(k===3||down)){title='血糖濃度を支える肝臓';why=hepatic+(glucagon?'グルカゴンの分泌が増え、血糖濃度の低下を抑えます。':'血中への供給と全身での消費の差が、血糖濃度の変化に表れます。')}
+  else{title='供給と消費';why=hepatic+(up?'糖の供給が消費を上回っています。':down?'糖の消費が供給を上回っています。':'糖の供給と消費はほぼつり合っています。')}
+ }
  if($('summary').textContent!==title)$('summary').textContent=title;
  if($('reason').textContent!==why)$('reason').textContent=why;
 }
 const names=['食後','糖質多め','食後＋運動','絶食時'];
 const conds=['食後　糖質を含む食事を0分にとった場合','糖質多め　食後よりも糖質の多い食事をとった場合','食後＋運動　食後15〜60分に運動する場合','絶食時　食事をとらずに過ごす4時間'];
-const subjects=['全体','膵島','肝細胞','筋細胞','脂肪細胞'];
+const subjects=['全体','膵島','肝細胞','筋細胞','脂肪細胞','筋細胞と脂肪細胞の比較'];
 let previous=0,toastTimer;
 function render(){
  st=sample(k,t);diagram();plot();caption();
+ $('fig').dataset.liver=liverFlow()<0?'uptake':liverFlow()>0?'release':'balanced';
  const tt=Math.round(t),val=Math.round(st.g);
  $('slide').value=t;$('slide').setAttribute('aria-valuetext',tt+'分');
  $('elapsed').firstElementChild.textContent=tt;

@@ -312,9 +312,10 @@ aside{padding:10px 6px;gap:5px}
 <section id="learn"></section>
 <details><summary>模式図の見方と参考資料</summary>
 <p>ヒトの眼のしくみを説明するための模式モデルです。長さ・時間・色・細胞の数や配置は実際と異なります。図の中の光の動きは、進む方向を示しています。視力検査、医学的診断、眼鏡の度数の決定には使えません。</p>
-<p>光線は物体上の一点から来た光の一部です。角膜と水晶体での屈折をそれぞれ一か所にまとめ、焦点のずれを強調しました。網膜より後ろの破線は、網膜で光を受け止めなかったと仮定した延長線です。遠近調節では、瞳孔径と両眼の向きの変化を省略しています。</p>
+<p>遠近調節では花の中心と葉の付け根から来た光を、赤と青で区別しました。色は出発点を示す目印です。丸い枠には網膜像を拡大して示しています。屈折の比較では遠方の一点から来た光を描いています。角膜と水晶体での屈折をそれぞれ一か所にまとめ、焦点のずれを強調しました。網膜より後ろの破線は、網膜で光を受け止めなかったと仮定した延長線です。遠近調節では、瞳孔径と両眼の向きの変化を省略しています。</p>
 <div class="refs">
 <a href="https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work" target="_blank" rel="noreferrer">眼の構造と光の経路（NEI）</a>
+<a href="https://openstax.org/books/college-physics-2e/pages/26-2-vision-correction" target="_blank" rel="noreferrer">網膜像と焦点のずれ（OpenStax）</a>
 <a href="https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/refractive-errors/types-refractive-errors" target="_blank" rel="noreferrer">屈折異常（NEI）</a>
 <a href="https://www.ncbi.nlm.nih.gov/books/NBK482132/" target="_blank" rel="noreferrer">毛様体筋（NCBI）</a>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4919817/" target="_blank" rel="noreferrer">瞳孔の調節（PMC）</a>
@@ -466,18 +467,61 @@ function ray(points,phase,color=gold,width=2.5,opacity=1){
  let g=path('M'+points.map(p=>p.join(' ')).join('L'),'none',color,width);
  const count=Math.max(1,Math.round(sum/178));
  for(let i=0;i<count;i++){
-   let d=sum*((phase+i)/count);
+   let d=sum*(((phase+1)%1+i)/count);
    let seg=lines.find(s=>s.dist+s.len>=d)||lines.at(-1);
    const {x,y,X,Y,len,dist}=seg,v=(d-dist)/len;
    g+=arrow(x+(X-x)*v,y+(Y-y)*v,8,color,Math.atan2(Y-y,X-x)*180/Math.PI);
  }
  return `<g opacity="${opacity}">${g}</g>`;
 }
+// Extend the same two-surface model to two off-axis object points.
+// Cornea-to-lens transfer is linear in ray height. Tilt a bundle so its
+// image falls on the opposite side, tracing the residual spread at the retina.
+function plantRays(source,scale,near,focus,ret,u,incident,lensPower){
+ let g='',blur=0;
+ const separation=19+11*near,angle=separation/(318*(1-121*u));
+ const phase=(.18+time*.86)%1;
+ for(const side of [-1,1]){
+  const color=side===-1?'#bf3451':'#096dab';
+  const objectY=228+side*36*scale,tilt=-side*angle;
+  const bundle=[];
+  const chiefY=228-tilt*60;
+  for(let i=-1;i<=1;i++){
+   const h2=chiefY-228+i*23;
+   const h3=h2/(1-121*u)+121*tilt;
+   const slope=tilt+(incident-cornealPower)*h2-lensPower*h3;
+   const atRetina=228+h3+(ret-324)*slope;
+   const projected=228+h3+(focus-324)*slope;
+   const startY=objectY+(1-near)*i*23;
+   const x0=source+(1-near)*26;
+   const pts=[[x0,startY],[203,228+h2],[324,228+h3],[ret,atRetina]];
+   bundle.push(pts);
+   if(focus-ret>.5&&i!==0)g+=path(`M${ret} ${atRetina}L${focus} ${projected}`,'none',color,1.8,'stroke-dasharray="5 5" opacity=".75"');
+   if(i===0&&focus-ret>.5)g+=circle(focus,projected,4,color,'white',1.1);
+  }
+  g+=path('M'+bundle[0].concat(bundle[2].slice().reverse()).map(p=>p.join(' ')).join('L')+'Z',color,'none',0,'opacity=".068"');
+  bundle.forEach((pts,j)=>{g+=ray(pts,phase+.18*(j-1),color,j===1?2.3:1.8,j===1?1:.85)});
+  g+=circle(source,objectY,5.25,color,'#fff',1.8);
+  const y=bundle[1][3][1];
+  blur=Math.abs(bundle[0][3][1]-bundle[2][3][1])/2;
+  g+=ellipse(ret,y,4.8,4.8+blur,color,'white',1.1,`opacity="${1-.43*clamp(blur/5)}"`);
+ }
+ // The inset represents the retina viewed from the vitreous.
+ const imageScale=0.69+.1*near;
+ const imageDetail=flower+circle(0,0,5.1,'#bf3451','white',1.65)+circle(0,72,5.1,'#096dab','white',1.65);
+ const filter=blur>.08?`filter="url(#retinalBlur)"`:'';
+ if(filter)g+=`<defs><filter id="retinalBlur" x="-75%" y="-50%" width="250%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${round(blur*.91)}"/></filter></defs>`;
+ g+=circle(458,339,57,'#ffffff','#7ca69d',1.9);
+ g+=group(`translate(458 ${339+36*imageScale}) rotate(180) scale(${imageScale})`,imageDetail,filter);
+ g+='<g class="labels">'+label(528,335,'網膜像','mid','start')+label(528,360,blur>.5?'ぼける':'倒立','tiny mid','start')+'</g>';
+ $('diagram').dataset.blur=round(blur);
+ return g;
+}
+const cornealPower=(38-32)/(121*38);
 function drawEye(){
  const comp=mode===1,a=comp?0:value*(1-lock),near=comp?0:value;
  // Paraxial tracing from the cornea. One strength term for accommodation,
  // one for object vergence. The distance before the cornea is foreshortened.
- const cornealPower=(38-32)/(121*38);
  const restingLensPower=1/318-(38-32)/(121*32);
  const dx=comp?[0,57,-55][type]:0,ret=642+dx,corr=comp&&type?value:0;
  const focus=comp?642+dx*corr:324+1/(1/318+(a-near)*.00086);
@@ -490,17 +534,17 @@ function drawEye(){
     g+=group(`translate(126 228) scale(${corr} 1)`,path(shape,grad('glass'),'#427eba',2.1),`opacity="${corr}"`);
    }
  }else{
-   g+=ellipse(source,229+97*scale,29*scale,4.8*scale,'#e1efe8')+group(`translate(${source} 228) scale(${scale})`,flower);
+   g+=ellipse(source,229+61*scale,29*scale,4.8*scale,'#e1efe8')+group(`translate(${source} ${228-36*scale}) scale(${scale})`,flower);
  }
+ const u=restingLensPower+.00086*a-1/(focus-324),incident=cornealPower+u/(1-121*u);
+ if(!comp)g+=plantRays(source,scale,near,focus,ret,u,incident,restingLensPower+.00086*a);
+ else{
  const rays=[];
  for(let i=-2;i<=2;i++){
    let f=i*.5;
-   const u=restingLensPower+.00086*a-1/(focus-324);
-   const incident=cornealPower+u/(1-121*u);
-   let y1=228+f*38,y2=228+f*38/(comp?1-77*incident:1);
+   let y1=228+f*38,y2=228+f*38/(1-77*incident);
    let y3=228+(y2-228)/(1-121*u),y4=228+(y3-228)*(focus-ret)/(focus-324);
-   let pts=comp?[[20,y1],[126,y1],[203,y2],[324,y3],[ret,y4]]:
-    [[source+(1-near)*32,228+f*38*(1-near)],[203,y2],[324,y3],[ret,y4]];
+   let pts=[[20,y1],[126,y1],[203,y2],[324,y3],[ret,y4]];
    rays.push(pts);
    if(behind&&i%2===0)g+=path(`M${ret} ${y4} L${focus} 228`,'none','#bc6b13',2.1,'stroke-dasharray="5 5"');
  }
@@ -508,6 +552,7 @@ function drawEye(){
  rays.forEach((pts,i)=>{g+=ray(pts,(.58+time*.86)%1,i===2?'#e39a24':gold,i===2?2:2.55)});
  if(inFront||behind)g+=ellipse(ret,228,4,Math.abs(rays[0].at(-1)[1]-228)+3,'#e85f3d80','#c35136',1.5);
  g+=circle(focus,228,10,'#ffc13750')+point(focus,228,6);
+ }
  let l=lead(211,177,152,125,102,117,'角膜')
  +lead(275,299,231,355,195,379,'虹彩')
  +lead(268,244,207,284,187,307,'瞳孔')
@@ -515,17 +560,18 @@ function drawEye(){
  +lead(323,128+15*a,364,47,388,38,'チン小帯')
  +lead(331+10*a,178,403,127,444,118,'水晶体')
  +lead(455+(191+dx)*.756,228-178*.655,660+dx*.6,75,693+dx*.5,65,'網膜')
- +label(464,302,'硝子体','mid')
+ +label(comp?464:478,comp?302:154,'硝子体','mid')
  +lead(620+dx*.89,309,588+dx*.42,399,575+dx*.4,422,'盲斑')
  +lead(696+dx*.89,349,694+dx*.89,397,696+dx*.89,420,'視神経');
  let fx=Math.min(766,focus+32);
- l+=path(`M${focus} 217V183H${fx}`,'none','#ac650b',1.65)+label(fx,173,'焦点','light');
+ if(comp)l+=path(`M${focus} 217V183H${fx}`,'none','#ac650b',1.65)+label(fx,173,'焦点','light');
+ else l+=path(`M${focus} ${222-(19+11*near)*(focus-324)/318}V150H${Math.min(focus+40,769)}`,'none','#ac650b',1.65)+label(Math.min(focus+40,769),140,'焦点','light');
  if(comp){
    l+=label(70,169,'平行光','light');
    if(type&&corr>.15)l+=label(104,344,type===1?'凹レンズ':'凸レンズ','blue');
- }else if(near<.07)l+=label(81,169,'ほぼ平行','light');
- else if(near>.82)l+=label(123,169,'広がる光','light');
- if(behind)l+=label(738,272,'破線は延長','tiny light');
+ }else if(near<.07)l+=label(82,335,'ほぼ平行','light');
+ else if(near>.82)l+=label(97,348,'広がる光','light');
+ if(behind)l+=label(738,comp?272:305,'破線は延長','tiny light');
  g+=`<g class="labels">${l}</g>`;
  $('paint').innerHTML=g;
  $('diagram').dataset.focus=round(focus);$('diagram').dataset.retina=ret;
@@ -540,7 +586,7 @@ function drawEye(){
    $('now').textContent=near<.08?'遠くの物体':near>.92?'近くの物体':'物体との距離';
    $('mini').innerHTML=frontRing(a);
    showStats([['毛様体筋',state(a,'弛緩','収縮','中間'),red],['チン小帯',state(a,'張る','ゆるむ','張力は中程度'),purple],['水晶体',state(a,'薄い','厚い','中間の厚さ'),aqua]]);
-   caption(check?(behind?'遠くに調節を固定したまま花を近づけると、焦点が<strong>網膜の後方</strong>にずれます。':'遠くに調節を固定しています。花を近づけて焦点の位置を見てみましょう。'):near<.08?'遠くを見るとき、毛様体筋がゆるみ、張ったチン小帯に引かれて<strong>水晶体が薄く</strong>なります。':near>.92?'近くを見るとき、毛様体筋が収縮し、チン小帯がゆるんで<strong>水晶体が厚く</strong>なります。':'花が近いほど水晶体は厚くなります。光を曲げる力が強まり、<strong>網膜上</strong>に焦点が合います。');
+   caption(check?(behind?'遠くに調節したままでは、光は<strong>網膜の後方</strong>で集まるため、網膜上の像がぼけます。':'花を近づけると、焦点はどこへ移るでしょうか。'):near<.08?'花の中心（赤線）は網膜の下に、葉の付け根（青線）は上に映り、<strong>倒立像</strong>ができます。':near>.92?'近くの花にピントが合っています。「遠くに調節を固定」すると、網膜像はどう変わるでしょうか。':'水晶体の厚さが変わると、花の各点から来た光がそれぞれ<strong>網膜上</strong>に集まります。');
  }
 }
 function smallEyes(selected){
@@ -697,8 +743,8 @@ function drawRetina(){
 }
 
 const settings=[
- {name:'物体までの距離',low:'遠い',high:'近い',option:'遠くに調節を固定',side:'毛様体と水晶体',info:'虹彩の奥を正面から見る',hint:'再生すると花が近づいたり遠ざかったりします',alt:'眼の断面。花から来る光は角膜・瞳孔・水晶体・硝子体を通り網膜に届きます。',
- notes:[['角膜と水晶体の分担','透明な角膜で光が大きく曲がり、水晶体の厚さが変わってピントが合います。花までの距離を縮めて描き、花の中心から来る光だけを示しました。物体全体の像は網膜上で上下左右が逆になります。'],['チン小帯を引く力','毛様体にある毛様体筋が収縮すると、筋の輪の内径が小さくなります。チン小帯の張力が弱まり、水晶体は自身の弾性で丸みを増します。正面図では水晶体の直径がわずかに小さくなります。'],['盲斑に像ができると','網膜で受け取った光の情報は、視神経を通って脳へ伝わります。視神経が眼球から出る部分を視神経乳頭といいます。ここには視細胞がないので、その位置に届いた光は感じられません。']]},
+ {name:'物体までの距離',low:'遠い',high:'近い',option:'遠くに調節を固定',side:'毛様体と水晶体',info:'虹彩の奥を正面から見る',hint:'再生すると花が近づいたり遠ざかったりします',alt:'眼の断面。花の中心からの光（赤線）は網膜の下側に、葉の付け根からの光（青線）は上側に届きます。',
+ notes:[['角膜と水晶体の分担','透明な角膜で光が大きく曲がり、水晶体の厚さが変わってピントが合います。花までの距離は縮めて描きました。花の中心から来た光は網膜の下側に、葉の付け根から来た光は上側に届きます。網膜に映る像は上下左右が逆になります。'],['チン小帯を引く力','毛様体にある毛様体筋が収縮すると、筋の輪の内径が小さくなります。チン小帯の張力が弱まり、水晶体は自身の弾性で丸みを増します。正面図では水晶体の直径がわずかに小さくなります。'],['盲斑に像ができると','網膜で受け取った光の情報は、視神経を通って脳へ伝わります。視神経が眼球から出る部分を視神経乳頭といいます。ここには視細胞がないので、その位置に届いた光は感じられません。']]},
  {name:'屈折の状態',option:'矯正レンズをつける',side:'焦点の位置を比較',info:'遠くを見るとき・矯正なし',hint:'再生すると矯正の前後を繰り返します',alt:'眼軸の長さの違いによる正視・近視・遠視の比較。遠くからの平行光を示します。',
  notes:[['遠くの物体で比べる理由','毛様体筋がゆるんでいるとき、遠くからの平行光が網膜上に集まるのが正視です。ここでは眼自体の屈折力をそろえ、眼球の前後の長さ（眼軸）だけを変えました。実際には角膜などの屈折力も関係します。'],['凹レンズと凸レンズ','近視では凹レンズで光を広げ、遠視では凸レンズで光を集めて、焦点を網膜上に移します。遠視でも、水晶体を厚くする調節で遠くがはっきり見えることがあります。'],['焦点と網膜上の像','網膜で光が一点に集まらないと点の像が広がり、ぼやけて見えます。破線は光の進路を仮に延長した線です。']]},
  {name:'周囲の明るさ',low:'暗い',high:'明るい',side:'瞳孔と光の通り道',info:'虹彩と水晶体の断面',hint:'再生すると周囲の明るさが変わります',alt:'正面から見た虹彩と瞳孔。周囲が明るくなると、瞳孔の直径が小さくなります。',

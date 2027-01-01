@@ -42,8 +42,8 @@ h1 span{font-size:.9em;margin:0 .045em}#openBilayer{color:var(--navy);font-size:
 .bar,.key,.dialogTop{justify-content:space-between}.bar{padding:0 16px 0 18px;min-height:62px;border-bottom:1px solid var(--rule)}
 .modes{gap:3px;align-self:stretch}
 .modes button{border-radius:6px 6px 0 0;color:#516a80;font-size:1.015rem;position:relative;padding:0 18px;height:100%;letter-spacing:.015em}
-.modes button[aria-pressed=true]{color:var(--blue);font-weight:750}
-.modes button[aria-pressed=true]::after{content:'';position:absolute;bottom:-1px;height:3px;border-radius:4px 4px 0 0;background:#00869b;left:2px;right:2px}
+.modes>button[aria-pressed=true],.modes.microPair>button[data-mode=transfer]{color:var(--blue);font-weight:750}
+.modes>button[aria-pressed=true]::after,.modes.microPair>button[data-mode=transfer]::after{content:'';position:absolute;bottom:-1px;height:3px;border-radius:4px 4px 0 0;background:#00869b;left:2px;right:2px}
 .modes canvas{width:34px;height:29px}.tools{gap:7px}
 .tools,.key,.hint{font-size:.91rem;line-height:1.45;font-weight:600;color:#35546a}
 .tools button,.transport button,#loop,#dismiss{border-radius:10px;min-width:41px;min-height:41px}
@@ -184,6 +184,24 @@ dialog h2{font-size:1.24rem}.dialogTop{border-bottom:1px solid var(--rule);paddi
 
 @media(max-width:735px){.focused{flex-wrap:nowrap;gap:7px}#focusNote{font-size:12px;line-height:1.45;flex:1;max-width:230px}#focus{max-width:140px}.focused .select{flex:none}.focused span{display:inline}}
 @media(max-width:360px){#focusNote{font-size:11px}#focus{max-width:132px}}
+/* The two single views and the pair share a single time axis. */
+.bar{display:grid;grid-template-columns:auto auto auto 1fr;grid-template-rows:clamp(46px,6.5vh,56px) auto}
+.modes{display:contents}
+.tools{justify-content:flex-end;grid-area:1/4}
+#chem{grid-area:2/1/3/-1;gap:16px;padding:7px 3px;border-top:1px solid var(--rule);align-items:center;color:#314f67;font-size:15px;font-weight:600}
+#chem button{height:auto;letter-spacing:0;border-radius:0}
+#chem button[data-mode=compare][aria-pressed=true]{background:#e7f1fc;color:#185477}
+#chem #compareKey{gap:24px}
+#viewer:not(.sum) #conditions{display:none}
+@media(max-width:735px){
+ .bar{grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:42px 38px auto}
+ .tools{grid-area:2/1/3/-1}
+ #chem{grid-area:3/1/4/-1;gap:4px 8px;padding:5px 7px;font-size:12px;justify-content:center}
+ #chem .toggle{width:100%;flex-wrap:nowrap}
+ #chem .toggle button{flex:1;height:35px;font-size:13px;padding:4px}
+ #chem .toggle button:last-child{flex:1.2}
+ #chemHint,#chem #compareKey{display:none}
+}
 </style>
 
 </head>
@@ -221,7 +239,10 @@ dialog h2{font-size:1.24rem}.dialogTop{border-bottom:1px solid var(--rule);paddi
 <div class="bar">
 <div class="modes" role="group" aria-label="観察する現象">
 <button data-mode="transfer" aria-pressed="true"><svg class="" aria-hidden="true"><use href="#film"/></svg>シナプス伝達</button>
-<button data-mode="compare" aria-pressed="false"><svg class="" aria-hidden="true"><use href="#compare"/></svg>興奮と抑制</button>
+<div class="experiment" id="chem"><div class="toggle" role="group" aria-label="シナプスの種類と比較">
+<button data-pol="e" aria-pressed="true"><i class="state"></i>興奮性</button><button data-pol="i" aria-pressed="false"><i class="state"></i>抑制性</button>
+<button data-mode="compare" aria-pressed="false" aria-label="興奮と抑制を左右で比較"><svg aria-hidden="true"><use href="#compare"/></svg>左右で比較</button>
+</div><span id="chemHint"></span><div id="compareKey" hidden><span class="exc">左　グルタミン酸</span><span class="inh">右　GABA</span></div></div>
 <button data-mode="time" aria-pressed="false"><svg viewBox="0 0 26 24"><path d="M2 19H24M3 16V6M10 16V6M17 16V6M24 16V6"/></svg>時間的加重</button>
 <button data-mode="space" aria-pressed="false"><svg viewBox="0 0 26 24"><path d="M4 5L13 15V22M22 5L13 15M13 3V15"/><circle cx="4" cy="5" r="2.2"/><circle cx="22" cy="5" r="2.2"/><circle cx="13" cy="3" r="2"/></svg>空間的加重</button>
 </div>
@@ -233,8 +254,6 @@ dialog h2{font-size:1.24rem}.dialogTop{border-bottom:1px solid var(--rule);paddi
 </div>
 
 <div id="conditions">
-<div class="experiment" id="chem"><div class="toggle" role="group" aria-label="シナプスの種類"><button data-pol="e" aria-pressed="true"><i class="state"></i>興奮性</button><button data-pol="i" aria-pressed="false"><i class="state"></i>抑制性</button></div><span id="chemHint"></span></div>
-<div id="compareKey" hidden><span class="exc">興奮性　グルタミン酸</span><span class="inh">抑制性　GABA</span></div>
 <div class="experiment" id="temporal" hidden>
 <label class="setting">刺激回数<span class="select"><select id="count"><option value="1" >1回</option><option value="2" >2回</option><option value="3" selected>3回</option><option value="4" >4回</option><option value="5" >5回</option></select><svg class="" aria-hidden="true"><use href="#down"/></svg></span></label>
 <label class="setting">刺激間隔<input type="range" id="interval" min="4" max="30" value="5"><output id="intervalValue" for="interval"></output></label>
@@ -296,7 +315,7 @@ dialog h2{font-size:1.24rem}.dialogTop{border-bottom:1px solid var(--rule);paddi
 <h3>図と数値の約束</h3>
 <p>数値はすべて観察用の模式モデルで、特定の細胞の実測値ではありません。静止電位を−70 mV、発火の閾値を−55 mVとしました。膜電位は細胞外を基準にした細胞内の電位です。1 msは1,000分の1秒です。</p>
 <p>興奮性・抑制性の入力で、それぞれ逆転電位を0 mV・−82 mVとする膜のコンダクタンス（イオンの通りやすさ）を一時的に増やしています。膜の時定数は14 msとし、少数の入力でも加重を観察できるように、1入力の効果を大きく描きました。加重の図で枝に沿って広がる光は局所的な電位変化を示し、粒子の移動を表すものではありません。各入力が軸索起始部に届くまでの距離の差は省略し、発火後の波形と不応期を簡略化しています。</p>
-<p>「シナプス伝達」「興奮と抑制」では膜融合を観察しやすいように、最初の数ミリ秒を特にゆっくり再生します。グラフの横軸は等間隔です。粒子の数・大きさ・移動速度や、受容体の結合部位、取り込みに伴うイオンの移動は簡略化しています。青いリン脂質の頭部は細胞外または小胞の内側を、緑の頭部は細胞質側を向いています。</p>
+<p>「シナプス伝達」では膜融合を観察しやすいように、最初の数ミリ秒を特にゆっくり再生します。グラフの横軸は等間隔です。粒子の数・大きさ・移動速度や、受容体の結合部位、取り込みに伴うイオンの移動は簡略化しています。青いリン脂質の頭部は細胞外または小胞の内側を、緑の頭部は細胞質側を向いています。</p>
 <h3>参考資料</h3><ul>
 <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK11009/" target="_blank" rel="noopener noreferrer">Purves ほか『Neuroscience』第2版　化学シナプス</a></li>
 <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK10802/" target="_blank" rel="noopener noreferrer">同　グルタミン酸受容体</a></li>
@@ -317,7 +336,7 @@ dialog h2{font-size:1.24rem}.dialogTop{border-bottom:1px solid var(--rule);paddi
 <dialog id="guide" aria-labelledby="helpTitle"><div class="dialogTop"><h2 id="helpTitle">使い方</h2><button id="dismiss" aria-label="閉じる"><svg class="" aria-hidden="true"><use href="#close"/></svg></button></div>
 <p>「再生」で信号の伝達を連続して観察できます。「場面選択」で見たい瞬間に移動します。再生バーやグラフをなぞると、前後の動きを確かめられます。</p>
 <p>「拡大」で図の一部を大きく表示します。観察する構造を選ぶか、図をドラッグして位置を変えられます。名称はスイッチで消せます。</p>
-<p>「興奮と抑制」では2種類のシナプスを同じ時刻で比較します。「時間的加重」「空間的加重」では条件を変え、「刺激する」を押すと最初から再生します。</p>
+<p>「シナプス伝達」で「興奮性」「抑制性」「左右で比較」を切り替えても、時刻や拡大位置は変わりません。「時間的加重」「空間的加重」では条件を変え、「刺激する」を押すと最初から再生します。</p>
 <p>スペースキーで再生・一時停止、左右キーで少しずつ移動できます。全画面表示を終えるにはEscキーを押します。</p>
 </dialog>
 <script>
@@ -1252,7 +1271,11 @@ function charts(){
   txt('nowV',dual()?time.toFixed(2)+' ms':value(v));
   $('nowV').style.color=dual()?ink:traces[0].col;
   if(dual()){
-    txt('excV',value(v));txt('inhV',value(at(traces[1].a)))
+    txt('excV',value(v));txt('inhV',value(at(traces[1].a)));
+    const receiving=artTime>=16.2&&artTime<20.7;
+    const labels=$('labels').checked;
+    txt('excName',receiving&&labels?'Na⁺流入・K⁺流出':'興奮性（EPSP）');
+    txt('inhName',receiving&&labels?'Cl⁻流入':'抑制性（IPSP）');
   }
   if(sum())txt('spikeCount','活動電位　'+spikes.filter(x=>x<=time).length+' 回')
 }
@@ -1281,11 +1304,14 @@ function caption(){
   }
   const t=artTime,g=dual()?'神経伝達物質':pol==='e'?'グルタミン酸':'GABA';
   if(t<4)return words('活動電位','軸索を伝わってきた活動電位が神経終末に届き、膜電位が上がります。');
+  if(dual()&&t<7.9)return words('共通のしくみ','どちらも活動電位が届くとCa²⁺チャネルが開き、神経終末にCa²⁺が流れ込みます。');
   if(t<7.9)return words('Ca²⁺の流入','電位依存性Ca²⁺チャネルが開き、細胞外から神経終末の中へCa²⁺が流れ込みます。');
   if(t<10.7)return words('膜融合','Ca²⁺の流入をきっかけに、シナプス小胞の膜がシナプス前膜と融合します。');
+  if(dual()&&t>=10.7&&t<16.2)return words('放出と拡散','左はグルタミン酸、右はGABAを放出します。どちらも間隙を拡散します。');
+  if(dual()&&t>=16.2&&t<17.9)return words('受容体への結合','左ではAMPA型受容体、右ではGABAの受容体が開きます。通るイオンに注目しましょう。');
   if(t<16.2)return words('放出と拡散',g+'が小胞から放出され、シナプス間隙を拡散します。');
   if(t<17.9)return words('受容体への結合',g+'がシナプス後膜の受容体に結合すると、イオンの通る孔が開きます。');
-  if(t<20.7)return dual()?words('膜電位の変化','左はNa⁺の流入がK⁺の流出を上回り、右はCl⁻が流入します。膜電位の変化は逆向きです。'):pol==='e'?words('脱分極','Na⁺の流入がK⁺の流出を上回ります。膜電位が上がり、次の神経細胞は発火しやすくなります。'):words('過分極','この例ではCl⁻が流入します。膜電位が下がり、次の神経細胞は発火しにくくなります。');
+  if(t<20.7)return dual()?words('膜電位の変化','左はNa⁺の流入がK⁺の流出を上回り、膜電位が上がります。右はCl⁻が流入し、膜電位が下がります。'):pol==='e'?words('脱分極','Na⁺の流入がK⁺の流出を上回ります。膜電位が上がり、次の神経細胞は発火しやすくなります。'):words('過分極','この例ではCl⁻が流入します。膜電位が下がり、次の神経細胞は発火しにくくなります。');
   if(t<25.8)return words('伝達の終了',g+'が受容体から離れ、間隙の外へ拡散します。一部はグリア細胞が取り込みます。');
   return words('静止電位へ','受容体の孔が閉じると、シナプス後膜の電位は徐々に静止電位へ戻ります。')
 }
@@ -1293,13 +1319,14 @@ function caption(){
 
 function setup(){
   const isI=pol==='i',both=dual();
-  $('chem').hidden=mode!=='transfer';$('compareKey').hidden=!both;
+  $('chem').hidden=sum();$('compareKey').hidden=!both;$('chemHint').hidden=both;
+  document.querySelector('.modes').classList.toggle('microPair',both);
   $('temporal').hidden=mode!=='time';$('spatial').hidden=mode!=='space';
   $('stim').hidden=$('actual').hidden=!sum();
   $('viewer').classList.toggle('sum',sum());
   txt('question',({transfer:'神経細胞の間を、信号はどうやって渡るのだろう？',compare:'受容体を通るイオンが違うと、膜電位はどう変わる？',time:'同じ場所に届く刺激の間隔を変えると、発火する？',space:'別々の場所からの入力が重なると、発火する？'})[mode]);
   $$('[data-mode]').forEach(b=>on(b,b.dataset.mode===mode));
-  $$('[data-pol]').forEach(b=>on(b,b.dataset.pol===pol));
+  $$('[data-pol]').forEach(b=>on(b,!both&&b.dataset.pol===pol));
   $$('[data-input]').forEach(b=>on(b,active.has(b.dataset.input)));
   $('chemHint').innerHTML=isI?'GABA → GABA<sub>A</sub>受容体':'グルタミン酸 → AMPA型受容体';
   const keys=[['pink','Ca²⁺']];
@@ -1310,7 +1337,7 @@ function setup(){
   $('legend').innerHTML=keys.map(([k,label])=>'<span><i class="dot '+k+'" aria-hidden="true">'+({na:'+',k:'+',cl:'−'}[k]||'')+'</i>'+label+'</span>').join('');
   $('world').setAttribute('aria-label',sum()?'入力を受ける神経細胞と活動電位の伝導':both?'左は興奮性、右は抑制性の化学シナプスの断面':(isI?'抑制性':'興奮性')+'シナプスの断面。上が神経終末、下が次の神経細胞。');
   txt('plotTitle',sum()?'シナプス後電位の合成':both?'シナプス後電位':isI?'抑制性シナプス後電位':'興奮性シナプス後電位');
-  $('readout').innerHTML=both?'<div class="exc"><strong>興奮性（EPSP）</strong><b id="excV"></b></div><div class="inh"><strong>抑制性（IPSP）</strong><b id="inhV"></b></div>':sum()?'<div><span class="small">閾値 −55 mV</span><strong id="spikeCount"></strong></div>':isI?'<div class="inh"><strong>IPSP</strong><span>Cl⁻ が流入</span></div>':'<div class="exc"><strong>EPSP</strong><span>Na⁺ が流入、K⁺ が流出</span></div>';
+  $('readout').innerHTML=both?'<div class="exc"><strong id="excName">興奮性（EPSP）</strong><b id="excV"></b></div><div class="inh"><strong id="inhName">抑制性（IPSP）</strong><b id="inhV"></b></div>':sum()?'<div><span class="small">閾値 −55 mV</span><strong id="spikeCount"></strong></div>':isI?'<div class="inh"><strong>IPSP</strong><span>Cl⁻ が流入</span></div>':'<div class="exc"><strong>EPSP</strong><span>Na⁺ が流入、K⁺ が流出</span></div>';
 }
 function render(){
   time=sum()?pos/duration*end:convert(pos,0,1);
@@ -1352,11 +1379,20 @@ function expand(b){
   $('full').setAttribute('aria-label',$('full').title);render()
 }
 $$('[data-mode]').forEach(b=>b.onclick=()=>{
-  if(mode===b.dataset.mode)return;
-  mode=b.dataset.mode;reset();magnify(false)
+  const next=b.dataset.mode;
+  if(mode===next)return;
+  if(!sum()&&(next==='transfer'||next==='compare')){switchView(next);return}
+  mode=next;reset();magnify(false)
 });
+function switchView(next){
+  const scene=$('scene').value;
+  mode=next;
+  setup();configure();
+  $('scene').value=scene;
+  render();
+}
 $$('[data-pol]').forEach(b=>b.onclick=()=>{
-  pol=b.dataset.pol;setup();configure();render()
+  pol=b.dataset.pol;switchView('transfer')
 });
 $$('[data-input]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.input;

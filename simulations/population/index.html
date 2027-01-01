@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える個体群","url":"https://mieru-biology.github.io/simulations/population/","description":"池の資源や初期個体数を変え、指数成長・ロジスティック成長と2種の競争をグラフで比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-population.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="population"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101b" data-mieru="population"></script>
 <style>
 :root{color-scheme:light;--ink:#102e46;--sub:#506c7d;--green:#007c76;--a:#007a76;--b:#b75614;--line:#d9e6ec;--pale:#e9f8f5;--num:Arial,"Helvetica Neue",sans-serif}
 *{box-sizing:border-box}
@@ -148,7 +148,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid whit
 .tip{font-size:.96rem;color:#34576b;align-items:flex-start;padding:4px 0;gap:10px}
 .tip svg{flex:none;color:var(--green);margin-top:3px}
 .tip strong{color:var(--ink);margin-right:8px}
-#theory{font-size:.9rem;padding:7px 12px;color:var(--green);flex:none}
+
 details{margin:15px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 summary{cursor:pointer;padding:14px 18px;font-weight:660;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
 summary::-webkit-details-marker{display:none}
@@ -261,7 +261,7 @@ header .frame{height:51px}
 #inputs{row-gap:4px}
 #examples button{font-size:.81rem;min-height:36px}
 .bottom{display:block;padding:0 6px}
-#theory{padding-left:0}
+
 .desk{padding:14px 16px}
 .references{display:grid;padding:10px 16px}
 footer{padding:4px 6px 18px}
@@ -338,6 +338,49 @@ body.zooming .scene{min-height:165px}
  [data-mode=both] header .frame{height:46px}
  [data-mode=both] .side{gap:4px}
 }
+#study{display:flex;align-items:center;gap:10px;padding:4px 17px;order:1;min-height:44px;border-bottom:1px solid var(--line);background:#f6fbfb;flex-shrink:0}
+#study button,#study label{font-size:.86rem;color:#1a5e65;line-height:1.4;font-weight:630;min-height:34px}
+#inspect{color:#005955;gap:7px}
+#inspect svg{width:31px;height:18px}
+#traditional{width:16px;height:16px;accent-color:#007c76;margin:0;cursor:pointer}
+#study label{display:flex;gap:6px;align-items:center;cursor:pointer;color:#435d71;font-weight:540}
+#numbers{margin-left:auto;padding:0 4px}
+#numbers span{font:500 1.28rem/1 sans-serif}
+#extras{order:1}
+.stage .plots{order:2}
+#focusFish{width:min(760px,94vw);max-width:94vw;max-height:92dvh;overflow-y:auto}
+#focusFish .dialoghead{background:#fff;z-index:1}
+#focusFish h2{font-size:1.07rem}
+#fishLens{display:block;width:100%;aspect-ratio:2.1;height:auto;max-height:58svh}
+#lensBar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 4px}
+#lensBar .seg{width:auto}
+#lensBar .seg button{padding:7px 15px;min-height:35px;font-size:.94rem}
+#lensBar .seg button[aria-pressed=true]{color:var(--species)}
+#fishMotion{font-size:.86rem;color:#15585e;min-height:38px;padding:4px 8px}
+#fishDetail{font-weight:620;font-size:1rem}
+#lensNote{padding:8px 21px 18px}
+#lensNote small{display:block;font-size:.83rem;line-height:1.6;color:var(--sub);margin-top:6px}
+#pond{cursor:zoom-in}
+#key{pointer-events:none}
+.badge:hover{background:white}
+footer{flex-wrap:wrap;gap:6px 16px}
+@media(max-width:600px){
+ #study{min-height:39px;padding:2px 10px;gap:8px}
+ #study button,#study label{font-size:clamp(.72rem,3.2vw,.82rem);letter-spacing:0;gap:4px}
+ #study button,#study label{min-height:36px}
+ #inspect svg{width:24px}
+ #traditional{width:14px;height:14px}
+ #lensBar{padding:11px 12px 0}
+ #lensNote{padding:10px 16px 17px}
+ #fishDetail{font-size:.92rem}
+ #focusFish h2{font-size:.98rem}
+ #focusFish .dialoghead{padding:6px 10px 6px 16px}
+ #fishLens{aspect-ratio:1.62}
+ #lensBar .seg button{font-size:.87rem}
+ #fishMotion{gap:5px}
+ footer{font-size:.76rem}
+}
+@media(max-width:355px){#inspect svg{display:none}#study{gap:6px;padding-inline:7px}}
 </style>
 </head>
 <body data-mode="log">
@@ -360,13 +403,18 @@ body.zooming .scene{min-height:165px}
 <figure class="scene">
 <canvas id="pond" role="img" aria-label="池の中の個体群の模式図"></canvas>
 <div class="counts">
-<div class="badge flex a"><canvas id="fishA" aria-hidden="true" width="150" height="90"></canvas>種A <strong id="numA"></strong><small>個体</small></div>
-<div class="badge flex b" id="badgeB" hidden><canvas id="fishB" aria-hidden="true" width="150" height="90"></canvas>種B <strong id="numB"></strong><small>個体</small></div>
+<button id="badgeA" class="badge flex a" title="種Aを拡大"><canvas id="fishA" aria-hidden="true" width="150" height="90"></canvas>種A <strong id="numA"></strong><small>個体</small></button>
+<button class="badge flex b" title="種Bを拡大" id="badgeB" hidden><canvas id="fishB" aria-hidden="true" width="150" height="90"></canvas>種B <strong id="numB"></strong><small>個体</small></button>
 </div>
 <figcaption id="key"></figcaption>
 <button id="zoom" data-ic="plus" aria-label="池を拡大" title="池を拡大"></button>
 </figure>
-<dl class="stats">
+<div id="study">
+<button id="inspect"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M34 10Q25 -2 10 9L2 4Q5 10 2 16L10 11Q25 22 34 10Z M15 6L19 1L23 5 M24 6Q20 10 24 14"/><circle cx="28.5" cy="9.3" r="1.3" fill="currentColor" stroke="none"/></svg>1匹を拡大</button>
+<label><input type="checkbox" id="traditional">従来の図</label>
+<button id="numbers" aria-controls="extras" aria-expanded="false">密度・増加率 <span aria-hidden="true">＋</span></button>
+</div>
+<dl class="stats" id="extras" hidden>
 <div class="stat"><dt><button data-info="density">密度（個体/m²）</button></dt><dd id="densityRow" class="statline"></dd></div>
 <div class="stat"><dt><button data-info="space">資源の余裕</button></dt><dd id="spaceRow" class="statline"></dd></div>
 <div class="stat"><dt><button data-info="rate">1個体あたりの増加率</button></dt><dd id="rateRow" class="statline"></dd></div>
@@ -378,7 +426,7 @@ body.zooming .scene{min-height:165px}
 </div>
 <div id="saved" class="between" hidden><span id="savedText"></span><button id="clear" aria-label="残した曲線を消す" data-ic="close"></button></div>
 <canvas id="plot" role="img" aria-label="時間に対する個体数。押すとその時点に移動"></canvas>
-<p id="graphNote">薄い線はこの先の計算結果。グラフを押すと、その時点に移動します。</p>
+<p id="graphNote">薄い線は今後の予測です。グラフを押すと移動します。</p>
 </div>
 </div>
 
@@ -408,10 +456,10 @@ body.zooming .scene{min-height:165px}
 </section>
 <div class="bottom">
 <p class="tip flex"><svg class="ic" viewBox="0 0 24 24"><path d="M9 17c0-3-4-4-4-8a7 7 0 1 1 14 0c0 4-4 5-4 8zM10 20h4m-3 2h2M10 9l2 2 2-2m-2 3v5"/></svg><span><strong>比べてみよう</strong><span id="prompt"></span></span></p>
-<button id="theory" data-ic="book">モデルの前提と式</button>
+
 </div>
 <details id="learn">
-<summary>個体群の成長と競争をどう計算する？</summary>
+<summary id="theory">モデルの前提と式</summary>
 <div class="desk">
 <div>
 <h3>個体群と密度</h3>
@@ -450,8 +498,14 @@ body.zooming .scene{min-height:165px}
 <div class="references"><b>参考資料</b><a href="https://openstax.org/books/biology-2e/pages/45-3-environmental-limits-to-population-growth" target="_blank" rel="noopener noreferrer">OpenStax Biology 2e　45.3 個体群の成長</a>
 <a href="https://cbs.umn.edu/sites/cbs.umn.edu/files/migrated-files/downloads/PopulusHelp_e.pdf" target="_blank" rel="noopener noreferrer">ミネソタ大学 Populus　種間競争のモデル（PDF）</a></div>
 </details>
-<footer><span>見える生物学</span><span>個体群と生物群集　｜　高校生物</span></footer>
+<footer><span>見える生物学　｜　高校生物</span><span>生物と背景は生成イラスト</span></footer>
 </main>
+<dialog id="focusFish" aria-labelledby="lensTitle">
+<div class="dialoghead between"><h2 id="lensTitle">池の魚を見分ける</h2><button id="fishClose" data-ic="close" aria-label="閉じる"></button></div>
+<canvas id="fishLens" role="img" aria-label="魚の拡大図"></canvas>
+<div id="lensBar"><div class="seg" role="group" aria-label="拡大する魚"><button class="a" data-species="0">種A</button><button class="b" data-species="1">種B</button></div><button id="fishMotion"></button></div>
+<div id="lensNote"><p id="fishDetail"></p><small>どちらも架空の魚です。池の画面では、魚の絵1匹が2個体を表します。</small></div>
+</dialog>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialoghead between"><h2 id="dialogTitle"></h2><button id="close" data-ic="close" aria-label="閉じる"></button></div><div class="bodycopy" id="infoBody"></div></dialog>
 <script>
 'use strict';
@@ -591,7 +645,7 @@ function controls(){
    [['k','環境収容力 K',10,100,5,0],['l','環境収容力 K',10,100,5,0]],
    [['alpha','α（B → A）',0,2,.05,2],['beta','β（A → B）',0,2,.05,2]]
  ];
- if(pair)group.innerHTML='<div class="pair"><div class="col a">種A <span>（青緑・しま）</span></div><div class="col b">種B <span>（オレンジ・斑点）</span></div></div>';
+ if(pair)group.innerHTML='<div class="pair"><div class="col a">種A <span>（青い帯）</span></div><div class="col b">種B <span>（金色・黒い帯）</span></div></div>';
  for(const row of fields.slice(0,pair?4:mode==='log'?3:2)){
    const rowel=document.createElement('div');if(pair)rowel.className='pair';
    row.slice(0,pair?2:1).forEach(([k,label,min,max,inc,dp],i)=>{
@@ -602,7 +656,7 @@ function controls(){
      el.querySelector('input').oninput=e=>{pause();p[k]=e.target.valueAsNumber;recompute()};
    });group.append(rowel);
  }
- $('badgeB').hidden=$('swap').hidden=$('alphaHelp').hidden=!pair;
+ updateSpecies();$('badgeB').hidden=$('swap').hidden=$('alphaHelp').hidden=!pair;
  $('prompt').textContent=pair?'「初期値で逆転」を選び、曲線を残してから初期個体数を入れ替えると、残る種はどう変わるでしょう。':mode==='log'?'環境収容力を半分にすると、個体数の増加はどこでゆるやかになるでしょう。':'曲線を残してロジスティック成長に切り替え、同じ初期個体数と増殖率で比べましょう。';
 }
 function recompute(){
@@ -699,7 +753,7 @@ function configureChart(){
  $('remember').innerHTML=icon('copy')+(saved?'記録を更新':'曲線を残す');
  if(saved)html($('savedText'),'<b>破線</b>　'+desc(saved.q)+'<br><span id="previous"></span>');
  $('legend').innerHTML='<span class="flex a"><i></i>種A</span>'+(isPair()?'<span class="flex b"><i></i>種B</span>':'')+(mode!=='exp'?'<span class="flex"><i class="k"></i>K</span>':'');
- $('graphNote').textContent=(axis.overlap?'AとBの曲線は重なっています。':'')+(axis.log?'縦軸は対数目盛。':'')+'薄い線はこの先の計算結果。グラフを押すと、その時点に移動します。';
+ $('graphNote').textContent=(axis.overlap?'AとBの曲線は重なっています。':'')+(axis.log?'縦軸は対数目盛。':'')+'薄い線は今後の予測です。グラフを押すと移動します。';
 }
 function fit(el){
  const ratio=Math.min(devicePixelRatio||1,2.5),w=el.clientWidth,h=el.clientHeight;
@@ -928,20 +982,251 @@ function landscape(c,w,h){
    ellipse(c,x,y,r,r,'#fffffca1');
  }
 }
+let traditional=false, fishReady=false, pool3d=null, hitFish=[], focusSpecies=0, lensTick=0, lensFrame=0, previousTick=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const art=['silver-minnow.webp','gold-barb.webp','freshwater-pond.webp','silver-minnow-swim.webp','gold-barb-swim.webp'].map(src=>{const img=new Image();img.src=src;return img});
+const names=['種A','種B'], markings=['細い体の側面に、頭から尾へ青い帯が走ります。','体は背中から腹まで幅が広く、金色の体側に黒い帯が並びます。'];
+// Cross sections measured on the lateral illustrations: x, dorsal and ventral edges, lateral radius.
+// The curve spans a slender spindle (A) and a deeper, laterally compressed fish (B).
+const sections=[
+ [[0,177,182,0],[105,164,198,1],[128,151,211,12],[170,151,211,19],[212,148,214,23],[242,142,216,27],[284,135,222,32],[327,127,232,39],[364,120,239,43],[400,116,242,47],[450,111,245,49],[488,111,248,52],[533,112,248,51],[565,115,243,47],[594,119,239,44],[625,126,232,40],[663,137,225,36],[702,150,212,28],[727,160,202,19],[746,170,193,10],[754,178,189,3],[760,182,184,0],[768,182,183,0]],
+ [[0,183,185,0],[108,173,196,2],[140,149,215,15],[164,145,211,19],[199,142,211,24],[220,140,213,29],[260,129,226,33],[292,115,242,40],[320,104,249,43],[354,94,255,46],[400,83,264,49],[441,78,270,51],[465,78,270,51],[500,81,269,51],[535,88,265,50],[572,96,254,47],[609,106,246,44],[644,122,237,37],[678,137,224,33],[713,156,215,24],[733,176,208,13],[745,189,201,3],[750,194,195,0],[768,194,195,0]]
+];
+function section(i,x){
+ const a=sections[i];let n=1;while(n<a.length-1&&x>a[n][0])n++;
+ const p=a[n-1],q=a[n],v=clamp((x-p[0])/(q[0]-p[0]),0,1);
+ return [1,2,3].map(k=>p[k]+(q[k]-p[k])*v)
+}
+function fishMesh(i){
+ const coords=[],indices=[];
+ function grid(nx,ny,fn){
+  const offset=coords.length/6;
+  for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){
+   coords.push(...fn(x/nx,y/ny));
+   if(!x||!y)continue;
+   const k=offset+y*(nx+1)+x;
+   indices.push(k-nx-2,k-nx-1,k,k,k-1,k-nx-2)
+  }
+ }
+ // Continuous body around the axis. The center plane carries dorsal, anal, pelvic and caudal fins.
+ grid(42,2,(u,v)=>[u*768,v*358,0,0,0,0]);
+ grid(68,24,(u,v)=>{
+  const x=768*u,[t,b,r]=section(i,x),a=TAU*v;
+  return [x,(t+b+(b-t)*sin(a))/2,r*cos(a),0,0,0]
+ });
+ // Paired pectoral fins rotate around the insertion behind the gill cover.
+ for(const side of [-1,1]){
+  grid(10,7,(u,v)=>{
+   const base=i?592:621;
+   const x=base-u*(i?102:95)+v*5;
+   const y=(i?227:214)+u*u*6+(i?33:28)*v*(.16+.84*sin(PI*u*.82));
+   const [t,b,r]=section(i,x);
+   const z=r*sqrt(Math.max(.01,1-((2*y-b-t)/(b-t))**2));
+   return [x,y,side*(z+2.5),u,side,0]
+  })
+ }
+ return {v:new Float32Array(coords),ix:new Uint16Array(indices)}
+}
+function makeWaterRenderer(){
+ const cv=document.createElement('canvas'),gl=cv.getContext('webgl',{alpha:true,depth:true,premultipliedAlpha:true,antialias:true});
+ if(!gl)return null;
+ const vert=`
+ precision highp float;
+ attribute vec3 xyz; attribute vec3 fin;
+ uniform vec2 dims,center;
+ uniform float yaw,tilt,phase,unit,opacity;
+ varying vec2 uv; varying float light;
+ void main(){
+  vec3 p=xyz-vec3(384.,179.,0.);
+  uv=xyz.xy/vec2(768.,358.);
+  float q=clamp((590.-xyz.x)/590.,0.,1.);
+  float tail=1.-smoothstep(45.,182.,xyz.x);
+  float sway=sin(phase-4.1*q);
+  float undulation=(q*q*81.+tail*26.)*sway;
+  p.z+=undulation;
+  p.x+=q*q*9.+tail*25.*(1.-sway*sway);
+  p.y-=q*q*9.*sway+tail*6.*sin(phase-4.8);
+  float spread=0.53+0.45*sin(phase*.69+fin.y*.36);
+  p.z+=fin.x*fin.y*(11.+spread*27.);
+  p.y+=fin.x*(spread*16.-3.);
+  p.x+=fin.x*(spread*11.);
+  float gx=(xyz.x-635.)*.043;float gill=exp(-(gx*gx))*smoothstep(138.,210.,xyz.y);
+  p.z+=sign(xyz.z)*gill*(1.+sin(phase*.71))*1.5;
+  float u=cos(yaw)*p.x-sin(yaw)*p.z,z=sin(yaw)*p.x+cos(yaw)*p.z;
+  vec2 pt=vec2(cos(tilt)*u-sin(tilt)*p.y,sin(tilt)*u+cos(tilt)*p.y);
+  float fl=3200./(3200.-z);
+  pt=center+pt*(unit/742.)*fl;
+  light=1.+.045*cos(phase-4.1*q)*q+.04*fin.x*spread-.06*gill*(1.+sin(phase*.71));
+  gl_Position=vec4(2.*pt.x/dims.x-1.,1.-2.*pt.y/dims.y,-z/620.,1.);
+ }`;
+ const frag=`
+ precision mediump float;uniform sampler2D art;uniform float opacity;
+ varying vec2 uv; varying float light;
+ void main(){
+  vec4 pict=texture2D(art,uv);if(pict.a<.08)discard;
+  float a=pict.a*opacity;gl_FragColor=vec4(pict.rgb*a*light,a);
+ }`;
+ const pg=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
+  const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+  gl.attachShader(pg,sh)
+ }
+ gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));
+ gl.useProgram(pg);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ const vao=['xyz','fin'].map(a=>gl.getAttribLocation(pg,a));
+ const loc=Object.fromEntries(['center','dims','unit','yaw','tilt','phase','opacity'].map(a=>[a,gl.getUniformLocation(pg,a)]));
+ const meshes=[0,1].map(i=>{
+  const {v,ix}=fishMesh(i),buf=gl.createBuffer(),elements=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,elements);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
+  const texture=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,art[i]);
+  return {buf,elements,texture,count:ix.length};
+ });
+ return (ctx,w,h,school)=>{
+  if(gl.isContextLost())return false;
+  if(cv.width!==ctx.canvas.width||cv.height!==ctx.canvas.height){cv.width=ctx.canvas.width;cv.height=ctx.canvas.height;}
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform2f(loc.dims,w,h);
+  for(let i=0;i<2;i++){
+   const mesh=meshes[i];
+   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.elements);
+   vao.forEach((idx,k)=>{gl.enableVertexAttribArray(idx);gl.vertexAttribPointer(idx,3,gl.FLOAT,false,24,12*k)});
+   gl.bindTexture(gl.TEXTURE_2D,mesh.texture);
+   for(const f of school){
+    if(f.species!==i)continue;
+    gl.uniform2f(loc.center,f.x,f.y);gl.uniform1f(loc.unit,f.len);gl.uniform1f(loc.tilt,f.tilt);
+    gl.uniform1f(loc.yaw,f.yaw);gl.uniform1f(loc.phase,f.beat);gl.uniform1f(loc.opacity,f.alive);
+    gl.drawElements(gl.TRIANGLES,mesh.count,gl.UNSIGNED_SHORT,0)
+   }
+  }
+  ctx.drawImage(cv,0,0,w,h);return true
+ }
+}
+function annotatedFish(c,w,h,school){
+ if(c.canvas===$('fishLens')){
+  if(pool3d===null){try{pool3d=makeWaterRenderer()||false}catch(err){pool3d=false}}
+  if(pool3d&&pool3d(c,w,h,school))return;
+ }
+ // The school uses cached projections of these meshes; no per-fish GPU readbacks.
+ const focus=c.canvas===$('fishLens');
+ for(const f of school){
+  c.save();c.globalAlpha=f.alive;c.translate(f.x,f.y);c.rotate(f.tilt);
+  const co=cos(f.yaw),sign=co<0?-1:1;
+  if(focus){
+   c.scale(sign*f.len/742,f.len/742);c.drawImage(art[f.species],-384,-179);
+  }else{
+   const k=(12+Math.round(f.beat/TAU*12)%12)%12;
+   const j=6-Math.sign(sin(f.yaw))*Math.round((1-abs(co))*6);
+   const nominal=1-Math.abs(j-6)/6;
+   const correction=clamp((.11+.89*abs(co))/(.11+.89*nominal),.91,1.10);
+   c.scale(sign*correction*f.len/144,f.len/144);
+   c.drawImage(art[3+f.species],160*k,80*j,160,80,-80,-40,160,80);
+  }
+  c.restore()
+ }
+}
+function updateSpecies(){
+ if(!fishReady)return;
+ for(const i of [0,1]){
+  const id=i?'fishB':'fishA',c=$(id).getContext('2d');
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,150,90);
+  if(traditional)drawSample(id,!!i);
+  else c.drawImage(art[i],0,10,150,70);
+ }
+ const labels=all('#inputs .col span');
+ if(labels.length){
+  labels[0].textContent=traditional?'（青緑・しま）':'（青い帯）';
+  labels[1].textContent=traditional?'（オレンジ・斑点）':'（金色・黒い帯）'
+ }
+}
+function drawFocus(ms){
+ const dlg=$('focusFish');if(!dlg.open)return;
+ if(!pausedLens&&previousTick)lensTick+=Math.min(.08,(ms-previousTick)/1000);
+ previousTick=ms;
+ const setup=fit($('fishLens'));if(!setup)return;
+ const [c,w,h]=setup,t=lensTick,beat=t*5.1;
+ c.drawImage(art[2],0,0,w,h);
+ const overlay=c.createLinearGradient(0,0,0,h);
+ overlay.addColorStop(0,'#d1ffff33');overlay.addColorStop(1,'#14667c24');
+ c.fillStyle=overlay;c.fillRect(0,0,w,h);
+ const length=Math.min(w*.79,h*1.64);
+ const f={species:focusSpecies,x:w*(.5+.018*sin(t*.76)),y:h*(.49+.032*sin(t*1.34)),len:length,tilt:.032*sin(1.34*t+.7),yaw:.115*sin(.92*t),beat,alive:1};
+ c.save();c.translate(f.x,h*.89);c.scale(length*.46,length*.043);let shade=c.createRadialGradient(0,0,.1,0,0,1);shade.addColorStop(0,'#0438353d');shade.addColorStop(1,'#023e4100');c.fillStyle=shade;c.fillRect(-1,-1,2,2);c.restore();
+ if(!traditional)annotatedFish(c,w,h,[f]);
+ else {c.save();c.translate(f.x,f.y);c.rotate(f.tilt);c.scale(f.len/110,f.len/110);fish(c,!!f.species,beat);c.restore()}
+}
+let pausedLens=reduced.matches;
+function lensLoop(ms){
+ if(!$('focusFish').open)return;
+ if(!previousTick||ms-previousTick>28)drawFocus(ms);
+ if(!pausedLens)lensFrame=requestAnimationFrame(lensLoop)
+}
+function lensChoice(i){
+ focusSpecies=i;const words=traditional?['体の側面に青緑のしま模様があります。','体の側面にオレンジ色の地と斑点があります。']:markings;
+ all('#focusFish [data-species]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.species===i)));
+ $('fishLens').setAttribute('aria-label',names[i]+'。'+words[i]);
+ $('fishDetail').textContent=words[i];drawFocus(performance.now());
+}
+function startLens(){
+ cancelAnimationFrame(lensFrame);previousTick=0;
+ $('fishMotion').innerHTML=icon(pausedLens?'play':'pause')+(pausedLens?'動かす':'止める');
+ lensLoop(performance.now())
+}
+function inspect(i){
+ if(!fishReady)return;
+ pause();$('focusFish').showModal();lensChoice(i);startLens()
+}
+$('fishMotion').onclick=()=>{pausedLens=!pausedLens;startLens()};
+all('#focusFish [data-species]').forEach(b=>b.onclick=()=>lensChoice(+b.dataset.species));
+$('fishClose').onclick=()=>$('focusFish').close();
+$('focusFish').addEventListener('close',()=>cancelAnimationFrame(lensFrame));
+$('focusFish').addEventListener('click',e=>{if(e.target===$('focusFish'))$('focusFish').close()});
+$('inspect').onclick=()=>inspect(0);
+$('badgeA').onclick=()=>inspect(0);
+$('badgeB').onclick=()=>inspect(1);
+$('pond').addEventListener('click',e=>{
+ const rect=e.target.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ let closest=1.15,pick=null;
+ for(const f of hitFish){
+  const d=((x-f.x)/Math.max(15,.55*f.len))**2+((y-f.y)/Math.max(15,.26*f.len))**2;
+  if(d<closest){closest=d;pick=f.species}
+ }
+ if(pick!==null)inspect(pick)
+});
+$('traditional').onchange=e=>{traditional=e.target.checked;background=null;updateSpecies();draw()};
+window.addEventListener('resize',()=>{if($('focusFish').open)drawFocus(performance.now())});
+Promise.all(art.map(img=>img.decode())).then(()=>{
+ fishReady=true;
+
+ background=null;updateSpecies();draw()
+}).catch(()=>{
+ traditional=true;$('traditional').checked=true;$('traditional').disabled=true;
+ $('inspect').disabled=true;$('inspect').textContent='従来の図で表示中';
+ background=null;updateSpecies();draw()
+});
+
 let background=null;
 function pond(v){
  const setup=fit($('pond'));if(!setup)return;
  const [c,w,h]=setup;
  if(!background||background.width!==c.canvas.width||background.height!==c.canvas.height){
    const el=document.createElement('canvas');el.width=c.canvas.width;el.height=c.canvas.height;
-   const bg=el.getContext('2d');bg.scale(el.width/w,el.height/h);landscape(bg,w,h);background=el;
+   const bg=el.getContext('2d');bg.scale(el.width/w,el.height/h);if(!traditional&&fishReady)bg.drawImage(art[2],0,0,w,h);else landscape(bg,w,h);background=el;
  }
  c.drawImage(background,0,0,w,h);
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  const phase=time*(window.matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1);
- for(let i=0;i<25;i++){
+ for(let i=0;i<(traditional?25:18);i++){
    const s=i*83.733,y=h*(1-((i*.317+phase*(.052+.02*sin(s)))%1)),x=w*(.07+(i*.371%1)*.86)+sin(i+phase*1.4)*5,r=1.8+2.35*(1+sin(s));
    c.globalAlpha=Math.min(.79,Math.max(0,Math.min(y,h-y)/28));
+   if(!traditional){ellipse(c,x,y,r*.25,r*.25,'#ffffff77');continue}
    ellipse(c,x,y,r,r,'#f9ffff33','#ffffffac',1);
    ellipse(c,x-r*.31,y-r*.45,r*.28,r*.17,'#ffffffca',null,1,-.5);
  }
@@ -951,7 +1236,8 @@ function pond(v){
  const size=Math.min(maxLen,w*(zoom?.25:.132),h*(zoom?.42:.33),sqrt(w*h/Math.max(count,1))*.78);
  const margin=(small?47:62),bottom=(small?33:42);
  const top=margin+size*.17,H=Math.max(43,h-top-bottom-size*.37);
- const rows=zoom?Math.max(2,Math.min(6,Math.round(H/115))):3;
+ const rawRows=zoom?Math.max(2,Math.min(6,Math.round(H/115))):3;
+ const rows=traditional?rawRows:Math.max(5,Math.min(12,Math.round(7.6*sqrt(h/w))));
  const left=size*.62+Math.min(h*.12,w*.035),length=Math.max(60,w-2*left);
  function reverse(n){
    let v=0,b=.5;
@@ -965,14 +1251,17 @@ function pond(v){
      const alive=Math.min(1,n-i);
      if(alive<=0)continue;
      const row=(i+species)%rows,k=Math.floor(i/rows),salt=(i+species*47)*2.47+row;
-     const travel=[.109,.684,.307,.773,.225,.593][row]+reverse(k)+(species?1/3:0);
+     const travel=[.109,.684,.307,.773,.225,.593,.866,.072,.63,.351,.798,.427][row]+reverse(k)+(species?1/3:0);
      const u=TAU*(travel+phase*(.028+.005*cos(row*3))+.006*sin(phase*1.57+salt));
      const shape=.985;
      const dx=Math.asin(shape*cos(u))/Math.asin(shape),turn=-Math.tanh(7*sin(u));
      const x=left+length*(1+dx)*.5;
      const y=top+H*(row+.5+.31*turn+.084*sin(phase*1.43+salt)+.045*sin(u*4))/rows;
      const len=size*(.92+.08*sin(salt+2));
-     fishList.push({x,y,turn,len,alive,species,salt});
+     const beat=phase*(8.4+sin(salt)*.83)+salt;
+     let yaw=Math.atan2(.172*cos(u),-sin(u))+.032*sin(beat);
+     const tilt=.052*sin(phase*2.5+salt)+.038*cos(phase*.59+salt);
+     fishList.push({x,y,turn,len,alive,species,salt,beat,yaw,tilt});
    }
  }
  // Space crowded symbols without changing their number, opacity or the population model.
@@ -992,6 +1281,8 @@ function pond(v){
    }
  }
  fishList.sort((a,b)=>a.y-b.y);
+ hitFish=fishList;
+ if(fishReady&&!traditional){annotatedFish(c,w,h,fishList);return}
  for(const f of fishList){
    const {x,y,turn,len,alive,species,salt}=f;
    c.save();c.translate(x,y);
@@ -1095,13 +1386,13 @@ $('full').onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',()=>wide(Boolean(document.fullscreenElement)));
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!$('dialog').open){
+ if(e.key==='Escape'&&!$('dialog').open&&!$('focusFish').open){
    if(zoom)showZoom(false);else if(big&&!document.fullscreenElement)wide(false);
  }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const notes={
- help:['使い方','<h3>再生して時間を動かす</h3><p>場面を選んで再生します。時間のバーを動かすか、グラフを押すと、その時点で止まります。丸い矢印のボタンで条件を保ったまま時刻0に戻ります。池の虫眼鏡で魚を大きく観察できます。</p><h3>同じ時刻で比べる</h3><p>条件を変えるとその時刻で一時停止し、時刻0から計算し直します。「曲線を残す」で今の条件を破線にし、増殖率や競争係数を変えて比べられます。条件の例を選んでも、揺らぎの設定はそのままです。</p><h3>見分け方</h3><p>青緑のしま模様が種A、オレンジの斑点模様が種Bです。絵1匹で2個体を表し、端数は透明度で示します。各種120個体を超えた分は数値で表示します。「初期設定」で今の場面の条件・速度・比較の記録をリセットします。</p>'],
+ help:['使い方','<h3>再生して時間を動かす</h3><p>場面を選んで再生します。時間のバーを動かすか、グラフを押すと、その時点で止まります。丸い矢印のボタンで条件を保ったまま時刻0に戻ります。池の虫眼鏡で群れ全体を拡大できます。魚をタップすると、その種の拡大図が開きます。</p><h3>同じ時刻で比べる</h3><p>条件を変えるとその時刻で一時停止し、時刻0から計算し直します。「曲線を残す」で今の条件を破線にし、増殖率や競争係数を変えて比べられます。条件の例を選んでも、揺らぎの設定はそのままです。</p><h3>見分け方</h3><p>「1匹を拡大」で架空の2種の特徴を見比べられます。絵1匹で2個体を表し、端数は透明度で示します。各種120個体を超えた分は数値で表示します。「初期設定」で今の場面の条件・速度・比較の記録をリセットします。</p>'],
  density:['個体群密度','<p>同種の個体が、単位面積または単位体積あたりに何個体いるかを表します。この池の面積はいつも10 m²です。例えば種Aが40個体なら、種Aの密度は4個体/m²です。</p><p>池を拡大しても計算上の面積や密度は変わりません。</p>'],
  space:['資源の余裕と密度効果','<p>餌やすみ場所などの限りを、環境収容力 K を使って表します。資源の余裕は、競争の影響を受けた増加率が、もとの増殖率 r の何％かを示す計算上の目安です。環境の揺らぎを加える前の値です。</p><p>1種では (1 − N/K) × 100、2種の種Aでは {1 − (A + αB)/K<sub>A</sub>} × 100 です。種BではAとBを入れ替え、β と K<sub>B</sub> を使います。0%で増減がつり合い、負の値では減少する方向に働きます。</p><p>量そのものを測った値ではなく、棒の中央が0%で、右が正、左が負です。棒は±100%までを表します。−100%より小さい値は数字で確認できます。指数成長では資源の制限を考えません。</p>'],
  rate:['1個体あたりの増加率','<p>単位時間あたりの個体数の増加速度を、その時点の個体数で割った値です。例えば40個体で増加率が +0.2 なら、その瞬間の個体群全体の増加速度は +8 個体 / 単位時間です。</p><p>モデルでは、増殖率 r に「資源の余裕」を割合に直した値をかけて求めます。揺らぎを有効にしたときは、さらに環境による補正を加えます。</p>'],
@@ -1120,7 +1411,11 @@ $('dialog').addEventListener('click',e=>{
  const r=$('dialog').getBoundingClientRect();
  if(e.target===$('dialog')&&(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom))$('dialog').close();
 });
-$('theory').onclick=()=>{pause();$('learn').open=true;$('learn').scrollIntoView({block:'start'})};
+$('numbers').onclick=()=>{
+  const hidden=$('extras').hidden=!$('extras').hidden;
+  $('numbers').setAttribute('aria-expanded',String(!hidden));
+  $('numbers').querySelector('span').textContent=hidden?'＋':'−';draw()
+};
 if('ResizeObserver' in window){
  const observer=new ResizeObserver(()=>draw());
  observer.observe($('pond'));observer.observe($('plot'));

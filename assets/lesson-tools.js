@@ -66,11 +66,14 @@ function controlState(spec,set,v){
    if(b&&visible(b)&&!on(b))press(b);
    return;
  }
- // The hemoglobin chain selection still applies when the settings disclosure is closed.
- const e=key==='protein-atlas'&&sel==='select[data-px="chain"]'&&visible($('#protein-explorer'))?options[0]:options.find(visible);
+ // These settings also affect the comparison when their controls are hidden.
+ const retained=(key==='protein-atlas'&&sel==='select[data-px="chain"]'&&visible($('#protein-explorer')))
+  ||(key==='flowering'&&sel==='#response')
+  ||(key==='plant-tropisms'&&['#cap0','#cap1'].includes(sel));
+ const e=retained?options[0]:options.find(visible);
  if(!e)return null;
  if(type==='!'){
-   const active=key==='protein-atlas'&&e.dataset.action==='chromophore'?$('#protein-explorer').dataset.focus==='chromophore':
+   const active=key==='population'&&sel==='#numbers'?e.getAttribute('aria-expanded')==='true':key==='protein-atlas'&&e.dataset.action==='chromophore'?$('#protein-explorer').dataset.focus==='chromophore':
      key==='virus-disinfection'&&sel==='#target'?e.textContent.trim()==='膜を見る':
      key==='membrane-3d'&&sel==='#toggle'?visible($('#movie')):!!on(e);
    if(!set)return active;
@@ -98,10 +101,18 @@ function controlState(spec,set,v){
  }
  return null;
 }
-const schema=fields[key];
+// Keep the original parameter order for shared classroom links and QR codes.
+const extraFields={
+ 'nerve-conduction':['#probeLocation'],
+ 'plant-tropisms':['@#focusTabs button','@#mobileTabs button'],
+ 'population':['#traditional','!#numbers']
+};
+const schema=extraFields[key]?[...fields[key],...extraFields[key]]:fields[key];
+
 const generic={
  capture:()=>schema.map(s=>controlState(s,false)),
  async restore(a){
+  if(extraFields[key]&&a.length===fields[key].length)a=a.concat(extraFields[key].map(()=>null));
   if(!schema||a.length!==schema.length)return false;
   // Explorer ignores style and highlighting commands until the PDB model is loaded.
   if(key==='protein-atlas'&&visible($('#protein-explorer')))await $('#protein-explorer').proteinExplorer?.ready;

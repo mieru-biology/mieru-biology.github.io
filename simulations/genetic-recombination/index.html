@@ -33,7 +33,7 @@ button:not(:disabled):hover,select:hover,.jump:hover{border-color:#84b39e;backgr
 svg.icon{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 :focus-visible{outline:3px solid #d99736;outline-offset:2px}
 .wrap{max-width:1380px;padding:0 clamp(14px,3.4vw,48px);margin:auto}
-.row,.between,nav,.brand,.title,.tools,label,.origin,.zoom,.playerRow,.seekline,.stops,.switch,.status,.legend,.tip,.choice,.eq,.statline{display:flex;align-items:center;gap:8px}
+.row,.between,nav,.brand,.title,.tools,label,.origin,.zoom,.playerRow,.seekline,.switch,.status,.legend,.tip,.choice,.eq,.statline{display:flex;align-items:center;gap:8px}
 .between{justify-content:space-between}.row,.between{flex-wrap:wrap}
 header{background:#fff;border-bottom:1px solid var(--border)}header .wrap{min-height:61px}.brand{font-size:19px;letter-spacing:.04em;font-weight:780;color:#154d3d;line-height:1.32}.brand>svg{width:48px;height:40px}.brand small{display:block;font-size:10px;font-weight:500;letter-spacing:.23em}
 .fine,.bare,label,.jump,.origin,.time,.subtitle{font-size:13px;color:var(--muted);font-weight:550}
@@ -60,8 +60,8 @@ input[type=range]{margin:0;min-width:0;width:100%;height:34px;background:none;ac
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:5px;background:linear-gradient(to right,var(--green) var(--pos),#dce8e1 var(--pos))}
 input[type=range]::-moz-range-track{height:6px;border-radius:5px;background:linear-gradient(to right,var(--green) var(--pos),#dce8e1 var(--pos))}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border:2px solid white;border-radius:50%;background:var(--green);box-shadow:0 0 0 1px #14685050;margin-top:-5.5px}
-.stops{gap:5px}.stops button{background:#f2f7f4;border:1px solid transparent;border-radius:7px;font-size:13px;color:#405e55;min-height:35px;padding:4px 6px;flex:auto}
-.stops button[aria-pressed=true],.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{color:#11543d;background:#dff3e9;border:1px solid #86bfa6}
+
+.switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{color:#11543d;background:#dff3e9;border:1px solid #86bfa6}
 .side{display:flex;flex-direction:column}.side section{padding:17px 20px}.side section+section{border-top:1px solid var(--border)}
 .status{font-size:13px;font-weight:700;color:var(--green);gap:10px}.status span:first-child{background:var(--soft);padding:3px 10px;border-radius:8px}
 .explain{flex:1;min-height:169px}.explain h2{margin:9px 0 6px}.explain p,.intro,.desc{font-size:14px;line-height:1.8;color:#37554d}
@@ -101,7 +101,7 @@ dialog h3{margin:15px 0 3px}dialog p{font-size:14px}.expanded{overflow:hidden}.e
 
 @media(max-width:1100px){
 .wrap{padding:0 18px}.workspace,.dataGrid{gap:12px}.player{padding:11px 10px}#start span,.speed span{display:none}
-.stops{gap:3px}.stops button{font-size:12px;padding:4px}.key{padding:4px 10px}.origin{gap:10px}
+.key{padding:4px 10px}.origin{gap:10px}
 .pad{padding:17px 15px}.side section{padding:15px 16px}.explain{min-height:164px}
 }
 @media(max-width:930px){
@@ -110,7 +110,7 @@ dialog h3{margin:15px 0 3px}dialog p{font-size:14px}.expanded{overflow:hidden}.e
 .side .explain{grid-column:1 / -1;border-bottom:1px solid var(--border);min-height:129px}
 .side .productsBox{border-left:1px solid var(--border)}.side .productsBox .products{margin:5px 0}
 .side .explain h2{display:inline;font-size:18px}.side .status{display:inline-flex;margin-right:12px;vertical-align:2px}.explain p{margin-top:6px}
-.stops button{font-size:13px}.pad{padding:18px 22px}.reading{grid-template-columns:1fr;gap:13px}
+.pad{padding:18px 22px}.reading{grid-template-columns:1fr;gap:13px}
 #curve{height:212px}.heading{padding:13px 0}.expanded .stage{flex:1;height:auto}
 }
 @media(max-width:660px){
@@ -122,7 +122,7 @@ header .row{gap:2px}header button.bare{padding:6px 5px}header .jump{padding:5px}
 .zoom{gap:3px}.zoom button{min-height:35px;padding:4px 7px}#actual{min-width:48px}
 .player{padding:8px}.playerRow{gap:2px}#play{min-width:78px;padding:6px 7px;gap:3px;font-size:13px}
 .playerRow .bare{padding:4px 5px}.playerRow select{padding:5px 3px;min-width:0;font-size:13px}
-.stops{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.stops button{white-space:normal;font-size:12px;padding:2px;min-height:33px}
+
 .side{display:flex}.side .explain{min-height:147px}.side .explain h2{display:block;margin:7px 0 4px;font-size:19px}.side .productsBox{border-left:0;border-top:1px solid var(--border)}
 .side section,.pad{padding:14px}.side .productsBox .products{margin:10px 0}.switch button{min-height:43px}
 #distTitle{margin:20px 0 10px}#distTitle h2{font-size:20px}.big{font-size:26px}.pad h2{font-size:18px}.distCtrl{padding:10px}
@@ -136,7 +136,7 @@ header .jump svg{display:none}.views button{padding:2px 6px 0;font-size:13px}.to
 .playerRow .bare{padding:3px}.playerRow select{font-size:12px}#play{min-width:72px}.pad{padding:12px 10px}header .bare svg{display:none}.crossTop label{font-size:12px}.distTop{gap:5px}.stage{height:232px}
 }
 @media(max-height:540px) and (orientation:landscape){
-.expanded .toolbar{height:37px}.expanded .key{padding:1px 8px}.expanded .player{padding:4px 10px 0}.expanded .stops{display:none}
+.expanded .toolbar{height:37px}.expanded .key{padding:1px 8px}.expanded .player{padding:4px 10px 0}
 .expanded .seekline{padding:0}.expanded .seekline input{height:25px}.expanded .toolbar button,.expanded .toolbar label,.expanded .player button,.expanded .player select{min-height:32px;padding-block:2px}
 }
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .13s,border-color .13s}}
@@ -153,6 +153,28 @@ header .jump svg{display:none}.views button{padding:2px 6px 0;font-size:13px}.to
 @media(max-width:350px){.count input{width:52px;padding:5px 1px;font-size:12px}.ratio{font-size:11px}}
 @media(min-width:931px){.side .explain{min-height:230px}}
 @media(max-aspect-ratio:4/5) and (min-height:670px){.expanded #theaterNote{min-height:132px}}
+#quick{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;padding:7px 9px;gap:8px;margin:0;min-height:50px;background:#f4faf7;border-top:1px solid var(--border)}
+#quickTitle{font-size:14px;font-weight:650;color:#355b51;margin-right:4px}
+#quick button{background:white;font-size:14px;transition:none}
+#quick button[aria-pressed=true]{background:#106c52;color:white;border-color:#106c52}
+#quick #returnView{color:#155a4c;padding:5px 6px;font-weight:600;font-size:13px;background:none;text-decoration:underline;text-underline-offset:4px}
+#contrast{border-top:1px solid var(--border);padding-top:9px;font-size:14px;color:#36584f;line-height:1.7}
+#contrast b{color:#634183;white-space:nowrap}
+#contrast{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#contrast b{font-size:1.15em}
+.closeup .kine,.closeup .origin span:last-child{display:none}
+@media(max-width:660px){
+ #quick{gap:5px;padding:6px 4px;min-height:48px}
+ #quickTitle{font-size:12px;margin:0}
+ #quick button{padding:5px 8px;font-size:13px;min-height:35px}
+ #quick #returnView{font-size:12px;padding:4px}
+ #contrast{font-size:13px}
+ .closeup #quickTitle{display:none}
+}
+@media(max-height:490px) and (orientation:landscape){
+ .expanded #quick{min-height:32px;padding:2px 4px}
+ .expanded #quick button{min-height:30px;padding-block:2px}
+}
 </style>
 </head>
 <body>
@@ -184,6 +206,9 @@ header .jump svg{display:none}.views button{padding:2px 6px 0;font-size:13px}.to
 <button id="focus" aria-pressed="true">染色体の拡大</button><button id="whole" aria-pressed="false">細胞全体</button></div>
 <div class="tools"><label><input type="checkbox" id="labels" checked>名称</label><button id="expand" class="bare" title="大きく表示" aria-label="大きく表示"><svg class="icon"><use href="#i-full"/></svg></button></div></div>
 <div class="stage"><canvas id="draw" role="img" aria-label="減数分裂の模式図"></canvas></div>
+<div id="quick" class="row" role="group" aria-labelledby="quickTitle">
+<span id="quickTitle">交換点を拡大</span><button id="before" aria-pressed="false">乗換え直前</button><button id="after" aria-pressed="false">乗換え直後</button><button id="returnView" class="bare" hidden>図に戻る</button>
+</div>
 <div id="theaterNote"><h3 id="theaterTitle"></h3><p id="theaterText"></p></div><div class="key between"><div class="origin"><span><i class="father"></i>父由来</span><span><i class="mother"></i>母由来</span><span><i class="kine"></i>動原体</span></div>
 <div class="zoom" role="group" aria-label="表示倍率"><button id="minus" aria-label="縮小" title="縮小"><svg class="icon"><use href="#i-minus"/></svg></button><button id="actual" aria-label="倍率と位置を戻す" title="倍率と位置を戻す">100%</button><button id="plus" aria-label="拡大" title="拡大"><svg class="icon"><use href="#i-plus"/></svg></button></div></div>
 <div class="player">
@@ -196,12 +221,12 @@ header .jump svg{display:none}.views button{padding:2px 6px 0;font-size:13px}.to
 <label class="speed"><span>速さ</span><select id="speed" aria-label="再生速度"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="1.5">1.5倍</option><option value="2">2倍</option><option value="4">4倍</option></select></label>
 </div>
 <div class="seekline"><input type="range" id="seek" min="0" max="24" step=".01" value="7.6" aria-label="再生位置"><span class="time" id="time">7.6 / 24 秒</span></div>
-<div id="stops" class="stops" role="group" aria-label="場面へ移動"></div>
+
 </div>
 </section>
 <aside class="side card">
 <section class="explain" aria-live="polite"><div class="status"><span id="phase"></span><span id="stageName"></span></div><h2 id="sceneTitle"></h2><p id="description"></p>
-<div id="quick" class="row"><button id="before">乗換え直前</button><button id="after">乗換え直後</button></div></section>
+</section>
 <section class="control">
 <div id="crosscontrol"><h3>2座位間の乗換え</h3><div class="switch" role="group" aria-label="この1回の減数分裂での乗換え"><button data-cross="0" aria-pressed="false">なし</button><button data-cross="1" aria-pressed="true">1回</button><button data-cross="2" aria-pressed="false">2回</button></div></div>
 <div id="orientcontrol" hidden><h3>第一分裂での並び方</h3><div class="switch"><button id="flipLong">長い対を反転</button><button id="flipShort">短い対を反転</button></div></div>
@@ -209,8 +234,8 @@ header .jump svg{display:none}.views button{padding:2px 6px 0;font-size:13px}.to
 <div class="between"><label for="arrange" id="arrLabel">親由来の組合せ</label><select id="arrange" class="mono"><option value="0">AB と ab</option><option value="1">Ab と aB</option></select></div>
 </section>
 <section class="productsBox">
-<div class="between"><h3>この分裂でできる配偶子</h3><span class="badge" id="tally"></span></div>
-<div class="products" id="products"></div><div class="between"><span class="annotation" id="gameteNote"></span><button id="seeEnd" class="bare">配偶子を見る<svg class="icon"><use href="#i-next"/></svg></button></div>
+<div class="between"><h3>この1回でできる配偶子</h3><span class="badge" id="tally"></span></div>
+<div class="products" id="products"></div><div class="between"><span class="annotation" id="gameteNote"></span><button id="seeEnd" class="bare">配偶子を見る<svg class="icon"><use href="#i-next"/></svg></button></div><p id="contrast"></p>
 </section></aside>
 </div>
 
@@ -258,7 +283,7 @@ header .jump svg{display:none}.views button{padding:2px 6px 0;font-size:13px}.to
 <footer class="between"><span>見える生物学　｜　見える遺伝と組換え</span></footer>
 </main>
 <dialog id="instructions" aria-labelledby="helpTitle"><div class="between"><h2 id="helpTitle">観察のしかた</h2><button class="bare" id="close" aria-label="閉じる"><svg class="icon"><use href="#i-close"/></svg></button></div>
-<h3>色の境目を追う</h3><p>青と赤は、調べる個体の父と母に由来する領域です。黄色い点は動原体です。「連鎖」で乗換えの回数を変え、内側の2本で A・a と B・b の組合せを見比べましょう。</p>
+<h3>色の境目を追う</h3><p>青と赤は、調べる個体の父と母に由来する領域です。黄色い点は動原体です。「連鎖」で「乗換え直前」「乗換え直後」を切り替えると、内側の2本が同じ位置で拡大されます。色の境目と A・a、B・b の組合せを見比べましょう。「図に戻る」で元の場面に戻れます。</p>
 <h3>別の染色体上にあったら？</h3><p>「独立遺伝」で長い対か短い対を反転して、同じ極に移動する組合せを比べます。下の検定交雑は、多数の減数分裂をまとめて調べる実験です。</p>
 <h3>自由に再生する</h3><p>再生バーと場面名で好きな位置に移れます。図をタップするか ＋ で拡大し、ドラッグで移動できます。倍率の数字で位置と倍率を戻します。拡大画面は右上の × または Esc で閉じます。</p>
 <h3>距離と組換え価を比べる</h3><p>物理距離と乗換えの起こりやすさを変え、理論値と検定交雑の観察数を比べましょう。自分で得た個体数でも計算できます。</p></dialog>
@@ -275,6 +300,31 @@ const names=['AB','ab','Ab','aB'],child=['AaBb','aabb','Aabb','aaBb'];
 const groups=['親型','組換え型'];
 let t=7.6,running=false,frame=0,prevTime=0,unlinked=false,whole=false,flips=[0,0],cross=1,rep=0;
 let mag=1,pan=[0,0],manual=false,draws=[],savedCounts=null;
+let detail=0, priorView=null;
+// The close-ups use fixed positions just before contact and just after separation.
+// These two paused positions can also be reopened by a shared time link.
+const detailTimes=[0,4.9,9.6];
+function closeup(which,restore=false){
+ const keepZoom=Boolean(detail&&which);
+ if(!detail&&which)priorView={t,mag,pan:[...pan],whole};
+ detail=which;
+ if(which){whole=false;t=detailTimes[which];if(!keepZoom){mag=1;pan=[0,0]}}
+ else if(priorView){
+  if(restore)({t,mag,pan,whole}=priorView);
+  else{mag=1;pan=[0,0]}
+  priorView=null
+ }
+ press($('whole'),whole);press($('focus'),!whole);
+ $('returnView').hidden=!which;
+ $('viewer').classList.toggle('closeup',!!which);
+ canvas.classList.toggle('zoomed',mag>1);set('actual',Math.round(100*mag)+'%');
+ $('minus').disabled=mag<=1;$('plus').disabled=mag>=4;
+ active=-1
+}
+function offerDetail(which){
+ stop();closeup(which,!which);render(true);
+ if(canvas.getBoundingClientRect().top<0)$('viewer').scrollIntoView({block:'start'})
+}
 const dist=()=>+$('distance').value, maps=()=>dist()*+$('region').value;
 const haldane=cM=>-.5*Math.expm1(-.02*cM), theory=()=>unlinked?.5:haldane(maps());
 const isRec=g=>(g[0]==='A')!==(g[1]===(rep?'b':'B'));
@@ -312,8 +362,6 @@ function sceneText(i){
 }
 function scenesUI(){
  $('scene').innerHTML=scenes.map((a,i)=>'<option value="'+i+'">'+sceneText(i)[0]+'</option>').join('');
- $('stops').innerHTML=[0,1,2,3,4,5,7,9].map(i=>'<button data-to="'+i+'">'+(i===7?'第二分裂':sceneText(i)[0])+'</button>').join('');
- all('[data-to]').forEach(el=>el.onclick=()=>go(+el.dataset.to));
 }
 function preview(k){
  let [a,b,g]=product(k),inner=k===1||k===2,rec=isRec(g);
@@ -335,8 +383,12 @@ function updateExample(){
  set('tally','組換え型 '+n+' / 4');
  set('gameteNote',unlinked?'2対の向きで変化':cross===2?'両端はすべて親型':cross?'内側の2本が組換え型':'すべて親型');
  press($('linked'),!unlinked);press($('independent'),unlinked);
+ set('quickTitle',unlinked?'2対の向き':cross?'交換点を拡大':'乗換えなし');
  set('before',unlinked?'中期Ⅰの並び方':cross?'乗換え直前':'対合を見る');
  set('after',unlinked?'後期Ⅰの分配':cross?'乗換え直後':'分離を見る');
+ if(!cross||unlinked){if(detail)closeup(0)}
+ const share=(100*theory()).toFixed(2);
+ $('contrast').innerHTML='<span>多数の分裂での組換え価（理論値）</span><b>'+share+'%</b>';
  scenesUI();render(true)
 }
 function seedIcon(i){
@@ -353,7 +405,7 @@ function counts(){
 function summarize(){
  let n=manual?savedCounts:counts(),N=n.reduce((a,b)=>a+b,0),idx=names.map((g,i)=>i).filter(i=>isRec(names[i])),a=n[idx[0]],b=n[idx[1]],pct=100*(a+b)/N;
  set('children',fmt(N)+'個体');
- set('obsRate',N?'組換え価　'+pct.toFixed(2)+'%':'組換え価を計算できません');
+ set('obsRate',N?'組換え価の観察値　'+pct.toFixed(2)+'%':'組換え価を計算できません');
  set('observed',N?'組換え型の子 ÷ 子の総数 × 100 ＝（'+fmt(a)+' ＋ '+fmt(b)+'）÷ '+fmt(N)+' × 100':'子の数を1個体以上入力してください。');
  set('obsComment',!N?'':pct>50?'観察値は50%を超えています。有限の標本では偶然でも起こります。親型の設定も確認しましょう。':'理論値 '+(100*theory()).toFixed(2)+'% との差は '+Math.abs(pct-100*theory()).toFixed(2)+' ポイントです。');
 }
@@ -361,7 +413,7 @@ function updateData(){
  let D=maps(),r=theory(),linked=haldane(D),lens=dist(),n=manual?savedCounts:counts();
  set('rateVal',(r*100).toFixed(2));
  set('distHeading',unlinked?'独立遺伝の理論値':'組換え価の理論値');
- set('distInfo',unlinked?'2座位は別の染色体上にあり、距離は定義しません。下のつまみは比較用の連鎖モデルだけを変えます。':'2座位を離すと組換え価はどう変わるでしょう。上の図は1回の例です。ここでは乗換えが起こらない分裂や、複数回起こる分裂も含めます。');
+ set('distInfo',unlinked?'2対の向きが独立に決まるため、多数の分裂では4種類の配偶子が同じ割合でできます。下のつまみは比較用の連鎖モデルにだけ使います。':'乗換えがない分裂や、複数回起こる分裂も含めた全配偶子のうち、組換え型が占める割合です。距離を変えて比べてみましょう。');
  set('distLabel',unlinked?'比較する連鎖の物理距離':'2座位間の物理距離');track($('distance'));
  set('physical',lens+' Mb');set('mapDist',D+' cM');
  set('interpret',(unlinked?'比較用の連鎖モデルでは '+(100*linked).toFixed(2)+'%。':'')+(D===0?'乗換えがなければ、連鎖した2座位では親型だけができます。':D<=5?'短い区間では組換え価（%）と遺伝距離（cM）の数値がほぼ一致します。':'遺伝距離が長くなるほど、組換え価は50%に近づきます。'+(D>=100?'約50%という値だけでは、同じ染色体上の遠い2座位と独立遺伝を区別しにくくなります。':'偶数回の交換が見えないため、組換え価をそのままcMで表すと、距離を短く見積もってしまいます。')));
@@ -512,8 +564,61 @@ function segment(fn,w,p,cuts,steps){
  chromPath(pts,w,p)
 }
 
+function drawExchange(w,h){
+ const after=detail===2,twice=cross===2,show=$('labels').checked;
+ const H=Math.min(h,w*.95),base=Math.min(w/480,h/310),unit=Math.max(.24,base);
+ const r=bound(unit*18,Math.min(12,H*.055),32),half=Math.min(w*.135,H*.215),breadth=r*1.47;
+ const yA=-H*.22,yB=H*(.19+.085*(dist()-1)/149),mid=(yA+yB)/2;
+ const cuts=twice?[mix(yA,yB,.302),mix(yA,yB,.698)]:[mid];
+ const top=yA-r*1.83,btm=yB+r*1.75,sz=bound(w*.035,12,18),far=Math.min(w*.445,half+unit*165);
+ c.save();c.translate(w/2+pan[0],h/2+pan[1]);c.scale(mag,mag);
+ c.lineCap='round';c.lineJoin='round';
+ const low=cuts[0],high=twice?cuts[1]:btm;
+ c.fillStyle=after?'#f6f1fd':'#fff7e7';c.fillRect(-half-breadth*1.2,low,2*(half+breadth*1.2),high-low+breadth*(twice?0:.51));
+ const dx=y=>Math.sin((y-mid)/(btm-top)*Math.PI*1.3)*breadth*.08;
+ for(const side of [0,1]){
+  const x=side?half:-half;
+  const pts=Array.from({length:120},(_,i)=>{const y=mix(top,btm,i/119);return [x+dx(y),y]});
+  chromPath(pts,breadth,side);
+  if(after){
+   // Clip the overlay at the exact boundary so the two rods stay aligned.
+   c.save();c.beginPath();c.rect(-w,low,2*w,high-low+(twice?0:breadth));c.clip();
+   chromPath(pts,breadth,1-side);c.restore()
+  }
+  for(const [q,y] of [[0,yA],[1,yB]]){
+   const owner=side^(q&&after&&!twice?1:0);
+   alleleDot(x+dx(y),y,r,allele(q,owner),owner)
+  }
+  const a=allele(0,side),b=allele(1,side^(after&&!twice?1:0));
+  text(a+b,x,Math.min(h*.455,btm+r*1.35),sz*1.15,after&&!twice?'#704a98':'#23554b','center',760)
+ }
+ for(let i=0;i<cuts.length;i++){
+  const y=cuts[i],reach=half+breadth*.9;
+  c.save();c.setLineDash([4,4]);line([[-reach,y],[reach,y]],'#925904',1.6);c.restore();
+  for(const dir of [-1,1]){
+   const x=dir*half+dx(y);
+   line([[x-breadth*.52,y],[x+breadth*.52,y]],'#fff9e9',3);
+   line([[x-breadth*.52,y],[x+breadth*.52,y]],'#aa6806',1.8)
+  }
+  if(show){
+   text('交換点'+(twice?(i+1):''),-reach-unit*10,y,sz,'#875507','right',650);
+  }
+ }
+ if(show){
+  for(const [s,y] of [['A の座位',yA],['B の座位',yB]]){
+   const end=half+dx(y)+r*1.23;
+   const tx=Math.min(far,half+breadth*1.4+sz*4);
+   line([[end,y],[tx-sz*3.95,y]],'#64877c',1.25);
+   text(s,tx,y,sz,'#2b5850','right',600)
+  }
+ }
+ const head=after?'乗換え直後':'乗換え直前';
+ if(h>165)text(head+'　内側の2本',0,Math.max(-h*.45,top-r*1.42),sz*1.03,'#155546','center',700);
+ c.restore()
+}
 function draw(){
  const [w,h]=size(canvas,c);if(!w)return;
+ if(detail){drawExchange(w,h);return}
  small=w<570;
  const two=whole||unlinked,late=smooth(12.8,15.4,t),end=smooth(21.5,23.6,t);
  const portrait=w/h<1.22&&document.body.classList.contains('expanded');
@@ -697,11 +802,18 @@ function draw(){
 let active=-1;
 function render(force=false){
  const i=index();if(force||active!==i){
- press($('before'),i===(unlinked?4:1));press($('after'),i===(unlinked||!cross?5:3));
- active=i;const [s,p,q,h,d]=sceneText(i);
+ press($('before'),unlinked||!cross?i===(unlinked?4:1):detail===1);press($('after'),unlinked||!cross?i===5:detail===2);
+ active=i;let [s,p,q,h,d]=sceneText(i);
+ if(detail){
+  p='第一分裂';q='前期Ⅰ';
+  const before=detail===1;
+  const bits=[0,1].map(k=>allele(0,k)+allele(1,k^(!before&&cross===1?1:0)));
+  h=before?'乗換え直前の2本':'乗換え直後の2本';
+  d='内側の2本は '+bits.join(' と ')+' です。'+(before?(cross===2?'破線で挟んだ区間を交換します。':'破線から下の部分を交換します。'):(cross===2?'中央の区間だけが入れ替わり、両端の組合せは親型のままです。':'B の座位を含む部分が入れ替わり、どちらも組換え型になりました。'));
+ }
  set('phase',p);set('stageName',q);set('sceneTitle',h);set('description',d);set('theaterTitle',q+'　'+h);set('theaterText',d);
  $('scene').value=String(i);$('prev').disabled=i===0;$('next').disabled=i===9;
- all('[data-to]').forEach(el=>press(el,+el.dataset.to===(i===6?5:i===8?7:i)));
+
  canvas.setAttribute('aria-label',(whole?'細胞全体':'染色体の拡大')+'。'+p+' '+q+'。'+h+'。'+d)
  }
  $('seek').value=t;track($('seek'));set('time',t.toFixed(1)+' / 24 秒');
@@ -721,14 +833,15 @@ function tick(ms){
 }
 function toggle(){
  if(running)return stop();
+ if(detail){closeup(0);render(true)}
  if(t>=24)t=0;
  running=true;prevTime=0;updatePlay();frame=requestAnimationFrame(tick)
 }
-function go(i){stop();t=scenes[bound(i,0,scenes.length-1)][1];render();updatePlay()}
-function view(full){whole=full;press($('whole'),whole);press($('focus'),!whole);zoom(1);render(true)}
+function go(i){stop();if(detail)closeup(0);t=scenes[bound(i,0,scenes.length-1)][1];render();updatePlay()}
+function view(full){if(detail)closeup(0);whole=full;press($('whole'),whole);press($('focus'),!whole);zoom(1);render(true)}
 function mode(unl){
  if(unl===unlinked)return;
- unlinked=unl;stop();t=unlinked?12.6:7.6;
+ if(detail)closeup(0);unlinked=unl;stop();t=unlinked?12.6:7.6;
  zoom(1);updateExample();updateData();
 }
 let lastCross=1;
@@ -753,14 +866,20 @@ function expand(yes){
  zoom(1)
 }
 function jumpQuick(i){go(i);if(canvas.getBoundingClientRect().top<0)$('viewer').scrollIntoView({block:'start'})}
-$('before').onclick=()=>jumpQuick(unlinked?4:1);
-$('after').onclick=()=>jumpQuick(unlinked||!cross?5:3);
+$('before').onclick=()=>unlinked||!cross?jumpQuick(unlinked?4:1):offerDetail(1);
+$('after').onclick=()=>unlinked||!cross?jumpQuick(5):offerDetail(2);
+$('returnView').onclick=()=>offerDetail(0);
 $('whole').onclick=()=>view(true);$('focus').onclick=()=>view(false);
 $('linked').onclick=()=>mode(false);$('independent').onclick=()=>mode(true);
 $('labels').onchange=draw;$('play').onclick=toggle;
 $('prev').onclick=()=>go(index()-1);$('next').onclick=()=>go(index()+1);
 $('start').onclick=()=>go(0);$('scene').onchange=()=>go(+$('scene').value);
-$('seek').oninput=()=>{stop();t=+$('seek').value;render()};
+$('seek').oninput=e=>{
+ stop();if(detail)closeup(0);t=+$('seek').value;
+ const pick=detailTimes.indexOf(t);
+ if(pick>0&&!e.isTrusted&&new URLSearchParams(location.search).has('mb')&&!unlinked&&cross){closeup(pick);priorView.t=7.6}
+ render(true)
+};
 $('seeEnd').onclick=()=>{go(9);if(canvas.getBoundingClientRect().top<0)$('viewer').scrollIntoView({block:'start'})};
 $('plus').onclick=()=>zoom(mag+.5);$('minus').onclick=()=>zoom(mag-.5);$('actual').onclick=()=>zoom(1);
 $('expand').onclick=()=>expand(!document.body.classList.contains('expanded'));
@@ -792,7 +911,7 @@ document.addEventListener('keydown',e=>{
 });
 for(let el of all('[data-cross]'))el.onclick=()=>{
  cross=lastCross=+el.dataset.cross;
- if(index()<=3)go(2);updateExample()
+ if(index()<=3&&!detail)go(2);updateExample()
 };
 function flip(q){flips[q]^=1;if(index()<4)go(4);updateExample()}
 $('flipLong').onclick=()=>flip(0);$('flipShort').onclick=()=>flip(1);
@@ -801,7 +920,7 @@ $('distance').oninput=configure;$('region').onchange=configure;
 $('sample').onclick=$('total').onchange=()=>{drawSample();updateData()};
 $('manual').onclick=()=>{manual=!manual;if(manual)savedCounts=counts();updateData()};
 function reset(){
- stop();unlinked=false;flips=[0,0];t=7.6;rep=0;cross=lastCross=1;manual=false;
+ stop();if(detail)closeup(0);unlinked=false;flips=[0,0];t=7.6;rep=0;cross=lastCross=1;manual=false;
  $('labels').checked=true;
  for(let [id,n] of Object.entries({distance:20,region:1,total:200,speed:1,arrange:0}))$(id).value=n;
  drawSample();updateExample();updateData();view(false)

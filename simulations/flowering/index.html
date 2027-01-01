@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える花芽形成","url":"https://mieru-biology.github.io/simulations/flowering/","description":"日長と暗期の途中に当てる光を変え、花芽ができる条件と葉から茎頂へ伝わる信号を調べる。","image":"https://mieru-biology.github.io/assets/og/simulations-flowering.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
-<script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="flowering"></script>
+<script defer src="/assets/lesson-tools.js?v=20270101b" data-mieru="flowering"></script>
 <style>
 :root{color-scheme:light;--deep:#00685e;--teal:#007e70;--ink:#153e38;--mute:#486860;--line:#d4e3de;--soft:#edf8f3;--gold:#ffcf61;--night:#354768;--pct:0%;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",Meiryo,sans-serif;color:var(--ink);background:white}
 *{box-sizing:border-box}
@@ -375,6 +375,12 @@ button:enabled:hover,summary:hover{background:#edf7f3;color:#005449}
  .focus .player{padding:3px 12px;display:flex;gap:8px}
  .focus .player #seek{width:40px}
 }
+.stats>div:first-child[hidden]+div,.stats>div:first-child[hidden]+div[hidden]+div{border-left:none}
+.stats>div:only-child{border-left:none}
+#photoLength .pair{justify-content:center}
+#photoLength.compact{display:flex;align-items:center;justify-content:center;gap:12px}
+#status{min-height:1.6em}
+@media(max-width:375px){.lightRow select{font-size:11px}}
 </style>
 </head>
 <body>
@@ -539,17 +545,24 @@ button:enabled:hover,summary:hover{background:#edf7f3;color:#005449}
 <path d="M-14 120Q-10 78 -14 55M-4 120Q0 78 -4 55M6 120Q10 78 6 55M16 120Q20 78 16 55" fill="none" stroke="#639a63" stroke-width="2"/>
 </g>
 <g id="receiving"></g>
+<g id="sepals" fill="url(#leafTop)" stroke="#558957" stroke-width="1.9">
+<g id="sepalLeft">
+<path d="M-32 8C-46 -5 -68 -41 -50 -65Q-42 -72 -37 -55C-34 -32 -28 -20 -29 -11L-29 6Z"/>
+<path d="M-47 -61Q-44 -19 -32 2M-52 -49L-38 -52M-55 -36L-35 -40M-53 -22L-32 -28M-47 -10L-31 -16" fill="none" stroke-width="1.3"/>
+<g fill="#4e8951" stroke="none"><circle cx="-42" cy="-44" r="2"/><circle cx="-48" cy="-28" r="2"/><circle cx="-38" cy="-18" r="2.4"/></g>
+</g><use href="#sepalLeft" transform="scale(-1 1)"/>
+</g>
 <g id="florets">
 <g id="petalPair">
-<path fill="url(#petal)" stroke="#b86983" stroke-width="2" d="M-29 4C-47 -11 -61 -56 -44 -60C-25 -66 -23 -17 -29 4Z"/>
-<path d="M-32 -5Q-33 -35 -43 -59M-44 -16L-28 -22M-49 -33L-32 -38M-48 -47L-34 -50" fill="none" stroke="#c5788b" stroke-width="1.3"/>
+<path fill="url(#petal)" stroke="#b86983" stroke-width="2" d="M-26 -14C-38 -24 -40 -51 -30 -52C-21 -55 -20 -20 -26 -14Z"/>
+<path d="M-28 -19Q-31 -34 -30 -51M-34 -28L-23 -31M-37 -39L-24 -41" fill="none" stroke="#c5788b" stroke-width="1.3"/>
 </g>
 <use href="#petalPair" transform="scale(-1 1)"/>
-<path d="M-14 -17Q-27 -33 -21 -52Q-14 -64 -9 -50Q-5 -30 -14 -17ZM14 -17Q27 -33 21 -52Q14 -64 9 -50Q5 -30 14 -17Z" fill="#ffe1a3" stroke="#d2955a" stroke-width="2"/>
+<path d="M-14 -25Q-26 -44 -20 -51Q-14 -64 -9 -50Q-4 -32 -14 -25ZM14 -25Q26 -44 20 -51Q14 -64 9 -50Q4 -32 14 -25Z" fill="#ffe1a3" stroke="#d2955a" stroke-width="2"/>
 </g>
 </g></g>
 <g class="anno">
-<text x="512" y="20" text-anchor="middle">茎頂の拡大図</text>
+<text x="512" y="20" text-anchor="middle" id="magnifiedRegion">茎頂の拡大図</text>
 <path id="tipLine" d="M505 105L505 64"/>
 <circle cx="505" cy="105" r="3" id="tipDot"/>
 <text id="tipText" x="513" y="66" text-anchor="middle" class="sm">茎頂分裂組織</text>
@@ -599,9 +612,9 @@ button:enabled:hover,summary:hover{background:#edf7f3;color:#005449}
 </div>
 </div>
 <div class="stats">
-<div><div>最長の連続暗期</div><strong id="darkMax">14時間</strong></div>
-<div><div>判定に使う暗期</div><strong id="effective">14時間</strong></div>
-<div><div>臨界暗期</div><div class="pair"><button id="less" class="step" aria-label="臨界暗期を1時間短く">−</button><strong id="limit">10時間</strong><button id="more" class="step" aria-label="臨界暗期を1時間長く">＋</button></div></div>
+<div id="longestBox"><div>最長の連続暗期</div><strong id="darkMax">14時間</strong></div>
+<div id="effectiveBox"><div>判定に使う暗期</div><strong id="effective">14時間</strong></div>
+<div id="photoLength"><div>臨界暗期</div><div class="pair"><button id="less" class="step" aria-label="臨界暗期を1時間短く">−</button><strong id="limit">10時間</strong><button id="more" class="step" aria-label="臨界暗期を1時間長く">＋</button></div></div>
 </div>
 <p id="status"></p>
 <div class="prediction" role="group" aria-label="花芽形成の予測">
@@ -668,10 +681,10 @@ button:enabled:hover,summary:hover{background:#edf7f3;color:#005449}
 <div class="guide">
 <p>植物は葉で受け取った光の情報と、約24時間周期の体内時計の情報を組み合わせて日長に応答します。フィトクロムのほかに青色光の受容体なども関わります。</p>
 <p>花芽形成に適した条件では、葉の維管束の伴細胞などで、<b>フロリゲン</b>として働くタンパク質が作られます。シロイヌナズナではその一つが FT タンパク質です。FT は<b>師管（篩管）</b>を通って茎頂に届き、FD などのタンパク質とともに遺伝子の発現を変え、花芽形成を促します。植物によっては花芽形成を抑える信号も重要です。</p>
-<p>茎頂分裂組織の周りで葉のもとが生じる状態と、花の器官のもとが生じる状態を描き分けています。花芽ができてから、花が開くまでにはさらに成長が必要です。</p>
+<p>拡大図では、シロイヌナズナで調べられた例を参考に、茎頂基部に届いた FT が原形質連絡を通って細胞間を移動し、FD と複合体をつくる様子を示しています。花芽形成が始まると、拡大図の観察対象を花の原基に移し、がく、次いで花弁やおしべのもとが生じる様子を示します。原基の位置や数、色、時期は模式的です。花芽ができてから、花が開くまでにはさらに成長が必要です。</p>
 <p>アニメーションは、同じ明暗が必要な日数だけ繰り返されると仮定し、代表的な1日と、その後の変化を続けて表します。合成・移動の時刻や長さ、粒の数・色、組織の大きさは実測値を示しません。花芽ができない場合も、実際のフロリゲン量がゼロとは限りません。</p>
 </div></details>
-<details><summary>参考資料と関連教材</summary><div class="guide">
+<details><summary>参考資料と関連教材</summary><div class="guide"><p><a href="https://doi.org/10.1105/tpc.2.8.755" target="_blank" rel="noopener noreferrer">Smyth ほか（1990）シロイヌナズナの花の初期発生</a></p>
 <p>リンク先の閲覧にはインターネット接続が必要です。</p>
 <ul>
 <li><a href="https://www.c.u-tokyo.ac.jp/info/news/topics/20250708040000.html" target="_blank" rel="noopener noreferrer">東京大学　フロリゲンの輸送と茎頂での働き</a></li>
@@ -684,7 +697,7 @@ button:enabled:hover,summary:hover{background:#edf7f3;color:#005449}
 <footer><b>見える生物学</b><span>高校生物　植物の環境応答</span></footer>
 <dialog id="manual" aria-labelledby="how"><div class="row"><h2 id="how">使い方</h2><form method="dialog"><button class="link">閉じる　×</button></form></div>
 <div class="guide">
-<p><b>条件を決める</b><br>植物のタイプを選び、黄色と紺色の境目を動かします。夜に光を当てる場合は、光の種類を選び、暗期の中の縦線か照射時刻のスライダーを動かします。系統 A と B では遠赤色光の効果が違います。</p>
+<p><b>条件を決める</b><br>植物のタイプを選び、黄色と紺色の境目を動かします。夜に光を当てる場合は、光の種類を選び、暗期の中の縦線か照射時刻のスライダーを動かします。「赤→遠赤」を選ぶと、遠赤色光の効果が異なる系統 A と B を切り替えられます。</p>
 <p><b>予測して観察する</b><br>「できる」「できない」を選んで再生します。「結果を見る」で結末へ移れます。下の表は、同じ条件で3タイプと4通りの照射を比べます。予測なしでもすべて操作できます。</p>
 <p><b>動きを追う</b><br>再生バーや場面ボタンで移動できます。「拡大」中は場所を選ぶか、図をドラッグします。全画面表示は右上のボタンまたは Esc キーで戻せます。</p>
 <p>キーボードでは、図の外の空白を押してから、スペースキーで再生・一時停止、左右キーで1秒ずつ移動できます。</p>
@@ -754,15 +767,21 @@ function syncConditions(){
  $('offset').max=d-1; $('offset').value=env.offset; $('response').value=env.profile;
  setText($('at'),hm(6+env.day+env.offset));
  att($('offset'),{'aria-valuetext':'消灯から'+fmt(env.offset)+'後の'+$('at').textContent});
+ $('response').parentElement.hidden=env.light!==3;
+ $('longestBox').hidden=!env.light;
+ $('effectiveBox').hidden=type===2||model.longest===model.effective;
+ $('photoLength').hidden=type===2;
+ $('photoLength').classList.toggle('compact',!env.light);
+ $('photoLength').parentElement.hidden=!env.light&&type===2;
  setText($('darkMax'),fmt(model.longest));
  setText($('effective'),type===2?'使わない':fmt(model.effective));
  setText($('limit'),fmt(env.limit));
  $('less').disabled=env.limit<=8;
  $('more').disabled=env.limit>=14;
- const split=env.light?'照射の前後は'+model.before+'時間と'+model.after+'時間。':'暗期は'+fmt(d)+'続きます。';
+ const split=!env.light||type===2?'':model.before===model.after?'夜の中央で照射。':'照射の前後は'+model.before+'時間と'+model.after+'時間。';
  const msg=type===2?'中性植物は臨界暗期で判定しません。':env.light===3?
   (model.interrupted?'系統Bでは赤色光の効果が残ります。':'系統Aでは赤色光の効果が弱まり、夜全体を判定に使います。'):
-  (type===0?'短日植物は判定用の暗期が'+fmt(env.limit)+'以上で花芽をつくります。':'長日植物は判定用の暗期が'+fmt(env.limit)+'未満で花芽をつくります。');
+  (env.light?'最長の連続暗期':'暗期')+'が臨界暗期'+(type===0?'以上':'未満')+'なら花芽ができます。';
  setText($('status'),split+msg);
  table();
 }
@@ -880,6 +899,13 @@ for(let i=0;i<78;i++){
 const photons=Array.from({length:8},(_,i)=>node($('lightPoints'),'circle',{r:i%2?3:4}));
 const particles=Array.from({length:11},()=>node($('cargo'),'use',{href:'#ftOrb'}));
 const arrived=Array.from({length:6},()=>node($('receiving'),'use',{href:'#ftOrb'}));
+const complexes=Array.from({length:3},(_,i)=>{
+ const g=node($('receiving'),'g',{transform:'translate('+((i-1)*20)+' '+(-10+Math.abs(i-1)*7)+')'});
+ node(g,'circle',{r:11,fill:'#fff7cd',stroke:'#ecad32','stroke-width':1,opacity:.77});
+ node(g,'use',{href:'#ftOrb',transform:'translate(-3 0) scale(.82)'});
+ node(g,'path',{d:'M1 -5Q4 -10 8 -5L10 0Q8 8 1 6L4 0Z',fill:'#618dcd',stroke:'#375b94','stroke-width':1.5});
+ return g
+});
 const pathLength=$('course').getTotalLength();
 const walls=[],nuc=[];
 for(let j=0;j<=8;j++){
@@ -916,8 +942,7 @@ function drawDome(growth){
    att(nuc[l++],{cx:(a[0]+b[0]+c[0]+d[0])/4,cy:(a[1]+b[1]+c[1]+d[1])/4});
   }
  }
- att($('tipLine'),{d:'M505 72V'+(149+top)});
- att($('tipDot'),{cy:149+top});
+
 }
 function updatePlant(t,d,y){
  const twilight=d.scale*.7, light=1-ramp(t,d.dusk-twilight,d.dusk+twilight)+ramp(t,observation-.4,observation+.36);
@@ -935,17 +960,28 @@ function updatePlant(t,d,y){
   const u=(t*.93+i*.119)%1;
   att(el,{cx:56+i*7+17*u,cy:154+i*2+u*18,fill:flash,stroke:d.color?flash:'#e2a035',opacity:feel*(1-ramp(t,14.5,16))*Math.sin(u*P)});
  });
- const grow=y?ramp(t,23.2,29.65):0,veget=y?0:ramp(t,18.5,29);
+ const grow=y?ramp(t,25.7,29.8):0,veget=y?0:ramp(t,18.5,29);
+ const sepal=y?ramp(t,26.6,29.8):0,petal=y?ramp(t,28,29.95):0;
+ const switching=y&&t>=26.6;
  drawDome(grow);
  att($('innerLeaf'),{transform:'translate(0 '+(-16*veget+5*grow)+')'});
- att($('florets'),{transform:'translate(0 '+(10*(1-grow))+') scale('+(0.58+.42*grow)+' '+grow+')',opacity:Math.min(1,grow*3)});
+ att($('sepals'),{transform:'translate(0 '+(-3*(1-sepal))+') scale('+(0.9+.1*sepal)+' '+sepal+')',opacity:clamp(sepal*5)});
+ att($('florets'),{transform:'translate(0 '+(-32*(1-petal))+') scale('+(0.89+.11*petal)+' '+petal+')',opacity:clamp(petal*4)});
  att($('crown'),{transform:'translate(236 69) scale('+(1+veget*.28)+' '+(1+veget*.27)+')'});
  att($('mainBud'),{transform:'scale('+grow+')'});
  fade('tipGlow',grow*.92);
  const apexLabel=grow>.5?'花芽':'茎頂';
  setText($('mainLabel'),apexLabel);
- setText($('tipText'),grow>.5?'花の器官のもと':'茎頂分裂組織');
- setText($('tissueState'),grow>.72?'花芽ができる':grow>.1?'花芽形成が始まる':t>22&&!y?'葉をつくり続ける':'葉のもとをつくる');
+ setText($('magnifiedRegion'),switching?'花の原基の拡大図':'茎頂の拡大図');
+ setText($('tipText'),switching?'がくの原基':y&&t>=24.65?'FT と FD':'茎頂分裂組織');
+ setText($('tissueState'),petal>.3?'花弁とおしべの原基':switching?'がくが生じる':y&&t>=24.65?'複合体の形成':y&&t>=23?'細胞間の移動':t>22&&!y?'葉をつくり続ける':'葉のもとをつくる');
+ if(switching){
+   const ty=142-43*sepal;
+   att($('tipLine'),{d:'M487 72L468 '+ty});
+   att($('tipDot'),{cx:468,cy:ty});
+ }else{
+   const ty=(y&&t>=24.65?131:125)-17*grow,tx=y&&t>=24.65?494:505;att($('tipLine'),{d:'M'+tx+' 73V'+ty});att($('tipDot'),{cx:tx,cy:ty});
+ }
  $('tissueState').style.fill=grow>.4?'#983968':'#216452';
  fade('ftLabel',y?ramp(t,17.5,18.6)*(1-ramp(t,24,25.6)):0);
  const targetP=$('course').getPointAtLength(pathLength*.425);
@@ -965,10 +1001,16 @@ function updatePlant(t,d,y){
   att(el,{opacity:a,transform:'translate('+(point.x+dx)+' '+(point.y+dy)+') scale('+(a*(.88+.12*Math.sin(i))+.12)+')'});
  });
  arrived.forEach((el,i)=>{
-  const u=clamp((t-22.55-i*.57)/3.8);
-  const a=ramp(u,0,.18)*(1-ramp(u,.78,1));
-  const x=513+(i%2?-1:1)*(5+3*i)*ease(u);
-  att(el,{opacity:y?a:(i===0?a*.72:0),transform:'translate('+x+' '+(239-116*u)+') scale(.81)'});
+  const u=clamp((t-22.95-i*.29)/1.92);
+  const a=ramp(u,0,.12)*(1-ramp(u,.91,1));
+  // A sequence of short cell-to-cell transfers at the base of the apex.
+  const hop=Math.floor(u*6),progress=(hop+ease(u*6-hop))/6;
+  const x=(i%3-1)*(8+12*progress)+Math.sin(u*6*Math.PI)*3.5;
+  const z=97-(107-7*Math.abs(i%3-1))*progress;
+  att(el,{opacity:y?a:(i===0?a*.68:0),transform:'translate('+x+' '+z+') scale(.82)'});
+ });
+ complexes.forEach((el,i)=>{
+  att(el,{opacity:y?ramp(t,24.65+.29*i,24.95+.29*i)*(1-ramp(t,26.05,26.7)):0});
  });
  const pulseStart=d.onset;
  fade('phyMini',env.light?ramp(t,pulseStart-.18,pulseStart+.08)*(1-ramp(t,d.after+.22,d.after+.78)):0);
@@ -1008,7 +1050,10 @@ function describe(t,d,y){
   line=y?'葉で作られたフロリゲンが師管を通り、茎の先端にある茎頂へ向かいます。金色の輪の粒を追ってみよう。':'葉から師管を通って茎頂に届くフロリゲンは少なく、花芽形成を促すには不十分です。';
  }else{
   s=4;title=t<28.6?'茎頂の変化':y?'花芽ができる':'花芽はできない';
-  if(t<28.6)line=y?'茎頂に届いた FT などがほかのタンパク質と働き、花の器官のもとができ始めます。':'茎頂分裂組織は葉のもとをつくり続けます。栄養成長が続く様子を拡大図で見てみよう。';
+  if(y&&t<24.65){title='茎頂での細胞間移動';line='師管から茎頂の基部に届いた FT が、細胞をつなぐ原形質連絡を通って内部へ移動します。'}
+  else if(y&&t<26.6){title='FT と FD の結合';line='茎頂で FT が FD（青）などと複合体をつくり、花芽形成に関わる遺伝子の発現を変えます。'}
+  else if(y&&t<29.45){title='花の原基の発達';line='器官のもとを原基といいます。外側にがくの原基が現れ、次に内側に花弁やおしべの原基が生じます。'}
+  else if(!y&&t<28.6)line='茎頂分裂組織は葉のもとをつくり続けます。栄養成長が続く様子を拡大図で見てみよう。';
   else if(type===2)line='中性植物は日長の影響が小さく、今回は成長段階や温度など、ほかの条件が整っているため花芽をつくります。';
   else line=types[type]+'の例です。判定用の暗期が'+fmt(model.effective)+'で、臨界暗期の'+fmt(env.limit)+(model.effective>=env.limit?'以上':'未満')+'なので、'+(y?'花芽形成が進みます。':'葉をつくり続けます。');
  }

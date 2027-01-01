@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>見える自然選択｜翅の色と遺伝子頻度｜見える生物学</title>
-<meta name="description" content="樹皮の色や集団の大きさを変えて、ガの翅の色と遺伝子頻度が世代を重ねて変化する様子を比べる。">
+<meta name="description" content="オオシモフリエダシャクの黒色型と淡色型を観察。樹皮の明るさや集団の大きさを変え、表現型の割合と対立遺伝子頻度の変化を比べる。">
 <link rel="canonical" href="https://mieru-biology.github.io/simulations/natural-selection/">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta property="og:title" content="見える自然選択｜翅の色と遺伝子頻度｜見える生物学">
-<meta property="og:description" content="樹皮の色や集団の大きさを変えて、ガの翅の色と遺伝子頻度が世代を重ねて変化する様子を比べる。">
+<meta property="og:description" content="オオシモフリエダシャクの黒色型と淡色型を観察。樹皮の明るさや集団の大きさを変え、表現型の割合と対立遺伝子頻度の変化を比べる。">
 <meta property="og:site_name" content="見える生物学">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:type" content="website">
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="見える自然選択　翅の色と遺伝子頻度">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える自然選択","url":"https://mieru-biology.github.io/simulations/natural-selection/","description":"樹皮の色や集団の大きさを変えて、ガの翅の色と遺伝子頻度が世代を重ねて変化する様子を比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-natural-selection.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["WebPage","LearningResource"],"name":"見える自然選択","url":"https://mieru-biology.github.io/simulations/natural-selection/","description":"オオシモフリエダシャクの黒色型と淡色型を観察。樹皮の明るさや集団の大きさを変え、表現型の割合と対立遺伝子頻度の変化を比べる。","image":"https://mieru-biology.github.io/assets/og/simulations-natural-selection.jpg","inLanguage":"ja","educationalLevel":"高等学校","learningResourceType":"シミュレーション","isPartOf":{"@type":"WebSite","@id":"https://mieru-biology.github.io/#website","name":"見える生物学","url":"https://mieru-biology.github.io/"},"isAccessibleForFree":true}</script>
 <script defer src="/assets/mieru-ga4.js" data-measurement="G-C0FZ7Z278R"></script>
 <script defer src="/assets/lesson-tools.js?v=20270101" data-mieru="natural-selection"></script>
 <style>
@@ -393,9 +393,60 @@ h1{font-size:25px}
 }
 #stats.paired :is(.gamA,.gama){color:var(--ink)}
 #plotnote .focusnote{color:var(--green);font-weight:650}
+ 
+.speciesbar,#envslot,#graphopts,#graphopts label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.speciesbar{justify-content:space-between;margin:0 0 12px}
+#species{background:#f4f8f5;color:#11563f;font-size:14px;padding:5px 7px}
+#envslot #wood>.labtxt{display:none}
+#envslot #env button{min-height:40px;padding-block:4px}
+#graphopts{justify-content:space-between;gap:5px}
+#graphopts label{font-size:12.5px;gap:5px;cursor:pointer;min-height:37px}
+#graphopts input{width:16px;height:16px;margin:0}
+#result{font-size:13px;padding:6px 9px;min-height:35px;color:var(--green);background:#edf4f0}
+#result:after{content:"＋";font-size:16px}
+#result[aria-expanded=true]:after{content:"－"}
+#detailsbox{padding:12px 0 0}
+#difference{background:#f1f6f2;margin-bottom:10px;padding:12px;border-radius:9px;font-size:14px}
+#difference b{color:#0c5b45}
+#difference small{display:block;font-size:13px;color:#3d6051;margin-top:4px}
+#stats{align-self:stretch}
+#plot{max-height:300px}
+#stats #summary{margin-top:auto}
+body.real #bird{display:none!important}
+body.real #bark,body.real .swatch{background-image:url(lichen-bark.webp);background-size:cover;background-position:center}
+
+body.real #bark.soot,body.real [data-env="1"] .swatch{filter:grayscale(.74) brightness(.235) contrast(1.11)}
+body.real .legend>span {display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+body.real .legend svg{width:60px;height:36px}
+body.real .legend strong{color:#165d47}
+body.real .legend>span+span{border-left:1px solid var(--edge);border-radius:0}
+body.real #portrait{width:124px;height:78px}
+body.real #wizard{background:#ffffffdf}
+body.real #family:empty{display:none}
+body.real #field{min-height:clamp(325px,29vw,415px)}
+body.real .bug .halo{pointer-events:none}
+body.real .bug .wing{pointer-events:none}
+#cue:empty{display:none}
+#modelCopy p,#model p{margin-bottom:12px}
+body.real #stats .readout:last-child{padding-left:10px}
+#world{opacity:.97}
+@media(max-width:960px){.speciesbar{gap:7px}.top{margin-bottom:12px}#plot{max-height:none}#stats #summary{margin-top:0}}
+@media(max-width:705px){#species{width:100%;font-size:14px;text-align:center}.speciesbar{display:block}#envslot:not(:empty) #wood:not([hidden]){padding-top:8px;width:100%}#envslot #env button{flex:1}body.real #field{min-height:250px;aspect-ratio:1.3}body.real .legend svg{width:44px;height:30px}body.real .legend>span{gap:4px}body.real #portrait{width:86px;height:58px}.wide.real #field{aspect-ratio:auto;min-height:165px}.top p{font-size:14px}#graphopts label{font-size:12px}#graphopts button{font-size:12px}}
+@media(max-width:370px){body.real .legend svg{width:36px}body.real .legend>span{gap:3px}.legend b{font-size:11px}}
+ 
+#showAll{position:absolute;top:10px;right:12px;background:#fffef6ed;color:#2c493c;font-size:13px;min-height:31px;padding:4px 10px;border-radius:8px}
+#showAll[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 0 0 1px #fff}
+#swarm.reveal .bug:not(.chosen) .halo{opacity:.96}
+#swarm.reveal .bug:not(.chosen) .halo ellipse+ellipse{stroke:#b74a03;stroke-width:3.8}
+#swarm.reveal .bug.chosen .halo ellipse+ellipse{stroke:#0957b6}
+body.real #field #swarm .bug .halo {pointer-events:none}
+body.real #difference small{font-size:13px;line-height:1.55}
+body.real #formula{color:#405d50}
+footer{gap:6px 12px;flex-wrap:wrap}
+@media(max-width:560px){#showAll{top:6px;right:6px;font-size:11px;min-height:28px;padding:3px 7px}}
 </style>
 </head>
-<body>
+<body class="real">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg>
 <header><div class="wrap split">
 <a class="brand" href="../../" style="text-decoration:none"><svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" viewBox="0 0 120 100" aria-hidden="true" aria-label="マクロファージが細菌を仮足で包み込む"><g stroke="#527b63" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 20C41 10 56 19 64 17C85 13 98 22 98 29C98 36 92 32 84 32C71 32 66 40 70 48C73 56 87 55 94 48C103 38 109 42 102 55C96 67 79 66 71 74C66 79 65 88 55 87C42 85 43 76 33 76C15 76 5 61 13 49C21 38 14 28 26 20Z" fill="#c3e6db" stroke="#527b63" stroke-width="2"/><circle cx="43" cy="48" r="14" fill="#c7b3e4" stroke="#527b63" stroke-width="2"/><circle cx="44.96" cy="46.32" r="5.04" fill="#a788cb" stroke="#527b63" stroke-width="1.75"/><g transform="translate(83.5 42) rotate(-13) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><g transform="translate(86 79) rotate(11) scale(1)" ><path d="M8 0C16 -7 14 6 21 0" fill="none" stroke="#527b63" stroke-width="1.45"/><rect x="-8.4" y="-3.8" width="16.8" height="7.6" rx="3.8" fill="#fa9886" stroke-width="1.8"/></g><circle cx="62" cy="63" r="8" fill="#dcf0e5" stroke="#527b63" stroke-width="1.8"/><g transform="translate(62 63) rotate(0) scale(0.72)" ><g transform="translate(0 0) rotate(-35) scale(1)" ><rect x="-7" y="-3" width="14" height="6" rx="3" fill="#fbc7b3" stroke-width="1.8"/></g></g><circle cx="25" cy="35" r="3.1" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/><circle cx="58" cy="28" r="3.6" fill="#ffd38a" stroke="#527b63" stroke-width="1.65"/></g></svg><span>見える生物学<small>Visual Biology</small></span></a>
@@ -403,7 +454,7 @@ h1{font-size:25px}
 </div></header>
 <main class="wrap">
 <div class="top split">
-<div><h1>見える自然選択</h1><p id="question">樹皮の色が変わると、ガの集団はどう変わる？</p></div>
+<div><h1>見える自然選択</h1><p id="question">樹皮を変えると、どのガを見つけやすい？</p></div>
 <nav id="scenes" class="seg" aria-label="観察する場面">
 <button data-mode="natural" aria-pressed="true"><i data-i="leaf"></i>自然選択</button>
 <button data-mode="compare" aria-pressed="false"><i data-i="compare"></i>条件を比較</button>
@@ -418,6 +469,12 @@ h1{font-size:25px}
 <div id="which" role="group" aria-label="図に表示する集団"><button data-view="0"></button><button data-view="1"></button></div>
 <p class="explain" id="howCompare">集団を選ぶと図が切り替わります。</p>
 </section>
+<div class="speciesbar">
+<select id="species" aria-label="遺伝モデル（切り替えると第0世代に戻ります）">
+<option value="pepper">オオシモフリエダシャク（2型）</option>
+<option value="original">架空のガ（3色）</option></select>
+<div id="envslot"></div>
+</div>
 <div class="lab">
 <section class="panel" id="viewer" aria-label="ガの集団を観察">
 <div class="heading">
@@ -457,7 +514,7 @@ h1{font-size:25px}
 </g></g></svg>
 <svg id="swarm" role="group" aria-label="観察するガを選択"></svg><svg id="inherit" aria-hidden="true"></svg>
 </div>
-<button id="world" aria-label="実験条件を変更" title="実験条件を変更" aria-haspopup="dialog"></button><span id="wizard"><i data-i="pointer"></i>ガを押して追跡</span><div id="phasebar"></div>
+<button id="world" aria-label="実験条件を変更" title="実験条件を変更" aria-haspopup="dialog"></button><button id="showAll" type="button" aria-pressed="false">位置を表示</button><span id="wizard"><i data-i="pointer"></i>ガを押して追跡</span><div id="phasebar"></div>
 </div>
 <div class="legend" id="legend" aria-label="出生時の表現型と遺伝子型ごとの個体数"></div>
 <div class="controls">
@@ -480,14 +537,18 @@ h1{font-size:25px}
 <div class="readout"><span class="key"><i></i><span id="label0"></span></span><b id="value0"></b></div>
 <div class="readout"><span class="key"><i></i><span id="label1"></span></span><b id="value1"></b></div>
 </div>
-<div id="formula"></div>
+
 <div id="plot" role="slider" aria-label="遺伝子頻度のグラフから世代を選択" aria-valuemin="0" aria-valuemax="30" tabindex="0"><svg id="chart" aria-hidden="true"></svg></div>
 <p id="plotnote"></p>
 <div id="summary" class="divider">
+<div id="difference" hidden></div>
+<div id="graphopts"><label><input type="checkbox" id="future">30世代を先に表示</label><button id="result" aria-expanded="false" aria-controls="detailsbox">生存と繁殖の記録</button></div>
+<div id="detailsbox" hidden>
+<div id="formula"></div>
 <div class="split"><h3 id="sumTitle">生存と繁殖</h3><span id="cycle"></span></div>
 <table aria-label="この世代の生存と繁殖の記録"><thead><tr><th>遺伝子型</th><th>生存確率</th><th>生存 / 出生</th><th>配偶子 A｜a</th></tr></thead><tbody id="counts"></tbody></table>
 <p id="cap"></p>
-<div id="report" hidden></div>
+</div><div id="report" hidden></div>
 </div>
 </section>
 </div>
@@ -513,22 +574,23 @@ h1{font-size:25px}
 <details id="model"><summary><i data-i="book"></i>モデルの前提と頻度の計算</summary>
 <div class="prose">
 <h3>翅の色を決める対立遺伝子</h3>
-<p>架空のガの二倍体集団を考えます。翅の色は1つの遺伝子座にある2種類の対立遺伝子 A と a の組合せで決まります。AA は濃色、Aa は中間色、aa は淡色です（不完全顕性）。特定のガの実測値や実際の遺伝様式を示すものではありません。</p>
-<p>遺伝子頻度（対立遺伝子頻度）は、集団にある対立遺伝子のうち、ある種類が占める割合です。出生時の個体数を N とすると、<b>A の頻度 ＝（2 × AA の個体数 ＋ Aa の個体数）÷（2 × N）</b>。a の頻度は 1 から A の頻度を引いた値です。横軸は世代、縦軸は出生時の頻度（%）です。線は各世代の値を結んだものです。% 表示は小数第2位までに丸めるため、合計が100%からわずかにずれることがあります。</p>
+<p><b>オオシモフリエダシャクの2型</b>　英国の黒色型（carbonaria）と淡色型（typica）に絞った二倍体モデルです。便宜上、黒色型の対立遺伝子を A、淡色型のものを a と表します。A は a に対し顕性なので AA と Aa は黒色型、aa は淡色型です。中間型（insularia）に関係する別の対立遺伝子は省きました。実際には幹のほか枝などにも止まります。図は見つけやすさを比べるための模式図で、鳥の視覚を再現したものではありません。</p>
+<p><b>架空のガ（3色）</b>　AA は濃色、Aa は中間色、aa は淡色とする不完全顕性のモデルです。どちらのモデルも、切り替えると第0世代に戻ります。</p>
+<p>遺伝子頻度（対立遺伝子頻度）は、集団にある対立遺伝子のうち、ある種類が占める割合です。出生時の個体数を N とすると、<b>A の頻度 ＝（2 × AA の個体数 ＋ Aa の個体数）÷（2 × N）</b>。a の頻度は 1 から A の頻度を引いた値です。オオシモフリエダシャクの「自然選択」では A の頻度を実線、黒色型の割合（AA と Aa の個体数の合計 ÷ N）を破線で示します。横軸は世代、縦軸は出生時の頻度（%）です。線は各世代の値を結んだものです。% 表示は小数第2位までに丸めるため、合計が100%からわずかにずれることがあります。</p>
 <h3>生存と繁殖</h3>
-<p>第0世代は指定した頻度に合う個数の A と a を無作為に2個ずつ組にします。生存は個体ごとに抽選します。選択ありでは、明るい樹皮で淡色・中間色・濃色の生存確率を順に90%・70%・50%とし、暗い樹皮では50%・70%・90%とします。選択なしではどの色も70%です。繁殖できる個体が2匹未満の場合は、集団を維持するため、その世代の生存の抽選をやり直します。</p>
+<p>第0世代は指定した頻度に合う個数の A と a を無作為に2個ずつ組にします。生存は個体ごとに抽選します。選択ありの場合、明るい樹皮での生存確率は淡色型90%、黒色型50%です。暗い樹皮では淡色型50%、黒色型90%とします。架空のガの3色モデルでは、淡色と濃色はそれぞれこの2型と同じ確率で、中間色はどちらの背景でも70%です。<b>これらは観察用に差を強調した仮定値で、野外の実測値ではありません。</b>選択なしではどの色も70%です。繁殖できる個体が2匹未満の場合は、集団を維持するため、その世代の生存の抽選をやり直します。</p>
 <p>子1匹ごとに、生き残った異なる2匹を等確率で選びます。各親の2つの対立遺伝子から1つずつを等確率で受け取り、子の遺伝子型が決まります。同じ親が複数の子に関わることもあります。性別と配偶者の好みは考えません。生存した個体が残す子の数には偶然による差が生じます。子を N 匹つくると親世代と入れ替わり、世代は重なりません。</p>
 <h3>自然選択と遺伝的浮動</h3>
 <p>生存・繁殖に影響する遺伝性の形質に差があると、自然選択によって集団内の対立遺伝子の頻度が変化し得ます。有限の集団では偶然による変化（遺伝的浮動）も同時に起こります。有利な対立遺伝子も毎世代増えるとは限りません。</p>
 <p>「遺伝的浮動」では全個体が生存し、親の選ばれ方と遺伝子の受け渡しの偶然だけが働きます。同じ初期頻度から大きさごとに12回ずつ試します。1種類の対立遺伝子だけになると、その対立遺伝子は固定したといいます。突然変異や外部との個体の移動を考えないため、失われた対立遺伝子は再び現れません。</p>
 <h3>記録の読み方</h3>
-<p>最初の試行は、頻度の変動を観察しやすいように選んだ共通の例です。サイコロのボタンで、毎回新しい乱数を使って第0〜30世代の記録を作ります。「最初に戻る」では同じ記録を再生します。図の下の個体数とグラフは出生時の値です。表はその世代から次世代への抽選結果です。「配偶子 A｜a」は子に受け渡された A と a の数を、親の遺伝子型ごとに分けたものです。再生前からその結果を確認できます。第30世代の繁殖は計算しません。鳥やガの位置と動きは模式的で、判定には影響しません。出生から繁殖までを同じ成虫の姿で描いています。</p>
+<p>最初の試行は毎回同じ乱数を使う共通の例です。サイコロのボタンで、毎回新しい乱数を使って第0〜30世代の記録を作ります。「最初に戻る」では同じ記録を再生します。図の下の個体数とグラフは出生時の値です。表はその世代から次世代への抽選結果です。「配偶子 A｜a」は子に受け渡された A と a の数を、親の遺伝子型ごとに分けたものです。「生存と繁殖の記録」を開くか個体を選ぶと、再生前にもその世代の抽選結果がわかります。第30世代の繁殖は計算しません。鳥やガの位置と動きは模式的で、判定には影響しません。出生から繁殖までを同じ成虫の姿で描いています。</p>
 <p>「条件を比較」では、同じ乱数列を使って条件の違いを比べます。初期頻度と個体数が同じなら第0世代の個体も共通です。条件を変えても偶然の影響は残るので、何度か試行を繰り返してみましょう。</p>
-<p>参考資料　<a href="https://openstax.org/books/biology-2e/pages/19-2-population-genetics" target="_blank" rel="noopener noreferrer">OpenStax Biology 2e, 19.2 Population Genetics</a></p>
+<p>オオシモフリエダシャクの遺伝と捕食　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3391436/" target="_blank" rel="noopener noreferrer">Cook ほか（2012）</a> ／ <a href="https://www.nature.com/articles/hdy197742" target="_blank" rel="noopener noreferrer">Lees &amp; Creed（1977）</a></p><p>参考資料　<a href="https://openstax.org/books/biology-2e/pages/19-2-population-genetics" target="_blank" rel="noopener noreferrer">OpenStax Biology 2e, 19.2 Population Genetics</a></p>
 </div></details>
 </section>
 </main>
-<footer class="wrap split"><span>見える生物学 ｜ 高校生物・進化</span></footer>
+<footer class="wrap split"><span>見える生物学　高校生物・進化</span><span>オオシモフリエダシャクと樹皮は生成イラストです。</span></footer>
 <dialog id="conditions" aria-labelledby="condname">
 <div class="heading"><h2 id="condname">実験条件</h2><button id="closecond" class="iconbtn" aria-label="閉じる"><i data-i="close"></i></button></div>
 <div id="condbody"></div>
@@ -540,8 +602,8 @@ h1{font-size:25px}
 <h3>再生と世代の移動</h3>
 <p>再生すると、生き残った親が子を残し、世代が交代します。灰色の × は生き残らなかったガ、親の上の数字は次世代に残した子の数です。再生バーを動かすと途中で止められます。グラフの見たい世代を押しても移動できます。</p>
 <h3>1匹を追う</h3>
-<p>図のガを押すと一時停止します。番号は世代ごとに付け直します。親や子の番号を押すと、その個体へ移動します。グラフの白丸は次世代の A の頻度です。繁殖時に追跡中の親から子へ動く A・a の記号は、受け渡される対立遺伝子を表します。再生中は子の番号が最も小さい個体を自動で追います。巻き戻したときは、すでに追った経路を優先します。子がいなければ追跡はそこで終わります。図の「＋」で拡大したら、指やマウスで図を動かせます。</p>
-<h3>条件を変えて試す</h3><p>観察図の左上を押すと、図の下と同じ実験条件を手元で変えられます。変更はその場で反映されます。</p>
+<p>図のガを押すと一時停止します。番号は世代ごとに付け直します。親や子の番号を押すと、その個体へ移動します。記録や全30世代を表示すると、追跡中のグラフに次世代の A の頻度を白丸で示します。繁殖時に追跡中の親から子へ動く A・a の記号は、受け渡される対立遺伝子を表します。再生中は子の番号が最も小さい個体を自動で追います。巻き戻したときは、すでに追った経路を優先します。子がいなければ追跡はそこで終わります。図の「＋」で拡大したら、指やマウスで図を動かせます。</p>
+<h3>条件を変えて試す</h3><p>左上で実験条件を変えられます。「位置を表示」を押すとすべてのガを囲みます。図での見つけやすさと、生存の抽選は別です。変更はその場で反映されます。</p>
 <p>「自然選択」では環境と選択の有無を途中で変えられます。表示中の世代の出生時に戻り、そこから先を再計算します。初期頻度や個体数などを変えると第0世代から始まります。「最初に戻る」は同じ試行を再生し、サイコロのボタンで別の抽選結果を試せます。</p>
 <h3>集団を比べる</h3>
 <p>「条件を比較」と「遺伝的浮動」のグラフは、2つの集団の A の頻度を表します。上の集団名を押すと、図と表がその集団に切り替わります。場面を移ると条件の途中変更は解除されます。</p>
@@ -581,7 +643,8 @@ const colors=[
  ['#c7905b','#905c3e','#583d32','#fadd9d','#a7714b','#49332c'],
  ['#3f4647','#262c2f','#182123','#d6c18a','#646568','#151d1f']
 ];
-const geno=['aa','Aa','AA'], phenotype=['淡色','中間色','濃色'];
+let real=true;
+const geno=['aa','Aa','AA'], phenotype=['淡色型','黒色型','黒色型'];
 function mothSymbol(k){
  const [wing,middle,line,light,under,ink]=colors[k];
  const side='<path d="M3-10Q6-29 16-35M3-12L11-19 20-18M4-2L15 5 23 2M3 6L10 19 18 24" fill="none" stroke="'+ink+'" stroke-width="1.7"/>'+
@@ -598,7 +661,15 @@ function mothSymbol(k){
  '<path d="M-3 0C-7 12-3 24 0 26Q6 21 4 0" fill="'+middle+'" stroke="'+ink+'" stroke-width="2"/><path d="M-3 9l6 0M-3 14h6M-2 19h4" stroke="'+ink+'" stroke-width="1.3"/>'+
  '<ellipse cy="-12" rx="5" ry="5" fill="'+ink+'"/><ellipse rx="6.2" ry="11" cy="-4" stroke="'+ink+'" stroke-width="1.7" fill="'+under+'"/><path d="M-2-12Q-5-6-3 0" stroke="'+light+'" stroke-width="2" fill="none"/></g>';
 }
-$('defs').innerHTML=colors.map((_,i)=>mothSymbol(i)).join('');
+const illustrated=colors.map((_,i)=>mothSymbol(i)).join('');
+const detailed='<g id="m0"><image href="peppered-moth-typica.webp" x="-54" y="-32" width="108" height="59.0625"/></g><g id="m2"><image href="peppered-moth-carbonaria.webp" x="-54" y="-32" width="108" height="59.0625"/></g><g id="m1"><use href="#m2"/></g>';
+function appearance(){
+ document.body.classList.toggle('real',real);
+ $('defs').innerHTML=real?detailed:illustrated;
+ phenotype.splice(0,3,...(real?['淡色型','黒色型','黒色型']:['淡色','中間色','濃色']));
+ all('.swatch').forEach((c,i)=>{c.width=c.width;if(!real)bark(c,i,true)});
+}
+appearance();
 const moth=i=>'<svg viewBox="-59 -40 118 77" aria-hidden="true"><use href="#m'+i+'"/></svg>';
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 function random(seed){
@@ -660,7 +731,7 @@ function bark(canvas,dark,sample=false){
  }
  sprig(965,-5,1.63,.82);sprig(0,-12,.07,.77);sprig(966,494,3.32,1.01);sprig(1,494,-1.11,.66);
 }
-all('.swatch').forEach((c,i)=>bark(c,i,true));
+$('envslot').append($('wood'));
 
 
 // All biological records are generated independently from the display and animation.
@@ -668,7 +739,7 @@ const END=30, RUNS=12;
 const freq=v=>Number((100*v).toFixed(2))+'%';
 const percent=v=>Number((100*v).toFixed(2))+'<small>%</small>';
 const envName=e=>e?'暗い樹皮':'明るい樹皮';
-const probs=(env,sel,drift)=>drift?[1,1,1]:!sel?[.7,.7,.7]:env?[.5,.7,.9]:[.9,.7,.5];
+const probs=(env,sel,drift)=>drift?[1,1,1]:!sel?[.7,.7,.7]:real?(env?[.5,.9,.9]:[.9,.5,.5]):env?[.5,.7,.9]:[.9,.7,.5];
 const animal=(k,parents=[])=>({k,parents,alive:null,kids:[]});
 function initial(n,p,rand){
  const copies=Math.round(2*n*p/100),genes=Array.from({length:2*n},(_,i)=>+(i<copies));
@@ -756,7 +827,7 @@ function switches(rec){
  $('compare').hidden=natural;
  $('compChoice').hidden=!compare;$('freqChoice').hidden=!compare||param()!=='start';$('driftChoice').hidden=!drift;
  $('howCompare').textContent=drift?'各12試行。集団を選ぶと図と表が切り替わります。':'集団を選ぶと図と表が切り替わります。';
- $('question').textContent=natural?'樹皮の色が変わると、ガの集団はどう変わる？':drift?'偶然の影響は、集団の大きさでどう変わる？':'条件を1つ変えて、A の頻度を比べよう。';
+ $('question').textContent=natural?'樹皮の色が変わると、どのガが目立つ？':drift?'偶然の影響は、集団の大きさでどう変わる？':'条件を1つ変えて、A の頻度を比べよう。';
  $('wood').hidden=drift||(compare&&param()==='env');
  $('selBox').hidden=drift||(compare&&param()!=='start');
  $('pop').hidden=drift;
@@ -773,7 +844,7 @@ function switches(rec){
   });
  }
  $('stats').classList.toggle('paired',!natural);
- $('chartTitle').textContent=natural?'遺伝子頻度':'A の遺伝子頻度';
+ $('chartTitle').textContent=natural?(real?'遺伝子と表現型':'遺伝子頻度'):'A の遺伝子頻度';
  $('world').innerHTML=icon('sliders')+(drift?'全個体が生存':envName(rec.env)+' ・ 選択'+(rec.sel?'あり':'なし'));
  $('world').setAttribute('aria-label',$('world').textContent+'。実験条件を変更');
  $('condnote').textContent=natural?(rec.g===END?'条件を変えると第0世代から始まります。':'環境と選択は表示中の世代から、初期頻度と個体数は第0世代から反映されます。'):'値の変更は第0世代から反映されます。比較する集団は画面上部で切り替えられます。';
@@ -783,10 +854,11 @@ function switches(rec){
  if(!$('history').hidden){
   $('history').innerHTML='<b>条件の履歴</b>'+Object.entries(events).map(([g,e])=>'<button data-jump="'+g+'">'+g+'世代　'+envName(e.env)+'・'+(e.sel?'あり':'なし')+'</button>').join('')+'<span></span><button id="flat">今の条件で最初から</button>';
  }
- const intervention=rec.sel?(rec.env?'濃色':'淡色')+'のガが、鳥に見つかりにくい設定です。':'翅の色によらず、生存確率はどれも70%です。';
+ const intervention=rec.sel?(rec.env?phenotype[2]:phenotype[0])+'のガが、鳥に見つかりにくい設定です。':'翅の色によらず、生存確率はどれも70%です。';
  $('insight').innerHTML=drift?'<b>親が残す子の数や、子が受け取る対立遺伝子には偶然の偏りが生じます。</b> 小さな集団ほど、その影響で頻度が大きく変動しやすくなります。':
  '<b>'+intervention+'</b> 個体の翅の色は一生変わりません。世代を重ねるうちに変化するのは、集団の遺伝的構成です。';
- $('cue').textContent=natural?'環境と選択の変更は、表示中の世代の出生時から反映されます。初期頻度や個体数を変えると、第0世代に戻ります。':
+ if(rec.g===0&&!$('future').checked) $('insight').textContent=drift?'10匹の集団と80匹の集団で、12回の試行を比べよう。':real?'樹皮を切り替えてから「位置を表示」を押し、見落としたガを確かめよう。':'同じガを追跡しながら、樹皮の色を変えてみよう。';
+ $('cue').textContent=natural?'':
  drift?'太線は選んだ試行、細線はほかの11試行です。試行を切り替えて、同じ初期頻度からの違いを比べましょう。':
  (param()==='env'?'両集団とも選択ありです。':param()==='sel'?'選択なしでも、生存や繁殖には偶然の偏りが生じます。':'集団②の初期頻度は上のスライダーで変更できます。')+' サイコロのボタンで別の試行も比べましょう。';
 }
@@ -794,17 +866,24 @@ function stats(rec){
  const {g,n,copies,p,born,surv,passed,rates}=rec,natural=mode==='natural';
  $('gen').textContent=g;$('position').textContent=g+' / '+END;
  $('chartgen').textContent='第'+g+'世代・出生時';
- $('label0').textContent=natural?'A':mode==='drift'?'10匹':'集団①';
- $('label1').textContent=natural?'a':mode==='drift'?'80匹':'集団②';
+ $('label0').textContent=natural?(real?'A の頻度':'A'):mode==='drift'?'10匹':'集団①';
+ $('label1').textContent=natural?(real?'黒色型':'a'):mode==='drift'?'80匹':'集団②';
  $('value0').innerHTML=percent(natural?p:runs[0][rep][g].p);
- $('value1').innerHTML=percent(natural?1-p:runs[1][rep][g].p);
+ $('value1').innerHTML=percent(natural?(real?(born[1]+born[2])/n:1-p):runs[1][rep][g].p);
  $('formula').textContent=(natural?'':(branch?'② ':'① '))+'A の頻度　(2 × '+born[2]+' ＋ '+born[1]+') ÷ '+(2*n)+' ＝ '+copies+' / '+(2*n);
  $('plotnote').textContent=mode==='drift'?'各12試行の記録。太線は試行 '+(rep+1)+'。横軸は世代です。':(mode==='natural'&&Object.keys(events).length>1?'▼ は条件を変えた世代です。グラフを押すと移動します。':'全30世代の記録です。グラフを押すと移動します。');
- if(focusID>=0&&g<END){
+ if(!$('future').checked)$('plotnote').textContent=(rec.g===0?'再生すると、世代ごとに点を結びます。':'第'+rec.g+'世代までの記録です。')+(mode==='natural'&&Object.keys(events).length>1?' ▼ は条件を変えた世代です。':'')+(mode==='drift'?' 太線が選択中の試行です。':'');
+ if(focusID>=0&&g<END&&($('future').checked||!$('detailsbox').hidden)){
   const item=rec.cohort[focusID],gave=item.kids.filter(v=>v.allele).length;
   $('plotnote').innerHTML='<span class="focusnote">○ 次世代の A は計 '+selected(g+1).copies+' 個。うち #'+(focusID+1)+' から '+gave+' 個。</span>'
  }
- $('legend').innerHTML=geno.map((v,k)=>'<span class="'+(focusID>=0&&rec.cohort[focusID].k===k?'in':'')+'">'+moth(k)+'<span>'+phenotype[k]+'</span><b>'+v+'</b><span><strong>'+born[k]+'</strong><em> 匹</em></span></span>').join('');
+ $('legend').innerHTML=real?[[0,'aa',born[0]],[2,'AA・Aa',born[1]+born[2]]].map(([k,gt,n])=>'<span class="'+(focusID>=0&&!!rec.cohort[focusID].k===!!k?'in':'')+'">'+moth(k)+'<span>'+phenotype[k]+'</span><b>'+gt+'</b><span><strong>'+n+'</strong>匹</span></span>').join(''):geno.map((v,k)=>'<span class="'+(focusID>=0&&rec.cohort[focusID].k===k?'in':'')+'">'+moth(k)+'<span>'+phenotype[k]+'</span><b>'+v+'</b><span><strong>'+born[k]+'</strong><em> 匹</em></span></span>').join('');
+ $('difference').hidden=!real||!natural;
+ if(real&&natural){
+  const nb=born[1]+born[2];
+  $('difference').innerHTML='<b>黒色型の割合と A の頻度は、なぜ違う？</b><small>黒色型は '+nb+' / '+n+' 匹。AA は '+born[2]+' 匹、Aa は '+born[1]+' 匹です。<br>A は全部で '+copies+' / '+(2*n)+' 個です。</small>';
+  if(!born[1])$('difference').querySelector('b').textContent='2つの割合が一致したのはなぜ？';
+ }
  $('cycle').textContent=g===END?'最終世代':g+' → '+(g+1)+' 世代の記録';
  const passedA=[0,0,0];for(let a of rec.cohort)for(let child of a.kids)passedA[a.k]+=child.allele;
  $('counts').innerHTML=geno.map((v,k)=>'<tr class="'+(focusID>=0&&rec.cohort[focusID].k===k?'tint':'')+'"><td>'+moth(k)+v+'</td><td>'+(g===END?'—':freq(rates[k]))+'</td><td>'+(g===END||!born[k]?'—':surv[k])+' / '+born[k]+'</td><td>'+(g===END?'—':'<span class="gamA">'+passedA[k]+'</span><span class="vline">｜</span><span class="gama">'+(passed[k]-passedA[k])+'</span>')+'</td></tr>').join('');
@@ -822,7 +901,7 @@ function graph(rec){
  if(w<40||h<40)return;
  const key=[w,h,mode,branch,rep,rec.g,focusID].join('-');if(key===graphKey)return;graphKey=key;
  const L=38,T=10,R=w-10,B=h-25,X=g=>L+g/END*(R-L),Y=p=>B-p*(B-T);
- const path=(a,c,sw,opacity,dash='')=>'<path d="M'+a.map((p,i)=>X(i).toFixed(1)+','+Y(p).toFixed(2)).join('L')+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="'+c+'" stroke-width="'+sw+'" opacity="'+opacity+'" stroke-dasharray="'+dash+'"/>';
+ const path=(a,c,sw,opacity,dash='')=>'<path d="M'+a.slice(0,$('future').checked?END+1:rec.g+1).map((p,i)=>X(i).toFixed(1)+','+Y(p).toFixed(2)).join('L')+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="'+c+'" stroke-width="'+sw+'" opacity="'+opacity+'" stroke-dasharray="'+dash+'"/>';
  const line=(x,y,x2,y2,c,d='',width=1)=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+d+'"/>';
  const txt=(x,y,v,anchor='middle',c='#526c60')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="11.5" text-anchor="'+anchor+'">'+v+'</text>';
  const hue=['#087459','#c06838'],g=rec.g;
@@ -837,20 +916,20 @@ function graph(rec){
  }
  if(mode==='natural')for(let t of Object.keys(events).map(Number).filter(t=>t>0))html+=line(X(t),T,X(t),B,'#92603f','4 3',1.4)+'<path d="M'+(X(t)-4)+' '+(T-6)+'h8l-4 6Z" fill="#92603f"/>';
  if(mode==='drift')runs.forEach((family,i)=>family.forEach((series,j)=>{if(j!==rep)html+=path(series.map(a=>a.p),hue[i],1.1,.21)}));
- const a=runs[0][rep].map(r=>r.p),b=mode==='natural'?a.map(v=>1-v):runs[1][rep].map(r=>r.p);
+ const a=runs[0][rep].map(r=>r.p),b=mode==='natural'?(real?runs[0][rep].map(r=>(r.born[1]+r.born[2])/r.n):a.map(v=>1-v)):runs[1][rep].map(r=>r.p);
  html+=path(a,hue[0],2.8,1)+path(b,hue[1],2.55,1,'5 4');
  html+=line(X(g),T-4,X(g),B+2,'#345449','3 3',1.45);
  for(let i of [1,0]){
   const v=i?b[g]:a[g];
   html+='<circle cx="'+X(g)+'" cy="'+Y(v)+'" r="'+(i&&b[g]===a[g]?7.2:4.7)+'" fill="'+hue[i]+'" stroke="white" stroke-width="1.8"/>';
  }
- if(focusID>=0&&g<END){
+ if(focusID>=0&&g<END&&($('future').checked||!$('detailsbox').hidden)){
   const next=selected(g+1);
   html+='<circle cx="'+X(g+1)+'" cy="'+Y(next.p)+'" r="5.5" fill="white" stroke="'+hue[branch]+'" stroke-width="2.7"/>'
  }
  $('chart').setAttribute('viewBox','0 0 '+w+' '+h);
  $('chart').innerHTML=html;
- $('plot').setAttribute('aria-valuenow',g);$('plot').setAttribute('aria-valuetext','第'+g+'世代、A '+freq(rec.p));
+ $('plot').setAttribute('aria-valuenow',g);$('plot').setAttribute('aria-valuetext','第'+g+'世代、A '+freq(rec.p)+(real&&mode==='natural'?'、黒色型 '+freq(b[g]):''));
  plotData={L,R};
 }
 function tracking(rec){
@@ -901,7 +980,7 @@ $('plot').addEventListener('keydown',e=>{
 
 let panAfter=false;
 function places(n,w,h,g,drift){
- const rand=random(8293+g*347+n*93),margin=8,hud=Math.min(h*.2,w<500?32:44),foot=Math.min(h*.2,w<500?27:42);
+ const rand=random(8293+g*347+n*93),margin=8,hud=Math.min(h*.24,w<500?39:49),foot=Math.min(h*.2,w<500?27:42);
  const width=Math.max(1,w-2*margin),height=Math.max(1,h-hud-foot);
  // Give the bird its own space. Stagger neighboring rows, then jitter within each cell.
  let choice=Infinity,rows=0,cols=[];
@@ -917,14 +996,14 @@ function places(n,w,h,g,drift){
   if(err<choice){rows=rows0;choice=err;cols=count}
  }
  const out=[];let unit=Math.min(w*.24, Math.min(...cols.map(c=>width/c))*.77,height/rows*1.02,123);
- if(n>=40)unit*=1.03;
+ if(n>=40)unit*=1.03;if(real)unit*=.97;
  const dh=height/rows;
  for(let row=0;row<rows;row++){
   const start=drift||hud+(row+1)*dh<h-w*.153?0:width*.19;
   const dw=(width-start)/cols[row];
   for(let j=0;j<cols[row];j++){
    let x=margin+start+dw*(j+.5+(rand()-.5)*.235),y=hud+(row+.5+(rand()-.5)*.31)*dh;
-   const angle=(rand()-.5)*62+(rand()<.19?180:0);
+   const angle=(rand()-.5)*(real?123:62)+(rand()<.32?180:0);
    out.push({x,y,a:angle,s:unit/106*(.92+.13*rand()),u:rand()*.17,z:rand()*Math.PI*2});
   }
  }
@@ -938,12 +1017,12 @@ function draw(rec){
  if(artKey!==bg){
   artKey=bg;
   const dpr=Math.max(1.5,Math.min(2.5,devicePixelRatio));
-  $('bark').width=w*dpr;$('bark').height=h*dpr;bark($('bark'),rec.env);
+  $('bark').width=w*dpr;$('bark').height=h*dpr;$('bark').classList.toggle('soot',Boolean(rec.env));if(!real)bark($('bark'),rec.env);
  }
  const key=[w,h,rec.g,branch,rep,mode,rec.n].join('-');
  if(key===drawKey)return;
  drawKey=key;
- layout=places(rec.n,w,h,rec.g,rec.drift);
+ layout=places(rec.n,w,h,rec.g,real||rec.drift);
  $('swarm').setAttribute('viewBox','0 0 '+w+' '+h);
  $('swarm').innerHTML=rec.cohort.map((a,i)=>{
   const p=layout[i],badge=Math.min(1.25,Math.max(.72,p.s*1.5)),g=rec.g;
@@ -951,7 +1030,7 @@ function draw(rec){
   '<ellipse rx="'+Math.max(11,p.s*53)+'" ry="'+Math.max(10,p.s*34)+'" fill="transparent"/>'+
   '<g transform="rotate('+p.a+') scale('+p.s+')">'+
   '<g class="halo" fill="none"><ellipse rx="60" ry="43" stroke="white" stroke-width="9"/><ellipse rx="60" ry="43" stroke="#006749" stroke-width="5"/></g>'+
-  '<g class="wing"><ellipse cy="5" rx="46" ry="18" fill="#403622" opacity=".18"/><use href="#m'+a.k+'"/></g></g>'+
+  '<g class="wing">'+(real?'':'<ellipse cy="5" rx="46" ry="18" fill="#403622" opacity=".18"/>')+'<use href="#m'+a.k+'"/></g></g>'+
   '<g class="sign" pointer-events="none" transform="translate('+(a.alive?30*p.s:0)+' '+(a.alive?-20*p.s:0)+') scale('+badge+')" opacity="0">'+
   (a.alive?'<circle r="11" fill="#125b45" stroke="white" stroke-width="1.7"/><text font-size="13" font-weight="750" y="4.7" text-anchor="middle" fill="white">'+a.kids.length+'</text>':
   '<circle r="10" fill="#fff9" stroke="#59605b" stroke-width="1.5"/><path d="M-4 -4L4 4M4-4L-4 4" stroke="#575e5b" stroke-width="2.2" stroke-linecap="round"/>')+'</g></g>';
@@ -975,7 +1054,7 @@ function transmission(rec,t){
   travelKey=key;
   const {w,h}=size;
   layer.setAttribute('viewBox','0 0 '+w+' '+h);
-  const next=places(rec.n,w,h,rec.g+1,rec.drift),from=layout[focusID];
+  const next=places(rec.n,w,h,rec.g+1,real||rec.drift),from=layout[focusID];
   packets=a.kids.map((v,j)=>{
    const to=next[v.id],cx=(from.x+to.x)/2,cy=clamp((from.y+to.y)/2+(j%2?-1:1)*.16*h,25,h-25);
    const color=v.allele?'#096c50':'#a05224',text=v.allele?'A':'a';
@@ -1010,7 +1089,7 @@ function animate(rec,t){
  groups.forEach(({node,wing,sign},i)=>{
   const q=layout[i],a=rec.cohort[i],dead=!finished&&!a.alive;
   const caught=dead?ease((t-.16-q.u)/.13):0;
-  const flap=calm||finished?0:Math.sin((t*3.3+q.z)*Math.PI*2)*.038*(1-caught);
+  const flap=real||calm||finished?0:Math.sin((t*3.3+q.z)*Math.PI*2)*.038*(1-caught);
   const growth=calm?1:.84+.16*enter;
   wing.setAttribute('transform','translate(0 '+((1-enter)*(calm?0:15)) +') scale('+(growth*(1+flap))+' '+growth+')');
   wing.style.opacity=(.42+.58*enter)*(1-.79*caught)*(1-.93*exit);
@@ -1146,10 +1225,10 @@ all('#which button').forEach(b=>b.onclick=()=>{
 $('rep').innerHTML=Array.from({length:RUNS},(_,i)=>'<option value="'+i+'">試行 '+(i+1)+'</option>').join('');
 $('rep').onchange=()=>{stop();rep=+$('rep').value;forget();resetZoom();invalidate();render()};
 $('world').onclick=()=>{
- stop();$('condbody').append($('settings'));$('conditions').showModal();
+ stop();$('settings').prepend($('wood'));$('condbody').append($('settings'));$('conditions').showModal();
 };
 $('closecond').onclick=$('confirm').onclick=()=>$('conditions').close();
-$('conditions').addEventListener('close',()=>$('history').before($('settings')));
+$('conditions').addEventListener('close',()=>{$('envslot').append($('wood'));$('history').before($('settings'))});
 function dialog(model){
  stop();$('guidehead').textContent=model?'モデルの前提と頻度の計算':'使い方';
  $('helpCopy').hidden=model;$('modelCopy').hidden=!model;
@@ -1167,6 +1246,57 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&document.body.classList.contains('wide'))$('expand').click();
  if(e.target===document.body&&e.key===' '){e.preventDefault();togglePlay()}
 });
+$('showAll').onclick=()=>{
+ const on=$('swarm').classList.toggle('reveal');
+ $('showAll').textContent=on?'位置を隠す':'位置を表示';
+ $('showAll').setAttribute('aria-pressed',String(on))
+};
+$('species').onchange=()=>{
+ stop();real=$('species').value==='pepper';appearance();
+ if(mode==='natural'){events={0:{env:selected().env,sel:selected().sel}};baseline={...events[0]}}
+ $('detailsbox').hidden=true;$('result').setAttribute('aria-expanded','false');newTrial();
+};
+$('future').onchange=()=>{invalidate();render()};
+$('result').onclick=()=>{const x=$('detailsbox');x.hidden=!x.hidden;$('result').setAttribute('aria-expanded',String(!x.hidden));memo=graphKey='';render()};
+// Keep links issued for the former three-colour model reproducible.
+window.MieruLesson={
+ capture(){
+  const rec=selected();
+  const changes=Object.entries(events).flatMap(([g,e])=>[+g,e.env,e.sel]);
+  return [mode,$('factor').value,rec.env,rec.sel,+$('p').value,+$('n').value,+$('pb').value,rep,$('speed').value,
+    real,seed,trial,branch,+clock.toFixed(3),focusID,$('future').checked,$('swarm').classList.contains('reveal'),
+    !$('detailsbox').hidden,baseline.env,baseline.sel,...changes];
+ },
+ restore(a){
+  const old=a.length===9;
+  if(!old&&(a.length<23||(a.length-20)%3))return false;
+  const modes=['natural','compare','drift'];
+  const m=old?modes[a[0]]:a[0];
+  if(!modes.includes(m))return false;
+  const pick=(name,v)=>{const el=$(name);if([...el.options].some(o=>o.value===String(v)))el.value=String(v)};
+  const bit=v=>v===1?1:0;
+  const safeP=(v,n)=>Number.isInteger(v)&&v>=0&&v<=100&&v%5===0?v:n;
+  stop();forget();resetZoom();
+  mode=m;real=!old&&a[9]===true;$('species').value=real?'pepper':'original';appearance();
+  pick('factor',a[1]);$('p').value=safeP(a[4],50);pick('n',a[5]);$('pb').value=safeP(a[6],80);
+  rep=m==='drift'&&Number.isInteger(+a[7])&&+a[7]>=0&&+a[7]<RUNS?+a[7]:0;$('rep').value=rep;
+  pick('speed',a[8]);speed=+$('speed').value;
+  baseline={env:bit(old?a[2]:a[18]),sel:old?(a[3]===1?0:1):bit(a[19])};
+  events={0:{...baseline}};
+  if(!old){
+   if(!Number.isInteger(a[10])||a[10]<0||a[10]>4294967295||!Number.isFinite(a[13]))return false;
+   seed=a[10];trial=Number.isSafeInteger(a[11])&&a[11]>0?a[11]:1;
+   for(let i=20;i<a.length;i+=3)if(Number.isInteger(a[i])&&a[i]>=0&&a[i]<END)events[a[i]]={env:bit(a[i+1]),sel:bit(a[i+2])};
+   $('future').checked=a[15]===true;
+   if(a[16]===true)$('showAll').click();
+   $('detailsbox').hidden=a[17]!==true;$('result').setAttribute('aria-expanded',String(!$('detailsbox').hidden))
+  }
+  branch=old||mode==='natural'?0:bit(a[12]);clock=old?0:clamp(a[13],0,END);
+  compute();
+  if(!old&&Number.isInteger(a[14])&&a[14]>=0&&a[14]<selected().n){focusID=a[14];trail[gNow()]=focusID}
+  invalidate();render();showPlay();return true
+ }
+};
 const observer=new ResizeObserver(()=>{
  const {clientWidth:w,clientHeight:h}=$('field');
  if(size.w!==w||size.h!==h){
