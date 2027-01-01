@@ -313,7 +313,7 @@ gl_FragColor=vec4(rgb,alpha*(.84+.16*rim)+min(alpha,.16)*step(.999,alpha));}`};
 async function loadModel(){
  async function get(path){
   for(let attempt=0;attempt<2;attempt++){
-   try{const response=await fetch('model/'+path,{cache:attempt?'reload':'default'});if(!response.ok)throw Error('HTTP '+response.status);return response}
+   try{const response=await fetch('model/'+path+'?v=2',{cache:attempt?'reload':'default'});if(!response.ok)throw Error('HTTP '+response.status);return response}
    catch(err){if(attempt)throw err;await new Promise(resolve=>setTimeout(resolve,500))}
   }
  }
@@ -732,9 +732,10 @@ function go(next){
  let keys=cardiac?'<div class="leg"><span><i style="background:#d8424b"></i>酸素が多い血液</span><span><i style="background:#3477bb"></i>酸素が少ない血液</span></div>':'';
  animPanel.innerHTML='<section><div class="row split"><div class="key">'+(isCycle?'赤血球の現在地':'観察中の動き')+'</div>'+(isCycle?'<button id="tracking" class="switch" aria-pressed="'+tracking+'">追跡<span class="toggle"></span></button>':'')+'</div><h2 id="phase"></h2><p id="detail"></p>'+keys+'</section><section><div class="row split"><h2>'+(isCycle?'循環の経路':'場面を選ぶ')+'</h2><small>選択すると一時停止</small></div><div class="steps">'+meta.steps.map(([t,v],i)=>'<button data-index="'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b>'+v+'</button>').join('')+'</div></section><section><p id="hint">'+meta.hint+'</p><button id="jump" class="wide primary">'+(meta.back||meta.target+'を3Dで見る')+icon('arr')+'</button></section>';
  if(isCycle){on('#tracking',()=>{tracking=!tracking;press($('#tracking'),tracking);$('#hint').textContent=tracking?meta.hint:'動脈は心臓から出る血管、静脈は心臓に戻る血管です。追跡をオンにして、赤血球の通り道を確かめよう。';$('.key').textContent=tracking?'赤血球の現在地':'循環の経路';drawPanel()});if(!tracking){$('.key').textContent='循環の経路';$('#hint').textContent='追跡をオンにして、赤血球の通り道を確かめよう。'}}
- on('#jump',()=>{
-  go('atlas');if(!ready)return;
-  if(meta===topics.lymph){goLymph(tt>=15);return}
+ on('#jump',async()=>{
+  const nearAngle=tt>=15; go('atlas');
+  if(!ready){await modelLoaded;if(!ready||mode!=='atlas')return}
+  if(meta===topics.lymph){goLymph(nearAngle);return}
   if(isCycle){reset('full',false);enabled.nerve=0;enabled.muscle=0;enabled.organ=1;enabled.bone=1;faded.add('bone');faded.add('organ');openChest=false;hidden=[];controls();apply();bringIntoView();return}
   reset(modeView(meta.target),false);choose(meta.target,true)
  });
@@ -763,7 +764,7 @@ function sceneURL(){
    u.hash=mode;p.set('t',Math.floor(tt*100)/100);if(rate!==1)p.set('s',rate);if(!playing)p.set('pause','1');
    if(mode==='cycle'&&!tracking)p.set('track','0');
    if(mode==='heart'&&$('#hb-switch')?.getAttribute('aria-label')?.includes('戻'))p.set('extra','1');
-   if(mode==='lungs'&&$('#lng-toggle')?.getAttribute('aria-label')?.includes('戻'))p.set('extra','1');
+   if(mode==='lungs'&&$('#lng-toggle')?.getAttribute('aria-pressed')==='true')p.set('extra','1');
  }else{
    u.hash='atlas';p.set('view',pose||'upper');const keys=Object.keys(layers);
    p.set('show',keys.filter(k=>enabled[k]).join(','));if(faded.size)p.set('fade',Array.from(faded).join(','));
@@ -832,4 +833,4 @@ async function start(){
  await init();
  if(!opened&&mode==='atlas')fromLink();
 }
-start();
+const modelLoaded=start();

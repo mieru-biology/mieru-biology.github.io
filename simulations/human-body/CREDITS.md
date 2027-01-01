@@ -18,7 +18,7 @@
   - BodyParts3D - The Database Center for Life Science - [CC-BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/)
 - 上記の原モデルに記載された 2.1 Japan と区別し、今回 [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) から直接利用した素材の[現行ライセンス](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)を次に記します。
   - BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
-- 上流の帰属情報には “Brainder” と “White matter” (University of Washington)、 “Cranial Nerves and Foramina” (University of Dundee, CAHID) が挙げられています。関連資料に [Brain for Blender](https://brainder.org/research/brain-for-blender/) by Anderson Winkler, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) があります。今回の公開版では、Marrow の大脳白質・脳神経・腎臓モデル、および Z-Anatomy の内耳モデルを使用していません。
+- 上流の帰属情報には “Brainder” と “White matter” (University of Washington)、 “Cranial Nerves and Foramina” (University of Dundee, CAHID) が挙げられています。関連資料に [Brain for Blender](https://brainder.org/research/brain-for-blender/) by Anderson Winkler, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) があります。今回の公開版では、Marrow の脳・脳神経・腎臓モデル、および Z-Anatomy の内耳モデルを使用していません。脊髄・脊髄神経は Marrow 由来です。
 - 見える生物学では部位を選択・分類し、名称の日本語化、座標と形状の調整、簡略化、左右の分割、色・陰影の付与、圧縮を行いました。リンパ節を位置に基づいて模式化し、主要リンパ管と迷走神経の模式経路を加えました。形状と位置には個人差があります。
 
 ## モデルファイル
@@ -39,6 +39,37 @@
 - trochlear-nerve.r　FJ1381
 - trigeminal-nerve.l　FJ1283, FJ1290, FJ1296, FJ1300, FJ1310, FJ1312, FJ1315, FJ1318, FJ1325, FJ1326
 - trigeminal-nerve.r　FJ1333, FJ1341, FJ1347, FJ1351, FJ1361, FJ1363, FJ1366, FJ1369, FJ1376, FJ1377
+- frontal-lobe.l　FJ1744, FJ1787, FJ1793, FJ1800, FJ1833
+- frontal-lobe.r　FJ1745, FJ1788, FJ1794, FJ1801, FJ1834
+- temporal-lobe.l　FJ1746, FJ1783, FJ1789, FJ1837, FJ1839
+- temporal-lobe.r　FJ1747, FJ1784, FJ1790, FJ1838, FJ1840
+- parietal-lobe.l　FJ1732, FJ1797, FJ1835, FJ1841
+- parietal-lobe.r　FJ1733, FJ1798, FJ1836, FJ1842
+- occipital-lobe.l　FJ1791
+- occipital-lobe.r　FJ1792
+- limbic-lobe.l　FJ1739, FJ1785
+- limbic-lobe.r　FJ1740, FJ1786
+- insula.l　FJ1748
+- insula.r　FJ1749
+- hippocampus.l　FJ1759, FJ1756
+- hippocampus.r　FJ1807, FJ1804
+- amygdala.l　FJ1753
+- amygdala.r　FJ1829
+- basal-ganglia.l　FJ1754, FJ1757, FJ1776
+- basal-ganglia.r　FJ1802, FJ1805, FJ1823
+- cerebellum.l　FJ1781
+- cerebellum.r　FJ1830
+- medulla-oblongata.l　FJ1769
+- medulla-oblongata.r　FJ1831
+- midbrain.l　FJ1770, FJ1774, FJ1779, FJ1762, FJ1761, FJ1735
+- midbrain.r　FJ1817, FJ1821, FJ1826, FJ1810, FJ1809, FJ1736
+- pons.l　FJ1775
+- pons.r　FJ1822
+- thalamus.l　FJ1782, FJ1766, FJ1777
+- thalamus.r　FJ1827, FJ1813, FJ1824
+- hypothalamus　FJ1760, FJ1808, FJ1768, FJ1815, FJ1780, FJ1828
+- pineal-gland　FJ1795
+- pituitary-gland　FJ1796
 - kidney.l　FJ3145
 - kidney.r　FJ3147
 - 気管・気管支　FJ2441–FJ2541
