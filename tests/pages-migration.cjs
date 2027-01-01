@@ -40,6 +40,34 @@ async function getAsset(api,p){
   await pause(delay)
  }
 }
+// Tailbud originals are served separately from the smaller local previews.
+async function checkTailbudDownloads(page){
+ const originals=['frog-development-tailbud.png','frog-tailbud-sections-4k.png']
+ const cards=page.locator('#frog-tailbud article')
+ assert.equal(await cards.count(),2)
+ assert.equal(await page.locator('#development .dev-grid > article[aria-labelledby="frog-development-title"] button[data-parts]').count(),2)
+ for(const [i,name] of originals.entries()){
+  const card=cards.nth(i),save=card.locator('.save-image')
+  const pieces=fs.readdirSync('_downloads/teaching').filter(f=>f.startsWith(name+'.part')).sort()
+  const png=Buffer.concat(pieces.map(f=>fs.readFileSync('_downloads/teaching/'+f)))
+  assert.equal(png.length,Number(await save.getAttribute('data-size')))
+  assert.equal(png.readUInt32BE(16),i?3840:3600)
+  assert.equal(png.readUInt32BE(20),i?2160:6800)
+  await card.locator('.sheet-preview').click()
+  await page.locator('#picture[open] #original').evaluate(img=>img.decode())
+  await page.locator('#enlarge').click()
+  assert.equal(await page.locator('#enlarge').getAttribute('aria-pressed'),'true')
+  if(!i)await page.locator('#picture form button').click()
+  if(base.protocol==='https:'){
+   const [dl]=await Promise.all([page.waitForEvent('download'),(i?page.locator('#save'):save).click()])
+   assert.equal(dl.suggestedFilename(),await save.getAttribute('data-filename'))
+   assert.ok(fs.readFileSync(await dl.path()).equals(png),name+' download content')
+   await dl.delete()
+  }
+  if(i)await page.locator('#picture form button').click()
+ }
+ console.log('Tailbud teaching images verified on',base.origin)
+}
 async function run(){
  console.log('Checking',files.length,'published files and',pages.length,'pages on',base.origin)
  const api=await request.newContext({timeout:20000})
@@ -84,6 +112,7 @@ async function run(){
    const route=path.replace(/index\.html$/,'')
    const res=await page.goto(new URL(route,base).href,{waitUntil:'load'})
    assert.ok(res.ok(),path)
+   if(path==='teacher-videos.html')await checkTailbudDownloads(page)
    const target=redirects.get(path)
    if(target){
     const fragment=path===cellSize?'':path===microbes||path===cellLab?'#arch':path.endsWith('/viruses.html')?'#t4':'#animal'

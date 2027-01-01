@@ -40,6 +40,8 @@
    enlarge.textContent=on?'全体を表示':'さらに拡大'
    stage.scrollTo(on?(stage.scrollWidth-stage.clientWidth)/2:0,0)
  }
+ const pictureNotice=$('#picture-notice')
+ let previewSource=null
  if(dialog.showModal){
    for(const link of all('.sheet-preview,.cut-preview'))link.addEventListener('click',e=>{
      if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
@@ -51,6 +53,8 @@
      large.src=link.href
      save.download=download.download
      save.href=download.href
+     previewSource=download.hasAttribute('data-source')?download:null
+     pictureNotice.replaceChildren()
      dialog.showModal()
      zoom(false)
    })
@@ -91,6 +95,49 @@
    return data
  }
  if(window.fetch && window.URL && URL.createObjectURL && 'download' in document.createElement('a')){
+   // Original files live with the teaching materials in the public repository.
+   // Keep the local PNG as a fallback on networks that restrict GitHub access.
+   const sourceBase='https://raw.githubusercontent.com/mieru-biology/mieru-biology.github.io/main/_downloads/teaching/'
+
+   async function original(e,source,notice){
+     if(!source||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
+     e.preventDefault()
+     if(notice.querySelector('[aria-busy="true"]'))return
+     const {filename,chunks,size}=source.dataset
+     const base=sourceBase+source.dataset.source
+     const urls=Array.from({length:Number(chunks)},(_,i)=>base+'.part'+String(i).padStart(2,'0'))
+     const pending=document.createElement('span')
+     pending.setAttribute('aria-busy','true')
+     pending.textContent='原寸のPNGを準備しています…'
+     const backup=document.createElement('a')
+     backup.href=source.href
+     backup.download=source.download
+     backup.textContent='表示用PNGを保存'
+     notice.replaceChildren(pending,' ',backup)
+     try{
+       const pieces=await Promise.all(urls.map(url=>readFile(url,Number(size)/urls.length)))
+       const file=new Blob(pieces,{type:'image/png'})
+       const a=document.createElement('a')
+       a.href=URL.createObjectURL(file)
+       a.download=filename
+       a.textContent='保存が始まらない場合はこちら'
+       if(notice.contains(pending))notice.replaceChildren(a)
+       else document.body.append(a)
+       a.click()
+       if(a.parentNode===document.body)a.remove()
+       setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},120000)
+     }catch{
+       pending.textContent='原寸のPNGを取得できませんでした。もう一度試すか、表示用の画像を保存してください。'
+     }finally{
+       pending.removeAttribute('aria-busy')
+     }
+   }
+   for(const a of all('.save-image[data-source]')){
+     a.querySelector('span').textContent='原寸PNGを保存'
+     a.querySelector('small').textContent=(Number(a.dataset.size)/1000000).toFixed(1)+' MB'
+     a.addEventListener('click',e=>original(e,a,a.closest('article').querySelector('.image-notice')))
+   }
+   save.addEventListener('click',e=>original(e,previewSource,pictureNotice))
    for(const button of all('button[data-parts]')){
      button.hidden=false
      button.addEventListener('click',async()=>{
