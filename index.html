@@ -25,7 +25,8 @@
 .video-guides{display:flex;gap:20px;margin-top:3px}
 .video-guides a{display:flex;align-items:center;gap:6px;min-height:44px;color:#436452;font-size:13px;line-height:1.6;text-underline-offset:4px;text-decoration-color:#829d89}
 .video-guides svg{flex:none}
-.video-guides a>span{display:flex;flex-wrap:wrap}
+.video-guides a>span{display:flex;flex-wrap:wrap;word-break:keep-all}
+@media(max-width:365px){.video-guides{gap:12px}}
 .video-guides a:hover,.video-guides a:focus-visible{color:#204b36;text-decoration-color:currentColor}
 #liveCell{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:min(45vw,544px);max-width:49%;color:#214438}
 #liveCell .window{position:relative;width:100%;aspect-ratio:9/8;overflow:hidden;border-radius:22px;background:#e5ede2;touch-action:pan-y}
@@ -114,7 +115,7 @@
 </header>
 <div class="hero" id="top"><div class="hero-inner"><div class="eyebrow">BIOLOGY EDUCATION & RESEARCH</div><h1>見える生物学。</h1><p><strong>覚える生物から、理解する生物へ。</strong><br>生命の仕組みを、図解・実験・探究を通して学ぶ。<br>高校生と教員のための教材ライブラリー。</p><a class="cta" href="#library">教材を探す →</a>
 <div class="video-guides">
- <a class="teacher-guide" href="assets/videos/teacher-guide.mp4" target="_blank" rel="noopener noreferrer" aria-label="利用する先生へ（使い方動画）音声・字幕付き、2分28秒、新しいタブで開く"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 6.2 14 10l-6 3.8z" fill="currentColor"/></svg><span>利用する先生へ<span>（使い方動画）</span></span></a>
+ <a class="teacher-guide" href="https://youtu.be/jwSCYTuYEhs?si=mzpXviAr_zKELVlR" target="_blank" rel="noopener noreferrer" aria-label="ご利用される先生方へ（使い方動画）YouTubeを新しいタブで開く"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 6.2 14 10l-6 3.8z" fill="currentColor"/></svg><span>ご利用される先生方へ<span>（使い方動画）</span></span></a>
  <a class="student-guide" href="https://youtu.be/MIKKbo8pE_0?si=f9MVDtYNUCEAPvRY" target="_blank" rel="noopener noreferrer" aria-label="生徒の皆さんへ（使い方動画）YouTubeを新しいタブで開く"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 6.2 14 10l-6 3.8z" fill="currentColor"/></svg><span>生徒の皆さんへ<span>（使い方動画）</span></span></a>
 </div>
 <div id="liveCell" role="region" aria-label="9つの生命現象を動画で見る">
