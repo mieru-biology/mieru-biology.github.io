@@ -46,12 +46,18 @@ function makeLarva(){
     const dimple=(k===1?.103:.07)*Math.exp(-Math.pow((y-(k===1?.415:-.017))/(k===1?.132:.07),2)-Math.pow(x/(k===1?.17:.12),2))*Math.max(c,0);
     return V(x,y-(k===1?.155:.013)*sin(pi*u)*c,z-dimple);
   }
-  // Four openings in one sheet continue into tapered, closed arm tips.
+  // Every arm continues the epidermis into a closed tip. Additional pairs
+  // replace patches of the same sheet, keeping the early stages intact.
   const arms=[-1,1].flatMap(s=>[
     {s,po:true, j:s*20,i:37,w:9,h:6,tip:V(s*.645,.782,.351),r:.073},
     {s,po:false,j:s*32,i:54,w:13,h:7,tip:V(s*.243,.525,-.18),r:.061}
   ]);
-  const faces=[], keys=[[],[],[]], uvs=[], extra=[], ringN=21;
+  // +Z faces the mouth. The posterodorsal arms emerge dorsally behind
+  // the anterolaterals, the preoral arms ventrally on the oral hood.
+  const late=[13,14].flatMap(birth=>[-1,1].map(s=>birth===13?
+    {s,birth,j:s*39,i:38,w:8,h:6,tip:V(s*.786,.414,-.565),r:.057}:
+    {s,birth,j:s*9,i:55,w:7,h:4,tip:V(s*.094,.389,.374),r:.046}));
+  const allArms=arms.concat(late), faces=[[],[],[]], keys=[[],[],[]], uvs=[], extra=[], ringN=21;
   const put=(q,u,v,arm=-1)=>{
     for(let a=0;a<3;a++)keys[a].push(q[a].x,q[a].y,q[a].z);
     extra.push(arm);uvs.push(u,v);return extra.length-1;
@@ -70,13 +76,15 @@ function makeLarva(){
   for(let i=0;i<=64;i++)for(let j=-56;j<56;j++){
     const [x,y]=uvPos(j,i);
     put(triple(x,y),x/112,y/64);
-    if(i===64||arms.some(a=>Math.abs(j+.5-a.j)<a.w&&Math.abs(i+.5-a.i)<a.h))continue;
+    if(i===64)continue;
+    const port=allArms.find(a=>Math.abs(j+.5-a.j)<a.w&&Math.abs(i+.5-a.i)<a.h);
     const a=at(i,j),b=at(i,j+1),c=at(i+1,j),d=at(i+1,j+1);
-    faces.push(a,b,c,b,d,c);
+    for(let k=0;k<3;k++)if(!port||port.birth>=13+k)faces[k].push(a,b,c,b,d,c);
   }
   function key(id,s){return V().fromArray(keys[s],id*3);}
-  for(const a of arms){
+  for(const a of allArms){
     const {j,i,w,h,tip,r,po}=a,loop=[];
+    a.first=extra.length;
     for(let x=-w;x<w;x++)loop.push([x,-h]);
     for(let y=-h;y<h;y++)loop.push([w,y]);
     for(let x=w;x>-w;x--)loop.push([x,h]);
@@ -84,13 +92,15 @@ function makeLarva(){
     const count=loop.length,origin=surface(2,j,i), axis=tip.clone().sub(origin).normalize();
     const one=V(cos(j*tau/112),0,-sin(j*tau/112)).projectOnPlane(axis).normalize();
     const two=V().crossVectors(axis,one).normalize();
-    const start=origin.clone().addScaledVector(axis,po?.175:.103);
+    const start=origin.clone().addScaledVector(axis,po?.175:a.birth===14?.088:.103);
     a.base=origin;a.start=start;a.dir=axis;
     a.rings=[loop.map(([x,y])=>at(i+y,j+x))];
     for(let n=1;n<=ringN;n++){
       const ring=[],pr=a.rings[n-1];
       for(let m=0;m<count;m++){
         const [x,y]=loop[m], th=Math.atan2(y/h,x/w),d=1-n/ringN, q=triple(j+w*d*cos(th),i+h*d*sin(th));
+        // A new bud starts flush with its base, before the shaft grows.
+        if(a.birth)q[0]=surface(2,j+x*d,i+y*d);
         const side=one.clone().multiplyScalar(cos(th)).addScaledVector(two,sin(th));
         const b0=key(a.rings[0][m],2);
         if(n<=5){
@@ -107,13 +117,16 @@ function makeLarva(){
         ring.push(put(q,(j+w*cos(th))/112,(i+h*sin(th)+n*1.35)/64,po?1:0));
       }
       for(let m=0;m<count;m++){
-        const z=(m+1)%count;faces.push(pr[m],pr[z],ring[m],pr[z],ring[z],ring[m]);
+        const z=(m+1)%count;
+        for(let k=a.birth?a.birth-12:0;k<3;k++)faces[k].push(pr[m],pr[z],ring[m],pr[z],ring[z],ring[m]);
       }
       a.rings.push(ring);
     }
     a.rails=[w,3*w+2*h].map(m=>a.rings.map(row=>row[m]));
+    a.end=extra.length;
   }
-  const shell=geom(extra.length,faces);
+  const indices=faces.map(f=>new T.Uint16BufferAttribute(f,1));
+  const shell=geom(extra.length,indices[0]);
   shell.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
   // A thin bilayer-like highlight and distributed nuclei give the epithelium depth.
   const skin=new T.ShaderMaterial({
@@ -192,19 +205,60 @@ function makeLarva(){
   }
   const rods=Array.from({length:8},()=>mesh(tube(18,10),rodMat));
   const bands=Array.from({length:10},(_,i)=>mesh(tube(i<8?22:25,8),beltMat,4));
-  const pigment=new T.InstancedMesh(new T.SphereGeometry(1,8,5),spotMat,56);
+  for(const a of late){
+    a.rod=mesh(tube(24,10),rodMat);
+    a.bands=[0,1].map(()=>mesh(tube(ringN+1,8),beltMat,4));
+    a.link=mesh(tube(19,8),beltMat,4);
+    a.epaulette=mesh(tube(19,8),beltMat,4);
+  }
+  const pigment=new T.InstancedMesh(new T.SphereGeometry(1,8,5),spotMat,112);
   pigment.frustumCulled=false;root.add(pigment);
   const hairs=geom(11000), hairMat=new T.LineBasicMaterial({transparent:true,depthWrite:false,color:0x885f3d,opacity:.73}),
     fringe=new T.LineSegments(hairs,hairMat);
   fringe.frustumCulled=false;fringe.renderOrder=8;root.add(fringe);
+  // Median plane and paired endpoints are in model coordinates, so the
+  // symmetry guide stays registered to the animal as the camera rotates.
+  const mirror=mesh(new T.PlaneGeometry(1.02,2.06),new T.MeshBasicMaterial({
+    side:T.DoubleSide,color:0x1c9982,transparent:true,opacity:.13,depthWrite:false
+  }),9);
+  mirror.rotation.y=pi/2;mirror.position.y=-.075;
+  const lines=geom(360),markMat=new T.LineBasicMaterial({
+    color:0x0f7968,depthTest:false,depthWrite:false,transparent:true,opacity:.92
+  });
+  const marks=new T.LineSegments(lines,markMat);
+  marks.frustumCulled=false;marks.renderOrder=10;root.add(marks);
+  function mirrorGuide(pt){
+    let count=0;
+    const dash=(a,b,n)=>{
+      for(let i=0;i<n;i++){
+        set(lines,count++,vMix(a,b,i/n));
+        set(lines,count++,vMix(a,b,(i+.58)/n));
+      }
+    };
+    dash(V(0,-1.105),V(0,.955),36);
+    for(const a of allArms){
+      if(a.s<0||a.k<.14)continue;
+      const tip=pt(a.rings[ringN][0]),other=V(-tip.x,tip.y,tip.z);
+      dash(other,tip,Math.max(5,Math.round(32*tip.x)));
+      for(const p of [tip,other])for(let i=0;i<8;i++){
+        const dot=k=>p.clone().add(V(.023*cos(k*pi/4),.023*sin(k*pi/4),0));
+        set(lines,count++,dot(i));set(lines,count++,dot(i+1));
+      }
+    }
+    lines.setDrawRange(0,count);lines.attributes.position.needsUpdate=true;
+  }
   const guide={joints:[]};
-  let seeds=[],lastT=-1,labels=[];
+  let seeds=[],lastT=-1,lastReach=-1,labels=[];
   function update(t,opts,clock=0){
-    const h=sm(t-11),growth=sm(t-12),opened=sm((t-12)/.22),al=sm((t-12.36)/.64),po=sm((t-12.04)/.96);
+    // Resorb the paired arms and their ciliary bands before the trunk.
+    // The gut retains the late larval shape throughout this phase.
+    const reach=1-(opts.absorption||0)*.94;
+    const h=sm(t-11),growth=sm(t-12),opened=sm((t-12)/.22),al=reach*sm((t-12.36)/.64),po=reach*sm((t-12.04)/.96);
     const tri=(a,b,c)=>mix(mix(a,b,h),c,growth);
     const blend=(a,b,c)=>vMix(vMix(a,b,h),c,growth);
     const color=opts.color,cut=opts.mode==='cut',xr=opts.mode==='xray',lineage=opts.focus==='lineage';
     const clips=cut&&opts.plane?[opts.plane]:[];
+    mirror.visible=marks.visible=!!opts.symmetry&&t>=12.4;
     [skin,beltMat,hairMat,spotMat].forEach(m=>{
       if((m.clippingPlanes||[]).length!==clips.length)m.needsUpdate=true;
       m.clippingPlanes=clips;
@@ -221,30 +275,42 @@ function makeLarva(){
     beltMat.color.set(color?0x3289bb:0xcb8e43);
     hairMat.color.set(color?0x236e9a:0x906b41);
     hairMat.opacity=xr?.25:.64;
-    if(lastT!==t){
-      lastT=t;
+    // A cool larval outline contrasts with the gold rudiment in the
+    // magnified view. The germ-layer palette overrides these accents.
+    if(opts.focusAmount&&!color&&!lineage){
+      const f=opts.focusAmount,tint=(c,rgb)=>c.lerp(new T.Color(rgb),f);
+      tint(skin.uniforms.hue.value,0x8bc9e3);tint(skin.uniforms.edge.value,0x336d93);
+      tint(beltMat.color,0x669bb9);tint(rodMat.color,0x5d8fae);
+      tint(hairMat.color,0x437593);tint(stomachMat.color,0xe6a37d);
+    }
+    if(lastT!==t||lastReach!==reach){
+      lastT=t;lastReach=reach;
       const arr=shell.attributes.position.array;
-      for(let i=0;i<extra.length;i++){
-
-        for(let j=i*3;j<i*3+3;j++){
-          const v=tri(keys[0][j],keys[1][j],keys[2][j]);
-          arr[j]=v;
-        }
-      }
+      for(let j=0;j<late[0].first*3;j++)arr[j]=tri(keys[0][j],keys[1][j],keys[2][j]);
       // Start postoral buds first; the anterolateral pair elongates later.
       for(const arm of arms){
         const k=arm.po?po:al,delta=growth-k;
+        arm.k=k;
         for(let n=1;n<=ringN;n++)for(let j=0;j<arm.rings[n].length;j++){
           const id=arm.rings[n][j], b=arm.rings[0][j],f=n/ringN;
           for(let q=0;q<3;q++)arr[id*3+q]+=delta*(mix(keys[2][b*3+q],arm.base.getComponent(q),f)-keys[2][id*3+q]);
         }
       }
+      shell.setIndex(indices[t>14?2:t>13?1:0]);
+      for(const a of late){
+        a.k=reach*sm(t-a.birth);
+        if(!a.k)continue;
+        for(let j=a.first*3;j<a.end*3;j++)arr[j]=mix(keys[0][j],keys[2][j],a.k);
+      }
       upd(shell);
       const pt=i=>V().fromArray(arr,3*i), read=(j,i)=>pt(at(i,j));
+      guide.armTip=pt(arms[0].rings[18][0]);
+      if(t>=12.4)mirrorGuide(pt);
       const gut=[],width=[],tangent=[];
       for(let i=0;i<=72;i++){
         const [y,z,r]=[0,1,2].map(j=>tri(...gutProfile.map(p=>spline(p[j],i/72))));
-        gut.push(V(0,y,z));width.push(r);
+        const shift=sm((t-14)/2)*Math.exp(-(((y+.35)/.145)**2));
+        gut.push(V(-.046*shift,y,z));width.push(r);
       }
       function radial(i,a){
         const d=tangent[i],stretch=1+sm((i-65)/7)*.33*opened;
@@ -301,18 +367,34 @@ function makeLarva(){
           if(o.visible)drawPipe(o.geometry,q,q.map((_,m)=>rodWidth*(i===2?.71:1)*(1-.38*sm((m-11)/6))));
         });
       }
+      // Independent posterodorsal spicules and the two arms of the dorsal
+      // arch. The latter bend ventrally to enter the preoral arms.
+      for(const a of late){
+        const {s,k,rod,base,dir}=a, pd=a.birth===13;
+        const present=pd?k:sm((t-13.55)/.45);
+        rod.visible=present>.002;
+        if(!rod.visible)continue;
+        const origin=pd?V(s*.246,-.19,-.084):V(0,.055,-.155);
+        const end=vMix(origin,base,present).addScaledVector(dir,(base.distanceTo(a.tip)-.76*a.r)*k);
+        const bend=pd?vMix(origin,base,.72):V(s*.116,.071,-.08);
+        const path=[origin,vMix(origin,bend,present),vMix(origin,base,present),end];
+        if(k===0)path.pop();
+        const q=new T.CatmullRomCurve3(path).getPoints(23);
+        drawPipe(rod.geometry,q,q.map((_,j)=>.0115*present*(1-.42*sm((j-17)/6))));
+      }
       seeds=[];
       let b=0,pig=0;
       function seed(p,n,l,f){seeds.push({p,n:n.clone().normalize().multiplyScalar(l),f});}
       function bead(p,r){
         const tr=new T.Matrix4().makeScale(r,r*.82,r*.69);tr.setPosition(p);pigment.setMatrixAt(pig++,tr);
       }
-      for(const a of arms){
-        const k=a.po?po:al;
+      for(const a of allArms){
+        const k=a.k;
         for(let side=0;side<2;side++){
-          const o=bands[b++],rail=a.rails[side].map(pt);
+          const o=a.birth?a.bands[side]:bands[b++];
           o.visible=k>.015;if(!o.visible)continue;
-          drawPipe(o.geometry,rail,.0115*k);
+          const rail=a.rails[side].map(pt);
+          drawPipe(o.geometry,rail,(a.birth?.009:.0115)*k);
           for(let m=0;m<21;m++){
             const center=vMix(rail[m],pt(a.rails[1-side][m]),.5),out=rail[m].clone().sub(center).normalize().addScaledVector(a.dir,sm((m-15)/6));
             const count=m>4&&m<16?5:2;
@@ -326,7 +408,9 @@ function makeLarva(){
           const k=(j-12)/12;
           const side=i===38?20:32;
           const top=i===38?31:61;
-          return blend(...triple(k*side,mix(i,top,sm(Math.abs(k)*1.5))));
+          const p=blend(...triple(k*side,mix(i,top,sm(Math.abs(k)*1.5))));
+          if(i===54&&t>14)p.lerp(surface(2,k*9,51+sm(1-Math.abs(k)*4)),sm((t-14)*4));
+          return p;
         });
         const o=bands[b++];o.visible=growth>.02;
         if(o.visible){
@@ -335,12 +419,39 @@ function makeLarva(){
             seed(vMix(path[m],path[m+1],j/3),V((m-12)/40,i===38?-.5:.62,1),.034*growth,m*.88+j*.29);
         }
       }
+      // Extend the ciliary band around the new arm bases. The anterior
+      // and posterior epaulettes are separate densely ciliated patches.
+      for(const a of late){
+        const {s,birth,link,epaulette}=a,pd=birth===13;
+        const reach=sm((t-birth)*4),patch=sm((t-13.48)/1.42);
+        link.visible=reach>.01;
+        epaulette.visible=patch>.01;
+        if(link.visible){
+          const path=Array.from({length:19},(_,j)=>{
+            const k=j/18;
+            if(pd)return surface(2,s*spline([20,29,30,31,39],k),spline([43,44,38,31,32],k));
+            return surface(2,s*mix(9,32,k),mix(59,61,sm(3*k)));
+          });
+          drawPipe(link.geometry,path,.009*reach);
+          for(let j=0;j<18;j++)seed(path[j],V(s,pd?-.24:.71,pd?0:.58),.033*reach,.73*j);
+        }
+        if(epaulette.visible){
+          const path=Array.from({length:19},(_,j)=>{
+            const k=j/18,angle=pd?mix(32,50,k*patch):mix(15,35,k*patch);
+            const p=surface(2,s*angle,pd?45+sin(pi*k)*patch:30.5-3*sin(pi*k)*patch);
+            const n=V(s*sin(angle*tau/112),pd?.18:-.48,cos(angle*tau/112)).normalize();
+            for(let h=0;h<3;h++)seed(p,n.clone().add(V(.16*(h-1),.18*cos(j),0)),(.041+.009*sin(j+h))*patch,j*.63+h*.27);
+            return p;
+          });
+          drawPipe(epaulette.geometry,path,path.map((_,j)=>.013*patch*sin(pi*j/18)));
+        }
+      }
       for(let j=0;j<225;j++){
         const i=2+Math.round(Math.acos(1-(2*j+1)/225)*60/pi),x=Math.round(((j*.61803399)%1-.5)*112);
-        if(arms.some(a=>Math.abs(x-a.j)<=a.w&&Math.abs(i-a.i)<=a.h))continue;
+        if(allArms.some(a=>(!a.birth||a.k>0)&&Math.abs(x-a.j)<=a.w&&Math.abs(i-a.i)<=a.h))continue;
         const p=read(x,i),n=V().fromBufferAttribute(shell.attributes.normal,at(i,x));
         seed(p,n,(.033+.011*cos(j*21))*(1-.68*growth),j*.861);
-        if(j%11===0&&pig<56)bead(p.clone().addScaledVector(n,-.012),tri(.022,.019,.011));
+        if(j%11===0&&pig<(t>13?112:56))bead(p.clone().addScaledVector(n,-.012),tri(.022,.019,.011));
       }
       for(let j=0;j<20;j++){
         const p=read(j*5,62+(j%2));seed(p,V(p.x,1,p.z),.084*(1-growth),j*.6);
@@ -350,6 +461,8 @@ function makeLarva(){
       labels=[tag(t<12.1?(t<11.55?'原腸の先端':'口になるくぼみ'):'口',gut[72]),
         tag(t<11.75?'原腸':'胃',gut[36]),tag(t<11.5?'原口':'肛門',gut[0]),
         tag(t<12.3?'骨片':'骨格',t<12.3?rodBase:rodTip)];
+      if(t>13.14)labels[3]=tag('後背腕',pt(late[1].rings[18][0]));
+      if(t>14.14)labels.push(tag('口前腕',pt(late[2].rings[18][0])));
     }
     let cursor=0;
     for(const {p,n,f} of seeds){
@@ -361,6 +474,7 @@ function makeLarva(){
     hairs.setDrawRange(0,cursor);hairs.attributes.position.needsUpdate=true;
     // Make the switch reversible even while the animation is paused.
     const result=labels.slice();
+    if(mirror.visible)result.push(['正中面',0,.9,0]);
     if(opts.rings){
       result[2]=[t<=12.1?'原口（将来の肛門）':'肛門',...guide.anus.center.toArray()];
       if(t>12&&opened<.95)result[0]=['開き始めた口',...guide.mouth.center.toArray()];

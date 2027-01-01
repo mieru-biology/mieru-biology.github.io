@@ -37,11 +37,26 @@ const stages=[
  ['初期原腸胚','原腸形成','初期原腸胚','植物極側の細胞層がくぼみ、<strong>原腸</strong>ができ始めます。原腸の内側（原腸腔）は、<strong>原口</strong>を通して外とつながります。'],
  ['後期原腸胚','原腸形成','後期原腸胚','原腸が<strong>胞胚腔</strong>の中を伸びます。原腸の内側が<strong>原腸腔</strong>です。先端付近の二次間充織細胞が突起を伸ばします。'],
  ['プリズム','幼生の形成','プリズム期','胚は角ばった形になり、消化管と骨格が発達します。口になるくぼみが原腸の先端に近づきます。この段階ではまだ口は開いていません。'],
- ['プルテウス','幼生の形成','プルテウス幼生','骨格に支えられた4本の腕が伸びます。原口に由来する<strong>肛門</strong>とは別の場所に<strong>口</strong>が開き、消化管がつながります。']
+ ['初期幼生','幼生の形成','プルテウス幼生Ⅰ','<strong>口</strong>が原口とは別の場所に開き、消化管がつながります。原口は<strong>肛門</strong>になります。左右に短い腕が見え始めます。'],
+ ['4腕幼生','浮遊生活','4腕プルテウス幼生','骨格に支えられた腕が左右に2本ずつ伸びます。腕に沿った<strong>繊毛帯</strong>を使って泳ぎ、餌を口へ運びます。'],
+ ['6腕幼生','浮遊生活','6腕プルテウス幼生','新たに左右1対の<strong>後背腕</strong>が伸び、腕が6本になります。回転させて、奥にある腕も数えてみましょう。'],
+ ['8腕幼生','浮遊生活','8腕プルテウス幼生','さらに左右1対の<strong>口前腕</strong>が伸びます。幼生の体の左側では、稚ウニの体のもとになる<strong>成体原基</strong>が育っています。'],
+ ['変態直前','成体原基の発達','変態直前の幼生','左右相称の幼生の中で、<strong>成体原基</strong>に5本の第一管足が現れます。このときすでに、成体の五放射相称の配置が見られます。'],
+ ['着底・変態','浮遊生活から底生生活へ','着底・変態','幼生は体の<strong>左側を下</strong>にし、第一管足で海底につかまります。稚ウニの背に、幼生の腕がまだ残っています。'],
+ ['稚ウニ','底生生活','稚ウニ','幼生の腕が吸収され、<strong>5本の第一管足</strong>と棘のある稚ウニになります。管足を伸び縮みさせて海底を移動します。'],
+ ['成体','底生生活','成体','管足が増え、殻の外側を多くの棘が覆います。<strong>口側</strong>から、管足の並ぶ帯が口を中心に5方向に広がる様子を観察しましょう。']
 ];
-const animTitles=['受精膜の形成','第1卵割','第2卵割','第3卵割','第4卵割','第5卵割','第6卵割','胞胚腔の拡大','間充織細胞の移動','原腸の陥入','原腸の伸長','胚の変形','腕の伸長'];
+const LAST=stages.length-1;
+const animTitles=['受精膜の形成','第1卵割','第2卵割','第3卵割','第4卵割','第5卵割','第6卵割','胞胚腔の拡大','間充織細胞の移動','原腸の陥入','原腸の伸長','胚の変形','腕が伸び始める','4本の腕の伸長','後背腕の形成','口前腕の形成','成体原基の成長','左側を下にして着底','幼生の腕の吸収','稚ウニの成長'];
 const animDescs=[
-'受精膜が卵の表面から離れ、2つの前核が接近します。','卵の表面から分裂溝が深まり、ほぼ同じ大きさの2つの割球に分かれます。','最初の分裂面と直交する面で、それぞれの割球が2つに分かれます。','これまでの卵割面と直交する面で、上下に分かれていきます。','動物極側は等割、植物極側は<strong>不等割</strong>です。小さな割球がどこに現れるかに注目しましょう。','まず中割球と大割球が分かれます。小割球の分裂は少し遅れて始まります。','分裂のタイミングが割球ごとにずれてきます。細胞の数が増すにつれ、一つ一つの割球が小さくなります。','細胞層が薄くなり、胚の内側の空間が広がっていきます。やがて胚は受精膜から出ます。','植物極側が平らになり、一次間充織細胞が細胞層から離れて胞胚腔に移動します。','植物極側の細胞層が折れ込みます。折れ込んだ管の内側は、原口を通じて外界とつながっています。','原腸が細長くなり、先端が将来の口の位置に向かって曲がります。','胚全体が三角形に近づき、原腸が消化管へと変化していきます。','口が開き、骨格が伸びるにつれて腕が形成されます。腕に沿って繊毛帯が発達します。'];
+'受精膜が卵の表面から離れ、2つの前核が接近します。','卵の表面から分裂溝が深まり、ほぼ同じ大きさの2つの割球に分かれます。','最初の分裂面と直交する面で、それぞれの割球が2つに分かれます。','これまでの卵割面と直交する面で、上下に分かれていきます。','動物極側は等割、植物極側は<strong>不等割</strong>です。小さな割球がどこに現れるかに注目しましょう。','まず中割球と大割球が分かれます。小割球の分裂は少し遅れて始まります。','分裂のタイミングが割球ごとにずれてきます。細胞の数が増すにつれ、一つ一つの割球が小さくなります。','細胞層が薄くなり、胚の内側の空間が広がっていきます。やがて胚は受精膜から出ます。','植物極側が平らになり、一次間充織細胞が細胞層から離れて胞胚腔に移動します。','植物極側の細胞層が折れ込みます。折れ込んだ管の内側は、原口を通じて外界とつながっています。','原腸が細長くなり、先端が将来の口の位置に向かって曲がります。','胚全体が三角形に近づき、原腸が消化管へと変化していきます。','口が開き、骨格が伸びるにつれて腕が形成されます。腕に沿って繊毛帯が発達します。',
+'左右に2本ずつ腕が伸び、内部にある細長い骨格が腕を支えます。',
+'左右に新しい腕が1本ずつ加わります。先にできた4本と見分けてみましょう。',
+'4対目の腕が伸びます。幼生の左側では、表皮が内側にくぼみ、水腔と接して成体原基ができます。',
+'成体原基が大きくなり、第一管足と棘が育ちます。まだ幼生の腕があるうちに、稚ウニの体ができ始めます。',
+'幼生は左側を海底に向けます。成体原基から伸びた第一管足が海底に触れます。',
+'成体原基が外に現れ、幼生の腕が次第に短くなります。管足は海底についたままです。',
+'殻が大きくなり、棘や管足が増えます。管足は5つの帯に沿って並びます。'];
 let t=4,playing=false,rotating=false,clock=0,manual=false,mode='outer',heading=.31,tilt=.34,zoom=1,dirty=true,lastStage=-1,lastText='',autoCamera=true,viewTween=null;
 const view=$('view'),field=$('field'),notes=$('notes'),ctx=notes.getContext('2d'),T=THREE,camera=new T.OrthographicCamera(-2,2,2,-2,.01,25),eye=new T.Vector3(),plane=new T.Plane(),scene=new T.Scene();
 let renderer,software=false,W=0,H=0,px=1,scale=1,lastFrame=0,prevStamp=0;
@@ -53,13 +68,13 @@ scene.add(camera);scene.add(new T.HemisphereLight(0xfffefa,0xffe8d7,1.65));
 const sun=new T.DirectionalLight(0xfffdf5,2.05),rim=new T.DirectionalLight(0xcdf9ff,1.3);
 sun.position.set(-3,4,4);rim.position.set(3,3,-4);camera.add(sun,rim);
 const aim=new T.Object3D();aim.position.set(0,0,-1);camera.add(aim);sun.target=rim.target=aim;
-const models=[makeCleavage(),makeGastrula(),makeLarva()];
+const models=[makeCleavage(),makeGastrula(),makeLifeCycle(makeLarva())];
 for(let m of models)scene.add(m.root);
 const chapterEls=stages.map(([short,cat,name],i)=>{
- let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png"><span>'+short+'</span>';b.setAttribute('aria-label',name);b.title=name;
+ let b=document.createElement('button');b.innerHTML='<img alt="" draggable="false" src="stage-'+i+'.png?v=u31"><span>'+short+'</span>';b.setAttribute('aria-label',name);b.title=name;
  b.onclick=()=>seek(i,true);$('chapters').append(b);return b;
 });
-const dots=stages.map((_,i)=>{let d=document.createElement('b');d.style.left=100*i/13+'%';document.querySelector('.bar').append(d);return d});
+const dots=stages.map((_,i)=>{let d=document.createElement('b');d.style.left=100*i/LAST+'%';document.querySelector('.bar').append(d);return d});
 let miniTitle=document.createElement('span');miniTitle.id='theaterTitle';miniTitle.hidden=true;field.append(miniTitle);
 function size(){
  W=field.clientWidth;H=field.clientHeight;px=Math.min(devicePixelRatio||1,2);
@@ -80,7 +95,7 @@ function setMode(m,action=false){
  if(action&&mode==='cut'&&t>7&&t<11.8){turn(Math.PI/2,0);autoCamera=true}
  dirty=true;
 }
-const sequences={cleave:[1,7],fourth:[4,5],gastrula:[8,11],larva:[11,13],lineage:[5,13]};
+const sequences={cleave:[1,7],fourth:[4,5],gastrula:[8,11],larva:[11,16],lineage:[5,14],metamorphosis:[17,19]};
 let study='',focus='',hold=0,previousDivision=false;
 const focusButtons=$$('[data-focus]'),studyButtons=$$('[data-study]');
 function selectStudy(key){
@@ -96,6 +111,7 @@ function observe(key){
  setRotate(false);viewTween=null;zoom=1;autoCamera=true;manual=false;$('depth').value=0;
  if(key==='gastrula'){$('flow').checked=true;$('cavities').checked=true}
  if(key==='larva')$('rings').checked=true;
+ if(key==='metamorphosis'){$('rudiment').checked=true;$('motionFoot').checked=true}
  if(key==='cleave')$('outline').checked=true;
  if(key==='fourth'||key==='lineage')$('color').checked=true;
  seek(sequences[key][0],true);
@@ -106,7 +122,12 @@ function explain(){
  $('inspect').hidden=!gastrula;
  $('flowRow').hidden=!gastrula||mode==='outer';
  $('spaceRow').hidden=t<7.32||t>11||mode!=='cut';
- $('ringsRow').hidden=t<9.55;
+ $('ringsRow').hidden=t<9.55||t>17;
+ $('rudimentRow').hidden=t<15.1||t>=19;
+ $('motionFootRow').hidden=t<16.25;
+ $('symmetryRow').hidden=t<13;
+ const sym=t<17.8?'左右相称を表示':'五放射相称を表示';
+ if($('symmetryRow').firstElementChild.textContent!==sym)$('symmetryRow').firstElementChild.textContent=sym;
  $('outlineRow').hidden=t<1||t>7;
  $('division').disabled=study==='fourth';
  if(study==='fourth')$('division').checked=true;
@@ -121,7 +142,11 @@ function explain(){
       t<=11?'印は小割球の子孫の一部である一次間充織細胞です。やがて左右に集まります。':
       '一次間充織細胞が作る骨片を強調しています。伸びた骨片が幼生の腕を支えます。';
  }else if(study==='fourth')msg='青緑の面は動物極側、紫の面は植物極側の分裂面です。「第4卵割」をもう一度押すと繰り返しを終了します。';
- else if(t>=11.01&&$('rings').checked)msg=t<=12?'赤橙の輪が原口の位置です。別の場所に口のくぼみができます。':'赤橙の輪が肛門、青緑の輪が口です。透過で消化管をたどれます。';
+ else if(t>=17.8&&$('symmetry').checked)msg='5方向の並びを「口側」から確かめてみましょう。';
+ else if(t>17&&t<19)msg='「変態を拡大」で、着底の前後をゆっくり観察できます。';
+ else if(t>=15.1&&t<=17&&$('rudiment').checked)msg='「側面」で幼生の左側を正面から観察できます。';
+ else if(t>=13&&$('symmetry').checked)msg='点線をたどって、左右で対応する腕を探しましょう。';
+ else if(t>=11.01&&t<=17&&$('rings').checked)msg=t<=12?'赤橙の輪が原口の位置です。別の場所に口のくぼみができます。':'赤橙の輪が肛門、青緑の輪が口です。透過で消化管をたどれます。';
  else if(t>7&&t<8.45&&$('color').checked)msg='ここから色は予定胚域を示します。割球ごとの色と一対一には対応しません。';
  else if(gastrula&&mode==='cut'&&$('flow').checked)msg=t<9.3?'白い丸は層に残る細胞です。先に離れる一次間充織細胞と見比べましょう。':'白い丸は陥入する細胞です。小図を押すと基準の断面に戻ります。';
  else if(t>=1&&t<=7&&$('outline').checked)msg='点線は受精卵の輪郭です。胚全体と割球一つの大きさを見比べましょう。';
@@ -133,29 +158,29 @@ function switchAuto(){
 }
 function showText(){
  explain();
- const idx=Math.min(13,Math.floor(t+.00001)),frac=t-idx;
- let on=frac>.04&&frac<.91&&idx<13;
- let n=Math.min(13,idx+(frac>=.91?1:0)),stage=stages[n],name=on?animTitles[idx]:stage[2],
+ const idx=Math.min(LAST,Math.floor(t+.00001)),frac=t-idx;
+ let on=frac>.04&&frac<.91&&idx<LAST;
+ let n=Math.min(LAST,idx+(frac>=.91?1:0)),stage=stages[n],name=on?animTitles[idx]:stage[2],
  kind=on?(idx>=1&&idx<7?['','1 → 2 細胞','2 → 4 細胞','4 → 8 細胞','8 → 16 細胞','16 → 32 細胞','32 → 60 細胞'][idx]:stages[idx+1][1]):stage[1];
  if(idx===5&&frac>=.60&&frac<=.71){name='28細胞期';kind='第5卵割の途中'}
  if(lastText!==name){
   $('stageName').textContent=miniTitle.textContent=name;$('kind').textContent=kind;
   $('description').innerHTML=on?animDescs[idx]:stage[3];lastText=name;
  }
- const stageIndex=Math.min(13,Math.round(t));
+ const stageIndex=Math.min(LAST,Math.round(t));
  if(lastStage!==stageIndex){
   chapterEls.forEach((el,i)=>el.setAttribute('aria-current',i===stageIndex));chapterScroll(stageIndex,lastStage>=0);lastStage=stageIndex;
  }
  $('time').value=t;$('time').setAttribute('aria-valuetext',name);
- document.querySelector('.bar span').style.width=t/13*100+'%';
+ document.querySelector('.bar span').style.width=t/LAST*100+'%';
  dots.forEach((d,i)=>d.classList.toggle('done',i<=t));
- $('prev').disabled=t<=.0001;$('next').disabled=t>=12.9999;
+ $('prev').disabled=t<=.0001;$('next').disabled=t>=LAST-.0001;
  $('nucRow').hidden=t<.99||t>11.10;$('divRow').hidden=t<1||t>7;
- $('colorRow').hidden=t<3.999;$('axesRow').hidden=t>11.4;
+ $('colorRow').hidden=t<3.999||t>17;$('axesRow').hidden=t>11.4;
  const change=(id,s)=>{let span=$(id).firstElementChild;if(span.textContent!==s)span.textContent=s};
  change('colorRow',t<=7?'割球の色分け':t<9.25?'予定胚域の色分け':'胚葉の色分け');
  change('nucRow',t<=7?'核・染色体':'核');
- let legend=$('legend'),visible=$('color').checked&&t>=4;
+ let legend=$('legend'),visible=$('color').checked&&t>=4&&t<=17;
  legend.hidden=!visible;
  if(visible){
  const names=t<4.44?['動物極側','植物極側']:t<=7?(t>5.32?['中割球由来','大割球由来','小割球由来']:['中割球','大割球','小割球']):t<9.25?['予定外胚葉','予定内胚葉','予定中胚葉']:['外胚葉','内胚葉','中胚葉'];
@@ -165,7 +190,7 @@ function showText(){
  legend.innerHTML='<b>'+title+'</b>'+names.map((n,i)=>'<span><i style="background:'+(t<4.44?['#6dadd7','#f6ab54']:['#58addd','#f4bb4a','#e86f64'])[i]+'"></i>'+n+'</span>').join('');legend.dataset.set=names[0];
  }}
  for(let [i,btn] of $$('[data-cam]').entries()){
-  let txt=t>11.4?['正面','側面','背面'][i]:['動物極側','側面','植物極側'][i];
+  let txt=t>=17.8?['口側','側面','反口側'][i]:t>11.4?['正面','側面','背面'][i]:['動物極側','側面','植物極側'][i];
   if(btn.textContent!==txt)btn.textContent=txt;
  }
 }
@@ -174,14 +199,15 @@ function natural(time){
  if(study==='lineage'&&time<7.32)return [.26,-1.46+.49*smooth((time-5.65)/1.35)];
  if(time<7.32)return [.31,.34-.56*smooth((time-4.32)/.6)+.48*smooth((time-5.25)/1.8)];
  if(time<=11.4)return [Math.PI/2,0];
- return [.26,.12];
+ const unfold=smooth(time-14),eight=smooth(time-15),left=smooth(time-16),land=smooth((time-17.03)/.95),grow=smooth((time-18.2)/1.8);
+ return [.26-.18*unfold-.055*eight+1.075*left-1.33*land+.52*grow,.12-.29*unfold+.21*eight+.06*left+.04*land+.29*grow];
 }
 function recenter(){
  const [a,b]=natural(t);zoom=1;$('depth').value=0;
  turn(a,b);autoCamera=true;
 }
 function seek(at,jump=false){
- setPlay(false);t=clamp(at,0,13);hold=0;
+ setPlay(false);t=clamp(at,0,LAST);hold=0;
  if(study&&(t<sequences[study][0]||t>sequences[study][1]))selectStudy('');
  if(focus!=='lineage'&&(t<7.73||t>11||focus==='secondary'&&t<10.42))focus='';
  switchAuto();
@@ -192,7 +218,7 @@ function seek(at,jump=false){
 }
 function setPlay(play){
  if(play&&study&&t>=sequences[study][1]-.0005)seek(sequences[study][0],true);
- else if(play&&!study&&t>=12.999)seek(0,true);
+ else if(play&&!study&&t>=LAST-.001)seek(0,true);
  playing=play;if(software)size();
  $('play').innerHTML=icon(play?'pause':'play');
  $('play').title=play?'一時停止':'再生';$('play').setAttribute('aria-label',$('play').title);
@@ -203,7 +229,8 @@ function turn(a,b){
  setRotate(false);autoCamera=false;viewTween={a:heading,b:tilt,x:Math.atan2(Math.sin(a-heading),Math.cos(a-heading)),y:b-tilt,start:performance.now()};dirty=true;
 }
 function focusCamera(i){
- if(t>11.4){turn([0,Math.PI/2,Math.PI][i],0)}
+ if(t>=17.8)turn(0,[.0001-Math.PI/2,0,Math.PI/2-.0001][i]);
+ else if(t>11.4){turn([0,Math.PI/2,Math.PI][i],0)}
  else if(i===1)turn(t>=7.25?Math.PI/2:0,0);
  else turn(0,(i===0?1:-1)*(Math.PI/2-.0001))
 }
@@ -227,6 +254,9 @@ for(const b of focusButtons)b.onclick=()=>{
  $('depth').value=0;
  // Keep both populations in the same frame when comparing them at late gastrula.
  seek(t>=10.68&&t<=11?t:key==='primary'?9:11,true);
+};
+for(const id of ['metaZoom','compare'])$(id).onclick=()=>{
+ setPlay(false);setRotate(false);openLifeDialog(id,models[2],renderer,scene,camera,models,()=>{size();dirty=true});
 };
 $('fertZoom').onclick=()=>{setPlay(false);setRotate(false);openFertilization()};
 $('elongate').onclick=()=>{setPlay(false);setRotate(false);openExtension(t)};
@@ -272,16 +302,16 @@ function project(x,y,z){
 }
 function annotate(labs,opt){
  ctx.clearRect(0,0,W,H);
- const map=$('cutMap');map.hidden=mode!=='cut';
+ const map=$('cutMap');map.hidden=mode!=='cut'||t>17;
  if(!map.hidden){
    const normal=opt.eye,center=Math.abs(opt.plane.constant)<.001,median=normal.x>.9999&&center;
    const title=Math.abs(normal.y)>.9999?'水平断面':t>7&&t<=11&&median?'正中断面':Math.abs(normal.y)<.001?'縦断面':'切断位置';
    if(map.lastElementChild.textContent!==title)map.lastElementChild.textContent=title;
    if(map.dataset.median!==String(median)){map.dataset.median=String(median);explain()}
-   drawUrchinLocator(map.firstElementChild,plane,t,opt.color,models[2]);
+   drawUrchinLocator(map.firstElementChild,plane,t,opt.color,models[2].larva);
  }
  if(t>7&&t<=11)drawGastrulaGuide(ctx,t,opt,project,scale,models[1]);
- drawTrajectory(ctx,t,opt,project,scale,models);
+ if(t<=17)drawTrajectory(ctx,t,opt,project,scale,models);
  let narrow=W<550,small=W<700;
  if(opt.axes&&t<=11.4){
  let u=project(0,1.19,0),v=project(0,-1.19,0);
@@ -350,7 +380,8 @@ function draw(){
  eye.set(Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),Math.cos(heading)*Math.cos(tilt));
  camera.position.copy(eye).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  plane.normal.copy(eye).negate();plane.constant=+$('depth').value/100;
- let opt={mode,plane,eye,color:$('color').checked&&t>=4,nuclei:$('nuclei').checked&&t>=1&&t<=11.1,axes:$('axes').checked,division:$('division').checked&&t<=7,labels:$('labels').checked,
+ let opt={mode,plane,eye,software,rudiment:$('rudiment').checked,symmetry:$('symmetry').checked&&t>=13,
+  motionFoot:$('motionFoot').checked,color:$('color').checked&&t>=4&&t<=17,nuclei:$('nuclei').checked&&t>=1&&t<=11.1,axes:$('axes').checked,division:$('division').checked&&t<=7,labels:$('labels').checked,
   motion:$('flow').checked,cavities:$('cavities').checked,rings:$('rings').checked,outline:$('outline').checked,fourth:study==='fourth',focus};
  let m=t<=7?0:t<=11?1:2;
  let alpha=t>7&&t<7.15?smooth((t-7)/.15):t>11&&t<11.17?smooth((t-11)/.17):1;
@@ -368,22 +399,22 @@ function draw(){
  annotate(names,opt);
  $('zoomIn').disabled=zoom>=3.199;$('zoomOut').disabled=zoom<=.631;
  for(let [i,b] of $$('[data-cam]').entries()){
- let sel=t>11.4?[eye.z,eye.x,-eye.z][i]>.999:([eye.y,1-Math.abs(eye.y),-eye.y][i]>.999);
+ let sel=t>=17.8?[-eye.y,eye.z,eye.y][i]>.999:t>11.4?[eye.z,eye.x,-eye.z][i]>.999:([eye.y,1-Math.abs(eye.y),-eye.y][i]>.999);
  b.setAttribute('aria-pressed',sel);
  }
 }
 function loop(now){
  requestAnimationFrame(loop);
- if(document.hidden||!W||!H||(!dirty&&($('fertilization')?.open||$('extension')?.open)))return;
+ if(document.hidden||$('lifeDialog').open||!W||!H||(!dirty&&($('fertilization')?.open||$('extension')?.open)))return;
  let idle=!playing&&!rotating&&!viewTween&&!dirty;
- if(idle&&(t>1&&t<=7||matchMedia('(prefers-reduced-motion: reduce)').matches||$('modal').open))return;
+ if(idle&&(t>=19&&!$('motionFoot').checked||t>1&&t<=7||matchMedia('(prefers-reduced-motion: reduce)').matches||$('modal').open))return;
  if(!dirty&&now-lastFrame<(idle?software?120:48:software?34:15))return;
  let dt=prevStamp?Math.min(.21,(now-prevStamp)/1000):0;prevStamp=lastFrame=now;clock+=dt;
  if(playing){
-  const end=study?sequences[study][1]:13;
+  const end=study?sequences[study][1]:LAST;
   if(study==='fourth'&&t===5){
    hold+=dt;if(hold>.95){t=4;hold=0}
-  }else t=Math.min(end,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:5.1));
+  }else t=Math.min(end,t+dt*Number($('rate').value)/(t<1?4.75:t<4?3.7:t<6?5.5:t<8?4.6:t<11?5.45:t>=17&&t<19?6.4:t>=13&&t<16?3.6:5.1));
   if(end-t<.0005)t=end;
   if(t>11&&focus!=='lineage')focus='';
   switchAuto();
@@ -404,14 +435,17 @@ window.MieruLesson={
    const checks=switches.map(id=>$(id).checked);
    if(study==='fourth')checks[3]=previousDivision;
    return [+t.toFixed(4),modes.indexOf(mode),+$('depth').value,...checks.slice(0,5),$('rate').value,
-    ...checks.slice(5),study,focus,heading,tilt,zoom,manual,autoCamera];
+    ...checks.slice(5),study,focus,heading,tilt,zoom,manual,autoCamera,$('rudiment').checked,$('symmetry').checked,$('motionFoot').checked];
  },
  restore(state){
-   if(![9,20].includes(state.length))return false;
+   if(![9,20,23].includes(state.length))return false;
    const [at,m,d,labels,axes,nuc,div,paint,speed,flow,spaces,rings,outline,part,highlight,az,el,mag,manualMode,automatic]=state;
-   if(!Number.isFinite(at)||at<0||at>13||!Number.isInteger(m)||!modes[m])return false;
+   if(!Number.isFinite(at)||at<0||at>(state.length===23?LAST:13)||!Number.isInteger(m)||!modes[m])return false;
    if(part&&!studyButtons.some(b=>b.dataset.study===part))return false;
-   selectStudy(part||'');seek(at,true);
+   // Older links use a single interval between the prism and completed four-arm larva.
+   const position=state.length===23||at<=12?at:at<=12.64?12+(at-12)/.64:13+(at-12.64)/.36;
+   selectStudy(part||'');seek(position,true);
+   ['rudiment','symmetry','motionFoot'].forEach((id,i)=>{if(typeof state[20+i]==='boolean')$(id).checked=state[20+i]});
    if(highlight==='primary'||highlight==='secondary')focus=highlight;
    [labels,axes,nuc,div,paint,flow,spaces,rings,outline].forEach((v,i)=>{if(typeof v==='boolean')$(switches[i]).checked=v});
    if(study==='fourth')previousDivision=div===true;
@@ -426,12 +460,17 @@ window.MieruLesson={
 };
 size();setMode(mode);showText();
 const requestedStage=new URLSearchParams(location.search).get('stage');
-if(requestedStage!==null&&/^(?:[0-9]|1[0-3])$/.test(requestedStage))seek(Number(requestedStage),true);
+if(requestedStage!==null&&/^(?:[0-9]|1[0-9]|20)$/.test(requestedStage)){
+ const legacy=requestedStage==='13'&&!new URLSearchParams(location.search).has('v');
+ seek(legacy?14:Number(requestedStage),true);
+}
 const displayQuery=new URLSearchParams(location.search);
 if((t===5&&displayQuery.get('view')==='vegetal')||(t===8&&displayQuery.get('paint')==='1')){
  $('color').checked=true;showText();if(t===5){heading=0;tilt=-Math.PI/2+.0001;autoCamera=false}
 }
-if(displayQuery.get('study')==='fertilization')$('fertZoom').click();
+if(displayQuery.get('study')==='metazoom'){seek(17,true);$('metaZoom').click()}
+else if(displayQuery.get('study')==='compare'){seek(14,true);$('compare').click()}
+else if(displayQuery.get('study')==='fertilization')$('fertZoom').click();
 else if(displayQuery.get('study')==='extension'){seek(10,true);$('elongate').click()}
 else if(studyButtons.some(b=>b.dataset.study===displayQuery.get('study')))observe(displayQuery.get('study'));
 requestAnimationFrame(loop);
